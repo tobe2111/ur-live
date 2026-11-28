@@ -18,7 +18,9 @@
 - `docs/KNOWN_ERRORS.md` 한 줄.
 
 ## 못 한 것 / 등급
-- **E2.** 배포 뒤에도 그 장치가 다시 와야 "안 올라온다" 를 볼 수 있어, 라이브 판정은 Sentry 에 같은 이슈가 새로 안 쌓이는지로 본다(이미 올라온 1건은 Sentry 에서 대표가 닫으면 된다).
+- **E3 (2026-11-29 08:55 확인).** PR 2542 → 머지 `b00dc0a60`(2026-11-27 11:02). 라이브 번들에 규칙이 들어가 있다: `urdeal.kr/ads` 가 싣는 `lz-common-*.js` 에 `/Object Not Found Matching Id:\d+, MethodName:\w+, ParamCount:\d+/` 가 그대로 있다(`grep -c MethodName` = 1).
+  ⚠️ 찾을 때 주의: `sentry.ts` 는 `app-utils-deferred` 조각이지만 `sentry-noise.ts` 는 **거기 없다**(`vite.config.ts` 의 그 정규식은 `lib/sentry.ts` 만 잡는다). 처음에 그 조각만 보고 0건이 나와 "안 들어갔나" 로 읽을 뻔했다.
+- E4 는 아직 아니다. 배포 뒤에도 그 장치가 다시 와야 "안 올라온다" 를 볼 수 있어, 라이브 판정은 Sentry 에 같은 이슈가 새로 안 쌓이는지로 본다(이미 올라온 1건은 Sentry 에서 대표가 닫으면 된다).
 - 누가 열었는지는 모른다.
 
 ## 틀렸던 판단
