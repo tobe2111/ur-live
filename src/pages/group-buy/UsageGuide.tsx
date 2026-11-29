@@ -30,7 +30,7 @@ import { safeDate } from '@/utils/safe-date'
 import { ClockIcon } from '@/components/icons/urdeal-icons'
 import RedeemHowTo from './RedeemHowTo'
 import { useTranslation } from '@/lib/i18n-lite'
-import { VOUCHER_VALIDITY_LABEL } from '@/shared/voucher-validity'
+import { VOUCHER_VALIDITY_LABEL, voucherExpiryCap } from '@/shared/voucher-validity'
 import { normalizeUnusableDates, upcomingUnusableDates, unusableDateLabel } from '@/shared/voucher-unusable-dates'
 
 const DEFAULT_TERMS: ReadonlyArray<readonly [string, string]> = [
@@ -48,6 +48,10 @@ export default function UsageGuide({
     : DEFAULT_TERMS.map(([key, ko]) => t(key, { defaultValue: ko }))
   // 🚫📅 2026-11-29 사장님이 고른 사용 불가 날짜 — 지난 날은 빼고, 사기 전에 보이게 유효기간 바로 아래에.
   const now = Date.now()
+  // 📅 2026-11-29 (에이전시 *"유효기간을 12/31로 정해 둔 상품이라 손님이 12개월 동안 쓸 수 있는 걸로 헷갈리실 것 같아요"*):
+  //   매장이 정한 날짜가 12개월 상한 안이면 그 날짜가 곧 실제 기한이다(`resolveVoucherExpiresAt`) — 괄호를 안 붙인다.
+  //   상한보다 먼 날짜일 때만 실제로는 12개월에서 끝나므로 "(최대 구매일로부터 12개월)" 을 남긴다.
+  const expiryIsReal = !!voucherExpiry && /^\d{4}-\d{2}-\d{2}/.test(voucherExpiry) && voucherExpiry.slice(0, 10) <= voucherExpiryCap(new Date(now)).slice(0, 10)
   const offDays = upcomingUnusableDates(normalizeUnusableDates(unusableDates ?? []), now)
 
   return (
@@ -56,7 +60,7 @@ export default function UsageGuide({
       <p className="mt-2 flex items-center gap-1 text-[13px]" style={{ color: 'var(--gbd-sub)' }}>
         <ClockIcon className="w-4 h-4" />
         {expiry
-          ? <span><b className="font-medium" style={{ color: 'var(--gbd-ink)' }}>{expiry}</b>{t('pass.usageGuide.expiryUntil', { defaultValue: '까지 사용' })} ({t('pass.usageGuide.expiryMax', { defaultValue: `최대 ${VOUCHER_VALIDITY_LABEL}` })})</span>
+          ? <span><b className="font-medium" style={{ color: 'var(--gbd-ink)' }}>{expiry}</b>{t('pass.usageGuide.expiryUntil', { defaultValue: '까지 사용' })}{!expiryIsReal && <> ({t('pass.usageGuide.expiryMax', { defaultValue: `최대 ${VOUCHER_VALIDITY_LABEL}` })})</>}</span>
           : <span>{t('pass.usageGuide.validity', { defaultValue: '유효기간' })} <b className="font-medium" style={{ color: 'var(--gbd-ink)' }}>{t('pass.usageGuide.validityValue', { defaultValue: VOUCHER_VALIDITY_LABEL })}</b></span>}
       </p>
       {offDays.length > 0 && (
