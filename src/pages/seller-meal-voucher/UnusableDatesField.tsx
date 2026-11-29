@@ -68,7 +68,7 @@ export default function UnusableDatesField({ value, onChange, productId }: {
           className="flex-1 px-3 py-2.5 border border-gray-300 rounded-lg text-sm text-gray-900 focus:border-brand focus:outline-none"
         />
         <button type="button" onClick={add} disabled={!pick || saving}
-          className="shrink-0 px-4 rounded-lg bg-brand text-white text-sm font-semibold disabled:opacity-40">
+          className="ur-btn ur-btn-md ur-btn-primary shrink-0 disabled:opacity-40">
           {t('seller.mealVoucher.unusableDatesAdd', { defaultValue: '추가' })}
         </button>
       </div>
