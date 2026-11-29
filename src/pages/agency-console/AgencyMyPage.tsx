@@ -10,6 +10,7 @@ import AgencySection, { confirmAgencyLogout } from './AgencySection'
 import AgencyInviteButton from '@/pages/user-profile/AgencyInviteButton'
 import { readAgencyProfile } from './agency-api'
 import { agencyStaffLoginLabel } from '@/shared/agency-kakao'
+import AgencyAvatar from './AgencyAvatar'
 
 // 🔑 비밀번호 바꾸기는 누를 때만 받는다 — 첫 화면 실행 비용(`check-exec-cost`)을 늘리지 않게.
 const AgencyPasswordPanel = lazy(() => import('./AgencyPasswordPanel').then((m) => ({ default: m.AgencyPasswordPanel })))
@@ -60,9 +61,7 @@ export default function AgencyMyPage() {
       <SEO title="마이 - 유어딜" description="유어딜 에이전시" url="/user/profile" noindex />
       <div className="mx-auto w-full max-w-[720px] lg:max-w-[1040px] lg:px-2">
         <header className="flex items-center gap-3 px-4 pt-5 pb-1">
-          <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-brand-tint text-[16px] font-semibold text-brand-text" aria-hidden="true">
-            {name.slice(0, 1)}
-          </span>
+          <AgencyAvatar name={name} url={profile?.agency.avatarUrl} size={48} />
           <div className="min-w-0">
             <h1 className="truncate text-[16px] font-semibold tracking-[-0.01em] text-gray-900 dark:text-white">{name}</h1>
             {who && <p className="mt-1 truncate text-[13px] text-gray-500 dark:text-gray-400">{who}</p>}

@@ -20,6 +20,7 @@ import BrandLoader from '@/components/brand/BrandLoader'
 import { StoreIcon, OkIcon } from '@/components/icons/urdeal-icons'
 import { AGENCY_INVITE_QUERY, agencyCostLine } from '@/shared/agency-store-invite'
 import { togglePick, entrustableIds } from './store-agency-invite/pick'
+import AgencyAvatar from '@/pages/agency-console/AgencyAvatar'
 
 interface OwnedStore { seller_id: number; name: string; status: string | null }
 
@@ -30,6 +31,7 @@ export default function StoreAgencyInvitePage() {
   const partnerId = /^\d{1,9}$/.test(agencyId) ? Number(agencyId) : 0
   const partner = !!agencyId
   const [agencyName, setAgencyName] = useState<string | null>(null)
+  const [agencyAvatar, setAgencyAvatar] = useState<string | null>(null) // 🖼️ 2026-11-29 에이전시 프로필 사진
   // 🤝 2026-11-11 — 에이전시가 미리 정해 둔 몫 %. 사장님이 보고 [맡기기] 하면 그 매장에 그대로 저장된다(0 = 정하지 않음).
   const [sharePct, setSharePct] = useState(0)
   const [budgetPct, setBudgetPct] = useState(0) // 💰 총 마케팅 비용 상한(2026-11-11)
@@ -50,6 +52,7 @@ export default function StoreAgencyInvitePage() {
       .then((r) => {
         if (!alive) return
         setAgencyName(r.data?.agencyName || '에이전시')
+        setAgencyAvatar(typeof r.data?.agencyAvatar === 'string' ? r.data.agencyAvatar : null)
         setSharePct(Number(r.data?.sharePct) || 0)
         setBudgetPct(Number(r.data?.budgetPct) || 0)
         setEntrusted(Array.isArray(r.data?.entrustedSellerIds) ? r.data.entrustedSellerIds.map(Number) : [])
@@ -166,6 +169,7 @@ export default function StoreAgencyInvitePage() {
 
   return shell(
     <>
+      {agencyAvatar && <div className="mb-3"><AgencyAvatar name={agencyName} url={agencyAvatar} size={56} /></div>}
       <p className="text-[13px] text-gray-500 dark:text-gray-400">{partner ? '입점 신청' : '매장 운영 맡기기'}</p>
       <h1 className="mt-1 text-[24px] font-bold tracking-[-0.01em] text-gray-900 dark:text-white">
         {partner ? <>유어딜에 입점해요<span className="mt-2 block text-[15px] font-medium text-gray-500 dark:text-gray-400">{agencyName} 제휴로 등록과 운영을 도와드려요</span></> : <>{agencyName} 에이전시가<br />매장 운영을 맡겠다고 해요</>}

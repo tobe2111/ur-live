@@ -1,0 +1,12 @@
+{
+  "date": "2026-11-29",
+  "reason": "공용 묶음(app-utils) +1.1KB — 이용권 사용 불가 날짜 규칙(#2546)·에이전시 프로필 사진 부품. about·influencer 가 허용 1.5 를 0~0.1KB 넘음",
+  "surfaces": [
+    "about",
+    "influencer"
+  ],
+  "changes": [
+    "about: 211.2 → 212.8 KB (+1.6, 허용 1.5) · 늘어난 것: app-utils.js +1.1, lz-common.js +0.4",
+    "influencer: 212.1 → 213.6 KB (+1.5, 허용 1.5) · 늘어난 것: app-utils.js +1.1, lz-common.js +0.4"
+  ]
+}

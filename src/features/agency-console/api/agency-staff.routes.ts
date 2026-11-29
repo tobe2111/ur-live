@@ -21,6 +21,7 @@ import { requireAgencyStaff, issueAgencyStaffToken, type AgencyStaffContext } fr
 import { isKakaoOnlyStaffEmail, KAKAO_SOLO_NOTICE } from '@/shared/agency-kakao'
 import { agencyKakaoRoutes } from './agency-kakao.routes'
 import { agencyPasswordRoutes } from './agency-password.routes'
+import { agencyAvatarRoutes } from './agency-avatar.routes'
 import { AGENCY_MAIL_DOWN, agencyMailReady, consumeLinkToken, frontendBase, issueLinkToken, normalizeBusinessNumber, normalizeEmail } from './agency-auth.routes'
 
 type Bindings = {
@@ -34,6 +35,8 @@ export const agencyStaffRoutes = new Hono<{ Bindings: Bindings; Variables: Vars 
 agencyStaffRoutes.route('/', agencyKakaoRoutes)
 // 🔑 로그인한 채로 비밀번호 바꾸기(2026-11-04).
 agencyStaffRoutes.route('/', agencyPasswordRoutes)
+// 🖼️ 에이전시 프로필 사진(2026-11-29).
+agencyStaffRoutes.route('/', agencyAvatarRoutes)
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/
 

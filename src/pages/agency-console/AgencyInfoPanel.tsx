@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { toast } from '@/hooks/useToast'
 import { Field, panelInputCls } from './AgencyAuthShell'
 import { agencyRequest, type AgencyInfo } from './agency-api'
+import { AgencyAvatarField } from './AgencyAvatarField'
 import { formatBizNo } from '@/utils/format-kr' // 🔢 사업자등록번호 000-00-00000 자동 하이픈(2026-11-03 대표 — 모든 입력란)
 
 /** 에이전시 정보(관리자만) — 이름·사업자등록번호. */
@@ -30,6 +31,7 @@ export function AgencyInfoPanel({ agency, onSaved, bare = false }: { agency: Age
     <section className={bare ? '' : 'mt-8'}>
       {!bare && <h2 className="text-[16px] font-semibold text-gray-500 dark:text-gray-400">에이전시 정보</h2>}
       <form onSubmit={save} className={`${bare ? '' : 'mt-3 '}flex flex-col gap-4 rounded-2xl bg-white dark:bg-[#1D1F29] p-6 shadow-lift`}>
+        <AgencyAvatarField agency={agency} onSaved={onSaved} />
         <Field label="에이전시 이름">
           <input required maxLength={60} value={name} onChange={(e) => setName(e.target.value)} disabled={busy} className={panelInputCls} />
         </Field>

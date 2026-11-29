@@ -29,6 +29,7 @@ import { frontendBase } from '../../agency-console/api/agency-auth.routes'
 import { AGENCY_LINKS_PER_STORE_MAX } from './seller-agency-link.routes'
 import { setAgencyShare, setAgencyBudget } from '../../agency-console/api/agency-share'
 import { markStoreBrokeredForAgency } from '../../../worker/utils/agency-link-channel'
+import { readAgencyAvatar } from '../../agency-console/api/agency-avatar.routes'
 
 export const storeAgencyInviteRoutes = new Hono<{ Bindings: Env }>()
 
@@ -151,7 +152,7 @@ storeAgencyInviteRoutes.get('/:token', rateLimit({ action: 'store_agency_invite_
       entrustedSellerIds = (results || []).map((r) => Number(r.seller_id))
       c.header('Cache-Control', 'private, no-store')
     }
-    return c.json({ success: true, agencyName: inv.agency_name, sharePct: inviteSharePct(inv), budgetPct: inviteBudgetPct(inv), entrustedSellerIds })
+    return c.json({ success: true, agencyName: inv.agency_name, agencyAvatar: await readAgencyAvatar(c.env.DB, inv.agency_id), sharePct: inviteSharePct(inv), budgetPct: inviteBudgetPct(inv), entrustedSellerIds })
   } catch (err) {
     return safeError(c, err, '링크를 확인하지 못했어요', '[store-agency-invite]')
   }
@@ -242,7 +243,7 @@ storeAgencyInviteRoutes.get('/partner/:agencyId', rateLimit({ action: 'store_par
     await ensureAgencyConsoleTables(c.env.DB)
     const a = await liveAgency(c.env.DB, id)
     if (!a) return c.json(PARTNER_DEAD, 404)
-    return c.json({ success: true, agencyName: a.name })
+    return c.json({ success: true, agencyName: a.name, agencyAvatar: await readAgencyAvatar(c.env.DB, id) })
   } catch (err) {
     return safeError(c, err, '제휴사를 확인하지 못했어요', '[store-partner]')
   }
