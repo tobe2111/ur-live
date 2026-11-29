@@ -120,7 +120,7 @@ describe('지급 한 주기 — 에이전시 몫 · 인플루언서 현금 · �
     const acctNet = (acct: string) => ledger().reduce((n, l) => n + (l.credit_account === acct ? l.amount : 0) - (l.debit_account === acct ? l.amount : 0), 0)
 
     // ════════ 1. 에이전시 연결 · 대신 등록 ════════
-    R.section('1. 에이전시 — 매장 연결(수수료 10%) · 이용권 대신 등록')
+    R.section('1. 에이전시 — 매장 연결(직접 10% → 에이전시 운영 5%) · 이용권 대신 등록')
     await ensureAgencyConsoleTables(DB)
     // 번호 1 은 유어딜 운영사 에이전시(직접 10% · 몫 없음 — `PLATFORM_OPERATOR_AGENCY_IDS`)라 시험 에이전시는 그 뒤 번호로 만든다.
     for (const id of PLATFORM_OPERATOR_AGENCY_IDS) insert(raw, 'agency_accounts', { id, name: `운영사-${id}`, kind: 'business', status: 'active' })
@@ -135,7 +135,8 @@ describe('지급 한 주기 — 에이전시 몫 · 인플루언서 현금 · �
     const link = q1<{ status: string }>(raw, 'SELECT status FROM agency_store_links WHERE agency_id = ? AND seller_id = ?', AGENCY, SELLER)
     R.check('사장님이 영입 링크 수락 → 연결(active)', acc.status === 200 && link?.status === 'active', `${fail(acc)} ${JSON.stringify(link)}`)
     const chAfter = q1<{ value: string }>(raw, "SELECT value FROM seller_meta WHERE seller_id = ? AND key = 'store_channel'", SELLER)?.value
-    R.note(`에이전시 연결 뒤 매장의 수수료 구분: ${chAfter} (직접 10% / 중개 5%)`)
+    // 🏪 2026-11-29 맡긴 순간 에이전시 운영(5%) — 종전엔 direct 로 남아 10% 가 떼였다(휴일도 부산점 실사례 · `agency-link-channel.ts`).
+    R.check('에이전시에 맡기면 매장 구분이 에이전시 운영(brokered)으로 바뀐다', chAfter === 'brokered', String(chAfter))
     const seat = await call('POST', `/api/agency-console/stores/${SELLER}/seat`, aTok)
     const seatTok = String((seat.data as { seller_token?: string }).seller_token || '')
     const ap = await call('POST', '/api/seller/products', seatTok, productBody('에이전시가 올린 식사 이용권', 60000))
@@ -220,9 +221,9 @@ describe('지급 한 주기 — 에이전시 몫 · 인플루언서 현금 · �
       const storePayout = q1<{ id: number; amount: number; status: string }>(raw, "SELECT id, amount, status FROM payouts WHERE payee_type IN ('store_owner','seller') AND payee_id = ?", String(SELLER))
       R.note(`주간 지급 생성: ${JSON.stringify(gen).slice(0, 200)} → 매장 지급 ${JSON.stringify(storePayout)}`)
       const merchantIn = ledger().filter((l) => l.credit_account === `merchant:${SELLER}`).reduce((n, l) => n + l.amount, 0)
-      R.check('환불된 G2 의 에이전시 몫은 매장이 물지 않는다 — 매장 지급 150,000원 = 번 돈 162,000 − 쓴 이용권의 몫 12,000', !!storePayout && merchantIn === 162000 && storePayout.amount === 150000,
+      R.check('환불된 G2 의 에이전시 몫은 매장이 물지 않는다 — 매장 지급 159,000원 = 번 돈 171,000(수수료 5%) − 쓴 이용권의 몫 12,000', !!storePayout && merchantIn === 171000 && storePayout.amount === 159000,
         `매장 지급 ${storePayout?.amount} · 번 돈 ${merchantIn}`)
-      R.check('돈이 맞는다: 손님 결제 240,000 − 환불 60,000 = 매장 150,000 + 에이전시 12,000 + 유어딜 18,000', acctNet('platform:revenue') === 18000 && acctNet('platform:escrow') === 0, `유어딜 수입 ${acctNet('platform:revenue')} · 보관금 ${acctNet('platform:escrow')}`)
+      R.check('돈이 맞는다: 손님 결제 240,000 − 환불 60,000 = 매장 159,000 + 에이전시 12,000 + 유어딜 9,000(5%)', acctNet('platform:revenue') === 9000 && acctNet('platform:escrow') === 0, `유어딜 수입 ${acctNet('platform:revenue')} · 보관금 ${acctNet('platform:escrow')}`)
 
       // ════════ 6. 매장 지급 한 주기 ════════
       R.section('6. 매장 주간 지급 — 승인 → 송금 완료 → 다음 주')

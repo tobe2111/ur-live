@@ -127,6 +127,7 @@ import { giftsRoutes } from '../features/gifts/api/gifts.routes';
 import { fundingRoutes } from '../features/funding/api/funding.routes';
 import { sellerPinRoutes } from '../features/seller/api/seller-pin.routes';
 import { sellerOrdersRoutes } from '../features/seller/api/seller-orders.routes';
+import { sellerUnusableDatesRoutes } from '../features/seller/api/seller-unusable-dates.routes'; // 🚫📅 2026-11-29 이용권 사용 불가 날짜
 import { sellerGbRoutes } from '../features/seller/api/seller-gb.routes';
 import { sellerAnalyticsRoutes } from '../features/seller/api/seller-analytics.routes';
 import { sellerOnboardingRoutes } from '../features/seller/api/seller-onboarding.routes';
@@ -1658,6 +1659,7 @@ app.route('/api/gifts', giftsRoutes);
 // 🛡️ 2026-04-28: 라이브 펀딩 (와디즈 모델 — 셀러 PB 사전 펀딩)
 app.route('/api/funding', fundingRoutes);
 app.route('/api/seller', sellerPinRoutes);
+app.route('/api/seller', sellerUnusableDatesRoutes);
 app.route('/api/seller', sellerOrdersRoutes);
 app.route('/api/seller/analytics', sellerAnalyticsRoutes);
 // 🗑️ 2026-07-07 (라이브커머스 제거 2/N): /api/seller/streams·/api/seller/viewers 마운트 제거.

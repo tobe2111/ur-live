@@ -4,6 +4,7 @@
  *   - 유효기간 기본 = 제한 없음(2026-08-22 대표 정책: 미설정 = 무기한). 토글로만 날짜 설정.
  */
 import { useTranslation } from '@/lib/i18n-lite'
+import UnusableDatesField from './UnusableDatesField'
 import { Users } from 'lucide-react'
 import CardPreview from './CardPreview'
 import type { VoucherForm } from './voucher-form'
@@ -11,7 +12,7 @@ import { DateInput } from '@/components/ui/date-input'
 
 interface Props {
   form: VoucherForm
-  update: (key: string, value: string | number) => void
+  update: (key: string, value: string | number | string[]) => void
   showAdvanced: boolean
   setShowAdvanced: (fn: (v: boolean) => boolean) => void
 }
@@ -86,29 +87,34 @@ export default function SaleSettingsStep({ form, update, showAdvanced, setShowAd
             </div>
           </div>
 
-          {/* ⚙️ 고급 설정 — 약관 + 예약 링크 접기 */}
-          <button
-            type="button"
-            onClick={() => setShowAdvanced(v => !v)}
-            className="w-full flex items-center justify-between py-2 px-3 bg-gray-50 hover:bg-gray-100 rounded-lg text-sm font-medium text-gray-700 transition"
-          >
-            <span>고급 설정 (이용약관 · 예약 링크)</span>
-            <span className="text-xs text-gray-400">{showAdvanced ? '접기 ▲' : '펼치기 ▼'}</span>
-          </button>
-
-          {showAdvanced && (
-          <>
+          {/* 📋 2026-11-29 이용 조건을 접힘 밖으로 — 손님 화면 '유의사항'은 이 칸에서 나온다. 접혀 있어서 사장님들이
+              조건을 '설명' 칸(손님 화면 '상품 구성')에 적었고, 유의사항엔 기본 문구만 보였다(휴일도 부산점 실사례). */}
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-1">{t('seller.mealVoucher.usageTerms')}</label>
             <textarea
               value={form.voucher_terms}
               onChange={e => update('voucher_terms', e.target.value)}
               placeholder={t('seller.mealVoucher.usageTermsPlaceholder')}
-              rows={2}
+              rows={3}
               className="w-full px-3 py-2.5 border border-gray-300 rounded-lg text-sm text-gray-900 focus:border-brand focus:outline-none resize-none"
             />
+            <p className="mt-1 text-[12px] text-gray-500">{t('seller.mealVoucher.usageTermsHint', { defaultValue: "손님 화면 '유의사항'에 한 줄씩 보여요. 줄을 바꿔 여러 개 적을 수 있어요." })}</p>
           </div>
 
+          <UnusableDatesField value={form.unusable_dates} onChange={(d) => update('unusable_dates', d)} />
+
+          {/* ⚙️ 고급 설정 — 약관 + 예약 링크 접기 */}
+          <button
+            type="button"
+            onClick={() => setShowAdvanced(v => !v)}
+            className="w-full flex items-center justify-between py-2 px-3 bg-gray-50 hover:bg-gray-100 rounded-lg text-sm font-medium text-gray-700 transition"
+          >
+            <span>고급 설정</span>
+            <span className="text-xs text-gray-400">{showAdvanced ? '접기 ▲' : '펼치기 ▼'}</span>
+          </button>
+
+          {showAdvanced && (
+          <>
           {/* 🗓️ 2026-11-03: 외부 예약 링크는 '예약 방식'(`BookingModeSection`)으로 옮겼다 — 바로 사용 · 시간 예약 · 외부 예약 중 하나. */}
           {/* 즉시판매 단일가 모델 안내 */}
           <div className="border-t border-gray-200 pt-4">

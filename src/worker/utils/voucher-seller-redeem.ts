@@ -19,6 +19,7 @@
 import { GIFT_PENDING_USE_BLOCKED, noPendingGiftSql, voucherHasPendingGift } from './voucher-gift'
 import { canStoreRedeemProduct } from './brand-wide-redeem'
 import { recordVoucherRedeemStore, settlementMerchantFor } from './brand-cross-owner'
+import { unusableDateBlock } from './voucher-unusable-dates'
 import { markStayBookingUsed, stayLinkForVoucher, stayRedeemBlock, type StayVoucherLink } from '../../features/group-buy/api/stay-voucher-unify'
 
 export const SELLER_REDEEM_CODE_RE = /^[A-Za-z0-9-]{4,64}$/
@@ -92,6 +93,9 @@ export async function checkVoucherForStore(
     const block = stayRedeemBlock(stay, { afterManual: opts.stayAfterManual })
     if (block) return { ok: false, status: 409, error: block }
   }
+  // 🚫📅 2026-11-29 사장님이 고른 사용 불가 날짜(한국 날짜) — 그날은 스캔·챗봇 모두 막는다.
+  const blockedToday = await unusableDateBlock(DB, { productId: voucher.product_id })
+  if (blockedToday) return { ok: false, status: 409, error: blockedToday }
   return { ok: true, voucher, stay }
 }
 

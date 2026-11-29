@@ -2396,7 +2396,7 @@
       "voucherInfo": "이용권 정보",
       "voucherNameLabel": "이용권 이름",
       "voucherNamePlaceholder": "예: [강남맛집] 2인 코스 이용권",
-      "descriptionPlaceholder": "이용권 상세 설명 (메뉴, 이용 조건 등)",
+      "descriptionPlaceholder": "구성·메뉴 소개 (손님 화면 '상품 구성'에 보여요. 사용 조건은 아래 '이용 조건' 칸에)",
       "sellingPrice": "판매가 (원)",
       "originalPrice": "정가 (원)",
       "discountLabel": "할인",
@@ -2413,6 +2413,7 @@
       "voucherExpiry": "이용권 유효기간",
       "usageTerms": "이용 조건",
       "usageTermsPlaceholder": "예: 주말 사용 불가, 1인 1매 한정, 다른 쿠폰과 중복 불가",
+      "usageTermsHint": "손님 화면 '유의사항'에 한 줄씩 보여요. 줄을 바꿔 여러 개 적을 수 있어요.",
       "preview": "미리보기",
       "originalPriceShort": "정가",
       "discount": "할인",
@@ -2481,7 +2482,12 @@
       "channelSaved": "운영 방식을 저장했어요",
       "channelSaveFailed": "운영 방식을 저장하지 못했어요",
       "seedingSaveFailed": "무상 체험 설정은 저장하지 못했어요. 매장 요청함에서 다시 켜 주세요",
-      "defaultExpiry": "기본 기한(구매일로부터 12개월)"
+      "defaultExpiry": "기본 기한(구매일로부터 12개월)",
+      "unusableDates": "사용 불가 날짜",
+      "unusableDatesAdd": "추가",
+      "unusableDatesRemove": "{{date}} 빼기",
+      "unusableDatesHint": "고른 날에는 QR 사용처리가 되지 않아요. 손님 화면에도 그 날짜가 보여요.",
+      "unusableDatesSaveFailed": "저장하지 못했어요. 다시 시도해 주세요."
     },
     "analyticsTitle": "매출 분석",
     "revenueChart": "매출 차트",
@@ -7189,7 +7195,8 @@
       "validityValue": "구매일로부터 12개월",
       "expiryMax": "최대 구매일로부터 12개월",
       "callBookingTitle": "방문 전 예약 필요",
-      "callBookingDesc": "구매 후 매장에 전화해 날짜를 정해요. 구매하면 전화 버튼이 바로 나와요."
+      "callBookingDesc": "구매 후 매장에 전화해 날짜를 정해요. 구매하면 전화 버튼이 바로 나와요.",
+      "unusableDatesTitle": "사용할 수 없는 날"
     },
     "seller": {
       "verified": "검증 셀러",

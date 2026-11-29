@@ -2365,7 +2365,7 @@
       "voucherInfo": "食事券情報",
       "voucherNameLabel": "食事券名",
       "voucherNamePlaceholder": "例：【江南レストラン】2名コース食事券",
-      "descriptionPlaceholder": "食事券の詳細説明（メニュー、利用条件など）",
+      "descriptionPlaceholder": "内容・メニュー紹介（お客様画面の「商品構成」に表示。利用条件は下の「利用条件」欄へ）",
       "sellingPrice": "販売価格（ウォン）",
       "originalPrice": "定価（ウォン）",
       "discountLabel": "割引",
@@ -2382,6 +2382,7 @@
       "voucherExpiry": "食事券有効期限",
       "usageTerms": "利用条件",
       "usageTermsPlaceholder": "例：週末利用不可、1人1枚限り、他クーポン併用不可",
+      "usageTermsHint": "お客様画面の「注意事項」に1行ずつ表示されます。改行で複数書けます。",
       "preview": "プレビュー",
       "originalPriceShort": "定価",
       "discount": "割引",
@@ -2450,7 +2451,12 @@
       "channelSaved": "運営方式を保存しました",
       "channelSaveFailed": "運営方式を保存できませんでした",
       "seedingSaveFailed": "無料体験の設定を保存できませんでした。店舗のリクエスト画面でもう一度オンにしてください",
-      "defaultExpiry": "標準期限(購入日から12か月)"
+      "defaultExpiry": "標準期限(購入日から12か月)",
+      "unusableDates": "利用不可日",
+      "unusableDatesAdd": "追加",
+      "unusableDatesRemove": "{{date}}を外す",
+      "unusableDatesHint": "選んだ日はQRの使用処理ができません。お客様の画面にも表示されます。",
+      "unusableDatesSaveFailed": "保存できませんでした。もう一度お試しください。"
     },
     "addProduct": "Add Product",
     "deleteProduct": "Delete Product",
@@ -7171,7 +7177,8 @@
       "defaultTermNoRefund": "[TODO:ja] 잔액은 환불되지 않으니 한 번에 사용하시길 권장해요.",
       "validity": "有効期限",
       "validityValue": "購入日から12か月",
-      "expiryMax": "最長で購入日から12か月"
+      "expiryMax": "最長で購入日から12か月",
+      "unusableDatesTitle": "利用できない日"
     },
     "seller": {
       "verified": "[TODO:ja] 검증 셀러",

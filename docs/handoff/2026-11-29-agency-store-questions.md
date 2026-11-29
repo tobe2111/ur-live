@@ -1,0 +1,16 @@
+# 2026-11-29 · 에이전시(wangja_ppoya) 질문 처리 — 요율 · 사용 불가 날짜 · 이용 조건 칸
+
+## 완료분
+- 라이브: 휴일도 부산점(seller 30) 채널 direct → brokered(5%). 결재 기록 `docs/decisions/2026-11-29-agency-link-brokered-and-unusable-dates.md`.
+- 코드(이 PR): 에이전시가 맡으면 brokered(`agency-link-channel.ts`) · 사용 불가 날짜(`shared/voucher-unusable-dates.ts`, 워커 `voucher-unusable-dates.ts`,
+  설정 API `seller-unusable-dates.routes.ts`, 화면 `UnusableDatesField.tsx`, 손님 표시 `UsageGuide`) · 이용 조건 칸 접힘 밖으로.
+- 가드 `src/tests/unit/voucher-unusable-dates-2026-11-29.test.ts`(10건, 되돌려-검증 확인).
+
+## 틀렸던 판단
+- 처음엔 "초대 링크로 들어온 매장만" 고치면 된다고 봤는데 맡김이 시작되는 길이 셋이었다(링크 · 링크로 대기 수락 · 에이전시 화면 수락).
+- `payout-cycle-full` 시험이 "에이전시 연결 뒤에도 10%" 를 기대값으로 박고 있었다 — 작성자가 note 로만 남긴 상태였다.
+
+## 남은 것
+- 휴일도 부산점 상품 3123 의 조건 문구는 '설명' 칸에 있다 — 사장님이 '이용 조건' 칸에 다시 적고 사용 불가 날짜에서 12월 25일을 고르면 된다.
+- 데모 딜 약 150개의 '응모' 배지(에이전시가 "사장님들이 실제 진행 중인지 물을 것" 이라고 우려) — 대표 판단 대기.
+- 에이전시 연결이 끝날 때(ended) 채널을 되돌리는 규칙은 없다(이번 범위 밖).

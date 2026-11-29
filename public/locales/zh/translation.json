@@ -2365,7 +2365,7 @@
       "voucherInfo": "餐券信息",
       "voucherNameLabel": "餐券名称",
       "voucherNamePlaceholder": "例：[江南餐厅] 2人套餐券",
-      "descriptionPlaceholder": "餐券详细描述（菜单、使用条件等）",
+      "descriptionPlaceholder": "内容·菜单介绍（显示在顾客页面「商品构成」。使用条件请填写在下方「使用条件」）",
       "sellingPrice": "售价（韩元）",
       "originalPrice": "原价（韩元）",
       "discountLabel": "折扣",
@@ -2382,6 +2382,7 @@
       "voucherExpiry": "餐券有效期",
       "usageTerms": "使用条件",
       "usageTermsPlaceholder": "例：周末不可使用、每人限1张、不可与其他优惠叠加",
+      "usageTermsHint": "将逐行显示在顾客页面「注意事项」中。换行可填写多条。",
       "preview": "预览",
       "originalPriceShort": "原价",
       "discount": "折扣",
@@ -2450,7 +2451,12 @@
       "channelSaved": "已保存运营方式",
       "channelSaveFailed": "无法保存运营方式",
       "seedingSaveFailed": "未能保存免费体验设置，请在门店申请页面重新开启",
-      "defaultExpiry": "默认期限(自购买日起12个月)"
+      "defaultExpiry": "默认期限(自购买日起12个月)",
+      "unusableDates": "不可使用日期",
+      "unusableDatesAdd": "添加",
+      "unusableDatesRemove": "移除{{date}}",
+      "unusableDatesHint": "所选日期无法核销二维码，顾客页面也会显示。",
+      "unusableDatesSaveFailed": "保存失败，请重试。"
     },
     "addProduct": "Add Product",
     "deleteProduct": "Delete Product",
@@ -7171,7 +7177,8 @@
       "defaultTermNoRefund": "[TODO:zh] 잔액은 환불되지 않으니 한 번에 사용하시길 권장해요.",
       "validity": "有效期",
       "validityValue": "自购买日起12个月",
-      "expiryMax": "最长自购买日起12个月"
+      "expiryMax": "最长自购买日起12个月",
+      "unusableDatesTitle": "不可使用日期"
     },
     "seller": {
       "verified": "[TODO:zh] 검증 셀러",

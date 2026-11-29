@@ -8,6 +8,8 @@
  */
 import { useTranslation } from '@/lib/i18n-lite'
 import { DateInput } from '@/components/ui/date-input'
+import { useParams } from 'react-router-dom'
+import UnusableDatesField from '../seller-meal-voucher/UnusableDatesField'
 
 type VoucherFormData = {
   restaurant_name: string
@@ -29,6 +31,7 @@ export default function VoucherFields({
   onChange: (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => void
 }) {
   const { t } = useTranslation()
+  const { id: productId } = useParams<{ id: string }>()
   const handleChange = onChange
   return (
     <div className="bg-white border border-rule rounded-xl p-4 space-y-3">
@@ -49,6 +52,8 @@ export default function VoucherFields({
         <label className="block text-sm font-medium text-gray-700 mb-1">{t('seller.products.voucherTerms')}</label>
         <input name="voucher_terms" value={formData.voucher_terms} onChange={handleChange} className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm text-gray-900" />
       </div>
+      {/* 🚫📅 2026-11-29 사용 불가 날짜 — 이 칸은 넣고 빼는 즉시 저장된다(상품 저장 버튼과 별개). */}
+      <UnusableDatesField productId={Number(productId) || null} />
       <div className="grid grid-cols-2 gap-3">
         <div>
           <label className="block text-sm font-medium text-gray-700 mb-1">{t('seller.products.expiryDate')}</label>
