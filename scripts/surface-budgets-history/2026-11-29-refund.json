@@ -1,0 +1,10 @@
+{
+  "date": "2026-11-29",
+  "reason": "이용권 사용 불가 날짜 — 손님 상세 이용 안내에 날짜 표시(UsageGuide + shared/voucher-unusable-dates). refund 화면이 상세 청크(lz-gbDetail)를 함께 받아 +1.7KB",
+  "surfaces": [
+    "refund"
+  ],
+  "changes": [
+    "refund: 218.5 → 220.2 KB (+1.7, 허용 1.5) · 늘어난 것: lz-gbDetail.js +0.9, app-utils.js +0.6"
+  ]
+}

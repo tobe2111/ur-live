@@ -81,3 +81,19 @@ describe('에이전시가 맡으면 에이전시 운영(5%)', () => {
       .toMatch(/if \(to === 'active'\) await markStoreBrokeredForAgency\(DB, row\.seller_id, me\.agencyId\)/)
   })
 })
+
+describe('에이전시 이름을 바꾸면 마이 제목도 바뀐다(저장된 프로필 갱신)', () => {
+  it('로그인 때 저장한 옛 이름을 서버 최신값으로 덮는다', async () => {
+    const { refreshStoredAgencyProfile, PROFILE_KEY } = await import('@/pages/agency-console/agency-api')
+    const { readAgencyProfileLite } = await import('@/lib/agency-presence')
+    const staff = { id: 2, name: '현정', email: 'a@example.test', role: 'admin' }
+    localStorage.setItem(PROFILE_KEY, JSON.stringify({ staff, agency: { id: 2, name: '뽀야네 하우스' } }))
+    const changed = refreshStoredAgencyProfile({ staff, agency: { id: 2, name: 'wangja_ppoya' } } as never)
+    expect(changed).toBe(true)
+    expect(readAgencyProfileLite()?.agencyName).toBe('wangja_ppoya')
+    localStorage.removeItem(PROFILE_KEY)
+  })
+  it('마이 에이전시 구역이 /me 응답 뒤 그 함수를 부른다', () => {
+    expect(read('src/pages/agency-console/AgencySection.tsx')).toMatch(/refreshStoredAgencyProfile\(\{ staff: m\.data\.staff, agency: m\.data\.agency \}\)/)
+  })
+})

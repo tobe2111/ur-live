@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import { confirmDialog } from '@/components/ui/confirm-dialog'
 import { toast } from '@/hooks/useToast'
-import { markAgencyLoggedOut } from '@/lib/agency-presence'
+import { markAgencyLoggedOut, announceAgencyPresence } from '@/lib/agency-presence'
 import { SectionTitle } from '@/pages/user-profile/list-grammar'
 import Sheet from '@/pages/user-profile/seller-section/Sheet'
 import { AgencyStaffPanel, type StaffRow } from './AgencyStaffPanel'
@@ -12,7 +12,7 @@ import { AgencyStoresPanel, FlatRow } from './AgencyStoresPanel'
 import { WalletIcon, PeopleIcon, InfoIcon, PersonIcon, LogOutIcon } from '@/components/icons/urdeal-icons'
 import AgencyPayoutSheet, { payoutRowHint, type AgencyPayoutsResponse } from './AgencyPayoutSheet'
 import {
-  AGENCY_TOOL_PARAM, agencyRequest, clearAgencySession, readAgencyProfile,
+  AGENCY_TOOL_PARAM, agencyRequest, clearAgencySession, readAgencyProfile, refreshStoredAgencyProfile,
   type AgencyInfo, type AgencyStaffInfo,
 } from './agency-api'
 
@@ -70,6 +70,7 @@ export default function AgencySection({ stacked = false, headless = false, ownSe
     if (m.status === 401 || s.status === 401) { onSessionEnd('expired'); return }
     if (!m.ok || !s.ok) { setLoadError(m.data.error || s.data.error || '불러오지 못했어요.'); return }
     setMe({ staff: m.data.staff, agency: m.data.agency })
+    if (refreshStoredAgencyProfile({ staff: m.data.staff, agency: m.data.agency })) announceAgencyPresence() // 🔄 바뀐 이름을 마이 제목에도
     setStaff(s.data.staff)
     setCanManage(!!s.data.canManage)
     setPayouts(p.ok ? p.data : null)
