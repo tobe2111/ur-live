@@ -685,5 +685,21 @@
     "topic_tag": "블로그체험단",
     "tformat": "operator",
     "cta": "creator:guide"
+  },
+  {
+    "id": "18207110059331056",
+    "platform": "threads",
+    "track": "merchant",
+    "topic": "첫 이용권 초안은 저희가 만들어 드림: 사장님은 확인하고 승인만",
+    "hook": "headline",
+    "series": "encore",
+    "date_kst": "2026-11-29",
+    "encore_of": "18130625779843400",
+    "len": "2",
+    "slot": "21:30",
+    "media": "text",
+    "topic_tag": "식당창업",
+    "tformat": "myth",
+    "cta": "merchant:guide"
   }
 ]
