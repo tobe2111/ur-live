@@ -25,3 +25,7 @@
   주소는 새 표 `agency_profile_media` — `agency_accounts` 컬럼 추가 없음). `/me` 의 `agency.avatarUrl` · 초대/제휴 링크 GET 의 `agencyAvatar`.
   화면: `AgencyAvatar`(사진/첫 글자) — 마이 머리 · 에이전시 정보(`AgencyAvatarField` 올리기·내리기) · 초대 링크 화면.
 - 시험 `agency-avatar-2026-11-29.test.ts`(실제 라우트 + 라이브 구조 DB + 가짜 R2, 되돌려-검증 확인).
+
+## 2026-11-29 후속 — 유효기간 괄호 (에이전시 *"12/31로 정해 둔 상품이라 12개월 동안 쓸 수 있는 걸로 헷갈리실 것 같아요"*)
+- `UsageGuide`: 매장이 정한 날짜가 12개월 상한 안이면 "(최대 구매일로부터 12개월)" 을 빼고 "12월 31일까지 사용" 만. 상한보다 먼 날짜면 괄호 유지(실제 기한이 12개월이라). 날짜 없음은 그대로.
+- 시험 `usage-guide-expiry-paren-2026-11-29.test.tsx`(되돌려-검증 확인).
