@@ -25,6 +25,7 @@ import { isSeatableStoreStatus } from '@/shared/seller-status'
 import { rateLimit } from '@/worker/middleware/rate-limit'
 import { safeError } from '@/worker/utils/safe-error'
 import { invalidateStoreSeatCache } from '@/worker/utils/store-seat-guard'
+import { markStoreBrokeredForAgency } from '@/worker/utils/agency-link-channel'
 import { ensureAgencyConsoleTables, AGENCY_STORE_INVITE_DAYS, staffStoreAccessSql, activeStoreScopeSql } from './agency-schema'
 import { requireAgencyStaff, newLinkToken, type AgencyStaffContext } from './agency-session'
 import { frontendBase } from './agency-auth.routes'
@@ -124,6 +125,7 @@ async function decide(
   ).bind(me.staffId, linkId, me.agencyId, from).run()
   if ((r.meta?.changes ?? 0) === 0) return c.json({ success: false, error: '이미 처리된 요청이에요.' }, 409)
   // 📊 내려놓으면 우리 이용권은 사장님께 돌아간다 — 그동안의 판매는 맡은 기간 기록에 남아 우리 성과로 계속 보인다.
+  if (to === 'active') await markStoreBrokeredForAgency(DB, row.seller_id, me.agencyId) // 🏪 맡은 순간 = 에이전시 운영(5%)
   if (to === 'ended') { await releaseAgencyProducts(DB, row.seller_id, me.agencyId); invalidateStoreSeatCache(DB, row.seller_id) }
   return { row }
 }

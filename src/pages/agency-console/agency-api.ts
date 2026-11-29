@@ -63,6 +63,24 @@ export function readAgencyProfile(): { staff: AgencyStaffInfo; agency: AgencyInf
   return null
 }
 
+/**
+ * 🔄 2026-11-29 저장해 둔 에이전시 프로필을 서버 최신값으로 덮는다 — 종전엔 **로그인할 때 한 번만** 적혀서,
+ * 에이전시 이름을 바꿔도 마이 제목(`useAgencyPresence` → `readAgencyProfileLite`)이 옛 이름을 계속 보였다
+ * (실사례: 11-26 'wangja_ppoya' 로 바꿨는데 그 전에 로그인한 네이버 앱 마이는 '뽀야네 하우스'). 저장돼 있던 곳에만 쓴다.
+ */
+export function refreshStoredAgencyProfile(p: { staff: AgencyStaffInfo; agency: AgencyInfo }): boolean {
+  let changed = false
+  for (const s of stores()) {
+    try {
+      const raw = s.getItem(PROFILE_KEY)
+      if (!raw) continue
+      const next = JSON.stringify({ staff: p.staff, agency: p.agency })
+      if (raw !== next) { s.setItem(PROFILE_KEY, next); changed = true }
+    } catch { /* 막힌 저장소 — 이번 화면은 서버 값으로 그린다 */ }
+  }
+  return changed
+}
+
 export function clearAgencySession(): void {
   for (const s of stores()) {
     try { s.removeItem(AGENCY_TOKEN_KEY); s.removeItem(PROFILE_KEY); s.removeItem(AGENCY_KAKAO_UID_KEY) } catch { /* 무시 */ }

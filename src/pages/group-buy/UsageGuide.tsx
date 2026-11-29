@@ -31,6 +31,7 @@ import { ClockIcon } from '@/components/icons/urdeal-icons'
 import RedeemHowTo from './RedeemHowTo'
 import { useTranslation } from '@/lib/i18n-lite'
 import { VOUCHER_VALIDITY_LABEL } from '@/shared/voucher-validity'
+import { normalizeUnusableDates, upcomingUnusableDates, unusableDateLabel } from '@/shared/voucher-unusable-dates'
 
 const DEFAULT_TERMS: ReadonlyArray<readonly [string, string]> = [
   ['pass.usageGuide.defaultTermNoStacking', '현장에서 추가 할인이나 다른 쿠폰과 중복 적용되지 않아요.'],
@@ -38,13 +39,16 @@ const DEFAULT_TERMS: ReadonlyArray<readonly [string, string]> = [
 ]
 
 export default function UsageGuide({
-  voucherExpiry, voucherTerms, callBooking,
-}: { voucherExpiry?: string | null; voucherTerms?: string | null; callBooking?: boolean }) {
+  voucherExpiry, voucherTerms, callBooking, unusableDates,
+}: { voucherExpiry?: string | null; voucherTerms?: string | null; callBooking?: boolean; unusableDates?: string[] | null }) {
   const { t } = useTranslation()
   const expiry = voucherExpiry ? safeDate(voucherExpiry)?.toLocaleDateString('ko-KR') : null
   const terms = voucherTerms
     ? voucherTerms.split('\n').map(s => s.trim()).filter(Boolean)
     : DEFAULT_TERMS.map(([key, ko]) => t(key, { defaultValue: ko }))
+  // 🚫📅 2026-11-29 사장님이 고른 사용 불가 날짜 — 지난 날은 빼고, 사기 전에 보이게 유효기간 바로 아래에.
+  const now = Date.now()
+  const offDays = upcomingUnusableDates(normalizeUnusableDates(unusableDates ?? []), now)
 
   return (
     <div style={{ padding: '20px 16px' }}>
@@ -55,6 +59,12 @@ export default function UsageGuide({
           ? <span><b className="font-medium" style={{ color: 'var(--gbd-ink)' }}>{expiry}</b>{t('pass.usageGuide.expiryUntil', { defaultValue: '까지 사용' })} ({t('pass.usageGuide.expiryMax', { defaultValue: `최대 ${VOUCHER_VALIDITY_LABEL}` })})</span>
           : <span>{t('pass.usageGuide.validity', { defaultValue: '유효기간' })} <b className="font-medium" style={{ color: 'var(--gbd-ink)' }}>{t('pass.usageGuide.validityValue', { defaultValue: VOUCHER_VALIDITY_LABEL })}</b></span>}
       </p>
+      {offDays.length > 0 && (
+        <p className="mt-2 text-[13px] leading-[1.5]" style={{ color: 'var(--gbd-sub)' }} data-unusable-dates-notice>
+          <b className="font-medium" style={{ color: 'var(--gbd-ink)' }}>{t('pass.usageGuide.unusableDatesTitle', { defaultValue: '사용할 수 없는 날' })}</b>
+          {' '}{offDays.map((d) => unusableDateLabel(d, now)).join(', ')}
+        </p>
+      )}
       {/* 📞 2026-11-23 전화 예약형 이용권 — 사기 전에 알린다(산 뒤에야 알면 안 된다). 그 밖의 이용권에선 안 그린다. */}
       {callBooking && (
         <p className="mt-2 text-[13px] leading-[1.5]" style={{ color: 'var(--gbd-sub)' }} data-call-booking-notice>

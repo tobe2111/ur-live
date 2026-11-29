@@ -1645,7 +1645,7 @@
       "voucherInfo": "Informations du bon",
       "voucherNameLabel": "Nom du bon",
       "voucherNamePlaceholder": "ex : [Restaurant Gangnam] Bon Repas Cours 2 personnes",
-      "descriptionPlaceholder": "Description détaillée du bon (menu, conditions, etc.)",
+      "descriptionPlaceholder": "Contenu / menu (affiché dans « Ce qui est inclus ». Les conditions vont dans « Conditions d'utilisation » ci-dessous)",
       "sellingPrice": "Prix de vente (KRW)",
       "originalPrice": "Prix original (KRW)",
       "discountLabel": "Remise",
@@ -1662,6 +1662,7 @@
       "voucherExpiry": "Date d'expiration du bon",
       "usageTerms": "Conditions d'utilisation",
       "usageTermsPlaceholder": "ex : Pas le week-end, 1 par personne, non cumulable avec d'autres coupons",
+      "usageTermsHint": "Affiché ligne par ligne dans « Remarques » côté client. Une ligne par condition.",
       "preview": "Aperçu",
       "originalPriceShort": "Original",
       "discount": "de réduction",
@@ -1730,7 +1731,12 @@
       "channelSaved": "Mode de gestion enregistré",
       "channelSaveFailed": "Impossible d’enregistrer le mode de gestion",
       "seedingSaveFailed": "Impossible d'enregistrer l'essai gratuit. Réactivez-le dans la boîte des demandes de votre boutique",
-      "defaultExpiry": "Par défaut (12 mois après l'achat)"
+      "defaultExpiry": "Par défaut (12 mois après l'achat)",
+      "unusableDates": "Dates indisponibles",
+      "unusableDatesAdd": "Ajouter",
+      "unusableDatesRemove": "Retirer {{date}}",
+      "unusableDatesHint": "Le QR ne peut pas être validé ces jours-là. Le client les voit aussi.",
+      "unusableDatesSaveFailed": "Échec de l'enregistrement. Réessayez."
     },
     "addProduct": "Add Product",
     "deleteProduct": "Delete Product",
@@ -7171,7 +7177,8 @@
       "defaultTermNoRefund": "[TODO:fr] 잔액은 환불되지 않으니 한 번에 사용하시길 권장해요.",
       "validity": "Validité",
       "validityValue": "12 mois après l'achat",
-      "expiryMax": "jusqu'à 12 mois après l'achat"
+      "expiryMax": "jusqu'à 12 mois après l'achat",
+      "unusableDatesTitle": "Inutilisable le"
     },
     "seller": {
       "verified": "[TODO:fr] 검증 셀러",

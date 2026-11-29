@@ -28,6 +28,7 @@ import { redeemByCounterSecret } from '../../../worker/utils/counter-redeem'
 import { findBrandBranchForVoucherCode } from '../../../worker/utils/brand-wide-redeem'
 import { recordVoucherRedeemStore, settlementMerchantFor } from '../../../worker/utils/brand-cross-owner'
 import { redeemVoucherForStore } from '../../../worker/utils/voucher-seller-redeem'
+import { unusableDateBlock } from '../../../worker/utils/voucher-unusable-dates'
 import { GIFTED_REFUND_BLOCKED, GIFT_PENDING_REFUND_BLOCKED, GIFT_PENDING_USE_BLOCKED, noPendingGiftSql, voucherHasPendingGift } from '../../../worker/utils/voucher-gift'
 
 export function registerVoucherEndpoints(router: Hono<{ Bindings: Env }>): void {
@@ -73,6 +74,7 @@ export function registerVoucherEndpoints(router: Hono<{ Bindings: Env }>): void 
       }
       // 🎁 2026-10-12 선물 중(받기 전) 잠금 — 친절한 문구용. 실제 문은 counter-redeem 의 CAS 술어다.
       if (await voucherHasPendingGift(DB, { code })) return c.json({ success: false, code: 'GIFT_PENDING', error: GIFT_PENDING_USE_BLOCKED }, 409)
+      { const ub = await unusableDateBlock(DB, { code }); if (ub) return c.json({ success: false, code: 'UNUSABLE_DATE', error: ub }, 409) } // 🚫📅 사장님이 고른 사용 불가 날짜
 
       // 만료된 바우처 선차단: 만료 기한이 지났다면 상태를 전이시킨 뒤 400 응답.
       // (CAS 조건에 만료 체크를 묶으면 만료 자체가 "PIN 오류"로 혼동될 수 있어 분리)
@@ -563,6 +565,7 @@ export function registerVoucherEndpoints(router: Hono<{ Bindings: Env }>): void 
         return c.json({ success: false, error: `이미 ${voucher.status} 상태` }, 400)
       }
       if (await voucherHasPendingGift(DB, { id: voucher.id })) return c.json({ success: false, code: 'GIFT_PENDING', error: GIFT_PENDING_USE_BLOCKED }, 409) // 🎁 선물 중 잠금
+      { const ub = await unusableDateBlock(DB, { productId: voucher.product_id }); if (ub) return c.json({ success: false, code: 'UNUSABLE_DATE', error: ub }, 409) } // 🚫📅 사용 불가 날짜
       { // 🏡 숙소 이용권은 부분 사용 개념이 없다 — 스캔(체크인) 또는 숙소 취소로만.
         const { stayLinkForVoucher, STAY_VOUCHER_CANCEL_ELSEWHERE } = await import('./stay-voucher-unify')
         if (await stayLinkForVoucher(DB, { id: voucher.id })) return c.json({ success: false, code: 'STAY_CANCEL', error: STAY_VOUCHER_CANCEL_ELSEWHERE }, 409)

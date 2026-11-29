@@ -2366,7 +2366,7 @@
       "voucherInfo": "Voucher Info",
       "voucherNameLabel": "Voucher Name",
       "voucherNamePlaceholder": "e.g.: [Gangnam Restaurant] 2-person Course Voucher",
-      "descriptionPlaceholder": "Detailed voucher description (menu, terms, etc.)",
+      "descriptionPlaceholder": "What's included / menu (shown as 'What's included'. Put conditions in 'Terms of Use' below)",
       "sellingPrice": "Selling Price (KRW)",
       "originalPrice": "Original Price (KRW)",
       "discountLabel": "Discount",
@@ -2383,6 +2383,7 @@
       "voucherExpiry": "Voucher Expiry Date",
       "usageTerms": "Terms of Use",
       "usageTermsPlaceholder": "e.g.: No weekends, limit 1 per person, no coupon stacking",
+      "usageTermsHint": "Shown line by line under 'Terms & notes' on the customer page. Use new lines for several items.",
       "preview": "Preview",
       "originalPriceShort": "Original",
       "discount": "off",
@@ -2451,7 +2452,12 @@
       "channelSaved": "Operating type saved",
       "channelSaveFailed": "Could not save the operating type",
       "seedingSaveFailed": "Couldn't save the free-trial setting. Please turn it on again in your store request inbox",
-      "defaultExpiry": "Default (12 months from purchase)"
+      "defaultExpiry": "Default (12 months from purchase)",
+      "unusableDates": "Unavailable dates",
+      "unusableDatesAdd": "Add",
+      "unusableDatesRemove": "Remove {{date}}",
+      "unusableDatesHint": "Vouchers cannot be redeemed on these dates. Customers see them too.",
+      "unusableDatesSaveFailed": "Couldn't save. Please try again."
     },
     "analyticsTitle": "Sales Analytics",
     "revenueChart": "Revenue Chart",
@@ -7193,7 +7199,8 @@
       "validityValue": "12 months from purchase",
       "expiryMax": "up to 12 months from purchase",
       "callBookingTitle": "Booking required",
-      "callBookingDesc": "After you buy, call the store to set a date. The call button appears right after purchase."
+      "callBookingDesc": "After you buy, call the store to set a date. The call button appears right after purchase.",
+      "unusableDatesTitle": "Not usable on"
     },
     "seller": {
       "verified": "Verified seller",

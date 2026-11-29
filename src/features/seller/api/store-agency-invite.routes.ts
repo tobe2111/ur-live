@@ -28,6 +28,7 @@ import { ensureAgencyConsoleTables } from '../../agency-console/api/agency-schem
 import { frontendBase } from '../../agency-console/api/agency-auth.routes'
 import { AGENCY_LINKS_PER_STORE_MAX } from './seller-agency-link.routes'
 import { setAgencyShare, setAgencyBudget } from '../../agency-console/api/agency-share'
+import { markStoreBrokeredForAgency } from '../../../worker/utils/agency-link-channel'
 
 export const storeAgencyInviteRoutes = new Hono<{ Bindings: Env }>()
 
@@ -94,13 +95,14 @@ async function entrustOne(
         `UPDATE agency_store_links SET status = 'active', accepted_at = datetime('now'), decided_by_staff_id = ?, updated_at = datetime('now')
           WHERE id = ? AND status = 'pending'`,
       ).bind(inv.created_by_staff_id, open.id).run()
-      if ((up.meta?.changes ?? 0) > 0) await applyInviteShare(DB, inv, sellerId, userId)
+      if ((up.meta?.changes ?? 0) > 0) { await applyInviteShare(DB, inv, sellerId, userId); await markStoreBrokeredForAgency(DB, sellerId, inv.agency_id) }
     }
     if (open) return { seller_id: sellerId, ok: true, already: open.status === 'active' }
     return { seller_id: sellerId, ok: false, error: '맡기지 못했어요. 잠시 뒤 다시 시도해 주세요.' }
   }
   await DB.prepare('UPDATE agency_store_invites SET use_count = use_count + 1 WHERE id = ?').bind(inv.id).run().catch(() => {})
   await applyInviteShare(DB, inv, sellerId, userId)
+  await markStoreBrokeredForAgency(DB, sellerId, inv.agency_id) // 🏪 맡긴 순간 = 에이전시 운영(5%)
   const store = await DB.prepare('SELECT business_name, name FROM sellers WHERE id = ? LIMIT 1')
     .bind(sellerId).first<{ business_name: string | null; name: string | null }>()
   return { seller_id: sellerId, ok: true, storeName: store?.business_name || store?.name || '매장' }

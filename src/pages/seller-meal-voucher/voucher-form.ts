@@ -50,6 +50,8 @@ export interface VoucherForm {
   /** 🗓️ 2026-08-22 대표 정책: 미설정('') = 무기한(expires_at NULL). 프리셋 강제 금지. */
   voucher_expiry: string
   voucher_terms: string
+  /** 🚫📅 2026-11-29 사용 불가 날짜(한국 날짜) — 상품 생성 뒤 `PUT …/unusable-dates` 로 따로 저장한다. */
+  unusable_dates: string[]
   group_buy_deadline: string
   store_verify_pin: string
   stock: number
@@ -99,7 +101,7 @@ export function emptyVoucherForm(): VoucherForm {
     category: 'meal_voucher', life_subcat: '',
     restaurant_name: '', restaurant_address: '', restaurant_phone: '',
     restaurant_lat: '', restaurant_lng: '',
-    voucher_expiry: '', voucher_terms: '',
+    voucher_expiry: '', voucher_terms: '', unusable_dates: [],
     group_buy_deadline: defaultDeadline(),
     store_verify_pin: '', stock: 100, max_per_person: 0, promo_pct: 0,
     kakao_place_url: '', external_booking_url: '', region_si: '', region_gu: '',
