@@ -18,3 +18,10 @@
 - 휴일도 부산점 상품 3123 의 조건 문구는 '설명' 칸에 있다 — 사장님이 '이용 조건' 칸에 다시 적고 사용 불가 날짜에서 12월 25일을 고르면 된다.
 - 데모 딜 약 150개의 '응모' 배지(에이전시가 "사장님들이 실제 진행 중인지 물을 것" 이라고 우려) — 대표 판단 대기.
 - 에이전시 연결이 끝날 때(ended) 채널을 되돌리는 규칙은 없다(이번 범위 밖).
+
+## 2026-11-29 후속 — 에이전시 프로필 사진 (대표 *"1. 응모 배지는 둬줘. 2. 응 만들어줘"*)
+- 응모 배지: **그대로 둔다**(대표 확정 — 다시 묻지 말 것).
+- 프로필 사진: `agency-avatar.routes.ts`(POST/DELETE `/api/agency-console/avatar`, 관리자만, 첫 바이트로 이미지 판정, R2 `uploads/agency-avatar`,
+  주소는 새 표 `agency_profile_media` — `agency_accounts` 컬럼 추가 없음). `/me` 의 `agency.avatarUrl` · 초대/제휴 링크 GET 의 `agencyAvatar`.
+  화면: `AgencyAvatar`(사진/첫 글자) — 마이 머리 · 에이전시 정보(`AgencyAvatarField` 올리기·내리기) · 초대 링크 화면.
+- 시험 `agency-avatar-2026-11-29.test.ts`(실제 라우트 + 라이브 구조 DB + 가짜 R2, 되돌려-검증 확인).

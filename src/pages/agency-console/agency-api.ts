@@ -19,7 +19,7 @@ export interface AgencyStaffInfo {
   /** kakao = 카카오로 만든 혼자 쓰는 계정(2026-10-26) · email = 이메일 계정. 옛 캐시엔 없을 수 있다. */
   loginKind?: 'kakao' | 'email'
 }
-export interface AgencyInfo { id: number; name: string; kind: 'business' | 'individual'; businessNumber?: string | null }
+export interface AgencyInfo { id: number; name: string; kind: 'business' | 'individual'; businessNumber?: string | null; avatarUrl?: string | null }
 export interface AgencyLoginPayload { token: string; expiresAt: number; staff: AgencyStaffInfo; agency: AgencyInfo }
 
 export interface AgencyResult<T = Record<string, unknown>> {

@@ -31,6 +31,7 @@ import {
   type AgencyKind, type AgencyTokenKind,
 } from './agency-schema'
 import { issueAgencyStaffToken, requireAgencyStaff, newLinkToken, type AgencyStaffContext } from './agency-session'
+import { readAgencyAvatar } from './agency-avatar.routes'
 
 type Bindings = {
   DB: D1Database; JWT_SECRET: string
@@ -390,6 +391,7 @@ agencyConsoleRoutes.get('/me', requireAgencyStaff(), async (c) => {
       id: row.agency_id, name: row.agency_name, kind: row.kind === 'individual' ? 'individual' : 'business',
       businessNumber: me.role === 'admin' ? row.business_number : null,
       isOperator: PLATFORM_OPERATOR_AGENCY_IDS.includes(Number(row.agency_id)), // 🏢 유어팀 직영 계정(등록 때 수수료 선택 칸)
+      avatarUrl: await readAgencyAvatar(c.env.DB, Number(row.agency_id)), // 🖼️ 2026-11-29 프로필 사진(없으면 null → 첫 글자)
     },
   })
 })
