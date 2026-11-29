@@ -10,6 +10,7 @@
  */
 import { useEffect, useState } from 'react'
 import api from '@/lib/api'
+import { DateInput } from '@/components/ui/date-input'
 import { getSellerToken } from '@/lib/seller-auth'
 import { useTranslation } from '@/lib/i18n-lite'
 import { normalizeUnusableDates, unusableDateLabel, kstDateOf, UNUSABLE_DATES_MAX } from '@/shared/voucher-unusable-dates'
@@ -60,7 +61,7 @@ export default function UnusableDatesField({ value, onChange, productId }: {
     <div data-unusable-dates>
       <label className="block text-sm font-medium text-gray-700 mb-1">{t('seller.mealVoucher.unusableDates', { defaultValue: '사용 불가 날짜' })}</label>
       <div className="flex gap-2">
-        <input
+        <DateInput
           type="date"
           value={pick}
           min={kstDateOf(Date.now())}
