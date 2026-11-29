@@ -51,7 +51,7 @@ export function AgencyAvatarField({ agency, onSaved }: { agency: AgencyInfo; onS
   }
 
   return (
-    <div className="flex items-center gap-4" data-agency-avatar-field>
+    <div className="flex items-center gap-3" data-agency-avatar-field>
       <AgencyAvatar name={agency.name} url={agency.avatarUrl} size={64} />
       <div className="flex flex-col gap-1">
         <span className="text-[13px] font-medium text-gray-700 dark:text-gray-200">프로필 사진</span>

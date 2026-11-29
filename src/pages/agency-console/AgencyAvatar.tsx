@@ -17,7 +17,7 @@ export default function AgencyAvatar({ name, url, size = 48 }: { name: string; u
   }
   return (
     <span style={{ ...box, fontSize: Math.round(size / 3) }} aria-hidden="true"
-      className="flex shrink-0 items-center justify-center rounded-full bg-brand-tint font-semibold text-brand-text">
+      className="flex shrink-0 items-center justify-center rounded-full bg-brand-tint font-medium text-brand-text">
       {(name || '에').slice(0, 1)}
     </span>
   )
