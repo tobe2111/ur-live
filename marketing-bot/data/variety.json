@@ -701,5 +701,42 @@
     "topic_tag": "식당창업",
     "tformat": "myth",
     "cta": "merchant:guide"
+  },
+  {
+    "id": "18133930048882214",
+    "platform": "instagram",
+    "track": "merchant",
+    "topic": "단말기·포스 연동 없음: 쓰던 스마트폰으로 손님 QR 찍기, 폰이 꺼진 손님은 매장 확인코드 6자리로",
+    "hook": "udal",
+    "media_set": "gen-2026-11-30-merchant",
+    "series": "myth-fact",
+    "date_kst": "2026-11-30",
+    "photo": "https://pixabay.com/get/gec6d9c8709d9e0aeda02873154b15993c04d31fedd42e8b5244aa3df227903b9d1b4c62a7109f97002ca09eb008ad2fdcb7868537eea2e45ef4eee9394151f49_1280.jpg",
+    "format": "1",
+    "slot": "21:30",
+    "media": "reel",
+    "cta": "merchant:signup"
+  },
+  {
+    "id": "18119018252023337",
+    "platform": "instagram_story",
+    "track": "merchant",
+    "series": "myth-fact",
+    "date_kst": "2026-11-30"
+  },
+  {
+    "id": "18036046775856017",
+    "platform": "threads",
+    "track": "merchant",
+    "topic": "단말기·포스 연동 없음: 쓰던 스마트폰으로 손님 QR 찍기, 폰이 꺼진 손님은 매장 확인코드 6자리로",
+    "hook": "udal",
+    "series": "myth-fact",
+    "date_kst": "2026-11-30",
+    "len": "1",
+    "slot": "21:30",
+    "media": "image",
+    "topic_tag": "자영업",
+    "tformat": "operator",
+    "cta": "merchant:signup"
   }
 ]
