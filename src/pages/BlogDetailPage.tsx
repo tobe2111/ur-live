@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { padMetaDescription, markdownSentences } from '@/shared/seo/meta-description-pad'
+import { padMetaDescription, markdownSentences } from '@/shared/meta-description-pad'
 import { ClockIcon, HomeIcon } from '@/components/icons/urdeal-icons'
 import { useParams, Link } from 'react-router-dom'
 import { useTranslation } from '@/lib/i18n-lite'

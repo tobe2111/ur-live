@@ -1,11 +1,11 @@
 /**
  * 📏 메타 설명 길이 보강 (2026-11-30 — Bing "메타 설명이 너무 짧다", 권장 150~160자)
  * 라이브 실측(bingbot UA): /pass 57~92자 · /map 76자 · 블로그 74자.
- * SSOT `src/shared/seo/meta-description-pad.ts`. 이 시험이 못 막는 것: 실제 라이브 HTML 길이(배포 뒤 bingbot UA 로 잰다).
+ * SSOT `src/shared/meta-description-pad.ts`. 이 시험이 못 막는 것: 실제 라이브 HTML 길이(배포 뒤 bingbot UA 로 잰다).
  */
 import { describe, it, expect } from 'vitest'
 import { readFileSync } from 'node:fs'
-import { padMetaDescription, markdownSentences, META_DESC_MAX } from '@/shared/seo/meta-description-pad'
+import { padMetaDescription, markdownSentences, META_DESC_MAX } from '@/shared/meta-description-pad'
 import { passDetailDescription } from '@/shared/seo/detail-description'
 import { buildBlogPostMeta } from '@/features/blog/api/blog-ssr-meta'
 import { CONSUMER_SURFACE_SEO } from '@/shared/seo/consumer-surfaces'
