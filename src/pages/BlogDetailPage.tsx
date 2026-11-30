@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { padMetaDescription, markdownSentences } from '@/shared/seo/meta-description-pad'
 import { ClockIcon, HomeIcon } from '@/components/icons/urdeal-icons'
 import { useParams, Link } from 'react-router-dom'
 import { useTranslation } from '@/lib/i18n-lite'
@@ -152,7 +153,7 @@ export default function BlogDetailPage() {
       <ReadingBar />
       <SEO
         title={post.title}
-        description={stripBold(post.summary)}
+        description={padMetaDescription(stripBold(post.summary), markdownSentences(post.content))} /* 📏 서버 메타(blog-ssr-meta)와 같은 함수 */
         url={`/blog/${post.slug}`}
         jsonLd={breadcrumbJsonLd([
           { name: '홈', url: '/' },
