@@ -177,11 +177,13 @@ describe('⑤ 팝빌 즉시 발행', () => {
   it('연결 확인: 인증·공동인증서·포인트 + 테스트 서버에서만 가짜 공급받는자 1장', async () => {
     const { checkPopbill } = await import('@/worker/utils/popbill-invoice')
     const urls: string[] = []
+    let partnerPoint = '0'
     const fake = (async (url: string, init: { body?: string }) => {
       urls.push(url)
       if (url.includes('/Token')) return new Response(JSON.stringify({ session_token: 'tok' }), { status: 200 })
       if (url.endsWith('/CertCheck')) return new Response(JSON.stringify({ code: 1, message: '유효성 확인' }), { status: 200 })
       if (url.endsWith('/Point')) return new Response(JSON.stringify({ remainPoint: '1000' }), { status: 200 })
+      if (url.endsWith('/PartnerPoint')) return new Response(JSON.stringify({ remainPoint: partnerPoint }), { status: 200 })
       if (url.endsWith('?cfg=CERT')) return new Response(JSON.stringify({ certificateExpiration: '20271231235959' }), { status: 200 })
       if (url.endsWith('?cfg=UNITCOST')) return new Response(JSON.stringify({ unitCost: '200' }), { status: 200 })
       expect(JSON.parse(String(init.body)).invoiceeCorpNum).toBe('8888888888')
@@ -193,6 +195,9 @@ describe('⑤ 팝빌 즉시 발행', () => {
     urls.length = 0
     const p = await checkPopbill({ linkId: 'U', secretKey: key, isTest: false }, { sample: true }, fake, '2026-11-26T05:00:00Z')
     expect(p.sample, '운영 서버에선 가짜 발행을 하지 않는다').toBeUndefined()
+    partnerPoint = '50000' // 파트너 포인트로 충전한 경우 — 연동회원 포인트(1000)보다 크면 그쪽을 본다
+    const q = await checkPopbill({ linkId: 'U', secretKey: key, isTest: false }, {}, fake, '2026-11-26T05:00:00Z')
+    expect(q.point).toEqual({ remain: '50000', partner: true })
     expect(urls.some((u) => u.endsWith('/Taxinvoice'))).toBe(false)
   })
 })
