@@ -286,6 +286,50 @@
       ]
     },
     {
+      "id": "openverse-8fd92581-ea83-45b6-8643-47126ebe60e4",
+      "kind": "image",
+      "source": "openverse",
+      "source_id": "8fd92581-ea83-45b6-8643-47126ebe60e4",
+      "url": "https://cdn.stocksnap.io/img-thumbs/960w/70RXKSHZDO.jpg",
+      "page_url": "https://stocksnap.io/photo/food-chef-70RXKSHZDO",
+      "author": "Matt Bango",
+      "license": "CC0 (출처 표기 불요)",
+      "w": 2574,
+      "h": 3861,
+      "tags": "business, chef, cook, cooking, dinner, dish, entree, food, gourmet, hands, meat, person, plate, preparation, restaurant, steak, worker, working",
+      "preview": "https://api.openverse.org/v1/images/8fd92581-ea83-45b6-8643-47126ebe60e4/thumb/",
+      "query": "chef plating food",
+      "tracks": [
+        "merchant"
+      ],
+      "score": 7,
+      "note": "주방 패스에서 접시를 마무리하는 장면이라 사장님·가게 소재로 자연스럽고 선명하지만, 스테이크·서양식 플레이팅 느낌이 강해 한국 동네 가게 분위기와는 거리가 있고 글자 올릴 여백이 ",
+      "added_at": "2026-11-30T17:02:08.187Z",
+      "used": []
+    },
+    {
+      "id": "openverse-404aff53-947c-4c5a-944f-864c63ed523a",
+      "kind": "image",
+      "source": "openverse",
+      "source_id": "404aff53-947c-4c5a-944f-864c63ed523a",
+      "url": "https://cdn.stocksnap.io/img-thumbs/960w/QF93OQAR5C.jpg",
+      "page_url": "https://stocksnap.io/photo/person-food-QF93OQAR5C",
+      "author": "Kristin Hardwick",
+      "license": "CC0 (출처 표기 불요)",
+      "w": 5567,
+      "h": 3556,
+      "tags": "business, chef, cook, cooking, food, gloves, person, plates, preparation, restaurant, worker, working",
+      "preview": "https://api.openverse.org/v1/images/404aff53-947c-4c5a-944f-864c63ed523a/thumb/",
+      "query": "chef plating food",
+      "tracks": [
+        "merchant"
+      ],
+      "score": 7,
+      "note": "얼굴 없이 손과 접시만 나와 초상권 걱정이 없고 주방 현장감이 자연스럽다. 다만 초점이 샌드위치 쪽에 살짝 머물고 배경이 어수선하며, 서양식 주방 느낌이 있어 한국 동네 가게 분위",
+      "added_at": "2026-11-30T17:02:08.187Z",
+      "used": []
+    },
+    {
       "id": "pixabay-img-6918828",
       "kind": "image",
       "source": "pixabay",
@@ -395,32 +439,6 @@
       "used": []
     },
     {
-      "id": "pixabay-img-2940553",
-      "kind": "image",
-      "source": "pixabay",
-      "source_id": 2940553,
-      "page_url": "https://pixabay.com/photos/food-drinks-people-adult-alone-2940553/",
-      "author": "freestocks-photos",
-      "license": "Pixabay Content License (상업 이용 가능, 출처 표기 불요)",
-      "w": 5030,
-      "h": 3353,
-      "tags": "food, drinks, people, adult, alone, beverage, cafe, cake, cell, check, coffee, communication, cosy, drink, girl, indoors, internet, lady, cafe, cafe, cafe, cafe, cafe, internet",
-      "preview": "https://pixabay.com/get/g178738064fc2bd17d6f8553e0bfb5a496841682cd09769e42b37e7dda3876814321e2ac453b31d747fbd6b8622e27afeca287d9e304bd12389d3583cd1ea6c97_640.jpg",
-      "query": "shop owner smartphone",
-      "tracks": [
-        "merchant"
-      ],
-      "score": 7,
-      "note": "카페 창가 자리에서 폰을 쓰는 따뜻한 자연광 장면이라 동네 가게·폰 사용 콘셉트와 잘 맞고 얼굴도 안 나와 초상권 걱정이 없음. 다만 '사장님'보다는 손님처럼 보이고 서양식 인테리",
-      "added_at": "2026-11-17T19:17:45.169Z",
-      "used": [
-        {
-          "at": "2026-11-30T14:16:13.924Z",
-          "post": "2026-11-30-merchant"
-        }
-      ]
-    },
-    {
       "id": "pixabay-img-4334647",
       "kind": "image",
       "source": "pixabay",
@@ -503,6 +521,32 @@
       "note": "얼굴이 나오지 않고 손과 요리 장면 위주라 초상권 부담이 적고 선명함. 철판요리 느낌이라 일식 스타일이고 워터마크·로고는 안 보임. 다만 '사장님' 느낌보다는 셰프 연출 컷이고, ",
       "added_at": "2026-11-16T11:56:20.646Z",
       "used": []
+    },
+    {
+      "id": "pixabay-img-2940553",
+      "kind": "image",
+      "source": "pixabay",
+      "source_id": 2940553,
+      "page_url": "https://pixabay.com/photos/food-drinks-people-adult-alone-2940553/",
+      "author": "freestocks-photos",
+      "license": "Pixabay Content License (상업 이용 가능, 출처 표기 불요)",
+      "w": 5030,
+      "h": 3353,
+      "tags": "food, drinks, people, adult, alone, beverage, cafe, cake, cell, check, coffee, communication, cosy, drink, girl, indoors, internet, lady, cafe, cafe, cafe, cafe, cafe, internet",
+      "preview": "https://pixabay.com/get/g178738064fc2bd17d6f8553e0bfb5a496841682cd09769e42b37e7dda3876814321e2ac453b31d747fbd6b8622e27afeca287d9e304bd12389d3583cd1ea6c97_640.jpg",
+      "query": "shop owner smartphone",
+      "tracks": [
+        "merchant"
+      ],
+      "score": 7,
+      "note": "카페 창가 자리에서 폰을 쓰는 따뜻한 자연광 장면이라 동네 가게·폰 사용 콘셉트와 잘 맞고 얼굴도 안 나와 초상권 걱정이 없음. 다만 '사장님'보다는 손님처럼 보이고 서양식 인테리",
+      "added_at": "2026-11-17T19:17:45.169Z",
+      "used": [
+        {
+          "at": "2026-11-30T14:16:13.924Z",
+          "post": "2026-11-30-merchant"
+        }
+      ]
     },
     {
       "id": "pixabay-vid-174003",
@@ -613,15 +657,15 @@
     "restaurant owner kitchen": "2026-11-29T18:50:16.921Z",
     "small restaurant counter": "2026-11-29T18:50:16.921Z",
     "audio:upbeat acoustic": "2026-11-27T15:12:11.627Z",
-    "cafe owner barista": "2026-11-23T16:07:39.814Z",
-    "chef plating food": "2026-11-23T16:07:39.814Z",
+    "cafe owner barista": "2026-11-30T17:02:08.187Z",
+    "chef plating food": "2026-11-30T17:02:08.187Z",
     "audio:happy ukulele": "2026-11-28T18:22:22.108Z",
     "shop owner smartphone": "2026-11-24T15:57:27.537Z",
     "hair salon interior": "2026-11-24T15:57:27.537Z",
     "audio:lofi chill": "2026-11-29T18:50:16.921Z",
     "food photography smartphone": "2026-11-25T15:43:21.115Z",
     "woman filming video phone": "2026-11-25T15:43:21.115Z",
-    "audio:cafe jazz": "2026-11-24T15:57:27.537Z",
+    "audio:cafe jazz": "2026-11-30T17:02:08.187Z",
     "vlogger cafe": "2026-11-26T15:24:51.609Z",
     "korean food table": "2026-11-26T15:24:51.609Z",
     "audio:bright instrumental pop": "2026-11-25T15:43:21.115Z",
@@ -631,7 +675,7 @@
     "seoul street night": "2026-11-28T18:22:22.108Z",
     "qr code payment phone": "2026-11-28T18:22:22.108Z"
   },
-  "updated_at": "2026-11-29T18:50:16.921Z",
+  "updated_at": "2026-11-30T17:02:08.187Z",
   "rejected": [
     "pixabay-img-5753302",
     "pixabay-img-4807317",
@@ -735,6 +779,7 @@
     "pixabay-vid-120739",
     "openverse-59b32381-28b7-4e32-82d5-d20c29756e70",
     "openverse-d90eec48-1919-4b50-8beb-64fd8f0da5a8",
-    "openverse-c84bbd7d-a400-4470-a52c-57a94a80c1bc"
+    "openverse-c84bbd7d-a400-4470-a52c-57a94a80c1bc",
+    "openverse-263159ef-f497-4d1c-ad81-b03383c49f0a"
   ]
 }
