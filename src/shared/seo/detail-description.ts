@@ -39,6 +39,7 @@ import { parseRegionFromAddress } from '../constants/region-slugs'
 // ⚡ 2026-10-17 숫자는 formatNumber 로 — 상세 첫 렌더에서 이 함수가 Intl 로캘 데이터를 처음 적재해
 //   64ms(라이브 실측, CPU 4배)를 혼자 썼다. 정수 빠른 길이 같은 문자열을 낸다(format.ts 머리말·테스트가 Intl 과 대조).
 import { formatNumber } from '../../utils/format'
+import { padMetaDescription } from '../../utils/meta-description-pad'
 
 /**
  * 이용권 설명이 읽는 시드 필드. 서버 `DetailData` 와 클라 `GroupBuyDetail` **둘 다** 이 모양을
@@ -54,6 +55,8 @@ export interface PassDescriptionInput {
   restaurant_address?: unknown
   avg_rating?: unknown
   review_count?: unknown
+  /** 📏 2026-11-30 — 짧은 설명을 보강할 때 업종 한 단어(식사·뷰티·숙박)를 고르는 데만 쓴다. 없으면 업종 없이. */
+  category?: unknown
 }
 
 /**
@@ -77,8 +80,19 @@ export function passDetailDescription(d: PassDescriptionInput): string {
   // 🔴 소개가 상품명·가게명과 같으면 버린다(같은 말을 두 번 하지 않는다 — 시드 실측상 흔하다).
   const intro = String(d.description ?? '').replace(/\s+/g, ' ').trim()
   const tail = intro && intro !== name && intro !== storeName ? ` ${intro}` : ''
-  return (pd.discount > 0
+  const base = (pd.discount > 0
     ? `${ratingPrefix}${regionStr}${storeName} ${priceStr}원${origStr} ${pd.discount}% 할인${tail}`
     : `${ratingPrefix}${regionStr}${storeName} ${priceStr}원, 유어딜에서 할인가로 바로 구매${tail}`)
     .replace(/\s+/g, ' ').trim().slice(0, 200)
+  // 📏 2026-11-30 — Bing *"메타 설명이 너무 짧다"*(권장 150~160자, 라이브 57~92자). 짧을 때만
+  //   **상세 화면이 실제로 보여 주는 것**(사는 법·쓰는 법·위치·후기)을 덧붙인다. 긴 설명은 byte-불변.
+  const kind = KIND_WORD[String(d.category ?? '')] ?? ''
+  return padMetaDescription(base, [
+    `유어딜에서 할인가로 사고 매장에서 QR이나 PIN을 보여 주면 바로 쓰는 ${kind ? `${kind} ` : ''}이용권입니다.`,
+    '매장 위치와 이용 방법, 방문 후기를 한 페이지에서 확인하세요.',
+    '결제 뒤 내 이용권함에 바로 담깁니다.',
+  ])
 }
+
+/** 업종 한 단어 — 카테고리 칩 명칭(식사/미용/숙소)과 같은 말을 쓴다(명칭 SSOT 2026-06-29). */
+const KIND_WORD: Record<string, string> = { meal_voucher: '식사', beauty_voucher: '미용', stay_voucher: '숙소' }

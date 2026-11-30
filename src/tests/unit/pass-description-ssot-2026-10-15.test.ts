@@ -68,14 +68,15 @@ describe('① 생성기 출력 = 오늘 라이브 서버 문장 (byte-불변)', 
   // 🔑 이 단언이 이 PR 의 안전장치다 — 설명을 옮기면서 **310건이 바뀌지 않았다**를 증명한다.
   for (const [id, want] of Object.entries(LIVE_SERVER_DESC)) {
     it(`/pass/${id}`, () => {
-      expect(passDetailDescription(LIVE[Number(id) as keyof typeof LIVE])).toBe(want)
+      // 📏 2026-11-30 재조준: 짧은 설명 뒤에 안내 문장이 붙는다(meta-description-pad). 앞부분(옛 문장)은 그대로여야 한다.
+      expect(passDetailDescription(LIVE[Number(id) as keyof typeof LIVE]).startsWith(want)).toBe(true)
     })
   }
 
   it('서버 빌더를 통째로 돌려도 같은 값이다 (배선까지)', () => {
     for (const [id, want] of Object.entries(LIVE_SERVER_DESC)) {
       const seed = JSON.stringify({ data: { id: Number(id), category: 'meal_voucher', deal_only: 0, ...LIVE[Number(id) as keyof typeof LIVE] } })
-      expect(buildDetailMeta(seed, 'https://urdeal.kr', `/pass/${id}`)?.description, id).toBe(want)
+      expect(buildDetailMeta(seed, 'https://urdeal.kr', `/pass/${id}`)?.description?.startsWith(want), id).toBe(true)
     }
   })
 })

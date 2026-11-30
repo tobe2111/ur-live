@@ -1,0 +1,12 @@
+{
+  "date": "2026-11-30",
+  "reason": "2026-11-30 이용권·숙소 상세 메타 설명 보강(Bing 짧은 설명 지적): 안내 문장 3개 + 보강 도우미(app-meta-desc 0.3KB). 두 상세만 늘고 첫 화면 공통 봉투는 그대로.",
+  "surfaces": [
+    "gbDetail",
+    "stayDetail"
+  ],
+  "changes": [
+    "gbDetail: 222.2 → 224.0 KB (+1.7, 허용 1.5) · 늘어난 것: lz-gbDetail.js +0.9, app-meta-desc.js +0.3, app-utils.js +0.3, lz-common.js +0.3",
+    "stayDetail: 228.8 → 230.7 KB (+1.8, 허용 1.5) · 늘어난 것: lz-gbDetail.js +0.9, app-meta-desc.js +0.3, app-utils.js +0.3, lz-common.js +0.3"
+  ]
+}

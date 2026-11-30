@@ -577,6 +577,8 @@ export default defineConfig({
           //   `/src/lib/` catch-all 로 가면 app-utils/lz-common 에 실려 카드 없는 화면까지 받는다(빌드 실측 — 동적 import 만으로는 안 갈라졌다).
           if (id.includes('/src/lib/deal-view-transition')) return 'app-deal-vt'
           // 앱 유틸: src/utils/, src/hooks/, src/lib/ — App 전체에 공유되지만 별도 캐싱
+          // 📏 2026-11-30 메타 설명 보강 도우미 — 이용권·블로그 상세 둘만 쓴다. app-utils 에 두면 모든 첫 화면이 0.6KB 를 더 받는다(예산 실측).
+          if (id.includes('/src/utils/meta-description-pad')) return 'app-meta-desc'
           if (id.includes('/src/utils/') || id.includes('/src/hooks/') || id.includes('/src/lib/')) return 'app-utils'
           // 기능 모듈 API — seller/admin/agency/auth 기능 코드 (대시보드에서만 사용)
           // 📝 2026-10-19: 블로그 본문 렌더러·커버(`features/blog/`)와 서버 첫 화면과 같이 쓰는 상수(`shared/blog-page`)는

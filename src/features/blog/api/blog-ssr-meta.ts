@@ -5,6 +5,7 @@
  *   ⚠️ 동작 불변: 기존 인라인 로직과 byte-동일한 출력(JSON-LD/canonical/OG). 순수 함수만.
  */
 import { CONSUMER_SITE_NAME } from '../../../shared/seo/consumer-surfaces'
+import { padMetaDescription, markdownSentences } from '../../../utils/meta-description-pad'
 import { productShareImage, ogAbsHttps } from '../../../shared/og-share-image'
 
 /** 블로그 빵부스러기 라벨 — 표의 다른 `crumb` 들과 같은 감각(짧게). */
@@ -69,10 +70,11 @@ export interface BlogPostMeta {
 /** 블로그 상세(/blog/:slug) 서버 메타 — payload 없거나 파싱 실패 시 null(기본 메타 유지). */
 export function buildBlogPostMeta(ssrPayload: string, origin: string): BlogPostMeta | null {
   try {
-    const post = (JSON.parse(ssrPayload) as { data?: { title?: string; summary?: string; slug?: string; author?: string; published_at?: string; updated_at?: string; thumbnail_url?: string | null } })?.data
+    const post = (JSON.parse(ssrPayload) as { data?: { title?: string; summary?: string; content?: string; slug?: string; author?: string; published_at?: string; updated_at?: string; thumbnail_url?: string | null } })?.data
     if (!post || !post.title) return null
     const title = stripBold(String(post.title))
-    const description = stripBold(String(post.summary || '')).slice(0, 200)
+    // 📏 2026-11-30 — 요약이 짧으면(Bing 권장 150~160자) 본문의 완결된 문장을 덧붙인다. 클라(`BlogDetailPage`)가 같은 함수를 쓴다.
+    const description = padMetaDescription(stripBold(String(post.summary || '')).slice(0, 200), markdownSentences(post.content))
     const canonical = `${origin}/blog/${post.slug || ''}`
     const pub = post.published_at ? new Date(post.published_at).toISOString() : undefined
     // 🗓️ 2026-10-12: `dateModified` 를 **`updated_at`** 에서 받는다. 종전엔 둘 다 `published_at`
