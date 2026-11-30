@@ -118,7 +118,7 @@ async function postIssue(c: PopbillCreds, token: string, body: Record<string, un
   return { ok: false, error: msg, duplicate: /이미.*(사용|등록|발행)|중복/.test(msg) }
 }
 
-export interface PopbillCheckResult { test: boolean; auth: { ok: boolean; error?: string }; cert?: { ok: boolean; message: string; expiresAt?: string | null }; point?: { remain: string | null; error?: string }; unitCost?: number | null; sample?: PopbillIssueResult }
+export interface PopbillCheckResult { test: boolean; auth: { ok: boolean; error?: string }; cert?: { ok: boolean; message: string; expiresAt?: string | null }; point?: { remain: string | null; error?: string; partner?: boolean }; unitCost?: number | null; sample?: PopbillIssueResult }
 
 /**
  * 🔌 연결 확인 — 실제 초안은 건드리지 않는다(2026-11-26 대표 *"다 넣었어"* 뒤 첫 시험).
@@ -145,6 +145,10 @@ export async function checkPopbill(c: PopbillCreds, opts: { sample?: boolean } =
     const pr = await fetchImpl(`https://auth.linkhub.co.kr/${c.isTest ? 'POPBILL_TEST' : 'POPBILL'}/Point`, { method: 'GET', headers: h })
     const pj = await pr.json().catch(() => ({})) as { remainPoint?: string; message?: string }
     out.point = pr.ok ? { remain: pj.remainPoint ?? null } : { remain: null, error: pj.message || `HTTP ${pr.status}` }
+    // 💳 2026-11-30 팝빌 안내: 포인트는 "파트너 포인트 충전"(파트너 과금)으로 채운다 — 연동회원 포인트만 보면 늘 0 으로 보여 거짓 "포인트 부족" 경고가 난다.
+    //   둘 중 큰 값을 쓴다(어느 과금 방식이든 실제로 빠질 쪽이 그쪽이다).
+    const pp = await fetchImpl(`https://auth.linkhub.co.kr/${c.isTest ? 'POPBILL_TEST' : 'POPBILL'}/PartnerPoint`, { method: 'GET', headers: h }).then((r) => (r.ok ? r.json() : {})).catch(() => ({})) as { remainPoint?: string }
+    if (pp.remainPoint !== undefined && Number(pp.remainPoint) > Number(out.point.remain ?? 0)) out.point = { remain: String(pp.remainPoint), partner: true }
     if (opts.sample && c.isTest) {
       const stamp = nowIso.replace(/\D/g, '').slice(0, 14)
       const ymd = stamp.slice(0, 8)
