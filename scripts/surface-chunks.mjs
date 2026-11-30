@@ -36,7 +36,9 @@ const NEVER_ENTRY = new Set(['app-utils-deferred'])
 /** 🗓️ 2026-11-05 `components/ui/date-input`(유어딜 달력 · react 만 의존) — 손님 화면(숙소 검색·내 예약)과 대시보드 26곳이
  *  같이 쓰는데, 묶음기가 이 3KB 를 `lz-gbDetailL`(이용권 상세 lazy 봉투)로 넣자 숙소 검색·어드민이 그 봉투와
  *  상세 봉투 셋(+41KB)을 끌고 왔다(check-surface-budgets 실측). vite 규칙 이름(`app-date-input`) 그대로 둔다. */
-const PINNED = [/\/src\/shared\/category-palette\./, /\/src\/components\/ui\/date-input\./]
+// 📏 2026-11-30 `utils/meta-description-pad`: 이용권 상세·블로그 상세가 함께 쓰는 0.6KB 도우미. 고정하지 않으면 묶음기가
+//   이용권 상세 봉투(lz-gbDetail)에 넣어 블로그 상세가 그 봉투 26KB 를 같이 받았다(화면 무게 예산 실측 203→230KB).
+const PINNED = [/\/src\/shared\/category-palette\./, /\/src\/components\/ui\/date-input\./, /\/src\/utils\/meta-description-pad\./]
 
 /** 🔒 라이브러리 전용 봉투 — 앱 코드 몇 줄을 **일부러** 라이브러리 옆에 둔 봉투다(`vite.config.ts` 의 `/src/` 규칙).
  *  묶음기가 그 앱 코드를 페이지 봉투로 빼면, 그 봉투가 라이브러리를 **정적으로** 끌고 와 모든 페이지가 받는다
