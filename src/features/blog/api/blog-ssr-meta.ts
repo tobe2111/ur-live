@@ -5,7 +5,7 @@
  *   ⚠️ 동작 불변: 기존 인라인 로직과 byte-동일한 출력(JSON-LD/canonical/OG). 순수 함수만.
  */
 import { CONSUMER_SITE_NAME } from '../../../shared/seo/consumer-surfaces'
-import { padMetaDescription, markdownSentences } from '../../../shared/meta-description-pad'
+import { padMetaDescription, markdownSentences } from '../../../utils/meta-description-pad'
 import { productShareImage, ogAbsHttps } from '../../../shared/og-share-image'
 
 /** 블로그 빵부스러기 라벨 — 표의 다른 `crumb` 들과 같은 감각(짧게). */

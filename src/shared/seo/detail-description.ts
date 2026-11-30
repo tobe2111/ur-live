@@ -39,7 +39,7 @@ import { parseRegionFromAddress } from '../constants/region-slugs'
 // ⚡ 2026-10-17 숫자는 formatNumber 로 — 상세 첫 렌더에서 이 함수가 Intl 로캘 데이터를 처음 적재해
 //   64ms(라이브 실측, CPU 4배)를 혼자 썼다. 정수 빠른 길이 같은 문자열을 낸다(format.ts 머리말·테스트가 Intl 과 대조).
 import { formatNumber } from '../../utils/format'
-import { padMetaDescription } from '../meta-description-pad'
+import { padMetaDescription } from '../../utils/meta-description-pad'
 
 /**
  * 이용권 설명이 읽는 시드 필드. 서버 `DetailData` 와 클라 `GroupBuyDetail` **둘 다** 이 모양을
