@@ -13,8 +13,8 @@ export default [
   {
     name: '📝 설명 할인율을 선언 컬럼으로 되돌린다 (310건 전부에서 사라진다 — 종전 결함)',
     file: 'src/shared/seo/detail-description.ts',
-    find: "  return (pd.discount > 0",
-    replace: "  return ((Number(d.current_discount_pct) || 0) > 0",
+    find: "  const base = (pd.discount > 0",
+    replace: "  const base = ((Number(d.current_discount_pct) || 0) > 0",
     test: 'src/tests/unit/pass-description-2026-10-14.test.ts',
     why: '라이브 45/45건이 선언값 0 이라 그 분기는 한 번도 돈 적이 없다.',
   },
