@@ -1,6 +1,28 @@
 {
   "items": [
     {
+      "id": "openverse-c5b35391-670c-42e1-b272-b8e6968aea44",
+      "kind": "image",
+      "source": "openverse",
+      "source_id": "c5b35391-670c-42e1-b272-b8e6968aea44",
+      "url": "https://images.rawpixel.com/editor_1024/cHJpdmF0ZS9zdGF0aWMvaW1hZ2Uvd2Vic2l0ZS8yMDIyLTA0L2xyL2ZyaGFpcl9zYWxvbl9zcGFfc2Fsb25fMC1pbWFnZS1reWJiZGM3OS5qcGc.jpg",
+      "page_url": "https://www.rawpixel.com/image/6023213/photo-image-public-domain-plant-house",
+      "author": "",
+      "license": "CC0 (출처 표기 불요)",
+      "w": 3264,
+      "h": 4928,
+      "tags": "cosmetic salon, hair salon, hair salon free, hair salon interior, interior, plant, red salon, salon chair",
+      "preview": "https://api.openverse.org/v1/images/c5b35391-670c-42e1-b272-b8e6968aea44/thumb/",
+      "query": "hair salon interior",
+      "tracks": [
+        "merchant"
+      ],
+      "score": 8,
+      "note": "자연광이 들어오는 깔끔한 미용실 내부로 선명하고 사람 얼굴·로고·워터마크가 없어 안전함. 다만 서양식 인테리어 느낌이 약간 있고 왼쪽 창가와 화분 쪽 여백은 글자를 얹기에 충분함.",
+      "added_at": "2026-12-01T21:51:25.342Z",
+      "used": []
+    },
+    {
       "id": "openverse-24117948-df8f-42fd-9043-f811059aac3e",
       "kind": "image",
       "source": "openverse",
@@ -660,22 +682,22 @@
     "cafe owner barista": "2026-11-30T17:02:08.187Z",
     "chef plating food": "2026-11-30T17:02:08.187Z",
     "audio:happy ukulele": "2026-11-28T18:22:22.108Z",
-    "shop owner smartphone": "2026-11-24T15:57:27.537Z",
-    "hair salon interior": "2026-11-24T15:57:27.537Z",
+    "shop owner smartphone": "2026-12-01T21:51:25.342Z",
+    "hair salon interior": "2026-12-01T21:51:25.342Z",
     "audio:lofi chill": "2026-11-29T18:50:16.921Z",
     "food photography smartphone": "2026-11-25T15:43:21.115Z",
     "woman filming video phone": "2026-11-25T15:43:21.115Z",
     "audio:cafe jazz": "2026-11-30T17:02:08.187Z",
     "vlogger cafe": "2026-11-26T15:24:51.609Z",
     "korean food table": "2026-11-26T15:24:51.609Z",
-    "audio:bright instrumental pop": "2026-11-25T15:43:21.115Z",
+    "audio:bright instrumental pop": "2026-12-01T21:51:25.342Z",
     "korean street food night": "2026-11-27T15:12:11.627Z",
     "friends eating restaurant": "2026-11-27T15:12:11.627Z",
     "audio:warm piano": "2026-11-26T15:24:51.609Z",
     "seoul street night": "2026-11-28T18:22:22.108Z",
     "qr code payment phone": "2026-11-28T18:22:22.108Z"
   },
-  "updated_at": "2026-11-30T17:02:08.187Z",
+  "updated_at": "2026-12-01T21:51:25.342Z",
   "rejected": [
     "pixabay-img-5753302",
     "pixabay-img-4807317",
@@ -780,6 +802,7 @@
     "openverse-59b32381-28b7-4e32-82d5-d20c29756e70",
     "openverse-d90eec48-1919-4b50-8beb-64fd8f0da5a8",
     "openverse-c84bbd7d-a400-4470-a52c-57a94a80c1bc",
-    "openverse-263159ef-f497-4d1c-ad81-b03383c49f0a"
+    "openverse-263159ef-f497-4d1c-ad81-b03383c49f0a",
+    "openverse-6f24ca3b-81f2-4ce7-a52e-2d0bf3aa321c"
   ]
 }
