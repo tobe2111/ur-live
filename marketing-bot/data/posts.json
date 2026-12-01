@@ -1377,5 +1377,26 @@
     "slot_kst": "21:30",
     "link": "https://urdeal.kr/store/new?utm_source=threads&utm_medium=social&utm_campaign=merchant-recruit&utm_content=th-20261130",
     "text": "단말기를 따로 안 들여도 되게 만들었어요. 매장 스마트폰으로 손님 QR만 찍으면 되고, 폰이 꺼진 손님은 확인코드 6자리로 처리해요."
+  },
+  {
+    "platform": "threads",
+    "id": "18655637719040596",
+    "reply_id": "18077706212770425",
+    "topic_tag": "인플루언서",
+    "hook": "headline",
+    "len": "2",
+    "tformat": "contrast",
+    "cta": "creator:try",
+    "topic": "3단계로 시작: 가입 → 소개하고 싶은 동네 맛집·뷰티 딜을 내 유어샵에 담기 → 인스타·블로그·카톡에 링크 하나 공유",
+    "media": "text",
+    "content_id": "th",
+    "track": "creator",
+    "series": "myth-fact",
+    "promo": false,
+    "posted_at": "2026-12-01T13:02:34.556Z",
+    "date_kst": "2026-12-01",
+    "slot_kst": "21:30",
+    "link": "https://urdeal.kr/creators/apply?utm_source=threads&utm_medium=social&utm_campaign=creator-recruit&utm_content=th-20261201",
+    "text": "보통은 계정 만들고, 딜 찾고, 링크 따로 정리하는 과정이 길어요. 유어딜은 가입, 소개할 맛집·뷰티 딜을 내 유어샵에 담기, 링크 하나 공유. 이 세 단계예요."
   }
 ]

@@ -738,5 +738,20 @@
     "topic_tag": "자영업",
     "tformat": "operator",
     "cta": "merchant:signup"
+  },
+  {
+    "id": "18655637719040596",
+    "platform": "threads",
+    "track": "creator",
+    "topic": "3단계로 시작: 가입 → 소개하고 싶은 동네 맛집·뷰티 딜을 내 유어샵에 담기 → 인스타·블로그·카톡에 링크 하나 공유",
+    "hook": "headline",
+    "series": "myth-fact",
+    "date_kst": "2026-12-01",
+    "len": "2",
+    "slot": "21:30",
+    "media": "text",
+    "topic_tag": "인플루언서",
+    "tformat": "contrast",
+    "cta": "creator:try"
   }
 ]
