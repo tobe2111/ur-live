@@ -1,0 +1,27 @@
+# 2026-12-02 사업자등록번호 → 업체 이메일 조회 통로 (유어애즈 → ur-team.com 연결)
+
+**서비스**: 유어애즈(업체 풀). 머니 경로 접촉 없음. 롤백 = revert(읽기 전용 라우트 하나).
+
+대표: *"네이버 광고주 이메일 수집 이라는 세션에서 모으고 있는 DB에 이메일을 대조해서 붙혀줄 수 있어?"* →
+*"ur-team.com 어드민에서 모으고 있을거야. 거기에 이메일정보를 붙혀주면 돼."* → 방법 **A(자동 연결)** 선택.
+
+## 한 것
+- `POST /api/admin/partner-pool/email-lookup` `{ business_nos: string[], all?: boolean }` (어드민 JWT · 읽기 전용 · 한 번에 500개)
+  - 응답 `{ success, requested, valid, matched, sources, matches: [{ business_no, email, source, company_name }] }`
+  - 기본은 공공 원부 출처(`commerce`·`govreg`·`registry`)만. `all: true` 면 홈페이지 수집분도.
+  - 살아 있는 행만(active=1 · 병합 안 됨). 내린 행(폐업·보류)의 이메일은 안 나간다.
+- 파일: `company-email-lookup.ts`(규칙·SQL) · `partner-pool-email-lookup.routes.ts` · 시험 `company-email-lookup-2026-12-02.test.ts`(8) · 주입 4.
+
+## 실측(라이브 업체 DB, 2026-12-02)
+- 번호+이메일 둘 다 있는 행 82,218 → 그중 살아 있는 행 55,339(번호 열쇠 `b:` 55,336). 출처: commerce 55,273 · govreg 34 · web 27 · kakao 1 · registry 1.
+- `company_key IN (SELECT … json_each)` 는 라이브 플랜이 `idx_company_leads_list_order (active=?)` + 블룸 필터 = 70만 행 훑기.
+  `json_each … CROSS JOIN` 으로 뒤집으면 `sqlite_autoindex_ad_company_leads_1 (company_key=?)`. 시험이 플랜을 고정한다.
+
+## 이번에 틀렸던 판단
+- 첫 판은 라우트를 통계 캐시 폐기 미들웨어 **뒤**에 달았다 — POST 라서 조회할 때마다 업체 통계 캐시를 폐기할 뻔했다. 인증 뒤 · 폐기 앞으로 옮겼다.
+
+## 남은 것
+- **ur-team.com 쪽은 이 세션이 못 만든다**(`tobe2111/website` 저장소 추가가 권한 설정에서 거부됨). 그쪽에서 할 일:
+  광고주 표의 사업자등록번호를 500개씩 이 통로에 보내고 돌아온 이메일을 칸에 채운다. 그 세션의 "DB 어디에도 이메일이 없다" 시험은 대표 결정에 맞게 바꿔야 한다.
+- 인증: 지금은 유어딜 어드민 로그인 토큰이다. 다른 서비스 서버에 최고 관리자 계정을 넣는 것은 권한이 넓다 → 조회 전용 계정/열쇠가 필요한지는 대표 판단.
+- 이어받는 세션의 첫 액션(대표가 이어서 하라고 했을 때만): 배포 후 실제 번호 1건으로 `matched ≥ 1` 확인.
