@@ -374,7 +374,12 @@ export const ALARM_LANES: Record<string, AlarmLane> = {
     run: async (env) => {
       if ((env as unknown as { ADS_COMMERCE_ENABLED?: string }).ADS_COMMERCE_ENABLED !== 'true') return { skipped: 'gate_off' }
       const { runCommerceCollect } = await import('@/features/marketing/api/commerce-notify-collect')
-      return runCommerceCollect(env)
+      const r = await runCommerceCollect(env)
+      // 🔗 같은 원부·같은 키라 여기 붙인다 — ur-team.com 광고주 중 풀에 없는 번호를 한 건씩 찾는다(company-bizno-queue.ts).
+      //   실패해도 수집 결과는 그대로 돌려준다(대기열은 다음 회차가 다시 한다).
+      const { processBiznoQueue } = await import('@/features/marketing/api/company-bizno-queue')
+      const bizno = await processBiznoQueue(env).catch((e: unknown) => ({ error: String((e as Error)?.message || e).slice(0, 120) }))
+      return { ...r, bizno }
     },
   },
   'collect-storeinfo': {

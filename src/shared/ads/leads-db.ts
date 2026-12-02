@@ -55,6 +55,8 @@ export const ADS_LEADS_TABLES = [
   'ad_email_suppress',
   // 🧮 인플루언서 풀 통계 숫자표(2026-11-18) — ad_influencer_leads 의 트리거가 쓰므로 반드시 같은 DB 에 산다.
   'ad_influencer_stats_counter',
+  // 🔗 사업자번호 단건 조회 대기열(2026-12-02) — ad_company_leads 와 NOT EXISTS 로 엮이므로 업체 DB 에 산다.
+  'ad_bizno_lookup_queue',
 ] as const
 
 export type AdsLeadsTable = (typeof ADS_LEADS_TABLES)[number]
@@ -72,7 +74,7 @@ export type AdsLeadsTable = (typeof ADS_LEADS_TABLES)[number]
  * 🔁 **미바인딩이면 `ADS_DB` 로 폴백**한다 — 배선을 먼저 배포해도 조용히 깨지지 않는다.
  *    (반대로 이관 전에 바인딩만 켜면 빈 DB를 읽는다 — 그래서 **이관 → 검증 → 배선** 순서다.)
  */
-export const ADS_COMPANY_TABLES = ['ad_company_leads', 'ad_company_keywords'] as const
+export const ADS_COMPANY_TABLES = ['ad_company_leads', 'ad_company_keywords', 'ad_bizno_lookup_queue'] as const
 
 /**
  * ⚠️ **여기 없는 `ad_*` 는 옮기지 않는다.** 특히 `ad_slots`·`ad_bids`·`ad_accounts` 는

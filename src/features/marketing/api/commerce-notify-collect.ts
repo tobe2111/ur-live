@@ -188,7 +188,7 @@ const DOMAIN_RE = /^(?:https?:\/\/)?(?:www\.)?[a-z0-9.\-]+\.[a-z]{2,}(?:\/\S*)?$
 //   ⚠️ `isNoValue` 를 반드시 통과시킨다 — 포털은 '값 없음'을 `"N/A"` 문자열로 주는데 그게 truthy 라
 //   앞 별칭에서 걸리면 **진짜 값이 있는 뒤 별칭을 건너뛴다**(실측: 리드 31.7% 가 주소 "N/A" + region null,
 //   같은 행 지번주소엔 실제 주소가 있었다). 판정 SSOT 는 public-data-diag.
-function g(it: RawCommerce, ...keys: string[]): string { for (const k of keys) { const v = it[k]; if (!isNoValue(v)) return stripTag(v) } return '' }
+export function g(it: RawCommerce, ...keys: string[]): string { for (const k of keys) { const v = it[k]; if (!isNoValue(v)) return stripTag(v) } return '' }
 /** ⚠️ 필드명 불확실 대비 — **어떤 필드든 이메일 형태면** 회수(통신판매 신고본은 전자우편이 있음, 키 이름만 버전차).
  *   `*` 포함 값은 통째 스킵 — 마스킹("ab**cd@x.com")에서 부분매칭("cd@x.com")으로 **잘린 가짜 이메일**을 만들 위험 차단. */
 function anyEmail(it: RawCommerce): string {
@@ -320,7 +320,11 @@ async function fetchCommercePage(base: string, op: string, key: string, page: nu
   const url = `${base}/${op}?serviceKey=${serviceKeyParam(key)}&pageNo=${page}&numOfRows=${PAGE_ROWS}&type=json&_type=json&resultType=json`
   const res = await fetch(url, { signal: AbortSignal.timeout(15000) }).catch(() => null)
   if (!res || !res.ok) return { items: [], count: 0, msg: res ? `HTTP ${res.status}` : '네트워크 오류' }
-  const raw = await res.text().catch(() => '')
+  return parseCommerceBody(await res.text().catch(() => ''))
+}
+
+/** 원부 응답 본문 → 항목. 봉투 모양이 여럿이라 방어적으로 푼다(사업자번호 단건 조회도 같은 파서를 쓴다). */
+export function parseCommerceBody(raw: string): { items: RawCommerce[]; count: number; msg?: string } {
   let data: Record<string, unknown> | null = null
   try { data = JSON.parse(raw) as Record<string, unknown> } catch { data = null }
   if (!data) return { items: [], count: 0, msg: describeNonJson(raw) } // XML 오류(등록안됨/쿼터초과 등) 그대로 노출
