@@ -1,27 +1,71 @@
 /**
- * 🔗 POST /api/admin/partner-pool/email-lookup { business_nos: string[], all?: boolean }
- *   사업자등록번호로 업체 풀의 이메일을 돌려준다(읽기 전용). 근거·규칙: `company-email-lookup.ts`.
- *   인증은 마운트하는 쪽(`partner-pool.routes.ts`)의 `requireAdmin()` 이 `'*'` 로 건다 — 반드시 그 뒤에 마운트.
+ * 🔗 사업자등록번호 → 업체 이메일 조회 (읽기 + 못 찾은 번호는 원부 조회 대기열에 쌓기). 근거·규칙: `company-email-lookup.ts`.
+ *
+ *   두 입구가 같은 처리를 쓴다:
+ *   ① `POST /api/admin/partner-pool/email-lookup` — 어드민 JWT(마운트하는 `partner-pool.routes.ts` 의 `requireAdmin()` 뒤)
+ *   ② `POST /api/partner-email-lookup` — **조회 전용 열쇠**(`X-Lookup-Key`). ur-team.com 서버가 쓴다.
+ *      최고 관리자 계정을 다른 서버에 넣지 않으려고 따로 둔다. 열쇠는 해시만 저장하고(`platform_settings`),
+ *      어드민이 `POST /api/admin/partner-pool/email-lookup/key` 로 새로 발급하면 옛 열쇠는 그 즉시 무효다.
  *   POST 인 이유: 번호 500개는 주소창에 못 싣고, 번호가 접속 기록(URL)에 남지 않게 하려는 것.
  */
-import { Hono } from 'hono'
+import { Hono, type Context } from 'hono'
 import type { Env } from '@/worker/types/env'
 import { adsLeadsDb } from '../../../shared/ads/leads-db'
 import { safeError } from '../../../worker/utils/safe-error'
 import { LOOKUP_MAX, PUBLIC_SOURCES, normalizeBusinessNos, lookupEmailsByBusinessNo } from './company-email-lookup'
+import { enqueueMissingBizNos } from './company-bizno-queue'
 
-export const partnerPoolEmailLookupRoutes = new Hono<{ Bindings: Env }>()
+export const LOOKUP_KEY_SETTING = 'ads_email_lookup_key_sha256'
 
-partnerPoolEmailLookupRoutes.post('/email-lookup', async (c) => {
+async function sha256Hex(s: string): Promise<string> {
+  const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s))
+  return [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, '0')).join('')
+}
+
+/** 길이가 같은 두 16진 문자열을 시간 차 없이 비교한다. */
+export function sameHex(a: string, b: string): boolean {
+  if (a.length !== b.length || !a.length) return false
+  let d = 0
+  for (let i = 0; i < a.length; i++) d |= a.charCodeAt(i) ^ b.charCodeAt(i)
+  return d === 0
+}
+
+async function handleLookup(c: Context<{ Bindings: Env }>) {
   try {
     const b = await c.req.json().catch(() => ({})) as { business_nos?: unknown; all?: unknown }
     const raw = Array.isArray(b.business_nos) ? b.business_nos : []
     if (raw.length > LOOKUP_MAX) return c.json({ success: false, error: `한 번에 ${LOOKUP_MAX}개까지 조회할 수 있습니다`, code: 'TOO_MANY' }, 400)
     const nos = normalizeBusinessNos(raw)
     const all = b.all === true
-    const matches = await lookupEmailsByBusinessNo(adsLeadsDb(c.env), nos, all)
-    return c.json({ success: true, requested: raw.length, valid: nos.length, matched: matches.length, sources: all ? 'all' : PUBLIC_SOURCES, matches })
+    const DB = adsLeadsDb(c.env)
+    const matches = await lookupEmailsByBusinessNo(DB, nos, all)
+    // 풀에 번호 자체가 없는 것만 원부 조회 대기열로(이미 있는데 이메일이 비었으면 원부가 가려서 준 것 — 다시 물어도 같다).
+    const queued = await enqueueMissingBizNos(DB, nos).catch(() => 0)
+    return c.json({ success: true, requested: raw.length, valid: nos.length, matched: matches.length, queued, sources: all ? 'all' : PUBLIC_SOURCES, matches })
   } catch (err) {
-    return safeError(c, err, '이메일 조회 중 오류가 발생했습니다', '[partner-pool/email-lookup]')
+    return safeError(c, err, '이메일 조회 중 오류가 발생했습니다', '[email-lookup]')
   }
+}
+
+/** ① 어드민 입구 + 열쇠 발급 — 인증은 마운트하는 쪽이 건다. */
+export const partnerPoolEmailLookupRoutes = new Hono<{ Bindings: Env }>()
+partnerPoolEmailLookupRoutes.post('/email-lookup', handleLookup)
+partnerPoolEmailLookupRoutes.post('/email-lookup/key', async (c) => {
+  try {
+    const bytes = crypto.getRandomValues(new Uint8Array(32))
+    const key = 'urk_' + [...bytes].map(b => b.toString(16).padStart(2, '0')).join('')
+    await c.env.DB.prepare('INSERT OR REPLACE INTO platform_settings (key, value) VALUES (?, ?)').bind(LOOKUP_KEY_SETTING, await sha256Hex(key)).run()
+    return c.json({ success: true, key, note: '이 열쇠는 지금 한 번만 보입니다. 새로 발급하면 옛 열쇠는 바로 무효가 됩니다.' })
+  } catch (err) {
+    return safeError(c, err, '열쇠 발급 중 오류가 발생했습니다', '[email-lookup/key]')
+  }
+})
+
+/** ② 열쇠 입구 — 열쇠가 없거나 틀리면 401. 발급 전이면 아무 열쇠도 통하지 않는다. */
+export const emailLookupKeyRoutes = new Hono<{ Bindings: Env }>()
+emailLookupKeyRoutes.post('/', async (c) => {
+  const given = (c.req.header('X-Lookup-Key') || '').trim()
+  const row = await c.env.DB.prepare('SELECT value FROM platform_settings WHERE key = ?').bind(LOOKUP_KEY_SETTING).first<{ value: string }>().catch(() => null)
+  if (!given || !row?.value || !sameHex(await sha256Hex(given), row.value)) return c.json({ success: false, error: 'Unauthorized' }, 401)
+  return handleLookup(c)
 })

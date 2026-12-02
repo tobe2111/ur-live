@@ -22,7 +22,7 @@ import tradeRoutes from './partner-pool-trades.routes'
 import { partnerPoolDedupeRoutes } from './partner-pool-dedupe.routes'
 import { partnerPoolRunStatusRoutes } from './partner-pool-run-status'
 import { partnerPoolKeywordRoutes } from './partner-pool-keywords.routes'
-import { partnerPoolEmailLookupRoutes } from './partner-pool-email-lookup.routes'
+import { partnerPoolEmailLookupRoutes, emailLookupKeyRoutes } from './partner-pool-email-lookup.routes'
 import { judgeLanes } from './lane-yield-health'
 import { adsLeadsDb } from '../../../shared/ads/leads-db'
 import { runBatchExport } from './pool-export-batch'
@@ -597,4 +597,4 @@ app.get('/export', async (c) => {
   })
 })
 
-export { app as partnerPoolRoutes }
+export { app as partnerPoolRoutes, emailLookupKeyRoutes } // 열쇠 입구는 인증이 달라 index.ts 가 따로 마운트한다

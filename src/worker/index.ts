@@ -204,7 +204,7 @@ import { adminAdsRoutes } from '../features/marketing/api/admin-ads.routes';
 import { adsPayRoutes, adminAdsPayRoutes } from '../features/marketing/api/ads-pay.routes'; // 💳 서비스몰 토스(게이트 OFF 기본)
 import { adsKakaoAuthRoutes } from '../features/marketing/api/ads-kakao-auth.routes'; // 🟡 유어애즈 카카오 로그인
 // 🤝 B2B 파트너(업체) 풀 — 유어애즈 어드민(메인 JWT, 프록시 비위임). 격리 테이블 ad_company_leads.
-import { partnerPoolRoutes } from '../features/marketing/api/partner-pool.routes';
+import { partnerPoolRoutes, emailLookupKeyRoutes } from '../features/marketing/api/partner-pool.routes';
 import { storeProspectsRoutes } from '../features/marketing/api/store-prospects.routes';
 import { poolExportBatchRoutes } from '../features/marketing/api/pool-export-batches.routes';
 import { newOpeningsPublicRoutes } from '../features/marketing/api/new-openings-public.routes';
@@ -1693,6 +1693,7 @@ app.route('/api/admin/business-monitoring', adminBusinessMonitoringRoutes);
 // app.route('/api/admin/castings', adminCastingRoutes);
 app.route('/api/admin/ads', adminAdsRoutes); // 🎯 유어애즈 가입자 운영 어드민 (별개 기능 — 유지)
 app.route('/api/admin/partner-pool', partnerPoolRoutes); // 🤝 B2B 파트너(업체) 풀 — 메인 어드민 JWT(프록시 비위임), ad_company_leads 격리
+app.route('/api/partner-email-lookup', emailLookupKeyRoutes); // 🔗 ur-team.com 서버용 — 조회 전용 열쇠(X-Lookup-Key), 어드민 JWT 아님
 app.route('/api/admin/store-prospects', storeProspectsRoutes); // 🏪 매장 후보 — 인허가 발굴(store_prospects 격리), 메인 어드민 JWT
 app.route('/api/admin/pool-export-batches', poolExportBatchRoutes); // 🔓 내보낸 묶음 되돌리기 — 세 풀 공용(도장 취소)
 app.route('/api/public/new-openings', newOpeningsPublicRoutes); // 🎉 소비자 공개: 우리 동네 새 가게(연락처 미노출, CDN 캐시)

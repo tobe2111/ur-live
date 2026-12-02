@@ -78,10 +78,12 @@ describe('③ 배선', () => {
     expect(auth).toBeLessThan(mount)
     expect(mount).toBeLessThan(inval)
   })
-  it('상한 500 · 넘으면 거부 · 에러 원문 비노출 · 쓰기 없음', () => {
+  it('상한 500 · 넘으면 거부 · 에러 원문 비노출 · 업체 표 쓰기 없음', () => {
     expect(LOOKUP_MAX).toBe(500)
     expect(ROUTE).toMatch(/if \(raw\.length > LOOKUP_MAX\) return c\.json\(\{ success: false,/)
     expect(ROUTE).toMatch(/return safeError\(c, err,/)
-    expect(ROUTE + EMAIL_LOOKUP_SQL).not.toMatch(/\b(UPDATE|INSERT|DELETE)\b/)
+    // 업체 표에는 쓰지 않는다 — 쓰는 것은 열쇠 해시(platform_settings)와 원부 조회 대기열뿐이다.
+    expect(ROUTE + EMAIL_LOOKUP_SQL).not.toMatch(/\b(UPDATE|DELETE)\b/)
+    expect([...ROUTE.matchAll(/INSERT[^']*?INTO (\w+)/g)].map(m => m[1])).toEqual(['platform_settings'])
   })
 })
