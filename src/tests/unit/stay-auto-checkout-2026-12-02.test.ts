@@ -3,6 +3,7 @@ import { createRequire } from 'node:module'
 import { readFileSync } from 'node:fs'
 import { stayAutoCheckoutSql, stayAutoCheckoutNotice } from '@/worker/cron/stay-no-show'
 import { stayAutoCompleteNotice } from '@/shared/stay-auto-complete-notice'
+import { readCode } from '../helpers/source-text'
 
 /**
  * 🏨 2026-12-02 대표 *"응 그러자. 숙박은 그렇게 하자. 그리고 소비자가 숙박권 구매할 때도 그런 안내를 하자."*
@@ -37,7 +38,7 @@ describe('기간이 지난 숙소 예약 → 체크아웃(이용 완료)', () =>
     expect(st(d, 3)).toBe('no_show')
   })
   it('cron 이 다시 no_show 로 닫지 않는다', () => {
-    const src = readFileSync('src/worker/cron/stay-no-show.ts', 'utf8').replace(/\/\*[\s\S]*?\*\/|\/\/.*$/gm, '')
+    const src = readCode('src/worker/cron/stay-no-show.ts')
     expect(src).not.toMatch(/SET status = 'no_show'/)
     expect(src).toMatch(/stayAutoCheckoutSql\(\)/)
   })
