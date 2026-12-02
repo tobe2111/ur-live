@@ -27,7 +27,7 @@ import { dispatchPendingLanes, type RunnableLane } from './lane-runner'
 import { laneUrl } from './self-beat'
 import { enrichRoutes } from './enrich.routes'
 import { laneAlarmDrivesEnrich, bootstrapLaneAlarm } from './lane-alarm-boot'
-import { mountLaneMiddleware } from './lane-gate'; import { lanesPaused, pauseExempt, PAUSE_BEAT } from './lane-pause'; import { readBudgetState, budgetBeatFields, budgetBlocked, READ_BUDGET_BEAT } from './read-budget' // ⏸️📉 2026-09-02 한도 사고 — 정지 스위치 · 읽기 예산 차단기(각 파일 헤더)
+import { mountLaneMiddleware } from './lane-gate'; import { lanesPaused, pauseExempt, PAUSE_BEAT } from './lane-pause'; import { readPausedDomains, laneDomainPaused } from './lane-domain-pause'; import { readBudgetState, budgetBeatFields, budgetBlocked, READ_BUDGET_BEAT } from './read-budget' // ⏸️📉 2026-09-02 한도 사고 — 정지 스위치 · 읽기 예산 차단기(각 파일 헤더)
 import { withMeteredEnv, newMeter } from '@/worker/utils/d1-read-meter'
 import { scheduleMaintenanceCron } from './maintenance-cron'
 import { healthRoutes } from './health.routes'
@@ -262,6 +262,7 @@ async function scheduled(event: ScheduledEvent, env: Env, ctx: ExecutionContext)
   //   `beatName` — 경로가 바뀌어도 하트비트 이름을 고정(바꾸면 옛 행이 남아 stale watch 가 영원히 경보).
   const budget = await readBudgetState(env) // 📉 오늘 읽기/쓰기 예산(DO 원장 1회 조회) — 넘겼으면 아래 paused 가 참이 된다
   const paused = lanesPaused(env) || budgetBlocked(budget) // ✍️ 쓰기 축도 함께 — 요금을 터뜨린 축이 쓰기였다(2026-09-02) // ⏸️ kick·부트스트랩·시트 미러가 함께 본다. kick 선언보다 앞(TDZ — laneAlarmOn 이 겪은 함정)
+  const pausedDomains = await readPausedDomains(env) // ⏸️ 도메인 일시정지(B2B 보류 등) — lane-domain-pause.ts
   const laneReg = createLaneRegistry()
   //   `gap` — 이 레인의 **실제** 기대 간격(분). 안 주면 매시간(= event.cron)으로 본다.
   //     일 1회/N시간 레인은 `gates.dailyAt`/`gates.everyNHours` 가 조건과 함께 자동으로 넣어준다
@@ -275,6 +276,7 @@ async function scheduled(event: ScheduledEvent, env: Env, ctx: ExecutionContext)
     const beat = opts?.beat || path.replace(/^\/__ads\//, '')
     laneReg.note(path, opts?.beat)   // 하트비트 이름과 **같은 이름**으로 등록해야 never_fired/orphan 이 어긋나지 않는다
     if (paused && !pauseExempt(path)) return // ⏸️ 등록은 하고(known_lanes 보존) 띄우지만 않는다
+    if (laneDomainPaused(beat, pausedDomains)) return // ⏸️ 도메인 정지도 같은 규약
     /**
      * 🕳️ **`gap` 을 안 주면 그 레인은 침묵 판정에서 통째로 빠진다** (2026-08-03 라이브 실측).
      *
@@ -313,7 +315,7 @@ async function scheduled(event: ScheduledEvent, env: Env, ctx: ExecutionContext)
   //   🔌 **설정했는데 코드가 안 읽는 env 키**도 같이 신고한다(2026-08-03) — 실측에서 4개 나왔고
   //   넷 다 오류를 안 낸다(대시보드엔 값이 보이는데 코드는 기본값으로 돈다). 이상 없으면 키가 아예 안 붙는다.
   ctx.waitUntil(adsBeat('scheduled', true, 0, undefined, undefined, { ...buildAgeInfo(), ...envDriftInfo(env) }))
-  ctx.waitUntil(adsBeat(PAUSE_BEAT, true, 0, undefined, 120, { paused })) // ⏸️ 정지 표식 — 감시가 '사고'와 '일시정지'를 가른다
+  ctx.waitUntil(adsBeat(PAUSE_BEAT, true, 0, undefined, 120, { paused, ...(pausedDomains.size ? { paused_domains: [...pausedDomains].join(',') } : {}) })) // ⏸️ 정지 표식 — 감시가 '사고'와 '일시정지'를 가른다
   ctx.waitUntil(adsBeat(READ_BUDGET_BEAT, true, 0, undefined, 120, budgetBeatFields(budget))) // 📉 오늘 쓴 행/예산/초과 — 어드민 하트비트에서 본다
 
   // ── 매시간(정각) — 소셜 유지보수 + 인플루언서 자동수집 ──────────────────────

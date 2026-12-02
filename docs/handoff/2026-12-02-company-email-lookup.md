@@ -45,3 +45,22 @@
 - **원부 API 가 `brno` 필터를 받는지 모른다**(이 환경은 data.go.kr 차단). `ads_bizno_lookup_stats.filter_ignored=true` 면 필터 미지원 —
   그때는 대기열이 한 묶음(8개)만 묻고 멈추고 남의 업체는 저장하지 않는다. 다른 파라미터 이름(`bzmnRegNo` 등)을 시험할 것.
 - 대기열은 ur-team.com 이 조회를 불러야 채워진다(아직 0).
+
+---
+
+## 3차 (같은 날) — 대표 *"기존 b2b 모집하는 건 보류하고 여기에 집중한다. 유료요금제지만 5달러 치의 이상으로 넘어서면 안돼.
+## 스프레드시트도 만들어서 관리할텐데 거기에 같이 이메일 수집한다."*
+
+2차(#2556: 원부 단건 조회 대기열 + 조회 전용 열쇠)는 머지됐다. 3차:
+- **B2B 도메인 정지 스위치** `platform_settings.ads_paused_domains='company'`(`src/worker-ads/lane-domain-pause.ts`).
+  DO 알람·cron kick 두 경로가 본다. 인플루언서는 안 멈춘다. 면제: `collect-commerce`(정지 중엔 수집을 건너뛰고 단건 조회만) · `silence-digest`(관측).
+  정지 표식 하트비트에 `paused_domains=` 를 실어 침묵 감시가 멈춘 B2B 레인을 경보 대신 '일시정지 중' 으로 분류.
+  켜고 끄기: 어드민 설정 저장 `PUT /api/admin/tools/settings {"ads_paused_domains":"company"}` (해제는 빈 값).
+- **광고주 이메일 시트** `src/features/marketing/api/advertiser-email-sheet.ts` — `platform_settings.ads_sheets_id_advertiser` 시트의
+  `광고주` 탭: A 사업자등록번호 · B 업체명 · G 메모는 사람 칸(안 씀), C 이메일 · D 출처 · E 확인일 · F 상태를 매시간 채운다
+  (`sheets-sync-pools` 레인 뒤, 게이트 `ADS_SHEETS_SYNC_ENABLED`). 상태: 찾음 · 찾는 중 · 공공데이터에 없음 · 공개 이메일 없음 · 폐업·보류 · 번호 확인 필요.
+- 비용 실측(CF GraphQL, 11월 한 달): D1 읽은 행 85억(포함 250억) · 쓴 행 3,026만(포함 5,000만) · Workers CPU 351만 ms(포함 3,000만) ·
+  **DO 요청 123.5만(포함 100만 — 23.5만 초과 ≈ $0.04)**. B2B 레인 정지로 DO 알람 요청이 준다.
+
+### 이번에 틀렸던 판단
+- 주입 하나("시트가 풀에 있는 번호를 대기열에 올린다")는 enqueue SQL 의 NOT EXISTS 가 이미 막아 시험이 통과했다 — 빼고 기록만 남김.
