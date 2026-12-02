@@ -435,6 +435,7 @@ export default function StayDetailPage() {
             guests={guests}
             nights={isVoucherMode ? voucherNights : nights}
             cancellation={cancellationLabel(stay.cancellation_policy)}
+            saleMode={isVoucherMode ? 'voucher' : 'date'}
             onBook={() => setMultiBookingOpen(true)}
             raffle={fcfs.gate ? { label: fcfs.ctaLabel, disabled: fcfs.applied || fcfs.closed || fcfs.busy, onApply: fcfs.apply } : null}
           />}

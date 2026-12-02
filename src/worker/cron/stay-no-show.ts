@@ -12,7 +12,11 @@
  *
  * ## 하는 일 (이용권 1장당)
  *   ① 이용권을 원자 선점 `unused|expired → used` (머니 룰 #1 — `changes = 1` 인 실행만 아래로 간다)
- *   ② 예약이 아직 `confirmed` 면 `no_show` 로(사장님이 이미 체크인·노쇼를 눌렀으면 그대로 둔다)
+ *   ② 예약이 아직 `confirmed`·`checked_in` 이면 **`checked_out`(이용 완료)** 으로(사장님이 노쇼를 눌렀으면 그대로 둔다)
+ *      🏨 2026-12-02 대표 *"숙박은 그렇게 하자"* — 종전엔 `no_show` 로 닫았다. 무인 체크인 숙소는 사장님이 QR 을 못 찍는
+ *      일이 많아 **실제로 묵은 손님이 노쇼로 기록되고**, 후기 게이트(`status==='checked_out'`)가 영구히 잠겼다
+ *      (저녁 6시 `stay-checkout-transition` 은 `confirmed` 만 보므로 새벽 3시에 `no_show` 가 된 행을 못 고친다).
+ *      진짜 노쇼는 사장님이 숙소 관리 화면의 '노쇼' 버튼으로 구분한다. 돈(사용 처리·원장·환불 없음)은 그대로다.
  *   ③ 정산 원장 — 스캔과 **같은 함수**(`recordVoucherUseSettlement`, 멱등)
  *   ④ 손님에게 앱 안 알림(외부 발송 아님)
  *
@@ -54,6 +58,23 @@ export function stayNoShowClaimSql(): string {
            WHERE id = ? AND status IN ('unused', 'expired') AND COALESCE(refund_status, '') = '' AND ${noPendingGiftSql('vouchers.id')}`
 }
 
+/**
+ * 🏨 예약 상태 마감 — 아직 열린 예약(`confirmed`·`checked_in`)을 **체크아웃(이용 완료)** 으로. CAS(이전 상태 고정).
+ * ⚠️ `no_show` 로 되돌리지 말 것 — 무인 체크인 숙소의 실제 투숙객이 노쇼로 찍히고 후기가 잠긴다(2026-12-02).
+ */
+export function stayAutoCheckoutSql(): string {
+  return `UPDATE stay_bookings SET status = 'checked_out', checked_out_at = COALESCE(checked_out_at, datetime('now')), updated_at = datetime('now')
+           WHERE id = ? AND status = ?`
+}
+
+/** 손님 알림 — 노쇼 취급처럼 읽히지 않게, 후기로 이끈다. 환불 없음은 그대로 알린다. */
+export function stayAutoCheckoutNotice(saleMode: string | null, productName: string | null): { title: string; body: string } {
+  const name = productName || '숙소'
+  return saleMode === 'voucher'
+    ? { title: '숙박권이 이용 완료로 처리됐어요', body: `${name} 숙박권의 유효기간이 지나 이용 완료로 처리됐어요. 환불은 되지 않아요. 다녀오셨다면 후기를 남겨 주세요.` }
+    : { title: '숙박이 이용 완료로 처리됐어요', body: `${name} 숙박 기간이 끝나 이용 완료(체크아웃)로 처리됐어요. 환불은 되지 않아요. 즐거우셨다면 후기를 남겨 주세요.` }
+}
+
 interface NoShowRow {
   id: number; user_id: string; product_id: number; applied_price: number | null
   seller_id: number; product_name: string | null; booking_id: number; booking_status: string; sale_mode: string | null
@@ -68,16 +89,13 @@ export async function handleStayNoShows(env: Env): Promise<{ closed: number }> {
     if (!claim.meta?.changes) continue
     closed++
 
-    if (v.booking_status === 'confirmed') {
-      const moved = await DB.prepare(
-        `UPDATE stay_bookings SET status = 'no_show', no_show_marked_at = datetime('now'), updated_at = datetime('now')
-          WHERE id = ? AND status = 'confirmed'`,
-      ).bind(v.booking_id).run().catch(() => null)
+    if (v.booking_status === 'confirmed' || v.booking_status === 'checked_in') {
+      const moved = await DB.prepare(stayAutoCheckoutSql()).bind(v.booking_id, v.booking_status).run().catch(() => null)
       if (moved?.meta?.changes) {
         await DB.prepare(
           `INSERT INTO stay_booking_status_log (booking_id, prev_status, new_status, changed_by_role, changed_by_id, reason)
-           VALUES (?, 'confirmed', 'no_show', 'system', NULL, '기간 경과 · 이용 기록 없음 — 이용한 것으로 마감')`,
-        ).bind(v.booking_id).run().catch(() => { /* 로그는 best-effort */ })
+           VALUES (?, ?, 'checked_out', 'system', NULL, '기간 경과 · QR 기록 없음 — 이용 완료로 마감')`,
+        ).bind(v.booking_id, v.booking_status).run().catch(() => { /* 로그는 best-effort */ })
       }
     }
 
@@ -90,14 +108,11 @@ export async function handleStayNoShows(env: Env): Promise<{ closed: number }> {
       logError('[Cron] stay no-show: 이용권은 사용 처리됐는데 정산 원장 기록 실패 — 수동 확인 필요', { voucher_id: v.id, booking_id: v.booking_id, error: String(e) })
     }
 
-    if (v.booking_status === 'confirmed' && v.user_id) {
+    if ((v.booking_status === 'confirmed' || v.booking_status === 'checked_in') && v.user_id) {
       try {
         const { notifyUser } = await import('../../lib/notifications')
-        const openDate = v.sale_mode === 'voucher'
-        await notifyUser(DB, String(v.user_id), 'stay_no_show', openDate ? '숙박권 유효기간이 지났어요' : '숙소 예약 기간이 지났어요',
-          openDate
-            ? `${v.product_name || '숙소'} 숙박권의 유효기간이 지나 이용한 것으로 처리됐어요. 환불은 되지 않아요.`
-            : `${v.product_name || '숙소'} 예약이 체크인 기록 없이 끝나 이용한 것으로 처리됐어요. 환불은 되지 않아요.`, '/my-stays')
+        const n = stayAutoCheckoutNotice(v.sale_mode, v.product_name)
+        await notifyUser(DB, String(v.user_id), 'stay_no_show', n.title, n.body, '/my-stays')
       } catch { /* 알림은 best-effort */ }
     }
   }
