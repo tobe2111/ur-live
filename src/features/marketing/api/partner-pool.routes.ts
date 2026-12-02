@@ -22,13 +22,14 @@ import tradeRoutes from './partner-pool-trades.routes'
 import { partnerPoolDedupeRoutes } from './partner-pool-dedupe.routes'
 import { partnerPoolRunStatusRoutes } from './partner-pool-run-status'
 import { partnerPoolKeywordRoutes } from './partner-pool-keywords.routes'
+import { partnerPoolEmailLookupRoutes } from './partner-pool-email-lookup.routes'
 import { judgeLanes } from './lane-yield-health'
 import { adsLeadsDb } from '../../../shared/ads/leads-db'
 import { runBatchExport } from './pool-export-batch'
 
 const app = new Hono<{ Bindings: Env }>()
-
 app.use('*', requireAdmin())
+app.route('/', partnerPoolEmailLookupRoutes) // 🔗 사업자번호→이메일(읽기 전용). 인증 **뒤**, 통계 캐시 폐기 **앞**(조회라 폐기하면 안 된다)
 app.use('*', invalidateStatsOnWrite(adsLeadsDb as never) as never) // 쓰기 뒤 통계 캐시 폐기(근거: company-stats-cache.ts)
 app.route('/', partnerPoolRunStatusRoutes) // 🔔 완료 감지 폴링 전용 — 집계를 안 돈다(partner-pool-run-status.ts)
 // 🧬 중복 병합 라우트(별도 모듈 — 600줄 래칫 우회 대신 추출).
