@@ -753,5 +753,35 @@
     "topic_tag": "인플루언서",
     "tformat": "contrast",
     "cta": "creator:try"
+  },
+  {
+    "id": "18054039491610475",
+    "platform": "instagram",
+    "track": "merchant",
+    "topic": "먼저 나가는 돈이 없는 구조: 가입비·월 이용료·광고비 0원, 이용권이 팔리고 손님이 와서 쓴 뒤에만 수수료",
+    "hook": "udal",
+    "media_set": "gen-2026-12-02-merchant",
+    "series": "by-numbers",
+    "date_kst": "2026-12-02",
+    "photo": "https://d2uja84sd90jmv.cloudfront.net/posts/_TtozWo9bUxKncT51tuQGw/ms.jpg?updated=-62167392000",
+    "format": "1",
+    "slot": "21:30",
+    "media": "carousel",
+    "cta": "merchant:draft"
+  },
+  {
+    "id": "18349792279248068",
+    "platform": "threads",
+    "track": "merchant",
+    "topic": "먼저 나가는 돈이 없는 구조: 가입비·월 이용료·광고비 0원, 이용권이 팔리고 손님이 와서 쓴 뒤에만 수수료",
+    "hook": "udal",
+    "series": "by-numbers",
+    "date_kst": "2026-12-02",
+    "len": "1",
+    "slot": "21:30",
+    "media": "image",
+    "topic_tag": "식당창업",
+    "tformat": "myth",
+    "cta": "merchant:draft"
   }
 ]
