@@ -27,7 +27,7 @@
  *   이 작업은 매시(`0 * * * *`)에 붙어 있어, 시간당 cron 자체가 죽으면 침묵한다.
  *   그 경우는 외부 관측(uptime 워크플로 / 사이트 다운)이 잡아야 한다.
  */
-import { listCronHeartbeats, adsLanesPausedFrom, isPausedAdsBeat } from '../utils/cron-heartbeat'
+import { listCronHeartbeats, adsLanesPausedFrom, adsPausedDomainsFrom, isPausedAdsBeat } from '../utils/cron-heartbeat'
 import { classifyBeat, freshBaseNames } from '../utils/cron-beat-retirement'
 import { isBlockedBeat } from '../utils/cron-beat-blocked'
 import { reportCronFailure } from '../utils/cron-reporter'
@@ -63,8 +63,9 @@ export async function handleCronStaleWatch(env: Env): Promise<{ checked: number;
   // ⏸️ 유어애즈가 스위치로 멈춰 있으면(`ads:lanes-paused` 신선 + paused=true) `ads:*` 침묵은 신고하지 않는다 —
   //   표식 없이 멈춘 것과 구분한다(그건 여전히 경보다). 근거: `worker-ads/lane-pause.ts`.
   const adsPaused = adsLanesPausedFrom(beats)
+  const adsPausedDomains = adsPausedDomainsFrom(beats) // 도메인 정지(B2B 보류 등)
   const stale = beats.filter(b =>
-    b.stale === true && b.name !== SELF && !isPausedAdsBeat(b.name, adsPaused)
+    b.stale === true && b.name !== SELF && !isPausedAdsBeat(b.name, adsPaused, adsPausedDomains)
     && classifyBeat({ name: b.name, age_minutes: b.age_minutes, max_gap_min: b.max_gap_min }, fresh) === 'judge')
 
   // 🔴 2026-08-31 신설 — 이 감시가 못 보던 나머지 절반: **돌긴 하는데 아무것도 못 하는 것.**

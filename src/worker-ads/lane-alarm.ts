@@ -7,6 +7,7 @@
  *   된다(이 큐는 선점이 아니라 정렬+LIMIT).
  */
 import { DurableObject } from 'cloudflare:workers'
+import { laneDomainPaused, readPausedDomains } from './lane-domain-pause'
 import type { Env } from '@/worker/types/env'
 import {
   alarmEnabled, resolveInterval, resolveRunsPerHour, nextWakeAt, hourBucket, LANE_ALARM_STAMP_KEY,
@@ -148,6 +149,11 @@ export class AdsLaneDurableObject extends DurableObject<Env> {
     //    알람 경로는 `lane.run()` 을 직접 부르므로 `/__ads/*` 미들웨어 게이트를 안 지난다 — 여기 없으면 구멍이다.
     const budgetView = await readBudgetState(this.env)
     if (budgetBlocked(budgetView) || laneCut(budgetView, this.lane)) {
+      await this.ctx.storage.setAlarm(t0 + resolveInterval(undefined, this.env)).catch(() => undefined)
+      return
+    }
+    // ⏸️ 도메인 일시정지(B2B 만 보류 등) — 전체 정지와 같은 동작(체인은 잇고 레인은 안 돌림). 근거: `lane-domain-pause.ts`.
+    if (laneDomainPaused(this.lane, await readPausedDomains(this.env))) {
       await this.ctx.storage.setAlarm(t0 + resolveInterval(undefined, this.env)).catch(() => undefined)
       return
     }

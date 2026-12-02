@@ -62,7 +62,7 @@ describe('lane-pause — 배선', () => {
     expect(sheets).toMatch(/if \(!paused\) ctx\.waitUntil\(/)
   })
   it('③ 매 정각 정지 표식 하트비트를 남긴다(paused 값 그대로)', () => {
-    expect(INDEX).toMatch(/adsBeat\(PAUSE_BEAT, true, 0, undefined, 120, \{ paused \}\)/)
+    expect(INDEX).toMatch(/adsBeat\(PAUSE_BEAT, true, 0, undefined, 120, \{ paused(, \.\.\.\(pausedDomains\.size \?[^)]*\)[^)]*\))? \}\)/) // 2026-12-02 도메인 정지 표식이 같은 행에 실린다
   })
   it('④ DO 알람은 정지 중 다음 알람을 걸고 돌아간다 — 킬스위치 return 과 다르다', () => {
     const alarm = ALARM.slice(ALARM.indexOf('async alarm()'), ALARM.indexOf('const lane = lookupAlarmLane'))
@@ -93,8 +93,8 @@ describe('lane-pause — 감시 판정', () => {
   it('⑤ 배선 — 헬스 게이트와 침묵 감시 둘 다 정지를 본다', () => {
     const health = HB.slice(HB.indexOf('export async function getCronHealth'))
     expect(health).toMatch(/const adsPaused = adsLanesPausedFrom\(beats\)/)
-    expect(health).toMatch(/isPausedAdsBeat\(b\.name, adsPaused\)\) retired\.push/)
-    expect(WATCH).toMatch(/!isPausedAdsBeat\(b\.name, adsPaused\)/)
+    expect(health).toMatch(/isPausedAdsBeat\(b\.name, adsPaused(, adsPausedDomains)?\)\) retired\.push/)
+    expect(WATCH).toMatch(/!isPausedAdsBeat\(b\.name, adsPaused(, adsPausedDomains)?\)/)
   })
 })
 

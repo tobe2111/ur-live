@@ -20,6 +20,8 @@
  *   대신 **기록 누락이 없다**(모아서 쓰면 waitUntil 이 먼저 끝나 유실될 수 있다).
  */
 import type { Env } from '../types/env'
+import { laneDomainPaused } from '../../worker-ads/lane-domain-pause'
+import type { AdsDomain } from '../../worker-ads/lane-domains'
 // 🔴 기대 목록 대조(트리거 미등록 탐지) — 정적 목록 vs 런타임 기록. 상세: cron-expected.ts
 import { findNeverFired, type NeverFiredEntry } from './cron-expected'
 import { classifyBeat, freshBaseNames, beatBaseName, type BeatVerdict } from './cron-beat-retirement'
@@ -478,9 +480,22 @@ export function adsLanesPausedFrom(beats: ReadonlyArray<Pick<CronHeartbeat, 'nam
   return /(^|\s)paused=true(\s|$)/.test(b.result || '')
 }
 
-/** 정지 중에 판정에서 뺄 이름인가 — 표식 행 자신은 뺀 `ads:*` 전부. */
-export function isPausedAdsBeat(name: string, adsPaused: boolean): boolean {
-  return adsPaused && name.startsWith('ads:') && name !== ADS_PAUSE_BEAT_NAME
+/**
+ * ⏸️ **도메인 단위 정지**(2026-12-02 — B2B 만 보류) — 같은 표식 행의 `paused_domains=company,…`.
+ *   표식이 낡았으면 빈 집합(전체 정지 판정과 같은 신선도 규칙).
+ */
+export function adsPausedDomainsFrom(beats: ReadonlyArray<Pick<CronHeartbeat, 'name' | 'age_minutes' | 'result'>>): Set<string> {
+  const b = beats.find(x => x.name === ADS_PAUSE_BEAT_NAME)
+  if (!b || b.age_minutes == null || b.age_minutes > ADS_PAUSE_FRESH_MIN) return new Set()
+  const m = /(?:^|\s)paused_domains=([a-z,]+)/.exec(b.result || '')
+  return new Set(m ? m[1]!.split(',').filter(Boolean) : [])
+}
+
+/** 정지 중에 판정에서 뺄 이름인가 — 전체 정지면 표식 행 자신은 뺀 `ads:*` 전부, 도메인 정지면 그 도메인 레인(면제 레인 제외). */
+export function isPausedAdsBeat(name: string, adsPaused: boolean, pausedDomains: ReadonlySet<string> = new Set()): boolean {
+  if (!name.startsWith('ads:') || name === ADS_PAUSE_BEAT_NAME) return false
+  if (adsPaused) return true
+  return pausedDomains.size > 0 && laneDomainPaused(name, pausedDomains as ReadonlySet<AdsDomain>)
 }
 
 export async function getCronHealth(DB: D1Database): Promise<CronHealth> {
@@ -538,6 +553,7 @@ export async function getCronHealth(DB: D1Database): Promise<CronHealth> {
   //     지우지 않고 `retired` 로 **계속 보여 주되** 판정에서만 뺀다. 근거: `cron-beat-retirement.ts`.
   const fresh = freshBaseNames(beats)
   const adsPaused = adsLanesPausedFrom(beats) // ⏸️ 유어애즈 일시정지 — `ads:*` 침묵은 상태이지 사고가 아니다
+  const adsPausedDomains = adsPausedDomainsFrom(beats) // ⏸️ 도메인 정지(B2B 보류 등)
   const stale: CronStaleEntry[] = []
   const retired: CronStaleEntry[] = []
   const missing: string[] = []
@@ -550,7 +566,7 @@ export async function getCronHealth(DB: D1Database): Promise<CronHealth> {
         last_finished_at: b.at, age_min: b.age_minutes,
       }
       const verdict = classifyBeat({ name: b.name, age_minutes: b.age_minutes, max_gap_min: limit }, fresh)
-      if (verdict === 'judge' && isPausedAdsBeat(b.name, adsPaused)) retired.push({ ...entry, label: `${b.name} (유어애즈 일시정지 중)` })
+      if (verdict === 'judge' && isPausedAdsBeat(b.name, adsPaused, adsPausedDomains)) retired.push({ ...entry, label: `${b.name} (유어애즈 일시정지 중)` })
       else if (verdict === 'judge') stale.push(entry)
       else retired.push({ ...entry, label: `${b.name} (${verdict === 'superseded' ? '같은 일이 새 이름으로 실행 중' : '아무도 안 부르는 이름'})` })
     }

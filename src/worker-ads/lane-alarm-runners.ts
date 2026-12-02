@@ -227,6 +227,9 @@ export const ALARM_LANES: Record<string, AlarmLane> = {
       const { syncPoolToSheets, SHEET_POOLS } = await import('@/features/marketing/api/pool-sheets-sync')
       const out: Record<string, unknown> = {}
       for (const p of SHEET_POOLS) out[p] = await syncPoolToSheets(env, p, 'cron')
+      // 📒 광고주 이메일 시트(2026-12-02) — 대표가 넣은 사업자번호에 이메일을 채운다(advertiser-email-sheet.ts). 시트 주소 없으면 no-op.
+      const { syncAdvertiserSheet } = await import('@/features/marketing/api/advertiser-email-sheet')
+      out.advertiser = await syncAdvertiserSheet(env)
       return out
     },
   },
@@ -374,7 +377,9 @@ export const ALARM_LANES: Record<string, AlarmLane> = {
     run: async (env) => {
       if ((env as unknown as { ADS_COMMERCE_ENABLED?: string }).ADS_COMMERCE_ENABLED !== 'true') return { skipped: 'gate_off' }
       const { runCommerceCollect } = await import('@/features/marketing/api/commerce-notify-collect')
-      const r = await runCommerceCollect(env)
+      // ⏸️ B2B 보류 중이면 수집은 건너뛰고 아래 단건 조회만 한다(이 레인은 도메인 정지에서 면제 — lane-domain-pause.ts).
+      const { readPausedDomains } = await import('./lane-domain-pause')
+      const r = (await readPausedDomains(env)).has('company') ? { skipped_collect: 'company_paused' } : await runCommerceCollect(env)
       // 🔗 같은 원부·같은 키라 여기 붙인다 — ur-team.com 광고주 중 풀에 없는 번호를 한 건씩 찾는다(company-bizno-queue.ts).
       //   실패해도 수집 결과는 그대로 돌려준다(대기열은 다음 회차가 다시 한다).
       const { processBiznoQueue } = await import('@/features/marketing/api/company-bizno-queue')
