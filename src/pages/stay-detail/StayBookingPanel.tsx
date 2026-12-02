@@ -12,6 +12,7 @@
  *   - 모바일(<lg)은 이 패널을 안 쓴다 — 페이지의 객실 카드 + 하단바가 종전대로 담당.
  */
 import { formatNumber } from '@/utils/format'
+import { stayAutoCompleteNotice } from '@/shared/stay-auto-complete-notice'
 import RollingNumber from '@/components/ui/RollingNumber' // 🎬 2026-11-03 14차 ④ — 객실 수·합계가 바뀌면 숫자가 위아래로 넘어간다
 import { PURCHASE_BOX_CLS, PURCHASE_CTA_CLS } from '@/components/deal/BuyBar'
 
@@ -35,7 +36,7 @@ export function cancellationLabel(policy?: string | null): string {
 }
 
 export default function StayBookingPanel({
-  modeTabs, selector, rooms, roomsLoading, cartQty, setCartQty, guests, nights, cancellation, onBook, raffle,
+  modeTabs, selector, rooms, roomsLoading, cartQty, setCartQty, guests, nights, cancellation, saleMode, onBook, raffle,
 }: {
   modeTabs: React.ReactNode
   selector: React.ReactNode
@@ -46,6 +47,8 @@ export default function StayBookingPanel({
   guests: number
   nights: number
   cancellation: string
+  /** 🏨 2026-12-02 결제 전 '기간 지나면 이용 완료' 안내의 문장 갈래 */
+  saleMode?: 'date' | 'voucher'
   onBook: () => void
   /** 🎯 2026-10-27: 추첨 상품(당첨 전)이면 예약 대신 응모 — 폰 하단 바·이용권 상자와 같은 `useFcfsDetail` 값. */
   raffle?: { label: string; disabled: boolean; onApply: () => void } | null
@@ -115,6 +118,7 @@ export default function StayBookingPanel({
       </button>
       )}
       <p className="text-[12px] text-gray-500 dark:text-gray-400">{cancellation}</p>
+      <p data-stay-auto-complete-note className="text-[12px] text-gray-500 dark:text-gray-400">{stayAutoCompleteNotice(saleMode ?? 'date')}</p>
     </div>
   )
 }

@@ -11,6 +11,7 @@ import { formatNumber } from '@/utils/format'
 import { PeopleIcon, CouponIcon } from '@/components/icons/urdeal-icons'
 import GuestIdentityFields, { type GuestIdentity } from './GuestIdentityFields'
 import type { StayDetail, AvailRoom } from './stay-detail-types'
+import { stayAutoCompleteNotice } from '@/shared/stay-auto-complete-notice'
 
 // 🎬 2026-11-04 (대표 "모션그래픽들 … 숙소 이용권에도 다 적용" → "응 다 해줘"): 이용권 구매 창(`DealBottomBar`)과 **같은 움직임** —
 //   창이 열리면 줄이 차례로 올라오고(`ur-buy-row`, `--i` 순서) 결제 금액이 한 번 톡 튄다(`ur-buy-save`). 같은 id·같은 CSS 라
@@ -107,6 +108,8 @@ export function BookingModal({ stay, room, checkIn, checkOut, guests, nights, sa
             <label className="block text-[12px] font-medium text-gray-700 dark:text-gray-300 mb-1">특이 요청</label>
             <textarea value={form.special_request} onChange={(e) => setForm({ ...form, special_request: e.target.value })} rows={3} placeholder="예) 늦은 체크인 / 유아 침구 요청" className="w-full px-3 py-2 bg-surface border border-rule-strong rounded-lg text-[15px] text-gray-900 dark:text-white resize-none" />
           </div>
+          {/* 🏨 2026-12-02 대표 — 결제 직전에 알린다(서버 `cron/stay-no-show.ts` 와 짝). */}
+          <p data-stay-auto-complete-note className="text-[12px] leading-[1.5] text-gray-500 dark:text-gray-400">{stayAutoCompleteNotice(saleMode)}</p>
           <div className="ur-buy-row flex gap-2" style={{ '--i': 3 } as React.CSSProperties}>
             <button onClick={onClose} disabled={submitting} className="flex-1 py-3 bg-gray-100 dark:bg-white/[0.06] text-gray-700 dark:text-white text-[15px] font-medium rounded-lg hover:bg-gray-200 dark:hover:bg-white/[0.1] disabled:opacity-50">취소</button>
             <button onClick={submit} disabled={submitting} className="flex-1 py-3 bg-brand text-white text-[15px] font-bold rounded-lg hover:bg-brand-dark disabled:opacity-50">
@@ -238,6 +241,8 @@ export function MultiBookingModal({
               애초에 같은 상품·같은 기간으로만 담기므로(위 요약 카드가 기간을 이미 보여 준다) 그 문장은
               **사실을 새로 알려 주지도 않았다.** 인원 자동 분배도 마찬가지 — 객실별 최대 인원은 고를 때
               이미 정해졌다. ⚠️ 되살릴 거면 사용자 말로 쓸 것(예: "선택한 기간으로 함께 예약됩니다"). */}
+          {/* 🏨 2026-12-02 대표 — 결제 직전에 알린다(서버 `cron/stay-no-show.ts` 와 짝). */}
+          <p data-stay-auto-complete-note className="text-[12px] leading-[1.5] text-gray-500 dark:text-gray-400">{stayAutoCompleteNotice(saleMode)}</p>
           <div className="ur-buy-row flex gap-2" style={{ '--i': 3 } as React.CSSProperties}>
             <button onClick={onClose} disabled={submitting} className="flex-1 py-3 bg-gray-100 dark:bg-white/[0.06] text-gray-700 dark:text-white text-[15px] font-medium rounded-lg hover:bg-gray-200 dark:hover:bg-white/[0.1] disabled:opacity-50">취소</button>
             <button onClick={submit} disabled={submitting} className="flex-1 py-3 bg-brand text-white text-[15px] font-bold rounded-lg hover:bg-brand-dark disabled:opacity-50">
