@@ -783,5 +783,19 @@
     "topic_tag": "식당창업",
     "tformat": "myth",
     "cta": "merchant:draft"
+  },
+  {
+    "id": "18106479704385307",
+    "platform": "threads",
+    "track": "consumer",
+    "topic": "오늘의 딜 상품을 운영자 입장에서 솔직하게 소개(왜 골랐는지, 어떤 상황에 좋은지)",
+    "hook": "headline",
+    "series": "deal-pick",
+    "date_kst": "2026-12-03",
+    "len": "0",
+    "slot": "09:00",
+    "media": "text",
+    "topic_tag": "맛집",
+    "tformat": "contrast"
   }
 ]
