@@ -144,7 +144,8 @@ describe('read-budget — 배선', () => {
     expect(pauseAt).toBeGreaterThan(0)
     expect(budgetAt).toBeGreaterThan(pauseAt)
     expect(laneAt).toBeGreaterThan(budgetAt)
-    expect(alarm.slice(budgetAt, laneAt)).toMatch(/setAlarm\(t0 \+ resolveInterval\(undefined, this\.env\)\)/)
+    // 💤 2026-12-05: 체인은 잇되 1분 공회전 대신 다음 정시까지 잔다(DO 요청 과금 — lane-alarm-policy.ts `pausedWakeAt`).
+    expect(alarm.slice(budgetAt, laneAt)).toMatch(/setAlarm\(pausedWakeAt\(t0\)\)/)
     expect(alarm, '쓴 행도 보고해야 원장이 쓰기를 센다').toMatch(/this\.ctx\.waitUntil\(reportReadUsage\(this\.env, this\.meter\.rr, this\.meter\.rw, this\.lane\)\)/)
   })
   it('④ DO fetch 에 /budget 라우트 — 순수 처리기에 저장소 + 계정 실측 갱신기를 넘긴다', () => {
