@@ -21,13 +21,14 @@ import { require2FA } from '../../../worker/middleware/require-2fa'
 // 🛡️ 2026-05-21 정합성: 모든 sensitive action 에 audit log 강제.
 import { auditLog } from '../../../worker/middleware/audit-log'
 import type { Env } from '../../../worker/types/env'
-import { markPayoutSent, isTransferable, checkPayeeAccountCurrent, checkPayoutWithinReceivable, fillMissingPayoutAccount, type PayoutRow } from '../../../worker/utils/payout-sent'
+import { markPayoutSent, checkPayeeAccountCurrent, checkPayoutWithinReceivable, fillMissingPayoutAccount, type PayoutRow } from '../../../worker/utils/payout-sent'
 import { resolvePayoutHold } from '../../../worker/utils/payout-hold'
 // 💸 2026-10-01 (결재 voucher-credit-double-rail): `merchant:N` 과 `seller:N` 은 같은 가게다.
 //   이 화면과 cron 이 **같은 조각**을 써야 한다 — 갈리면 운영자가 화면에서 본 금액과 실제 생성분이 달라진다.
 import { canonicalPayee, payoutPendingRowsSql, payoutPeriodPendingSql, payoutRowLedgerAccount, paidPayeeAliases } from '@/worker/utils/payout-account'
 
 import { csvEscape } from '../../../worker/utils/csv-safe'
+import { buildTransferBatch } from '../../../worker/utils/payout-transfer-batch'
 import { registerTossPayoutRoutes } from './admin-payouts/toss-payouts'
 import { approvePayoutGuarded } from '../../../worker/utils/payout-approve'
 import { resolvePayeeAccount } from '../../../worker/utils/payout-payee-account'
@@ -219,21 +220,11 @@ adminPayoutsRoutes.patch('/admin/payouts/:id/sent', requireAdminRole('finance'),
 adminPayoutsRoutes.get('/admin/payouts/transfer-csv', requireAdminRole('finance'), async (c) => {
   const { DB } = c.env
   const status = c.req.query('status') === 'pending' ? 'pending' : 'approved'
-  const { results } = await DB.prepare(
-    `SELECT id, payee_type, payee_id, amount, bank_name, account_number, account_holder,
-            period_start, period_end, kind
-       FROM payouts WHERE status = ? ORDER BY id ASC LIMIT 1000`,
-  ).bind(status).all<PayoutRow>().catch(() => ({ results: [] as PayoutRow[] }))
-
-  const all = results || []
-  for (const r of all) await fillMissingPayoutAccount(DB, r) // 🏦 계좌 없이 만들어진 건 — 지금 계좌로 채운 뒤 싣는다
-  const transferable = all.filter(isTransferable)
-  // 🔐 2026-10-10: 계좌 미재확인·옛 계좌 스냅샷은 파일에 싣지 않는다 — 파일에 실리면 은행이 그대로 보낸다.
-  const rows: PayoutRow[] = []
-  // 💸 2026-11-25: 받을 돈을 넘는 건도 싣지 않는다(만든 뒤 환불된 건) — 같은 이유다.
-  for (const r of transferable) if ((await checkPayeeAccountCurrent(DB, r)).ok && (await checkPayoutWithinReceivable(DB, r)).ok) rows.push(r)
-  const skipped = all.length - transferable.length
-  const blockedCount = transferable.length - rows.length
+  // 🏦 2026-12-05 고르는 규칙은 `buildTransferBatch` 하나로 — 정산일 아침 알림(`cron/payout-transfer-ready`)과 같은 판정.
+  const batch = await buildTransferBatch(DB, status)
+  const rows = batch.rows
+  const skipped = batch.missingAccount.length
+  const blockedCount = batch.blocked.length
 
   // 은행 대량이체 서식 — 은행마다 열 순서가 다르므로 **사람이 읽고 매핑**할 수 있게 한글 헤더로.
   // `적요` 에 payout id 를 넣어 두면 이체 결과와 우리 장부를 나중에 맞춰 볼 수 있다.
@@ -248,7 +239,7 @@ adminPayoutsRoutes.get('/admin/payouts/transfer-csv', requireAdminRole('finance'
     headers: {
       'Content-Type': 'text/csv; charset=utf-8',
       'Content-Disposition': `attachment; filename="urdeal_transfer_${status}.csv"`,
-      'X-Total-Count': String(all.length),
+      'X-Total-Count': String(batch.allCount),
       'X-Skipped-Count': String(skipped),
       'X-Blocked-Count': String(blockedCount),
       'Cache-Control': 'no-store',

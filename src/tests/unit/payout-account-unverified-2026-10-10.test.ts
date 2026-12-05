@@ -126,7 +126,9 @@ describe('③ 배선 — 승인·일괄 승인·이체 파일·화면', () => {
   it('이체 파일이 막힌 건을 빼고 X-Blocked-Count 로 알린다', () => {
     const at = R.indexOf("adminPayoutsRoutes.get('/admin/payouts/transfer-csv'")
     const body = R.slice(at, at + 2500)
-    expect(body).toMatch(/\(await checkPayeeAccountCurrent\(DB, r\)\)\.ok/)
+    // 🏦 2026-12-05 고르는 규칙은 `buildTransferBatch`(정산일 알림과 공용)로 옮겼다 — 라우트는 그 함수를, 그 함수는 계좌 확인을 부른다.
+    expect(body).toMatch(/await buildTransferBatch\(DB, status\)/)
+    expect(src('src/worker/utils/payout-transfer-batch.ts')).toMatch(/const acct = await checkPayeeAccountCurrent\(DB, r\)\s*\n\s*if \(!acct\.ok\)/)
     expect(body).toMatch(/'X-Blocked-Count'/)
   })
   it('화면이 승인 거절 사유를 보여 준다', () => {
