@@ -141,3 +141,16 @@ export default publicDataRoutes
 publicDataRoutes.post('/__ads/collect-nps', lane(async (env) => {
   const { runNpsWorkplaceEnrich } = await import('@/features/marketing/api/nps-workplace-enrich'); return runNpsWorkplaceEnrich(env, 100)
 }))
+
+// 🔗 광고주 사업자번호 — 요청 때 바로 원부 조회 + 국세청 상태(2026-12-05). 메인 `/api/partner-email-lookup` 이 서비스바인딩으로 부른다.
+//   예산·정지 게이트 면제(lane-pause.ts PAUSE_EXEMPT_PATHS) — 사람이 기다리는 조회이고 DB 읽기는 번호 수만큼뿐이다.
+publicDataRoutes.post('/__ads/bizno-lookup-now', async (c) => {
+  try {
+    const b = await c.req.json().catch(() => ({})) as { lookup?: unknown; status?: unknown }
+    const nums = (v: unknown) => (Array.isArray(v) ? v : []).map(x => String(x).replace(/\D/g, '')).filter(x => x.length === 10)
+    const m = await import('@/features/marketing/api/company-bizno-queue')
+    const [now, status] = await Promise.all([m.lookupBiznoNow(c.env, nums(b.lookup)), m.ntsStatus(c.env, nums(b.status))])
+    return c.json({ ok: true, ...now, status })
+  } catch { return c.json({ ok: false, error: 'FAILED' }, 500) }
+})
+
