@@ -34,7 +34,7 @@ describe('lane-pause — 순수', () => {
    *   그러면 *멈춘 이유를 볼 수 없는 상태로* 멈춘다(`lane-gate.ts` 헤더). 숫자 못은 그대로 박아 둔다:
    *   수집 레인이 면제로 새어 들어오면 차단기가 통째로 무의미해지므로 **조용히 늘어나면 안 된다.**
    */
-  it('② 면제는 사람 대면 2 + 관측 4 뿐', () => {
+  it('② 면제는 사람 대면 3 + 관측 4 뿐', () => {
     expect(pauseExempt('/__ads/inbound-onboarding')).toBe(true)
     expect(pauseExempt('/__ads/consented-reminder?x=1')).toBe(true)
     expect(pauseExempt('/__ads/health')).toBe(true)
@@ -43,7 +43,8 @@ describe('lane-pause — 순수', () => {
     expect(pauseExempt('/__ads/maintenance?phase=merge')).toBe(false)
     expect(pauseExempt('/__ads/collect')).toBe(false)
     expect(pauseExempt('/__ads/enrich-influencer')).toBe(false)
-    expect(PAUSE_EXEMPT_PATHS.size, '면제가 조용히 늘면 차단기가 무의미해진다').toBe(7)
+    expect(pauseExempt('/__ads/bizno-lookup-now')).toBe(true) // 2026-12-05 사람이 기다리는 광고주 이메일 조회(읽기는 번호 수만큼)
+    expect(PAUSE_EXEMPT_PATHS.size, '면제가 조용히 늘면 차단기가 무의미해진다').toBe(8)
   })
 })
 

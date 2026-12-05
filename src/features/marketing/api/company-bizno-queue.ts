@@ -50,11 +50,13 @@ export async function enqueueMissingBizNos(DB: D1Database, nos: string[]): Promi
 export type BiznoOutcome = 'found_email' | 'found' | 'none' | 'filter_ignored' | 'error'
 
 /** 응답 항목 → 이 번호의 판정. 요청 번호와 같은 항목만 믿는다. */
-export function judgeBizno(no: string, items: RawCommerce[], msg?: string): { outcome: BiznoOutcome; lead?: CompanyLead } {
+export function judgeBizno(no: string, items: RawCommerce[], msg?: string): { outcome: BiznoOutcome; lead?: CompanyLead; masked?: boolean } {
   const same = items.filter(it => g(it, 'brno', 'bizrno', 'bzmnRegNo').replace(/\D/g, '') === no)
   if (same.length) {
     const lead = mapCommerceLead(same[0]!)
-    return { outcome: lead.email ? 'found_email' : 'found', lead }
+    // 원부가 이메일을 가려서 준 경우(`ab**@naver.com`) — 주소는 버리지만(mapCommerceLead) 가려졌다는 사실은 알린다
+    const raw = g(same[0]!, 'rprsvEmladr', 'email', 'coEml', 'eml', 'emlAddr', 'coEmlAddr', 'rprsvEml', 'elctrnMailAdres')
+    return { outcome: lead.email ? 'found_email' : 'found', lead, masked: !lead.email && raw.includes('*') }
   }
   if (items.length) return { outcome: 'filter_ignored' }
   if (msg && !/NODATA|데이터.*없|03/i.test(msg)) return { outcome: 'error' }
@@ -116,3 +118,70 @@ export async function processBiznoQueue(env: Env, opts: { max?: number; concurre
   s.pending = (await DB.prepare('SELECT COUNT(*) AS n FROM ad_bizno_lookup_queue WHERE checked_at IS NULL').first<{ n: number }>().catch(() => null))?.n ?? undefined
   return persist()
 }
+
+export interface NowResult { business_no: string; outcome: BiznoOutcome; email?: string; masked?: boolean }
+export const NOW_MAX = 100
+export const NTS_STATUS_LABEL: Record<string, string> = { '01': '계속', '02': '휴업', '03': '폐업' }
+
+/**
+ * ⚡ **요청 때 바로** 원부에 묻는다 (2026-12-05 — 대기열이 2시간마다 돌아 ur-team.com 하루 수천 곳을 못 따라갔다:
+ *   실측 23개 물음 → matched 0 · queued 23, 처리 0). 최대 `NOW_MAX` 개 · 10개씩 동시 · 마감 20초.
+ *   결과는 대기열과 같은 규칙으로 풀에 저장하고 확인 표시를 남긴다(다음 조회는 풀에서 바로 나간다).
+ *   필터 무시(남의 업체가 옴)가 보이면 거기서 멈춘다 — 대기열과 같은 안전장치.
+ */
+export async function lookupBiznoNow(env: Env, nos: string[], opts: { concurrency?: number; deadlineMs?: number } = {}): Promise<{ results: NowResult[]; filter_ignored: boolean; error?: string }> {
+  const key = env.PUBLIC_DATA_SERVICE_KEY || (env as unknown as { NTS_API_KEY?: string }).NTS_API_KEY || ''
+  if (!key) return { results: [], filter_ignored: false, error: 'NOT_CONFIGURED' }
+  const DB = adsLeadsDb(env)
+  await ensureBiznoQueue(DB)
+  const list = [...new Set(nos)].slice(0, NOW_MAX)
+  const conc = opts.concurrency ?? 10, deadline = Date.now() + (opts.deadlineMs ?? 20_000)
+  const svc = COMMERCE_SERVICES[0]!
+  const results: NowResult[] = []
+  const marks: Array<[string, BiznoOutcome]> = []
+  const leads: CompanyLead[] = []
+  let filterIgnored = false
+  for (let i = 0; i < list.length && !filterIgnored && Date.now() < deadline; i += conc) {
+    const res = await Promise.all(list.slice(i, i + conc).map(async (no) => {
+      const url = `${svc.base}/${svc.op}?serviceKey=${serviceKeyParam(key)}&pageNo=1&numOfRows=10&type=json&_type=json&resultType=json&brno=${no}`
+      const r = await fetch(url, { signal: AbortSignal.timeout(10_000) }).catch(() => null)
+      if (!r || !r.ok) return { no, ...judgeBizno(no, [], r ? `HTTP ${r.status}` : 'network') }
+      const p = parseCommerceBody(await r.text().catch(() => ''))
+      return { no, ...judgeBizno(no, p.items, p.msg) }
+    }))
+    for (const x of res) {
+      if (x.outcome === 'filter_ignored') { filterIgnored = true; continue }
+      if (x.outcome === 'error') { results.push({ business_no: x.no, outcome: 'error' }); continue }
+      results.push({ business_no: x.no, outcome: x.outcome, ...(x.lead?.email ? { email: x.lead.email } : {}), ...(x.masked ? { masked: true } : {}) })
+      if (x.lead) leads.push(x.lead)
+      marks.push([x.no, x.outcome])
+    }
+  }
+  if (leads.length) await saveCompanyLeadsCounted(DB, leads).catch(() => null)
+  if (marks.length) {
+    await DB.prepare(ENQUEUE_SQL).bind(JSON.stringify(marks.map(m => m[0]))).run().catch(() => null)
+    await DB.prepare(MARK_SQL).bind(JSON.stringify(marks)).run().catch(() => null)
+  }
+  return { results, filter_ignored: filterIgnored }
+}
+
+/** 국세청 사업자 상태(계속·휴업·폐업) — 100개씩. 실패한 묶음은 비운 채 둔다(fail-soft). */
+export async function ntsStatus(env: Env, nos: string[]): Promise<Record<string, string>> {
+  const key = env.PUBLIC_DATA_SERVICE_KEY || (env as unknown as { NTS_API_KEY?: string }).NTS_API_KEY || ''
+  const out: Record<string, string> = {}
+  if (!key) return out
+  const list = [...new Set(nos)].slice(0, 500)
+  for (let i = 0; i < list.length; i += 100) {
+    const r = await fetch(`https://api.odcloud.kr/api/nts-businessman/v1/status?serviceKey=${serviceKeyParam(key)}`, {
+      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ b_no: list.slice(i, i + 100) }), signal: AbortSignal.timeout(10_000),
+    }).catch(() => null)
+    if (!r || !r.ok) continue
+    const j = await r.json().catch(() => null) as { data?: Array<{ b_no?: string; b_stt_cd?: string }> } | null
+    for (const d of j?.data || []) {
+      const no = String(d.b_no || '').replace(/\D/g, ''), code = String(d.b_stt_cd || '').trim()
+      if (no && NTS_STATUS_LABEL[code]) out[no] = NTS_STATUS_LABEL[code]!
+    }
+  }
+  return out
+}
+

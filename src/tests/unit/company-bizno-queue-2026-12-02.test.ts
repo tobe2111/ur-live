@@ -126,6 +126,6 @@ describe('⑤ 배선', () => {
   it('통신판매 레인이 대기열을 돈다 · 열쇠 입구가 마운트된다 · 조회가 못 찾은 번호를 쌓는다', () => {
     expect(readFileSync('src/worker-ads/lane-alarm-runners.ts', 'utf8')).toMatch(/const bizno = await processBiznoQueue\(env\)/)
     expect(readFileSync('src/worker/index.ts', 'utf8')).toMatch(/app\.route\('\/api\/partner-email-lookup', emailLookupKeyRoutes\)/)
-    expect(readFileSync('src/features/marketing/api/partner-pool-email-lookup.routes.ts', 'utf8')).toMatch(/const queued = await enqueueMissingBizNos\(DB, nos\)/)
+    expect(readFileSync('src/features/marketing/api/partner-pool-email-lookup.routes.ts', 'utf8')).toMatch(/const queued = await enqueueMissingBizNos\(DB, nos\.filter\(n => !hit\.has\(n\)\)\)/) // 2026-12-05: 바로 묻고 남은 것만
   })
 })

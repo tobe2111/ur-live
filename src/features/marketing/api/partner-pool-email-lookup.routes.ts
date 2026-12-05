@@ -12,7 +12,7 @@ import { Hono, type Context } from 'hono'
 import type { Env } from '@/worker/types/env'
 import { adsLeadsDb } from '../../../shared/ads/leads-db'
 import { safeError } from '../../../worker/utils/safe-error'
-import { LOOKUP_MAX, PUBLIC_SOURCES, normalizeBusinessNos, lookupEmailsByBusinessNo } from './company-email-lookup'
+import { LOOKUP_MAX, PUBLIC_SOURCES, normalizeBusinessNos, lookupEmailsByBusinessNo, type EmailLookupHit } from './company-email-lookup'
 import { enqueueMissingBizNos } from './company-bizno-queue'
 
 export const LOOKUP_KEY_SETTING = 'ads_email_lookup_key_sha256'
@@ -30,6 +30,15 @@ export function sameHex(a: string, b: string): boolean {
   return d === 0
 }
 
+/** ur-ads 로 바로 조회 — 서비스바인딩이 없거나 실패하면 빈 결과(호출부는 대기열로 넘어간다). */
+async function callNow(env: Env, lookup: string[], status: string[]): Promise<{ results: Array<{ business_no: string; email?: string; masked?: boolean }>; status: Record<string, string> }> {
+  const ads = (env as unknown as { ADS?: { fetch: (r: Request) => Promise<Response> } }).ADS
+  if (!ads?.fetch || (!lookup.length && !status.length)) return { results: [], status: {} }
+  const r = await ads.fetch(new Request('https://ur-ads/__ads/bizno-lookup-now', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ lookup, status }) })).catch(() => null)
+  const j = r?.ok ? await r.json().catch(() => null) as { ok?: boolean; results?: Array<{ business_no: string; email?: string; masked?: boolean }>; status?: Record<string, string> } | null : null
+  return { results: j?.ok ? j.results || [] : [], status: j?.ok ? j.status || {} : {} }
+}
+
 async function handleLookup(c: Context<{ Bindings: Env }>) {
   try {
     const b = await c.req.json().catch(() => ({})) as { business_nos?: unknown; all?: unknown }
@@ -38,10 +47,19 @@ async function handleLookup(c: Context<{ Bindings: Env }>) {
     const nos = normalizeBusinessNos(raw)
     const all = b.all === true
     const DB = adsLeadsDb(c.env)
-    const matches = await lookupEmailsByBusinessNo(DB, nos, all)
-    // 풀에 번호 자체가 없는 것만 원부 조회 대기열로(이미 있는데 이메일이 비었으면 원부가 가려서 준 것 — 다시 물어도 같다).
-    const queued = await enqueueMissingBizNos(DB, nos).catch(() => 0)
-    return c.json({ success: true, requested: raw.length, valid: nos.length, matched: matches.length, queued, sources: all ? 'all' : PUBLIC_SOURCES, matches })
+    const matches: Array<EmailLookupHit & { status?: string }> = await lookupEmailsByBusinessNo(DB, nos, all)
+    // ⚡ 풀에 없는 번호는 **지금** 원부에 묻는다(최대 100개) + 요청한 번호 전부의 국세청 영업 상태. 근거: company-bizno-queue.ts lookupBiznoNow.
+    //   ur-ads 가 없거나 실패하면 예전처럼 대기열에만 올린다(2시간마다 처리) — 조회 자체는 실패시키지 않는다.
+    const hit = new Set(matches.map(m => m.business_no))
+    const misses = nos.filter(n => !hit.has(n))
+    const live = await callNow(c.env, misses, nos)
+    for (const r of live.results) if (r.email && !hit.has(r.business_no)) { matches.push({ business_no: r.business_no, email: r.email, source: 'commerce', company_name: '' }); hit.add(r.business_no) }
+    for (const m of matches) if (live.status[m.business_no]) m.status = live.status[m.business_no]
+    const masked = live.results.filter(r => r.masked).map(r => r.business_no)
+    // 이번에 못 물은 번호(100개 초과 · 마감 · 오류)는 대기열로 — 풀에 번호 자체가 없는 것만 쌓인다.
+    const queued = await enqueueMissingBizNos(DB, nos.filter(n => !hit.has(n))).catch(() => 0)
+    return c.json({ success: true, requested: raw.length, valid: nos.length, matched: matches.length, queued, looked_up_now: live.results.length,
+      sources: all ? 'all' : PUBLIC_SOURCES, matches, masked, status: live.status })
   } catch (err) {
     return safeError(c, err, '이메일 조회 중 오류가 발생했습니다', '[email-lookup]')
   }
