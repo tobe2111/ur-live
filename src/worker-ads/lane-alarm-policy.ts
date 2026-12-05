@@ -68,6 +68,19 @@ export const FAIL_BACKOFF_MAX = 8
 
 export const LANE_ALARM_STAMP_KEY = 'ads_lane_alarm_last'
 
+/**
+ * 💤 **멈춰 있는 레인은 다음 정시까지 잔다** (2026-12-05 — DO 요청 과금 실측).
+ *
+ *   전체 정지·하루 예산 초과·도메인 정지 세 경우 모두 예전엔 `resolveInterval`(유료 1분) 뒤에 다시 깼다.
+ *   일을 안 하는데 레인 28개가 **1분마다** 깨어 정지 여부만 보고 다시 잤다. 실측(CF GraphQL):
+ *   ur-ads 알람 DO 요청 하루 6.2만 → B2B 도메인 정지 뒤 7.3만(멈춘 B2B 레인 20개가 분마다 깸) —
+ *   한 달 약 200만으로 포함량(100만)의 두 배다. 예산 초과는 KST 오후부터 다음 날 09시까지라 하루의 대부분이 공회전이었다.
+ *   ⇒ 다음 UTC 정시 + 20초로 잡는다. 하루 예산은 UTC 자정에 풀리고 스위치는 정시 하트비트와 같은 박자라 늦어야 1시간이다.
+ */
+export function pausedWakeAt(now: number): number {
+  return (Math.floor(now / 3_600_000) + 1) * 3_600_000 + 20_000
+}
+
 interface AlarmEnv {
   ADS_LANE_ALARM_ENABLED?: string
   ADS_LANE_ALARM_INTERVAL_MS?: string

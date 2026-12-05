@@ -16,6 +16,7 @@ import { readFileSync } from 'node:fs'
 import { parsePausedDomains, laneDomainPaused, DOMAIN_PAUSE_KEY } from '@/worker-ads/lane-domain-pause'
 import { adsPausedDomainsFrom, isPausedAdsBeat, ADS_PAUSE_BEAT_NAME } from '@/worker/utils/cron-heartbeat'
 import { pickCandidates, planRow, STATUS, ADV_HEADER, kstDay } from '@/features/marketing/api/advertiser-email-sheet'
+import { pausedWakeAt } from '@/worker-ads/lane-alarm-policy'
 
 const { DatabaseSync } = createRequire(import.meta.url)('node:sqlite') as typeof import('node:sqlite')
 
@@ -126,5 +127,21 @@ describe('B. 광고주 시트', () => {
       expect(byRange['광고주!C5:F5']![3]).toBe(STATUS.badNo)
       expect(db.prepare('SELECT business_no FROM ad_bizno_lookup_queue').all()).toEqual([{ business_no: '3333333333' }])
     })
+  })
+})
+
+describe('C. 멈춘 레인은 다음 정시까지 잔다 (2026-12-05 — DO 요청 하루 7.3만 실측)', () => {
+  it('다음 UTC 정시 + 20초 · 정시 직전/직후 모두 앞으로만', () => {
+    const h = Date.UTC(2026, 11, 5, 13, 0, 0)
+    expect(pausedWakeAt(h)).toBe(h + 3_600_000 + 20_000)
+    expect(pausedWakeAt(h + 59 * 60_000)).toBe(h + 3_600_000 + 20_000)
+    expect(pausedWakeAt(h - 1)).toBe(h + 20_000)
+    expect(pausedWakeAt(h + 1) - (h + 1)).toBeGreaterThan(59 * 60_000)
+  })
+  it('세 정지 갈래(전체·예산·도메인) 모두 분 단위로 다시 깨지 않는다', () => {
+    const src = readFileSync('src/worker-ads/lane-alarm.ts', 'utf8')
+    const alarm = src.slice(src.indexOf('async alarm()'), src.indexOf('const lane = lookupAlarmLane'))
+    expect(alarm.match(/setAlarm\(pausedWakeAt\(t0\)\)/g)?.length).toBe(3)
+    expect(alarm).not.toMatch(/setAlarm\(t0 \+ resolveInterval/)
   })
 })
