@@ -45,4 +45,20 @@ export default [
     test: TEST,
     why: '하루 읽기 예산이 차는 오후부터 다음 날 09시까지 광고주 조회가 조용히 0 이 된다(지금 매일 그렇다).',
   },
+  {
+    name: '⚡ 나라장터 조회가 남의 업체 이메일을 쓴다',
+    file: Q,
+    find: "      const same = items.filter(it => g(it, 'bizno', 'brno', 'bizRegNo', 'bzmnRegNo').replace(/\\D/g, '') === no)",
+    replace: '      const same = items',
+    test: TEST,
+    why: '번호 필터가 안 먹으면 아무 조달업체 이메일이 광고주에 붙는다.',
+  },
+  {
+    name: '⚡ 나라장터 가려진 이메일을 그대로 쓴다',
+    file: Q,
+    find: "      if (!raw || raw.includes('*') || !",
+    replace: "      if (!raw || !",
+    test: TEST,
+    why: '보낼 수 없는 가려진 주소가 시트에 이메일로 올라간다.',
+  },
 ]

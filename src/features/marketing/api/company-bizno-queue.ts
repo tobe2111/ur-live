@@ -119,7 +119,7 @@ export async function processBiznoQueue(env: Env, opts: { max?: number; concurre
   return persist()
 }
 
-export interface NowResult { business_no: string; outcome: BiznoOutcome; email?: string; masked?: boolean }
+export interface NowResult { business_no: string; outcome: BiznoOutcome; email?: string; masked?: boolean; source?: 'commerce' | 'govreg' }
 export const NOW_MAX = 100
 export const NTS_STATUS_LABEL: Record<string, string> = { '01': '계속', '02': '휴업', '03': '폐업' }
 
@@ -152,9 +152,20 @@ export async function lookupBiznoNow(env: Env, nos: string[], opts: { concurrenc
     for (const x of res) {
       if (x.outcome === 'filter_ignored') { filterIgnored = true; continue }
       if (x.outcome === 'error') { results.push({ business_no: x.no, outcome: 'error' }); continue }
-      results.push({ business_no: x.no, outcome: x.outcome, ...(x.lead?.email ? { email: x.lead.email } : {}), ...(x.masked ? { masked: true } : {}) })
+      results.push({ business_no: x.no, outcome: x.outcome, ...(x.lead?.email ? { email: x.lead.email, source: 'commerce' as const } : {}), ...(x.masked ? { masked: true } : {}) })
       if (x.lead) leads.push(x.lead)
       marks.push([x.no, x.outcome])
+    }
+  }
+  // 🏛️ 통신판매 원부에 이메일이 없는 번호는 **나라장터 조달업체 원부**(이메일 칸이 있다)에서 한 번 더 찾는다(2026-12-05).
+  //   실측: 광고주 30곳 중 26곳이 통신판매 원부에 없었다(가맹 본부·서비스업은 통신판매 신고를 안 한다).
+  const second = results.filter(r => !r.email && !r.masked && (r.outcome === 'none' || r.outcome === 'found')).map(r => r.business_no)
+  if (second.length && Date.now() < deadline) {
+    const nara = await naraByBizno(key, second, { concurrency: conc, deadline })
+    for (const n of nara.found) {
+      const r = results.find(x => x.business_no === n.business_no)
+      if (r) { r.email = n.email; r.source = 'govreg' }
+      leads.push(n.lead)
     }
   }
   if (leads.length) await saveCompanyLeadsCounted(DB, leads).catch(() => null)
@@ -183,5 +194,37 @@ export async function ntsStatus(env: Env, nos: string[]): Promise<Record<string,
     }
   }
   return out
+}
+
+/**
+ * 나라장터 조달업체 기본정보(UsrInfoService02)를 사업자번호로 찾는다. 이메일 칸(`emailAdrs`)이 있는 공공 원부다.
+ * ⚠️ 번호 조회 파라미터 이름이 확정되지 않았다(이 환경은 data.go.kr 차단) — 돌아온 항목의 번호가 요청과 **같은 것만** 쓰고,
+ *   다르면(필터 무시) 그 회차 나라장터 조회를 멈춘다(통신판매와 같은 안전장치). 가려진 값은 버린다.
+ */
+export const NARA_BASE = 'https://apis.data.go.kr/1230000/ao/UsrInfoService02/getPrcrmntCorpBasicInfo02'
+export async function naraByBizno(key: string, nos: string[], opts: { concurrency?: number; deadline?: number } = {}): Promise<{ found: Array<{ business_no: string; email: string; lead: CompanyLead }>; filter_ignored: boolean }> {
+  const conc = opts.concurrency ?? 10, deadline = opts.deadline ?? Date.now() + 15_000
+  const found: Array<{ business_no: string; email: string; lead: CompanyLead }> = []
+  let ignored = false
+  for (let i = 0; i < nos.length && !ignored && Date.now() < deadline; i += conc) {
+    const res = await Promise.all(nos.slice(i, i + conc).map(async (no) => {
+      const r = await fetch(`${NARA_BASE}?serviceKey=${serviceKeyParam(key)}&pageNo=1&numOfRows=10&type=json&inqryDiv=3&bizno=${no}`, { signal: AbortSignal.timeout(10_000) }).catch(() => null)
+      if (!r || !r.ok) return { no, items: [] as RawCommerce[] }
+      return { no, items: parseCommerceBody(await r.text().catch(() => '')).items }
+    }))
+    for (const { no, items } of res) {
+      const same = items.filter(it => g(it, 'bizno', 'brno', 'bizRegNo', 'bzmnRegNo').replace(/\D/g, '') === no)
+      if (!same.length) { if (items.length) ignored = true; continue }
+      const it = same[0]!
+      const raw = g(it, 'emailAdrs', 'email', 'ofclEmailAdrs').trim().toLowerCase()
+      if (!raw || raw.includes('*') || !/^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(raw)) continue
+      found.push({ business_no: no, email: raw, lead: {
+        company_name: g(it, 'corpNm', 'prcrmntCorpNm', 'entrpsNm', 'cmpnyNm') || no, category: '조달등록', subcategory: null, tier: 4,
+        region: null, address: g(it, 'adrs', 'addr', 'corpAdrs') || null, phone: null, email: raw, website: null,
+        business_no: no, description: '나라장터 등록업체(사업자번호 조회)', contact_source: 'govreg', source: 'nara', source_keyword: 'bizno-lookup',
+      } as CompanyLead })
+    }
+  }
+  return { found, filter_ignored: ignored }
 }
 
