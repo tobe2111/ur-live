@@ -31,11 +31,11 @@ export function sameHex(a: string, b: string): boolean {
 }
 
 /** ur-ads 로 바로 조회 — 서비스바인딩이 없거나 실패하면 빈 결과(호출부는 대기열로 넘어간다). */
-async function callNow(env: Env, lookup: string[], status: string[]): Promise<{ results: Array<{ business_no: string; email?: string; masked?: boolean }>; status: Record<string, string> }> {
+async function callNow(env: Env, lookup: string[], status: string[]): Promise<{ results: Array<{ business_no: string; email?: string; masked?: boolean; source?: string }>; status: Record<string, string> }> {
   const ads = (env as unknown as { ADS?: { fetch: (r: Request) => Promise<Response> } }).ADS
   if (!ads?.fetch || (!lookup.length && !status.length)) return { results: [], status: {} }
   const r = await ads.fetch(new Request('https://ur-ads/__ads/bizno-lookup-now', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ lookup, status }) })).catch(() => null)
-  const j = r?.ok ? await r.json().catch(() => null) as { ok?: boolean; results?: Array<{ business_no: string; email?: string; masked?: boolean }>; status?: Record<string, string> } | null : null
+  const j = r?.ok ? await r.json().catch(() => null) as { ok?: boolean; results?: Array<{ business_no: string; email?: string; masked?: boolean; source?: string }>; status?: Record<string, string> } | null : null
   return { results: j?.ok ? j.results || [] : [], status: j?.ok ? j.status || {} : {} }
 }
 
@@ -53,7 +53,7 @@ async function handleLookup(c: Context<{ Bindings: Env }>) {
     const hit = new Set(matches.map(m => m.business_no))
     const misses = nos.filter(n => !hit.has(n))
     const live = await callNow(c.env, misses, nos)
-    for (const r of live.results) if (r.email && !hit.has(r.business_no)) { matches.push({ business_no: r.business_no, email: r.email, source: 'commerce', company_name: '' }); hit.add(r.business_no) }
+    for (const r of live.results) if (r.email && !hit.has(r.business_no)) { matches.push({ business_no: r.business_no, email: r.email, source: r.source || 'commerce', company_name: '' }); hit.add(r.business_no) }
     for (const m of matches) if (live.status[m.business_no]) m.status = live.status[m.business_no]
     const masked = live.results.filter(r => r.masked).map(r => r.business_no)
     // 이번에 못 물은 번호(100개 초과 · 마감 · 오류)는 대기열로 — 풀에 번호 자체가 없는 것만 쌓인다.
