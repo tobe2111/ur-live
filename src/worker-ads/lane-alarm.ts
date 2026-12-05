@@ -10,7 +10,7 @@ import { DurableObject } from 'cloudflare:workers'
 import { laneDomainPaused, readPausedDomains } from './lane-domain-pause'
 import type { Env } from '@/worker/types/env'
 import {
-  alarmEnabled, resolveInterval, resolveRunsPerHour, nextWakeAt, hourBucket, LANE_ALARM_STAMP_KEY,
+  alarmEnabled, resolveInterval, resolveRunsPerHour, nextWakeAt, pausedWakeAt, hourBucket, LANE_ALARM_STAMP_KEY,
   alarmReviveKind,
 } from './lane-alarm-policy'
 import { lookupAlarmLane } from './lane-alarm-runners'
@@ -141,7 +141,7 @@ export class AdsLaneDurableObject extends DurableObject<Env> {
     // ⏸️ 일시정지 — 킬스위치와 달리 **체인은 살린다**(다음 알람만 걸고 레인은 안 돌린다). runs/failStreak/
     //   runHistory 를 안 건드리므로 재개 첫 회차가 실패 이력에서 시작하지 않는다. 근거: `lane-pause.ts`.
     if (lanesPaused(this.env)) {
-      await this.ctx.storage.setAlarm(t0 + resolveInterval(undefined, this.env)).catch(() => undefined)
+      await this.ctx.storage.setAlarm(pausedWakeAt(t0)).catch(() => undefined) // 💤 다음 정시까지(분마다 깨면 DO 요청 과금 — lane-alarm-policy.ts)
       return
     }
     // 📉 읽기 예산 — 오늘 몫을 넘겼으면 일시정지와 같은 동작(체인은 잇고 레인은 안 돌림). 근거: `read-budget.ts` 헤더.
@@ -149,12 +149,12 @@ export class AdsLaneDurableObject extends DurableObject<Env> {
     //    알람 경로는 `lane.run()` 을 직접 부르므로 `/__ads/*` 미들웨어 게이트를 안 지난다 — 여기 없으면 구멍이다.
     const budgetView = await readBudgetState(this.env)
     if (budgetBlocked(budgetView) || laneCut(budgetView, this.lane)) {
-      await this.ctx.storage.setAlarm(t0 + resolveInterval(undefined, this.env)).catch(() => undefined)
+      await this.ctx.storage.setAlarm(pausedWakeAt(t0)).catch(() => undefined) // 💤 다음 정시까지(분마다 깨면 DO 요청 과금 — lane-alarm-policy.ts)
       return
     }
     // ⏸️ 도메인 일시정지(B2B 만 보류 등) — 전체 정지와 같은 동작(체인은 잇고 레인은 안 돌림). 근거: `lane-domain-pause.ts`.
     if (laneDomainPaused(this.lane, await readPausedDomains(this.env))) {
-      await this.ctx.storage.setAlarm(t0 + resolveInterval(undefined, this.env)).catch(() => undefined)
+      await this.ctx.storage.setAlarm(pausedWakeAt(t0)).catch(() => undefined) // 💤 다음 정시까지(분마다 깨면 DO 요청 과금 — lane-alarm-policy.ts)
       return
     }
     // 등록부에 없는 이름 = 이름이 바뀐 유령 인스턴스 → 이어 걸지 않고 스스로 소멸시킨다.

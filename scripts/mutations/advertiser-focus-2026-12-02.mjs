@@ -55,4 +55,12 @@ export default [
     test: TEST,
     why: '대표가 넣은 사업자번호·업체명이 지워진다.',
   },
+  {
+    name: '🎯 멈춘 레인이 다시 1분마다 깬다',
+    file: 'src/worker-ads/lane-alarm-policy.ts',
+    find: '  return (Math.floor(now / 3_600_000) + 1) * 3_600_000 + 20_000',
+    replace: '  return now + 60_000',
+    test: TEST,
+    why: '일을 안 하는 레인 28개가 분마다 깨어 DO 요청이 한 달 200만(포함 100만의 두 배)으로 과금된다.',
+  },
 ]
