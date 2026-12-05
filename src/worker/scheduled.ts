@@ -502,6 +502,12 @@ export async function handleCronScheduled(
     ctx.waitUntil(slotCron('2,17,32,47 * * * *')('d1-backup-chunked', () => import('./cron/d1-backup-chunked').then((m) => m.handleChunkedBackup(env as never))));
   }
 
+  // 🏦 2026-12-05 정산일(목) 한국시간 08:05 — 오늘 은행에 올릴 이체 건·합계·막힌 건을 대표에게(읽기만, 돈 안 움직임).
+  //   요일은 `transferReadySlot()` 과 같아야 한다(정산 요일 상수에서 뽑는다 — 시험이 둘을 대조한다).
+  if (cron === '*/5 * * * *' && slotOpen({ minute: 5, hour: 23, dow: 3 })) {
+    ctx.waitUntil(slotCron('5 23 * * 3')('payout-transfer-ready', async () => (await import('./cron/payout-transfer-ready')).handlePayoutTransferReady(env)));
+  }
+
   // 💸 2026-08-11: `0 0 * * 1` 도 미등록이라 주간 7개가 침묵했다. `payouts-generate` 는 송금이 아니라
   //   지급 대상 목록 생성이고 송금은 어드민 수동 + 멱등. 월 09:45 KST(다른 게이트와 분 분리 = 예산 분리).
   if (cron === '*/5 * * * *' && slotOpen({ minute: 45, hour: 0, dow: 1 })) {
