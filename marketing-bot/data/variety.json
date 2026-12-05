@@ -797,5 +797,20 @@
     "media": "text",
     "topic_tag": "맛집",
     "tformat": "contrast"
+  },
+  {
+    "id": "17916401667663897",
+    "platform": "threads",
+    "track": "merchant",
+    "topic": "처음 온 손님을 단골로 만드는 작은 습관",
+    "hook": "udal",
+    "series": "owner-note",
+    "date_kst": "2026-12-05",
+    "len": "2",
+    "slot": "21:30",
+    "media": "text",
+    "topic_tag": "식당창업",
+    "tformat": "myth",
+    "cta": "merchant:guide"
   }
 ]
