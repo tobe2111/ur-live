@@ -119,7 +119,7 @@ export async function processBiznoQueue(env: Env, opts: { max?: number; concurre
   return persist()
 }
 
-export interface NowResult { business_no: string; outcome: BiznoOutcome; email?: string; masked?: boolean; source?: 'commerce' | 'govreg' }
+export interface NowResult { business_no: string; outcome: BiznoOutcome; email?: string; masked?: boolean; source?: 'commerce' | 'govreg'; website?: string }
 export const NOW_MAX = 100
 export const NTS_STATUS_LABEL: Record<string, string> = { '01': '계속', '02': '휴업', '03': '폐업' }
 
@@ -157,16 +157,19 @@ export async function lookupBiznoNow(env: Env, nos: string[], opts: { concurrenc
       marks.push([x.no, x.outcome])
     }
   }
-  // 🏛️ 통신판매 원부에 이메일이 없는 번호는 **나라장터 조달업체 원부**(이메일 칸이 있다)에서 한 번 더 찾는다(2026-12-05).
-  //   실측: 광고주 30곳 중 26곳이 통신판매 원부에 없었다(가맹 본부·서비스업은 통신판매 신고를 안 한다).
+  // 🏛️ 통신판매 원부에 이메일이 없는 번호는 **나라장터 조달업체 원부**에서 홈페이지·전화·대표자명을 보강한다(2026-12-06 정정).
+  //   나라장터엔 이메일 칸이 없다(공식 명세 실측) — 이메일은 통신판매로만 나온다. 나라장터는 유어애즈 업체 풀에 홈페이지/전화를
+  //   채우고(④ 정보 최대 수집), 그 홈페이지는 뒤에 하단 이메일 읽기(계약/동의 모드)로 이어질 수 있다. 이메일을 지어내지 않는다.
   const second = results.filter(r => !r.email && !r.masked && (r.outcome === 'none' || r.outcome === 'found')).map(r => r.business_no)
   if (second.length && Date.now() < deadline) {
-    const nara = await naraByBizno(key, second, { concurrency: conc, deadline })
+    let diag: unknown = null
+    const nara = await naraByBizno(key, second, { concurrency: conc, deadline, onDiag: (d) => { diag = { at: new Date().toISOString(), ...d } } })
     for (const n of nara.found) {
       const r = results.find(x => x.business_no === n.business_no)
-      if (r) { r.email = n.email; r.source = 'govreg' }
+      if (r) { r.source = 'govreg'; if (n.website) r.website = n.website } // 이메일은 설정하지 않는다(없다)
       leads.push(n.lead)
     }
+    if (diag) try { await DB.prepare('INSERT OR REPLACE INTO platform_settings (key, value) VALUES (?, ?)').bind('ad_nara_diag', JSON.stringify(diag)).run() } catch { /* 진단 기록은 실패해도 조회를 막지 않는다 */ }
   }
   if (leads.length) await saveCompanyLeadsCounted(DB, leads).catch(() => null)
   if (marks.length) {
@@ -197,31 +200,45 @@ export async function ntsStatus(env: Env, nos: string[]): Promise<Record<string,
 }
 
 /**
- * 나라장터 조달업체 기본정보(UsrInfoService02)를 사업자번호로 찾는다. 이메일 칸(`emailAdrs`)이 있는 공공 원부다.
- * ⚠️ 번호 조회 파라미터 이름이 확정되지 않았다(이 환경은 data.go.kr 차단) — 돌아온 항목의 번호가 요청과 **같은 것만** 쓰고,
- *   다르면(필터 무시) 그 회차 나라장터 조회를 멈춘다(통신판매와 같은 안전장치). 가려진 값은 버린다.
+ * 나라장터 조달업체 기본정보(UsrInfoService02/getPrcrmntCorpBasicInfo02)를 사업자번호로 찾는다.
+ *
+ * 🩸 **2026-12-06 정정 — 이 원부엔 이메일 칸이 없다.** 공식 명세(조달청 OpenAPI 참고자료 1.1, swagger 실측)로
+ *   확인: 응답 필드는 `bizno · corpNm · engCorpNm · opbizDt · adrs · telNo · faxNo · hmpgAdrs · ceoNm …` 뿐이고
+ *   **이메일 항목이 아예 없다.** 그래서 전에 찾던 `emailAdrs` 는 **존재하지 않는 칸**이었고, "파라미터가 틀려
+ *   0건"이 아니라 **원래 이메일을 못 주는 API** 였다(파라미터 `inqryDiv=3&bizno=숫자` 는 명세 예시와 같아 맞다).
+ *   ⇒ 이메일은 통신판매 원부로만 나온다. 나라장터는 대신 **홈페이지(hmpgAdrs)·전화·대표자명**을 유어애즈 업체 풀에
+ *   보강한다(유어애즈 ④ 정보 최대 수집). 이 환경은 data.go.kr 차단이라 라이브 확인용 진단을 `onDiag` 로 흘린다.
+ *
+ * ⚠️ 돌아온 항목의 번호가 요청과 **같은 것만** 쓰고, 다르면(필터 무시) 그 회차를 멈춘다(통신판매와 같은 안전장치).
  */
 export const NARA_BASE = 'https://apis.data.go.kr/1230000/ao/UsrInfoService02/getPrcrmntCorpBasicInfo02'
-export async function naraByBizno(key: string, nos: string[], opts: { concurrency?: number; deadline?: number } = {}): Promise<{ found: Array<{ business_no: string; email: string; lead: CompanyLead }>; filter_ignored: boolean }> {
+export interface NaraEnrich { business_no: string; website: string | null; phone: string | null; lead: CompanyLead }
+export async function naraByBizno(key: string, nos: string[], opts: { concurrency?: number; deadline?: number; onDiag?: (d: { business_no: string; items: number; fields: string[]; sample: string }) => void } = {}): Promise<{ found: NaraEnrich[]; filter_ignored: boolean }> {
   const conc = opts.concurrency ?? 10, deadline = opts.deadline ?? Date.now() + 15_000
-  const found: Array<{ business_no: string; email: string; lead: CompanyLead }> = []
-  let ignored = false
+  const found: NaraEnrich[] = []
+  let ignored = false, diagged = false
+  const clean = (v: string) => { const s = (v || '').trim(); return s && !s.includes('*') ? s : '' }
   for (let i = 0; i < nos.length && !ignored && Date.now() < deadline; i += conc) {
     const res = await Promise.all(nos.slice(i, i + conc).map(async (no) => {
       const r = await fetch(`${NARA_BASE}?serviceKey=${serviceKeyParam(key)}&pageNo=1&numOfRows=10&type=json&inqryDiv=3&bizno=${no}`, { signal: AbortSignal.timeout(10_000) }).catch(() => null)
-      if (!r || !r.ok) return { no, items: [] as RawCommerce[] }
-      return { no, items: parseCommerceBody(await r.text().catch(() => '')).items }
+      if (!r || !r.ok) return { no, items: [] as RawCommerce[], body: '' }
+      const body = await r.text().catch(() => '')
+      return { no, items: parseCommerceBody(body).items, body }
     }))
-    for (const { no, items } of res) {
+    for (const { no, items, body } of res) {
+      // 라이브 확인용: 첫 응답의 항목 수·필드 이름·본문 일부를 한 번만 흘린다(data.go.kr 차단 환경의 유일한 ground truth).
+      if (!diagged && opts.onDiag) { diagged = true; const it0 = items[0] || {}; opts.onDiag({ business_no: no, items: items.length, fields: Object.keys(it0 as object).slice(0, 30), sample: body.slice(0, 500) }) }
       const same = items.filter(it => g(it, 'bizno', 'brno', 'bizRegNo', 'bzmnRegNo').replace(/\D/g, '') === no)
       if (!same.length) { if (items.length) ignored = true; continue }
       const it = same[0]!
-      const raw = g(it, 'emailAdrs', 'email', 'ofclEmailAdrs').trim().toLowerCase()
-      if (!raw || raw.includes('*') || !/^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(raw)) continue
-      found.push({ business_no: no, email: raw, lead: {
+      const website = clean(g(it, 'hmpgAdrs', 'homepage', 'hmpg')) || null
+      const phone = clean(g(it, 'telNo', 'telno', 'phone')) || null
+      const ceo = clean(g(it, 'ceoNm', 'rprsntvNm'))
+      if (!website && !phone) continue // 보강할 게 없으면 건너뛴다(이메일은 어차피 없다)
+      found.push({ business_no: no, website, phone, lead: {
         company_name: g(it, 'corpNm', 'prcrmntCorpNm', 'entrpsNm', 'cmpnyNm') || no, category: '조달등록', subcategory: null, tier: 4,
-        region: null, address: g(it, 'adrs', 'addr', 'corpAdrs') || null, phone: null, email: raw, website: null,
-        business_no: no, description: '나라장터 등록업체(사업자번호 조회)', contact_source: 'govreg', source: 'nara', source_keyword: 'bizno-lookup',
+        region: g(it, 'rgnNm') || null, address: g(it, 'adrs', 'addr', 'corpAdrs') || null, phone, email: null, website,
+        business_no: no, description: `나라장터 조달등록업체${ceo ? ` · 대표 ${ceo}` : ''}`, contact_source: 'govreg', source: 'nara', source_keyword: 'bizno-lookup',
       } as CompanyLead })
     }
   }

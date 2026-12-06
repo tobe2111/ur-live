@@ -71,9 +71,11 @@ describe('① 즉시 조회', () => {
 
 describe('①-2 나라장터 원부로 한 번 더', () => {
   afterEach(() => { vi.unstubAllGlobals(); vi.resetModules() })
-  it('통신판매 원부에 없으면 나라장터에서 찾는다 · 같은 번호만 · 가려진 값은 버린다 · 출처는 govreg', async () => {
+  // 🩸 2026-12-06: 나라장터 getPrcrmntCorpBasicInfo02 엔 **이메일 칸이 없다**(공식 명세 실측). 응답은 홈페이지(hmpgAdrs)·
+  //   전화(telNo)·대표자(ceoNm)뿐. 그래서 나라장터는 이메일을 못 주고 홈페이지/전화만 보강한다. 이메일은 통신판매로만.
+  it('통신판매에 없으면 나라장터에서 홈페이지·전화를 보강한다(이메일은 없다) · 같은 번호만 · 출처 govreg', async () => {
     vi.resetModules()
-    const saved: Array<{ contact_source?: string }> = []
+    const saved: Array<{ contact_source?: string; website?: string | null; email?: string | null }> = []
     vi.doMock('@/features/marketing/api/company-save', () => ({ saveCompanyLeadsCounted: async (_: unknown, l: Array<{ contact_source?: string }>) => { saved.push(...l); return { inserted: l.length, upserted: 0 } } }))
     vi.doMock('@/features/marketing/api/ads-schema-guard', () => ({ runDdlOnce: async () => ({ ran: false, gateStuck: false }) }))
     const m = await import('@/features/marketing/api/company-bizno-queue')
@@ -81,23 +83,24 @@ describe('①-2 나라장터 원부로 한 번 더', () => {
     vi.stubGlobal('fetch', vi.fn(async (url: string) => {
       if (url.includes('UsrInfoService02')) {
         const no = /bizno=(\d+)/.exec(url)![1]
-        if (no === '5555555555') return body([{ corpNm: '조달상회', bizno: no, emailAdrs: 'jodal@corp.kr' }])
-        if (no === '6666666666') return body([{ corpNm: '가림', bizno: no, emailAdrs: 'ab***@corp.kr' }])
+        if (no === '5555555555') return body([{ corpNm: '조달상회', bizno: no, hmpgAdrs: 'https://jodal.co.kr', telNo: '02-111-2222', ceoNm: '김조달' }])
         return body([])
       }
       return body([]) // 통신판매 원부엔 없음
     }))
-    const r = await m.lookupBiznoNow({ ADS_DB: DB, DB, PUBLIC_DATA_SERVICE_KEY: 'k' } as never, ['5555555555', '6666666666', '7777777777'])
+    const r = await m.lookupBiznoNow({ ADS_DB: DB, DB, PUBLIC_DATA_SERVICE_KEY: 'k' } as never, ['5555555555', '7777777777'])
     const by = Object.fromEntries(r.results.map(x => [x.business_no, x]))
-    expect(by['5555555555']).toMatchObject({ email: 'jodal@corp.kr', source: 'govreg' })
-    expect(by['6666666666']!.email).toBeUndefined()
+    expect(by['5555555555']).toMatchObject({ source: 'govreg', website: 'https://jodal.co.kr' })
+    expect(by['5555555555']!.email).toBeUndefined() // 나라장터는 이메일을 주지 않는다
     expect(by['7777777777']!.email).toBeUndefined()
-    expect(saved.map(x => x.contact_source)).toEqual(['govreg'])
+    const nara = saved.find(x => x.contact_source === 'govreg')!
+    expect(nara.website).toBe('https://jodal.co.kr')
+    expect(nara.email).toBeNull() // 이메일을 지어내지 않는다
   })
   it('나라장터가 필터를 무시하면 멈춘다', async () => {
     const { naraByBizno } = await import('@/features/marketing/api/company-bizno-queue')
     let calls = 0
-    vi.stubGlobal('fetch', vi.fn(async () => { calls++; return body([{ corpNm: '남', bizno: '9999999999', emailAdrs: 'x@y.kr' }]) }))
+    vi.stubGlobal('fetch', vi.fn(async () => { calls++; return body([{ corpNm: '남', bizno: '9999999999', hmpgAdrs: 'https://x.kr' }]) }))
     const r = await naraByBizno('k', Array.from({ length: 50 }, (_, i) => String(3000000000 + i)), { concurrency: 5 })
     expect(r.filter_ignored).toBe(true)
     expect(r.found).toHaveLength(0)
