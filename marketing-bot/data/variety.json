@@ -812,5 +812,21 @@
     "topic_tag": "식당창업",
     "tformat": "myth",
     "cta": "merchant:guide"
+  },
+  {
+    "id": "18033318557693212",
+    "platform": "threads",
+    "track": "creator",
+    "topic": "매장이 보낸 소개 제안을 받고 정산까지 앱에서 확인하는 흐름",
+    "hook": "headline",
+    "series": "encore",
+    "date_kst": "2026-12-06",
+    "encore_of": "18001183322824426",
+    "len": "2",
+    "slot": "21:30",
+    "media": "text",
+    "topic_tag": "블로그체험단",
+    "tformat": "list",
+    "cta": "creator:apply"
   }
 ]
