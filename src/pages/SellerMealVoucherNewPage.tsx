@@ -22,6 +22,7 @@
  */
 import { useEffect, useRef, useState } from 'react'
 import SeedingOfferFields from '@/components/seeding/SeedingOfferFields'
+import { isAgencySeatToken } from '@/shared/agency-seat-token'
 import { DEFAULT_OFFER, type SeedingOffer } from '@/shared/seeding'
 import { useTranslation } from '@/lib/i18n-lite'
 import { useNavigate, useSearchParams } from 'react-router-dom'
@@ -308,7 +309,7 @@ export default function SellerMealVoucherNewPage({ embedded = false, onClose, on
           await api.put(`/api/seller/products/${newId}/unusable-dates`, { dates: form.unusable_dates }, { headers })
             .catch(() => toast.error(t('seller.mealVoucher.unusableDatesSaveFailed', { defaultValue: '사용 불가 날짜는 저장하지 못했어요. 이용권 수정에서 다시 골라 주세요.' })))
         }
-        if (newId && seeding.enabled) {
+        if (newId && seeding.enabled && !isAgencySeatToken(token)) {
           await api.put(`/api/seller/seeding/offers/${newId}`, seeding, { headers })
             .catch(() => toast.error(t('seller.mealVoucher.seedingSaveFailed', { defaultValue: '무상 체험 설정은 저장하지 못했어요. 매장 요청함에서 다시 켜 주세요' })))
         }
@@ -447,7 +448,9 @@ export default function SellerMealVoucherNewPage({ embedded = false, onClose, on
             <SaleSettingsStep form={form} update={update} showAdvanced={showAdvanced} setShowAdvanced={setShowAdvanced} />
           )}
           {step === 2 && form.category !== 'stay_voucher' && <BookingModeSection form={form} update={update} />}
-          {step === 2 && <SeedingOfferFields value={seeding} onChange={setSeeding} />}
+          {/* 🤝 2026-12-07 무상 체험은 매장이 비용을 대는 결정이라 에이전시 좌석엔 서버가 닫혀 있다(`agency-product-scope`) — 칸도 안 보인다.
+              (보이면 켜고 등록해도 저장이 403 이라 "저장하지 못했어요" 만 뜬다 — 사용 불가 날짜가 그 모양으로 신고됐다.) */}
+          {step === 2 && !isAgencySeatToken(token) && <SeedingOfferFields value={seeding} onChange={setSeeding} />}
           </div>
 
           {/* 하단 내비게이션 — 이전/임시저장/다음(또는 등록) */}

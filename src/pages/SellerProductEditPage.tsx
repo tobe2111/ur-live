@@ -29,6 +29,7 @@ import { DashboardPageHeader } from '@/components/dashboard'
 import type { LiveStream, Product } from './seller-product-edit/types'
 import PromoRateField, { promoPctFromProduct, promoRateForSubmit } from './seller-product-edit/PromoRateField'
 import { promptDialog } from '@/components/ui/confirm-dialog'
+import { isAgencySeatToken } from '@/shared/agency-seat-token'
 import { Select } from '@/components/ui/select'
 /**
  * 레거시 이용권 카테고리(2026 이전 등록분). 새로 고를 수는 없고, **이미 그 값을 가진 상품을
@@ -384,7 +385,8 @@ export default function SellerProductEditPage() {
             onPhotos={(next) => setFormData({ ...formData, photos: next, image_url: next[0] || '' })}
             onImageUrl={(url) => setFormData({ ...formData, image_url: url })}
           />
-          <ProductShortsField productId={id ? Number(id) : undefined} />
+          {/* 🤝 2026-12-07 숏츠는 매장 단위라 에이전시 좌석엔 서버가 닫혀 있다 — 칸도 안 보인다(`agency-screen-api-coverage`). */}
+          {!isAgencySeatToken(localStorage.getItem('seller_token')) && <ProductShortsField productId={id ? Number(id) : undefined} />}
 
           {/* Category Selection */}
           <div>

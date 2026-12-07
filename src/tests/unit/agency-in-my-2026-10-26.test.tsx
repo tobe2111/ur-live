@@ -81,10 +81,11 @@ describe('② 손님 마이 안 구역', () => {
     expect(page).toMatch(/\{isPc \? <AgencyTitleDoor storeCount=\{sellerSeats\.stores\.length\} \/> : null\}\s*\{isPc \? <SellerSection state=\{sellerSeats\} \/> : null\}\s*(\{\s*\}\s*)?\{isPc \? <MyAgencyZone ownSellerIds=\{ownSellerIds\} \/> : null\}/)
     // 🔁 2026-11-03 재조준(안 1 다듬기) — 폰 '에이전시' 탭이면 판 위 제목이 '맡은 매장', 구역은 `inHead`(이름은 맨 위 머리).
     // 🔁 2026-11-03 재조준(토스 참고 안) — 에이전시 탭은 매장 판을 카드에 담고(`agency-store-card`), 구역은 `toss`.
-    expect(page).toMatch(/\{!tabbed && <AgencyTitleDoor storeCount=\{sellerSeats\.stores\.length\} \/>\}[\s\S]{0,400}?<SellerSection state=\{sellerSeats\} \/>\}\s*<MyAgencyZone ownSellerIds=\{ownSellerIds\} inHead=\{tabbed\} \/>/)
+    // 🔁 2026-12-07 재조준 — 폰 에이전시 탭은 내 가게 판을 구역에 맡긴다(mineSlot · 고른 맡은 매장 판 아래). 탭 없는 화면은 종전 순서.
+    expect(page).toMatch(/\{!tabbed && <AgencyTitleDoor storeCount=\{sellerSeats\.stores\.length\} \/>\}[\s\S]{0,400}?\{!tabbed && <SellerSection state=\{sellerSeats\} \/>\}\s*<MyAgencyZone ownSellerIds=\{ownSellerIds\} inHead=\{tabbed\} mineSlot=/)
   })
   it('마이 안에서는 한 칸(stacked)으로 — 마이의 PC 칸은 두 칸을 못 담는다', () => {
-    expect(code('src/pages/user-profile/MyAgencyZone.tsx')).toContain('<AgencySection stacked headless={merged || inHead} toss={inHead} ownSellerIds={merged ? ownSellerIds : undefined} onSessionEnd={onSessionEnd} />')
+    expect(code('src/pages/user-profile/MyAgencyZone.tsx')).toContain('<AgencySection stacked headless={merged || inHead} toss={inHead} ownSellerIds={merged ? ownSellerIds : undefined} onSessionEnd={onSessionEnd} mineSlot={mineSlot} />')
   })
   it('에이전시 로그인이 없으면 아무것도 안 그린다(코드도 안 받는다)', () => {
     const { container } = render(<MyAgencyZone />)

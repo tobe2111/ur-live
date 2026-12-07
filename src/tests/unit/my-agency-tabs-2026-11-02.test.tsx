@@ -30,7 +30,7 @@ describe('① 탭이 서는 조건', () => {
     // 🔁 2026-11-03 토스 참고 안 — 탭이면 매장 판을 카드에 담고(제목 없음), 탭이 아니면 종전 제목(합친 구역).
     expect(PAGE).toContain('{!tabbed && <AgencyTitleDoor storeCount={sellerSeats.stores.length} />}')
     expect(PAGE).toContain('data-testid="agency-store-card"><SellerSection state={sellerSeats} /></div>')
-    expect(PAGE).toContain('<MyAgencyZone ownSellerIds={ownSellerIds} inHead={tabbed} />')
+    expect(PAGE).toContain('<MyAgencyZone ownSellerIds={ownSellerIds} inHead={tabbed} mineSlot={tabbed && ') // 2026-12-07 내 가게 판은 맡은 매장 판 아래
   })
   it('탭 부품은 lazy — 손님 첫 화면에 안 실린다', () => {
     expect(PAGE).toContain("const MyRoleTabs = lazy(() => import('./user-profile/MyRoleTabs'))")
@@ -59,7 +59,7 @@ describe('③ 탭마다 그 역할 것만', () => {
     expect(PAGE).toMatch(/\{showMe && <div className="ur-content-medium px-5 lg:px-8 pt-2 pb-8/)
   })
   it('에이전시 것은 showAgency 로', () => {
-    expect(PAGE).toMatch(/\{showAgency && <>[\s\S]{0,900}?<SellerSection state=\{sellerSeats\} \/>\}\s*<MyAgencyZone [^>]*\/>\s*<\/>\}/)
+    expect(PAGE).toMatch(/\{showAgency && <>[\s\S]{0,1400}?\{!tabbed && <SellerSection state=\{sellerSeats\} \/>\}\s*<MyAgencyZone [\s\S]{0,400}?\/>\s*<\/>\}/)
   })
 })
 
