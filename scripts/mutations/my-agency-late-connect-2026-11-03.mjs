@@ -14,8 +14,9 @@ export default [
   {
     name: '🐢 자동 연결 성공 시 에이전시 구역이 흐름 한가운데 끼어든다',
     file: 'src/pages/user-profile/MyAgencyZone.tsx',
-    find: 'if (!on || lateConnected) return null',
-    replace: 'if (!on) return null',
+    // 🔁 2026-12-07 재조준 — 접혀도 내 가게 판(mineSlot)은 남긴다. 불변식(늦은 연결은 이번 화면에서 안 끼어든다) 그대로.
+    find: 'if (!on || lateConnected) return mineSlot',
+    replace: 'if (!on) return mineSlot',
     test: T,
     why: '#2090 부터 폰 마이에서 구역이 늦게 끼어들며 아래를 밀었다.',
   },

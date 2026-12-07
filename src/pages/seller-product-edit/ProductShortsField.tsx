@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
+import { isAgencySeatToken } from '@/shared/agency-seat-token'
 import api from '@/lib/api'
 import { Plus, Trash2, Play } from 'lucide-react'
 import { cfImage, cfImageOnError } from '@/utils/cf-image'
@@ -26,7 +27,13 @@ interface MyShort {
   consent: number
 }
 
+/** 🤝 2026-12-07 숏츠는 매장 단위라 에이전시 좌석엔 서버가 닫혀 있다(`agency-product-scope`) — 칸도 안 그린다(`agency-screen-api-coverage`). */
 export default function ProductShortsField({ productId }: { productId?: number }) {
+  if (isAgencySeatToken(localStorage.getItem('seller_token'))) return null
+  return <ProductShortsFieldInner productId={productId} />
+}
+
+function ProductShortsFieldInner({ productId }: { productId?: number }) {
   const [rows, setRows] = useState<MyShort[]>([])
   const [url, setUrl] = useState('')
   const [consent, setConsent] = useState(false)

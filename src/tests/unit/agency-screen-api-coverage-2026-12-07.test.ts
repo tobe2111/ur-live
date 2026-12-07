@@ -131,7 +131,7 @@ describe('에이전시 화면이 부르는 셀러 API — 전부 판정돼 있�
 
   it('막은 칸은 에이전시 좌석 화면에 안 그린다(무상 체험 · 숏츠)', () => {
     expect(readFileSync('src/pages/SellerMealVoucherNewPage.tsx', 'utf8')).toContain('!isAgencySeatToken(token) && <SeedingOfferFields')
-    expect(readFileSync('src/pages/SellerProductEditPage.tsx', 'utf8')).toContain("!isAgencySeatToken(localStorage.getItem('seller_token')) && <ProductShortsField")
+    expect(readFileSync('src/pages/seller-product-edit/ProductShortsField.tsx', 'utf8')).toContain("if (isAgencySeatToken(localStorage.getItem('seller_token'))) return null")
   })
 })
 

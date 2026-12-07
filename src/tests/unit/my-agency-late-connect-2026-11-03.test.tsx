@@ -39,6 +39,6 @@ describe('마이 — 에이전시가 늦게 켜져도 보던 화면을 안 바�
   it('④ 자동 연결 성공은 이번 화면에서 구역을 안 끼워 넣는다', () => {
     const src = readFileSync('src/pages/user-profile/MyAgencyZone.tsx', 'utf8')
     expect(src).toMatch(/\.then\(\(ok\) => \{ if \(ok\) \{ setLateConnected\(true\); setOn\(true\) \} \}\)/)
-    expect(src).toMatch(/if \(!on \|\| lateConnected\) return null/)
+    expect(src).toMatch(/if \(!on \|\| lateConnected\) return mineSlot/) // 2026-12-07 접혀도 내 가게 판만 남긴다(구역은 안 끼어든다)
   })
 })
