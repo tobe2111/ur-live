@@ -828,5 +828,42 @@
     "topic_tag": "블로그체험단",
     "tformat": "list",
     "cta": "creator:apply"
+  },
+  {
+    "id": "17955325980053833",
+    "platform": "instagram",
+    "track": "merchant",
+    "topic": "인플루언서 소개 트랙: 사장님이 딜마다 소개비 %를 직접 정하면 동네 크리에이터가 내 이용권을 소개할 수 있다",
+    "hook": "compare",
+    "media_set": "gen-2026-12-07-merchant",
+    "series": "quick-guide",
+    "date_kst": "2026-12-07",
+    "photo": "https://pixabay.com/get/gb5180f57be9b2b06e4c6e267b8c0232f720566cf1ae5a73aab0417c54bcf3f89467e97967bff1a143e33ad665a08c785439c1709b13752de24618a4c6a08570d_1280.jpg",
+    "format": "1",
+    "slot": "21:30",
+    "media": "reel",
+    "cta": "merchant:ask"
+  },
+  {
+    "id": "17917617735559173",
+    "platform": "instagram_story",
+    "track": "merchant",
+    "series": "quick-guide",
+    "date_kst": "2026-12-07"
+  },
+  {
+    "id": "17976507699174453",
+    "platform": "threads",
+    "track": "merchant",
+    "topic": "인플루언서 소개 트랙: 사장님이 딜마다 소개비 %를 직접 정하면 동네 크리에이터가 내 이용권을 소개할 수 있다",
+    "hook": "compare",
+    "series": "quick-guide",
+    "date_kst": "2026-12-07",
+    "len": "1",
+    "slot": "21:30",
+    "media": "image",
+    "topic_tag": "소상공인",
+    "tformat": "scene",
+    "cta": "merchant:ask"
   }
 ]
