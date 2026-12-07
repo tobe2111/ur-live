@@ -46,7 +46,13 @@ export function storeRowHint(r: StoreRow): { text: string; urgent: boolean } {
 
 type AgencySheet = 'picker' | 'requests' | 'register' | 'notifs' | 'sales' | null
 
-export function AgencyStoresPanel({ onExpired, staffId, agencyRows, trailingRows, stacked = false, toolParam, ownSellerIds, toss = false, staffCount = null, onInviteStaff }: {
+export function AgencyStoresPanel({ onExpired, staffId, agencyRows, trailingRows, stacked = false, toolParam, ownSellerIds, toss = false, staffCount = null, onInviteStaff, mineSlot }: {
+  /**
+   * 🏪 2026-12-07 에이전시 직원 피드백 *"제 프로필 눌렀을 때 바로 휴일도로 안 넘어가서 좀 불편"* — 폰 '에이전시' 탭은
+   *   이 사람의 '내 가게' 판이 맨 위였고, 고른 맡은 매장(휴일도)은 그 아래로 한 화면 밀려 있었다. 이제 **고른 매장 판이
+   *   먼저**, 내 가게 판이 그다음, 에이전시 할 일·관리가 마지막이다. (한 칸 `stacked` 에서만 — 같은 order 값이면 DOM 순서.)
+   */
+  mineSlot?: ReactNode
   /** 🚀 2026-11-04 안 A — 매장 0곳 첫 화면의 ③ 직원 단계(직원 수 · 직원 시트 열기). */
   staffCount?: number | null
   onInviteStaff?: () => void
@@ -271,6 +277,7 @@ export function AgencyStoresPanel({ onExpired, staffId, agencyRows, trailingRows
         </>)}
       </div>
 
+      {/* 🏪 내 가게 판 — 고른 매장 판(같은 order-1, DOM 이 앞) 바로 아래. 아래 섹션 뒤에 둔다. */}
       {/* ── 오른쪽(PC) / 위(폰) — 고른 매장의 판 ──────────────────── */}
       <section aria-label={picked ? `${picked.name} 판매` : '맡은 매장'} className={`${coveredByMine || firstRun ? 'hidden' : stacked ? 'order-1 min-w-0' : 'order-1 lg:order-2 min-w-0 flex-1'}${toss ? ` ${TOSS_CARD_CLS} py-4` : ''}`}>
         {/* 🔗 2026-11-02 대표 확정 버튼 ① — 매장 영입 입구는 **마이 머리** 하나다(`AgencyInviteButton`).
@@ -338,6 +345,7 @@ export function AgencyStoresPanel({ onExpired, staffId, agencyRows, trailingRows
           </button>
         )}
       </section>
+      {mineSlot && <div className="order-1 min-w-0" data-testid="agency-mine-slot">{mineSlot}</div>}
 
       {sheet === 'picker' && (
         <Sheet title="맡은 매장" onClose={() => setSheet(null)}>

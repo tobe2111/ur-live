@@ -62,7 +62,14 @@ export async function agencySeatOf(authorization: string | undefined, jwtSecret:
 
 // ── 허용목록 ──────────────────────────────────────────────────────────────
 /** 이용권 하나에 딸린 화면 — 그 이용권이 이 에이전시 것일 때만. (`copy-to` 는 다른 매장으로 옮기는 일이라 뺐다.) */
-const PRODUCT_SUBPATHS = new Set(['group-buy', 'brand-wide', 'resend-store-link', 'options', 'booking-slots'])
+/**
+ * 🩸 2026-12-07 — `unusable-dates`(사용 불가 날짜) · `call-booking`(전화 예약 스위치)이 빠져 있었다. 둘 다 이 이용권
+ *   하나의 설정인데, 에이전시가 수정 화면에서 12/25·1/1 을 넣으면 403 → 화면엔 "저장하지 못했어요" 만 떴다(라이브 신고).
+ *   상품 수정(`PUT /products/:id`)은 열려 있어서 **같은 화면의 다른 칸은 다 저장되니** 아무도 몰랐다.
+ *   ⇒ 이제 에이전시가 여는 화면이 부르는 셀러 API 는 시험이 전부 훑는다(`agency-screen-api-coverage-2026-12-07`) —
+ *     새 호출을 더하면 여기 열거나 "일부러 막음" 목록에 이유를 적어야 초록이 된다.
+ */
+const PRODUCT_SUBPATHS = new Set(['group-buy', 'brand-wide', 'resend-store-link', 'options', 'booking-slots', 'unusable-dates', 'call-booking'])
 
 const PRODUCT_ONE = /^\/api\/seller\/products\/(\d+)(?:\/([a-z-]+))?$/
 
@@ -88,6 +95,7 @@ const OPEN = new Set([
   'GET /api/seller/fee-context', // 수수료 안내(요율 읽기)
   'GET /api/seller/stores/context', // 지금 좌석의 매장 이름·상태
   'POST /api/seller/upload-image', // 이용권 사진 올리기
+  'GET /api/seller/stays-amenities', // 숙소 편의시설 목록(전 매장 공통 표 — 매장 데이터 아님) · 2026-12-07
 ])
 
 export type AgencyScopeDecision =

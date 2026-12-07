@@ -14,7 +14,10 @@ export default function AgencyHead({ storeCount }: { storeCount: number }) {
   const { on, agencyName, isAdmin } = useAgencyPresence()
   if (!on) return null
   const name = agencyName || '에이전시'
-  const meta = ['에이전시', isAdmin ? '관리자' : '직원', storeCount > 0 ? `매장 ${storeCount}곳` : null].filter(Boolean).join(' · ')
+  // 🩸 2026-12-07 — 여기 `매장 ${storeCount}곳` 을 붙였는데 그 수는 **내 가게(사장님 좌석) 수**였다. 에이전시 이름 아래라 맡은 매장
+  //   수로 읽혔고, 실제로 "매장 1곳" 밑에 "맡은 매장 · 4곳" 이 떠 서로 다른 말을 했다(직원 신고 화면). 맡은 매장 수는 고르기 칩이 말한다.
+  void storeCount
+  const meta = ['에이전시', isAdmin ? '관리자' : '직원'].join(' · ')
   return (
     <div className="ur-content-medium px-5 pt-3 pb-2 flex items-center gap-3" data-testid="agency-head">
       <span aria-hidden="true" className="w-12 h-12 rounded-[14px] shrink-0 flex items-center justify-center bg-brand-tint text-brand-text text-[16px] font-semibold">

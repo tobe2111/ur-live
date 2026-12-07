@@ -418,10 +418,12 @@ export default function UserProfilePage() {
         {/* 🧾 2026-11-03 토스 참고 안 — 에이전시 탭에서는 매장 판도 둥근 판(카드) 하나에 담는다. 제목 대신 판이 묶는다. */}
         {!tabbed && <AgencyTitleDoor storeCount={sellerSeats.stores.length} />}
         {/* ⏳ 좌석 조회 중에도 판을 세워 둔다(SellerSection 이 자리를 예약한다) — 늦게 생기면 아래가 밀린다. */}
-        {tabbed ? ((sellerSeats.loading || sellerSeats.stores.length > 0) && (
-          <div className="mx-3 mt-3 rounded-2xl bg-surface overflow-hidden py-2" data-testid="agency-store-card"><SellerSection state={sellerSeats} /></div>
-        )) : <SellerSection state={sellerSeats} />}
-        <MyAgencyZone ownSellerIds={ownSellerIds} inHead={tabbed} />
+        {/* 🏪 2026-12-07 에이전시 직원 *"프로필 눌렀을 때 바로 휴일도로 안 넘어가서 불편"* — 폰 '에이전시' 탭은 내 가게 판을
+            구역에 맡겨 **고른 맡은 매장 판 아래**에 세운다(`AgencyStoresPanel` mineSlot). PC·탭 없는 화면은 종전 그대로. */}
+        {!tabbed && <SellerSection state={sellerSeats} />}
+        <MyAgencyZone ownSellerIds={ownSellerIds} inHead={tabbed} mineSlot={tabbed && (sellerSeats.loading || sellerSeats.stores.length > 0) ? (
+          <div className="rounded-2xl bg-surface overflow-hidden py-2" data-testid="agency-store-card"><SellerSection state={sellerSeats} /></div>
+        ) : undefined} />
       </>}
 
       {/* v4 광고 리워드 카드 — 딜 버는 수단이라 딜 잔액 바로 아래(웹은 null 렌더·네이티브 전용) */}

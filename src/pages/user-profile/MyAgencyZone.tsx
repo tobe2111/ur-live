@@ -1,4 +1,4 @@
-import { lazy, Suspense, useCallback, useEffect, useState } from 'react'
+import { lazy, Suspense, useCallback, useEffect, useState, type ReactNode } from 'react'
 import { toast } from '@/hooks/useToast'
 import { runAfterLoad } from '@/lib/after-load'
 import { announceAgencyPresence, hasAgencyLogin } from '@/lib/agency-presence'
@@ -35,7 +35,7 @@ function probedThisTab(uid: string): boolean {
  *   (2026-11-02 통합 시안 v2) — 제목은 판 위의 `AgencyMergedTitle` 이 이미 세웠으므로 여기서는 '에이전시'
  *   묶음 라벨과 할 일 줄만, 그리고 그 매장들은 다시 그리지 않는다.
  */
-export default function MyAgencyZone({ ownSellerIds, inHead = false }: { ownSellerIds?: number[]; inHead?: boolean } = {}) {
+export default function MyAgencyZone({ ownSellerIds, inHead = false, mineSlot }: { ownSellerIds?: number[]; inHead?: boolean; mineSlot?: ReactNode } = {}) {
   const presence = useAgencyPresence()
   const [on, setOnState] = useState(hasAgencyLogin)
   /**
@@ -69,14 +69,15 @@ export default function MyAgencyZone({ ownSellerIds, inHead = false }: { ownSell
     })
   }, [on, setOn])
 
-  if (!on || lateConnected) return null
+  // 🏪 구역을 접어도 내 가게 판(폰 '에이전시' 탭이 맡긴 것)은 남는다.
+  if (!on || lateConnected) return mineSlot ? <div className="mx-3 mt-3">{mineSlot}</div> : null
   const merged = !!ownSellerIds && ownSellerIds.length > 0
   return (
-    <Suspense fallback={null}>
+    <Suspense fallback={mineSlot ? <div className="mx-3 mt-3">{mineSlot}</div> : null}>
       {/* 🗂️ 2026-11-03 — 폰 '에이전시' 탭(`inHead`)이면 에이전시 이름은 맨 위 머리가 갖는다 → 여기는 '에이전시 운영' 제목만. */}
       {/* 🧾 2026-11-03 폰 '에이전시' 탭(`inHead`)은 토스 참고 안 — 판(카드)이 스스로 묶으니 구역 제목을 세우지 않는다. */}
       {!inHead && merged && <p className="px-4 mt-8 mb-1 text-[12px] font-medium text-gray-500 dark:text-gray-400">에이전시</p>}
-      <AgencySection stacked headless={merged || inHead} toss={inHead} ownSellerIds={merged ? ownSellerIds : undefined} onSessionEnd={onSessionEnd} />
+      <AgencySection stacked headless={merged || inHead} toss={inHead} ownSellerIds={merged ? ownSellerIds : undefined} onSessionEnd={onSessionEnd} mineSlot={mineSlot} />
     </Suspense>
   )
 }
