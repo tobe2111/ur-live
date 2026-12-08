@@ -687,8 +687,8 @@
     "cafe owner barista": "2026-12-07T17:14:40.929Z",
     "chef plating food": "2026-12-07T17:14:40.929Z",
     "audio:happy ukulele": "2026-12-04T19:22:15.145Z",
-    "shop owner smartphone": "2026-12-01T21:51:25.342Z",
-    "hair salon interior": "2026-12-01T21:51:25.342Z",
+    "shop owner smartphone": "2026-12-08T16:57:10.026Z",
+    "hair salon interior": "2026-12-08T16:57:10.026Z",
     "audio:lofi chill": "2026-12-05T18:53:15.675Z",
     "food photography smartphone": "2026-12-02T19:10:22.904Z",
     "woman filming video phone": "2026-12-02T19:10:22.904Z",
@@ -698,11 +698,11 @@
     "audio:bright instrumental pop": "2026-12-07T17:14:40.929Z",
     "korean street food night": "2026-12-04T19:22:15.145Z",
     "friends eating restaurant": "2026-12-04T19:22:15.145Z",
-    "audio:warm piano": "2026-12-02T19:10:22.904Z",
+    "audio:warm piano": "2026-12-08T16:57:10.026Z",
     "seoul street night": "2026-12-05T18:53:15.675Z",
     "qr code payment phone": "2026-12-05T18:53:15.675Z"
   },
-  "updated_at": "2026-12-07T17:14:40.929Z",
+  "updated_at": "2026-12-08T16:57:10.026Z",
   "rejected": [
     "pixabay-img-5753302",
     "pixabay-img-4807317",
@@ -808,6 +808,8 @@
     "openverse-d90eec48-1919-4b50-8beb-64fd8f0da5a8",
     "openverse-c84bbd7d-a400-4470-a52c-57a94a80c1bc",
     "openverse-263159ef-f497-4d1c-ad81-b03383c49f0a",
-    "openverse-6f24ca3b-81f2-4ce7-a52e-2d0bf3aa321c"
+    "openverse-6f24ca3b-81f2-4ce7-a52e-2d0bf3aa321c",
+    "pixabay-vid-1360",
+    "pixabay-vid-29915"
   ]
 }
