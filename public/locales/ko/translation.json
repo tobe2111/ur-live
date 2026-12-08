@@ -2486,8 +2486,9 @@
       "unusableDates": "사용 불가 날짜",
       "unusableDatesAdd": "추가",
       "unusableDatesRemove": "{{date}} 빼기",
-      "unusableDatesHint": "고른 날에는 QR 사용처리가 되지 않아요. 손님 화면에도 그 날짜가 보여요.",
-      "unusableDatesSaveFailed": "저장하지 못했어요. 다시 시도해 주세요."
+      "unusableDatesHint": "고른 요일·날짜에는 QR 사용처리가 되지 않아요. 손님 화면에는 \"매주 수·목, 12월 21일\"처럼 보여요.",
+      "unusableDatesSaveFailed": "저장하지 못했어요. 다시 시도해 주세요.",
+      "unusableWeekdays": "매주 쉬는 요일"
     },
     "analyticsTitle": "매출 분석",
     "revenueChart": "매출 차트",

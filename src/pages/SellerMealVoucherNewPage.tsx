@@ -305,8 +305,8 @@ export default function SellerMealVoucherNewPage({ embedded = false, onClose, on
         // 🗓️ 2026-11-03 예약 방식 — 숙박이면 숙소 정보·객실, 시간 예약이면 시간표를 붙인다(실패해도 상품은 남긴다).
         const attachErr = newId ? await attachBooking(newId, form, headers) : null
         if (attachErr) toast.error(attachErr)
-        if (newId && form.unusable_dates.length) { // 🚫📅 사용 불가 날짜 — 실패해도 상품은 남는다(수정 화면에서 다시 고를 수 있다)
-          await api.put(`/api/seller/products/${newId}/unusable-dates`, { dates: form.unusable_dates }, { headers })
+        if (newId && (form.unusable_dates.length || form.unusable_weekdays.length)) { // 🚫📅 사용 불가 날짜·요일 — 실패해도 상품은 남는다(수정 화면에서 다시 고를 수 있다)
+          await api.put(`/api/seller/products/${newId}/unusable-dates`, { dates: form.unusable_dates, weekdays: form.unusable_weekdays }, { headers })
             .catch(() => toast.error(t('seller.mealVoucher.unusableDatesSaveFailed', { defaultValue: '사용 불가 날짜는 저장하지 못했어요. 이용권 수정에서 다시 골라 주세요.' })))
         }
         if (newId && seeding.enabled && !isAgencySeatToken(token)) {

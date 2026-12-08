@@ -2455,8 +2455,9 @@
       "unusableDates": "不可使用日期",
       "unusableDatesAdd": "添加",
       "unusableDatesRemove": "移除{{date}}",
-      "unusableDatesHint": "所选日期无法核销二维码，顾客页面也会显示。",
-      "unusableDatesSaveFailed": "保存失败，请重试。"
+      "unusableDatesHint": "所选星期和日期无法通过二维码核销。顾客页面会显示为“每周三·四，12月21日”。",
+      "unusableDatesSaveFailed": "保存失败，请重试。",
+      "unusableWeekdays": "每周休息日"
     },
     "addProduct": "Add Product",
     "deleteProduct": "Delete Product",

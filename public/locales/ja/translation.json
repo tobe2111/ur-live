@@ -2455,8 +2455,9 @@
       "unusableDates": "利用不可日",
       "unusableDatesAdd": "追加",
       "unusableDatesRemove": "{{date}}を外す",
-      "unusableDatesHint": "選んだ日はQRの使用処理ができません。お客様の画面にも表示されます。",
-      "unusableDatesSaveFailed": "保存できませんでした。もう一度お試しください。"
+      "unusableDatesHint": "選んだ曜日・日付はQRで使用処理できません。お客様の画面には「毎週 水·木、12月21日」のように表示されます。",
+      "unusableDatesSaveFailed": "保存できませんでした。もう一度お試しください。",
+      "unusableWeekdays": "毎週の定休日"
     },
     "addProduct": "Add Product",
     "deleteProduct": "Delete Product",

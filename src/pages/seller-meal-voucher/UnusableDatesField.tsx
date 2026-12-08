@@ -13,37 +13,46 @@ import api from '@/lib/api'
 import { DateInput } from '@/components/ui/date-input'
 import { getSellerToken } from '@/lib/seller-auth'
 import { useTranslation } from '@/lib/i18n-lite'
-import { normalizeUnusableDates, unusableDateLabel, kstDateOf, UNUSABLE_DATES_MAX } from '@/shared/voucher-unusable-dates'
+import { normalizeUnusableDates, normalizeUnusableWeekdays, unusableDateLabel, kstDateOf, weekdayName, UNUSABLE_DATES_MAX } from '@/shared/voucher-unusable-dates'
 
-export default function UnusableDatesField({ value, onChange, productId }: {
+/** 월요일부터 — 사장님이 달력을 보는 순서. */
+const WEEK_ORDER = [1, 2, 3, 4, 5, 6, 0]
+
+export default function UnusableDatesField({ value, onChange, productId, weekdays: weekdaysValue, onWeekdaysChange }: {
   value?: string[]
   onChange?: (dates: string[]) => void
   productId?: number | null
+  /** 🗓️ 2026-12-08 매주 쉬는 요일(등록 화면용 — 수정 화면은 스스로 불러온다) */
+  weekdays?: number[]
+  onWeekdaysChange?: (days: number[]) => void
 }) {
   const { t } = useTranslation()
   const live = Number(productId) > 0
   const [own, setOwn] = useState<string[]>([])
+  const [ownWd, setOwnWd] = useState<number[]>([])
   const [pick, setPick] = useState('')
   const [saving, setSaving] = useState(false)
   const [err, setErr] = useState('')
   const dates = live ? own : (value ?? [])
+  const weekdays = live ? ownWd : (weekdaysValue ?? [])
   const headers = () => ({ Authorization: `Bearer ${getSellerToken() || ''}` })
 
   useEffect(() => {
     if (!live) return
     api.get(`/api/seller/products/${productId}/unusable-dates`, { headers: headers() })
-      .then((r) => { if (r.data?.success) setOwn(normalizeUnusableDates(r.data.data?.dates)) })
+      .then((r) => { if (r.data?.success) { setOwn(normalizeUnusableDates(r.data.data?.dates)); setOwnWd(normalizeUnusableWeekdays(r.data.data?.weekdays)) } })
       .catch(() => { /* 못 불러와도 칸은 보인다 — 저장 때 다시 시도 */ })
   }, [live, productId])
 
-  const commit = async (next: string[]) => {
+  const commit = async (next: string[], nextWd: number[] = weekdays) => {
     const clean = normalizeUnusableDates(next)
+    const cleanWd = normalizeUnusableWeekdays(nextWd)
     setErr('')
-    if (!live) { onChange?.(clean); return }
+    if (!live) { onChange?.(clean); onWeekdaysChange?.(cleanWd); return }
     setSaving(true)
     try {
-      const r = await api.put(`/api/seller/products/${productId}/unusable-dates`, { dates: clean }, { headers: headers() })
-      if (r.data?.success) setOwn(normalizeUnusableDates(r.data.data?.dates))
+      const r = await api.put(`/api/seller/products/${productId}/unusable-dates`, { dates: clean, weekdays: cleanWd }, { headers: headers() })
+      if (r.data?.success) { setOwn(normalizeUnusableDates(r.data.data?.dates)); setOwnWd(normalizeUnusableWeekdays(r.data.data?.weekdays)) }
       else setErr(r.data?.error || t('seller.mealVoucher.unusableDatesSaveFailed', { defaultValue: '저장하지 못했어요. 다시 시도해 주세요.' }))
     } catch {
       setErr(t('seller.mealVoucher.unusableDatesSaveFailed', { defaultValue: '저장하지 못했어요. 다시 시도해 주세요.' }))
@@ -59,6 +68,19 @@ export default function UnusableDatesField({ value, onChange, productId }: {
 
   return (
     <div data-unusable-dates>
+      <label className="block text-sm font-medium text-gray-700 mb-1">{t('seller.mealVoucher.unusableWeekdays', { defaultValue: '매주 쉬는 요일' })}</label>
+      <div className="flex gap-1.5 mb-3" role="group" aria-label={t('seller.mealVoucher.unusableWeekdays', { defaultValue: '매주 쉬는 요일' })}>
+        {WEEK_ORDER.map((d) => {
+          const on = weekdays.includes(d)
+          return (
+            <button key={d} type="button" disabled={saving} aria-pressed={on}
+              onClick={() => void commit(dates, on ? weekdays.filter((x) => x !== d) : [...weekdays, d])}
+              className={`h-9 w-9 rounded-full border text-[13px] font-medium ${on ? 'border-brand bg-brand text-white' : 'border-gray-300 bg-white text-gray-700'}`}>
+              {weekdayName(d)}
+            </button>
+          )
+        })}
+      </div>
       <label className="block text-sm font-medium text-gray-700 mb-1">{t('seller.mealVoucher.unusableDates', { defaultValue: '사용 불가 날짜' })}</label>
       <div className="flex gap-2">
         <DateInput
@@ -88,7 +110,7 @@ export default function UnusableDatesField({ value, onChange, productId }: {
         </ul>
       )}
       <p className="mt-1 text-[12px] text-gray-500">
-        {t('seller.mealVoucher.unusableDatesHint', { defaultValue: '고른 날에는 QR 사용처리가 되지 않아요. 손님 화면에도 그 날짜가 보여요.' })}
+        {t('seller.mealVoucher.unusableDatesHint', { defaultValue: '고른 요일·날짜에는 QR 사용처리가 되지 않아요. 손님 화면에는 "매주 수·목, 12월 21일"처럼 보여요.' })}
       </p>
       {err && <p className="mt-1 text-[12px] text-tone-bad">{err}</p>}
     </div>

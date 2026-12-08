@@ -1735,8 +1735,9 @@
       "unusableDates": "Dates indisponibles",
       "unusableDatesAdd": "Ajouter",
       "unusableDatesRemove": "Retirer {{date}}",
-      "unusableDatesHint": "Le QR ne peut pas être validé ces jours-là. Le client les voit aussi.",
-      "unusableDatesSaveFailed": "Échec de l'enregistrement. Réessayez."
+      "unusableDatesHint": "Les jours et dates choisis ne peuvent pas être validés par QR. Le client voit par ex. « Chaque mer·jeu, 21 déc ».",
+      "unusableDatesSaveFailed": "Échec de l'enregistrement. Réessayez.",
+      "unusableWeekdays": "Jours de fermeture hebdomadaires"
     },
     "addProduct": "Add Product",
     "deleteProduct": "Delete Product",

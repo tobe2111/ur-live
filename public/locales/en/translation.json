@@ -2456,8 +2456,9 @@
       "unusableDates": "Unavailable dates",
       "unusableDatesAdd": "Add",
       "unusableDatesRemove": "Remove {{date}}",
-      "unusableDatesHint": "Vouchers cannot be redeemed on these dates. Customers see them too.",
-      "unusableDatesSaveFailed": "Couldn't save. Please try again."
+      "unusableDatesHint": "Vouchers can't be redeemed on the chosen weekdays and dates. Customers see it like \"Every Wed·Thu, Dec 21\".",
+      "unusableDatesSaveFailed": "Couldn't save. Please try again.",
+      "unusableWeekdays": "Weekly closed days"
     },
     "analyticsTitle": "Sales Analytics",
     "revenueChart": "Revenue Chart",
