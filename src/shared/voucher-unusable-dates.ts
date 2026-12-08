@@ -47,9 +47,53 @@ export function kstDateOf(nowMs: number): string {
   return new Date(nowMs + KST_MS).toISOString().slice(0, 10)
 }
 
-/** 오늘(한국 날짜)이 사용 불가 날짜인가. */
-export function isUnusableOn(dates: readonly string[], nowMs: number): boolean {
-  return dates.includes(kstDateOf(nowMs))
+/**
+ * 🗓️ 2026-12-08 **매주 쉬는 요일** (휴일도 부산점 *"정기휴무: 매주 수·목 / 추가 휴무: 12/21, 12/22, 12/28"* — 대표 전달).
+ *   날짜만 있을 땐 매주 휴무를 몇 달 치 하나하나 넣어야 했고, 손님 화면에 날짜가 20개 넘게 늘어섰다.
+ *   요일(0=일 … 6=토)은 따로 저장하고, 손님에게는 "매주 수·목" 한 줄 + 그 밖의 날짜만 보인다.
+ */
+export const UNUSABLE_WEEKDAYS_META_KEY = 'unusable_weekdays'
+const WEEKDAY_KO = ['일', '월', '화', '수', '목', '금', '토']
+
+/** 입력(배열 · 쉼표 문자열) → 0~6 정수, 중복 없이, 월요일부터(월…토, 일) 순서. */
+export function normalizeUnusableWeekdays(input: unknown): number[] {
+  const raw: unknown[] = Array.isArray(input) ? input : typeof input === 'string' ? input.split(',') : []
+  const set = new Set<number>()
+  for (const v of raw) {
+    const s = String(v ?? '').trim()
+    if (!/^[0-6]$/.test(s)) continue
+    set.add(Number(s))
+  }
+  return [...set].sort((a, b) => ((a + 6) % 7) - ((b + 6) % 7))
+}
+
+export function serializeUnusableWeekdays(days: readonly number[]): string {
+  return normalizeUnusableWeekdays([...days]).join(',')
+}
+
+/** [3,4] → '매주 수·목'. 빈 배열이면 빈 문자열. */
+export function unusableWeekdaysLabel(days: readonly number[]): string {
+  const d = normalizeUnusableWeekdays([...days])
+  return d.length ? `매주 ${d.map((n) => WEEKDAY_KO[n]).join('·')}` : ''
+}
+
+export function weekdayName(n: number): string { return WEEKDAY_KO[n] ?? '' }
+
+/** 'YYYY-MM-DD' 의 요일(0=일). */
+function weekdayOf(date: string): number {
+  const [y, m, d] = date.split('-').map(Number)
+  return new Date(Date.UTC(y, m - 1, d)).getUTCDay()
+}
+
+/** 오늘(한국 날짜)이 사용 불가 날짜인가 — 고른 날짜이거나 매주 쉬는 요일이면. */
+export function isUnusableOn(dates: readonly string[], nowMs: number, weekdays: readonly number[] = []): boolean {
+  const today = kstDateOf(nowMs)
+  return dates.includes(today) || (weekdays.length > 0 && weekdays.includes(weekdayOf(today)))
+}
+
+/** 손님에게 보일 날짜 — 앞으로의 날 중 **매주 쉬는 요일과 겹치지 않는 것**만(겹치면 "매주 수·목" 한 줄이 이미 말한다). */
+export function extraUnusableDates(dates: readonly string[], weekdays: readonly number[], nowMs: number): string[] {
+  return upcomingUnusableDates(dates, nowMs).filter((d) => !weekdays.includes(weekdayOf(d)))
 }
 
 /** '2026-12-25' → '12월 25일' (해가 다르면 '2027년 1월 1일'). */

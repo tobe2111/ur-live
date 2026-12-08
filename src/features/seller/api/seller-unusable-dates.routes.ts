@@ -15,8 +15,8 @@ import { safeError } from '@/worker/utils/safe-error'
 import { rateLimit } from '@/worker/middleware/rate-limit'
 import { getSellerIdFromToken } from '@/lib/seller-shared'
 import { setSupplyMeta } from '@/worker/utils/product-supply-meta'
-import { readUnusableDates } from '@/worker/utils/voucher-unusable-dates'
-import { UNUSABLE_DATES_META_KEY, UNUSABLE_DATES_MAX, normalizeUnusableDates, serializeUnusableDates } from '@/shared/voucher-unusable-dates'
+import { readUnusableDates, readUnusableWeekdays } from '@/worker/utils/voucher-unusable-dates'
+import { UNUSABLE_DATES_META_KEY, UNUSABLE_DATES_MAX, UNUSABLE_WEEKDAYS_META_KEY, normalizeUnusableDates, normalizeUnusableWeekdays, serializeUnusableDates, serializeUnusableWeekdays } from '@/shared/voucher-unusable-dates'
 
 export const sellerUnusableDatesRoutes = new Hono<{ Bindings: Env }>()
 
@@ -38,7 +38,8 @@ sellerUnusableDatesRoutes.get('/products/:id/unusable-dates', async (c) => {
   try {
     const r = await ownedProduct(c)
     if ('deny' in r && r.deny) return c.json(r.deny.body, r.deny.status)
-    return c.json({ success: true, data: { dates: await readUnusableDates(c.env.DB, r.productId!) } })
+    const [dates, weekdays] = await Promise.all([readUnusableDates(c.env.DB, r.productId!), readUnusableWeekdays(c.env.DB, r.productId!)])
+    return c.json({ success: true, data: { dates, weekdays } })
   } catch (err) {
     return safeError(c, err, '사용 불가 날짜를 불러오지 못했습니다', '[seller-unusable-dates]')
   }
@@ -48,13 +49,49 @@ sellerUnusableDatesRoutes.put('/products/:id/unusable-dates', rateLimit({ action
   try {
     const r = await ownedProduct(c)
     if ('deny' in r && r.deny) return c.json(r.deny.body, r.deny.status)
-    const body = await c.req.json<{ dates?: unknown }>().catch(() => ({} as { dates?: unknown }))
+    const body = await c.req.json<{ dates?: unknown; weekdays?: unknown }>().catch(() => ({} as { dates?: unknown; weekdays?: unknown }))
     if (!Array.isArray(body.dates)) return c.json({ success: false, error: '날짜 목록이 필요합니다' }, 400)
     if (body.dates.length > UNUSABLE_DATES_MAX) return c.json({ success: false, error: `날짜는 ${UNUSABLE_DATES_MAX}개까지 고를 수 있어요` }, 400)
     const dates = normalizeUnusableDates(body.dates)
-    await setSupplyMeta(c.env.DB, r.productId!, { [UNUSABLE_DATES_META_KEY]: dates.length ? serializeUnusableDates(dates) : null })
-    return c.json({ success: true, data: { dates } })
+    // 🗓️ 2026-12-08 매주 쉬는 요일 — 보낸 때만 바꾼다(옛 화면이 날짜만 보내도 요일 설정이 지워지지 않게).
+    const patch: Record<string, string | null> = { [UNUSABLE_DATES_META_KEY]: dates.length ? serializeUnusableDates(dates) : null }
+    if (body.weekdays !== undefined) {
+      if (!Array.isArray(body.weekdays)) return c.json({ success: false, error: '요일 목록이 필요합니다' }, 400)
+      const wd = normalizeUnusableWeekdays(body.weekdays)
+      patch[UNUSABLE_WEEKDAYS_META_KEY] = wd.length ? serializeUnusableWeekdays(wd) : null
+    }
+    await setSupplyMeta(c.env.DB, r.productId!, patch)
+    return c.json({ success: true, data: { dates, weekdays: await readUnusableWeekdays(c.env.DB, r.productId!) } })
   } catch (err) {
     return safeError(c, err, '사용 불가 날짜를 저장하지 못했습니다', '[seller-unusable-dates]')
   }
 })
+
+/**
+ * 🛠️ 2026-12-08 어드민 대리 설정 — 매장·에이전시가 전화·카톡으로 휴무를 알려 오면 운영이 바로 넣는다
+ *   (휴일도 부산점: 12월 수·목 6일이 빠져 그날 QR 이 열려 있었다). adminApp 아래 마운트 → requireAdmin·IP 화이트리스트·감사 상속.
+ *   PUT /products/:id/unusable-dates { dates, weekdays } — 판매자 경로와 같은 규칙·같은 저장.
+ */
+export const adminUnusableDatesRoutes = new Hono<{ Bindings: Env }>()
+
+adminUnusableDatesRoutes.put('/products/:id/unusable-dates', rateLimit({ action: 'admin_unusable_dates', max: 120, windowSec: 3600 }), async (c) => {
+  try {
+    const productId = Number(c.req.param('id'))
+    if (!Number.isInteger(productId) || productId <= 0) return c.json({ success: false, error: '잘못된 상품입니다' }, 400)
+    const exists = await c.env.DB.prepare('SELECT id FROM products WHERE id = ? LIMIT 1').bind(productId).first()
+    if (!exists) return c.json({ success: false, error: '상품을 찾을 수 없습니다' }, 404)
+    const body = await c.req.json<{ dates?: unknown; weekdays?: unknown }>().catch(() => ({} as { dates?: unknown; weekdays?: unknown }))
+    if (!Array.isArray(body.dates) || !Array.isArray(body.weekdays)) return c.json({ success: false, error: '날짜·요일 목록이 필요합니다' }, 400)
+    if (body.dates.length > UNUSABLE_DATES_MAX) return c.json({ success: false, error: `날짜는 ${UNUSABLE_DATES_MAX}개까지 고를 수 있어요` }, 400)
+    const dates = normalizeUnusableDates(body.dates)
+    const weekdays = normalizeUnusableWeekdays(body.weekdays)
+    await setSupplyMeta(c.env.DB, productId, {
+      [UNUSABLE_DATES_META_KEY]: dates.length ? serializeUnusableDates(dates) : null,
+      [UNUSABLE_WEEKDAYS_META_KEY]: weekdays.length ? serializeUnusableWeekdays(weekdays) : null,
+    })
+    return c.json({ success: true, data: { dates, weekdays } })
+  } catch (err) {
+    return safeError(c, err, '사용 불가 날짜를 저장하지 못했습니다', '[admin-unusable-dates]')
+  }
+})
+

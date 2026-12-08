@@ -127,7 +127,7 @@ import { giftsRoutes } from '../features/gifts/api/gifts.routes';
 import { fundingRoutes } from '../features/funding/api/funding.routes';
 import { sellerPinRoutes } from '../features/seller/api/seller-pin.routes';
 import { sellerOrdersRoutes } from '../features/seller/api/seller-orders.routes';
-import { sellerUnusableDatesRoutes } from '../features/seller/api/seller-unusable-dates.routes'; // 🚫📅 2026-11-29 이용권 사용 불가 날짜
+import { sellerUnusableDatesRoutes, adminUnusableDatesRoutes } from '../features/seller/api/seller-unusable-dates.routes'; // 🚫📅 2026-11-29 이용권 사용 불가 날짜
 import { sellerGbRoutes } from '../features/seller/api/seller-gb.routes';
 import { sellerAnalyticsRoutes } from '../features/seller/api/seller-analytics.routes';
 import { sellerOnboardingRoutes } from '../features/seller/api/seller-onboarding.routes';
@@ -1831,7 +1831,7 @@ adminApp.route('/', adminUsersRoutes);
 // 🛡️ 2026-04-22 배치 155 (TD-006 부분): admin-misc (donations/deals/commission/audit) 분리
 adminApp.route('/', adminMiscRoutes);
 adminApp.route('/', adminDecisionsRoutes); // 📥 결재함 답 우편함(/api/admin/decisions/*)
-adminApp.route('/', adminAiTeamRoutes); // 🏢 AI 팀 근무 기록(/api/admin/ai-team/*)
+adminApp.route('/', adminAiTeamRoutes); adminApp.route('/', adminUnusableDatesRoutes); // 🏢 AI 팀 근무 기록(/api/admin/ai-team/*) · 🛠️ 2026-12-08 사용 불가 날짜·요일 어드민 대리 설정(파일 크기 래칫 — 한 줄)
 // 2026-05-05: 어뷰징 탐지 + 광고 슬롯 관리
 adminApp.route('/', adminAbuseRoutes);
 // 🛡️ 2026-04-22 배치 156 (TD-006 부분): admin-review-generator 분리

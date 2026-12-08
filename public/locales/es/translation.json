@@ -1735,8 +1735,9 @@
       "unusableDates": "Fechas no disponibles",
       "unusableDatesAdd": "Añadir",
       "unusableDatesRemove": "Quitar {{date}}",
-      "unusableDatesHint": "Esos días no se puede canjear el QR. El cliente también los verá.",
-      "unusableDatesSaveFailed": "No se pudo guardar. Inténtalo de nuevo."
+      "unusableDatesHint": "Los días de la semana y fechas elegidos no se pueden canjear con QR. El cliente lo ve como \"Cada mié·jue, 21 dic\".",
+      "unusableDatesSaveFailed": "No se pudo guardar. Inténtalo de nuevo.",
+      "unusableWeekdays": "Días de cierre semanales"
     },
     "addProduct": "Add Product",
     "deleteProduct": "Delete Product",

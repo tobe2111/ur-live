@@ -31,7 +31,7 @@ import { ClockIcon } from '@/components/icons/urdeal-icons'
 import RedeemHowTo from './RedeemHowTo'
 import { useTranslation } from '@/lib/i18n-lite'
 import { VOUCHER_VALIDITY_LABEL, voucherExpiryCap } from '@/shared/voucher-validity'
-import { normalizeUnusableDates, upcomingUnusableDates, unusableDateLabel } from '@/shared/voucher-unusable-dates'
+import { normalizeUnusableDates, normalizeUnusableWeekdays, extraUnusableDates, unusableDateLabel, unusableWeekdaysLabel } from '@/shared/voucher-unusable-dates'
 
 const DEFAULT_TERMS: ReadonlyArray<readonly [string, string]> = [
   ['pass.usageGuide.defaultTermNoStacking', '현장에서 추가 할인이나 다른 쿠폰과 중복 적용되지 않아요.'],
@@ -39,8 +39,8 @@ const DEFAULT_TERMS: ReadonlyArray<readonly [string, string]> = [
 ]
 
 export default function UsageGuide({
-  voucherExpiry, voucherTerms, callBooking, unusableDates,
-}: { voucherExpiry?: string | null; voucherTerms?: string | null; callBooking?: boolean; unusableDates?: string[] | null }) {
+  voucherExpiry, voucherTerms, callBooking, unusableDates, unusableWeekdays,
+}: { voucherExpiry?: string | null; voucherTerms?: string | null; callBooking?: boolean; unusableDates?: string[] | null; unusableWeekdays?: number[] | null }) {
   const { t } = useTranslation()
   const expiry = voucherExpiry ? safeDate(voucherExpiry)?.toLocaleDateString('ko-KR') : null
   const terms = voucherTerms
@@ -52,7 +52,10 @@ export default function UsageGuide({
   //   매장이 정한 날짜가 12개월 상한 안이면 그 날짜가 곧 실제 기한이다(`resolveVoucherExpiresAt`) — 괄호를 안 붙인다.
   //   상한보다 먼 날짜일 때만 실제로는 12개월에서 끝나므로 "(최대 구매일로부터 12개월)" 을 남긴다.
   const expiryIsReal = !!voucherExpiry && /^\d{4}-\d{2}-\d{2}/.test(voucherExpiry) && voucherExpiry.slice(0, 10) <= voucherExpiryCap(new Date(now)).slice(0, 10)
-  const offDays = upcomingUnusableDates(normalizeUnusableDates(unusableDates ?? []), now)
+  // 🗓️ 2026-12-08 매주 쉬는 요일은 "매주 수·목" 한 줄로, 날짜는 그 요일과 겹치지 않는 것만(목록이 20개씩 늘어서지 않게).
+  const offWeekdays = normalizeUnusableWeekdays(unusableWeekdays ?? [])
+  const offDays = extraUnusableDates(normalizeUnusableDates(unusableDates ?? []), offWeekdays, now)
+  const offText = [unusableWeekdaysLabel(offWeekdays), ...offDays.map((d) => unusableDateLabel(d, now))].filter(Boolean).join(', ')
 
   return (
     <div style={{ padding: '20px 16px' }}>
@@ -63,10 +66,10 @@ export default function UsageGuide({
           ? <span><b className="font-medium" style={{ color: 'var(--gbd-ink)' }}>{expiry}</b>{t('pass.usageGuide.expiryUntil', { defaultValue: '까지 사용' })}{!expiryIsReal && <> ({t('pass.usageGuide.expiryMax', { defaultValue: `최대 ${VOUCHER_VALIDITY_LABEL}` })})</>}</span>
           : <span>{t('pass.usageGuide.validity', { defaultValue: '유효기간' })} <b className="font-medium" style={{ color: 'var(--gbd-ink)' }}>{t('pass.usageGuide.validityValue', { defaultValue: VOUCHER_VALIDITY_LABEL })}</b></span>}
       </p>
-      {offDays.length > 0 && (
+      {offText && (
         <p className="mt-2 text-[13px] leading-[1.5]" style={{ color: 'var(--gbd-sub)' }} data-unusable-dates-notice>
           <b className="font-medium" style={{ color: 'var(--gbd-ink)' }}>{t('pass.usageGuide.unusableDatesTitle', { defaultValue: '사용할 수 없는 날' })}</b>
-          {' '}{offDays.map((d) => unusableDateLabel(d, now)).join(', ')}
+          {' '}{offText}
         </p>
       )}
       {/* 📞 2026-11-23 전화 예약형 이용권 — 사기 전에 알린다(산 뒤에야 알면 안 된다). 그 밖의 이용권에선 안 그린다. */}

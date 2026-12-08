@@ -12,6 +12,7 @@ import {
   normalizeUnusableDates, serializeUnusableDates, isUnusableOn, kstDateOf,
   unusableDateLabel, upcomingUnusableDates, unusableTodayMessage, UNUSABLE_DATES_MAX,
 } from '@/shared/voucher-unusable-dates'
+import * as UD from '@/shared/voucher-unusable-dates'
 import { channelForAgencyLink } from '@/worker/utils/agency-link-channel'
 import { PLATFORM_OPERATOR_AGENCY_IDS } from '@/worker/utils/ledger-commission-policy'
 
@@ -95,5 +96,38 @@ describe('에이전시 이름을 바꾸면 마이 제목도 바뀐다(저장된 
   })
   it('마이 에이전시 구역이 /me 응답 뒤 그 함수를 부른다', () => {
     expect(read('src/pages/agency-console/AgencySection.tsx')).toMatch(/refreshStoredAgencyProfile\(\{ staff: m\.data\.staff, agency: m\.data\.agency \}\)/)
+  })
+})
+
+// 🗓️ 2026-12-08 매주 쉬는 요일 (휴일도 부산점 "정기휴무: 매주 수·목 / 추가 휴무: 12/21, 12/22, 12/28")
+describe('매주 쉬는 요일', () => {
+  const m = UD
+  const at = (kstDate: string) => Date.parse(`${kstDate}T03:00:00Z`) // 그날 한국 12시
+  it('정규화 — 0~6 만, 중복 없이, 월요일부터', () => {
+    expect(m.normalizeUnusableWeekdays(['4', 3, 3, 9, 'x', 0])).toEqual([3, 4, 0])
+    expect(m.normalizeUnusableWeekdays('4,3')).toEqual([3, 4])
+    expect(m.unusableWeekdaysLabel([4, 3])).toBe('매주 수·목')
+    expect(m.unusableWeekdaysLabel([])).toBe('')
+  })
+  it('그 요일이면 막힌다(2026-12-09 수 · 12-10 목), 다른 날은 통과', () => {
+    expect(m.isUnusableOn([], at('2026-12-09'), [3, 4])).toBe(true)
+    expect(m.isUnusableOn([], at('2026-12-10'), [3, 4])).toBe(true)
+    expect(m.isUnusableOn([], at('2026-12-11'), [3, 4])).toBe(false)
+    expect(m.isUnusableOn(['2026-12-21'], at('2026-12-21'), [3, 4])).toBe(true)
+    expect(m.isUnusableOn(['2026-12-21'], at('2026-12-20'))).toBe(false)
+  })
+  it('손님 화면 날짜 — 요일과 겹치는 날짜·지난 날은 뺀다', () => {
+    const dates = ['2026-12-09', '2026-12-21', '2026-12-22', '2026-12-24', '2026-12-28']
+    // 12-24 는 목요일 → "매주 수·목" 이 이미 말하므로 뺀다
+    expect(m.extraUnusableDates(dates, [3, 4], at('2026-12-10'))).toEqual(['2026-12-21', '2026-12-22', '2026-12-28'])
+  })
+  it('배선 — 사용처리 판정·저장 라우트·상세 데이터·손님 화면이 요일을 쓴다', () => {
+    expect(read('src/worker/utils/voucher-unusable-dates.ts')).toMatch(/isUnusableOn\(dates, nowMs, weekdays\)/)
+    expect(read('src/features/seller/api/seller-unusable-dates.routes.ts')).toMatch(/if \(body\.weekdays !== undefined\)/)
+    expect(read('src/features/group-buy/api/detail-meta-enrich.ts')).toMatch(/unusable_weekdays: normalizeUnusableWeekdays/)
+    expect(read('src/pages/group-buy/UsageGuide.tsx')).toMatch(/unusableWeekdaysLabel\(offWeekdays\)/)
+    expect(read('src/pages/GroupBuyDetailPage.tsx')).toMatch(/unusableWeekdays=\{/)
+    // 어드민 대리 설정 — adminApp 아래(requireAdmin 상속)에만 마운트
+    expect(read('src/worker/index.ts')).toMatch(/adminApp\.route\('\/', adminUnusableDatesRoutes\)/)
   })
 })
