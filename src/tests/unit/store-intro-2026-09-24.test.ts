@@ -30,8 +30,13 @@ describe('상품 설명이 이용 안내 꼬리에 붙어 있지 않다', () => 
     const code = readCode(PAGE)
     const i = code.indexOf("id=\"gb-sec-info\"")
     expect(i, 'gb-sec-info 앵커를 못 찾았다').toBeGreaterThan(0)
-    // 그 블록은 짧다(UsageGuide 한 줄). 뒤 400자 안에 description 렌더가 있으면 되돌아온 것이다.
-    const block = code.slice(i, i + 400)
+    // 그 블록은 짧다(UsageGuide 한 줄). **UsageGuide 태그가 끝난 바로 뒤** 200자 안에 description 렌더가 있으면 되돌아온 것이다.
+    //   🩸 2026-12-08: 종전엔 앵커에서 고정 400자를 봤다 — UsageGuide 에 prop(unusableWeekdays)이 붙어 줄이 길어지자
+    //   심은 결함이 창 밖으로 밀려 이 시험이 **헛돌았다**(guard-mutations 가 잡음). 글자 수가 아니라 태그 끝을 기준으로.
+    const g = code.indexOf('<UsageGuide', i)
+    expect(g, 'gb-sec-info 뒤에 UsageGuide 가 없다').toBeGreaterThan(i)
+    const end = code.indexOf('/>', g)
+    const block = code.slice(i, end + 2 + 200)
     expect(block).toContain('<UsageGuide')
     expect(block, '설명 문단이 이용 안내 뒤로 되돌아왔다').not.toMatch(/\{detail\.description\s*&&/)
   })
