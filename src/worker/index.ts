@@ -1831,8 +1831,7 @@ adminApp.route('/', adminUsersRoutes);
 // 🛡️ 2026-04-22 배치 155 (TD-006 부분): admin-misc (donations/deals/commission/audit) 분리
 adminApp.route('/', adminMiscRoutes);
 adminApp.route('/', adminDecisionsRoutes); // 📥 결재함 답 우편함(/api/admin/decisions/*)
-adminApp.route('/', adminAiTeamRoutes); // 🏢 AI 팀 근무 기록(/api/admin/ai-team/*)
-adminApp.route('/', adminUnusableDatesRoutes); // 🛠️ 2026-12-08 사용 불가 날짜·요일 어드민 대리 설정
+adminApp.route('/', adminAiTeamRoutes); adminApp.route('/', adminUnusableDatesRoutes); // 🏢 AI 팀 근무 기록(/api/admin/ai-team/*) · 🛠️ 2026-12-08 사용 불가 날짜·요일 어드민 대리 설정(파일 크기 래칫 — 한 줄)
 // 2026-05-05: 어뷰징 탐지 + 광고 슬롯 관리
 adminApp.route('/', adminAbuseRoutes);
 // 🛡️ 2026-04-22 배치 156 (TD-006 부분): admin-review-generator 분리
