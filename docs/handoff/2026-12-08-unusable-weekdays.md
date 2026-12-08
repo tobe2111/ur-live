@@ -6,3 +6,4 @@
 - 한 것: `unusable_weekdays` 메타 + 판정(`isUnusableOn(dates, now, weekdays)`) + 저장(판매자 PUT 에 weekdays 선택적, 어드민 PUT `/api/admin/products/:id/unusable-dates`) + 상세 '이용 안내' "매주 수·목, 12월 21일 …" + 편집 칸 요일 버튼 + 6개 언어.
 - 이어받는 세션의 첫 액션(대표가 이 일을 이어서 하라고 했을 때): 배포 뒤 어드민 PUT 으로 3123 에 weekdays [3,4], dates [2026-12-21, 2026-12-22, 2026-12-25, 2026-12-28, 2027-01-01] 넣고 `/pass/3123` 이용 안내 문구 확인.
 - 틀렸던 판단: 처음엔 "링크 고장"을 의심했다 — 크롤러 UA 로 재 보니 정상이었다(먼저 재고 말할 것).
+- 🩸 상세 응답 조립(group-buy-public.routes)에 unusable_weekdays 를 빠뜨려 라이브에서 요일 줄이 안 떴다 — 추가 + 시험(주입 빨강 확인). 상품 3123 은 어드민 PUT 으로 weekdays [3,4] + dates 5개 저장 완료(21:48).
