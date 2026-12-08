@@ -865,5 +865,20 @@
     "topic_tag": "소상공인",
     "tformat": "scene",
     "cta": "merchant:ask"
+  },
+  {
+    "id": "18131371633981792",
+    "platform": "threads",
+    "track": "merchant",
+    "topic": "정산 방식: 사용된 이용권을 주 단위로 모아 등록 계좌로, 최소 지급액 1만원(미만은 이월). 승인·송금은 사람이 확인",
+    "hook": "headline",
+    "series": "by-numbers",
+    "date_kst": "2026-12-08",
+    "len": "0",
+    "slot": "12:30",
+    "media": "text",
+    "topic_tag": "식당창업",
+    "tformat": "myth",
+    "cta": "merchant:guide"
   }
 ]

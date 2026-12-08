@@ -1570,5 +1570,26 @@
     "slot_kst": "21:30",
     "link": "https://urdeal.kr/partners?utm_source=threads&utm_medium=social&utm_campaign=merchant-recruit&utm_content=th-20261207",
     "text": "월요일 아침, 이번 주 손님은 어디서 올까 막막할 때 있잖아요. 소개비 %를 딜마다 직접 정하면, 동네 크리에이터가 내 이용권을 소개해 줄 수 있어요."
+  },
+  {
+    "platform": "threads",
+    "id": "18131371633981792",
+    "reply_id": "17875403412647292",
+    "topic_tag": "식당창업",
+    "hook": "headline",
+    "len": "0",
+    "tformat": "myth",
+    "cta": "merchant:guide",
+    "topic": "정산 방식: 사용된 이용권을 주 단위로 모아 등록 계좌로, 최소 지급액 1만원(미만은 이월). 승인·송금은 사람이 확인",
+    "media": "text",
+    "content_id": "th",
+    "track": "merchant",
+    "series": "by-numbers",
+    "promo": false,
+    "posted_at": "2026-12-08T03:30:24.870Z",
+    "date_kst": "2026-12-08",
+    "slot_kst": "12:30",
+    "link": "https://urdeal.kr/partners?utm_source=threads&utm_medium=social&utm_campaign=merchant-recruit&utm_content=th-20261208",
+    "text": "정산이 월말에 한꺼번에 들어온다고 생각하기 쉬운데, 사용된 이용권은 주 단위로 모아 등록 계좌로 보내요."
   }
 ]
