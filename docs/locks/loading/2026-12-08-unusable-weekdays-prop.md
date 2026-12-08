@@ -7,3 +7,4 @@
 - 불변으로 지킨 잠금 항목: `__SSR_INITIAL_DETAIL__` 즉시 사용 · CountdownRing·폴링 · below-fold lazy — 손대지 않았다. 데이터는 기존 상세 응답(같은 meta 묶음)에 한 필드가 늘 뿐, 요청·왕복 추가 없음.
 - 가드: `voucher-unusable-dates-2026-11-29.test.ts` '매주 쉬는 요일' — 규칙·배선(사용처리 판정·저장·상세 데이터·화면) 고정.
 - E4 판정: 배포 뒤 `/pass/3123` '이용 안내' 가 "매주 수·목, 12월 21일, …" 로 보이는지 + 수·목 QR 사용이 막히는지(판정 함수 시험). 롤백: prop 제거(요일 meta 는 남아도 무해).
+- 🩸 후속(같은 날): 상세 응답에 필드가 실리지 않아 라이브에서 요일 줄이 안 떴다 — `src/features/group-buy/api/group-buy-public.routes.ts` 상세 응답 조립에 `unusable_weekdays` 한 필드 추가(같은 meta 묶음, 쿼리·캐시 헤더 무변경). 잠긴 `Cache-Control`/`CDN-Cache-Control` 분리·tiers parse 불변.

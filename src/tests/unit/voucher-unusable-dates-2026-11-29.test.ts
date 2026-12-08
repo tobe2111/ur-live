@@ -127,6 +127,8 @@ describe('매주 쉬는 요일', () => {
     expect(read('src/features/group-buy/api/detail-meta-enrich.ts')).toMatch(/unusable_weekdays: normalizeUnusableWeekdays/)
     expect(read('src/pages/group-buy/UsageGuide.tsx')).toMatch(/unusableWeekdaysLabel\(offWeekdays\)/)
     expect(read('src/pages/GroupBuyDetailPage.tsx')).toMatch(/unusableWeekdays=\{/)
+    // 🩸 2026-12-08 라이브 실측: enrich 는 만들었는데 상세 라우트가 필드를 골라 실으면서 빠뜨려 화면에 요일이 안 떴다.
+    expect(read('src/features/group-buy/api/group-buy-public.routes.ts')).toMatch(/\.\.\.\(unusable_weekdays\.length \? \{ unusable_weekdays \} : \{\}\)/)
     // 어드민 대리 설정 — adminApp 아래(requireAdmin 상속)에만 마운트
     expect(read('src/worker/index.ts')).toMatch(/adminApp\.route\('\/', adminUnusableDatesRoutes\)/)
   })
