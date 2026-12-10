@@ -625,6 +625,29 @@
       ]
     },
     {
+      "id": "pixabay-vid-32526",
+      "kind": "video",
+      "source": "pixabay",
+      "source_id": 32526,
+      "page_url": "https://pixabay.com/videos/id-32526/",
+      "author": "hojene",
+      "license": "Pixabay Content License (상업 이용 가능, 출처 표기 불요)",
+      "duration": 11,
+      "w": 1920,
+      "h": 1080,
+      "tags": "fire, flame, blowtorch, searing, cooking, food, Korean cuisine, bibimbap, beef, bulgogi, bean sprout, vegetable, kimchi, bowl, restaurant, meal, close-up, table, hot, food preparation",
+      "preview": "https://cdn.pixabay.com/video/2020/02/18/32526-392669668_large.jpg",
+      "query": "korean food table",
+      "tracks": [
+        "consumer",
+        "merchant"
+      ],
+      "score": 7,
+      "note": "토치로 불맛 입히는 순간이 시선을 끌고 불고기 덮밥·김치가 한국 식당 느낌과 잘 맞음. 다만 영상 프레임이라 약간 흐리고 실내 조명이 어두우며, 그릇이 중식풍 무늬라 한국 느낌이 ",
+      "added_at": "2026-12-10T18:48:09.169Z",
+      "used": []
+    },
+    {
       "id": "pixabay-vid-163382",
       "kind": "video",
       "source": "pixabay",
@@ -686,15 +709,15 @@
     "audio:upbeat acoustic": "2026-12-09T17:12:43.926Z",
     "cafe owner barista": "2026-12-07T17:14:40.929Z",
     "chef plating food": "2026-12-07T17:14:40.929Z",
-    "audio:happy ukulele": "2026-12-04T19:22:15.145Z",
+    "audio:happy ukulele": "2026-12-10T18:48:09.169Z",
     "shop owner smartphone": "2026-12-08T16:57:10.026Z",
     "hair salon interior": "2026-12-08T16:57:10.026Z",
     "audio:lofi chill": "2026-12-05T18:53:15.675Z",
     "food photography smartphone": "2026-12-09T17:12:43.926Z",
     "woman filming video phone": "2026-12-09T17:12:43.926Z",
     "audio:cafe jazz": "2026-12-06T18:50:20.633Z",
-    "vlogger cafe": "2026-12-03T15:06:02.300Z",
-    "korean food table": "2026-12-03T15:06:02.300Z",
+    "vlogger cafe": "2026-12-10T18:48:09.169Z",
+    "korean food table": "2026-12-10T18:48:09.169Z",
     "audio:bright instrumental pop": "2026-12-07T17:14:40.929Z",
     "korean street food night": "2026-12-04T19:22:15.145Z",
     "friends eating restaurant": "2026-12-04T19:22:15.145Z",
@@ -702,7 +725,7 @@
     "seoul street night": "2026-12-05T18:53:15.675Z",
     "qr code payment phone": "2026-12-05T18:53:15.675Z"
   },
-  "updated_at": "2026-12-09T17:12:43.926Z",
+  "updated_at": "2026-12-10T18:48:09.169Z",
   "rejected": [
     "pixabay-img-5753302",
     "pixabay-img-4807317",
@@ -811,6 +834,8 @@
     "openverse-6f24ca3b-81f2-4ce7-a52e-2d0bf3aa321c",
     "pixabay-vid-1360",
     "pixabay-vid-29915",
-    "pixabay-vid-67823"
+    "pixabay-vid-67823",
+    "pixabay-vid-202004",
+    "pixabay-vid-200260"
   ]
 }
