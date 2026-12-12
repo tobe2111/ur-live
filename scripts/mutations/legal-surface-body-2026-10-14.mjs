@@ -71,8 +71,8 @@ export default [
   {
     name: '⚖️ 반대 방향 — /privacy 를 noindex 로 가린다',
     file: META,
-    find: "  '/privacy': {\n    crumb: '개인정보처리방침',",
-    replace: "  '/privacy': {\n    noindex: true,\n    crumb: '개인정보처리방침',",
+    find: "  '/privacy': () => ({\n    crumb: '개인정보처리방침',",
+    replace: "  '/privacy': () => ({\n    noindex: true,\n    crumb: '개인정보처리방침',",
     test: TEST,
     why:
       '**이 방향이 훨씬 비싸다** — thin 을 "가리는" 쪽으로 수선하면 법정 문서가 검색에서 사라지고 ' +
@@ -81,8 +81,8 @@ export default [
   {
     name: '⚖️ 반대 방향 — /refund 의 crumb 을 지운다 (h1 이 사라진다)',
     file: META,
-    find: "  '/refund': {\n    crumb: '환불정책',",
-    replace: "  '/refund': {\n",
+    find: "  '/refund': () => ({\n    crumb: '환불정책',",
+    replace: "  '/refund': () => ({\n",
     test: TEST,
     why:
       '빌더는 `crumb` 으로 h1 을 낸다 — 비면 **제목 요소가 0** 인 문서가 된다(2026-10-13 에 색인 ' +

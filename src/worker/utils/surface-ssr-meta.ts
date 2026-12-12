@@ -17,7 +17,7 @@ import { escapeAttr, withSiteName, CONSUMER_SITE_NAME, type ResolvedSurfaceSeo }
 import { ushopMetaDescription, type UShopDescItem } from '../../shared/seo/ushop-description'
 import { canonicalShopPath } from '../../shared/seo/shop-canonical'
 // 🗺️ 워커 전용 — 이 표를 크리티컬 패스(consumer-surfaces)에서 끌어오면 app-constants 청크가 첫 페인트로 딸려온다.
-import { normalizeSido, regionPath, regionTitleCore, regionMetaDescription, REGION_HUB_DESCRIPTION } from '../../shared/constants/region-slugs'
+import { normalizeSido, regionPath, regionTitleCore } from '../../shared/constants/region-slugs'; import { regionMetaDescription } from '../../shared/region-page'; import { REGION_HUB_DESCRIPTION } from '../../pages/region/region-hub-seo'
 import { ROBOTS_NOINDEX } from '../../shared/seo/robots-directives'
 import { isHubCanonical, NOIMAGEINDEX_META } from '../../shared/seo/image-hub'
 

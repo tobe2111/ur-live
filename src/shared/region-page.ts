@@ -44,3 +44,16 @@ export const REGION_CLS = {
   chipOff: 'bg-white dark:bg-transparent text-gray-600 dark:text-gray-300 border-gray-200 dark:border-[#2C2F35] hover:bg-gray-50 dark:hover:bg-white/[0.04]',
   mapLink: 'shrink-0 ml-auto inline-flex items-center gap-1 px-4 py-2 rounded-full text-[13px] font-medium border border-line text-gray-600 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-white/[0.04] transition-colors',
 } as const
+
+/**
+ * 🔎 지역 페이지 메타 설명 (2026-12-12 크롤러 실측 — `/region/*` 32쪽이 59자 안팎이었다).
+ * 서버 메타(`worker/utils/surface-ssr-meta.ts`)와 클라 `RegionPage` 가 같은 함수를 쓴다.
+ * 문장은 그 화면에 실제로 있는 것만 말한다: 종류 칩 · `지도에서 보기` 링크 · `{시도}의 다른 지역` 목록.
+ * ⚠️ 딜 개수는 여기 넣지 않는다 — 서버는 요약(KV, 묶음 상한 있음)만 알아 정확한 수를 모른다.
+ *    클라는 `/api/regions` 의 정확한 수를 따로 덧붙인다.
+ * ⚙️ 이 파일에 두는 이유: `constants/region-slugs` 는 홈 피드·지역 타일이 쓰는 공용 상수라 모든 첫 화면에 실린다.
+ *    여기는 지역 화면 묶음에만 실린다(`check-exec-cost`·`check-surface-budgets`).
+ */
+export function regionMetaDescription(label: string): string {
+  return `${label}의 식당·카페·뷰티·숙박 이용권을 할인가로. 온라인에서 사고 매장에서 QR·PIN으로 바로 사용하세요. 종류별로 골라 보고, 지도에서 ${label} 매장을 찾거나 이웃 지역 딜도 둘러보세요.`
+}

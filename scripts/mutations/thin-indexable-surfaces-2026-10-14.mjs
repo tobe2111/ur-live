@@ -19,7 +19,7 @@ export default [
   {
     name: '🧭 /partnership 이 표에서 사라진다 — 제네릭 홈 제목으로 돌아간다',
     file: SEO,
-    find: "  '/partnership': {",
+    find: "  '/partnership': () => ({",
     replace: "  '/partnership-GONE': {",
     test: TEST,
     why:
@@ -56,8 +56,8 @@ export default [
   {
     name: '🧭 반대 방향 — /partners 를 noindex 로 (매장 입점 질의에 아무것도 안 선다)',
     file: SEO,
-    find: "  '/partners': {\n    crumb: '매장 입점',",
-    replace: "  '/partners': {\n    noindex: true,",
+    find: "  '/partners': () => ({\n    crumb: '매장 입점',",
+    replace: "  '/partners': () => ({\n    noindex: true,",
     test: TEST,
     why:
       '**이 방향이 훨씬 비싸다.** `/partnership` 을 noindex 로 돌린 처방 전체가 *"같은 의도는 ' +
@@ -68,8 +68,8 @@ export default [
   {
     name: '🧭 반대 방향 — /influencer 를 noindex 로 (소개 수익 질의가 사라진다)',
     file: SEO,
-    find: "  '/influencer': {\n    crumb: '소개 파트너',",
-    replace: "  '/influencer': {\n    noindex: true,",
+    find: "  '/influencer': () => ({\n    crumb: '소개 파트너',",
+    replace: "  '/influencer': () => ({\n    noindex: true,",
     test: TEST,
     why:
       '`/influencer/rankings` 를 noindex 로 돌린 근거가 *"같은 질의는 `/influencer`(237자, 제출 중)가 ' +
