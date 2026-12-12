@@ -84,8 +84,8 @@ export default [
   {
     name: '📄 /about 본체까지 noindex 로 (반대 방향 — 조용히 색인에서 빠진다)',
     file: 'src/shared/seo/consumer-surface-table.ts',
-    find: "  '/about': {",
-    replace: "  '/about': {\n    noindex: true,",
+    find: "  '/about': () => ({",
+    replace: "  '/about': () => ({\n    noindex: true,",
     test: TEST,
     why:
       '인쇄판을 닫다가 본체까지 닫는 쪽이 훨씬 나쁘다 — 색인은 돌아오는 데 수주 걸리고 ' +

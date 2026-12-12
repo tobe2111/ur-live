@@ -148,7 +148,7 @@ describe('R2 — 숫자가 대표 승인 덱(deck-common.mjs FACTS)과 같다', 
    */
   it('검색 스니펫(메타 description)도 SSOT 에서 읽는다 — llms.txt 가 이 문구를 쓴다', () => {
     const src = stripComments(R('src/shared/seo/consumer-surface-table.ts')) // 🗂️ 2026-11-01 표 분리
-    const i = src.indexOf("'/partners': {")
+    const i = src.indexOf("'/partners': () => ({") // ⚙️ 2026-12-12 표 항목이 함수가 됐다(surface-table-lazy)
     expect(i, '/partners 항목을 못 찾았다 — 이 검사가 헛돈다').toBeGreaterThan(-1)
     const entry = src.slice(i, i + 900)
     expect(entry, '메타 description 이 수수료율을 손으로 적는다 — 화면·덱과 갈린다')

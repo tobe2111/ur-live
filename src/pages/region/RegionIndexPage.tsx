@@ -6,7 +6,8 @@ import SiteFooter from '@/components/main/SiteFooter'
 import BrandLoader from '@/components/brand/BrandLoader'
 import { useApiQuery } from '@/hooks/queries/useApiQuery'
 import { REGION_PAGES_ENABLED } from '@/shared/feature-flags'
-import { regionPath, REGION_HUB_DESCRIPTION, type SidoStat } from '@/shared/constants/region-slugs'
+import { regionPath, type SidoStat } from '@/shared/constants/region-slugs'
+import { REGION_HUB_DESCRIPTION } from './region-hub-seo'
 const injectMotionCss = (id: string, css: string) => { if (typeof document !== 'undefined' && !document.getElementById(id)) document.head.appendChild(Object.assign(document.createElement('style'), { id, textContent: css })) } // 움직임 CSS 를 이 부품이 불러올 때 한 번 꽂는다 — 공유 모듈로 빼면 묶음기가 화면마다 청크를 하나 더 만든다(2026-11-02 실측)
 // 🎬 2026-11-03 16차 ⑤ — 시·도 묶음이 차례로 떠오르고(첫 아홉), 위 '전국 N개' 가 세어 올라간다.
 injectMotionCss('ur-m-regionidx', `@keyframes ur-ri-up { from { opacity: 0; transform: translateY(10px); } }.ur-ri-grid > *:nth-child(-n+9) { animation: ur-ri-up .35s cubic-bezier(.2,.9,.3,1) backwards; }.ur-ri-grid > *:nth-child(2) { animation-delay: 45ms; }.ur-ri-grid > *:nth-child(3) { animation-delay: 90ms; }.ur-ri-grid > *:nth-child(4) { animation-delay: 135ms; }.ur-ri-grid > *:nth-child(5) { animation-delay: 180ms; }.ur-ri-grid > *:nth-child(6) { animation-delay: 225ms; }.ur-ri-grid > *:nth-child(7) { animation-delay: 270ms; }.ur-ri-grid > *:nth-child(8) { animation-delay: 315ms; }.ur-ri-grid > *:nth-child(9) { animation-delay: 360ms; }@media (prefers-reduced-motion: reduce){.ur-ri-grid > *{animation:none!important}}`)
