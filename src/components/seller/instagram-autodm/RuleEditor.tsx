@@ -89,7 +89,7 @@ export default function RuleEditor({ base, rule, connected, onClose, onSaved }: 
                   key={m.id} onClick={() => set('media_id', m.id)} title={m.caption || m.id}
                   className={`aspect-square overflow-hidden rounded-lg border-2 ${form.media_id === m.id ? 'border-brand' : 'border-transparent'}`}
                 >
-                  {(m.thumbnail_url || m.media_url)
+                  {(m.thumbnail_url || m.media_url) /* raw-img-ok — 어드민·셀러 대시보드 전용(인스타 DM 규칙) · 인스타 CDN 서명 URL 이라 리사이즈 대상 아님 */
                     ? <img src={m.thumbnail_url || m.media_url} alt="" className="h-full w-full object-cover" loading="lazy" />
                     : <span className="text-xs text-gray-400">{m.media_type}</span>}
                 </button>
