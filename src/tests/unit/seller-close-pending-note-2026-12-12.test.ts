@@ -62,9 +62,10 @@ describe('매장 닫을 때 이유 묻기 (2026-12-12)', () => {
   })
 
   it('서버가 이유를 meta 에 남기고 어드민 종에 올린다', () => {
-    const r = src(ROUTE)
-    expect(r).toContain('close_reason: reason')
-    expect(r).toContain('notifyStoreClosedByOwner(c, c.env.DB, sellerId, reason)')
+    expect(src(ROUTE)).toContain('await recordOwnerClose(c, sellerId, userId)')
+    const n = src('src/features/seller/api/store-close-notice.ts')
+    expect(n).toContain('close_reason: reason')
+    expect(n).toContain('notifyStoreClosedByOwner(c, c.env.DB, sellerId, reason)')
     expect(ADMIN_NOTIF_GROUP.store_closed).toBe('business')
   })
 

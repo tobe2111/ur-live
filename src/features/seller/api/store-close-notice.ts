@@ -9,6 +9,7 @@
  */
 import type { Context } from 'hono'
 import { scheduleAdminEvent } from '@/worker/utils/admin-event-notify'
+import { setSellerMeta } from '@/worker/utils/seller-meta'
 
 export const CLOSE_REASON_MAX = 200
 
@@ -35,4 +36,14 @@ export async function notifyStoreClosedByOwner(
       message: storeClosedMessage(storeName, reason), link: '/admin/seller-approval',
     })
   } catch { /* fail-soft — 알림이 닫기를 막지 않는다 */ }
+}
+
+/** 사장님 닫기 기록 — 닫은 시각·사람은 늘, 이유는 적었을 때만 남기고 어드민 종에 올린다. */
+export async function recordOwnerClose(
+  c: Pick<Context, 'executionCtx' | 'req'> & { env: { DB: D1Database } }, sellerId: number, userId: number | string,
+): Promise<void> {
+  const body = await c.req.json<{ reason?: unknown }>().catch(() => ({} as { reason?: unknown }))
+  const reason = normalizeCloseReason(body?.reason)
+  await setSellerMeta(c.env.DB, sellerId, { closed_at: new Date().toISOString(), closed_by_user_id: String(userId), ...(reason ? { close_reason: reason } : {}) })
+  await notifyStoreClosedByOwner(c, c.env.DB, sellerId, reason) // 🔔 응답 뒤에 보낸다 — 실패해도 닫기는 끝났다
 }
