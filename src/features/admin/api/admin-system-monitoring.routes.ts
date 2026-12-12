@@ -510,6 +510,9 @@ const OPS_GATES: OpsGate[] = [
   //   ⚠️ **두 겹이다**: 이 서버 키가 보안 경계이고, 담기 버튼은 클라 `VOUCHER_CART_UI_ENABLED` 가 가른다.
   //   서버만 켜면 기존 장바구니에 이용권이 든 사람은 결제까지 갈 수 있다(담기 버튼은 안 보여도).
   { key: 'voucher_cart_enabled', kind: 'setting', label: '이용권 장바구니 결제 (⚠️ 2겹 — 클라 VOUCHER_CART_UI_ENABLED 도 함께)', default_value: 'false', staging_ref: 'S-CART', turn_on_when: '🔴 머니 경로. S-CART 15항목(특히 S-CART-2 서로 다른 매장 2종 발급 · S-CART-3 셀러별 정산 · S-CART-13 교환권 거절)을 staging 실결제로 통과한 뒤. 끄면 두 엔드포인트가 즉시 403 이라 되돌리기는 1초다' },
+  // 🏨 2026-12-12 — 온다(ONDA) 숙박 판매처 연동 뼈대. 아직 어떤 경로에도 배선되지 않아 켜도 바뀌는 것이 없다.
+  //   read-site: src/worker/integrations/onda/flag.ts (비밀값 3개가 없으면 켜도 꺼짐).
+  { key: 'onda_channel_enabled', kind: 'setting', label: '온다(ONDA) 숙박 판매처 연동', default_value: 'false', staging_ref: null, turn_on_when: '🔴 머니 경로(예약·환불·정산). 온다 계약·운영 키 발급 + docs/decisions/2026-12-12-onda-channel.md 결정 + 설계 문서 §6 순서(개발 환경 시험 숙소 예약·취소 확인)를 마친 뒤에만' },
   // 아래 둘은 **되살리지 않기로 한** 축이다(2026-08-23 종료, 다단계 성격). 화면이 없는 게 정상.
   { key: 'invite_reward_enabled', kind: 'setting', label: '초대 보상 (2026-08-23 종료)', default_value: 'false', staging_ref: null, turn_on_when: '켜지 않는다 — 심플 모델로 정리하며 종료한 축이다' },
   { key: 'multi_tier_enabled', kind: 'setting', label: '멀티티어 추천 (2026-08-23 종료)', default_value: 'false', staging_ref: null, turn_on_when: '켜지 않는다 — 다단계 성격이라 되살릴 이유가 없다' },

@@ -207,6 +207,12 @@ export const COMMISSION_BUDGET_FIELDS: MoneySwitchField[] = [
     options: [{ value: 'false', label: 'OFF (현행 — 이용권은 한 개씩만 구매)' }, { value: 'true', label: 'ON — 여러 이용권을 담아 한 번에 결제' }],
     hint: '🔴 머니 경로. ON 이면 `/api/group-buy/cart/init`·`/cart/confirm-toss` 가 열린다(발급이 있는 공구 레일). **담기 버튼은 별개 스위치**(코드 `VOUCHER_CART_UI_ENABLED`)라 배포가 필요하다 — 서버만 켜면 이미 장바구니에 이용권이 든 사람만 결제할 수 있다. 교환권(딜)은 이 레일이 거절한다. 끄면 즉시 403 = 현행 복귀. 검증 절차: docs/STAGING_CHECKLIST.md (S-CART)',
   },
+  // 🏨 2026-12-12: 온다(ONDA) 숙박 판매처 연동 스위치. 뼈대만 있고 배선 전이라 켜도 지금은 바뀌는 것이 없다.
+  {
+    key: 'onda_channel_enabled', label: '온다(ONDA) 숙박 판매처 연동', default: 'false',
+    options: [{ value: 'false', label: 'OFF (현행 — 숙박 달력은 사장님이 직접 관리)' }, { value: 'true', label: 'ON — 온다 연결 객실의 재고를 온다가 맞춤' }],
+    hint: '🔴 머니 경로. 온다 계약·운영 키(ONDA_CHANNEL_BASE_URL·ONDA_CHANNEL_API_KEY·ONDA_WEBHOOK_AUTH_KEY)가 없으면 켜도 꺼진 채로 동작한다. 켜는 순서: docs/design/onda-channel-integration-2026-12.md §6, 결정: docs/decisions/2026-12-12-onda-channel.md',
+  },
   // 🥡💳 2026-08-12: **켤 화면이 없어서 영영 못 켜던 게이트 2개** (검증 데이 블로커).
   //   실측: `pickup_unclaimed_policy_enabled` 는 이 화면에 *"시스템 모니터링에서 켜라"* 는 **안내문만**
   //   있었는데 그 화면(`/admin/system-monitoring`)은 **조회 전용**이라 쓰기 API 가 없다.
