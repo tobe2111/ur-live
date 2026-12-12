@@ -152,6 +152,7 @@ const SETTING_VALIDATORS: Record<string, Validator> = {
   //   이제 check-gate-registry 가 두 레지스트리를 다 본다.
   partial_refund_enabled: boolStr,             // returns/api/return-amount.routes.ts:53 (부분환불 금액 지정)
   voucher_cart_enabled: boolStr,               // group-buy/api/cart-checkout.routes.ts:40 (이용권 장바구니)
+  onda_channel_enabled: boolStr,               // worker/integrations/onda/flag.ts (온다 숙박 판매처 — 2026-12-12 뼈대)
   ocr_auto_verify_enabled: boolStr,            // worker/utils/ocr-license.ts:175 (서류 자동 판정)
   store_owner_notice_enabled: boolStr,         // worker/utils/store-owner-notice.ts (사장님 "매장이 등록되었습니다" 발송)
   seller_daily_report_enabled: boolStr,        // cron/seller-daily-report.ts (2026-10-18)
