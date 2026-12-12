@@ -109,10 +109,13 @@ describe('buildSellerSurfaceMeta — 셀러 유어샵', () => {
     expect(m.pageTitle).toContain('리스터코퍼레이션')
   })
 
-  it('bio 가 있으면 description 으로 쓰고 200자로 자른다', () => {
+  // 🛍️ 2026-12-12 — 설명이 `ushopMetaDescription`(이름·소개·진열 개수·상품·가격)으로 바뀌었고, 자르기는
+  //    종전 200자 → 155자 경계 자르기다(검색 결과가 그 뒤를 자른다). 상세 불변식은 seo-crawler-meta-batch ①.
+  it('bio 가 있으면 description 에 싣고 155자 안으로 자른다', () => {
     const long = '가'.repeat(300)
     const m = buildSellerSurfaceMeta(payload({ name: 'A', bio: long }), 'https://urdeal.kr', '/s/a')!
-    expect(m.description).toHaveLength(200)
+    expect(m.description.length).toBeLessThanOrEqual(155)
+    expect(m.description.startsWith('A 유어샵. 가가가')).toBe(true)
   })
 
   it('이름을 못 구하면 null — 빈 제목으로 덮어써 더 나쁘게 만들지 않는다', () => {

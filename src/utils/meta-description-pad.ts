@@ -43,7 +43,8 @@ export function clipMetaDescription(raw: string, max = META_DESC_CLIP): string {
   }
   if (clause > 0) return tidy(t.slice(0, clause))
   const sp = t.lastIndexOf(' ', max)
-  return tidy(sp > 0 ? t.slice(0, sp) : t.slice(0, max))
+  // 띄어쓰기가 앞쪽 절반에만 있으면(띄어쓰기 없는 긴 소개) 그 자리에서 자르면 내용이 통째로 사라진다 — 그때만 글자 수로.
+  return tidy(sp >= floor ? t.slice(0, sp) : t.slice(0, max))
 }
 
 /** `base` 가 `min` 자 미만이면 `extras` 를 순서대로, `max` 를 넘지 않는 것만 덧붙인다. */

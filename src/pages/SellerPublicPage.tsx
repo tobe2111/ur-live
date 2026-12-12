@@ -31,6 +31,7 @@ import BrandLoader from '@/components/brand/BrandLoader'
 import type { Seller, Product } from './seller-public/types'
 import { fetchSellerPublicShared } from './seller-public/seller-public-fetch'
 import { isVoucherCategory } from '@/shared/constants/voucher-categories'
+import { ushopMetaDescription } from '@/shared/seo/ushop-description'
 
 // 🛡️ 2026-05-02: TD-018 분할 — types / FollowButton / StreamCard 를
 //   ./seller-public/ 디렉토리로 추출.
@@ -306,7 +307,7 @@ export default function SellerPublicPage({ sellerIdOverride, curator, sellerNume
           (얄팍한 빠른등록 모달은 제거 — 상세이미지/옵션 없어 실제 상품에 부족.) */}
       <SEO
         title={`${seller.name || seller.username || t('product.seller')}의 유어샵`}
-        description={seller.bio || `${seller.name || seller.username || t('product.seller')} 님의 유어샵`}
+        description={ushopMetaDescription(curator?.name || seller.name || seller.business_name || seller.username || t('product.seller'), curator ? (curator.bio ?? seller.bio) : seller.bio, products, !!curator) /* 🛍️ 2026-12-12 서버 SELLER·CURATOR 메타와 같은 함수 */}
         image={seller.profile_image}
         url={`/profile/${seller.username || seller.slug || seller.id}`}
         /* 🛡️ 2026-04-22: Person/Organization JSON-LD 추가 (Google 셀러 카드 노출) */

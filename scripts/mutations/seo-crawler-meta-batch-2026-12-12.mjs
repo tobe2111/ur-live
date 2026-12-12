@@ -37,4 +37,20 @@ export default [
     test: TEST,
     why: '도우미가 있어도 한 자리가 맨 + 로 붙이면 그 표면만 h1 이 둘이 된다.',
   },
+  {
+    name: '[seo-1212] /s/ 서버 메타가 다시 소개 한 줄(또는 일반 문장)만 쓴다',
+    file: 'src/worker/utils/surface-ssr-meta.ts',
+    find: 'const description = ushopMetaDescription(shopName, sp?.bio, sp?.products, false)',
+    replace: "const description = String(sp?.bio || '').trim().slice(0, 200) || `${shopName}의 이용권·상품을 유어딜 유어샵에서 만나보세요.`",
+    test: TEST,
+    why: '라이브 /s/* 설명 31~33자 — 그 가게가 무엇을 얼마에 파는지 한 글자도 없었다.',
+  },
+  {
+    name: '[seo-1212] 업종이 섞인 유어샵을 한 업종으로 단정한다',
+    file: 'src/shared/seo/ushop-description.ts',
+    find: "KIND_WORD[String(x.category ?? '')] ?? ''))]",
+    replace: "KIND_WORD[String(x.category ?? '')]).filter(Boolean))]",
+    test: TEST,
+    why: '식사 셋 + 기타 하나인 진열이 "식사 이용권 4개" 로 나간다(거짓 업종).',
+  },
 ]

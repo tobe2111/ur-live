@@ -19,6 +19,8 @@ import { buildFaqFirstScreen } from '../../worker/utils/faq-first-screen'
 import { buildLegalFirstScreen } from '../../worker/utils/legal-first-screen'
 import { buildUrShortsFirstScreen } from '../../worker/utils/urshorts-first-screen'
 import { buildRegionFirstScreen } from '../../worker/utils/region-first-screen'
+import { ushopMetaDescription } from '@/shared/seo/ushop-description'
+import { buildSellerSurfaceMeta } from '../../worker/utils/surface-ssr-meta'
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 
@@ -143,5 +145,48 @@ describe('⑥-2 첫 화면 + 크롤러 요약을 합친 문서에 제목(h1)이 
       expect(idx, `${v} 조립`).toContain(`joinFirstScreenNoscript(${v}First, ${v}Ns)`)
       expect(idx, `${v} 맨 + 조립`).not.toContain(`${v}First + ${v}Ns`)
     }
+  })
+})
+
+describe('① 유어샵 설명이 진열을 말한다 (라이브 14~33자 → 80~160자)', () => {
+  // 라이브 시드에서 옮긴 필드만(2026-12-12 `/api/curators/jiwon1228` · `/api/sellers/store_.../public`).
+  const PINS = [
+    { product_name: '소금빵 5개 세트', price: 12400, original_price: 14000, category: 'meal_voucher', restaurant_name: '엔트로피', deal_only: 0 },
+    { product_name: '숙성 삼겹살 2인 세트 (된찌 포함)', price: 36900, original_price: 46000, category: 'meal_voucher', restaurant_name: '뼈로구이 동탄기흥점', deal_only: 0 },
+    { product_name: '달빛한스푼 닭도리탕', price: 31000, original_price: 35000, category: 'meal_voucher', restaurant_name: '달빛한스푼', deal_only: 0 },
+    { product_name: '커플석 3시간 + 음료 2잔', price: 22200, original_price: 35000, category: 'etc_voucher', restaurant_name: '벌툰 몽유도원 제주시청점', deal_only: 0 },
+  ]
+  const SELLER = { name: '홍대돈까스', bio: null, products: [{ name: '홍대 돈가스 버크셔 프리미엄 돈가스 1인 세트', price: 7500, original_price: 14500, discount_rate: 0, category: 'meal_voucher', restaurant_name: '홍대돈까스', deal_only: 0 }] }
+  const inBand = (d: string) => d.length >= 80 && d.length <= 160
+
+  it('핀 유어샵 — 개수·가게·상품·판매가, 80~160자, 단어 한가운데서 끝나지 않는다', () => {
+    const d = ushopMetaDescription('정지원', '전국의 맛집을 소개합니다.', PINS, true)
+    expect(inBand(d), `${d.length}자: ${d}`).toBe(true)
+    expect(d).toContain('이용권 4개')
+    expect(d).not.toContain('식사 이용권 4개') // 하나가 기타 이용권이다 — 업종을 단정하지 않는다
+    expect(d).toContain('엔트로피 소금빵 5개 세트 12,400원(11% 할인)')
+    expect(d).toMatch(/[.)]$/)
+  })
+
+  it('사업자 유어샵(/s/) — 서버 메타가 같은 함수를 지나 상품·가격을 싣는다', () => {
+    const m = buildSellerSurfaceMeta(JSON.stringify({ data: SELLER }), 'https://urdeal.kr', '/s/store_x')
+    expect(m?.description).toBe(ushopMetaDescription('홍대돈까스', null, SELLER.products, false))
+    expect(inBand(m!.description), `${m!.description.length}자`).toBe(true)
+    expect(m!.description).toContain('식사 이용권 1개')
+    expect(m!.description).toContain('7,500원(48% 할인)')
+    expect(m!.description.match(/홍대돈까스/g)?.length, '가게 이름을 두 번 말한다').toBe(1)
+  })
+
+  it('교환권은 딜로 적는다 · 진열이 비면 종전 폴백 + 서비스 한 줄', () => {
+    expect(ushopMetaDescription('가', null, [{ name: '츄파춥스', price: 300, category: 'convenience', deal_only: 1, restaurant_name: null }], true)).toContain('츄파춥스 300딜')
+    const empty = ushopMetaDescription('현정', null, [])
+    expect(empty.startsWith('현정 유어샵. 현정님이 고른 교환권·이용권 모음.')).toBe(true)
+    expect(inBand(empty), `${empty.length}자`).toBe(true)
+  })
+
+  it('서버 두 자리와 클라 두 화면이 같은 함수를 부른다', () => {
+    expect(readCode('src/worker/index.ts')).toContain('const cDesc = ushopMetaDescription(cName,')
+    expect(readCode('src/pages/CuratorPage.tsx')).toContain('description={ushopMetaDescription(')
+    expect(readCode('src/pages/SellerPublicPage.tsx')).toContain('description={ushopMetaDescription(')
   })
 })

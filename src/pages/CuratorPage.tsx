@@ -48,6 +48,7 @@ import { showUShopSort } from '@/shared/ushop-pin-category'
 import UShopQrCard from './curator-page/UShopQrCard'
 import ShopInquiryLinks from './curator-page/ShopInquiryLinks'
 import { priceDisplay } from '@/shared/price-display'
+import { ushopMetaDescription } from '@/shared/seo/ushop-description'
 
 // 🛡️ 2026-05-25 (C 옵션 URL 통합): linked seller 있으면 같은 페이지에서 SellerPublicPage 직접 render.
 //   redirect 없음 — URL 그대로 (/u/:handle 유지). lazy chunk — 일반 user 진입 시 chunk fetch 안 함.
@@ -331,7 +332,7 @@ export default function CuratorPage() {
           고치면 JS 를 돌리는 크롤러와 안 돌리는 크롤러가 서로 다른 그림을 받는다. */}
       <SEO
         title={`${curator.name} (@${curator.handle})의 유어샵`}
-        description={curator.bio || `${curator.name} 님이 추천하는 ${pins.length}개의 상품`}
+        description={ushopMetaDescription(curator.name || `@${curator.handle}`, curator.bio, pins, true) /* 🛍️ 2026-12-12 서버 CURATOR 메타와 같은 함수(진열 개수·상품·가격) */}
         url={`/u/${curator.handle}`}
         image={ushopShareImage(curator.profile_image, 'https://urdeal.kr')}
       />
