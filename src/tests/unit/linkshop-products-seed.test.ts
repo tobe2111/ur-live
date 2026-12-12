@@ -44,9 +44,10 @@ describe('② 클라 소비', () => {
     expect(CURATOR).toMatch(/productsSeed=\{data\.linked_seller_products \?\? null\}/)
   })
   it('SellerPublicPage 는 동기 초기값으로 소비하고, 시드가 있으면 상품 fetch 를 생략한다', () => {
-    expect(SELLER).toMatch(/useState<Product\[\]>\(\(\) => \(Array\.isArray\(productsSeed\) \? \(productsSeed as Product\[\]\) : \[\]\)\)/)
+    // 🔀 2026-12-12 재조준: `/s/` 셀러 시드 동봉 상품(`embeddedProductsOf`)이 폴백으로 붙었다 — productsSeed 우선은 그대로.
+    expect(SELLER).toMatch(/useState<Product\[\]>\(\(\) => \(Array\.isArray\(productsSeed\) \? \(productsSeed as Product\[\]\) : \(embeddedProductsOf\(seller\) \?\? \[\]\)\)\)/)
     const fn = SELLER.slice(SELLER.indexOf('const fetchSubData = (numericId: number) => {'))
-    expect(fn.slice(0, 200)).toMatch(/if \(seededProducts\) return/)
+    expect(fn.slice(0, 200)).toMatch(/if \(seededProducts \|\| embeddedComplete\) return/)
     expect(SELLER).toMatch(/\}, \[sellerId, sellerNumericId, productsSeed\]\)/)
   })
 })
