@@ -34,6 +34,9 @@ export default function FirstVoucherDone({ storeName, region, name, price, origi
           <Udal mood="done" size={112} motion priority />
           <h1 className="mt-3 text-[20px] font-semibold tracking-[-0.02em]">첫 이용권을 올렸어요</h1>
           <p className="mt-2 text-[15px] leading-relaxed text-ink-soft">승인되면 손님에게 보이고 판매가 시작돼요.</p>
+          {/* 🚪 2026-12-12 (가입 이탈 — 12-02 새벽 첫 이용권을 올린 사장님이 52분 뒤 매장을 닫음): 안 보이는 게 정상 대기라는 걸
+              여기서 먼저 말한다. 알림은 실제 동작이다 — 승인 시 `notifyStoreOperatorsApproved` 가 보낸다. */}
+          <p className="mt-1 text-[13px] leading-relaxed text-ink-soft" data-testid="first-voucher-pending-note">지금 손님 화면에 안 보이는 건 정상이에요. 보통 하루 안에 확인하고, 승인되면 알림으로 알려 드려요.</p>
         </div>
 
         <p className="mt-8 mb-2 text-[13px] text-ink-soft">손님에게 이렇게 보여요</p>

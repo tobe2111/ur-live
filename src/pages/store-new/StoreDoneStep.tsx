@@ -23,7 +23,7 @@ interface Props {
 export default function StoreDoneStep({ storeName, agencyName, onFirstVoucher, onLater }: Props) {
   const todos = [
     { n: 1, title: '첫 이용권 올리기', desc: agencyName ? `직접 올리거나 ${agencyName}에 맡겨도 돼요` : '이름과 가격만 정하면 돼요', first: true },
-    { n: 2, title: '사업자등록증 올리기', desc: '승인되면 메인에 노출돼요', to: STORE_BIZ_CERT_PATH },
+    { n: 2, title: '사업자등록증 올리기', desc: '보통 하루 안에 확인해요. 승인되면 메인에 노출돼요', to: STORE_BIZ_CERT_PATH },
     { n: 3, title: '정산 받을 계좌 등록', desc: '판매 금액이 들어갈 곳이에요', to: STORE_BANK_PATH },
   ]
   return (

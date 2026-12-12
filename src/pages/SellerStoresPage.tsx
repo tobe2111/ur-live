@@ -17,7 +17,7 @@ import { toast } from '@/hooks/useToast'
 import StoreRegisterModal from '@/components/seller/StoreRegisterModal'
 import SellerWithdrawSection from '@/components/seller/SellerWithdrawSection'
 import ReviewBonusCard from '@/components/seller/ReviewBonusCard'
-import { alertDialog, confirmDialog } from '@/components/ui/confirm-dialog'
+import { alertDialog, confirmDialog, promptDialog } from '@/components/ui/confirm-dialog'
 // 🏬 2026-10-17 프랜차이즈 — 지점 여러 곳 한 번에 등록 · 브랜드로 묶기(눌렀을 때 받는다)
 const BranchBulkRegisterSheet = lazy(() => import('./seller-stores/BranchBulkRegisterSheet'))
 const BrandManageSheet = lazy(() => import('./seller-stores/BrandManageSheet'))
@@ -56,11 +56,24 @@ export default function SellerStoresPage() {
   async function closeStore(s: OperableStore) {
     const label = s.business_name || s.name || `매장 #${s.seller_id}`
     const isOwner = s.role === 'owner'
-    if (!(await confirmDialog({ message: isOwner
-      ? `${label} 매장을 삭제(영업 종료)할까요?\n\n판매 노출이 중단됩니다. 주문·정산 이력은 보존됩니다.`
-      : `${label} 매장을 내 목록에서 뺄까요? (매장 자체는 유지됩니다)`, danger: true }))) return
+    // 🚪 2026-12-12 (가입 이탈 — 12-02 새벽 새 사장님이 등록·첫 이용권 뒤 52분 만에 직접 닫음, 관리자 조치 없음):
+    //   승인 대기 매장은 "안 보이니 잘못 됐나" 로 닫기 쉽다. 닫기 전에 그게 정상 대기이고 고칠 곳이 있다는 걸 먼저 말한다.
+    //   알림 문구는 실제 동작과 같다 — 승인 시 `notifyStoreOperatorsApproved` 가 운영자 전원에게 알림을 보낸다.
+    const pendingNote = isOwner && s.status === 'pending'
+      ? `지금은 승인을 기다리는 중이라 손님에게 아직 안 보여요. 잘못된 게 아니에요 — 보통 하루 안에 확인하고, 승인되면 알림으로 알려 드려요.\n정보가 틀렸다면 닫지 말고 [정보]에서 고칠 수 있어요.\n\n`
+      : ''
+    // 🚪 2026-12-12 (대표 "모두 해줘" — 닫을 때 이유 묻기): 소유자만 이유를 **선택으로** 받는다(빈칸이어도 닫힌다).
+    //   이유는 서버가 `seller_meta.close_reason` 에 남기고 어드민 종(`store_closed`)에 한 줄로 올린다.
+    let reason = ''
+    if (isOwner) {
+      const r = await promptDialog({ message: `${pendingNote}${label} 매장을 삭제(영업 종료)할까요?\n\n판매 노출이 중단됩니다. 주문·정산 이력은 보존됩니다.\n\n닫는 이유를 적어 주시면 더 나은 유어딜을 만드는 데 쓸게요. (선택)`,
+        danger: true, prompt: { placeholder: '예: 승인이 늦어서, 수수료가 부담돼서, 잘못 등록해서' },
+        ...(pendingNote ? { confirmText: '그래도 닫기', cancelText: '그대로 두기' } : {}) })
+      if (r === null) return
+      reason = r.trim()
+    } else if (!(await confirmDialog({ message: `${label} 매장을 내 목록에서 뺄까요? (매장 자체는 유지됩니다)`, danger: true }))) return
     try {
-      const r = await api.post(`/api/seller/stores/${s.seller_id}/close`)
+      const r = await api.post(`/api/seller/stores/${s.seller_id}/close`, reason ? { reason } : {})
       if (!r.data?.success) throw new Error(r.data?.error)
       await load()
     } catch (e: any) { void alertDialog(e?.response?.data?.error || '처리에 실패했습니다') }
@@ -119,7 +132,7 @@ export default function SellerStoresPage() {
                         : <span className="ml-1.5 text-[10px] font-bold text-tone-warn bg-tone-warn-bg px-1.5 py-0.5 rounded">위임</span>}
                     </p>
                     <p className="text-[11px] text-gray-500">
-                      {s.status === 'approved' || s.status === 'active' ? '운영 중' : s.status === 'pending' ? '승인 대기 (사업자 확인 중)' : s.status}
+                      {s.status === 'approved' || s.status === 'active' ? '운영 중' : s.status === 'pending' ? '승인 대기 (사업자 확인 중) · 보통 하루 안에 확인하고 알림으로 알려 드려요' : s.status}
                     </p>
                   </div>
                   {/* 🏪 2026-09-16 (대표 — "업체 정보 입력하는 페이지는 하나로 통일"): 모달 → 한 페이지.

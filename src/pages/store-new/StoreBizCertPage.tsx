@@ -86,7 +86,7 @@ export default function StoreBizCertPage() {
   const onPick = (e: React.ChangeEvent<HTMLInputElement>) => { const f = e.target.files?.[0]; if (f) void upload(f); e.target.value = '' }
 
   return (
-    <StoreStepShell step={1} seoTitle="사업자등록증" title="사업자등록증을 올려 주세요" lead="승인 담당이 사진으로 확인해요. 승인되면 메인에 노출돼요."
+    <StoreStepShell step={1} seoTitle="사업자등록증" title="사업자등록증을 올려 주세요" lead="승인 담당이 사진으로 확인해요. 보통 하루 안에 확인하고, 승인되면 메인에 노출돼요."
       footer={<>
         <button type="button" onClick={() => void submit()} disabled={!imageUrl || uploading || submitting}
           className={`ur-btn ur-btn-lg ur-btn-primary w-full disabled:opacity-40${submitting ? ' ur-busy-ring !opacity-100' : ''}`}>
