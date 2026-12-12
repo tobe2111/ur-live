@@ -22,7 +22,7 @@ import PcHomeLocationBar, { readHomeRegion, homeStartLoc, type HomeRegion } from
 import { DEAL_CATS, HOME_TAB_LINKS, HOME_EXTRA_TABS, type DealCategory } from '@/pages/pc-home/PcHomeRail'
 import { ShortsIcon, BellIcon, BagIcon } from '@/components/icons/urdeal-icons'
 import { URSHORTS_BROWSE_PATH } from '@/shared/urshorts'
-import { HOME_SHOWCASE_ENABLED } from '@/shared/feature-flags'
+import { HOME_SHOWCASE_ENABLED, SHIPPING_DEALS_OPEN } from '@/shared/feature-flags'
 import { homeLocationLabel } from '@/pages/pc-home/home-location-label'
 import { homeLocLabelCookie } from '@/shared/home-loc-label-cookie'
 import { regionHeroFor, REGION_HERO_FADE_LIGHT, REGION_HERO_FADE_DARK, HOME_HERO_COOKIE, homeHeroCookieValue } from '@/shared/home-region-hero'
@@ -203,7 +203,7 @@ export default function MobileHomePage() {
               </button>
             )
           })}
-          {HOME_EXTRA_TABS.map(({ label, to }) => (
+          {SHIPPING_DEALS_OPEN && HOME_EXTRA_TABS.map(({ label, to }) => (
             <Link key={to} to={to} className="shrink-0 pb-2 text-[15px] transition-colors border-b-2 text-gray-500 dark:text-gray-400 border-transparent">{label}</Link>
           ))}
         </nav>

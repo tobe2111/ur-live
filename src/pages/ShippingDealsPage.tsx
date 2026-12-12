@@ -11,7 +11,9 @@ import SEO from '@/components/SEO'
 import api from '@/lib/api'
 import SubPageHeader from '@/components/ui/sub-page-header'
 import BrandLoader from '@/components/brand/BrandLoader'
-import { SHIPPING_DEALS_LABEL, SHIPPING_DEALS_PATH } from '@/shared/shipping-deals'
+// 이름·주소를 상수로 import 하지 않는다 — 그 상수가 홈 청크(입구 탭)에 같이 살아서, 여기서 가져오면 홈 청크가 이 화면에 값을 내보내느라 무거워진다(2026-12-12 화면 무게 예산 실측).
+const SHIPPING_DEALS_LABEL = '배송 공구'
+const SHIPPING_DEALS_PATH = '/shipping-deals'
 import ShippingDealRow, { type ShippingDeal } from './shipping-deals/ShippingDealRow'
 
 interface Payload { live: ShippingDeal[]; upcoming: ShippingDeal[] }
