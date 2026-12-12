@@ -356,3 +356,14 @@ export const KAKAO_REVIEW_BONUS_ENABLED = false
  *   되돌리려면: 결제 연결 + `gifts` 표 생성을 먼저 끝낸 뒤 false 로(그 전에 켜면 다시 오류 버튼이 된다).
  */
 export const GIFT_SEND_HIDDEN = true
+
+/**
+ * SHIPPING_DEALS_OPEN — **배송 공구**(택배로 받는 기간 한정 특가 공동구매) 입구 노출 (2026-12-12 대표 확정
+ *   *"B로 해볼까. 누가파는지는 1,3을 할 것 같고. 기간 한정 특가 형식 공구."*).
+ *   true : 폰 홈 카테고리 줄 끝 · PC 상단 둘째 줄에 「배송 공구」 링크(→ `/shipping-deals`).
+ *   false: 입구만 숨긴다. 화면·API 는 살아 있어 어드민이 주소로 미리 볼 수 있다.
+ *   ⚠️ 시범 상품(브랜드 직접 입점 · 인플루언서/대행사 소싱)을 등록하고 어드민 공구 조종석에서 특가를 걸기 전엔
+ *      켜지 말 것 — 빈 화면으로 들어가는 문이 된다. 결재 `docs/decisions/2026-12-12-shipping-group-buy.md`.
+ *   🧱 서비스: 유어딜(소비자). 도매몰·공구 서비스(운영자 몰) 상품은 API 가 본진 스코프로 거른다.
+ */
+export const SHIPPING_DEALS_OPEN = false

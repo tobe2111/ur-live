@@ -19,10 +19,10 @@ import { resolveHomeNear, syncNearCookie } from '@/components/home/home-near'
 import UrShortsRail from '@/components/home/UrShortsRail'
 import HomeBannerStrip from '@/components/home/HomeBannerStrip'
 import PcHomeLocationBar, { readHomeRegion, homeStartLoc, type HomeRegion } from '@/pages/pc-home/PcHomeLocationBar'
-import { DEAL_CATS, HOME_TAB_LINKS, type DealCategory } from '@/pages/pc-home/PcHomeRail'
+import { DEAL_CATS, HOME_TAB_LINKS, HOME_EXTRA_TABS, type DealCategory } from '@/pages/pc-home/PcHomeRail'
 import { ShortsIcon, BellIcon, BagIcon } from '@/components/icons/urdeal-icons'
 import { URSHORTS_BROWSE_PATH } from '@/shared/urshorts'
-import { HOME_SHOWCASE_ENABLED } from '@/shared/feature-flags'
+import { HOME_SHOWCASE_ENABLED, SHIPPING_DEALS_OPEN } from '@/shared/feature-flags'
 import { homeLocationLabel } from '@/pages/pc-home/home-location-label'
 import { homeLocLabelCookie } from '@/shared/home-loc-label-cookie'
 import { regionHeroFor, REGION_HERO_FADE_LIGHT, REGION_HERO_FADE_DARK, HOME_HERO_COOKIE, homeHeroCookieValue } from '@/shared/home-region-hero'
@@ -203,6 +203,9 @@ export default function MobileHomePage() {
               </button>
             )
           })}
+          {SHIPPING_DEALS_OPEN && HOME_EXTRA_TABS.map(({ label, to }) => (
+            <Link key={to} to={to} className="shrink-0 pb-2 text-[15px] transition-colors border-b-2 text-gray-500 dark:text-gray-400 border-transparent">{label}</Link>
+          ))}
         </nav>
         {/* 🎬 유어쇼츠 진입점 (대표 확정 2026-09-09 — 자리·아이콘·마침표 전부 시안에서 확정).
             글자를 빼지 않는 이유: 유어쇼츠는 새 이름이라 아이콘만으론 무엇인지 모른다.

@@ -259,7 +259,7 @@ import { districtAdminRoutes } from '../features/district/api/district-coupon-ad
 import { gbCockpitRoutes } from '../features/group-buy/api/gb-cockpit.routes';
 import { fcfsRoutes, fcfsAdminRoutes } from '../features/group-buy/api/fcfs.routes';
 import { experienceCampaignPublicRoutes, experienceCampaignAdminRoutes, experienceCampaignSellerRoutes } from '../features/group-buy/api/experience-campaign.routes';
-import { gbMarketplaceRoutes } from '../features/group-buy/api/gb-marketplace.routes';
+import { gbMarketplaceRoutes } from '../features/group-buy/api/gb-marketplace.routes'; import { shippingDealsRoutes } from '../features/shipping-deals/api/shipping-deals.routes'; // 📦 2026-12-12 배송 공구
 import { mallPublicRoutes } from '../features/mall/api/mall-public.routes';
 import { isMallLookupCandidate } from './utils/mall-consumer';
 // 🏬 2026-08-09 [UNLOCK_LOADING] 몰 상품 OG 배선 — 세션 ③-a 가 만들고 미배선(dead code)이던 것.
@@ -1988,7 +1988,7 @@ app.route('/api/experience-campaigns', experienceCampaignPublicRoutes);
 app.route('/api/admin/experience-campaigns', experienceCampaignAdminRoutes);
 app.route('/api/seller-experience-campaigns', experienceCampaignSellerRoutes);
 // 🎟️ 2026-07-06 공구 엔진 §4 — 인플루언서 공구 탐색(promo 순). platform_settings.gb_engine_enabled 게이트.
-app.route('/api/gb-marketplace', gbMarketplaceRoutes);
+app.route('/api/gb-marketplace', gbMarketplaceRoutes); app.route('/api/shipping-deals', shippingDealsRoutes); // 📦 배송 공구 — 결재 2026-12-12-shipping-group-buy
 // 🏬 2026-08-01 세션 ③-a — 운영자 몰 소비자 공개 API(비로그인). consumer_path=1 인 몰만 200.
 app.route('/api/mall', mallPublicRoutes);
 // 🎟️ 2026-07-06 공구 엔진 §2-B — 양방향 공구 제안(인플↔매장). 상대방 승인 시 gb open.

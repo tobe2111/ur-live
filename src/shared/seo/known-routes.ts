@@ -57,7 +57,7 @@ export const KNOWN_SINGLE_ROUTES: ReadonlySet<string> = new Set([
   'my-coupons', 'my-deal-history', 'my-gifticons', 'my-orders', 'my-returns', 'my-reviews', 'my-seeding', 'my-stays', 'my-store',
   'my-vouchers', 'mypage', 'new-openings', 'notifications', 'orders', 'partners', 'partnership', 'privacy',
   'privacy-policy', 'referral', 'refund', 'refund-policy', 'region', 'register', 'restaurant-map', 'search',
-  'seller', 'shipping-policy', 'soon', 'stays', 'success', 'terms', 'terms-of-service', 'toss-debug',
+  'seller', 'shipping-deals', 'shipping-policy', 'soon', 'stays', 'success', 'terms', 'terms-of-service', 'toss-debug',
   'urshorts', 'videos', 'vouchers', 'wishlist',
 ])
 

@@ -1,0 +1,25 @@
+# 2026-12-12 배송 공구 1단계
+
+서비스: 유어딜(소비자). 결재 `docs/decisions/2026-12-12-shipping-group-buy.md`.
+
+## 완료분
+- 입구 스위치 `SHIPPING_DEALS_OPEN`(feature-flags, **false**) · 판정 SSOT `src/shared/shipping-deals.ts`
+- 공개 API `src/features/shipping-deals/api/shipping-deals.routes.ts` (`GET /api/shipping-deals`, `GET /api/shipping-deals/session/:id`)
+  — 가격은 주문과 같은 `loadGbOrderPricing` 으로 만든다(표시 = 청구).
+- 화면 `/shipping-deals` (`src/pages/ShippingDealsPage.tsx` + `shipping-deals/ShippingDealRow.tsx`)
+- 상품 상세: 진행 중 특가면 공구가·할인율·남은 시간 표시, 바로구매 단가도 공구가(`product-detail/ShippingDealBanner.tsx`, `ProductHeader.priceNote`)
+- 입구: 폰 홈 카테고리 줄 끝(`HOME_EXTRA_TABS` — 워커 홈 첫 화면도 같은 표) · PC 상단 둘째 줄(`PC_TOPNAV_SERVICES` + `DesktopTopNav`)
+- 가드 `src/tests/unit/shipping-deals-2026-12-12.test.ts`(주입 1건 확인: 바로구매 단가 되돌림 → 빨강)
+
+## 이어받는 세션의 첫 액션 (대표가 "배송 공구 이어서" 라고 했을 때만)
+1. 어드민에서 시범 상품 1개를 대리 등록(택배 카테고리, `mall_id` 본진) → `/admin/vouchers` 공구 조종석에서 특가·마감 저장
+2. `curl -s https://urdeal.kr/api/shipping-deals` 에 그 상품이 `live` 로 나오는지, 상세 `/products/<id>` 의 표시가와 결제 화면 견적이 같은지 확인
+3. staging 실결제 1건(택배 주문 → 배송완료 → 정산 원장) 뒤 `SHIPPING_DEALS_OPEN = true`
+
+## 이번에 틀렸던 판단
+- 처음엔 상세 특가 줄을 `ProductHeader` 바깥에 두었더니 여백 없이 판매자 줄 위에 붙었다(캡처로 발견) → 가격 바로 위(`priceNote`)로 옮김.
+- `product-detail` 은 공구 세션을 몰랐다 — 특가가 걸리면 상세는 상시가, 결제는 공구가였다. 이번에 맞췄다.
+
+## 남은 결정/대기
+- 장바구니 화면 단가(결제 견적은 공구가) · 브랜드 판매자 화면(매장 전용 모드) · 대행사 몫 레일 — 결재 파일 "남은 일".
+- 특가가 있는 상품의 상세는 세션 조회 뒤 가격 위 한 줄이 생긴다(첫 화면 뒤 밀림 가능) — 켜기 전에 `measure-live-vitals` 로 잴 것.
