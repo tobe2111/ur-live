@@ -717,7 +717,7 @@ export default function GroupBuyDetailPage() {
             남겨 두면 없는 마감을 소비자에게 알리는 거짓말이 된다. 구매 후 사용 기간은 별개 축이다. */}
 
         {/* 🎯 추첨 응모 — 이 상품이 추첨 대상일 때만(결제 없음). 아니면 렌더 0. */}
-        <div id="fcfs-apply-block"><FcfsApplyBlock productId={Number(id)} /></div>
+        <div id="fcfs-apply-block"><FcfsApplyBlock productId={Number(id)} reserve={!!(detail as { fcfs_enabled?: boolean }).fcfs_enabled} reserveDeadline={(detail as { fcfs_deadline?: string | null }).fcfs_deadline} /></div>{/* 📏 2026-12-12 응모 칸 자리 예약(밀림 0) — FcfsApplyBlock 머리말 */}
         <div className={`${PASS_CARD} empty:hidden`}><SellThisCard productId={detail.id} price={detail.price} sellerId={detail.seller_id as number | null} hideForOwner={isOwnProduct} /></div>
 
         {/* 📑 2026-11-02 대표 확정 상세 **C안**: 폰도 구역 탭(PC 탭과 같은 구역 id). 머리줄 밑에 붙어 따라온다. */}

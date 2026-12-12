@@ -7167,6 +7167,26 @@
       "liveHint": "Se met à jour dès que le commerçant le scanne",
       "phoneWord": "numéro de téléphone",
       "addressWord": "adresse"
+    },
+    "callBooking": {
+      "saveFail": "Enregistrement impossible. Réessayez dans un instant",
+      "titleSet": "Visite réservée le {{when}}",
+      "title": "Réservez avant votre visite",
+      "descSet": "Nous vous préviendrons la veille. Si la date change, prévenez d'abord l'établissement.",
+      "desc": "Appelez l'établissement pour fixer une date, puis montrez votre QR à l'arrivée.",
+      "callAgain": "Appeler l'établissement",
+      "call": "Appeler l'établissement pour réserver",
+      "noPhone": "Cet établissement n'a pas indiqué de numéro. Consultez ses informations pour le contacter.",
+      "date": "Date de visite",
+      "time": "Heure de visite (facultatif)",
+      "saved": "Date de visite enregistrée",
+      "saveDate": "Enregistrer cette date",
+      "change": "Changer la date",
+      "addDate": "Noter la date réservée",
+      "share": "Permettre à l'établissement de m'appeler (partager mon numéro)",
+      "shareNote": "Visible par l'établissement jusqu'au lendemain de votre visite.",
+      "shareOn": "L'établissement peut voir votre numéro",
+      "shareOff": "L'établissement ne voit plus votre numéro"
     }
   },
   "pass": {
@@ -7179,6 +7199,8 @@
       "validity": "Validité",
       "validityValue": "12 mois après l'achat",
       "expiryMax": "jusqu'à 12 mois après l'achat",
+      "callBookingTitle": "Réservation requise",
+      "callBookingDesc": "Après l'achat, appelez l'établissement pour fixer une date. Le bouton d'appel apparaît juste après l'achat.",
       "unusableDatesTitle": "Inutilisable le"
     },
     "seller": {

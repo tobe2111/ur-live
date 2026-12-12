@@ -1550,7 +1550,7 @@ const MUTATIONS = [
   {
     name: '🚀 유어샵이 동봉 상품을 받고도 fetch 를 또 한다(왕복이 안 줄고 D1 만 두 번 읽는다)',
     file: 'src/pages/SellerPublicPage.tsx',
-    find: '      if (seededProducts) return // 동봉분이 곧 /api/products?seller_id 의 data — 같은 서비스, 같은 필터\n',
+    find: '      if (seededProducts || embeddedComplete) return // 동봉분이 곧 /api/products?seller_id 의 data — 같은 서비스, 같은 필터\n',
     replace: '',
     test: 'src/tests/unit/linkshop-products-seed.test.ts',
     why: '동봉 소비의 절반 — 시드를 그리고도 fetch 를 하면 왕복은 그대로고 서버는 같은 100행을 두 번 읽는다.',

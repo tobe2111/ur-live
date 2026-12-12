@@ -7167,6 +7167,26 @@
       "liveHint": "商家扫码后会立即更新",
       "phoneWord": "电话号码",
       "addressWord": "地址"
+    },
+    "callBooking": {
+      "saveFail": "保存失败，请稍后再试",
+      "titleSet": "到店预约 {{when}}",
+      "title": "到店前需要预约",
+      "descSet": "我们会在前一天提醒你。日期有变时请先告知商家。",
+      "desc": "请先致电商家约好日期，到店时出示二维码。",
+      "callAgain": "致电商家",
+      "call": "致电商家预约",
+      "noPhone": "商家未登记电话号码，请在商家信息中查看联系方式。",
+      "date": "到店日期",
+      "time": "到店时间(可选)",
+      "saved": "已记下预约日期",
+      "saveDate": "记下这个日期",
+      "change": "更改日期",
+      "addDate": "记下已预约的日期",
+      "share": "告诉商家我的号码，方便商家先来电",
+      "shareNote": "仅在到店次日之前对商家可见。",
+      "shareOn": "已向商家提供你的号码",
+      "shareOff": "不向商家提供你的号码"
     }
   },
   "pass": {
@@ -7179,6 +7199,8 @@
       "validity": "有效期",
       "validityValue": "自购买日起12个月",
       "expiryMax": "最长自购买日起12个月",
+      "callBookingTitle": "到店前需预约",
+      "callBookingDesc": "购买后请致电商家确定日期。购买后会立即显示拨打按钮。",
       "unusableDatesTitle": "不可使用日期"
     },
     "seller": {

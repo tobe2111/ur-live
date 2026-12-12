@@ -13,6 +13,7 @@ import { useEffect, useRef, useState } from 'react'
 import { ArrowUpRight, ChevronLeft, ChevronRight, X } from 'lucide-react'
 import { embedUrl, naverBlogMobileUrl, type ContentItem } from '@/shared/creator-content'
 import { formatNumber } from '@/utils/format'
+import { cfImage, cfImageOnError } from '@/utils/cf-image'
 import { PlatformMark, platformLabel, urdealBadge } from './content-marks'
 
 export interface BuyInfo { store: string | null; price: number | null; discountPct: number | null; image: string | null }
@@ -22,7 +23,8 @@ function BuyBar({ buy, onBuy, dark }: { buy: BuyInfo; onBuy: () => void; dark?: 
     <div className={`flex items-center gap-3 px-4 pt-3 ${dark ? 'bg-black/70 text-white' : 'border-t border-rule bg-surface text-ink'}`}
       style={{ paddingBottom: 'max(12px, env(safe-area-inset-bottom, 0px))' }}>
       <span className="block h-11 w-11 shrink-0 overflow-hidden rounded-xl bg-warm">
-        {buy.image && <img src={buy.image} alt="" className="h-full w-full object-cover" />}
+        {/* 🖼️ 2026-12-12 cfImage 경유(44px 칸 → 88px 요청 · 네이버 핫링크 우회) + 깨지면 원본·숨김 폴백 */}
+        {buy.image && <img src={cfImage(buy.image, { width: 88, height: 88, fit: 'cover', quality: 82, format: 'auto' }) || buy.image} alt="" className="h-full w-full object-cover" onError={(e) => cfImageOnError(e.currentTarget, buy.image)} />}
       </span>
       <span className="min-w-0 flex-1">
         <span className={`block truncate text-[13px] ${dark ? 'text-white/80' : 'text-gray-500 dark:text-gray-400'}`}>{buy.store}</span>

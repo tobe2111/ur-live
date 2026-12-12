@@ -48,6 +48,13 @@ for (const f of files) {
     if (!/src=\{/.test(chunk)) continue
     const srcExpr = chunk.split('src={')[1]?.split(/\}\s|\}\/|\}$|\} /)[0] || ''
     if (!FIELD.test(srcExpr)) continue
+    // 🎯 2026-12-12: 그 `src={` 가 **`<img` 의 속성**인가 — 컴포넌트 prop(`<Thumb src={…}>`·`<StoreThumb src={…}>`)은
+    //   그 컴포넌트가 안에서 cfImage 를 부른다(MyReviewsPage·StoreSwitchSheet 오탐 3건). 바로 앞 태그 이름을 본다
+    //   (이 줄의 `src={` 앞 + 위 3줄 — 속성이 여러 줄에 걸친 `<img` 도 잡는다).
+    const before = [lines[i - 3], lines[i - 2], lines[i - 1]].filter((x) => x != null).join('\n') + '\n' + ln.slice(0, ln.indexOf('src={') < 0 ? ln.length : ln.indexOf('src={'))
+    const tags = [...before.matchAll(/<([A-Za-z][\w.]*)\b/g)]
+    const tag = tags.length ? tags[tags.length - 1][1] : ''
+    if (tag && tag !== 'img') continue
     if (/cfImage/.test(srcExpr)) continue          // 이미 cfImage 경유 — OK
     if (/data:|\.svg|https?:\/\//.test(srcExpr)) continue  // 리터럴 URL/데이터
     if (AVATAR.test(srcExpr)) continue             // 아바타/배너프리뷰/증빙 — 커머스 이미지 아님

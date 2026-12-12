@@ -52,7 +52,14 @@ export default function PhotoGalleryEditor({ photos, onChange, max = PHOTO_MAX, 
 
   const full = photos.length >= max
 
-  /** 업로드 → 압축 → R2. 실패해도 등록은 계속돼야 하므로 data URL 로 폴백(fail-soft). */
+  /**
+   * 업로드 → 압축 → R2. **실패는 실패로 알린다 — data URL 로 바꿔 넣지 않는다.**
+   * 🩸 2026-12-12: 종전엔 "등록은 계속돼야 한다"며 실패한 사진을 data URL 로 칸에 넣었고, 그게 그대로
+   *   `products.image_url`·`images` 에 저장됐다. 라이브 `/pass/3123` 은 대표 사진 128KB + 추가 사진 82KB 가
+   *   base64 로 행에 들어가 **HTML 이 277KB(같은 틀의 다른 상품 71KB)** 가 됐고, 서버 첫 화면은 data URL
+   *   히어로를 못 그려(`detail-ssr-body.ts` 가 data: 면 로더로 폴백) **첫 글자가 1.8~2.7초**(평소 0.5초)였다.
+   *   가입 화면(`store-new/upload-photo.ts`)은 같은 이유로 이미 폴백을 뺐다 — 이 부품만 남아 있었다.
+   */
   async function addFiles(files: FileList | null) {
     if (!files || files.length === 0) return
     const room = max - photos.length
@@ -94,13 +101,8 @@ export default function PhotoGalleryEditor({ photos, onChange, max = PHOTO_MAX, 
           added.push(url)
           markDone(fi)
         } catch {
-          const dataUrl: string = await new Promise((resolve) => {
-            const r = new FileReader()
-            r.onload = () => resolve(r.result as string)
-            r.readAsDataURL(compressed)
-          })
-          added.push(dataUrl)
-          markDone(fi)
+          // 칸을 비운 채 둔다 — 사장님이 다시 올리면 된다(가짜 사진으로 채우면 손님 화면이 느려진다, 위 머리말).
+          toast.error(t('common.uploadFailed', { defaultValue: '업로드 실패' }))
         }
       } catch {
         toast.error(t('common.uploadFailed', { defaultValue: '업로드 실패' }))
