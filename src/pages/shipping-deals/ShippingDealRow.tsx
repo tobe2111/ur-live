@@ -6,6 +6,7 @@ import { Link } from 'react-router-dom'
 import { cfImage, cfImageOnError } from '@/utils/cf-image'
 import { formatNumber } from '@/utils/format'
 import { remainingLabel } from '@/shared/shipping-deals'
+import { parseUTCDate } from '@/utils/date'
 
 export interface ShippingDeal {
   product_id: number
@@ -24,7 +25,7 @@ export interface ShippingDeal {
 
 function startLabel(iso: string | null): string {
   if (!iso) return '곧 시작'
-  const d = new Date(iso)
+  const d = parseUTCDate(iso)
   if (Number.isNaN(d.getTime())) return '곧 시작'
   const kst = new Date(d.getTime() + 9 * 3600_000)
   return `${kst.getUTCMonth() + 1}월 ${kst.getUTCDate()}일 ${kst.getUTCHours()}시 시작`

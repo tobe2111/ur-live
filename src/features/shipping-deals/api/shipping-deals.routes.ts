@@ -19,6 +19,7 @@ import { mainScopeFor } from '../../../worker/utils/consumer-scope'
 import { resolveGbStatus, type GbSession } from '../../../shared/gb-session'
 import { isShippingDealProduct } from '../../../shared/shipping-deals'
 import { intParam } from '../../../shared/pagination'
+import { chunkForBinds } from '../../../shared/db/d1-binds'
 
 const app = new Hono<{ Bindings: Env }>()
 
@@ -52,14 +53,17 @@ app.get('/', async (c) => {
     if (ids.length === 0) return c.json({ success: true, data: { live: [], upcoming: [] } })
 
     const scope = await mainScopeFor(db, 'products', 'p')
-    const ph = ids.map(() => '?').join(',')
-    const prod = await db.prepare(
-      `SELECT ${COLS} FROM products p LEFT JOIN sellers s ON s.id = p.seller_id
-       WHERE p.id IN (${ph}) AND p.is_active = 1
-         AND NOT EXISTS (SELECT 1 FROM sellers sx WHERE sx.id = p.seller_id AND sx.is_active = 0)${scope}
-       ORDER BY p.id DESC`,
-    ).bind(...ids).all<Row>().catch(() => ({ results: [] as Row[] }))
-    const rows = (prod.results || []).filter(isShippingDealProduct)
+    // D1 바인딩 한도(100) — IN 목록은 묶음으로 나눠 읽는다(`chunkForBinds`).
+    const fetched: Row[] = []
+    for (const chunk of chunkForBinds(ids)) {
+      const prod = await db.prepare(
+        `SELECT ${COLS} FROM products p LEFT JOIN sellers s ON s.id = p.seller_id
+         WHERE p.id IN (${chunk.map(() => '?').join(',')}) AND p.is_active = 1
+           AND NOT EXISTS (SELECT 1 FROM sellers sx WHERE sx.id = p.seller_id AND sx.is_active = 0)${scope}`,
+      ).bind(...chunk).all<Row>().catch(() => ({ results: [] as Row[] }))
+      fetched.push(...(prod.results || []))
+    }
+    const rows = fetched.filter(isShippingDealProduct)
     if (rows.length === 0) return c.json({ success: true, data: { live: [], upcoming: [] } })
 
     const rowIds = rows.map(r => Number(r.id))
