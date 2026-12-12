@@ -37,6 +37,7 @@ export const ADMIN_NOTIF_GROUP: Readonly<Record<string, AdminNotifGroup>> = {
   user_signup: 'business',            // 유저 가입
   agency_signup: 'business',          // 에이전시 가입
   store_registered: 'business',       // 매장 입점 신청(승인 대기)
+  store_closed: 'business',           // 사장님이 스스로 매장을 닫음(이유 포함, 2026-12-12)
   voucher_purchased: 'business',      // 이용권 구매
   gifticon_purchased: 'business',     // 교환권 교환
 

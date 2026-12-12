@@ -38,6 +38,7 @@ import { pickStoreChannel, registerStoreChannelRoutes, ownerChannelChangeBlock }
 import { registerStoreClaimRoutes } from './seller-store-claims.routes'; import { registerStoreReportRoutes } from './seller-store-reports.routes'
 import { registerBrokerTermsRoutes, prepareBrokerTerms, finalizeBrokeredStore } from './seller-broker-terms.routes' // 💸🔑 2026-09-19 요율·승계 코드
 import { storeTermsError, afterStoreCreated } from './store-signup-extras'; import { activeAgencySharesForStore } from '../../agency-console/api/agency-share' // 📜🤝 2026-10-10 약관 동의 + 영입 귀속(유일한 가입 문) · 🧮 2026-11-11 계산기 에이전시 몫
+import { normalizeCloseReason, notifyStoreClosedByOwner } from './store-close-notice' // 🚪 2026-12-12 닫는 이유 + 어드민 알림
 import { PERSONAL_BROKER_SIGNUP_DISABLED } from '@/shared/feature-flags'; import { BROKERED_VIA_AGENCY_MSG } from '@/shared/agency-copy'; import { normalizeKakaoPlaceUrl, kakaoPlaceUrlFromId } from '@/shared/kakao-place-url'
 
 const app = new Hono<{ Bindings: Env }>()
@@ -568,7 +569,9 @@ app.post('/stores/:id/close', async (c) => {
       await c.env.DB.prepare(
         `UPDATE sellers SET status = 'suspended', updated_at = datetime('now') WHERE id = ? AND status != 'suspended'`
       ).bind(sellerId).run()
-      await setSellerMeta(c.env.DB, sellerId, { closed_at: new Date().toISOString(), closed_by_user_id: String(userId) })
+      const reason = normalizeCloseReason((await c.req.json<{ reason?: unknown }>().catch(() => ({} as { reason?: unknown }))).reason)
+      await setSellerMeta(c.env.DB, sellerId, { closed_at: new Date().toISOString(), closed_by_user_id: String(userId), ...(reason ? { close_reason: reason } : {}) })
+      await notifyStoreClosedByOwner(c, c.env.DB, sellerId, reason) // 🔔 응답 뒤에 보낸다 — 실패해도 닫기는 끝났다
       return c.json({ success: true, data: { closed: true } })
     }
     // 운영자: 매장 자체는 못 닫는다 — 내 목록에서만 뗀다(자기 권한 반납).
