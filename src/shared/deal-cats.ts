@@ -16,7 +16,7 @@
 
 import { LIFE_PUBLIC_CLOSED } from './life-closed'
 import { SHIPPING_DEALS_OPEN } from './feature-flags'
-import { SHIPPING_DEALS_LABEL, SHIPPING_DEALS_PATH } from './shipping-deals'
+import { SHIPPING_DEALS_LABEL, SHIPPING_DEALS_PATH } from './shipping-deals-entry'
 
 export type DealCategory = 'all' | 'meal_voucher' | 'beauty_voucher' | 'stay_voucher' | 'home_voucher' | 'etc_voucher'
 

@@ -1,5 +1,5 @@
 import { SHIPPING_DEALS_OPEN } from './feature-flags'
-import { SHIPPING_DEALS_LABEL, SHIPPING_DEALS_PATH } from './shipping-deals'
+import { SHIPPING_DEALS_LABEL, SHIPPING_DEALS_PATH } from './shipping-deals-entry'
 /**
  * 🖥️ PC 상단 네비 서버 첫 화면 클래스 — `pc-home-first-screen` 에서 **따로 뗐다**: 상품 상세 첫 화면(`detail-ssr-body`)이
  *   그 파일을 import 하므로 여기 두면 상세 표면 critical CSS 가 이 클래스들까지 끌고 와 상한(40KB)을 넘는다(2026-11-12 빌드 실측 40,738B).

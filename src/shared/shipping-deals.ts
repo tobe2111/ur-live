@@ -10,8 +10,7 @@
  */
 import { isNoShippingProduct } from './product-flow'
 
-export const SHIPPING_DEALS_PATH = '/shipping-deals'
-export const SHIPPING_DEALS_LABEL = '배송 공구'
+export { SHIPPING_DEALS_PATH, SHIPPING_DEALS_LABEL } from './shipping-deals-entry'
 
 export interface ShippingDealCandidate {
   category?: string | null
