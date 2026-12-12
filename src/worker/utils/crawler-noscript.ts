@@ -41,7 +41,7 @@ import { CONCEPT_FAQ, CONCEPT_ABOUT_LINES } from '../../shared/seo/concept-conte
 import { parseRegionPath, type RegionRef } from '../../shared/constants/region-slugs'
 import { REGION_PATH_RE } from '../../shared/seo/region-seed'
 import { regionChildLinks, REGION_NOSCRIPT_ROWS } from '../../shared/seo/region-digest'
-import { voucherFacetLinks } from '../../shared/seo/voucher-facet'
+import { voucherFacetLinks, voucherFacetSeedPath, voucherFacetCategory } from '../../shared/seo/voucher-facet'
 import { CONSUMER_SURFACE_SEO } from '../../shared/seo/consumer-surfaces'
 import { REGION_HUB_CRUMB } from './surface-list-jsonld'
 import { buildUrshortsNoscript } from './urshorts-noscript'
@@ -569,8 +569,11 @@ function facetLinksHtml(): string {
 }
 
 /** 🎁 2026-10-18 첫 화면 경로에도 facet 링크(**상품 요약 제외** — 첫 화면이 이미 그렸다). 워커가 첫 화면 **또는** 요약 중 하나만 내서 따로 필요 — docs/handoff/2026-10-18-voucher-facet-firstscreen.md */
-export function voucherFacetNoscript(path: string): string {
-  const l = path === '/vouchers' ? facetLinksHtml() : ''; return l ? `<noscript>${l}</noscript>` : ''
+export function voucherFacetNoscript(path: string, search = ''): string {
+  const l = path === '/vouchers' ? facetLinksHtml() : ''; if (!l) return ''
+  // 🎁 2026-12-12 facet 마다 같은 링크 목록만 나갔다(Yeti 실측 103자 · 21쪽 동일) ⇒ 그 카테고리의 설명 한 줄을 앞에(메타 설명과 같은 문장, 상품 요약은 첫 화면 몫이라 넣지 않는다)
+  const cat = voucherFacetSeedPath(search) ? voucherFacetCategory(search) : ''; const d = CONSUMER_SURFACE_SEO['/vouchers'].facetDescription
+  return `<noscript>${cat && d ? `<p>${esc(d.replace('{v}', cat))}</p>` : ''}${l}</noscript>`
 }
 
 /**

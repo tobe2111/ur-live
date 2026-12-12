@@ -7,6 +7,7 @@
  */
 import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import { stayDetailTitle } from '@/shared/seo/detail-title'
+import { stayMetaDescription } from '@/shared/seo/stay-description'
 import { StayLineIcon } from '@/components/icons/urdeal-icons'
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import api from '@/lib/api'
@@ -62,6 +63,17 @@ function readStaySeed(productId: number): StayDetail | null {
   return w && Number(w.id) === productId ? w : null
 }
 
+/** 🏨 2026-12-12 메타 설명의 객실 최저가 — 서버 `buildStayDetailMeta` 와 같은 입력(상세 응답 `data.rooms`). */
+function readStaySeedRooms(productId: number): unknown {
+  try {
+    const el = document.getElementById('__SSR_INITIAL_STAYDETAIL__')
+    const d = el?.textContent ? (JSON.parse(el.textContent) as { data?: { product?: { id?: unknown }; rooms?: unknown } })?.data : undefined
+    if (d && Number(d.product?.id) === productId) return d.rooms
+  } catch { /* 아래 데운 값으로 */ }
+  const w = peekWarmStay(productId)?.data
+  return w && Number((w.product as { id?: unknown } | undefined)?.id) === productId ? w.rooms : undefined
+}
+
 export default function StayDetailPage() {
   const { id } = useParams<{ id: string }>()
   const navigate = useNavigate()
@@ -75,6 +87,7 @@ export default function StayDetailPage() {
   // 🎯 2026-10-27 (대표 "통일할 건 통일"): 숙소도 추첨 상품이면 이용권 상세와 같은 응모 칸 + 하단 [응모하기].
   const fcfs = useFcfsDetail(productId)
   const [stay, setStay] = useState<StayDetail | null>(() => readStaySeed(productId))
+  const [seoRooms, setSeoRooms] = useState<unknown>(() => readStaySeedRooms(productId))
   const [loading, setLoading] = useState(() => !readStaySeed(productId))
   const [rooms, setRooms] = useState<AvailRoom[]>([])
   const [roomsLoading, setRoomsLoading] = useState(false); const [roomsTried, setRoomsTried] = useState(false) // 📐 첫 객실 조회가 끝났나 — 머리의 가격 줄 자리 예약(StayHeadCard)
@@ -136,7 +149,7 @@ export default function StayDetailPage() {
     if (!Number.isFinite(productId)) { navigate('/stays'); return }
     stayDetailRequest(productId)
       .then((body) => {
-        if (body?.success) { const sp = body.data?.product as StayDetail; setStay(sp) // 🏨 2026-11-04 이용권 상세와 같은 기록 — 구매 흐름(조회) · 최근 본
+        if (body?.success) { const sp = body.data?.product as StayDetail; setStay(sp); setSeoRooms(body.data?.rooms) // 🏨 2026-11-04 이용권 상세와 같은 기록 — 구매 흐름(조회) · 최근 본
           import('@/lib/web-vitals-report').then((m) => m.reportFunnel('view', productId)).catch(() => { /* silent */ }); import('@/components/group-buy/RecentlyViewedStrip').then((m) => m.recordRecentlyViewed({ id: sp.id, name: sp.restaurant_name || sp.name, image_url: sp.image_url, restaurant_name: sp.restaurant_name, price: (sp as { price?: number }).price })).catch(() => { /* silent */ }) } // 📦 늦게 불러온다 — 첫 화면 무게(stayDetail 예산)에 안 들어가게
         // 🏨 2026-07-20 (숙소 상세 SSOT 안전판): stay_info 미보유 stay_voucher(구형 딜 등)는
         //   죽은 화면 대신 일반 딜 상세로 폴백 — canonicalDetailPath 가 숙소를 /stays 로 보내는
@@ -292,7 +305,7 @@ export default function StayDetailPage() {
     <div className={STAY_PAGE_ROOT}>
       {/* 🏷️ 2026-10-14: 종전엔 지역이 없었고 react-helmet 이 서버 제목(지역 포함)을 덮어
           **Googlebot 만 지역을 잃고 있었다**(Yeti 는 받았다). 제목·지역은 SSOT 하나. */}
-      <SEO title={stayDetailTitle(stay.restaurant_name || stay.name, { sido: stay.region_sido, sigungu: stay.region_sigungu, address: stay.address })} description={stay.description} url={`/stays/${stay.id}`} />
+      <SEO title={stayDetailTitle(stay.restaurant_name || stay.name, { sido: stay.region_sido, sigungu: stay.region_sigungu, address: stay.address })} description={stayMetaDescription(stay, seoRooms)} url={`/stays/${stay.id}`} />
 
       <div className={STAY_HEAD.shell}>
       {/* 🏷️ 2026-08-19 (대표 — "숙소 이용권은 이용권 상세페이지가 함께 개선이 안됐네.

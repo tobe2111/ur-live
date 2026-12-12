@@ -191,3 +191,18 @@ export const REGION_INDEX_MIN_DEALS = 3
 export function regionTitleCore(label: string): string {
   return `${label} 맛집·뷰티 할인 이용권`
 }
+
+/**
+ * 🔎 지역 페이지 메타 설명 (2026-12-12 크롤러 실측 — `/region/*` 32쪽이 59자 안팎이었다).
+ * 서버 메타(`worker/utils/surface-ssr-meta.ts`)와 클라 `RegionPage` 가 같은 함수를 쓴다.
+ * 문장은 그 화면에 실제로 있는 것만 말한다: 종류 칩 · `지도에서 보기` 링크 · `{시도}의 다른 지역` 목록.
+ * ⚠️ 딜 개수는 여기 넣지 않는다 — 서버는 요약(KV, 묶음 상한 있음)만 알아 정확한 수를 모른다.
+ *    클라는 `/api/regions` 의 정확한 수를 따로 덧붙인다.
+ */
+export function regionMetaDescription(label: string): string {
+  return `${label}의 식당·카페·뷰티·숙박 이용권을 할인가로. 온라인에서 사고 매장에서 QR·PIN으로 바로 사용하세요. 종류별로 골라 보고, 지도에서 ${label} 매장을 찾거나 이웃 지역 딜도 둘러보세요.`
+}
+
+/** `/region` 허브 메타 설명 — 서버 메타와 `RegionIndexPage` 가 같은 값(화면 안내문과 같은 사실). */
+export const REGION_HUB_DESCRIPTION =
+  '서울·경기·부산부터 제주까지, 지역별 식당·카페·뷰티·숙박 이용권을 할인가로. 온라인에서 사고 매장에서 QR·PIN으로 바로 사용하세요. 시/도를 고르면 그 지역에서 지금 진행 중인 이용권과 동네딜을 모아 보여드립니다.'

@@ -61,7 +61,8 @@ export default function FAQPage() {
 
   return (
     <div className={SUB_PAGE_CLS}>
-      <SEO title={t('faq.seoTitle', { defaultValue: CONSUMER_SURFACE_SEO['/faq'].title })} description={t('faq.seoDesc', { defaultValue: CONSUMER_SURFACE_SEO['/faq'].description })} url="/faq" jsonLd={faqJsonLd} />
+      {/* 🔎 2026-12-12 메타는 SSOT 직접 — ko 번역(`faq.seoDesc` 31자·`faq.seoTitle`)이 defaultValue 를 이겨 JS 뒤 설명이 서버와 달라졌다 */}
+      <SEO title={CONSUMER_SURFACE_SEO['/faq'].title} description={CONSUMER_SURFACE_SEO['/faq'].description} url="/faq" jsonLd={faqJsonLd} />
 
       <SubPageHeader title={t('faq.title', { defaultValue: FAQ_COPY.title })} fallback="/" backLabel={t('common.back', { defaultValue: '뒤로가기' })} />
 

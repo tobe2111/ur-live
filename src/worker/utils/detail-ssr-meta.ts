@@ -16,6 +16,7 @@ import { canonicalDetailPath } from '../../shared/product-flow'
 import { productShareImage } from '@/shared/og-share-image'
 import { propertyTypeLabel } from '../../shared/stay-property-type'
 import { stayRegionShort } from '../../shared/stay-address'
+import { stayMetaDescriptionCore } from '../../shared/seo/stay-description'
 import { kakaoPlaceCanonicalUrl } from '../../shared/kakao-place-url'
 import { parseRegionFromAddress } from '../../shared/constants/region-slugs'
 import { storeNameJoin } from '@/shared/seo/store-name-dedupe'
@@ -361,12 +362,10 @@ export function buildStayDetailMeta(ssrPayload: string, origin: string, pathname
     //   **Googlebot 이 지역을 잃고 있었다**(Yeti 는 받았다 — 한 URL 두 값). 제목은 SSOT 하나로.
     //   🔒 공식은 **컬럼 우선** 이라 라이브 49건의 제목은 byte-동일이다(아래 설명의 지역과도 같다).
     const pageTitle = stayDetailTitle(stayName, { sido: p.region_sido, sigungu: p.region_sigungu, address: p.address })
-    const priceStr = fromPrice > 0 ? `1박 ${fromPrice.toLocaleString('ko-KR')}원~ ` : ''
     const rating = Number(p.avg_rating) || 0
-    const ratingStr = rating > 0 ? `⭐${rating.toFixed(1)} ` : ''
-    const baseDesc = String(p.description_full || p.description || '').replace(/\s+/g, ' ').trim()
-    const description = (`${ratingStr}${region ? region + ' ' : ''}${typeLabel} · ${priceStr}${baseDesc}`
-      || `${stayName}. 유어딜에서 숙소 이용권을 할인가로 예약하세요.`).trim().slice(0, 200)
+    // 🏨 2026-12-12 클라와 같은 함수(74자 · 200자 단어 중간 절단 · 한 URL 두 값 → 110~155자 한 벌)
+    const baseDesc = String(p.description_full || p.description || '').replace(/\s+/g, ' ').trim() // JSON-LD description 도 쓴다
+    const description = stayMetaDescriptionCore({ name: stayName, region, typeLabel, rating, reviews: Number(p.review_count) || 0, body: baseDesc }, rooms)
 
     // 🏨 2026-10-12 [UNLOCK_LOADING] (대표 "둘 다 잠금 해제하고 가장 이상적으로"): **이 URL 이 정본이다.**
     //   실측으로 `/pass/:id`(숙소 이용권)와 `/stays/:id` 가 **같은 상품 id**를 각각 자기 canonical 로

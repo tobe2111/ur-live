@@ -17,7 +17,7 @@ import { escapeAttr, withSiteName, CONSUMER_SITE_NAME, type ResolvedSurfaceSeo }
 import { ushopMetaDescription, type UShopDescItem } from '../../shared/seo/ushop-description'
 import { canonicalShopPath } from '../../shared/seo/shop-canonical'
 // 🗺️ 워커 전용 — 이 표를 크리티컬 패스(consumer-surfaces)에서 끌어오면 app-constants 청크가 첫 페인트로 딸려온다.
-import { normalizeSido, regionPath, regionTitleCore } from '../../shared/constants/region-slugs'
+import { normalizeSido, regionPath, regionTitleCore, regionMetaDescription, REGION_HUB_DESCRIPTION } from '../../shared/constants/region-slugs'
 import { ROBOTS_NOINDEX } from '../../shared/seo/robots-directives'
 import { isHubCanonical, NOIMAGEINDEX_META } from '../../shared/seo/image-hub'
 
@@ -307,7 +307,7 @@ export function resolveRegionSeo(
     return {
       pageTitle: t,
       title: t,
-      description: '서울·경기·부산부터 제주까지, 지역별 식당·카페·뷰티·숙박 이용권을 할인가로. 온라인에서 사고 매장에서 QR·PIN으로 바로 사용하세요.',
+      description: REGION_HUB_DESCRIPTION,
       canonical: `${origin}/region`,
     }
   }
@@ -328,7 +328,7 @@ export function resolveRegionSeo(
   return {
     pageTitle: t,
     title: t,
-    description: `${label}의 식당·카페·뷰티·숙박 이용권을 할인가로. 온라인에서 사고 매장에서 QR·PIN으로 바로 사용하세요.`,
+    description: regionMetaDescription(label), // 🔎 2026-12-12 59자 → 110자대(클라 RegionPage 와 같은 함수)
     canonical: `${origin}${canonicalPath}`,
   }
 }

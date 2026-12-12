@@ -108,7 +108,7 @@ export const CONSUMER_SURFACE_SEO: Readonly<Record<string, ConsumerSurfaceSeo>> 
     crumb: '교환권',
     title: '기프티콘 교환권 - 카페·편의점·치킨 할인',
     description:
-      '스타벅스·메가MGC커피·GS25·투썸 등 인기 브랜드 기프티콘을 할인가로. 결제하면 바로 발송되고 유효기간 안에 매장에서 쓰면 됩니다.',
+      '스타벅스·메가MGC커피·GS25·투썸 등 인기 브랜드 기프티콘을 할인가로. 결제하면 바로 발송되고 유효기간 안에 매장에서 쓰면 됩니다. 커피·편의점·치킨·피자 같은 카테고리와 브랜드로 골라 보고, 결제는 딜로 합니다.',
     // 🔗 2026-10-12: canonical 에서 `'brand'` 를 **뺐다**. 브랜드는 DB 에서 오는 82종이라 검증할
     //   목록이 없고 sitemap 도 한 건도 제출하지 않는다 — 보존하면 `?brand=<아무거나>` 가 전부
     //   자기 canonical 을 받는 무한 thin URL 이 된다(실측 48자). 이제 `/vouchers` 로 통합된다.
@@ -119,7 +119,7 @@ export const CONSUMER_SURFACE_SEO: Readonly<Record<string, ConsumerSurfaceSeo>> 
     canonicalParamValues: { category: VOUCHER_FILTER_CATEGORIES },
     titleParams: ['brand', 'category'],
     facetTitle: '{v} 기프티콘 교환권 할인',
-    facetDescription: '{v} 기프티콘 교환권을 할인가로 사세요. 결제하면 바로 발송되고, 유효기간 안에 매장에서 쓰면 됩니다.',
+    facetDescription: '{v} 기프티콘 교환권을 할인가로 사세요. 결제하면 바로 발송되고, 유효기간 안에 매장에서 쓰면 됩니다. 브랜드별로 골라 낮은 가격순으로 비교하고 딜로 결제합니다.',
   },
   '/browse': {
     crumb: '쇼핑',
@@ -151,7 +151,7 @@ export const CONSUMER_SURFACE_SEO: Readonly<Record<string, ConsumerSurfaceSeo>> 
   '/creators/apply': {
     crumb: '소개 파트너 신청', // 2026-10-31: 부모 `/creators` 가 301 이 되어 빵부스러기에서 빠졌다 — 이 단계가 혼자 말한다
     title: '유어딜 소개 파트너 신청',
-    description: '동네 맛집·카페·뷰티·숙소 이용권을 소개해 주실 분을 찾습니다. 팔로워 수보다 동네를 아는 것이 중요해요.',
+    description: '동네 맛집·카페·뷰티·숙소 이용권을 소개해 주실 분을 찾습니다. 팔로워 수보다 동네를 아는 것이 중요해요. 가입하면 내 유어샵이 자동으로 생기고, 마음에 든 이용권을 담아 소개하면 됩니다. 신청하면 담당자가 검토 후 연락드립니다.',
   },
   '/partners': {
     crumb: '매장 입점',
@@ -177,17 +177,17 @@ export const CONSUMER_SURFACE_SEO: Readonly<Record<string, ConsumerSurfaceSeo>> 
   '/stays': {
     crumb: '숙소 이용권',
     title: '숙소 이용권 - 펜션·호텔·풀빌라 할인',
-    description: '펜션·호텔·풀빌라 숙박 이용권을 할인가로. 원하는 날짜를 골라 예약하고 현장에서 바로 사용하세요.',
+    description: '호텔·펜션·리조트·글램핑·게스트하우스 숙소 이용권을 할인가로. 지역과 체크인·체크아웃 날짜, 인원으로 찾고 날짜를 정해 예약하는 숙소와 기간 상관없이 쓰는 이용권을 함께 봅니다. 가격순·평점순 정렬도 됩니다.',
   },
   '/experience': {
     crumb: '무료 체험단',
     title: '무료 체험단 응모 - 우리 동네 매장',
-    description: '응모는 무료, 당첨은 공정 추첨. 우리 동네 맛집·카페·뷰티 매장 체험권을 받아보세요.',
+    description: '응모는 무료, 당첨은 공정 추첨. 우리 동네 맛집·카페·뷰티 매장 체험권을 받아보세요. 가게가 올린 체험 기회에 응모하면 추첨으로 참여자를 뽑고, 선정되면 그 매장에서 쓸 수 있는 체험권이 이용권 지갑에 발급됩니다.',
   },
   '/new-openings': {
     crumb: '신규 오픈',
     title: '우리 동네 새로 생긴 가게 - 이번 달 신규 오픈',
-    description: '이번 달 우리 동네에 새로 문을 연 가게를 공공 인허가 데이터로 먼저 확인하세요. 오픈 기념 이용권이 올라오면 바로 보입니다.',
+    description: '최근 30일 동안 우리 동네에 새로 문을 연 식당·카페·뷰티숍을 지역별로 모았습니다. 공공 인허가 데이터 기반이라 매일 자동 갱신되고, 지역 칩으로 내 동네만 골라 볼 수 있어요. 오픈 기념 이용권이 올라오면 바로 보입니다.',
   },
   // 📣 2026-10-31 대표 "인플루언서용은 하나로 통일 · /influencer" — 옛 `/creators` 랜딩의 문구를 이 주소로 옮겼다(그 페이지가 여기서 뜬다).
   '/influencer': {
@@ -221,7 +221,7 @@ export const CONSUMER_SURFACE_SEO: Readonly<Record<string, ConsumerSurfaceSeo>> 
   '/introduce': {
     crumb: '유어딜 소개',
     title: '유어딜 소개 - 우리 동네 이용권 할인', // 🩸 2026-10-18 종전 "…공동구매" — 즉시판매라 모여 사지 않는다
-    description: '우리 동네 맛집·카페·뷰티·숙소 이용권을 할인가로 사서 매장에서 바로 쓰는 서비스. 기프티콘 교환권은 결제 즉시 발송됩니다.',
+    description: '우리 동네 맛집·카페·뷰티·숙소 이용권을 할인가로 사서 매장에서 바로 쓰는 서비스. 기프티콘 교환권은 결제 즉시 발송됩니다. 결제한 이용권은 내 이용권에 바로 들어오고 매장에서 QR로 쓰며, 카카오 로그인 한 번이면 시작할 수 있어요.',
   },
   '/join': {
     crumb: '시작하기',
@@ -237,7 +237,7 @@ export const CONSUMER_SURFACE_SEO: Readonly<Record<string, ConsumerSurfaceSeo>> 
   '/terms': {
     crumb: '이용약관',
     title: '유어딜 이용약관',
-    description: '유어딜 서비스를 이용하는 모든 회원에게 적용되는 이용약관 정본입니다. 회원 가입과 탈퇴, 딜 포인트, 결제와 환불, 회사와 회원의 책임.',
+    description: '유어딜 서비스를 이용하는 모든 회원에게 적용되는 이용약관 정본입니다. 회원 가입과 탈퇴, 딜 포인트, 결제와 환불, 회사와 회원의 책임. 이용권 사용과 교환권, 체험단, 유어샵 게시물, 분쟁 해결까지 조항별로 담았습니다.',
   },
   // ⚖️ 2026-10-14 — 이 둘의 description 이 **동어반복**이었다(`유어딜 개인정보처리방침입니다.` 14자 ·
   //   `유어딜 환불 및 반품 정책을 안내합니다.` 21자). 라이브 실측에서 형제 `/terms` 만 내용을 말하는
@@ -249,17 +249,17 @@ export const CONSUMER_SURFACE_SEO: Readonly<Record<string, ConsumerSurfaceSeo>> 
   '/privacy': {
     crumb: '개인정보처리방침',
     title: '개인정보처리방침',
-    description: '유어딜이 수집하는 개인정보 항목과 처리 목적, 보유 기간, 제3자 제공과 위탁, 정보주체의 권리와 파기 절차를 안내합니다.',
+    description: '유어딜이 수집하는 개인정보 항목과 처리 목적, 보유 기간, 제3자 제공과 위탁, 정보주체의 권리와 파기 절차를 안내합니다. 개인정보 보호책임자 연락처와 권익침해 구제 방법도 함께 담았습니다.',
   },
   '/refund': {
     crumb: '환불정책',
     title: '환불정책',
-    description: '쓰지 않은 이용권은 유효기간이 지나면 결제 금액 전액이 자동으로 환불됩니다. 딜 환급, 배송 상품 교환과 반품, 환불 소요기간까지 안내합니다.',
+    description: '쓰지 않은 이용권은 유효기간이 지나면 결제 금액 전액이 자동으로 환불됩니다. 딜 환급, 배송 상품 교환과 반품, 환불 소요기간까지 안내합니다. 만료 확인은 매일 한 번 하고, 처리되면 알림으로 알려드립니다.',
   },
   '/faq': {
     crumb: '자주 묻는 질문',
     title: '자주 묻는 질문 - 이용권 사용·환불',
-    description: '이용권은 어떻게 쓰는지, 유효기간이 지나면 어떻게 되는지, 환불은 언제 되는지. 가장 많이 묻는 것부터 답합니다.',
+    description: '이용권은 어떻게 쓰는지, 유효기간이 지나면 어떻게 되는지, 환불은 언제 되는지. 가장 많이 묻는 것부터 답합니다. 주문 취소와 결제 오류, 회원가입, 이용권과 교환권의 차이, 친구에게 소개하는 법까지 담았습니다.',
   },
   /* 🩸 2026-10-14 — 이 항목만 **필드 계약을 깨고** ` - YourDeal` 을 담아, `withSiteName` 이
      한국어 접미사를 또 붙였다(라이브 `<title>` 브랜드 **2회**). ❌ 영문 별칭을 `withSiteName` 에
@@ -269,7 +269,7 @@ export const CONSUMER_SURFACE_SEO: Readonly<Record<string, ConsumerSurfaceSeo>> 
   '/gdpr': {
     crumb: 'Privacy Policy',
     title: 'Privacy Policy (GDPR)',
-    description: 'YourDeal privacy policy and GDPR compliance information.',
+    description: 'YourDeal privacy policy and GDPR compliance: who controls your data, how long we keep it, which cookies we use, and how to delete your account.',
   },
 
   // ── 🚫 색인 제외 ──────────────────────────────────────────────────────
@@ -293,7 +293,7 @@ export const CONSUMER_SURFACE_SEO: Readonly<Record<string, ConsumerSurfaceSeo>> 
   '/urshorts': {
     crumb: '유어쇼츠',
     title: '유어쇼츠 - 영상으로 보는 동네 이용권',
-    description: '영상으로 먼저 보고 바로 사는 동네 이용권. 도시·종류로 골라 보세요.',
+    description: '영상으로 먼저 보고 바로 사는 동네 이용권. 도시·종류로 골라 보세요. 가게를 담은 짧은 영상마다 가게 이름과 이용권 판매가가 붙어 있고, 누르면 전체 화면으로 이어 봅니다.',
   },
   '/about/print': {
     /* 🩸 2026-10-13 — 색인 가능 16표면을 전수로 재니 **제네릭 기본 제목**(`index.html` 의
@@ -359,7 +359,7 @@ export const CONSUMER_SURFACE_SEO: Readonly<Record<string, ConsumerSurfaceSeo>> 
   '/terms/seller': {
     crumb: '판매자 약관',
     title: '판매자 이용약관',
-    description: '유어딜에서 상품·이용권을 판매하는 사업자 유저에게 적용되는 약관입니다. 입점, 정산과 수수료, 금지 행위, 책임 범위.',
+    description: '유어딜에서 상품·이용권을 판매하는 사업자 유저에게 적용되는 약관입니다. 입점, 정산과 수수료, 금지 행위, 책임 범위. 입점 자격과 승인, 판매대금 예치, 환불 협조, 소개비 설정, 체험단 운영까지 조항별로 담았습니다.',
   },
   '/terms/influencer': {
     // 🚫 2026-10-13: **noindex** — 이 페이지는 스스로 *"초안이며, 실제 시행 전 법무 검토가
@@ -393,7 +393,7 @@ export const CONSUMER_SURFACE_SEO: Readonly<Record<string, ConsumerSurfaceSeo>> 
   '/area-report': {
     crumb: '상권 리포트',
     title: '우리 동네 상권 리포트 - 개업·폐업 현황',
-    description: '공공 인허가 데이터로 보는 우리 동네 업종별 영업 현황과 최근 개업·폐업 흐름. 창업 자리를 고를 때 참고하세요.',
+    description: '공공 인허가 데이터로 보는 우리 동네 업종별 영업 현황과 최근 90일 개업·폐업 흐름. 지역별로 무료로 확인하고 창업 자리를 고를 때 참고하세요. 수치는 수집 범위 안의 집계라 실제 전수와 다를 수 있습니다.',
   },
 }
 /**

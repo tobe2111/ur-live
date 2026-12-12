@@ -24,6 +24,13 @@ import { buildSellerSurfaceMeta } from '../../worker/utils/surface-ssr-meta'
 import { SELLER_TERMS } from '@/pages/terms/seller-terms-content'
 import { CONSUMER_TERMS } from '@/pages/terms/consumer-terms-content'
 import { surfaceCopyFor } from '@/shared/seo/surface-copy'
+import { CONSUMER_SURFACE_SEO, resolveConsumerSurfaceSeo, VOUCHER_FILTER_CATEGORIES } from '@/shared/seo/consumer-surfaces'
+import { resolveRegionSeo } from '../../worker/utils/surface-ssr-meta'
+import { stayMetaDescription } from '@/shared/seo/stay-description'
+import { BLOG_LIST_DESCRIPTION } from '@/shared/seo/blog-list-seo'
+import { voucherFacetNoscript } from '../../worker/utils/crawler-noscript'
+import { voucherFacetPath } from '@/shared/seo/voucher-facet'
+import { buildStayDetailMeta } from '../../worker/utils/detail-ssr-meta'
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 
@@ -220,5 +227,81 @@ describe('② 법정 문서 크롤러 본문이 실제 정책 글이다', () => 
   it('/terms(소비자) noscript 는 그대로 요약 — 전문은 서버 첫 화면이 그린다', () => {
     const ns = buildStaticSurfaceNoscript('/terms')
     for (const s of CONSUMER_TERMS.sections) for (const p of s.paras ?? []) expect(ns).not.toContain(p)
+  })
+})
+
+describe('③ 짧던 메타 설명이 80~160자다 (라이브 39~77자 · 지역 59자 · 숙소 74자 · facet 57~66자)', () => {
+  const inRange = (d: string, what: string) => {
+    expect(d.length, `${what} 설명이 ${d.length}자다: ${d}`).toBeGreaterThanOrEqual(80)
+    expect(d.length, `${what} 설명이 ${d.length}자다(스니펫에서 잘린다)`).toBeLessThanOrEqual(160)
+  }
+
+  it('색인 대상 정적 표면 전부', () => {
+    const indexable = Object.entries(CONSUMER_SURFACE_SEO).filter(([, v]) => !v.noindex)
+    expect(indexable.length).toBeGreaterThanOrEqual(15)
+    for (const [p, v] of indexable) inRange(v.description, p)
+  })
+
+  it('교환권 카테고리 20쪽 — 길이 · 서로 다름', () => {
+    const ds = VOUCHER_FILTER_CATEGORIES.map(c => resolveConsumerSurfaceSeo('/vouchers', `?category=${encodeURIComponent(c)}`, 'https://urdeal.kr')!.description)
+    ds.forEach((d, i) => inRange(d, VOUCHER_FILTER_CATEGORIES[i]))
+    expect(new Set(ds).size).toBe(ds.length)
+  })
+
+  it('지역 허브 · 시도 · 시군구 (서버 메타)', () => {
+    for (const p of ['/region', '/region/서울', '/region/제주', '/region/서울/강남구', '/region/부산/해운대구']) {
+      inRange(resolveRegionSeo(encodeURI(p), 'https://urdeal.kr')!.description, p)
+    }
+    // 클라 RegionPage · RegionIndexPage 가 같은 함수·상수를 쓴다(두 벌이면 마운트 때 바뀐다)
+    expect(readCode('src/pages/region/RegionPage.tsx')).toContain('regionMetaDescription(label)')
+    expect(readCode('src/pages/region/RegionIndexPage.tsx')).toContain('description={REGION_HUB_DESCRIPTION}')
+  })
+
+  it('숙소 상세 — 소개글이 없어도 110자 이상, 길어도 단어 중간에서 안 자른다, 서버 = 클라', () => {
+    const product = { id: 1, restaurant_name: '모가스테이', name: '평일 1박', region_sido: '부산', region_sigungu: '해운대구', address: '부산 해운대구 우동 1', property_type: 'pension', avg_rating: 0, review_count: 0, description: '' }
+    const rooms = [{ base_price_weekday: 69000 }, { base_price_weekday: 99000 }]
+    const bare = stayMetaDescription(product, rooms)
+    expect(bare.length).toBeGreaterThanOrEqual(110)
+    expect(bare).toContain('모가스테이')
+    expect(bare).toContain('69,000원')
+    const long = stayMetaDescription({ ...product, description: '바다가 보이는 독채 펜션입니다 '.repeat(20) }, rooms)
+    expect(long.length).toBeLessThanOrEqual(META_DESC_CLIP)
+    expect(endsCleanly(long), long).toBe(true)
+    const meta = (p: object) => buildStayDetailMeta(JSON.stringify({ success: true, data: { product: p, rooms } }), 'https://urdeal.kr', '/stays/1')!.description
+    expect(meta(product)).toBe(bare)
+    const withBody = { ...product, description: '바다가 보이는 독채 펜션입니다 '.repeat(20) }
+    expect(meta(withBody), '소개글이 있는 숙소도 서버 = 클라').toBe(long)
+    expect(readCode('src/pages/StayDetailPage.tsx')).toContain('description={stayMetaDescription(stay, seoRooms)}')
+  })
+
+  it('블로그 목록 — 서버와 클라가 한 벌', () => {
+    inRange(BLOG_LIST_DESCRIPTION, '/blog')
+    expect(readCode('src/worker/index.ts')).toContain('const bd = BLOG_LIST_DESCRIPTION;')
+    expect(readCode('src/pages/BlogListPage.tsx')).toContain('description={BLOG_LIST_DESCRIPTION}')
+  })
+
+  it('FAQ — ko 번역이 SSOT 설명을 덮지 않는다', () => {
+    const page = readCode('src/pages/FAQPage.tsx')
+    expect(page).toContain("description={CONSUMER_SURFACE_SEO['/faq'].description}")
+    expect(page).not.toContain("t('faq.seoDesc'")
+  })
+
+  it('상권 리포트 지역 쪽', () => {
+    inRange(resolveConsumerSurfaceSeo(encodeURI('/area-report/서울'), '', 'https://urdeal.kr')!.description, '/area-report/서울')
+  })
+})
+
+describe('③-2 교환권 facet 크롤러 요약이 카테고리마다 다르다 (라이브: 21쪽이 같은 103자 링크 목록)', () => {
+  it('카테고리 설명 한 줄이 앞에 서고, 링크 목록은 그대로', () => {
+    const q = (c: string) => voucherFacetPath(c).replace(/^\/vouchers/, '')
+    const a = voucherFacetNoscript('/vouchers', q('치킨'))
+    const b = voucherFacetNoscript('/vouchers', q('편의점'))
+    expect(a).toContain('<p>치킨 기프티콘 교환권')
+    expect(b).toContain('<p>편의점 기프티콘 교환권')
+    expect(a).not.toBe(b)
+    expect([...a.matchAll(/href="/g)].length).toBe(VOUCHER_FILTER_CATEGORIES.length)
+    // 기본 `/vouchers` 는 종전 그대로(링크 목록만)
+    expect(voucherFacetNoscript('/vouchers')).not.toContain('<p>')
+    expect(readCode('src/worker/index.ts')).toContain('voucherFacetNoscript(url.pathname, url.search)')
   })
 })

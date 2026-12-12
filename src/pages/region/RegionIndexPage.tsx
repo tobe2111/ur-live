@@ -6,7 +6,7 @@ import SiteFooter from '@/components/main/SiteFooter'
 import BrandLoader from '@/components/brand/BrandLoader'
 import { useApiQuery } from '@/hooks/queries/useApiQuery'
 import { REGION_PAGES_ENABLED } from '@/shared/feature-flags'
-import { regionPath, type SidoStat } from '@/shared/constants/region-slugs'
+import { regionPath, REGION_HUB_DESCRIPTION, type SidoStat } from '@/shared/constants/region-slugs'
 const injectMotionCss = (id: string, css: string) => { if (typeof document !== 'undefined' && !document.getElementById(id)) document.head.appendChild(Object.assign(document.createElement('style'), { id, textContent: css })) } // 움직임 CSS 를 이 부품이 불러올 때 한 번 꽂는다 — 공유 모듈로 빼면 묶음기가 화면마다 청크를 하나 더 만든다(2026-11-02 실측)
 // 🎬 2026-11-03 16차 ⑤ — 시·도 묶음이 차례로 떠오르고(첫 아홉), 위 '전국 N개' 가 세어 올라간다.
 injectMotionCss('ur-m-regionidx', `@keyframes ur-ri-up { from { opacity: 0; transform: translateY(10px); } }.ur-ri-grid > *:nth-child(-n+9) { animation: ur-ri-up .35s cubic-bezier(.2,.9,.3,1) backwards; }.ur-ri-grid > *:nth-child(2) { animation-delay: 45ms; }.ur-ri-grid > *:nth-child(3) { animation-delay: 90ms; }.ur-ri-grid > *:nth-child(4) { animation-delay: 135ms; }.ur-ri-grid > *:nth-child(5) { animation-delay: 180ms; }.ur-ri-grid > *:nth-child(6) { animation-delay: 225ms; }.ur-ri-grid > *:nth-child(7) { animation-delay: 270ms; }.ur-ri-grid > *:nth-child(8) { animation-delay: 315ms; }.ur-ri-grid > *:nth-child(9) { animation-delay: 360ms; }@media (prefers-reduced-motion: reduce){.ur-ri-grid > *{animation:none!important}}`)
@@ -55,7 +55,7 @@ export default function RegionIndexPage() {
     <div className="bg-white dark:bg-[#11141C] min-h-[100dvh]">
       <SEO
         title="지역별 이용권·동네딜 — 우리 동네 할인 찾기 | 유어딜"
-        description="서울·경기·부산부터 제주까지, 지역별 식당·카페·뷰티·숙박 이용권을 할인가로. 온라인에서 사고 매장에서 QR·PIN으로 바로 사용하세요."
+        description={REGION_HUB_DESCRIPTION}
         url="/region"
         noindex={!REGION_PAGES_ENABLED}
         jsonLd={[breadcrumbJsonLd([{ name: '홈', url: '/' }, { name: '지역', url: '/region' }])]}

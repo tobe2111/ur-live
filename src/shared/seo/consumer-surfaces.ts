@@ -54,7 +54,7 @@ export function resolveAreaReportSeo(
   return {
     pageTitle,
     title: pageTitle,
-    description: `${region} 업종별 영업 현황과 최근 90일 개업·폐업 흐름입니다. 공공 인허가 데이터로 집계했습니다.`,
+    description: `${region} 업종별 영업 현황과 최근 90일 개업·폐업 흐름입니다. 공공 인허가 데이터로 집계했습니다. 업종마다 영업 중인 가게 수와 90일 개업·폐업 수, 최근 개업한 가게를 무료로 확인하세요.`, // 🔎 2026-12-12 53자 → 100자대(화면의 표 머리와 같은 말)
     canonical: `${origin}/area-report/${encodeURIComponent(region)}`,
     ...(looksLikeRegion ? {} : { noindex: true as const }),
   }
