@@ -546,7 +546,7 @@ export default function GroupBuyDetailPage() {
     <div className={`gbd ${PASS_PAGE_BG}`} style={{ color: 'var(--gbd-ink)', minHeight: '100dvh' }}>{/* 🎟️ 10-11 D안: 모바일 회색 바탕 위 흰 카드 */}
       {/* 🛡️ 2026-05-15: SEO 풀 적용 — JSON-LD Product/Offer schema + 동적 OG image */}
       <SEO
-        title={passDetailTitle(detail.name, detail.restaurant_name)}
+        title={passDetailTitle(detail.name, detail.restaurant_name, detail.restaurant_address)}
         /* 📝 2026-10-15 [UNLOCK_LOADING] (대표 승인 "응 승인할게 해줘") — 설명도 서버와 같은 SSOT.
            종전 이 자리는 `… 이용권 — N명 함께 구매 중` 이었고 **활성 359건 중 357건이 `0명`** 이라
            검색 스니펫이 "아무도 안 산 물건" 이라고 말했다(그 기제는 애초에 없다 — 즉시판매 단일가).
@@ -614,7 +614,7 @@ export default function GroupBuyDetailPage() {
                  **안 주는 보상을 약속하고 있었다** — 2026-10-06 에 `MyVouchersPage` 의 공유 모달을 같은
                  이유로 지웠는데 이 자리가 남아 있었다.
             ⇒ 제목·설명을 서버 og 와 **같은 함수**로 받는다(한 링크가 받는 쪽에 따라 다른 말을 하지 않는다). */
-        shareTitle={passDetailTitle(detail.name, detail.restaurant_name)}
+        shareTitle={passDetailTitle(detail.name, detail.restaurant_name, detail.restaurant_address)}
         shareDescription={passDetailDescription(detail)}
         shareImageUrl={passShareCardUrl(productId, undefined, detail.image_url)}
         shareLink={shareLink}
@@ -679,7 +679,7 @@ export default function GroupBuyDetailPage() {
           <span className="ml-auto flex items-center gap-1 pb-1">
             <PinButton productId={detail.id} price={detail.price} variant="detail-floating" className="!w-9 !h-9 shrink-0" />
             <KakaoShareButton
-              title={passDetailTitle(detail.name, detail.restaurant_name)}
+              title={passDetailTitle(detail.name, detail.restaurant_name, detail.restaurant_address)}
               description={passDetailDescription(detail)}
               imageUrl={passShareCardUrl(productId, undefined, detail.image_url)}
               link={shareLink}

@@ -12,6 +12,11 @@
 import { describe, it, expect } from 'vitest'
 import { clipMetaDescription, META_DESC_CLIP } from '@/utils/meta-description-pad'
 import { passDetailDescription } from '@/shared/seo/detail-description'
+import { passDetailTitle } from '@/shared/seo/detail-title'
+import { readFileSync } from 'node:fs'
+import { resolve } from 'node:path'
+
+const readCode = (p: string) => readFileSync(resolve(process.cwd(), p), 'utf8')
 
 /** 끝이 단어 한가운데인가 — 마지막 글자가 한글 음절이고 그 뒤로 문장이 이어지던 자리. */
 const endsCleanly = (s: string) => /([.!?다요음함됨]|\d|[A-Za-z)\]]|[가-힣]{2,})$/.test(s) && !/[\s,·•\-/|:]$/.test(s)
@@ -59,5 +64,35 @@ describe('⑤ 설명은 경계에서 자른다 (`/pass/3123` 이 `사용 불` �
     expect(words.startsWith(out)).toBe(true)
     expect(words[out.length]).toBe(' ')
     expect(endsCleanly(out)).toBe(true)
+  })
+})
+
+describe('⑥-1 같은 가게 이름의 다른 매장이 같은 `/pass` 제목을 내지 않는다', () => {
+  // 라이브 실측(sitemap 130건): `입주청소 30평대 (새집증후군 케어) 이용권 - 입주청소` 6건 · `이사청소 10평대 원룸 이용권 - 입주청소` 2건.
+  const LIVE = [
+    ['3083', '서울 강동구 구천면로42길 8'], ['3040', '강원특별자치도 강릉시 경강로 2165'], ['3047', '서울 강서구 화곡로 429'],
+    ['3062', '경기 수원시 영통구 영통로200번길 21'], ['2938', '서울 마포구 어울마당로 130'], ['2965', '서울 성동구 뚝섬로3길 11-5'],
+  ] as const
+
+  it('실측 6건이 전부 다른 제목 · 지역이 괄호로 붙는다', () => {
+    const titles = LIVE.map(([, addr]) => passDetailTitle('입주청소 30평대 (새집증후군 케어)', '입주청소', addr))
+    expect(new Set(titles).size).toBe(titles.length)
+    expect(titles[0]).toBe('입주청소 30평대 (새집증후군 케어) 이용권 - 입주청소 (서울 강동구)')
+  })
+
+  it('가게 이름이 이미 그 시군구를 말하면 되풀이하지 않는다', () => {
+    expect(passDetailTitle('한우 모둠', '송파한우정육식당', '서울 송파구 삼학사로 83')).toBe('한우 모둠 이용권 - 송파한우정육식당')
+  })
+
+  it('주소가 없거나 못 읽으면 종전과 byte-동일', () => {
+    expect(passDetailTitle('족발 세트', '가게')).toBe('족발 세트 이용권 - 가게')
+    expect(passDetailTitle('족발 세트', '가게', '주소 미상')).toBe('족발 세트 이용권 - 가게')
+    expect(passDetailTitle('족발 세트', '', '서울 마포구 어울마당로 130')).toBe('족발 세트 이용권 (서울 마포구) - 유어딜')
+  })
+
+  it('서버·클라가 주소를 함께 넘긴다 (한쪽만이면 Googlebot 과 Yeti 가 다른 제목)', () => {
+    expect(readCode('src/worker/utils/detail-ssr-meta.ts')).toContain('passDetailTitle(name, store, d.restaurant_address)')
+    const client = readCode('src/pages/GroupBuyDetailPage.tsx')
+    expect(client.match(/passDetailTitle\(detail\.name, detail\.restaurant_name, detail\.restaurant_address\)/g)).toHaveLength(3)
   })
 })

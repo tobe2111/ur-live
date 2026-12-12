@@ -199,7 +199,7 @@ export function buildDetailMeta(ssrPayload: string, origin: string, pathname: st
     }
 
     // 이용권/동네딜 (group-buy) — 인덱싱 + 풀 메타 + JSON-LD
-    const pageTitle = passDetailTitle(name, store)
+    const pageTitle = passDetailTitle(name, store, d.restaurant_address) // 🗺️ 2026-12-12 지역 꼬리 — 같은 가게명 6곳이 같은 제목이었다(detail-title.ts)
     // 🏪 2026-10-13 — 가게명이 상품명 앞에 그대로 든 경우 같은 말을 두 번 하지 않는다
     //   (실측 `/pass/2919`: `달빛한스푼 달빛한스푼 닭도리탕`). 판단은 SSOT 하나다 —
     //   `crawler-noscript` 가 교환권 목록에서 쓰던 그 규칙이고, 이 파일만 밖에 있었다.

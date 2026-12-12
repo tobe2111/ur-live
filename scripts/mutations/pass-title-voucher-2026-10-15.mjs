@@ -37,12 +37,14 @@ export default [
   },
   {
     name: '[pass-title] 꼬리를 가게 이름 대신 사이트 이름으로',
-    file: SSOT, find: '${store || siteName}`', replace: '${siteName}`', test: TEST,
+    // 🔁 2026-12-12 재조준 — 꼬리에 지역 괄호가 붙어 식이 둘로 갈렸다. 가게 이름 자리를 가리킨다.
+    file: SSOT, find: '`${head} - ${store}${region', replace: '`${head} - ${siteName}${region', test: TEST,
     why: '310건이 전부 같은 꼬리가 되어 가게 이름(로컬 질의의 핵심)을 검색 결과에서 잃는다.',
   },
   {
     name: '[pass-title] 사이트 이름을 접미사로 덧붙인다',
-    file: SSOT, find: '${store || siteName}`', replace: '${store || siteName} - 유어딜`', test: TEST,
+    // 🔁 2026-12-12 재조준 — 같은 이유. 가게 꼬리(지역 괄호 뒤)에 사이트 이름을 덧붙인다.
+    file: SSOT, find: "${store}${region ? ` (${region})` : ''}` :", replace: "${store}${region ? ` (${region})` : ''} - 유어딜` :", test: TEST,
     why: '제목이 23~35자라 사이트 이름을 더하면 검색 결과에서 잘린다(머리말 🔴).',
   },
   {
@@ -54,14 +56,14 @@ export default [
   },
   {
     name: '[pass-title] 서버가 제목을 손으로 조립한다',
-    file: SERVER, find: 'const pageTitle = passDetailTitle(name, store)',
+    file: SERVER, find: 'const pageTitle = passDetailTitle(name, store, d.restaurant_address)',
     replace: "const pageTitle = `${name} 이용권 - ${store || '유어딜'}`", test: TEST,
     why: '서버·클라 두 벌이 되어 Googlebot(JS 렌더)과 Yeti(서버 HTML)가 다른 제목을 본다 — 2026-10-14 에 값을 치른 그 클래스.',
   },
   {
     name: '[pass-title] 클라가 제목을 손으로 조립한다',
     // 🔁 2026-10-15 재조준 — 공유 카드도 같은 SSOT 를 쓰게 되어 두 곳에 맞는다. 앞 `<SEO` 줄로 가른다.
-    file: CLIENT, find: '<SEO\n        title={passDetailTitle(detail.name, detail.restaurant_name)}',
+    file: CLIENT, find: '<SEO\n        title={passDetailTitle(detail.name, detail.restaurant_name, detail.restaurant_address)}',
     replace: "<SEO\n        title={`${detail.name} 이용권 - ${detail.restaurant_name || '유어딜'}`}", test: TEST,
     why: '같은 두 벌 — 이쪽은 react-helmet 이라 Googlebot 만 본다.',
   },
