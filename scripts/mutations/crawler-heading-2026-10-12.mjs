@@ -37,8 +37,9 @@ export default [
     name: '🏷️#️⃣ 약관 제목에 시행일·판 번호가 섞여 들어간다',
     why: '제목이 "유어딜 이용약관 (시행 … · v1.0)" 이 되면 heading 이 문서 식별이 아니라 메타 덩어리가 된다',
     file: SRC,
-    find: "    return `<noscript>${h1Of(terms.title)}<p>시행 ${esc(terms.effective)} · v${esc(terms.version)}</p><ul>`",
-    replace: "    return `<noscript>${h1Of(`${terms.title} (시행 ${terms.effective} · v${terms.version})`)}<ul>`",
+    // 🔁 2026-12-12 재조준 — 약관 noscript 조립이 `utils/terms-noscript.ts` 로 갔고 제목은 호출자가 `h1Of` 로 넘긴다.
+    find: "if (terms) return termsNoscript(terms, h1Of(terms.title),",
+    replace: "if (terms) return termsNoscript(terms, h1Of(`${terms.title} (시행 ${terms.effective} · v${terms.version})`),",
     test: T,
   },
   {

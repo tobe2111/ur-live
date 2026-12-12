@@ -21,6 +21,9 @@ import { buildUrShortsFirstScreen } from '../../worker/utils/urshorts-first-scre
 import { buildRegionFirstScreen } from '../../worker/utils/region-first-screen'
 import { ushopMetaDescription } from '@/shared/seo/ushop-description'
 import { buildSellerSurfaceMeta } from '../../worker/utils/surface-ssr-meta'
+import { SELLER_TERMS } from '@/pages/terms/seller-terms-content'
+import { CONSUMER_TERMS } from '@/pages/terms/consumer-terms-content'
+import { surfaceCopyFor } from '@/shared/seo/surface-copy'
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 
@@ -188,5 +191,34 @@ describe('① 유어샵 설명이 진열을 말한다 (라이브 14~33자 → 80
     expect(readCode('src/worker/index.ts')).toContain('const cDesc = ushopMetaDescription(cName,')
     expect(readCode('src/pages/CuratorPage.tsx')).toContain('description={ushopMetaDescription(')
     expect(readCode('src/pages/SellerPublicPage.tsx')).toContain('description={ushopMetaDescription(')
+  })
+})
+
+describe('② 법정 문서 크롤러 본문이 실제 정책 글이다', () => {
+  const text = (h: string) => h.replace(/<[^>]+>/g, ' ').replace(/&quot;/g, '"').replace(/&amp;/g, '&').replace(/\s+/g, ' ').trim()
+
+  it('/privacy — 첫 문장이 처음부터 실리고(한가운데서 시작하지 않는다) 본문이 3천 자를 넘는다', () => {
+    const body = text(buildStaticSurfaceNoscript('/privacy'))
+    expect(body.length, `${body.length}자`).toBeGreaterThan(3000)
+    expect(body).toContain('유어팀(상호명: 유어팀, 대표자: 정지원, 이하 "회사")은 다음의 목적을 위하여 개인정보를 처리합니다.')
+    expect(surfaceCopyFor('/privacy')!.lines.some((l) => l.startsWith('처리하고 있는 개인정보는')), '문장 한가운데서 시작하는 줄이 돌아왔다').toBe(false)
+    for (const h of ['1. 개인정보의 처리 목적', '5. 개인정보처리의 위탁', '10. 권익침해 구제방법']) expect(body).toContain(h)
+  })
+
+  it('/terms/seller — 첫 화면이 없으니 noscript 가 문서 전문을 싣는다(문서 자체에서 파생)', () => {
+    const ns = buildStaticSurfaceNoscript('/terms/seller')
+    const body = text(ns)
+    expect(body.length, `${body.length}자`).toBeGreaterThan(2000)
+    for (const s of SELLER_TERMS.sections) {
+      expect(body).toContain(s.title)
+      for (const p of [...(s.paras ?? []), ...(s.items ?? [])]) expect(body).toContain(p)
+    }
+    expect((ns.match(/<h1>/g) || []).length).toBe(1)
+    expect(ns).toContain('<!--email_off-->') // 사업자 정보 줄의 이메일을 Cloudflare 가 가리지 않게
+  })
+
+  it('/terms(소비자) noscript 는 그대로 요약 — 전문은 서버 첫 화면이 그린다', () => {
+    const ns = buildStaticSurfaceNoscript('/terms')
+    for (const s of CONSUMER_TERMS.sections) for (const p of s.paras ?? []) expect(ns).not.toContain(p)
   })
 })

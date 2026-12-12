@@ -48,7 +48,7 @@ import { buildUrshortsNoscript } from './urshorts-noscript'
 import { surfaceCopyFor, lifeChildLinks } from '../../shared/seo/surface-copy'; import { landingFaqFor, landingLinks } from './landing-seo'
 import { CONSUMER_TERMS } from '../../pages/terms/consumer-terms-content'
 import { SELLER_TERMS } from '../../pages/terms/seller-terms-content'
-import type { TermsDoc } from '../../pages/terms/terms-types'
+import type { TermsDoc } from '../../pages/terms/terms-types'; import { termsNoscript } from './terms-noscript'
 // 🧾 행·글자 조립은 `crawler-noscript-rows.ts` 로 추출됐다(2026-10-14, 685줄 → 래칫 600 초과).
 //    `esc` 는 밖에서도 쓰므로(`urshorts-noscript.ts`) 여기서 다시 export 한다.
 import {
@@ -485,12 +485,7 @@ export function buildStaticSurfaceNoscript(pathname: string, ssrPayload?: string
   //   개정될 때 갈리고(문구 변경은 대표 확인 사항이다), 전문을 통째로 쏟으면 요약이 아니다.
   //   라이브 실측 `/terms` **15자**였다 — sitemap 이 제출하는 URL 인데 조항 제목조차 없었다.
   const terms: TermsDoc | null = path === '/terms' ? CONSUMER_TERMS : path === '/terms/seller' ? SELLER_TERMS : null
-  if (terms) {
-    const heads = terms.sections.map(x => x.title).filter(Boolean)
-    // 제목은 그 문서 자체의 `title` — 시행일·판 번호는 제목이 아니라 그 아래 한 줄로 둔다.
-    return `<noscript>${h1Of(terms.title)}<p>시행 ${esc(terms.effective)} · v${esc(terms.version)}</p><ul>`
-      + heads.map(h => `<li>${esc(h)}</li>`).join('') + '</ul></noscript>'
-  }
+  if (terms) return termsNoscript(terms, h1Of(terms.title), path === '/terms/seller') // ⚖️ 2026-12-12 판매자 약관은 첫 화면이 없어 전문(utils/terms-noscript.ts)
 
   // 🧭 시드가 없는 정적 표면(입점·소개 파트너·체험단·새 가게·지역 인덱스 …) — 라이브 실측
   //   **15~40자**였고 전부 sitemap 제출 URL 이다. 문구는 `shared/seo/surface-copy.ts` SSOT 이고

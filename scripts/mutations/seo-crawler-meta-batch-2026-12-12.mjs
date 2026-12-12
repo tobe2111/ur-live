@@ -53,4 +53,20 @@ export default [
     test: TEST,
     why: '식사 셋 + 기타 하나인 진열이 "식사 이용권 4개" 로 나간다(거짓 업종).',
   },
+  {
+    name: '[seo-1212] 판매자 약관 noscript 가 다시 조항 제목만',
+    file: 'src/worker/utils/crawler-noscript.ts',
+    find: "termsNoscript(terms, h1Of(terms.title), path === '/terms/seller')",
+    replace: 'termsNoscript(terms, h1Of(terms.title), false)',
+    test: TEST,
+    why: '라이브 /terms/seller 크롤러 본문 222자(조항 제목 목록뿐) — 약관 내용이 한 줄도 없었다.',
+  },
+  {
+    name: '[seo-1212] /privacy 첫 문장을 다시 한가운데부터',
+    file: 'src/shared/seo/surface-copy.ts',
+    find: "'유어팀(상호명: 유어팀, 대표자: 정지원, 이하 \"회사\")은 다음의 목적을 위하여 개인정보를 처리합니다. 처리하고",
+    replace: "'처리하고",
+    test: TEST,
+    why: '라이브 /privacy 크롤러 본문이 문장 한가운데(`처리하고 있는 개인정보는…`)서 시작했다.',
+  },
 ]

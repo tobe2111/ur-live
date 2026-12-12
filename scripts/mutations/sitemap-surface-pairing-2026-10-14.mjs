@@ -48,8 +48,9 @@ export default [
   {
     name: '🔗 R3 — 제출 중인 표면의 본문 출처를 없앤다 (/privacy)',
     file: SSOT,
-    find: "  '/privacy': {\n    lines: [",
-    replace: "  '/privacy-DISABLED': {\n    lines: [",
+    // 🔁 2026-12-12 재조준 — 키 아래에 출처 주석이 들어왔다.
+    find: "  '/privacy': {\n    // ⚖️ 2026-12-12",
+    replace: "  '/privacy-DISABLED': {\n    // ⚖️ 2026-12-12",
     test: TEST,
     why:
       '`/privacy` 는 시드 기반이 아니라 `surface-copy` 항목이 **유일한** 출처다 — 키가 어긋나면 ' +
