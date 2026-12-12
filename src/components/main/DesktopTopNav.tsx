@@ -18,7 +18,7 @@ import { hasConsumerSession } from '@/utils/auth'
 import { sellerEntryPath } from '@/utils/seller-entry'
 import { isWholesaleSurface } from '@/utils/domain'
 import { hasOwnHeaderPc, isFullBleedPcPath } from '@/shared/pc-fullbleed'
-import { LIVE_COMMERCE_SUSPENDED, SHOPPING_TAB_HIDDEN } from '@/shared/feature-flags'
+import { LIVE_COMMERCE_SUSPENDED, SHOPPING_TAB_HIDDEN, SHIPPING_DEALS_OPEN } from '@/shared/feature-flags'
 import { useLinkshopPath } from '@/hooks/useLinkshopPath'
 import UrDealLogo from '@/components/brand/UrDealLogo'
 import { ShortsIcon } from '@/components/icons/urdeal-icons'
@@ -131,6 +131,8 @@ export default function DesktopTopNav() {
     { icon: HomeIcon, label: t('nav.home', { defaultValue: '홈' }), path: '/' },
     { icon: GiftBoxIcon, label: t('nav.vouchers', { defaultValue: '교환권' }), path: '/vouchers' },
     { icon: DongneDealIcon, label: t('nav.dongnedeal', { defaultValue: '동네딜' }), path: '/map' },
+    // 📦 2026-12-12 배송 공구(택배 기간 한정 특가) — 서버 첫 화면 `PC_TOPNAV_SERVICES` 와 같은 자리·같은 라벨.
+    ...(SHIPPING_DEALS_OPEN ? [{ icon: BagIcon, label: t('nav.shippingDeals', { defaultValue: '배송 공구' }), path: '/shipping-deals' }] : []),
     ...(SHOPPING_TAB_HIDDEN ? [] : [{ icon: BagIcon, label: t('nav.shop', { defaultValue: '쇼핑' }), path: '/browse' }]),
     { icon: UrShopIcon, label: t('nav.linkshop', { defaultValue: '유어샵' }), path: linkshopPath },
     { icon: BookOpen, label: t('nav.blog', { defaultValue: '블로그' }), path: '/blog' },

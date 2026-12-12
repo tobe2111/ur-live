@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import { formatNumber } from '@/utils/format'
 import { priceDisplay } from '@/shared/price-display'
@@ -10,11 +11,13 @@ interface ProductHeaderProps {
   sellerName?: string;
   sellerId?: number | string;
   soldCount?: number;
+  /** 📦 2026-12-12 가격 바로 위 한 줄(배송 공구 특가 · 남은 시간). 없으면 안 그린다. */
+  priceNote?: ReactNode;
   reviewCount?: number;
   avgRating?: number;
 }
 
-export function ProductHeader({ name, price, originalPrice, discountRate, sellerName, sellerId, soldCount, reviewCount, avgRating }: ProductHeaderProps) {
+export function ProductHeader({ name, price, originalPrice, discountRate, sellerName, sellerId, soldCount, reviewCount, avgRating, priceNote }: ProductHeaderProps) {
   const formatPrice = (p: number) => new Intl.NumberFormat('ko-KR').format(p)
   // 💸 2026-10-14: 할인율 규칙 사본 제거 — SSOT 경유(결과 동일, 갈릴 수가 없어진다).
   const { showOriginal: hasDiscount, discount: displayDiscount, originalPrice: strikePrice } = priceDisplay({ price, original_price: originalPrice, discount_rate: discountRate })
@@ -68,8 +71,9 @@ export function ProductHeader({ name, price, originalPrice, discountRate, seller
           </div>
         )}
 
+        {priceNote && <div className="mt-5">{priceNote}</div>}
         {/* v4 Price cluster */}
-        <div className="flex items-baseline gap-2 mt-5">
+        <div className={`flex items-baseline gap-2 ${priceNote ? 'mt-1' : 'mt-5'}`}>
           {/* 🔴 할인율은 `text-sale`(SSOT) — `red-500`(#EF4444)은 다크 값이 없어 다크 카드 위에서
               대비가 무너진다(2026-09 `--sale` 토큰이 생긴 이유가 정확히 그 사고다). */}
           {displayDiscount > 0 && (
