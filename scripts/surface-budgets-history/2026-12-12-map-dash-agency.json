@@ -1,0 +1,12 @@
+{
+  "date": "2026-12-12",
+  "reason": "2026-12-12 SEO 메타 보강 2차: map·dash:agency 가 경계(+1.5)에 걸림 — 같은 공용 설명 문구(lz-common/app-utils)",
+  "surfaces": [
+    "map",
+    "dash:agency"
+  ],
+  "changes": [
+    "map: 231.3 → 232.8 KB (+1.5, 허용 1.5) · 늘어난 것: lz-common.js +1.2, app-utils.js +0.3",
+    "dash:agency: 164.6 → 166.2 KB (+1.5, 허용 1.5) · 늘어난 것: app-utils.js +1.2"
+  ]
+}
