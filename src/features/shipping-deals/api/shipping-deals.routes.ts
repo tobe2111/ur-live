@@ -20,6 +20,7 @@ import { resolveGbStatus, type GbSession } from '../../../shared/gb-session'
 import { isShippingDealProduct } from '../../../shared/shipping-deals'
 import { intParam } from '../../../shared/pagination'
 import { chunkForBinds } from '../../../shared/db/d1-binds'
+import { publicCache } from '../../../worker/middleware/edge-cache'
 
 const app = new Hono<{ Bindings: Env }>()
 
@@ -38,7 +39,7 @@ function discountPct(orig: number, price: number): number {
 }
 
 // GET / — 목록. 진행 중은 마감 임박 순, 곧 시작은 시작 순.
-app.get('/', async (c) => {
+app.get('/', publicCache(60), async (c) => { // 사람마다 다르지 않다(링크 전용은 목록에서 뺀다)
   try {
     const db = c.env.DB
     const limit = Math.min(60, Math.max(1, intParam(c.req.query('limit'), 40)))
@@ -48,8 +49,6 @@ app.get('/', async (c) => {
       "SELECT DISTINCT product_id FROM product_supply_meta WHERE key = 'gb_mode' AND value IN ('live','scheduled')",
     ).all<{ product_id: number }>().catch(() => ({ results: [] as Array<{ product_id: number }> }))
     const ids = (idRows.results || []).map(r => Number(r.product_id)).filter(n => Number.isFinite(n) && n > 0).slice(0, 300)
-    c.header('Cache-Control', 'public, max-age=30')
-    c.header('CDN-Cache-Control', 'public, max-age=60')
     if (ids.length === 0) return c.json({ success: true, data: { live: [], upcoming: [] } })
 
     const scope = await mainScopeFor(db, 'products', 'p')

@@ -36,7 +36,7 @@ export default function ShippingDealRow({ deal, upcoming = false, nowMs }: { dea
   return (
     <Link
       to={`/products/${deal.product_id}`}
-      className="flex gap-4 py-4 border-b border-rule last:border-b-0 active:opacity-80"
+      className="flex gap-3 py-4 border-b border-rule last:border-b-0 active:opacity-80"
     >
       <div className="relative w-24 h-24 shrink-0 overflow-hidden rounded-xl bg-gray-100 dark:bg-white/[0.06]">
         {deal.image_url && (
@@ -55,8 +55,8 @@ export default function ShippingDealRow({ deal, upcoming = false, nowMs }: { dea
       </div>
       <div className="min-w-0 flex-1">
         {deal.seller_name && <p className="text-[12px] text-gray-500 dark:text-gray-400 truncate">{deal.seller_name}</p>}
-        <p className="mt-0.5 text-[15px] font-medium text-gray-900 dark:text-white line-clamp-2">{deal.name}</p>
-        <div className="mt-1 flex items-baseline gap-1.5">
+        <p className="mt-1 text-[15px] font-medium text-gray-900 dark:text-white line-clamp-2">{deal.name}</p>
+        <div className="mt-1 flex items-baseline gap-2">
           {deal.discount_pct > 0 && <span className="text-[16px] font-bold text-sale">{deal.discount_pct}%</span>}
           <span className="text-[16px] font-bold text-gray-900 dark:text-white">{formatNumber(deal.price)}원</span>
           {deal.original_price > deal.price && (

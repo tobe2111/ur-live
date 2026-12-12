@@ -49,7 +49,7 @@ export default function ShippingDealsPage() {
         {isError ? (
           <div className="py-16 text-center">
             <p className="text-[15px] text-gray-600 dark:text-gray-300">목록을 불러오지 못했어요</p>
-            <button onClick={() => refetch()} className="mt-4 h-11 px-6 rounded-full bg-brand text-white text-[15px] font-medium active:opacity-90">다시 시도</button>
+            <button onClick={() => refetch()} className="mt-5 h-11 px-6 rounded-full bg-brand text-white text-[15px] font-medium active:opacity-90">다시 시도</button>
           </div>
         ) : live.length === 0 && upcoming.length === 0 ? (
           <div className="py-16 text-center">
@@ -64,7 +64,7 @@ export default function ShippingDealsPage() {
               </section>
             )}
             {upcoming.length > 0 && (
-              <section aria-label="곧 시작" className="mt-6">
+              <section aria-label="곧 시작" className="mt-8">
                 <h2 className="text-[16px] font-semibold text-gray-900 dark:text-white">곧 시작</h2>
                 {upcoming.map(d => <ShippingDealRow key={d.product_id} deal={d} upcoming nowMs={nowMs} />)}
               </section>
