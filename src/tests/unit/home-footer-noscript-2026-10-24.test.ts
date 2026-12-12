@@ -56,6 +56,6 @@ describe('홈 크롤러 푸터 = 화면 푸터', () => {
 
   it('③ 워커 홈 분기가 첫 화면·폴백 둘 다에 붙인다', () => {
     expect(WORKER).toMatch(/setInnerContent\(\(homeFirst \|\| urdealLoaderHtml\) \+ homeFooterNoscript\(\)/)
-    expect(WORKER).toMatch(/import \{ homeFooterNoscript \} from '\.\/utils\/home-footer-noscript'/)
+    expect(WORKER).toMatch(/import \{ homeFooterNoscript(?:, siteFooterNoscriptFor)? \} from '\.\/utils\/home-footer-noscript'/) // 🔁 2026-12-12 지역 화면 푸터 도우미가 같은 줄에
   })
 })

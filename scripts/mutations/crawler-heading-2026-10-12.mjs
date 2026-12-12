@@ -29,8 +29,8 @@ export default [
     name: '🏷️#️⃣ /about 이 제목을 안 낸다',
     why: '브랜드 설명 표면이 문단만 남는다',
     file: SRC,
-    find: "    return lines ? `<noscript>${h1Of(CONSUMER_SURFACE_SEO[path]?.crumb)}${lines}</noscript>` : ''",
-    replace: "    return lines ? `<noscript>${lines}</noscript>` : ''",
+    find: "    return lines ? `<noscript>${h1Of(CONSUMER_SURFACE_SEO[path]?.crumb)}${lines}${childLinksHtml(path)}</noscript>` : ''",
+    replace: "    return lines ? `<noscript>${lines}${childLinksHtml(path)}</noscript>` : ''",
     test: T,
   },
   {

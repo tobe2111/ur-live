@@ -31,6 +31,8 @@ import { BLOG_LIST_DESCRIPTION } from '@/shared/seo/blog-list-seo'
 import { voucherFacetNoscript } from '../../worker/utils/crawler-noscript'
 import { voucherFacetPath } from '@/shared/seo/voucher-facet'
 import { buildStayDetailMeta } from '../../worker/utils/detail-ssr-meta'
+import { landingLinks } from '../../worker/utils/landing-seo'
+import { siteFooterNoscriptFor } from '../../worker/utils/home-footer-noscript'
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 
@@ -303,5 +305,47 @@ describe('③-2 교환권 facet 크롤러 요약이 카테고리마다 다르다
     // 기본 `/vouchers` 는 종전 그대로(링크 목록만)
     expect(voucherFacetNoscript('/vouchers')).not.toContain('<p>')
     expect(readCode('src/worker/index.ts')).toContain('voucherFacetNoscript(url.pathname, url.search)')
+  })
+})
+
+describe('④ 0건이던 내부 링크 — 화면에 실제로 있는 링크만 크롤러 문서에 (라이브: /about·/faq·/privacy·/terms/seller 로 가는 링크가 홈 하나뿐)', () => {
+  const footer = readCode('src/components/main/SiteFooter.tsx')
+  const cases: Array<[string, string, (h: string) => string]> = [
+    ['/introduce', 'src/pages/IntroducePage.tsx', h => `navigate('${h}')`],
+    ['/join', 'src/pages/JoinChoicePage.tsx', h => `to="${h}"`],
+    ['/about', 'src/pages/AboutServicePage.tsx', h => `to="${h}"`],
+  ]
+  it.each(cases)('%s — 링크마다 그 화면 소스에 같은 목적지가 있다', (p, file, pat) => {
+    const page = readCode(file)
+    const links = landingLinks(p)
+    expect(links.length).toBeGreaterThan(0)
+    const html = buildStaticSurfaceNoscript(p)
+    for (const l of links) {
+      expect(page, `${p} 화면에 없는 링크를 크롤러에게만 준다: ${l.href}`).toContain(pat(l.href))
+      expect(html).toContain(`<a href="${l.href}">`)
+    }
+  })
+
+  it('지역 허브·시도·시군구 — 화면이 그리는 SiteFooter 를 홈과 같은 푸터 noscript 로', () => {
+    expect(readCode('src/pages/region/RegionPage.tsx')).toContain('<SiteFooter />')
+    expect(readCode('src/pages/region/RegionIndexPage.tsx')).toContain('<SiteFooter />')
+    for (const p of ['/region', '/region/서울', '/region/서울/강남구']) {
+      const ns = siteFooterNoscriptFor(p)
+      for (const h of ['/about', '/faq', '/privacy', '/terms/seller']) expect(ns, p).toContain(`href="${h}"`)
+      for (const m of ns.matchAll(/href="([^"]+)"/g)) expect(footer, `푸터에 없는 링크: ${m[1]}`).toContain(`href="${m[1]}"`)
+    }
+    // 푸터를 안 그리는 화면에는 안 준다(크롤러 전용 링크 = 클로킹)
+    for (const p of ['/faq', '/blog', '/stays', '/vouchers', '/regional', '/region/a/b/c']) expect(siteFooterNoscriptFor(p), p).toBe('')
+    const w = readCode('src/worker/index.ts')
+    expect(w).toContain('const regionNs = buildStaticSurfaceNoscript(url.pathname, crawlerPayload) + siteFooterNoscriptFor(url.pathname);')
+    // 괄호가 빠지면 `+` 가 `||` 보다 먼저 묶여 허브(앞 항이 참)에서 푸터가 조용히 빠진다
+    expect(w).toContain('const staticNs = (buildStaticSurfaceNoscript(url.pathname, crawlerPayload) || (')
+    expect(w).toContain("buildLifeBizNoscript(ssrPayload) : '')) + siteFooterNoscriptFor(url.pathname);")
+  })
+
+  it('/gdpr 은 크롤러에게만 주지 않는다 (소비자 화면에 그 링크가 없다)', () => {
+    for (const p of ['/introduce', '/join', '/about']) expect(landingLinks(p).map(l => l.href)).not.toContain('/gdpr')
+    expect(siteFooterNoscriptFor('/region')).not.toContain('/gdpr')
+    expect(footer).not.toContain('href="/gdpr"')
   })
 })

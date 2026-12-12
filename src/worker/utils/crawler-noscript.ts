@@ -478,7 +478,7 @@ export function buildStaticSurfaceNoscript(pathname: string, ssrPayload?: string
 
   if (path === '/about') {
     const lines = CONCEPT_ABOUT_LINES.map(l => `<p>${esc(l)}</p>`).join('')
-    return lines ? `<noscript>${h1Of(CONSUMER_SURFACE_SEO[path]?.crumb)}${lines}</noscript>` : ''
+    return lines ? `<noscript>${h1Of(CONSUMER_SURFACE_SEO[path]?.crumb)}${lines}${childLinksHtml(path)}</noscript>` : '' // 🔗 2026-12-12 머리의 입점·소개 링크(landing-seo)
   }
 
   // ⚖️ 약관은 **그 문서 자체에서 파생**한다 — 제목 · 시행일 · 조항 제목. 손으로 요약을 쓰면
