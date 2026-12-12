@@ -7167,6 +7167,26 @@
       "liveHint": "Se actualiza en cuanto la tienda lo escanea",
       "phoneWord": "teléfono",
       "addressWord": "dirección"
+    },
+    "callBooking": {
+      "saveFail": "No se pudo guardar. Inténtalo de nuevo en un momento",
+      "titleSet": "Visita reservada para {{when}}",
+      "title": "Reserva antes de tu visita",
+      "descSet": "Te avisaremos el día anterior. Si cambia la fecha, avisa primero al local.",
+      "desc": "Llama al local para fijar una fecha y muestra tu QR al llegar.",
+      "callAgain": "Llamar al local",
+      "call": "Llamar al local para reservar",
+      "noPhone": "Este local no tiene teléfono registrado. Consulta el contacto en la información del local.",
+      "date": "Fecha de visita",
+      "time": "Hora de visita (opcional)",
+      "saved": "Fecha de la visita guardada",
+      "saveDate": "Guardar esta fecha",
+      "change": "Cambiar fecha",
+      "addDate": "Anotar la fecha reservada",
+      "share": "Que el local pueda llamarme primero (compartir mi número)",
+      "shareNote": "El local solo lo verá hasta el día siguiente a tu visita.",
+      "shareOn": "El local ya puede ver tu número",
+      "shareOff": "El local ya no puede ver tu número"
     }
   },
   "pass": {
@@ -7179,6 +7199,8 @@
       "validity": "Validez",
       "validityValue": "12 meses desde la compra",
       "expiryMax": "hasta 12 meses desde la compra",
+      "callBookingTitle": "Requiere reserva",
+      "callBookingDesc": "Tras la compra, llama al local para fijar la fecha. El botón de llamada aparece justo después de comprar.",
       "unusableDatesTitle": "No se puede usar el"
     },
     "seller": {
