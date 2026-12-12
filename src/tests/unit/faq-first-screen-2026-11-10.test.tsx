@@ -110,7 +110,7 @@ describe('⑤ PC · 배선', () => {
   it('워커 분기(UA 는 빌더 인자) · 첫 화면 CSS 자격 폰·PC · 표면 faq ↔ 생성기', () => {
     const w = readFileSync('src/worker/index.ts', 'utf8') // ⚠️ worker/index.ts 엔 stripComments 금지(source-text 머리말)
     expect(w).toContain("url.pathname === '/faq') { const faqFirst = buildFaqFirstScreen(urdealLoaderHtml, shouldRenderMobileFirstScreen(c.req.header('user-agent')))")
-    expect(w).toContain('el.setInnerContent(faqFirst + faqNs, { html: true })')
+    expect(w).toContain('el.setInnerContent(joinFirstScreenNoscript(faqFirst, faqNs), { html: true })')
     expect(firstScreenApplies('/faq', PHONE)).toBe(true); expect(firstScreenApplies('/faq/', PHONE)).toBe(true); expect(firstScreenApplies('/faq', PC)).toBe(true)
     expect(firstScreenApplies('/faq/x', PHONE)).toBe(false)
     expect(criticalSurfaceOf('/faq')).toBe('faq'); expect(criticalCssFor('/faq', 'FULL', 'HOME', { faq: 'F' })).toBe('F')

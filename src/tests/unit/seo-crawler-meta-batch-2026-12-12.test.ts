@@ -13,6 +13,12 @@ import { describe, it, expect } from 'vitest'
 import { clipMetaDescription, META_DESC_CLIP } from '@/utils/meta-description-pad'
 import { passDetailDescription } from '@/shared/seo/detail-description'
 import { passDetailTitle } from '@/shared/seo/detail-title'
+import { joinFirstScreenNoscript } from '../../worker/utils/first-screen-join'
+import { buildStaticSurfaceNoscript } from '../../worker/utils/crawler-noscript'
+import { buildFaqFirstScreen } from '../../worker/utils/faq-first-screen'
+import { buildLegalFirstScreen } from '../../worker/utils/legal-first-screen'
+import { buildUrShortsFirstScreen } from '../../worker/utils/urshorts-first-screen'
+import { buildRegionFirstScreen } from '../../worker/utils/region-first-screen'
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 
@@ -94,5 +100,48 @@ describe('⑥-1 같은 가게 이름의 다른 매장이 같은 `/pass` 제목�
     expect(readCode('src/worker/utils/detail-ssr-meta.ts')).toContain('passDetailTitle(name, store, d.restaurant_address)')
     const client = readCode('src/pages/GroupBuyDetailPage.tsx')
     expect(client.match(/passDetailTitle\(detail\.name, detail\.restaurant_name, detail\.restaurant_address\)/g)).toHaveLength(3)
+  })
+})
+
+describe('⑥-2 첫 화면 + 크롤러 요약을 합친 문서에 제목(h1)이 정확히 하나', () => {
+  const h1Count = (html: string) => (html.match(/<h1[\s>]/g) || []).length
+  const LOADER = '<div style="min-height:100dvh"></div>'
+  const SHORTS = JSON.stringify({ success: true, data: [{ video_id: 'abcdefghijk', title: '맛집 소개', product_id: 10, product_name: '돈까스', store_name: '가게', price: 9000 }] })
+  const cases: Array<[string, string, string | null]> = [
+    ['/faq', buildFaqFirstScreen(LOADER), null],
+    ['/terms', buildLegalFirstScreen('/terms', LOADER), null],
+    ['/refund', buildLegalFirstScreen('/refund', LOADER), null],
+    ['/region/서울', buildRegionFirstScreen('/region/서울', null, LOADER), null],
+    ['/urshorts', buildUrShortsFirstScreen(SHORTS, LOADER), SHORTS],
+  ]
+
+  it('검사 대상 첫 화면이 실제로 제목을 그린다 (빈 표면으로 통과하지 않게)', () => {
+    expect(cases.length).toBeGreaterThanOrEqual(5)
+    for (const [p, first] of cases) expect(h1Count(first), `${p} 첫 화면 h1`).toBe(1)
+  })
+
+  it.each(cases)('%s — 실측 결함(h1 둘)이 사라진다', (path, first, seed) => {
+    const ns = buildStaticSurfaceNoscript(path, seed)
+    expect(h1Count(first + ns), `${path} 종전 조립(재현)`).toBeGreaterThanOrEqual(h1Count(ns) > 0 ? 2 : 1)
+    expect(h1Count(joinFirstScreenNoscript(first, ns)), `${path} 합친 문서`).toBe(1)
+  })
+
+  it('noscript 의 나머지 본문은 byte 그대로 · 제목뿐이면 빈 noscript 를 남기지 않는다', () => {
+    expect(joinFirstScreenNoscript('<h1>가</h1>', '<noscript><h1>나</h1><p>본문</p></noscript>')).toBe('<h1>가</h1><noscript><p>본문</p></noscript>')
+    expect(joinFirstScreenNoscript('<h1 class="x">가</h1>', '<noscript><h1>나</h1></noscript>')).toBe('<h1 class="x">가</h1>')
+  })
+
+  it('첫 화면에 제목이 없으면 종전과 byte-동일 (noscript 제목이 유일한 제목)', () => {
+    const ns = '<noscript><h1>지도</h1><p>본문</p></noscript>'
+    expect(joinFirstScreenNoscript('<div>지도 껍데기</div>', ns)).toBe('<div>지도 껍데기</div>' + ns)
+    expect(joinFirstScreenNoscript('<h2>소제목</h2>', ns)).toBe('<h2>소제목</h2>' + ns)
+  })
+
+  it('워커의 아홉 조립 자리가 전부 이 함수를 거친다 (맨 + 로 되돌아가지 않는다)', () => {
+    const idx = readCode('src/worker/index.ts')
+    for (const v of ['stays', 'region', 'life', 'shorts', 'map', 'search', 'faq', 'legal', 'landing']) {
+      expect(idx, `${v} 조립`).toContain(`joinFirstScreenNoscript(${v}First, ${v}Ns)`)
+      expect(idx, `${v} 맨 + 조립`).not.toContain(`${v}First + ${v}Ns`)
+    }
   })
 })

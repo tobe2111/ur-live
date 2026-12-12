@@ -135,7 +135,7 @@ describe('④ PC · 배선', () => {
     const w = readFileSync('src/worker/index.ts', 'utf8') // ⚠️ worker/index.ts 엔 stripComments 금지(source-text 머리말)
     expect(w).toContain("import { buildLegalFirstScreen, legalPathOf } from './utils/legal-first-screen';")
     expect(w).toContain("else if (legalPathOf(url.pathname)) { const legalFirst = buildLegalFirstScreen(legalPathOf(url.pathname)!, urdealLoaderHtml, shouldRenderMobileFirstScreen(c.req.header('user-agent')) ? undefined : url.pathname);")
-    expect(w).toContain('el.setInnerContent(legalFirst + legalNs, { html: true })')
+    expect(w).toContain('el.setInnerContent(joinFirstScreenNoscript(legalFirst, legalNs), { html: true })')
   })
   it('판정 — 두 경로만(약관 하위 문서는 아니다)', () => {
     expect(legalPathOf('/refund')).toBe('/refund'); expect(legalPathOf('/terms/')).toBe('/terms')
