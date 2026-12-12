@@ -36,6 +36,14 @@ export type DetailMeta = {
   /** 🗓️ 2026-12-08 매주 쉬는 요일(0=일 … 6=토) — 화면이 "매주 수·목" 한 줄로 그린다. */
   unusable_weekdays: number[]
   /**
+   * 🎯 2026-12-12 추첨(응모형) 상품인가 — `product_supply_meta.fcfs_enabled='1'`. 상세 화면이 응모 칸 자리를
+   * **미리 비워 두는** 데만 쓴다(응모 수·마감은 종전대로 `/api/fcfs/:id`). 없으면 그 칸이 응답 도착 때
+   * 100px 로 끼어들어 아래가 통째로 밀렸다(라이브 `/pass/3066` CLS 0.037).
+   * `fcfs_deadline` 은 빈 칸의 글자 줄 수(마감 문구는 한 줄)를 맞추는 데만 쓴다. 추첨 상품이 아니면 null.
+   */
+  fcfs_enabled: boolean
+  fcfs_deadline: string | null
+  /**
    * 📰 2026-11-13 '다녀온 사람들' 공개 글·영상 제목 최대 5개 — 검색 크롤러 본문(`buildDetailNoscript`)의 재료.
    * 실측: `/pass/2919` 크롤러 본문이 173자였다(설명 = 상품명이라 반복 제거됨). 가게마다 이미 모아 둔 실제 후기 제목이
    * 가장 큰 고유 텍스트다(가게 이름 + 동네 + 메뉴). 없으면 빈 배열.
@@ -104,5 +112,7 @@ export async function buildDetailMeta(
     call_booking: meta?.call_booking === '1',
     unusable_dates: normalizeUnusableDates(meta?.[UNUSABLE_DATES_META_KEY] ?? ''),
     unusable_weekdays: normalizeUnusableWeekdays(meta?.[UNUSABLE_WEEKDAYS_META_KEY] ?? ''),
+    fcfs_enabled: meta?.fcfs_enabled === '1',
+    fcfs_deadline: meta?.fcfs_enabled === '1' && meta?.fcfs_deadline ? String(meta.fcfs_deadline) : null,
   }
 }
