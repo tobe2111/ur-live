@@ -1,0 +1,132 @@
+# 🧮 운영 숫자 점검 — AI 사용 없이 도는 프로그램 (2026-12-12 대표 *"토큰 안들고도 할 수 있는 것들은 토큰 안쓰고도 되게끔"*)
+#
+# 숫자만 보던 AI 예약 작업 5개를 대신한다(사용 한도에 걸려 계속 실패하던 것들):
+#   유어딜 매일 오류 점검 · 유어딜 영업 일일 보고(숫자 부분) · 정산일 점검(목) · 손님 화면 실측(목) · 기능 상태·문서 대조(화)
+#
+# 🔒 읽기 전용(D1 은 SELECT 만 — scripts/ops-checks/lib.mjs 가 보내기 전에 막는다) · 고객 발송 없음.
+# 🔒 이 레포는 공개라 Actions 로그도 공개다 — 숫자·금액·오류 원문은 로그에 안 찍고 내부 메일로만 보낸다.
+# 📬 메일: 문제가 있을 때만(영업 숫자는 매일 한 통). 비밀값 SMTP_USER · SMTP_PASS · REPORT_TO 가 필요하다.
+#    없으면 그 단계가 빨갛게 끝나 GitHub 실패 알림이 대신 울린다.
+# ▶️ 머지되면 push 로 한 번 돌아 첫 실행을 확인한다. 손으로는 Actions → Ops checks → Run workflow.
+name: Ops checks
+
+on:
+  schedule:
+    - cron: '0 23 * * *'   # 매일 08:00 KST — 오류 점검 + 영업 숫자
+    - cron: '20 5 * * 2'   # 화 14:20 KST — 기능 상태·문서 대조
+    - cron: '0 1 * * 4'    # 목 10:00 KST — 정산일 점검
+    - cron: '10 6 * * 4'   # 목 15:10 KST — 손님 화면 실측
+  push:
+    branches: [main]
+    paths:
+      - 'scripts/ops-checks/**'
+      - '.github/workflows/ops-checks.yml'
+  workflow_dispatch:
+    inputs:
+      check:
+        description: '어떤 점검을 돌릴까요'
+        type: choice
+        default: all
+        options: [all, daily, sales, docs, settlement, screen]
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: ops-checks-${{ github.event.schedule || github.event_name }}
+  cancel-in-progress: false
+
+jobs:
+  daily:
+    if: github.event.schedule == '0 23 * * *' || (github.event_name != 'schedule' && (github.event.inputs.check || 'all') == 'all') || github.event.inputs.check == 'daily'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: '22' }
+      - name: 매일 오류 점검
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          OPS_REPORT_PATH: ops-report.json
+        run: node scripts/ops-checks/daily-errors.mjs
+      - name: 메일
+        if: success() || failure()
+        env: { SMTP_USER: '${{ secrets.SMTP_USER }}', SMTP_PASS: '${{ secrets.SMTP_PASS }}', REPORT_TO: '${{ secrets.REPORT_TO }}', OPS_REPORT_PATH: ops-report.json }
+        run: python3 scripts/ops-checks/send-report.py
+
+  sales:
+    if: github.event.schedule == '0 23 * * *' || (github.event_name != 'schedule' && (github.event.inputs.check || 'all') == 'all') || github.event.inputs.check == 'sales'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: '22' }
+      - name: 영업 숫자
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          OPS_REPORT_PATH: ops-report.json
+        run: node scripts/ops-checks/sales-numbers.mjs
+      - name: 메일
+        if: success() || failure()
+        env: { SMTP_USER: '${{ secrets.SMTP_USER }}', SMTP_PASS: '${{ secrets.SMTP_PASS }}', REPORT_TO: '${{ secrets.REPORT_TO }}', OPS_REPORT_PATH: ops-report.json }
+        run: python3 scripts/ops-checks/send-report.py
+
+  docs:
+    if: github.event.schedule == '20 5 * * 2' || (github.event_name != 'schedule' && (github.event.inputs.check || 'all') == 'all') || github.event.inputs.check == 'docs'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 400 }
+      - uses: actions/setup-node@v4
+        with: { node-version: '22' }
+      - name: 기능 상태·문서 대조
+        env: { OPS_REPORT_PATH: ops-report.json }
+        run: node scripts/ops-checks/weekly-docs.mjs
+      - name: 메일
+        if: success() || failure()
+        env: { SMTP_USER: '${{ secrets.SMTP_USER }}', SMTP_PASS: '${{ secrets.SMTP_PASS }}', REPORT_TO: '${{ secrets.REPORT_TO }}', OPS_REPORT_PATH: ops-report.json }
+        run: python3 scripts/ops-checks/send-report.py
+
+  settlement:
+    if: github.event.schedule == '0 1 * * 4' || (github.event_name != 'schedule' && (github.event.inputs.check || 'all') == 'all') || github.event.inputs.check == 'settlement'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: '22' }
+      - name: 정산일 점검 (읽기만)
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          OPS_REPORT_PATH: ops-report.json
+        run: node scripts/ops-checks/settlement-day.mjs
+      - name: 메일
+        if: success() || failure()
+        env: { SMTP_USER: '${{ secrets.SMTP_USER }}', SMTP_PASS: '${{ secrets.SMTP_PASS }}', REPORT_TO: '${{ secrets.REPORT_TO }}', OPS_REPORT_PATH: ops-report.json }
+        run: python3 scripts/ops-checks/send-report.py
+
+  screen:
+    if: github.event.schedule == '10 6 * * 4' || (github.event_name != 'schedule' && (github.event.inputs.check || 'all') == 'all') || github.event.inputs.check == 'screen'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: '22', cache: npm }
+      - run: npm ci --no-audit --no-fund
+      - run: npx playwright install --with-deps chromium
+      - name: 손님 화면 실측
+        env: { OPS_REPORT_PATH: ops-report.json }
+        run: node scripts/ops-checks/weekly-screen.mjs
+      - name: 메일
+        if: success() || failure()
+        env: { SMTP_USER: '${{ secrets.SMTP_USER }}', SMTP_PASS: '${{ secrets.SMTP_PASS }}', REPORT_TO: '${{ secrets.REPORT_TO }}', OPS_REPORT_PATH: ops-report.json }
+        run: python3 scripts/ops-checks/send-report.py
