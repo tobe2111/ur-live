@@ -40,7 +40,7 @@ export default function ShippingDealBanner({ deal }: { deal: ShippingDealSession
   const left = remainingLabel(deal.deadline, Date.now())
   return (
     <p className="text-[13px] text-gray-600 dark:text-gray-300">
-      <span className="font-medium text-brand dark:text-[#4D8DF5]">배송 공구 특가</span>
+      <span className="font-medium text-brand-text">배송 공구 특가</span>
       {left && <span> · {left}</span>}
     </p>
   )

@@ -38,7 +38,7 @@ export default function ShippingDealRow({ deal, upcoming = false, nowMs }: { dea
       to={`/products/${deal.product_id}`}
       className="flex gap-4 py-4 border-b border-rule last:border-b-0 active:opacity-80"
     >
-      <div className="relative w-24 h-24 shrink-0 overflow-hidden rounded-xl bg-gray-100 dark:bg-[#1D1F29]">
+      <div className="relative w-24 h-24 shrink-0 overflow-hidden rounded-xl bg-gray-100 dark:bg-white/[0.06]">
         {deal.image_url && (
           <img
             src={cfImage(deal.image_url, { width: 240 })}
@@ -64,7 +64,7 @@ export default function ShippingDealRow({ deal, upcoming = false, nowMs }: { dea
           )}
         </div>
         <p className="mt-1 text-[12px] text-gray-500 dark:text-gray-400">
-          {left && <span className="font-medium text-brand dark:text-[#4D8DF5]">{left}</span>}
+          {left && <span className="font-medium text-brand-text">{left}</span>}
           {!upcoming && deal.sold_count > 0 && <span>{left ? ' · ' : ''}{formatNumber(deal.sold_count)}개 구매</span>}
         </p>
       </div>
