@@ -67,6 +67,7 @@
  *   어느 자리든 중복이다.
  */
 import { stayRegionShort } from '../stay-address'
+import { parseRegionFromAddress } from '../constants/region-slugs'
 import { CONSUMER_SITE_NAME } from './consumer-surfaces'
 
 /**
@@ -115,11 +116,31 @@ const KWON_WORD = /[가-힣A-Za-z0-9]권/
 export function passDetailTitle(
   name: unknown,
   storeName: unknown,
+  address?: unknown,
   siteName: string = CONSUMER_SITE_NAME,
 ): string {
   const n = String(name ?? '').trim()
   const store = String(storeName ?? '').trim()
   // 🩸 `.trim()` 이 붙은 이유: 이름이 비면 `" 이용권 - 가게"`(앞 공백)가 됐다. 라이브 310건은
   //    전부 이름이 있어 안 드러나지만, `<title>` 앞 공백은 그 자체로 흠이고 한 호출이면 막는다.
-  return `${(KWON_WORD.test(n) ? n : `${n} 이용권`).trim()} - ${store || siteName}`
+  const head = (KWON_WORD.test(n) ? n : `${n} 이용권`).trim()
+  const region = passTitleRegion(address, `${n} ${store}`)
+  return store ? `${head} - ${store}${region ? ` (${region})` : ''}` : `${head}${region ? ` (${region})` : ''} - ${siteName}`
+}
+
+/**
+ * 🗺️ 2026-12-12 — `/pass` 제목 꼬리의 지역(`서울 강동구`). 라이브 실측(Yeti, sitemap 130건):
+ * `입주청소 30평대 (새집증후군 케어) 이용권 - 입주청소` 가 **6건**(강동·강릉·강서·수원·마포·성동),
+ * `이사청소 10평대 원룸 이용권 - 입주청소` 가 2건 — 가게 이름이 같은 다른 매장이라 제목이 같았다.
+ * 숙소 제목(`stayDetailTitle` — `호텔엔투어 (서울 강남구)`)과 같은 괄호 모양으로 **항상** 붙인다
+ * (중복인지는 한 페이지가 알 수 없다). 지역은 주소를 `/region` 과 같은 파서로 읽은 값뿐이다(지어내지 않는다).
+ * 이름·가게명이 이미 그 시군구를 말하면(`스포애니 강남` ↔ 강남구) 되풀이하지 않는다.
+ */
+function passTitleRegion(address: unknown, said: string): string {
+  const ref = parseRegionFromAddress(String(address ?? ''))
+  if (!ref?.sido) return ''
+  if (!ref.sigungu) return said.includes(ref.sido) ? '' : ref.sido
+  const stem = ref.sigungu.replace(/(시|군|구)$/, '')
+  if (stem.length >= 2 && said.includes(stem)) return ''
+  return `${ref.sido} ${ref.sigungu}`
 }

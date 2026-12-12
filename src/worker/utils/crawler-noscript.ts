@@ -41,14 +41,14 @@ import { CONCEPT_FAQ, CONCEPT_ABOUT_LINES } from '../../shared/seo/concept-conte
 import { parseRegionPath, type RegionRef } from '../../shared/constants/region-slugs'
 import { REGION_PATH_RE } from '../../shared/seo/region-seed'
 import { regionChildLinks, REGION_NOSCRIPT_ROWS } from '../../shared/seo/region-digest'
-import { voucherFacetLinks } from '../../shared/seo/voucher-facet'
+import { voucherFacetLinks, voucherFacetSeedPath, voucherFacetCategory } from '../../shared/seo/voucher-facet'
 import { CONSUMER_SURFACE_SEO } from '../../shared/seo/consumer-surfaces'
 import { REGION_HUB_CRUMB } from './surface-list-jsonld'
 import { buildUrshortsNoscript } from './urshorts-noscript'
 import { surfaceCopyFor, lifeChildLinks } from '../../shared/seo/surface-copy'; import { landingFaqFor, landingLinks } from './landing-seo'
 import { CONSUMER_TERMS } from '../../pages/terms/consumer-terms-content'
 import { SELLER_TERMS } from '../../pages/terms/seller-terms-content'
-import type { TermsDoc } from '../../pages/terms/terms-types'
+import type { TermsDoc } from '../../pages/terms/terms-types'; import { termsNoscript } from './terms-noscript'
 // 🧾 행·글자 조립은 `crawler-noscript-rows.ts` 로 추출됐다(2026-10-14, 685줄 → 래칫 600 초과).
 //    `esc` 는 밖에서도 쓰므로(`urshorts-noscript.ts`) 여기서 다시 export 한다.
 import {
@@ -478,19 +478,14 @@ export function buildStaticSurfaceNoscript(pathname: string, ssrPayload?: string
 
   if (path === '/about') {
     const lines = CONCEPT_ABOUT_LINES.map(l => `<p>${esc(l)}</p>`).join('')
-    return lines ? `<noscript>${h1Of(CONSUMER_SURFACE_SEO[path]?.crumb)}${lines}</noscript>` : ''
+    return lines ? `<noscript>${h1Of(CONSUMER_SURFACE_SEO[path]?.crumb)}${lines}${childLinksHtml(path)}</noscript>` : '' // 🔗 2026-12-12 머리의 입점·소개 링크(landing-seo)
   }
 
   // ⚖️ 약관은 **그 문서 자체에서 파생**한다 — 제목 · 시행일 · 조항 제목. 손으로 요약을 쓰면
   //   개정될 때 갈리고(문구 변경은 대표 확인 사항이다), 전문을 통째로 쏟으면 요약이 아니다.
   //   라이브 실측 `/terms` **15자**였다 — sitemap 이 제출하는 URL 인데 조항 제목조차 없었다.
   const terms: TermsDoc | null = path === '/terms' ? CONSUMER_TERMS : path === '/terms/seller' ? SELLER_TERMS : null
-  if (terms) {
-    const heads = terms.sections.map(x => x.title).filter(Boolean)
-    // 제목은 그 문서 자체의 `title` — 시행일·판 번호는 제목이 아니라 그 아래 한 줄로 둔다.
-    return `<noscript>${h1Of(terms.title)}<p>시행 ${esc(terms.effective)} · v${esc(terms.version)}</p><ul>`
-      + heads.map(h => `<li>${esc(h)}</li>`).join('') + '</ul></noscript>'
-  }
+  if (terms) return termsNoscript(terms, h1Of(terms.title), path === '/terms/seller') // ⚖️ 2026-12-12 판매자 약관은 첫 화면이 없어 전문(utils/terms-noscript.ts)
 
   // 🧭 시드가 없는 정적 표면(입점·소개 파트너·체험단·새 가게·지역 인덱스 …) — 라이브 실측
   //   **15~40자**였고 전부 sitemap 제출 URL 이다. 문구는 `shared/seo/surface-copy.ts` SSOT 이고
@@ -574,8 +569,11 @@ function facetLinksHtml(): string {
 }
 
 /** 🎁 2026-10-18 첫 화면 경로에도 facet 링크(**상품 요약 제외** — 첫 화면이 이미 그렸다). 워커가 첫 화면 **또는** 요약 중 하나만 내서 따로 필요 — docs/handoff/2026-10-18-voucher-facet-firstscreen.md */
-export function voucherFacetNoscript(path: string): string {
-  const l = path === '/vouchers' ? facetLinksHtml() : ''; return l ? `<noscript>${l}</noscript>` : ''
+export function voucherFacetNoscript(path: string, search = ''): string {
+  const l = path === '/vouchers' ? facetLinksHtml() : ''; if (!l) return ''
+  // 🎁 2026-12-12 facet 마다 같은 링크 목록만 나갔다(Yeti 실측 103자 · 21쪽 동일) ⇒ 그 카테고리의 설명 한 줄을 앞에(메타 설명과 같은 문장, 상품 요약은 첫 화면 몫이라 넣지 않는다)
+  const cat = voucherFacetSeedPath(search) ? voucherFacetCategory(search) : ''; const d = CONSUMER_SURFACE_SEO['/vouchers'].facetDescription
+  return `<noscript>${cat && d ? `<p>${esc(d.replace('{v}', cat))}</p>` : ''}${l}</noscript>`
 }
 
 /**

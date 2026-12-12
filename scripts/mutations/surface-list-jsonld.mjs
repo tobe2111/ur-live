@@ -155,8 +155,8 @@ export default [
   {
     name: '🍞 noindex 표면에 빵부스러기 라벨을 준다',
     file: TABLE,
-    find: "  '/search': {\n",
-    replace: "  '/search': {\n    crumb: '검색',\n",
+    find: "  '/search': () => ({\n",
+    replace: "  '/search': () => ({\n    crumb: '검색',\n",
     test: TEST,
     why: 'noindex 표면에 리치결과용 라벨을 달면 그 표면이 조용히 구조화 데이터를 내게 된다.',
   },

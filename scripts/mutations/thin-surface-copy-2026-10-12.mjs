@@ -19,9 +19,10 @@ export default [
   },
   {
     name: '🧭 약관 본문이 조항 제목 대신 전문을 쏟는다',
-    file: NS,
-    find: 'const heads = terms.sections.map(x => x.title).filter(Boolean)',
-    replace: 'const heads = terms.sections.flatMap(x => [...(x.paras || []), ...(x.items || [])])',
+    // 🔁 2026-12-12 재조준 — 약관 noscript 조립이 `utils/terms-noscript.ts` 로 갔다(요약 분기 = 소비자 약관, 첫 화면이 전문을 그린다).
+    file: 'src/worker/utils/terms-noscript.ts',
+    find: 'const heads = doc.sections.map((x) => x.title).filter(Boolean)',
+    replace: 'const heads = doc.sections.flatMap((x) => [...(x.paras || []), ...(x.items || [])])',
     test: TEST,
     why: '요약이지 덤프가 아니다 — `<noscript>` 는 **사람이 받는 응답에도 그대로 실린다**(크롤러 전용은 가이드 위반).',
   },

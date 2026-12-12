@@ -191,3 +191,4 @@ export const REGION_INDEX_MIN_DEALS = 3
 export function regionTitleCore(label: string): string {
   return `${label} 맛집·뷰티 할인 이용권`
 }
+

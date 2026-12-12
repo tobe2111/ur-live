@@ -111,7 +111,7 @@ describe('④⑤⑥ 배선', () => {
   // 🖥️ 2026-11-13 PC 도 그린다(430 액자) — 라이브 PC 첫 글자 1.9~2.4s 가 로더뿐이었다.
   it('워커: 시드 있음 → 첫 화면(없으면 로더) · 폰이 아니면 액자로', () => {
     const w = readRaw('src/worker/index.ts')
-    expect(w).toMatch(/else if \(url\.pathname === '\/urshorts' && ssrPayload\) \{ const shortsFirst = buildUrShortsFirstScreen\(ssrPayload, urdealLoaderHtml, shouldRenderMobileFirstScreen\(c\.req\.header\('user-agent'\)\)\);[^\n]*shortsFirst \? shortsFirst \+ shortsNs : shortsNs \+ urdealLoaderHtml/)
+    expect(w).toMatch(/else if \(url\.pathname === '\/urshorts' && ssrPayload\) \{ const shortsFirst = buildUrShortsFirstScreen\(ssrPayload, urdealLoaderHtml, shouldRenderMobileFirstScreen\(c\.req\.header\('user-agent'\)\)\);[^\n]*shortsFirst \? joinFirstScreenNoscript\(shortsFirst, shortsNs\) : shortsNs \+ urdealLoaderHtml/)
   })
   it('PC: 430 액자(손님 탭 PC 와 같은 값) 안에 같은 본문 · 첫 화면 CSS 도 PC 에', () => {
     const pc = buildUrShortsFirstScreen(payload(ITEMS), LOADER, false)

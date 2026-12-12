@@ -14,9 +14,10 @@
  * 같은 사실을 실측으로 기록해 뒀다(정적 토큰만 실효였다).
  */
 import { escapeAttr, withSiteName, CONSUMER_SITE_NAME, type ResolvedSurfaceSeo } from '../../shared/seo/consumer-surfaces'
+import { ushopMetaDescription, type UShopDescItem } from '../../shared/seo/ushop-description'
 import { canonicalShopPath } from '../../shared/seo/shop-canonical'
 // 🗺️ 워커 전용 — 이 표를 크리티컬 패스(consumer-surfaces)에서 끌어오면 app-constants 청크가 첫 페인트로 딸려온다.
-import { normalizeSido, regionPath, regionTitleCore } from '../../shared/constants/region-slugs'
+import { normalizeSido, regionPath, regionTitleCore } from '../../shared/constants/region-slugs'; import { regionMetaDescription } from '../../shared/region-page'; import { REGION_HUB_DESCRIPTION } from '../../pages/region/region-hub-seo'
 import { ROBOTS_NOINDEX } from '../../shared/seo/robots-directives'
 import { isHubCanonical, NOIMAGEINDEX_META } from '../../shared/seo/image-hub'
 
@@ -134,6 +135,7 @@ interface SellerPublicPayload {
     business_name?: string
     bio?: string | null
     username?: string
+    products?: UShopDescItem[] | null
   }
 }
 
@@ -156,9 +158,8 @@ export function buildSellerSurfaceMeta(
   const shopName = String(sp?.name || sp?.business_name || '').trim()
   if (!shopName) return null
   const title = `${shopName} 유어샵 - 유어딜`
-  const description =
-    String(sp?.bio || '').trim().slice(0, 200) ||
-    `${shopName}의 이용권·상품을 유어딜 유어샵에서 만나보세요.`
+  // 🛍️ 2026-12-12 — 라이브 설명 31~33자(일반 문장)였다. 진열 개수·상품명·판매가를 싣는다(클라 `SellerPublicPage` 와 같은 함수).
+  const description = ushopMetaDescription(shopName, sp?.bio, sp?.products, false)
   // 🏪 2026-10-14 — `/s/{username}` 과 `/profile/{username}` 은 **같은 컴포넌트를 렌더하는 두 별칭**
   //   인데 각자 자기자신을 정본이라 말하고 있었다(라이브 실측: 둘 다 200 · 같은 제목). sitemap 이
   //   쓰는 **같은 함수**로 정본을 고른다 — 조립처가 둘이면 제출한 URL 이 다른 URL 을 정본이라
@@ -306,7 +307,7 @@ export function resolveRegionSeo(
     return {
       pageTitle: t,
       title: t,
-      description: '서울·경기·부산부터 제주까지, 지역별 식당·카페·뷰티·숙박 이용권을 할인가로. 온라인에서 사고 매장에서 QR·PIN으로 바로 사용하세요.',
+      description: REGION_HUB_DESCRIPTION,
       canonical: `${origin}/region`,
     }
   }
@@ -327,7 +328,7 @@ export function resolveRegionSeo(
   return {
     pageTitle: t,
     title: t,
-    description: `${label}의 식당·카페·뷰티·숙박 이용권을 할인가로. 온라인에서 사고 매장에서 QR·PIN으로 바로 사용하세요.`,
+    description: regionMetaDescription(label), // 🔎 2026-12-12 59자 → 110자대(클라 RegionPage 와 같은 함수)
     canonical: `${origin}${canonicalPath}`,
   }
 }

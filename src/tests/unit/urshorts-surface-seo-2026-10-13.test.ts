@@ -136,6 +136,11 @@ describe('④ 화면과 크롤러가 같은 말을 한다', () => {
     // 🩸 종전 이 페이지엔 설명 문장이 **하나도 없었다**(제목 + 편수 + 칩 라벨뿐). 메타에만 설명을
     //    두면 검색 스니펫과 도착 화면이 다른 말을 한다 — 그래서 같은 문장을 화면에 한 줄 넣었다.
     const page = readCode('src/pages/UrShortsBrowsePage.tsx')
-    expect(page).toContain(CONSUMER_SURFACE_SEO['/urshorts'].description)
+    // 🔎 2026-12-12 — 메타 설명이 39자라 늘렸다(80~160). 화면의 한 줄은 첫 화면 높이가 걸려 있어
+    //    그대로 두고, **메타가 그 줄로 시작**하는지를 본다(스니펫 첫 문장 = 도착 화면 문장).
+    const m = page.match(/<p className="px-3 pb-2[^"]*">\s*([^<{]+?)\s*<\/p>/)
+    const line = m?.[1] ?? ''
+    expect(line.length, '화면의 설명 한 줄이 사라졌다').toBeGreaterThan(20)
+    expect(CONSUMER_SURFACE_SEO['/urshorts'].description.startsWith(line)).toBe(true)
   })
 })

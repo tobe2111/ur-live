@@ -16,7 +16,7 @@ export default [
     name: '🎁🖥️ 워커가 첫 화면 경로에서 facet 링크를 안 낸다 — #1896 의 그 결함 그대로',
     why: '서버 첫 화면이 성공하면 `buildStaticSurfaceNoscript` 는 안 불린다. 첫 화면과 함께 내지 않으면 허브 링크가 라이브에서 0 이다(머지 8d40789e1 직후 실측).',
     file: WORKER,
-    find: 'vouchersFirst ? vouchersFirst + voucherFacetNoscript(url.pathname) : (buildStaticSurfaceNoscript(url.pathname, crawlerPayload) + urdealLoaderHtml)',
+    find: 'vouchersFirst ? vouchersFirst + voucherFacetNoscript(url.pathname, url.search) : (buildStaticSurfaceNoscript(url.pathname, crawlerPayload) + urdealLoaderHtml)',
     replace: 'vouchersFirst || (buildStaticSurfaceNoscript(url.pathname, crawlerPayload) + urdealLoaderHtml)',
     test: TEST,
   },
@@ -33,8 +33,9 @@ export default [
     name: '🎁🖥️ noscript 로 안 감싼다 — 사람 화면에 카테고리 목록이 뜬다',
     why: '`<noscript>` 라서 사람 화면이 byte-동일이다. 벗기면 첫 화면 아래 링크 20개가 그대로 보인다(승인 범위 밖).',
     file: NS,
-    find: "return l ? `<noscript>${l}</noscript>` : ''",
-    replace: 'return l',
+    // 🔁 2026-12-12 재조준 — facet 설명 한 줄(<p>)이 앞에 붙으며 return 식이 바뀌었다. 벗기는 결함은 그대로다.
+    find: "return `<noscript>${cat && d ? `<p>${esc(d.replace('{v}', cat))}</p>` : ''}${l}</noscript>`",
+    replace: "return `${cat && d ? `<p>${esc(d.replace('{v}', cat))}</p>` : ''}${l}`",
     test: TEST,
   },
 ]

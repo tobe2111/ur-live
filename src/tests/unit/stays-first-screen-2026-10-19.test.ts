@@ -128,7 +128,7 @@ describe('⑥ 폴백과 배선', () => {
     const i = w.indexOf("} else if (url.pathname === '/stays' && ssrExtraPayload) {")
     expect(i).toBeGreaterThan(0)
     const seg = w.slice(i, w.indexOf('} else {', i))
-    expect(seg).toContain('staysFirst ? staysFirst + staysNs : staysNs + urdealLoaderHtml')
+    expect(seg).toContain('staysFirst ? joinFirstScreenNoscript(staysFirst, staysNs) : staysNs + urdealLoaderHtml')
     expect(seg).toContain("shouldRenderMobileFirstScreen(c.req.header('user-agent')) ? undefined : '/stays'")
   })
   it('CSS 먼저 적용 표면에 /stays (첫 화면 CSS 로 그린다)', () => {

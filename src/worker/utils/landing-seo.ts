@@ -41,6 +41,14 @@ export function landingFaqFor(pathname: string): readonly LandingFaq[] {
 const LANDING_LINK_PATHS: Readonly<Record<string, readonly string[]>> = {
   '/partners': ['/', '/about'],
   '/influencer': ['/', '/about', '/partners'],
+  // 🔗 2026-12-12 라이브 Yeti 실측 — `/about`·`/faq`·`/privacy`·`/terms/seller` 로 들어가는 크롤러 링크가 **홈 하나뿐**이었다.
+  //   아래는 그 화면이 사람에게 실제로 보여 주는 링크만이다(가드가 페이지 소스와 대조): 소개 화면 맨 아래 약관 버튼 셋 ·
+  //   가입 고르기 화면의 홈·교환권 · 서비스 소개 머리의 입점·소개. 지역 화면들의 `SiteFooter` 링크는 여기가 아니라
+  //   홈과 같은 푸터 noscript(`home-footer-noscript.ts` `siteFooterNoscriptFor`)로 간다.
+  //   ⚠️ `/gdpr` 은 넣지 않는다 — 소비자 화면 어디에도 그 링크가 없다(크롤러에게만 주면 클로킹).
+  '/introduce': ['/', '/terms', '/privacy', '/refund'],
+  '/join': ['/', '/vouchers'],
+  '/about': ['/', '/partners', '/influencer'],
 }
 
 /** 라벨은 빵부스러기와 같은 SSOT(`crumb`) — 손으로 적으면 갈린다. 홈은 사이트 이름. */

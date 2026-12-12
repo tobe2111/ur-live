@@ -17,7 +17,7 @@ import {
   type SidoStat,
 } from '@/shared/constants/region-slugs'
 import NotFoundPage from '@/pages/NotFoundPage'
-import { REGION_CATEGORY_CHIPS, REGION_CLS as C, REGION_COPY as T, regionDealCount, type RegionCategoryKey } from '@/shared/region-page'
+import { REGION_CATEGORY_CHIPS, REGION_CLS as C, REGION_COPY as T, regionDealCount, regionMetaDescription, type RegionCategoryKey } from '@/shared/region-page'
 import { readRegionsSeed } from './regions-seed' // 🗺️ 페이지 폴더에 둔다 — components/region/ 은 app-home 묶음 규칙에 걸려 그 묶음(+1.8KB)을 끌고 온다(빌드 실측)
 const injectMotionCss = (id: string, css: string) => { if (typeof document !== 'undefined' && !document.getElementById(id)) document.head.appendChild(Object.assign(document.createElement('style'), { id, textContent: css })) } // 움직임 CSS 를 이 부품이 불러올 때 한 번 꽂는다 — 공유 모듈로 빼면 묶음기가 화면마다 청크를 하나 더 만든다(2026-11-02 실측)
 // 🎬 2026-11-03 16차 ④ — 종류 칩을 고르면 칩이 톡 켜지고, 아래 딜 목록이 살짝 떠오르며 바뀐다(홈의 카테고리 바꾸기와 같은 움직임).
@@ -87,8 +87,8 @@ export default function RegionPage() {
 
   const title = `${regionTitleCore(label)} | 유어딜` // 🔎 2026-11-16 서버 메타와 같은 함수(shared/constants/region-slugs)
   const description = dealCount > 0
-    ? `${label}의 식당·카페·뷰티·숙박 이용권을 할인가로. 온라인에서 사고 매장에서 QR·PIN으로 바로 사용하세요. 현재 ${dealCount}개 딜 진행 중.`
-    : `${label}의 식당·카페·뷰티·숙박 이용권을 할인가로. 온라인에서 사고 매장에서 QR·PIN으로 바로 사용하세요.`
+    ? `${regionMetaDescription(label)} 현재 ${dealCount}개 딜 진행 중.`
+    : regionMetaDescription(label) // 🔎 2026-12-12 서버 메타와 같은 함수(shared/region-page)
 
   const crumbs = [
     { name: '홈', url: '/' },

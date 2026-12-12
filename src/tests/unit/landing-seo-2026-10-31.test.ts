@@ -153,8 +153,9 @@ describe('④ 크롤러 본문', () => {
   })
 
   it('목록 밖 표면은 링크를 안 받는다 (종전 출력 byte-동일)', () => {
-    expect(landingLinks('/about')).toEqual([])
+    // 🔁 2026-12-12 `/about` 은 목록에 들어갔다(머리의 입점·소개 링크 — seo-crawler-meta-batch ④ 가 화면 대조)
     expect(landingLinks('/creators')).toEqual([])
+    expect(landingLinks('/faq')).toEqual([])
   })
 })
 

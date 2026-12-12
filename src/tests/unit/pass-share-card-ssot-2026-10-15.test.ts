@@ -56,12 +56,12 @@ describe('① 공유 카드가 검색과 같은 SSOT 를 지난다', () => {
   const src = readCode(CLIENT)
 
   it('플로팅 헤더가 shareTitle·shareDescription 을 SSOT 로 넘긴다', () => {
-    expect(src).toContain('shareTitle={passDetailTitle(detail.name, detail.restaurant_name)}')
+    expect(src).toContain('shareTitle={passDetailTitle(detail.name, detail.restaurant_name, detail.restaurant_address)}')
     expect(src).toContain('shareDescription={passDetailDescription(detail)}')
   })
 
   it('PC 탭바의 카카오 버튼도 같은 SSOT 를 쓴다', () => {
-    expect(src).toContain('title={passDetailTitle(detail.name, detail.restaurant_name)}')
+    expect(src).toContain('title={passDetailTitle(detail.name, detail.restaurant_name, detail.restaurant_address)}')
     expect(src).toContain('description={passDetailDescription(detail)}')
   })
 

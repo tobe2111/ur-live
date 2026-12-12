@@ -101,3 +101,13 @@ export function homeFooterNoscript(): string {
   return `<noscript><footer><p><strong>${esc(HOME_FOOTER_BRAND)}</strong> ${esc(HOME_FOOTER_TAGLINE_LINES.join(' '))}</p>`
     + `<p>${a(HOME_FOOTER_PARTNERSHIP)}</p>${groups}${legal}</footer></noscript>`
 }
+
+/**
+ * 🔗 2026-12-12 — 홈 말고도 `SiteFooter` 를 **사람에게 그리는** 화면(지역 허브·시도·시군구)에 같은 푸터 noscript 를 준다.
+ * 라이브 Yeti 실측: `/about`·`/faq`·`/privacy`·`/terms/seller` 로 가는 크롤러 링크가 **홈 하나뿐**이었다(지역 33쪽은 0).
+ * 그 화면이 푸터를 안 그리면 `''` — 크롤러에게만 주는 링크는 클로킹이다(`/faq`·`/blog` 등은 푸터가 없다).
+ */
+const SITE_FOOTER_SURFACE_RE = /^\/region(?:\/[^/]+(?:\/[^/]+)?)?\/?$/
+export function siteFooterNoscriptFor(pathname: string): string {
+  return SITE_FOOTER_SURFACE_RE.test(pathname) ? homeFooterNoscript() : ''
+}

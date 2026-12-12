@@ -31,6 +31,8 @@ import BrandLoader from '@/components/brand/BrandLoader'
 import type { Seller, Product } from './seller-public/types'
 import { fetchSellerPublicShared } from './seller-public/seller-public-fetch'
 import { isVoucherCategory } from '@/shared/constants/voucher-categories'
+import { ushopMetaDescription } from '@/shared/seo/ushop-description'
+import { SELLER_PUBLIC_PRODUCTS_CAP } from '@/shared/seller-public-products'
 
 // 🛡️ 2026-05-02: TD-018 분할 — types / FollowButton / StreamCard 를
 //   ./seller-public/ 디렉토리로 추출.
@@ -73,6 +75,16 @@ function storeFaceFrom(products: Product[]): string | null {
   return f ? photoOf(f) : null
 }
 
+/**
+ * 🛍️ 2026-12-12 `/s/:slug` 셀러 시드에 서버가 동봉한 상품(`seller-public-payload` withProducts, 상한 `SELLER_PUBLIC_PRODUCTS_CAP`).
+ *   종전엔 이 값을 안 쓰고 `/api/products?seller_id` 를 JS 실행 뒤에 따로 받아, 그 응답(≈1.9s) 때 헤더 숫자 줄(31px)과
+ *   목록이 한꺼번에 끼어들었다(라이브 `/s/store_mt9rvbhg1i6` CLS 0.088). 없거나 빈 배열이면 null → 종전 요청.
+ */
+function embeddedProductsOf(s: Seller | null): Product[] | null {
+  const arr = (s as { products?: unknown } | null)?.products
+  return Array.isArray(arr) && arr.length > 0 ? (arr as Product[]) : null
+}
+
 function readSellerSeed(sellerId: string | undefined): Seller | null {
   if (!sellerId || typeof document === 'undefined') return null
   try {
@@ -113,7 +125,7 @@ export default function SellerPublicPage({ sellerIdOverride, curator, sellerNume
   // 🚀 2026-07-11: 서버 동봉 시드(prop, /u/ 사업자 경로)도 동기 소비 — 둘 중 있는 쪽으로 즉시 페인트.
   const [seller, setSeller] = useState<Seller | null>(() => readSellerSeed(sellerId) ?? matchSellerSeedProp(sellerSeed, sellerId))
   // 🚀 2026-09-02: 서버 동봉 상품 시드는 동기 초기값 — 로더 프레임 0(셀러 시드와 같은 등급).
-  const [products, setProducts] = useState<Product[]>(() => (Array.isArray(productsSeed) ? (productsSeed as Product[]) : []))
+  const [products, setProducts] = useState<Product[]>(() => (Array.isArray(productsSeed) ? (productsSeed as Product[]) : (embeddedProductsOf(seller) ?? [])))
   const [loading, setLoading] = useState(seller == null)
 
   // 🔗 2026-06-21 (대표 승인): 레거시 셀러 공개 URL(/profile·/s) standalone 진입을 연결된 유저 유어샵
@@ -202,8 +214,12 @@ export default function SellerPublicPage({ sellerIdOverride, curator, sellerNume
     //   마지막 왕복이었다(실측 0.9~1.6s → 시드 소비 시각). SPA 로 다른 핸들로 옮겨 시드가 바뀌면 여기서 다시 반영.
     const seededProducts = Array.isArray(productsSeed) ? (productsSeed as Product[]) : null
     if (seededProducts) setProducts(seededProducts)
+    // 🛍️ 2026-12-12 `/s/` 셀러 시드 동봉 상품 — 먼저 그린다. 상한 미만이면 그게 전부라 요청 생략(같은 `ProductService`).
+    const embedded = seededProducts ? null : embeddedProductsOf(initialSellerData)
+    if (embedded) setProducts(embedded)
+    const embeddedComplete = !!embedded && embedded.length < SELLER_PUBLIC_PRODUCTS_CAP
     const fetchSubData = (numericId: number) => {
-      if (seededProducts) return // 동봉분이 곧 /api/products?seller_id 의 data — 같은 서비스, 같은 필터
+      if (seededProducts || embeddedComplete) return // 동봉분이 곧 /api/products?seller_id 의 data — 같은 서비스, 같은 필터
       // 🩸 2026-08-26: limit=20 하드코딩이라 **21개째 이용권부터 아무 표시 없이 사라졌다**.
       //   유어샵은 진열대다 — 진열대에서 물건이 조용히 없어지는 건 빈 화면보다 나쁘다(사장님은
       //   올렸다고 믿는다). 100 으로 올린다. 그 이상은 '더 보기'가 필요하고, 그건 별도 작업.
@@ -306,7 +322,7 @@ export default function SellerPublicPage({ sellerIdOverride, curator, sellerNume
           (얄팍한 빠른등록 모달은 제거 — 상세이미지/옵션 없어 실제 상품에 부족.) */}
       <SEO
         title={`${seller.name || seller.username || t('product.seller')}의 유어샵`}
-        description={seller.bio || `${seller.name || seller.username || t('product.seller')} 님의 유어샵`}
+        description={ushopMetaDescription(curator?.name || seller.name || seller.business_name || seller.username || t('product.seller'), curator ? (curator.bio ?? seller.bio) : seller.bio, products, !!curator) /* 🛍️ 2026-12-12 서버 SELLER·CURATOR 메타와 같은 함수 */}
         image={seller.profile_image}
         url={`/profile/${seller.username || seller.slug || seller.id}`}
         /* 🛡️ 2026-04-22: Person/Organization JSON-LD 추가 (Google 셀러 카드 노출) */

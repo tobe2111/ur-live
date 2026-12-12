@@ -87,7 +87,7 @@ describe('③ 사진 칸 CSS = premium.css ① (정지 상태)', () => {
 describe('④ 배선', () => {
   it('워커 분기 · 첫 화면 CSS 자격(폰·PC) · 표면 landing ↔ 생성기 · 경로 판정', () => {
     const w = readFileSync('src/worker/index.ts', 'utf8') // ⚠️ worker/index.ts 엔 stripComments 금지(source-text 머리말)
-    expect(w).toContain("} else if (landingHeroFor(url.pathname)) { const landingFirst = buildLandingFirstScreen(url.pathname, urdealLoaderHtml); const landingNs = buildStaticSurfaceNoscript(url.pathname, crawlerPayload); rb = rb.on('#root', { element(el) { el.setInnerContent(landingFirst + landingNs, { html: true }); } });")
+    expect(w).toContain("} else if (landingHeroFor(url.pathname)) { const landingFirst = buildLandingFirstScreen(url.pathname, urdealLoaderHtml); const landingNs = buildStaticSurfaceNoscript(url.pathname, crawlerPayload); rb = rb.on('#root', { element(el) { el.setInnerContent(joinFirstScreenNoscript(landingFirst, landingNs), { html: true }); } });")
     for (const p of Object.values(PATHS)) {
       expect(firstScreenApplies(p, PHONE)).toBe(true); expect(firstScreenApplies(p, PC)).toBe(true); expect(firstScreenApplies(p + '/', PHONE)).toBe(true)
       expect(criticalSurfaceOf(p)).toBe('landing'); expect(landingHeroFor(p)).toBe(LANDING_HERO_SRC)

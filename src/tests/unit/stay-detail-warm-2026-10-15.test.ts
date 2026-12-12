@@ -55,7 +55,8 @@ describe('① 같은 요청을 하나로', () => {
 describe('② 상세가 데운 값을 쓴다', () => {
   const s = code('src/pages/StayDetailPage.tsx')
   it('첫 렌더 시드에 데운 값 + 정체성 검증', () => {
-    expect(s).toMatch(/peekWarmStay\(productId\)/)
+    // 2026-12-12: readStaySeedRooms 도 peekWarmStay 를 불러 이름만 보면 시드가 데운 값을 버려도 통과했다 — 시드 줄 자체를 본다
+    expect(s).toMatch(/peekWarmStay\(productId\)\?\.data\?\.product as StayDetail/)
     expect(s).toMatch(/w && Number\(w\.id\) === productId \? w : null/)
   })
   it('상세 요청이 같은 함수(공유 요청)를 지난다', () => {

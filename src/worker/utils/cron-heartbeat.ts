@@ -463,6 +463,8 @@ export interface CronHealth {
    * 오탐 방지로 **추적 창이 그 주기보다 길 때만** 채워진다.
    */
   never_fired: NeverFiredEntry[]
+  /** ⏸️ 의도적 정지(2026-12-12) — `stale:[]` 가 "다 돈다" 로 오독되지 않게. 고정 라벨만(`ads` · `ads:<도메인>`), `ok` 무관. */
+  paused: string[]
 }
 
 /** ⏸️ 유어애즈 정지 표식 이름 — `worker-ads/lane-pause.ts` 의 PAUSE_BEAT 와 같아야 한다(유닛이 대조). */
@@ -498,6 +500,12 @@ export function isPausedAdsBeat(name: string, adsPaused: boolean, pausedDomains:
   return pausedDomains.size > 0 && laneDomainPaused(name, pausedDomains as ReadonlySet<AdsDomain>)
 }
 
+/** ⏸️ 공개 응답용 정지 라벨 — 고정 어휘만 내보낸다(모르는 도메인 이름은 버린다). */
+const KNOWN_ADS_DOMAINS: ReadonlySet<string> = new Set<AdsDomain>(['influencer', 'company', 'prospect', 'wholesale'])
+export function pausedLabelsFrom(beats: ReadonlyArray<Pick<CronHeartbeat, 'name' | 'age_minutes' | 'result'>>): string[] {
+  if (adsLanesPausedFrom(beats)) return ['ads']
+  return [...adsPausedDomainsFrom(beats)].filter(d => KNOWN_ADS_DOMAINS.has(d)).sort().map(d => `ads:${d}`)
+}
 export async function getCronHealth(DB: D1Database): Promise<CronHealth> {
   const beats = await listCronHeartbeats(DB)
 
@@ -524,6 +532,7 @@ export async function getCronHealth(DB: D1Database): Promise<CronHealth> {
     retired: [],
     missing: [],
     never_fired: [],
+    paused: [],
   })
   if (!beats.length) return empty(trackedMin < TOTAL_SILENCE_MIN)
 
@@ -543,6 +552,7 @@ export async function getCronHealth(DB: D1Database): Promise<CronHealth> {
       }],
       retired: [],
       missing: [],
+      paused: pausedLabelsFrom(beats),
       never_fired: [],  // 전면 침묵이면 개별 부재는 노이즈 — 먼저 전체를 살려야 한다
     }
   }
@@ -585,5 +595,6 @@ export async function getCronHealth(DB: D1Database): Promise<CronHealth> {
     retired,
     missing,
     never_fired: neverFired,
+    paused: pausedLabelsFrom(beats),
   }
 }

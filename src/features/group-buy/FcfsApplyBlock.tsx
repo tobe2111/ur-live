@@ -8,9 +8,17 @@ import { formatNumber } from '@/utils/format'
 import { useFcfsDetail } from './useFcfsDetail'
 
 
-export default function FcfsApplyBlock({ productId }: { productId: number }) {
+/**
+ * 📏 2026-12-12 `reserve` — 상세 응답이 "추첨 상품" 이라고 이미 알려 줬으면(`fcfs_enabled`) 응모 정보가 오기 전에도
+ *   **같은 모양·같은 높이의 빈 칸**을 그린다. 종전엔 `/api/fcfs/:id` 응답 때 약 100px 칸이 끼어들어 그 아래
+ *   (팔아보기·구역 탭·본문)가 통째로 밀렸다(라이브 `/pass/3066` CLS 0.037 — 추첨 상품 수백 개 전부 같은 모양).
+ *   빈 칸은 글자를 감춘 채(visibility:hidden) 같은 상자를 쓴다 — 모르는 숫자를 지어내지 않는다.
+ *   응답이 "추첨 아님" 이면 칸은 사라진다(드문 불일치 — 시드가 낡았을 때).
+ */
+export default function FcfsApplyBlock({ productId, reserve = false, reserveDeadline = null }: { productId: number; reserve?: boolean; reserveDeadline?: string | null }) {
   // 🎯 2026-10-27: 상태는 `useFcfsDetail` 이 든다 — 하단 버튼(응모하기)과 같은 값을 본다.
-  const { info, enabled, applied, isWinner, isPaid, closed, busy, apply } = useFcfsDetail(productId)
+  const { info, enabled, applied, isWinner, isPaid, closed, busy, apply, pending } = useFcfsDetail(productId)
+  if (reserve && pending) return <FcfsApplyPlaceholder closed={!!reserveDeadline && new Date(reserveDeadline).getTime() < Date.now()} />
   if (!enabled || !info) return null
 
   return (
@@ -32,6 +40,21 @@ export default function FcfsApplyBlock({ productId }: { productId: number }) {
         >
           {isPaid ? '구매 완료' : isWinner ? '🎉 당첨' : applied ? '응모 완료' : closed ? '마감' : busy ? '처리 중…' : '응모하기'}
         </button>
+      </div>
+    </div>
+  )
+}
+
+/** 응모 칸과 같은 상자(바깥 여백·테두리·글자·버튼) — 글자는 감춘다. 문구는 로그인 안 한 손님이 볼 문구(마감 / 응모 안내)와 같게 — 줄 수가 갈리면 자리 예약이 헛돈다. */
+function FcfsApplyPlaceholder({ closed }: { closed: boolean }) {
+  return (
+    <div style={{ padding: '4px 18px 20px' }} aria-hidden="true" data-fcfs-placeholder="">
+      <div style={{ borderRadius: 16, border: '1px solid var(--gbd-line)', background: 'var(--gbd-card)', padding: '15px 16px', display: 'flex', alignItems: 'center', gap: 12 }}>
+        <div style={{ minWidth: 0, flex: 1, visibility: 'hidden' }}>
+          <p style={{ margin: 0, fontSize: 15, fontWeight: 700 }}>추첨 응모</p>
+          <p style={{ margin: '4px 0 0', fontSize: 12, lineHeight: 1.5 }}>{closed ? '응모가 마감되었어요' : '결제 없이 응모하면 추첨으로 선정돼요 · 당첨자만 구매 가능'}</p>
+        </div>
+        <span style={{ flex: '0 0 auto', padding: '11px 16px', fontSize: 13, fontWeight: 500, visibility: 'hidden' }}>{closed ? '마감' : '응모하기'}</span>
       </div>
     </div>
   )

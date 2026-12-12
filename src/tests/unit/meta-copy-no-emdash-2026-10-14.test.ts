@@ -316,7 +316,11 @@ describe('⑤ 유어샵 설명 폴백 한 벌 (결재 2026-10-14-locked-emdash)'
     expect(ushopDescFallback('현정')).not.toMatch(/—/)
   })
   it('워커 두 자리(서빙 메타 · 봇 셸)가 같은 함수를 쓴다 — 문구를 손으로 적지 않는다', () => {
-    expect(W.match(/ushopDescFallback\(/g)?.length).toBe(2)
+    // 🛍️ 2026-12-12 서빙 메타는 `ushopMetaDescription`(진열 개수·상품·가격)으로 옮겼고, 진열이 빈 유어샵의 폴백은
+    //    그 함수 안에서 같은 `ushopDescFallback` 을 부른다 — 워커 본문엔 봇 셸 한 자리가 남는다.
+    expect(W.match(/ushopDescFallback\(/g)?.length).toBe(1)
+    expect(W).toContain('const cDesc = ushopMetaDescription(')
+    expect(readCode('src/shared/seo/ushop-description.ts')).toContain('ushopDescFallback(name)')
     expect(W).not.toMatch(/님의 추천 — /)
   })
   it('라이브 제목 둘에 줄표가 없다', () => {

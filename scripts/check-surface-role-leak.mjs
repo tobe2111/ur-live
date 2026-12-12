@@ -49,19 +49,49 @@ const ROLE_ONLY = /^app-(seller-components|admin-components|agency-components|wh
 
 const chunkName = (f) => f.split('/').pop().replace(/-[A-Za-z0-9_-]{8}\.js$/, '').replace(/\.js$/, '')
 
+const MAP_REL = path.relative(root, MAP)
+
+/**
+ * 🩸 2026-12-12: 여기 오래 *"route-chunk-map.ts 가 없다 — 생성기 경로가 바뀌었다"* 고 적혀 있었다. 실제로 보는 파일은
+ *   `route-chunk-map.build.ts`(빌드 산출물, .gitignore)라 **빌드 안 한 로컬에선 늘 이 줄이 떴고**, 커밋된
+ *   `route-chunk-map.ts` 는 멀쩡히 있으니 메시지가 원인을 거꾸로 가리켰다(CLAUDE.md 규칙 3-1 — 원인을 오진하게
+ *   만드는 메시지는 그 자체가 결함). 이제 세 경우를 가른다:
+ *     · CI(빌드 직후에 돈다)인데 없다 → ❌ exit 1 — 생성기가 안 돌았거나 경로가 바뀌었다(판정 불가 = 통과 아님).
+ *     · 로컬에 없다 → ⏭️ exit 0 + "판정 불가" — 아래 '빈 맵' 과 같은 대우(로컬은 빌드 전일 수 있다). 위반이라고 말하지 않는다.
+ *     · 있고 누수가 있다 → ❌ exit 1 — 위반.
+ *   그리고 같은 날 하나 더: 워커만 빌드하면(pre-commit) 빌드 파일이 `= {}` **한 줄**로 생기는데, 파서가 `}` 만 있는
+ *   줄을 찾다가 못 찾아 *"생성기 출력 형식이 바뀌었다"* 로 빨개졌다 — 역시 원인을 거꾸로 가리켰다. 괄호 짝으로 자른다.
+ */
 if (!fs.existsSync(MAP)) {
-  console.error('❌ surface-role-leak: route-chunk-map.ts 가 없다 — 생성기 경로가 바뀌었다(가드가 무력화된 상태).')
-  process.exit(1)
+  if (process.env.CI) {
+    console.error(`❌ surface-role-leak: CI 인데 빌드 산출물 ${MAP_REL} 가 없다 — build:worker 의 생성기가 안 돌았거나 출력 경로가 바뀌었다.`)
+    console.error('   판정 불가는 통과가 아니다(이 가드는 verify.yml 의 build 직후에 돈다 — 그 시점엔 있어야 한다).')
+    process.exit(1)
+  }
+  console.log(`⏭️  surface-role-leak: 빌드 산출물이 없어 판정 불가 — ${MAP_REL} 없음(위반이 아니다).`)
+  console.log('   `npm run build` 뒤에 다시 돌릴 것. 상주 실행 지점은 verify.yml 의 build 직후 — 거기선 없으면 실패한다.')
+  process.exit(0)
 }
 
 let map
 try {
   const src = fs.readFileSync(MAP, 'utf8')
   // 객체 리터럴만 잘라낸다 — 생성기가 그 뒤에 다른 export(ENTRY_CSS 등)를 더 낸다(2026-10-12).
-  const body = src.slice(src.indexOf('= {') + 2)
-  map = JSON.parse(body.slice(0, body.search(/^\}\s*$/m) + 1).trim())
+  //   🩸 2026-12-12 괄호 짝으로 끝을 찾는다 — 빈 맵은 `= {}` 한 줄이라 '`}` 만 있는 줄' 이 없다(종전 파서는 그때 빈 문자열을 JSON 으로 읽었다).
+  const start = src.indexOf('= {') + 2
+  if (start < 2) throw new Error('`= {` 를 못 찾음')
+  let depth = 0, end = -1, inStr = false
+  for (let i = start; i < src.length; i++) {
+    const ch = src[i]
+    if (inStr) { if (ch === '\\') i++; else if (ch === '"') inStr = false; continue }
+    if (ch === '"') inStr = true
+    else if (ch === '{') depth++
+    else if (ch === '}' && --depth === 0) { end = i; break }
+  }
+  if (end < 0) throw new Error('객체 끝(짝 맞는 `}`)을 못 찾음')
+  map = JSON.parse(src.slice(start, end + 1))
 } catch (e) {
-  console.error(`❌ surface-role-leak: route-chunk-map.ts 를 못 읽었다 — ${e.message}`)
+  console.error(`❌ surface-role-leak: ${MAP_REL} 를 못 읽었다 — ${e.message}`)
   console.error('   생성기 출력 형식이 바뀌었다. 파서를 고칠 것(측정 실패는 통과가 아니다).')
   process.exit(1)
 }

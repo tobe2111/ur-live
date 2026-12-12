@@ -88,8 +88,8 @@ export const VOUCHER_FILTER_CATEGORIES: readonly string[] = [
   '용역서비스', '영화', '3사 통합데이터 상품', '음악', '마트상품권',
 ]
 
-export const CONSUMER_SURFACE_SEO: Readonly<Record<string, ConsumerSurfaceSeo>> = {
-  '/': {
+const SURFACE_ENTRIES: Readonly<Record<string, () => ConsumerSurfaceSeo>> = {
+  '/': () => ({
     title: '유어딜 - 우리 동네 맛집·카페·뷰티 이용권 할인',
     /* 🩸 2026-10-13 — **크롤러가 받는 홈 문서에 `<h1>` 이 0개였다.** 색인 대상 7표면 중 홈만
        제목 요소가 `<h3>이런 이용권은 어떠세요?</h3>`(섹션 라벨) 하나였다. PC(`PcHomePage`)엔
@@ -103,12 +103,12 @@ export const CONSUMER_SURFACE_SEO: Readonly<Record<string, ConsumerSurfaceSeo>> 
        🔴 워커와 React 가 **같은 값**을 써야 한다 — 두 벌이면 마운트 때 제목이 바뀐다. */
     description:
       '우리 동네 맛집·카페·뷰티·숙소 이용권을 할인가로 사서 매장에서 바로 쓰세요. 기프티콘 교환권은 결제 즉시 발송, 내 주변 동네딜은 지도에서 한눈에. 가입하면 내 유어샵도 함께 열립니다.',
-  },
-  '/vouchers': {
+  }),
+  '/vouchers': () => ({
     crumb: '교환권',
     title: '기프티콘 교환권 - 카페·편의점·치킨 할인',
     description:
-      '스타벅스·메가MGC커피·GS25·투썸 등 인기 브랜드 기프티콘을 할인가로. 결제하면 바로 발송되고 유효기간 안에 매장에서 쓰면 됩니다.',
+      '스타벅스·메가MGC커피·GS25·투썸 등 인기 브랜드 기프티콘을 할인가로. 결제하면 바로 발송되고 유효기간 안에 매장에서 쓰면 됩니다. 커피·편의점·치킨·피자 같은 카테고리와 브랜드로 골라 보고, 결제는 딜로 합니다.',
     // 🔗 2026-10-12: canonical 에서 `'brand'` 를 **뺐다**. 브랜드는 DB 에서 오는 82종이라 검증할
     //   목록이 없고 sitemap 도 한 건도 제출하지 않는다 — 보존하면 `?brand=<아무거나>` 가 전부
     //   자기 canonical 을 받는 무한 thin URL 이 된다(실측 48자). 이제 `/vouchers` 로 통합된다.
@@ -119,9 +119,9 @@ export const CONSUMER_SURFACE_SEO: Readonly<Record<string, ConsumerSurfaceSeo>> 
     canonicalParamValues: { category: VOUCHER_FILTER_CATEGORIES },
     titleParams: ['brand', 'category'],
     facetTitle: '{v} 기프티콘 교환권 할인',
-    facetDescription: '{v} 기프티콘 교환권을 할인가로 사세요. 결제하면 바로 발송되고, 유효기간 안에 매장에서 쓰면 됩니다.',
-  },
-  '/browse': {
+    facetDescription: '{v} 기프티콘 교환권을 할인가로 사세요. 결제하면 바로 발송되고, 유효기간 안에 매장에서 쓰면 됩니다. 브랜드별로 골라 낮은 가격순으로 비교하고 딜로 결제합니다.',
+  }),
+  '/browse': () => ({
     crumb: '쇼핑',
     title: '쇼핑 - 유어딜 상품 모아보기',
     description: '유어딜 사업자 유저가 직접 파는 상품을 한눈에. 카테고리·가격으로 골라 담고 바로 결제하세요.',
@@ -133,27 +133,27 @@ export const CONSUMER_SURFACE_SEO: Readonly<Record<string, ConsumerSurfaceSeo>> 
     titleParams: ['category'],
     // 🛍️ 2026-11-04 대표 *"구글에서도 쇼핑 안 떴으면"* — 주소는 `/vouchers` 로 301(consumer-redirects). 표 행은 남기되 색인 대상이 아니다.
     noindex: true,
-  },
-  '/map': {
+  }),
+  '/map': () => ({
     crumb: '동네딜 지도',
     title: '내 주변 동네딜 지도 - 걸어갈 수 있는 할인',
     description: '지금 있는 자리에서 가까운 순으로 동네 이용권을 봅니다. 맛집·카페·뷰티·숙소를 지도에서 고르고 할인가로 사서 그 매장에서 바로 쓰세요. 지도를 움직이면 보이는 동네의 매장이 목록 위로 올라오고, 매장마다 거리와 할인가가 함께 보입니다. 정렬과 거리, 가격대는 필터에서 바꿀 수 있어요.',
-  },
+  }),
   // 📣 랜딩 4종 — sitemap 이 priority 0.6~0.85 로 제출하는데 서버 메타는 제네릭 홈이었다.
   //   문구는 각 페이지의 `<SEO>` 가 쓰던 것을 **그대로 옮겨 왔다**(사용자 노출 변화 0).
   //   ⚠️ 그 페이지들은 이제 이 표를 읽는다 — 문구를 고칠 때 여기만 고치면 서버·클라가 함께 바뀐다.
   //   (두 벌로 두면 반드시 갈라진다. 그게 이 파일이 존재하는 이유다.)
-  '/about': {
+  '/about': () => ({
     crumb: '서비스 소개',
     title: '서비스 소개 - 유어딜은 이렇게 작동합니다',
     description: '매장은 손님이 온 다음에만 비용을 냅니다. 손님은 동네 이용권을 할인가로 사고, 마음에 든 딜은 내 유어샵에 담아 소개할 수 있고, 매장이 소개비를 건 딜이면 소개비가 쌓입니다. 매장·소개·구매 셋이 함께 이득인 구조.',
-  },
-  '/creators/apply': {
+  }),
+  '/creators/apply': () => ({
     crumb: '소개 파트너 신청', // 2026-10-31: 부모 `/creators` 가 301 이 되어 빵부스러기에서 빠졌다 — 이 단계가 혼자 말한다
     title: '유어딜 소개 파트너 신청',
-    description: '동네 맛집·카페·뷰티·숙소 이용권을 소개해 주실 분을 찾습니다. 팔로워 수보다 동네를 아는 것이 중요해요.',
-  },
-  '/partners': {
+    description: '동네 맛집·카페·뷰티·숙소 이용권을 소개해 주실 분을 찾습니다. 팔로워 수보다 동네를 아는 것이 중요해요. 가입하면 내 유어샵이 자동으로 생기고, 마음에 든 이용권을 담아 소개하면 됩니다. 신청하면 담당자가 검토 후 연락드립니다.',
+  }),
+  '/partners': () => ({
     crumb: '매장 입점',
     title: '가게 홍보, 손님이 온 다음에만 비용 - 매장 입점 안내', // 2026-10-31 검색어("가게 홍보")를 앞으로
     // 🔴 2026-10-12: 수수료를 **손으로 적지 않는다.** 이 줄이 `수수료 5%` 로 하드코딩돼 있었는데
@@ -163,39 +163,39 @@ export const CONSUMER_SURFACE_SEO: Readonly<Record<string, ConsumerSurfaceSeo>> 
     //   `partners-facts.ts` 머리말이 적어 둔 그 사고의 *메타 판*이다 — "두 값이 다른 순간 둘 다 신뢰를 잃는다".
     description: `식당·카페·미용실·숙소 사장님을 위한 선결제 이용권. 광고는 클릭에 돈이 나가지만 유어딜은 손님이 매장에 온 뒤에만 수수료 ${PARTNER_FACTS.feeDirect}`
       + `(대행사를 통하면 ${PARTNER_FACTS.feeBrokered}). 가입비·월 이용료·광고비 0원, 카카오맵에서 우리 가게를 찾아 바로 등록.`,
-  },
-  '/store/new': { // 로그인 뒤 가입 도구 + robots Disallow ⇒ noindex 공유 카드 메타만(색인 랜딩은 /partners)
+  }),
+  '/store/new': () => ({ // 로그인 뒤 가입 도구 + robots Disallow ⇒ noindex 공유 카드 메타만(색인 랜딩은 /partners)
     title: '사장님 입점 신청', noindex: true,
     description: '사장님이 이용권을 올려 동네 손님을 모으는 무료 입점입니다. 가입하면 바로 가게를 열고 할인 이용권을 팔 수 있어요.',
-  },
+  }),
 
   // ── 🗺️ 소비자 콘텐츠 표면 ─────────────────────────────────────────────
   //   전부 실측에서 **홈 메타 + `index, follow` + canonical 없음** 으로 나왔다(라우트 30개 전수).
   //   문구는 각 페이지 `<SEO>` 가 쓰던 것을 그대로 옮겨 왔다(사용자 노출 변화 0).
   //   i18n 을 쓰는 페이지는 `t(key, { defaultValue: CONSUMER_SURFACE_SEO[...].title })` 형태로
   //   **ko 기본값만** 여기서 읽는다 — 다국어는 유지되고 ko 문구는 한 곳에서 온다.
-  '/stays': {
+  '/stays': () => ({
     crumb: '숙소 이용권',
     title: '숙소 이용권 - 펜션·호텔·풀빌라 할인',
-    description: '펜션·호텔·풀빌라 숙박 이용권을 할인가로. 원하는 날짜를 골라 예약하고 현장에서 바로 사용하세요.',
-  },
-  '/experience': {
+    description: '호텔·펜션·리조트·글램핑·게스트하우스 숙소 이용권을 할인가로. 지역과 체크인·체크아웃 날짜, 인원으로 찾고 날짜를 정해 예약하는 숙소와 기간 상관없이 쓰는 이용권을 함께 봅니다. 가격순·평점순 정렬도 됩니다.',
+  }),
+  '/experience': () => ({
     crumb: '무료 체험단',
     title: '무료 체험단 응모 - 우리 동네 매장',
-    description: '응모는 무료, 당첨은 공정 추첨. 우리 동네 맛집·카페·뷰티 매장 체험권을 받아보세요.',
-  },
-  '/new-openings': {
+    description: '응모는 무료, 당첨은 공정 추첨. 우리 동네 맛집·카페·뷰티 매장 체험권을 받아보세요. 가게가 올린 체험 기회에 응모하면 추첨으로 참여자를 뽑고, 선정되면 그 매장에서 쓸 수 있는 체험권이 이용권 지갑에 발급됩니다.',
+  }),
+  '/new-openings': () => ({
     crumb: '신규 오픈',
     title: '우리 동네 새로 생긴 가게 - 이번 달 신규 오픈',
-    description: '이번 달 우리 동네에 새로 문을 연 가게를 공공 인허가 데이터로 먼저 확인하세요. 오픈 기념 이용권이 올라오면 바로 보입니다.',
-  },
+    description: '최근 30일 동안 우리 동네에 새로 문을 연 식당·카페·뷰티숍을 지역별로 모았습니다. 공공 인허가 데이터 기반이라 매일 자동 갱신되고, 지역 칩으로 내 동네만 골라 볼 수 있어요. 오픈 기념 이용권이 올라오면 바로 보입니다.',
+  }),
   // 📣 2026-10-31 대표 "인플루언서용은 하나로 통일 · /influencer" — 옛 `/creators` 랜딩의 문구를 이 주소로 옮겼다(그 페이지가 여기서 뜬다).
-  '/influencer': {
+  '/influencer': () => ({
     crumb: '소개 파트너',
     title: '동네 딜 소개하고 수익 받기',
     description: '링크 하나로 우리 동네 맛집을 소개하세요. 매장이 소개비를 건 딜이 내 링크로 팔리면 소개비가 쌓입니다. 가입 → 유어샵에 담기 → 링크 공유, 3단계면 시작입니다.',
-  },
-  '/influencer/rankings': {
+  }),
+  '/influencer/rankings': () => ({
     /* 🚫 2026-10-14 — **noindex**(대표 "다 해주고 머지 후 또 개선점 찾아"). 라이브 실측(Googlebot UA):
        `200 · 본문 6자 · index, follow`. 제목·description 은 멀쩡한데 **읽을 것이 없다.**
        🔎 그래서 `surface-copy` 로 본문을 주려다 **못 한다는 것을 재서 알았다** — 이 화면의 글자는
@@ -215,30 +215,30 @@ export const CONSUMER_SURFACE_SEO: Readonly<Record<string, ConsumerSurfaceSeo>> 
     noindex: true,
     title: '이 달의 소개 랭킹',
     description: '지역별로 이번 달 소개 성과가 높은 유어샵을 봅니다. 어떤 딜이 실제로 팔리는지 참고하세요.',
-  },
+  }),
   // 🎁 2026-11-01 체험 목록 — **noindex**(선례 `/store/new`). `robots.txt` 의 `Disallow: /influencer/` 로 크롤은 이미 막혀 색인 문제는 없고, 표에 넣는 이유는 **공유 카드** 하나다(항목이 없으면 카톡·슬랙 카드가 `index.html` 기본 = 유어딜 홈 메타로 뜬다). `crumb` 는 비운다(2026-10-11 가드 — noindex 표면엔 빵부스러기 라벨 금지). 페이지 `<SEO>` 가 **이 표를 읽는다**(2026-10-18 `/vouchers` 교훈 — 두 벌이면 글자가 같은 동안 무해하고 한쪽만 고치는 날 갈린다). 제목의 브랜드 접미사는 `withSiteName` 한 곳에서만(가드 `surface-title-contract` ②).
-  '/influencer/seeding': { noindex: true, title: '무료 체험 이용권', description: '매장이 무상으로 제공하는 이용권을 찾아 신청해 보세요. 방문하고 후기를 남기면 됩니다.' },
-  '/introduce': {
+  '/influencer/seeding': () => ({ noindex: true, title: '무료 체험 이용권', description: '매장이 무상으로 제공하는 이용권을 찾아 신청해 보세요. 방문하고 후기를 남기면 됩니다.' }),
+  '/introduce': () => ({
     crumb: '유어딜 소개',
     title: '유어딜 소개 - 우리 동네 이용권 할인', // 🩸 2026-10-18 종전 "…공동구매" — 즉시판매라 모여 사지 않는다
-    description: '우리 동네 맛집·카페·뷰티·숙소 이용권을 할인가로 사서 매장에서 바로 쓰는 서비스. 기프티콘 교환권은 결제 즉시 발송됩니다.',
-  },
-  '/join': {
+    description: '우리 동네 맛집·카페·뷰티·숙소 이용권을 할인가로 사서 매장에서 바로 쓰는 서비스. 기프티콘 교환권은 결제 즉시 발송됩니다. 결제한 이용권은 내 이용권에 바로 들어오고 매장에서 QR로 쓰며, 카카오 로그인 한 번이면 시작할 수 있어요.',
+  }),
+  '/join': () => ({
     crumb: '시작하기',
     title: '유어딜 시작하기',
     description: '동네 식당·뷰티·숙소 이용권을 할인가로 사서 매장에서 바로 쓰세요. 사장님은 가게를 등록해 이용권을 팔고, 에이전시는 여러 매장을 맡아 운영합니다.',
-  },
+  }),
 
   // ── 📜 약관·정책 ──────────────────────────────────────────────────────
   //   ⚠️ `/terms` 의 클라 `<SEO>` 는 `TermsOfServicePage` 가 아니라 위임 대상인
   //   `terms/TermsDocument` 안에 있다(문서 제목 SSOT = `terms/consumer-terms-content.ts`).
   //   여기 title 은 그 문서 제목과 **같은 값**을 서버가 낼 수 있게 둔 것이다 — 문서 제목을 바꾸면
   //   여기도 바꿔야 한다(형제 `/terms/seller` 등은 문서별로 달라 표에 넣지 않았다).
-  '/terms': {
+  '/terms': () => ({
     crumb: '이용약관',
     title: '유어딜 이용약관',
-    description: '유어딜 서비스를 이용하는 모든 회원에게 적용되는 이용약관 정본입니다. 회원 가입과 탈퇴, 딜 포인트, 결제와 환불, 회사와 회원의 책임.',
-  },
+    description: '유어딜 서비스를 이용하는 모든 회원에게 적용되는 이용약관 정본입니다. 회원 가입과 탈퇴, 딜 포인트, 결제와 환불, 회사와 회원의 책임. 이용권 사용과 교환권, 체험단, 유어샵 게시물, 분쟁 해결까지 조항별로 담았습니다.',
+  }),
   // ⚖️ 2026-10-14 — 이 둘의 description 이 **동어반복**이었다(`유어딜 개인정보처리방침입니다.` 14자 ·
   //   `유어딜 환불 및 반품 정책을 안내합니다.` 21자). 라이브 실측에서 형제 `/terms` 만 내용을 말하는
   //   86자를 갖고 있었고, 이 둘은 검색결과 스니펫 자리에 "제목을 한 번 더" 쓰고 있었다.
@@ -246,31 +246,31 @@ export const CONSUMER_SURFACE_SEO: Readonly<Record<string, ConsumerSurfaceSeo>> 
   //   🔴 `/refund` 의 *전액 자동 환불* 은 코드가 하는 일이다(`DEFAULT_UNCLAIMED_POLICY` 100% ·
   //      게이트 기본 OFF). 그 기본값이 바뀌면 `refund-policy-truth` 가드가 빨간불이 되고 **페이지와
   //      이 description 을 함께** 고치러 오게 된다(꺼져 있는 기능은 여기에도 쓰지 않는다).
-  '/privacy': {
+  '/privacy': () => ({
     crumb: '개인정보처리방침',
     title: '개인정보처리방침',
-    description: '유어딜이 수집하는 개인정보 항목과 처리 목적, 보유 기간, 제3자 제공과 위탁, 정보주체의 권리와 파기 절차를 안내합니다.',
-  },
-  '/refund': {
+    description: '유어딜이 수집하는 개인정보 항목과 처리 목적, 보유 기간, 제3자 제공과 위탁, 정보주체의 권리와 파기 절차를 안내합니다. 개인정보 보호책임자 연락처와 권익침해 구제 방법도 함께 담았습니다.',
+  }),
+  '/refund': () => ({
     crumb: '환불정책',
     title: '환불정책',
-    description: '쓰지 않은 이용권은 유효기간이 지나면 결제 금액 전액이 자동으로 환불됩니다. 딜 환급, 배송 상품 교환과 반품, 환불 소요기간까지 안내합니다.',
-  },
-  '/faq': {
+    description: '쓰지 않은 이용권은 유효기간이 지나면 결제 금액 전액이 자동으로 환불됩니다. 딜 환급, 배송 상품 교환과 반품, 환불 소요기간까지 안내합니다. 만료 확인은 매일 한 번 하고, 처리되면 알림으로 알려드립니다.',
+  }),
+  '/faq': () => ({
     crumb: '자주 묻는 질문',
     title: '자주 묻는 질문 - 이용권 사용·환불',
-    description: '이용권은 어떻게 쓰는지, 유효기간이 지나면 어떻게 되는지, 환불은 언제 되는지. 가장 많이 묻는 것부터 답합니다.',
-  },
+    description: '이용권은 어떻게 쓰는지, 유효기간이 지나면 어떻게 되는지, 환불은 언제 되는지. 가장 많이 묻는 것부터 답합니다. 주문 취소와 결제 오류, 회원가입, 이용권과 교환권의 차이, 친구에게 소개하는 법까지 담았습니다.',
+  }),
   /* 🩸 2026-10-14 — 이 항목만 **필드 계약을 깨고** ` - YourDeal` 을 담아, `withSiteName` 이
      한국어 접미사를 또 붙였다(라이브 `<title>` 브랜드 **2회**). ❌ 영문 별칭을 `withSiteName` 에
      가르치는 길은 안 간다: 브랜드 JSON-LD 의 별칭은 `['urdeal','UrDeal']` 이고 `YourDeal` 은
      개인정보처리방침의 **법적 당사자 표기**(`UrTeam ("YourDeal")`)다 — 브랜드 표기·
      법무 문서는 대표 몫이다. 가드: `surface-title-contract-2026-10-14.test.ts`. */
-  '/gdpr': {
+  '/gdpr': () => ({
     crumb: 'Privacy Policy',
     title: 'Privacy Policy (GDPR)',
-    description: 'YourDeal privacy policy and GDPR compliance information.',
-  },
+    description: 'YourDeal privacy policy and GDPR compliance: who controls your data, how long we keep it, which cookies we use, and how to delete your account.',
+  }),
 
   // ── 🚫 색인 제외 ──────────────────────────────────────────────────────
   //   클라 `<SEO noindex>` 는 JS 렌더 후라 비-JS 크롤러엔 무효 — 서버에서도 막는다.
@@ -290,12 +290,12 @@ export const CONSUMER_SURFACE_SEO: Readonly<Record<string, ConsumerSurfaceSeo>> 
   //      우리 산문이 원래 적다. 110자를 채우려고 문장을 지어내는 것은 이 레포의 규율
   //      (*"이름만 적어 글자수를 늘리지 않는다 — 측정만 좋아 보이고 thin 인 사실은 그대로다"*)을
   //      어기는 것이다. 같은 이유로 **sitemap 에도 제출하지 않는다**(thin + 제3자 콘텐츠).
-  '/urshorts': {
+  '/urshorts': () => ({
     crumb: '유어쇼츠',
     title: '유어쇼츠 - 영상으로 보는 동네 이용권',
-    description: '영상으로 먼저 보고 바로 사는 동네 이용권. 도시·종류로 골라 보세요.',
-  },
-  '/about/print': {
+    description: '영상으로 먼저 보고 바로 사는 동네 이용권. 도시·종류로 골라 보세요. 가게를 담은 짧은 영상마다 가게 이름과 이용권 판매가가 붙어 있고, 누르면 전체 화면으로 이어 봅니다.',
+  }),
+  '/about/print': () => ({
     /* 🩸 2026-10-13 — 색인 가능 16표면을 전수로 재니 **제네릭 기본 제목**(`index.html` 의
        "유어딜 - 돈버는 쇼핑, …")을 받는 것은 이 경로 하나뿐이었다(나머지 15개는 고유 제목).
        이 표에 없어서 fallback 을 받고 있었다. 게다가 본문 32자 · `index, follow` 인데
@@ -307,24 +307,24 @@ export const CONSUMER_SURFACE_SEO: Readonly<Record<string, ConsumerSurfaceSeo>> 
     title: '유어딜 서비스 소개서 (인쇄용)',
     description: '유어딜 서비스 소개서의 인쇄·PDF 판입니다. 웹 소개는 /about 에 있습니다.',
     noindex: true,
-  },
-  '/videos': {
+  }),
+  '/videos': () => ({
     // ⚠️ noindex 표면은 `crumb` 를 **일부러 비워 둔다**(가드가 양방향으로 고정).
     title: '유어쇼츠',
     description: '영상으로 보고 바로 구매하는 이용권',
     noindex: true,
-  },
-  '/search': {
+  }),
+  '/search': () => ({
     title: '검색',
     description: '매장 이름이나 지역으로 이용권을 찾아보세요.',
     noindex: true,
-  },
-  '/gb-market': {
+  }),
+  '/gb-market': () => ({
     title: '소개 마켓',
     description: '지금 소개비가 걸린 이용권을 찾아 내 유어샵에 담으세요.',
     noindex: true,
-  },
-  '/partnership': {
+  }),
+  '/partnership': () => ({
     /* 🚫 2026-10-14 — **이 표에 아예 없었다**(대표 "다 해주고 머지 후 또 개선점 찾아").
        라이브 실측(Googlebot UA): `200 · 본문 6자 · index, follow` + **제네릭 홈 제목**
        (`유어딜 - 돈버는 쇼핑, …`) — 2026-10-13 에 `/about/print` 에서 고친 것과 같은 결함이고
@@ -348,7 +348,7 @@ export const CONSUMER_SURFACE_SEO: Readonly<Record<string, ConsumerSurfaceSeo>> 
     noindex: true,
     title: '광고/제휴 문의',
     description: '광고, 제휴, 매장 입점, 상품 공급 문의를 남겨주세요. 매장 입점 안내는 /partners 에 있습니다.',
-  },
+  }),
   // 📜 약관 4종 — `/terms` 는 위에 있고 나머지 문서별 약관이 서버 메타 없이 남아 있었다.
   //   ⚠️ description 에 **시행일·버전을 넣지 않는다.** `TermsDocument` 가 그렇게 만들고 있었는데
   //   ① 개정할 때마다 메타가 흔들리고 ② 검색결과에 보일 문장으로도 부적합하다(버전 스탬프).
@@ -356,12 +356,12 @@ export const CONSUMER_SURFACE_SEO: Readonly<Record<string, ConsumerSurfaceSeo>> 
   // ⚠️ '판매자' 는 명칭 SSOT 의 금지어지만 여기만 예외다 — 이 title 은 **약관 정본의 제목**
   //   (`terms/seller-terms-content.ts` v1.0, 대표 확정)과 같아야 하고, 시행 중인 계약 문서의
   //   제목을 SEO 편의로 바꾸면 정본과 검색결과가 갈린다. 정본을 개정할 때 함께 바꿀 것.
-  '/terms/seller': {
+  '/terms/seller': () => ({
     crumb: '판매자 약관',
     title: '판매자 이용약관',
-    description: '유어딜에서 상품·이용권을 판매하는 사업자 유저에게 적용되는 약관입니다. 입점, 정산과 수수료, 금지 행위, 책임 범위.',
-  },
-  '/terms/influencer': {
+    description: '유어딜에서 상품·이용권을 판매하는 사업자 유저에게 적용되는 약관입니다. 입점, 정산과 수수료, 금지 행위, 책임 범위. 입점 자격과 승인, 판매대금 예치, 환불 협조, 소개비 설정, 체험단 운영까지 조항별로 담았습니다.',
+  }),
+  '/terms/influencer': () => ({
     // 🚫 2026-10-13: **noindex** — 이 페이지는 스스로 *"초안이며, 실제 시행 전 법무 검토가
     //   필요합니다"* 라고 적어 둔 문서다(`InfluencerTermsPage.tsx:` 그 줄이 화면에 떠 있다). 그런데
     //   `index, follow` 로 색인 가능했다. 법무 검토 전 약관이 검색결과에 "유어딜 약관" 으로
@@ -374,8 +374,8 @@ export const CONSUMER_SURFACE_SEO: Readonly<Record<string, ConsumerSurfaceSeo>> 
     noindex: true,
     title: '소개 활동 약관',
     description: '유어샵 링크로 이용권을 소개하는 유저에게 적용되는 약관입니다. 커미션 정책, 정산과 원천징수, 금지 행위.',
-  },
-  '/terms/group-buy': {
+  }),
+  '/terms/group-buy': () => ({
     // 🚫 2026-10-13: **noindex** — 이 페이지는 스스로 *"초안이며, 실제 시행 전 법무 검토가
     //   필요합니다"* 라고 적어 둔 문서다(`GroupBuyTermsPage.tsx:` 그 줄이 화면에 떠 있다). 그런데
     //   `index, follow` 로 색인 가능했다. 법무 검토 전 약관이 검색결과에 "유어딜 약관" 으로
@@ -388,13 +388,33 @@ export const CONSUMER_SURFACE_SEO: Readonly<Record<string, ConsumerSurfaceSeo>> 
     noindex: true,
     title: '공동구매 약관',
     description: '유어딜 이용권 구매자에게 적용되는 약관입니다. 결제와 발급, 매장에서의 사용, 유효기간과 환불.',
-  },
-  [LIFE_HUB_PATH]: LIFE_HUB_SEO, [LIFE_PRO_PATH]: LIFE_PRO_SEO, // 🏠 사장님 생활 서비스 허브(업종 페이지는 워커가 `registerDynamicSurfaceSeo` 로 — 2026-10-25)
-  '/area-report': {
+  }),
+  [LIFE_HUB_PATH]: () => LIFE_HUB_SEO, [LIFE_PRO_PATH]: () => LIFE_PRO_SEO, // 🏠 사장님 생활 서비스 허브(업종 페이지는 워커가 `registerDynamicSurfaceSeo` 로 — 2026-10-25)
+  '/area-report': () => ({
     crumb: '상권 리포트',
     title: '우리 동네 상권 리포트 - 개업·폐업 현황',
-    description: '공공 인허가 데이터로 보는 우리 동네 업종별 영업 현황과 최근 개업·폐업 흐름. 창업 자리를 고를 때 참고하세요.',
-  },
+    description: '공공 인허가 데이터로 보는 우리 동네 업종별 영업 현황과 최근 90일 개업·폐업 흐름. 지역별로 무료로 확인하고 창업 자리를 고를 때 참고하세요. 수치는 수집 범위 안의 집계라 실제 전수와 다를 수 있습니다.',
+  }),
+}
+
+/**
+ * ⚙️ 2026-12-12 **항목마다 읽을 때 만든다** — 이 표는 `<SEO>` 를 거쳐 **모든 화면의 공용 청크**(lz-common)에 실린다.
+ * 객체 하나로 두면 어느 화면이든 표 전체(설명 문구 약 7KB)를 첫 화면에 **실행**했다 — 홈도 FAQ·약관·지역의 설명을
+ * 돌렸다(`check-exec-cost` 가 설명을 80~160자로 늘린 뒤 전 화면 +1KB 로 잡았다). 이제 항목은 함수이고, 화면이
+ * 자기 경로를 처음 읽을 때 그 항목 하나만 만들어 기억한다. 값은 종전과 **한 글자도 같다** — 서버(워커)와 화면이
+ * 이 한 표를 그대로 읽으므로 둘이 갈릴 자리가 없다.
+ * ⚠️ `Object.entries`·`Object.values`·펼치기(`...`)는 전 항목을 만든다 — 서버·llms 처럼 전부 필요한 곳만 쓸 것.
+ *    화면 코드는 `CONSUMER_SURFACE_SEO['/경로']` 로 자기 것만 읽는다. 가드 `surface-table-lazy-2026-12-12.test.ts`.
+ */
+export const CONSUMER_SURFACE_SEO: Readonly<Record<string, ConsumerSurfaceSeo>> = lazyEntries(SURFACE_ENTRIES)
+
+function lazyEntries<T>(src: Readonly<Record<string, () => T>>): Readonly<Record<string, T>> {
+  const out: Record<string, T> = {}
+  for (const key of Object.keys(src)) {
+    let made: T | undefined
+    Object.defineProperty(out, key, { enumerable: true, get: () => (made ??= src[key]()) })
+  }
+  return Object.freeze(out)
 }
 /**
  * `/area-report/:region` — 지역명이 **경로에 그대로 들어 있어** 데이터 조회 없이 메타를 만들 수 있다.

@@ -712,6 +712,21 @@ jobs:
         run: node scripts/check-image-fallback.mjs
         continue-on-error: false
 
+      # 🖼️ 2026-12-12: 위 가드는 cfImage 를 **거친** <img> 의 onError 만 본다. cfImage 를 아예 안 거친 raw <img>
+      #   (네이버 핫링크 403·리사이즈 미적용)는 audit-gate 에만 있어서 CI 가 못 잡았다 — 그 사이 5건이 쌓였다
+      #   (진짜 1 · 컴포넌트 prop 오탐 3 · 대시보드 1). 오탐을 고친 뒤 0 으로 만들고 여기서 strict 로 지킨다.
+      - name: Consumer raw <img> must go through cfImage (strict)
+        env:
+          STRICT_RAW_IMG: '1'
+        run: node scripts/check-consumer-img-cfimage.mjs
+        continue-on-error: false
+
+      # 🌐 2026-12-12: 6개 언어 번역 키 동기화도 audit-gate 에만 있었다 — `wallet.callBooking.*` 20키가
+      #   일·중·서·불에서 빠진 채 머지됐다(화면은 ko 기본값으로 떠서 아무도 몰랐다). 누락 0 에서 strict 로 지킨다.
+      - name: i18n 6-language key sync (strict)
+        run: node scripts/check-i18n-sync.mjs
+        continue-on-error: false
+
       # 🫥 2026-09-16 (대표 "유어쇼츠 왜이래?"): `bg-white/97` 처럼 슬래시 뒤 숫자가 불투명도
       #   스케일 밖이면 그 클래스는 **생성되지 않는다** — 빌드·타입·테스트 전부 초록인데 화면에서만
       #   배경이 사라진다. 유어쇼츠 구매 바가 첫 판부터 그 상태였고(흰 카드가 아예 없었다),
