@@ -15,6 +15,8 @@
  */
 
 import { LIFE_PUBLIC_CLOSED } from './life-closed'
+import { SHIPPING_DEALS_OPEN } from './feature-flags'
+import { SHIPPING_DEALS_LABEL, SHIPPING_DEALS_PATH } from './shipping-deals'
 
 export type DealCategory = 'all' | 'meal_voucher' | 'beauty_voucher' | 'stay_voucher' | 'home_voucher' | 'etc_voucher'
 
@@ -60,3 +62,11 @@ export const HOME_TAB_LINKS: Readonly<Partial<Record<DealCategory, string>>> = L
 export function isHomeVisibleProduct(p: { category?: string | null } | null | undefined): boolean {
   return !HOME_HIDDEN_CATEGORIES.has(String(p?.category ?? ''))
 }
+
+/**
+ * 📦 2026-12-12 (대표 확정 안 B) — 카테고리 줄 **끝**에 붙는 별도 화면 링크. 지금은 「배송 공구」 하나.
+ *   필터가 아니라 다른 화면으로 가는 문이라 `DealCategory` 에 넣지 않는다(홈 피드는 위치 기반 이용권이고 택배 상품은 위치와 무관).
+ *   폰 홈 탭 줄 · 워커 홈 첫 화면이 **이 표 하나**를 그린다(갈리면 마운트 때 줄이 바뀐다). 입구 스위치는 `SHIPPING_DEALS_OPEN`.
+ */
+export const HOME_EXTRA_TABS: ReadonlyArray<{ label: string; to: string }> =
+  SHIPPING_DEALS_OPEN ? [{ label: SHIPPING_DEALS_LABEL, to: SHIPPING_DEALS_PATH }] : []

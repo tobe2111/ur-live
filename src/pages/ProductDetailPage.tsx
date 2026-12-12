@@ -21,6 +21,7 @@ import type { ProductOption } from '@/hooks/useProduct'
 // Import KREAM-style components
 import { MobileHeader } from '@/components/product/mobile-header'
 import { ProductHeader } from '@/components/product/product-header'
+import ShippingDealBanner, { useShippingDealSession } from './product-detail/ShippingDealBanner' // 📦 2026-12-12 배송 공구 특가
 import SEO, { productJsonLd } from '@/components/SEO'
 import KakaoShareButton from '@/components/KakaoShareButton'
 import { ProductInfoGrid } from '@/components/product/ProductInfoGrid'
@@ -76,6 +77,7 @@ export default function ProductDetailPage() {
   const { isOwner: own, openManage, sheet: ownerSheet } = useOwnerManage(Number(id), isLoggedIn, 'product') // 🏪 2026-10-19 주인 → [관리하기]
   // 🔥 React Query로 데이터 fetching (자동 캐싱 + 재시도)
   const { data: product, isLoading, error } = useProduct(id)
+  const gbDeal = useShippingDealSession(id) // 📦 진행 중 배송 공구면 공구가(서버가 주문과 같은 헬퍼로 계산)
   const { data: options = [] } = useProductOptions(id)
   
   const [selectedOptions, setSelectedOptions] = useState<{ [key: string]: number }>({})
@@ -237,7 +239,7 @@ export default function ProductDetailPage() {
     }
     const optAdj = options.find((o: ProductOption) => Number(o.id) === selectedOptions.option)?.price_adjustment || 0
     const optValue = options.find((o: ProductOption) => Number(o.id) === selectedOptions.option)?.option_value || null
-    const unitPrice = (product.price || 0) + optAdj
+    const unitPrice = (gbDeal?.price ?? (product.price || 0)) + optAdj
 
     // 🛡️ 2026-05-23: getProductFlow SSOT 사용 (voucher_deal flow → 딜 결제).
     const { flow } = resolveProductFlow(product)
@@ -374,7 +376,7 @@ export default function ProductDetailPage() {
     )
   }
 
-  const displayPrice = product.current_price || product.price
+  const displayPrice = gbDeal?.price ?? (product.current_price || product.price)
 
   // 🏬 2026-08-02 — 이 화면이 **두 종류의 손님**에게 열린다는 사실을 여기서 한 번만 판정한다.
   //   두 신호는 **다른 질문**이라 일부러 분리했다(하나로 합치면 반드시 한쪽이 틀린다):
@@ -549,10 +551,11 @@ export default function ProductDetailPage() {
             )}
             {/* Product Info */}
             <ProductHeader
+              priceNote={gbDeal ? <ShippingDealBanner deal={gbDeal} /> : undefined}
               name={product.name}
               price={displayPrice}
-              originalPrice={product.original_price || undefined}
-              discountRate={product.discount_rate || undefined}
+              originalPrice={(gbDeal ? gbDeal.original_price : product.original_price) || undefined}
+              discountRate={(gbDeal ? gbDeal.discount_pct : product.discount_rate) || undefined}
               sellerName={product.seller_name}
               sellerId={product.seller_id}
               soldCount={product.sold_count}
@@ -828,8 +831,8 @@ export default function ProductDetailPage() {
           disabled={(product.stock ?? 0) <= 0 && (product.stock_quantity ?? 0) <= 0} /* 🚑 2026-07-02: null===0 갭 — 한쪽 컬럼만 쓰는 품절 상품이 구매 가능하던 버그 */
           isWishlisted={isWishlisted}
           onToggleWishlist={handleToggleWishlist}
-          price={product.price}
-          originalPrice={product.original_price}
+          price={gbDeal?.price ?? product.price}
+          originalPrice={gbDeal ? gbDeal.original_price : product.original_price}
           dealOnly={Number(product.deal_only) === 1}
           variant={pickupProduct ? 'pickup' : 'default'}
           summaryLeft={pickupProduct ? pickupSummaryLine(quantity, product.pickup?.date) : undefined}

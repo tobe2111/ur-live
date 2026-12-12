@@ -52,7 +52,7 @@
  */
 import { HOME_H1 } from '../../shared/seo/consumer-surfaces'
 import { cfImage, cfSrcSet } from '../../utils/cf-image'
-import { DEAL_CAT_LABELS, isHomeVisibleProduct } from '../../shared/deal-cats'
+import { DEAL_CAT_LABELS, HOME_EXTRA_TABS, isHomeVisibleProduct } from '../../shared/deal-cats'
 import { DEAL_ROW, shortRegion } from '../../shared/deal-card-grid'
 import { HOME_CARD_ABOVE_FOLD, HOME_CARD_IMG_WIDTH_BASE, HOME_CARD_IMG_WIDTH_ROW, HOME_CARD_MAX_DPR } from '../../shared/home-card-image'
 import { canonicalDetailPath } from '../../shared/product-flow'
@@ -251,7 +251,9 @@ function chromeHtml(hero: RegionHero | null, locLabel: string = HOME_LOC_LABEL_D
   // 🏠 2026-11-02 탭 줄은 전체 표(생활 포함 — 폰에선 `/life` 링크). 화면과 같은 글자를 그려야 마운트 때 안 바뀐다.
   const cats = DEAL_CAT_LABELS.map(({ key, label }) =>
     `<span class="${HOME_FS_CLASS.catBase} ${key === activeCat ? HOME_FS_CLASS.catOn : HOME_FS_CLASS.catOff}">${escText(label)}</span>`,
-  ).join('')
+  ).join('') +
+    // 📦 2026-12-12 줄 끝 별도 화면 링크(배송 공구) — 화면(`MobileHomePage`)과 같은 표·같은 꺼짐 클래스.
+    HOME_EXTRA_TABS.map(({ label }) => `<span class="${HOME_FS_CLASS.catBase} ${HOME_FS_CLASS.catOff}">${escText(label)}</span>`).join('')
   return (
     (hero
       ? `<div data-region-hero="${escAttr(hero.slug)}" class="${HOME_FS_CLASS.heroChrome}">${heroBgHtml(hero)}`

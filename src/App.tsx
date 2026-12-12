@@ -100,6 +100,7 @@ const UMeRedirectPage = lazyPage(() => import('./pages/UMeRedirectPage')); regis
 const UShopManagePage = lazy(() => import('./pages/UShopManagePage'))
 const UserProfilePage = lazyPage(() => import('./pages/UserProfilePage')); registerRoutePreload('my', UserProfilePage.load)
 const WishlistPage = lazy(() => import('./pages/WishlistPage'))
+const ShippingDealsPage = lazy(() => import('./pages/ShippingDealsPage')) // 📦 2026-12-12 배송 공구
 const FollowingPage = lazy(() => import('./pages/FollowingPage'))
 const MyVouchersPage = lazyPage(() => import('./pages/MyVouchersPage')); registerRoutePreload('myVouchers', MyVouchersPage.load)
 const GuestPassPage = lazyPage(() => import('./pages/guest/GuestPassPage')); const GuestUrShopPage = lazyPage(() => import('./pages/guest/GuestUrShopPage')); const GuestMyPage = lazyPage(() => import('./pages/guest/GuestMyPage')); registerBootPage('guestPass', GuestPassPage.load); registerBootPage('guestUShop', GuestUrShopPage.load); registerBootPage('guestMy', GuestMyPage.load) // 🚪 로그인 전 탭 화면(2026-10-12)
@@ -906,6 +907,7 @@ function AppContent() {
             {/* 맛집 지도 */}
             {/* 🗺️ 2026-06-23 (대표 — 주소 간소화): 지도 페이지 canonical = /map. 옛 /restaurant-map 은 리다이렉트(북마크/외부링크 보존). */}
             <Route path="/map" element={<RestaurantMapPage />} />
+            <Route path="/shipping-deals" element={<ShippingDealsPage />} />
             <Route path="/restaurant-map" element={<Navigate to="/map" replace />} />
 
             {/* 블로그 */}
