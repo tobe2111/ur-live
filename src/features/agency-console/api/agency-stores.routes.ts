@@ -25,7 +25,8 @@ import { isSeatableStoreStatus } from '@/shared/seller-status'
 import { rateLimit } from '@/worker/middleware/rate-limit'
 import { safeError } from '@/worker/utils/safe-error'
 import { invalidateStoreSeatCache } from '@/worker/utils/store-seat-guard'
-import { markStoreBrokeredForAgency } from '@/worker/utils/agency-link-channel'
+import { markStoreBrokeredForAgency, channelForAgencyLink } from '@/worker/utils/agency-link-channel'
+import { loadFeeRates } from '@/worker/utils/fee-resolver'
 import { ensureAgencyConsoleTables, AGENCY_STORE_INVITE_DAYS, staffStoreAccessSql, activeStoreScopeSql } from './agency-schema'
 import { requireAgencyStaff, newLinkToken, type AgencyStaffContext } from './agency-session'
 import { frontendBase } from './agency-auth.routes'
@@ -260,7 +261,12 @@ agencyStoresRoutes.get('/store-invite', requireAgencyStaff(), async (c) => {
     const ag = await c.env.DB.prepare(
       'SELECT a.name, d.pct AS default_share_pct, bd.pct AS default_budget_pct FROM agency_accounts a LEFT JOIN agency_share_defaults d ON d.agency_id = a.id LEFT JOIN agency_budget_defaults bd ON bd.agency_id = a.id WHERE a.id = ? LIMIT 1',
     ).bind(me.agencyId).first<{ name: string | null; default_share_pct: number | null; default_budget_pct: number | null }>().catch(() => null)
+    // 🧮 2026-12-13 — 이 에이전시가 맡은 매장의 유어딜 수수료(맡는 순간 중개 채널, 운영사 에이전시는 직접 채널).
+    //   화면이 "유어딜 수수료는 따로" 를 숫자로 보여 주려고 준다. 요율은 어드민 값(loadFeeRates) — 하드코딩하지 않는다.
+    const rates = await loadFeeRates(c.env.DB)
+    const urdealFeePct = channelForAgencyLink(me.agencyId) === 'brokered' ? rates.platformPct : rates.platformPctDirect
     return c.json({
+      urdealFeePct,
       success: true,
       agencyName: ag?.name || '',
       sharePct: Number(ag?.default_share_pct) > 0 ? Number(ag?.default_share_pct) : 0, // 🤝 미리 정해 둔 수수료 %

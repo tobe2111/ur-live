@@ -34,8 +34,31 @@ export function agencyCostLine(feePct?: number | null, budgetPct?: number | null
   const b = Number.isFinite(budget) && budget > 0 ? budget : 0
   const parts: string[] = []
   if (f > 0) parts.push(`에이전시 수수료 판매액의 ${f}%`)
-  if (b > 0) parts.push(`소개비 포함 총 마케팅 비용 최대 ${b}%`)
+  // 🧭 2026-12-13 — 종전 "소개비 포함 총 마케팅 비용 최대 15%" 는 **수수료도 그 안에 든다**는 말이 없어
+  //   에이전시가 "상한 = 인플루언서 몫" 으로 읽었다(대표도 그렇게 설명했다). 합계라는 것을 문장이 말한다.
+  if (b > 0) parts.push(f > 0 ? `인플루언서 소개비까지 합쳐 최대 ${b}%` : `인플루언서 소개비 최대 ${b}%`)
   return parts.length ? `${parts.join(' · ')}. ` : ''
+}
+
+/**
+ * 🧮 사장님이 판매액에서 내는 돈 한눈에(2026-12-13 대표 *"헷갈려하는 문제도 해결해줘"*).
+ *   에이전시가 영입 링크 화면에서 "상한 = 인플루언서 몫인가?" · "유어딜 수수료는 따로인가?" 를 물었다.
+ *   화면이 두 칸(우리 수수료 · 상한)만 보여 줘서 **유어딜 수수료가 아예 안 보였고**, 상한이 수수료를 포함하는지도 안 보였다.
+ *   ⇒ 세 줄(유어딜 · 우리 · 인플루언서 최대)과 합계를 같은 화면에 그린다. 계산은 이 함수 하나.
+ *
+ * - `urdealPct` = 그 에이전시가 맡은 매장의 유어딜 수수료(서버가 준다 — 보통 중개 5%, 운영사 에이전시는 직접 10%).
+ * - 상한이 수수료 이하이거나 미정이면 인플루언서 몫은 0 이고 `hasBudget=false`(소개비마다 사장님 승인).
+ * - 소수 한 자리로 반올림(입력이 0.5 단위다 — 5.1+2.2 같은 부동소수 잔여물을 화면에 내지 않는다).
+ */
+export function agencyCostBreakdown(urdealPct: number, feePct: number, budgetPct: number): {
+  urdeal: number; fee: number; influencerMax: number; hasBudget: boolean; totalMax: number
+} {
+  const n = (v: number) => (Number.isFinite(v) && v > 0 ? v : 0)
+  const r1 = (v: number) => Math.round(v * 10) / 10
+  const u = n(urdealPct), f = n(feePct), b = n(budgetPct)
+  const hasBudget = b > 0 && b >= f
+  const influencerMax = hasBudget ? r1(b - f) : 0
+  return { urdeal: r1(u), fee: r1(f), influencerMax, hasBudget, totalMax: r1(u + f + influencerMax) }
 }
 
 /**

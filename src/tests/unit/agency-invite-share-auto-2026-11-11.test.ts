@@ -171,7 +171,7 @@ describe('⑥ 💰 총 마케팅 비용 상한(2026-11-11 대표 확정)', () =>
   })
   it('카드 한 줄 문구가 수수료와 상한을 함께 말한다', async () => {
     const { agencyCostLine } = await import('@/shared/agency-store-invite')
-    expect(agencyCostLine(3, 15)).toBe('에이전시 수수료 판매액의 3% · 소개비 포함 총 마케팅 비용 최대 15%. ')
+    expect(agencyCostLine(3, 15)).toBe('에이전시 수수료 판매액의 3% · 인플루언서 소개비까지 합쳐 최대 15%. ') // 2026-12-13 문구 — 합계임을 말한다
     expect(agencyCostLine(3, 0)).toBe('에이전시 수수료 판매액의 3%. ')
     expect(agencyCostLine(0, 0)).toBe('')
   })
