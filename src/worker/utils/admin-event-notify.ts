@@ -15,6 +15,7 @@ import type { Context } from 'hono'
 export type AdminEventType =
   | 'user_signup' | 'agency_signup' | 'store_registered'
   | 'store_closed' // 2026-12-12 사장님이 스스로 매장을 닫음(이유 포함) — 가입 이탈을 다음 날이 아니라 그때 안다
+  | 'store_auto_visible' // 2026-12-13 국세청 세 가지 일치로 승인 전 먼저 노출 — 등록증 확인은 그대로 사람이
   | 'voucher_purchased' | 'gifticon_purchased'
   | 'refund_failed' // 2026-11-25 만료 자동 환불의 카드 취소 실패 — 손으로 환불해야 한다
 

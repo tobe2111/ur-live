@@ -30,6 +30,9 @@ export default function StoreBizCertPage() {
   const [nts, setNts] = useState<{ valid: boolean | null; message?: string } | null>(null)
   const [verifying, setVerifying] = useState(false)
   const [submitting, setSubmitting] = useState(false)
+  // 🌙 2026-12-13: 대표자 이름·개업일(선택) — 국세청과 셋 다 맞으면 승인 전에도 손님에게 먼저 보인다(정산은 승인 뒤).
+  const [rep, setRep] = useState('')
+  const [openDate, setOpenDate] = useState('')
   const headers = { Authorization: `Bearer ${getSellerToken()}` }
 
   // 이미 적어 둔 번호가 있으면 채운다(가입 때 적었을 수 있다).
@@ -75,7 +78,11 @@ export default function StoreBizCertPage() {
     try {
       const r = await api.post('/api/seller/business-registration/submit', { image_url: imageUrl, business_number: bno || undefined }, { headers })
       if (!r.data?.success) throw new Error(r.data?.error)
-      toast.success('사업자등록증을 보냈어요 — 확인되면 알려 드릴게요')
+      const early = rep.trim() && /^\d{8}$/.test(openDate.replace(/[^0-9]/g, ''))
+        ? await api.post('/api/seller/stores/auto-visible', { representative: rep.trim(), start_date: openDate }, { headers }).then((x) => x.data?.data).catch(() => null)
+        : null
+      if (early?.granted) toast.success(early.message || '국세청 확인이 맞아서 지금부터 손님에게 보여요')
+      else toast.success('사업자등록증을 보냈어요 — 확인되면 알려 드릴게요')
       navigate(STORE_BANK_PATH, { replace: true })
     } catch (e: any) {
       toast.error(e?.response?.data?.error || e?.message || '보내지 못했어요. 잠시 뒤 다시 눌러 주세요')
@@ -128,6 +135,17 @@ export default function StoreBizCertPage() {
           {nts.valid === true ? `국세청에 등록된 번호예요${nts.message ? ` (${nts.message})` : ''}` : nts.valid === false ? '조회되지 않는 번호예요. 번호를 확인해 주세요' : (nts.message || '지금은 확인할 수 없어요. 제출하면 담당이 확인해요')}
         </p>
       )}
+
+      <div className="mt-5" data-testid="biz-cert-early-visible">
+        <span className="block mb-2 text-[13px] text-ink-soft">대표자 이름 · 개업일 (선택)</span>
+        <span className="flex gap-2">
+          <input value={rep} onChange={(e) => setRep(e.target.value)} placeholder="대표자 이름" maxLength={50} autoComplete="name"
+            className="flex-1 min-w-0 h-[52px] px-4 rounded-xl border-[1.5px] border-line bg-transparent text-[16px] text-gray-900 dark:text-white placeholder:text-ink-faint focus:border-brand focus:outline-none" />
+          <input value={openDate} onChange={(e) => setOpenDate(e.target.value.replace(/[^0-9]/g, '').slice(0, 8))} placeholder="개업일 20240101" inputMode="numeric" maxLength={8}
+            className="w-[150px] h-[52px] px-4 rounded-xl border-[1.5px] border-line bg-transparent text-[16px] tracking-wide text-gray-900 dark:text-white placeholder:text-ink-faint focus:border-brand focus:outline-none" />
+        </span>
+        <span className="block mt-2 text-[12px] text-ink-soft">등록증에 적힌 그대로 적으면 국세청과 맞춰 봐요. 셋 다 맞으면 승인 전에도 손님에게 먼저 보여요. 정산은 담당 확인 뒤에 시작돼요.</span>
+      </div>
 
       <Link to="/seller/business-info?from=my" className="mt-5 flex items-center py-4 border-y border-rule">
         <span className="flex-1">

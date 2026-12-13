@@ -37,7 +37,7 @@ import { registerVoucherDraftRoutes } from './seller-voucher-draft.routes'
 import { pickStoreChannel, registerStoreChannelRoutes, ownerChannelChangeBlock } from './seller-store-channel.routes'
 import { registerStoreClaimRoutes } from './seller-store-claims.routes'; import { registerStoreReportRoutes } from './seller-store-reports.routes'
 import { registerBrokerTermsRoutes, prepareBrokerTerms, finalizeBrokeredStore } from './seller-broker-terms.routes' // 💸🔑 2026-09-19 요율·승계 코드
-import { storeTermsError, afterStoreCreated } from './store-signup-extras'; import { activeAgencySharesForStore } from '../../agency-console/api/agency-share'; import { recordOwnerClose } from './store-close-notice' // 🚪 2026-12-12 닫는 이유·어드민 알림 · 📜🤝 2026-10-10 약관 동의 + 영입 귀속(유일한 가입 문) · 🧮 2026-11-11 계산기 에이전시 몫
+import { storeTermsError, afterStoreCreated } from './store-signup-extras'; import { activeAgencySharesForStore } from '../../agency-console/api/agency-share'; import { recordOwnerClose } from './store-close-notice'; import { registerStoreAutoVisibleRoutes } from './store-auto-visible' // 🚪 2026-12-12 닫는 이유·어드민 알림 · 📜🤝 2026-10-10 약관 동의 + 영입 귀속(유일한 가입 문) · 🧮 2026-11-11 계산기 에이전시 몫
 import { PERSONAL_BROKER_SIGNUP_DISABLED } from '@/shared/feature-flags'; import { BROKERED_VIA_AGENCY_MSG } from '@/shared/agency-copy'; import { normalizeKakaoPlaceUrl, kakaoPlaceUrlFromId } from '@/shared/kakao-place-url'
 
 const app = new Hono<{ Bindings: Env }>()
@@ -156,7 +156,7 @@ registerVoucherDraftRoutes(app)
 registerStoreChannelRoutes(app)
 // 🙋 내 가게 찾기(소유권 신청) — 2026-09-09 3단계. 경로 `/stores/lookup-by-business` · `/store-claims`.
 //    판정 주체를 넘겨 준다 — 같은 `resolveActorUserId` 를 두 벌로 만들면 언젠가 갈린다.
-registerStoreClaimRoutes(app, resolveActorUserId); registerBrokerTermsRoutes(app, resolveActorUserId); registerStoreReportRoutes(app, resolveActorUserId) // 🔑💸 2026-09-19 · 🚨 2026-09-21 제보(로그인 불필요 — 사장님은 대개 계정이 없다)
+registerStoreClaimRoutes(app, resolveActorUserId); registerBrokerTermsRoutes(app, resolveActorUserId); registerStoreReportRoutes(app, resolveActorUserId); registerStoreAutoVisibleRoutes(app) // 🔑💸 2026-09-19 · 🚨 2026-09-21 제보(로그인 불필요 — 사장님은 대개 계정이 없다) · 🌙 2026-12-13 국세청 일치 먼저 노출
 
 // ── 매장 프로필 병합(공유) — SSOT: worker/utils/store-profile.ts (2026-08-23 단일화) ────────
 async function loadMergedProfile(DB: D1Database, sellerId: number) {
