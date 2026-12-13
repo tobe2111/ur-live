@@ -43,6 +43,24 @@ export interface NtsValidateResult {
 const NTS_BASE = 'https://api.odcloud.kr/api/nts-businessman/v1'
 
 /**
+ * 🔑 2026-12-13 서비스키를 **한 번만** 인코딩한다 — 새벽 자동 노출 점검에서 발견.
+ *   data.go.kr 은 같은 키를 인코딩판(`%2B`·`%2F`·`%3D`)과 디코딩판(`+`·`/`·`=`) 두 벌로 준다.
+ *   예전 코드는 그대로 `encodeURIComponent(key)` 를 해서, 인코딩판이 들어 있으면 두 번 인코딩돼
+ *   국세청이 "등록되지 않은 인증키"로 거절했다 → 화면엔 오류 없이 **늘 사람 확인**으로 떨어진다(조용한 실패).
+ *   유어애즈 쪽은 2026-07-28 에 같은 처방(`public-data-diag.ts` serviceKeyParam)을 받았는데 여기만 빠져 있었다.
+ *   처방: 퍼센트 시퀀스가 있으면 한 번 디코드해 원문으로 돌린 뒤 한 번 인코딩 — 어느 판을 넣어도 같은 값이 나간다.
+ */
+export function ntsServiceKeyParam(raw: string | undefined | null): string {
+  const k = String(raw || '').trim()
+  if (!k) return ''
+  let base = k
+  if (/%[0-9A-Fa-f]{2}/.test(k)) {
+    try { base = decodeURIComponent(k) } catch { base = k }
+  }
+  return encodeURIComponent(base)
+}
+
+/**
  * 사업자번호 + 대표자 + 개업일 진위 확인 (POST /validate).
  * 한 번에 휴/폐업 상태도 함께 반환.
  */
@@ -67,7 +85,7 @@ export async function ntsValidateBusiness(
   }
 
   try {
-    const url = `${NTS_BASE}/validate?serviceKey=${encodeURIComponent(apiKey)}`
+    const url = `${NTS_BASE}/validate?serviceKey=${ntsServiceKeyParam(apiKey)}`
     const res = await fetch(url, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -128,7 +146,7 @@ export async function ntsCheckStatus(
   if (bNos.length === 0) return []
 
   try {
-    const url = `${NTS_BASE}/status?serviceKey=${encodeURIComponent(apiKey)}`
+    const url = `${NTS_BASE}/status?serviceKey=${ntsServiceKeyParam(apiKey)}`
     const res = await fetch(url, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
