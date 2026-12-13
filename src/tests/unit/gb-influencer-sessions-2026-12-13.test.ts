@@ -80,7 +80,7 @@ describe('전용 특가 — 배선', () => {
   const SHIP = readFileSync('src/features/shipping-deals/api/shipping-deals.routes.ts', 'utf8')
   const SELLER = readFileSync('src/features/seller/api/seller-gb.routes.ts', 'utf8')
   it('주문·견적이 소개자 id 를 넘긴다(주문은 자기 링크 제외)', () => {
-    expect(ORDER).toMatch(/loadGbOrderPricing\(c\.env\.DB, productIds\.map\(Number\),\s*Boolean\(gbRefRaw\), Date\.now\(\), gbRefRaw && gbRefRaw !== String\(userId\) \? gbRefRaw : null\)/)
+    expect(ORDER).toMatch(/loadGbOrderPricing\(c\.env\.DB, productIds\.map\(Number\), Boolean\(gbRefRaw\), Date\.now\(\), gbRefRaw && gbRefRaw !== String\(userId\) \? gbRefRaw : null\)/)
     expect(ORDER).toMatch(/loadGbOrderPricing\(c\.env\.DB, qIds, Boolean\(quoteRef\), Date\.now\(\), quoteRef\)/)
   })
   it('배송 공구 상세가 같은 판정으로 전용가를 보여 준다', () => {

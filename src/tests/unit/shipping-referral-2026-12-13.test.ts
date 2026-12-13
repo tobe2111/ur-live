@@ -63,6 +63,6 @@ describe('택배 소개비 — 배선', () => {
   })
   it('소개비 cron 이 택배 게이트를 성숙 UPDATE 에 붙인다', () => {
     expect(CRON).toMatch(/shippingDeliveredGateSql\(DB\)/)
-    expect(CRON).toMatch(/\$\{useGate\.sql\}\s*\n\s*\$\{shipGate\}/)
+    expect(CRON).toMatch(/\$\{shipGate\}\s*\n\s*\$\{useGate\.sql\}/)
   })
 })

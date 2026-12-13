@@ -254,11 +254,9 @@ ordersRouter.post('/', rateLimit({ action: 'create_order', max: 10, windowSec: 6
       } catch { /* product_options 부재 env — 옵션 없이 진행(가격조정 0) */ }
     }
 
-    // 🎟️ linkOnly 세션은 ?ref 경유일 때만 공구가 — 아래 referrerId 해석부와 같은 소스.
-    //   👤 2026-12-13 같은 소개자 id 로 그 사람 전용 특가도 본다(`gb-influencer-sessions`, 낮추는 방향만). 자기 링크는 제외.
+    // 🎟️ linkOnly 세션은 ?ref 경유일 때만 공구가 — 아래 referrerId 해석부와 같은 소스. 👤 2026-12-13 같은 소개자 id 로 그 사람 전용 특가도(낮추는 방향만, 자기 링크 제외).
     const gbRefRaw = String(body.referrer_id || body.ref || getCookie(c, 'affiliate_ref') || '');
-    const gbPricing = await loadGbOrderPricing(c.env.DB, productIds.map(Number),
-      Boolean(gbRefRaw), Date.now(), gbRefRaw && gbRefRaw !== String(userId) ? gbRefRaw : null);
+    const gbPricing = await loadGbOrderPricing(c.env.DB, productIds.map(Number), Boolean(gbRefRaw), Date.now(), gbRefRaw && gbRefRaw !== String(userId) ? gbRefRaw : null);
 
     // Build order items with pre-flight stock check (READ phase)
     const orderItems = [];
@@ -1285,9 +1283,7 @@ ordersRouter.post('/shipping-quote', rateLimit({ action: 'shipping_quote', max: 
     // 🎟️📦 2026-08-11 — 견적도 **공구가 + 픽업 비배송**. 그전엔 단가가 `Number(p.price)`(상시가)라
     //   주문 생성과 어긋나 **청구는 공구가인데 화면은 상시가**였다. 이제 같은 헬퍼를 쓴다.
     const qIds = items.map(i => Number(i.product_id));
-    //   👤 2026-12-13 견적도 같은 소개자 전용 특가(쿠키) — 장바구니 화면 = 청구 단가. (견적은 비로그인도 돌아 자기 링크 판정은 주문 때.)
-    const quoteRef = getCookie(c, 'affiliate_ref') || null;
-    const quoteGb = await loadGbOrderPricing(c.env.DB, qIds, Boolean(quoteRef), Date.now(), quoteRef);
+    const quoteRef = getCookie(c, 'affiliate_ref') || null, quoteGb = await loadGbOrderPricing(c.env.DB, qIds, Boolean(quoteRef), Date.now(), quoteRef); // 👤 2026-12-13 견적도 같은 소개자 전용 특가(자기 링크 판정은 주문 때)
     const qNoShip = await loadNoShippingCheck(c.env.DB, qIds);
     for (const it of items) {
       const p = productMap.get(it.product_id);
