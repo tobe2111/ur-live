@@ -57,12 +57,12 @@ export default [
     SELECT 1 FROM sellers s_appr
      WHERE s_appr.id = \${alias}.seller_id
        AND COALESCE(s_appr.status, '') NOT IN ('approved', 'active')
-  )\``,
+`,
     replace: `  return \`EXISTS (
     SELECT 1 FROM sellers s_appr
      WHERE s_appr.id = \${alias}.seller_id
        AND COALESCE(s_appr.status, '') IN ('approved', 'active')
-  )\``,
+`, // 2026-12-13: 뒤에 '국세청 먼저 노출' 조건이 붙어 머리 네 줄만 잡는다(뒤집기는 그대로)
     test: T,
     why: 'seller_id 가 NULL 인 플랫폼 상품(교환권·KT·데모)은 심사할 매장이 없어 보여야 한다 — 승인된 매장 행을 요구하면 통째로 사라진다.',
   },
