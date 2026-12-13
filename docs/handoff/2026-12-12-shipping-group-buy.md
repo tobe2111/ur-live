@@ -55,3 +55,5 @@
 - **#2576 의 청크 회귀**: auto-merge 가 chunks 검사 빨간 채로 머지했다(필수 검사가 아니었다). #2577 로 33 복구.
 - **점검을 세션이 못 끝내는 이유**: ① 실제 결제는 대표가 한다(STAGING_CHECKLIST 규칙) ② 시험 매장(27·28, 주인 user 44) 비밀번호가 세션에 없다 ③ `SHOPPING_LEDGER_ENABLED` 는 Pages 환경변수라 세션에 쓰기 길이 없다(ops 워크플로는 Pages→워커 복사만 한다).
 - **이어받는 세션의 첫 액션**(대표가 이어서 하라고 했을 때): 대표가 시험 매장 로그인을 넘기면 그 매장에 택배 상품 30,000원 + 딜(테스트인플C user 37, 5%) → 대표가 `?ref=37` 로 결제 → `./q.sh "SELECT * FROM influencer_attributions ORDER BY id DESC LIMIT 3"` · `shipping_referral_claims` · `ledger_entries` 로 판정.
+- **시험 매장 새로 만듦(12-13 대표 "새 시험 매장 만들어서 진행해줘")**: 사장 user 53 · 인플 user 54(이메일 가입, 비밀번호는 레포에 없음) · 매장 seller 32 「[테스트] 배송공구 시험점」(어드민 승인) · 상품 3125(2,000원, food) · 딜 id 2(5%, active).
+- **실측으로 잡은 결함**: `findActiveDealsForSeller` 가 users JOIN 에서 `status` 접두어 누락 → 'ambiguous column' → 늘 빈 목록 → 전용 특가를 아무에게도 못 건다. 진짜 SQLite 시험 추가(`influencer-deals-for-seller-2026-12-13`).

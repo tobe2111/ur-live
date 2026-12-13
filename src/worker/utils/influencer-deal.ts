@@ -85,10 +85,10 @@ export async function findActiveDealsForSeller(
   const { results } = await DB.prepare(
     `SELECT d.influencer_id, d.commission_pct, u.name FROM seller_influencer_deals d
        LEFT JOIN users u ON CAST(u.id AS TEXT) = d.influencer_id
-      WHERE d.seller_id = ? AND status = 'active'
-        AND (ends_at IS NULL OR ends_at > datetime('now'))
-        AND (COALESCE(requires_content_proof, 0) = 0 OR proof_status = 'approved')
-      LIMIT 200`
+      WHERE d.seller_id = ? AND d.status = 'active'
+        AND (d.ends_at IS NULL OR d.ends_at > datetime('now'))
+        AND (COALESCE(d.requires_content_proof, 0) = 0 OR d.proof_status = 'approved')
+      LIMIT 200` // 🩸 2026-12-13 라이브 실측: users 에도 status 가 있어 접두어 없이 쓰면 'ambiguous column' → 조용히 [] 였다
   ).bind(sellerId).all<{ influencer_id: string; commission_pct: number; name: string | null }>()
     .catch(() => ({ results: [] as { influencer_id: string; commission_pct: number; name: string | null }[] }))
   return (results || [])
