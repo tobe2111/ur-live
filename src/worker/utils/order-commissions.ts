@@ -36,7 +36,8 @@ type OrderLike = { id: number; seller_id?: number | null; total_amount?: number 
 
 /** 커미션 축 식별 키 — opts.only 필터용. */
 // 🛑 2026-08-31: 'agency_intro'(에이전시 매장영입 1%) 폐지 — 타입에서 뺐으므로 호출부가 컴파일로 막힌다.
-export type CommissionAxis = 'affiliate' | 'multi_tier' | 'supplier'
+// 📦 2026-12-13 'store_deal' = 매장이 소개자와 맺은 딜 % 소개비(택배 주문) — **매장 부담**이라 플랫폼 예산(아비터) 밖이다.
+export type CommissionAxis = 'affiliate' | 'multi_tier' | 'supplier' | 'store_deal'
 
 export interface CreditOrderCommissionsOpts {
   /** system-push 등 side-effect 용 env (affiliate 알림). 미전달 시 push 만 생략됨. */
@@ -256,6 +257,15 @@ export async function creditOrderCommissions(
   opts?: CreditOrderCommissionsOpts,
 ): Promise<void> {
   if (!orders?.length) return
+
+  // 📦🤝 2026-12-13 택배 주문 소개비(매장 부담, 이용권과 같은 딜 % 장부) — 플랫폼 예산과 무관해 게이트 분기보다 먼저 돈다.
+  //   택배 상품만 든 주문에만 적립하고 주문당 선점 줄로 한 번만 — /confirm·웹훅·정합 cron 이 모두 불러도 안전.
+  if (axisOn(opts, 'store_deal')) {
+    try {
+      const { creditShippingReferral } = await import('./shipping-referral')
+      for (const o of orders) await creditShippingReferral(DB, Number(o.id)).catch(swallow('order-commissions:store-deal'))
+    } catch { /* fail-soft — 결제 흐름을 막지 않는다 */ }
+  }
 
   let gateOn = false
   let pgReservePct = DEFAULT_PG_RESERVE_PCT

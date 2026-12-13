@@ -740,6 +740,12 @@ returnsRoutes.put('/:id/refund', rateLimit({ action: 'refund', max: 3, windowSec
     await reverseSupplierOnRefund(DB, Number(returnRecord.order_id), 'return_refund');
   } catch { /* supply 테이블 없거나 비공급 주문 — best-effort */ }
 
+  // 📦🤝 2026-12-13 택배 주문 소개비 회수 — refundOrderFully(order-refund.ts)와 대칭(머니 룰 ②).
+  try {
+    const { clawbackShippingReferral } = await import('../../../worker/utils/shipping-referral');
+    await clawbackShippingReferral(DB, Number(returnRecord.order_id), 'return_refund', Number(returnRecord.refund_amount) || 0);
+  } catch { /* best-effort */ }
+
   // 🛡️ 2026-06-01 영입자 매장영입 commission 환불 역전 (store_intro attribution clawback).
   try {
     const { reverseInfluencerStoreIntroOnRefund } = await import('../../../worker/utils/influencer-store-intro-commission');

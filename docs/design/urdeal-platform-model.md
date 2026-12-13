@@ -234,7 +234,7 @@
 | **선물(gifts)** | 교환권 선물하기 | `gifts` | `/gift/claim/:token` | — |
 | **체험 캠페인** | 무료 응모→공정추첨→**0원 체험권**(매장 자기부담) → QR 사용·성과 리포트 (2026-07-12, PR #499 draft) | `experience_campaigns` + `vouchers.is_experience=1` | `/experience` | **비정산** — 정산·커미션·5% 무관(원장 amount>0 게이트 우회) |
 | **상권 쿠폰** | B2G 영수증 페이백 — 참여점포 영수증 등록→검수→**무상 쿠폰**(예산 재원)→상권 내 자유 사용(사용 시점 매장 귀속)→매장 정산(수수료 0) (2026-07-13) | `district_campaigns/stores/receipts/coupons` — **병렬 엔티티(vouchers 무접촉·retrofit 금지, 대표 확정)** | `/district/:slug`, `/district/my` | **무상·비결제** — 딜/유어딜 5%/전금법 유상선불과 구조 분리. 만료=소멸 |
-| **배송 공구** | 택배 상품에 **기간 한정 특가 공구 세션**(`gb-session`)을 얹은 것 — 새 상품 타입 아님. 판매자 = 브랜드 직접 입점 · 인플루언서/대행사 소싱 (2026-12-12 대표 확정, 결재 `2026-12-12-shipping-group-buy.md`) | 일반 상품 + `product_supply_meta.gb_*` · 판정 `shared/shipping-deals.ts` | `/shipping-deals` (입구 `SHIPPING_DEALS_OPEN`) · `/products/:id` | 3P 수수료(쇼핑과 같음) · 특가 청구 `loadGbOrderPricing` |
+| **배송 공구** | 택배 상품에 **기간 한정 특가 공구 세션**(`gb-session`)을 얹은 것 — 새 상품 타입 아님. 판매자 = 브랜드 직접 입점 · 인플루언서/대행사 소싱 (2026-12-12 대표 확정, 결재 `2026-12-12-shipping-group-buy.md`) | 일반 상품 + `product_supply_meta.gb_*` · 판정 `shared/shipping-deals.ts` | `/shipping-deals` (입구 `SHIPPING_DEALS_OPEN`) · `/products/:id` | 3P 수수료(쇼핑과 같음) · 특가 청구 `loadGbOrderPricing` · **소개비 = 매장–소개자 딜 %(이용권과 같은 장부, 매장 부담, 배송비 제외, 배송완료+반품창 뒤 확정 — `shipping-referral.ts`, 커미션 축 `store_deal`)** · **소개자별 전용 특가**(`gb_influencer_sessions`, 매장이 딜 맺은 소개자에게만) — 2026-12-13 |
 | **경매/펀딩/타임딜** | 보조 커머스 메커니즘 | `auction`/`funding`/`timedeal` | — | — |
 
 > ⚠️ **종류 판별 SSOT**: `deal_only===1`(교환권) + `isVoucherCategory(category)`(이용권). `group_buy_status`로 종류 판별 금지(수명주기 전용).

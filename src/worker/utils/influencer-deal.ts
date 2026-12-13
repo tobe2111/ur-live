@@ -71,3 +71,27 @@ export async function findActiveDealPctsBySeller(
   }
   return out
 }
+
+/**
+ * 🤝 같은 SSOT 의 **매장 쪽 배치판** — "이 매장과 지금 활성 딜을 맺은 소개자들과 그 %" (2026-12-13).
+ * 인플루언서 전용 특가(`gb-influencer-sessions`)의 후보 목록 — 딜 맺은 사람에게만 전용 특가를 건다.
+ * ⚠️ WHERE 절은 위 두 함수와 글자 그대로 같다.
+ */
+export async function findActiveDealsForSeller(
+  DB: D1Database,
+  sellerId: number,
+): Promise<Array<{ influencerId: string; pct: number; name: string | null }>> {
+  if (!Number.isFinite(sellerId) || sellerId <= 0) return []
+  const { results } = await DB.prepare(
+    `SELECT d.influencer_id, d.commission_pct, u.name FROM seller_influencer_deals d
+       LEFT JOIN users u ON CAST(u.id AS TEXT) = d.influencer_id
+      WHERE d.seller_id = ? AND status = 'active'
+        AND (ends_at IS NULL OR ends_at > datetime('now'))
+        AND (COALESCE(requires_content_proof, 0) = 0 OR proof_status = 'approved')
+      LIMIT 200`
+  ).bind(sellerId).all<{ influencer_id: string; commission_pct: number; name: string | null }>()
+    .catch(() => ({ results: [] as { influencer_id: string; commission_pct: number; name: string | null }[] }))
+  return (results || [])
+    .map((r) => ({ influencerId: String(r.influencer_id), pct: Number(r.commission_pct), name: r.name ?? null }))
+    .filter((r) => Number.isFinite(r.pct) && r.pct > 0)
+}

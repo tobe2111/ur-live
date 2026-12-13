@@ -15,6 +15,7 @@
  */
 import { resolveGbPricing, type GbSession } from '../../shared/gb-session'
 import { getGbSessions } from './gb-session-store'
+import { getLiveInfluencerPrices } from './gb-influencer-sessions'
 import { maxTierDiscount } from '../../features/group-buy/api/helpers'
 
 export interface GbOrderPricing {
@@ -27,12 +28,15 @@ export interface GbOrderPricing {
 /**
  * 주문 상품들의 공구 세션을 **배치 조회**(N+1 회피)해 가격 해석기를 만든다.
  * @param viaRefLink linkOnly 세션은 `?ref` 경유일 때만 공구가 — 호출부의 referrer 소스와 같은 값.
+ * @param refId 소개자 id — 그 사람 전용 특가(`gb-influencer-sessions`)가 살아 있으면 **일반 공구가와 비교해 낮은 값**.
+ *   호출부가 자기 자신 링크는 빼고 넘긴다. 없으면 종전과 같다.
  */
 export async function loadGbOrderPricing(
   DB: D1Database,
   productIds: number[],
   viaRefLink: boolean,
   nowMs: number = Date.now(),
+  refId?: string | null,
 ): Promise<GbOrderPricing> {
   const applied = new Set<number>()
   // 🔌 2026-08-11 킬스위치 〔대표 "게이트를 붙인다"〕 — 값이 정확히 `'false'` 일 때만 끈다.
@@ -56,13 +60,19 @@ export async function loadGbOrderPricing(
 
   const sessions: Map<number, GbSession> = await getGbSessions(DB, productIds)
     .catch(() => new Map<number, GbSession>())
+  // 👤 2026-12-13 인플루언서 전용 특가 — 소개자가 있을 때만 조회(없으면 쿼리 0).
+  const infPrices: Map<number, number> = refId
+    ? await getLiveInfluencerPrices(DB, productIds, refId, nowMs).catch(() => new Map<number, number>())
+    : new Map<number, number>()
   return {
     applied,
     basePrice(productId, listPrice) {
       const list = Number(listPrice) || 0
       const s = sessions.get(Number(productId))
-      if (!s) return list
-      const eff = resolveGbPricing(s, list, null, nowMs, viaRefLink).effectivePrice
+      let eff = s ? resolveGbPricing(s, list, null, nowMs, viaRefLink).effectivePrice : list
+      const inf = infPrices.get(Number(productId))
+      // 낮추는 방향만 — 상시가보다 낮고 일반 공구가보다도 낮을 때만 쓴다.
+      if (inf != null && inf > 0 && inf < list && inf < eff) eff = Math.floor(inf)
       if (eff < list) applied.add(Number(productId))
       return eff
     },

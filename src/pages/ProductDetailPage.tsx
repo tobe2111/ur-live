@@ -21,7 +21,8 @@ import type { ProductOption } from '@/hooks/useProduct'
 // Import KREAM-style components
 import { MobileHeader } from '@/components/product/mobile-header'
 import { ProductHeader } from '@/components/product/product-header'
-import ShippingDealBanner, { useShippingDealSession } from './product-detail/ShippingDealBanner' // 📦 2026-12-12 배송 공구 특가
+import ShippingDealBanner, { useShippingDealSession } from './product-detail/ShippingDealBanner'; import { isShippingDealProduct } from '@/shared/shipping-deals' // 📦 2026-12-12 배송 공구 특가
+const SellThisCard = lazy(() => import('@/components/seeding/SellThisCard')) // 📦🤝 2026-12-13 택배 상품도 '이 상품 팔기 · 딜 N%'(이용권과 같은 소개비 장부) — 누를 일이 생길 때만 받는다
 import SEO, { productJsonLd } from '@/components/SEO'
 import KakaoShareButton from '@/components/KakaoShareButton'
 import { ProductInfoGrid } from '@/components/product/ProductInfoGrid'
@@ -204,7 +205,7 @@ export default function ProductDetailPage() {
       await api.post('/api/cart', {
         product_id: product!.id,
         quantity,
-        price_snapshot: (product!.price || 0) + optAdj,
+        price_snapshot: (gbDeal?.price ?? (product!.price || 0)) + optAdj, // 📦 2026-12-13 장바구니도 특가(공구·소개 링크 전용) — 결제는 견적·주문이 서버에서 다시 계산한다
         // 🛡️ 2026-07-02 (쇼핑 전수조사): option_id 를 실제로 전송 — 이전엔 options JSON 문자열만 보내
         //   서버가 무시(option_id NULL) → 서로 다른 옵션이 한 행으로 병합·옵션 표시/변경 불가.
         option_id: selectedOptions.option || null,
@@ -593,6 +594,7 @@ export default function ProductDetailPage() {
           variant={pickupProduct ? 'pickup' : 'default'}
           notice={<PickupNotice pickup={product.pickup} />}
         />
+        {!pickupProduct && isShippingDealProduct(product) && !own && <Suspense fallback={<div className="h-[52px]" />}><div className="empty:hidden"><SellThisCard kind="shipping" productId={Number(product.id)} price={displayPrice} sellerId={Number(product.seller_id) || null} hideForOwner={own} /></div></Suspense>}
 
         {/* v4 상세 정보 (이미지 + 설명 + 펼쳐보기) */}
         <div className="h-2 bg-gray-50 dark:bg-[#161616]" />
