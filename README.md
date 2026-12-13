@@ -152,4 +152,4 @@ TOSS_WEBHOOK_SECRET=
 **독점 소프트웨어입니다.** 저장소가 public 으로 보이는 것은 운영·개발상의 편의일 뿐이며,
 공개 자체가 사용·복제·배포 권리를 부여하지 않습니다. 전문은 [`LICENSE`](./LICENSE) 참조.
 
-문의: urteam.corp@gmail.com
+문의: jiwon@ur-team.com

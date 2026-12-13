@@ -9,6 +9,8 @@ import { execSync } from 'node:child_process'
 import { SUPPORT_EMAIL } from '@/shared/support-contact'
 
 const DEAD = ['support@ur-team.com', 'contact@ur-team.com']
+// 2026-12-13: 문의 주소를 jiwon@ur-team.com 으로 옮겼다. 옛 지메일은 화면·메일 문구에 다시 들어오지 않는다.
+const RETIRED = ['urteam.corp@gmail.com']
 
 describe('고객 문의 주소', () => {
   it('반송되는 주소가 소스·번역에 다시 들어오지 않는다', () => {
@@ -20,6 +22,17 @@ describe('고객 문의 주소', () => {
       const files = hits.split('\n').filter(f => f && !f.includes('support-email-alive') && !f.includes('support-contact'))
       expect(files, `${addr} 는 없는 주소다 — SUPPORT_EMAIL 을 쓸 것`).toEqual([])
     }
+  })
+  it('옮기기 전 문의 주소(옛 지메일)가 화면·메일 문구에 남지 않는다', () => {
+    for (const addr of RETIRED) {
+      let hits = ''
+      try {
+        hits = execSync(`grep -rln --include=*.ts --include=*.tsx --include=*.json -F "${addr}" src public`, { encoding: 'utf8' })
+      } catch { hits = '' }
+      const files = hits.split('\n').filter(f => f && !f.includes('support-email-alive'))
+      expect(files, `${addr} 대신 SUPPORT_EMAIL 을 쓸 것`).toEqual([])
+    }
+    expect(RETIRED).not.toContain(SUPPORT_EMAIL)
   })
   it('SSOT 값은 메일 주소이고 죽은 주소가 아니다', () => {
     expect(SUPPORT_EMAIL).toMatch(/^[^\s@]+@[^\s@]+\.[^\s@]+$/)

@@ -52,5 +52,5 @@ export const FAQ_COPY = {
   supportHoursValue: '평일 09:00 - 18:00',
   supportEmail: '이메일',
   /** 고객센터 주소 — 종전 화면 문구 그대로(값은 FAQPage 에서 옮겨 왔다). */
-  supportEmailValue: 'urteam.corp@gmail.com',
+  supportEmailValue: 'jiwon@ur-team.com',
 } as const

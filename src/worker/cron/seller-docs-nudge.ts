@@ -52,7 +52,7 @@ export function buildDocsNudgeHTML(storeName: string, labels: string[]): string 
 <p style="font-size:14px;color:#4f545a;line-height:1.6">아래 항목을 채워 주시면 사업자 확인이 끝나고 매장이 바로 열립니다.</p>
 <ul style="margin:12px 0;padding-left:20px">${items}</ul>
 <div style="text-align:center;margin-top:20px"><a href="${DOCS_LINK}" style="display:inline-block;padding:12px 22px;background:#1c69ef;color:#fff;text-decoration:none;border-radius:10px;font-weight:700;font-size:15px">서류 채우기</a></div>
-<p style="font-size:12px;color:#81868c;margin-top:20px">유어딜 · 문의 urteam.corp@gmail.com</p>
+<p style="font-size:12px;color:#81868c;margin-top:20px">유어딜 · 문의 jiwon@ur-team.com</p>
 </div></body></html>`
 }
 
