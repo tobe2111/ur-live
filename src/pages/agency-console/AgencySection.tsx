@@ -9,7 +9,8 @@ import { AgencyInfoPanel } from './AgencyInfoPanel'
 import { AgencyMoveToEmailSheet } from './AgencyMoveToEmailSheet'
 import { agencyStaffLoginLabel } from '@/shared/agency-kakao'
 import { AgencyStoresPanel, FlatRow } from './AgencyStoresPanel'
-import { WalletIcon, PeopleIcon, InfoIcon, PersonIcon, LogOutIcon } from '@/components/icons/urdeal-icons'
+import { WalletIcon, PeopleIcon, InfoIcon, PersonIcon, LogOutIcon, WonCoinIcon } from '@/components/icons/urdeal-icons'
+import { AgencyMoneyExplainer } from './AgencyMoneyExplainer'
 import AgencyPayoutSheet, { payoutRowHint, type AgencyPayoutsResponse } from './AgencyPayoutSheet'
 import {
   AGENCY_TOOL_PARAM, agencyRequest, clearAgencySession, readAgencyProfile, refreshStoredAgencyProfile,
@@ -58,7 +59,7 @@ export default function AgencySection({ stacked = false, headless = false, ownSe
   const [staff, setStaff] = useState<StaffRow[] | null>(null)
   const [canManage, setCanManage] = useState(cached?.staff.role === 'admin')
   const [loadError, setLoadError] = useState('')
-  const [sheet, setSheet] = useState<'staff' | 'info' | 'move' | 'payout' | null>(null)
+  const [sheet, setSheet] = useState<'staff' | 'info' | 'move' | 'payout' | 'money' | null>(null)
   // 💸 유어딜 지급(결재 3단계) — 꺼져 있으면 '정산' 줄을 안 그린다. 조회 실패도 줄을 숨긴다(없는 길을 안 보인다).
   const [payouts, setPayouts] = useState<AgencyPayoutsResponse | null>(null)
 
@@ -117,6 +118,8 @@ export default function AgencySection({ stacked = false, headless = false, ownSe
             agencyRows={(
               <>
                 {payouts?.enabled && <FlatRow icon={<WalletIcon className="h-[18px] w-[18px]" aria-hidden="true" />} label="에이전시 정산" hint={payoutRowHint(payouts)} urgent={(payouts.balance?.available ?? 0) > 0} onClick={() => setSheet('payout')} />}
+                {/* 💸 2026-12-13 대표 — 수익 구조 설명 한 장(누구나 · 매장 수와 무관하게 늘 연다). */}
+                <FlatRow icon={<WonCoinIcon className="h-[18px] w-[18px]" aria-hidden="true" />} label="돈은 이렇게 나뉘어요" hint="수수료와 소개비" onClick={() => setSheet('money')} />
                 <FlatRow icon={<PeopleIcon className="h-[18px] w-[18px]" aria-hidden="true" />} label="직원" hint={staff ? `${staff.length}명` : undefined} onClick={() => setSheet('staff')} />
                 {canManage && <FlatRow icon={<InfoIcon className="h-[18px] w-[18px]" aria-hidden="true" />} label="에이전시 정보" onClick={() => setSheet('info')} />}
                 {canMove && <FlatRow icon={<PersonIcon className="h-[18px] w-[18px]" aria-hidden="true" />} label="이메일 계정으로 옮기기" hint="직원과 함께 쓰기" onClick={() => setSheet('move')} />}
@@ -142,6 +145,13 @@ export default function AgencySection({ stacked = false, headless = false, ownSe
       )}
       {sheet === 'payout' && payouts?.enabled && (
         <AgencyPayoutSheet canManage={canManage} initial={payouts} onChanged={setPayouts} onClose={() => setSheet(null)} />
+      )}
+      {sheet === 'money' && (
+        <Sheet title="돈은 이렇게 나뉘어요" onClose={() => setSheet(null)}>
+          <div className="min-h-full bg-white dark:bg-[#1D1F29] p-5">
+            <AgencyMoneyExplainer />
+          </div>
+        </Sheet>
       )}
       {sheet === 'move' && canMove && (
         <Sheet title="이메일 계정으로 옮기기" onClose={() => setSheet(null)}>
