@@ -33,7 +33,7 @@
 ## 완료분
 - 택배 소개비 `src/worker/utils/shipping-referral.ts` — 적립(`creditOrderCommissions` 'store_deal' 축) · 회수(전액 환불 + 반품, 부분 비율) · 성숙 게이트(`influencer-payout` cron, 배송완료+7일 또는 구매확정). 적립·회수 본체는 이용권/숙소 함수 재사용.
 - 전용 특가 `src/worker/utils/gb-influencer-sessions.ts` + `loadGbOrderPricing(…, refId)` + 매장 API `GET/PUT/DELETE /api/seller/gb/:id/influencers` + 상세 API `exclusive` 플래그.
-- 화면: `seller-product-edit/ShippingDealPanel.tsx`(기간 특가 + 전용 특가) · 상품 상세 「이 상품 팔기」(`SellThisCard kind="shipping"`) · 장바구니 담기 단가 = 특가.
+- 화면: `seller-product-edit/ShippingDealPanel.tsx`(기간 특가 + 전용 특가) · 상품 상세 「이 상품 팔기」(`product-detail/ShippingSellRow.tsx` — 같은 딜 % 조회·같은 담기 API) · 장바구니 담기 단가 = 특가.
 - 가드 `shipping-referral-2026-12-13.test.ts`(주입 5) · `gb-influencer-sessions-2026-12-13.test.ts`(주입 4). 시험 2개 갱신(축 목록 4개 · 에이전시 좌석 막은 칸 3개).
 
 ## 이어받는 세션의 첫 액션 (대표가 "배송 공구 이어서" 라고 했을 때만)
@@ -42,6 +42,7 @@
 
 ## 이번에 틀렸던 판단
 - 반품 환불에서 소개비를 **전액** 회수하게 처음 짰다 — 반품은 부분일 수 있어 환불액 비율로 고쳤다.
+- 상세에서 `SellThisCard` 를 그대로 lazy import 했더니 CI `surface-chunk-runtime` 이 이용권 상세 첫 화면 청크 33 → 35 로 잡았다(묶음기가 `usePinAction` 을 공유 봉투로 쪼갬). 상품 전용 작은 줄(`ShippingSellRow`, `curatorApi` 만 사용)로 바꿔 33 복귀.
 - 「이 상품 팔기」 노출 조건을 `!pickupProduct` 로 썼는데 그건 픽업 정보 유무일 뿐 이용권 여부가 아니다 → `isShippingDealProduct` 로.
 
 ## 남은 결정/대기

@@ -22,7 +22,7 @@ import type { ProductOption } from '@/hooks/useProduct'
 import { MobileHeader } from '@/components/product/mobile-header'
 import { ProductHeader } from '@/components/product/product-header'
 import ShippingDealBanner, { useShippingDealSession } from './product-detail/ShippingDealBanner'; import { isShippingDealProduct } from '@/shared/shipping-deals' // 📦 2026-12-12 배송 공구 특가
-const SellThisCard = lazy(() => import('@/components/seeding/SellThisCard')) // 📦🤝 2026-12-13 택배 상품도 '이 상품 팔기 · 딜 N%'(이용권과 같은 소개비 장부) — 누를 일이 생길 때만 받는다
+const ShippingSellRow = lazy(() => import('./product-detail/ShippingSellRow')) // 📦🤝 2026-12-13 택배 상품도 '이 상품 팔기 · 딜 N%'(이용권과 같은 소개비 장부)
 import SEO, { productJsonLd } from '@/components/SEO'
 import KakaoShareButton from '@/components/KakaoShareButton'
 import { ProductInfoGrid } from '@/components/product/ProductInfoGrid'
@@ -594,7 +594,7 @@ export default function ProductDetailPage() {
           variant={pickupProduct ? 'pickup' : 'default'}
           notice={<PickupNotice pickup={product.pickup} />}
         />
-        {!pickupProduct && isShippingDealProduct(product) && !own && <Suspense fallback={<div className="h-[52px]" />}><div className="empty:hidden"><SellThisCard kind="shipping" productId={Number(product.id)} price={displayPrice} sellerId={Number(product.seller_id) || null} hideForOwner={own} /></div></Suspense>}
+        {!pickupProduct && isShippingDealProduct(product) && !own && <Suspense fallback={<div className="h-16" />}><ShippingSellRow productId={Number(product.id)} sellerId={Number(product.seller_id) || null} /></Suspense>}
 
         {/* v4 상세 정보 (이미지 + 설명 + 펼쳐보기) */}
         <div className="h-2 bg-gray-50 dark:bg-[#161616]" />

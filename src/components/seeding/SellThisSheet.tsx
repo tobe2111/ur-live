@@ -22,11 +22,10 @@ import type { DealPct, OfferView } from './SellThisCard'
 
 const SeedingApplySheet = lazy(() => import('./SeedingApplySheet'))
 
-export default function SellThisSheet({ productId, price, sellerId, deal, offer, applyOnOpen, onClose, kind = 'voucher' }: {
+export default function SellThisSheet({ productId, price, sellerId, deal, offer, applyOnOpen, onClose }: {
   productId: number; price?: number; sellerId: number | null; deal: DealPct; offer: OfferView | null
-  applyOnOpen: boolean; onClose: () => void; kind?: 'voucher' | 'shipping'
+  applyOnOpen: boolean; onClose: () => void
 }) {
-  const title = kind === 'shipping' ? '이 상품 팔기' : '이 이용권 팔기' // 📦 2026-12-13 택배 상품에도 같은 창
   const { togglePin, isPinning } = usePinAction()
   const [applying, setApplying] = useState(applyOnOpen)
   const [why, setWhy] = useState(false)
@@ -55,9 +54,9 @@ export default function SellThisSheet({ productId, price, sellerId, deal, offer,
   return (
     <div className="fixed inset-0 z-[10600] flex items-end justify-center sm:items-center ur-veil p-2 sm:p-4" onClick={onClose}>
       <div className="w-full max-w-md ur-pop-card ur-glass overflow-hidden ur-dialog-in px-5 pb-8 pt-3" onClick={(e) => e.stopPropagation()}
-        role="dialog" aria-label={title}>
+        role="dialog" aria-label="이 이용권 팔기">
         <div className="mx-auto mb-5 h-1 w-10 rounded-full bg-gray-200 dark:bg-white/20 sm:hidden" aria-hidden="true" />
-        <p className="text-[16px] font-semibold text-gray-900 dark:text-white">{title}</p>
+        <p className="text-[16px] font-semibold text-gray-900 dark:text-white">이 이용권 팔기</p>
 
         {/* ① 내 링크로 팔기 */}
         <div className="mt-5 border-t border-rule pt-4">
@@ -67,7 +66,7 @@ export default function SellThisSheet({ productId, price, sellerId, deal, offer,
           </div>
           <p data-sell-terms className="mt-1 text-[13px] leading-[1.5] text-gray-500 dark:text-gray-400">
             {pct != null
-              ? `내 링크로 들어온 손님이 24시간 안에 사면 결제액의 ${pct}%를 받아요. ${kind === 'shipping' ? '배송 완료 후 반품 기간(7일)이 지나면' : '손님이 이용권을 쓰면'} 확정되고, 딜로 받거나 현금으로 정산할 수 있어요.`
+              ? `내 링크로 들어온 손님이 24시간 안에 사면 결제액의 ${pct}%를 받아요. 손님이 이용권을 쓰면 확정되고, 딜로 받거나 현금으로 정산할 수 있어요.`
               : deal === null
                 ? '로그인하면 내 유어샵에 담아 링크로 팔 수 있어요.'
                 : '이 매장은 아직 나에게 수수료를 정하지 않았어요. 사장님께 요청하면 나에게 맞는 수수료를 제안받을 수 있어요.'}
