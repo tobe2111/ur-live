@@ -1,0 +1,4 @@
+# Pages(ur-live) production 에 넣을 일반값(한 줄에 `NAME=value`). 이 파일이 main 에 머지되면
+# `.github/workflows/ops-set-pages-var.yml` 이 넣고 배포를 다시 돌린다. **비밀은 적지 말 것**(공개 레포).
+# 2026-12-13: 배송 공구 실결제 점검(S-SHIPREF · S3) — 쇼핑 주문 매장 몫을 원장에 기록. 점검 뒤 끌 때는 false 로 바꿔 다시 머지.
+SHOPPING_LEDGER_ENABLED=true
