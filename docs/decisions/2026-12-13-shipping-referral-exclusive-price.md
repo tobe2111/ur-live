@@ -44,3 +44,10 @@
 
 ## 반영 커밋
 - 이 PR. 해시는 인계 `docs/handoff/2026-12-12-shipping-group-buy.md`.
+
+## 추가 (2026-12-13 실결제 점검 준비 중)
+
+- 라이브 실측: `SHOPPING_LEDGER_ENABLED` 가 **꺼져 있다**(Pages 환경변수에 없음). 이 상태로 택배 소개비를 적립하면 매장 정산에서 소개비가 빠지지 않아 **유어딜이 소개비를 대신 낸다**.
+- 그래서 적립을 스위치 `platform_settings.shipping_referral_enabled` 뒤로 옮겼다(**없으면 꺼짐**). 회수는 선점 줄이 있을 때만 돌아 스위치와 무관하다.
+- 켜는 순서: `SHOPPING_LEDGER_ENABLED=true` → `shipping_referral_enabled=true` → S-SHIPREF-1~8 → 끝나면 둘 다 끈다(STAGING_CHECKLIST 조건 ⓑ). 끄는 법: 설정 값을 `false` 로.
+- 지금 실매출 영향: 최근 60일 결제 주문 0건 · `shipping_referral_claims` 0줄(12-13 조회).

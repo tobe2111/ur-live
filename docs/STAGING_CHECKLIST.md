@@ -1031,7 +1031,7 @@ fail-closed 로 **설계된** 가드가 fail-open 이 된다 — 돈이 *안 보
 
 ## 📦 S-SHIPREF — 배송 공구: 택배 소개비 · 인플루언서 전용 특가 (2026-12-13 · 결재 `2026-12-13-shipping-referral-exclusive-price` · 가드 `shipping-referral-2026-12-13` · `gb-influencer-sessions-2026-12-13`)
 
-⚠️ **입구(`SHIPPING_DEALS_OPEN`)를 켜기 전에** 전부 확인. 그리고 **`SHOPPING_LEDGER_ENABLED` 가 켜져 있어야** 매장 정산에서 소개비가 빠진다(꺼져 있으면 매장이 소개비만큼 더 받는다).
+⚠️ **입구(`SHIPPING_DEALS_OPEN`)를 켜기 전에** 전부 확인. 🔌 **2026-12-13 추가 — 적립 자체가 스위치 `platform_settings.shipping_referral_enabled`(없으면 꺼짐) 뒤에 있다.** 라이브 실측에서 `SHOPPING_LEDGER_ENABLED` 가 꺼져 있었다 — 그 상태로 적립하면 유어딜이 소개비를 대신 낸다. 시험할 때 둘을 같이 켜고, 조건 ⓑ 대로 끝나면 같이 끈다. 그리고 **`SHOPPING_LEDGER_ENABLED` 가 켜져 있어야** 매장 정산에서 소개비가 빠진다(꺼져 있으면 매장이 소개비만큼 더 받는다).
 
 | # | 시험 | 기대 |
 |---|---|---|

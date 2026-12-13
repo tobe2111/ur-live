@@ -48,3 +48,10 @@
 ## 남은 결정/대기
 - 홈 입구 위치(① 「전체」 옆 ② 「유어쇼츠」 자리 ③ 홈 중간 배너) — 대표 답 대기.
 - 배송 공구 목록(`/shipping-deals`)은 일반 특가만 보인다(전용 특가는 그 링크로 들어온 상세·결제에서만).
+
+## 3. 실결제 점검 준비 (2026-12-13 저녁)
+
+- **틀린 판단**: 2단계 결재에 "`SHOPPING_LEDGER_ENABLED` 가 켜져 있어야 한다" 고 *전제*로만 적고 적립을 무조건 켰다. 실측해 보니 그 게이트는 꺼져 있었다 → 택배 소개비가 붙으면 유어딜이 대신 냈을 것. 적립을 스위치 `shipping_referral_enabled`(없으면 꺼짐) 뒤로 옮겼다. 어드민 게이트 표(OPS_GATES)에 등록.
+- **#2576 의 청크 회귀**: auto-merge 가 chunks 검사 빨간 채로 머지했다(필수 검사가 아니었다). #2577 로 33 복구.
+- **점검을 세션이 못 끝내는 이유**: ① 실제 결제는 대표가 한다(STAGING_CHECKLIST 규칙) ② 시험 매장(27·28, 주인 user 44) 비밀번호가 세션에 없다 ③ `SHOPPING_LEDGER_ENABLED` 는 Pages 환경변수라 세션에 쓰기 길이 없다(ops 워크플로는 Pages→워커 복사만 한다).
+- **이어받는 세션의 첫 액션**(대표가 이어서 하라고 했을 때): 대표가 시험 매장 로그인을 넘기면 그 매장에 택배 상품 30,000원 + 딜(테스트인플C user 37, 5%) → 대표가 `?ref=37` 로 결제 → `./q.sh "SELECT * FROM influencer_attributions ORDER BY id DESC LIMIT 3"` · `shipping_referral_claims` · `ledger_entries` 로 판정.
