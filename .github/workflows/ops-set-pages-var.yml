@@ -1,0 +1,37 @@
+# 🔧 2026-12-13 — Pages(ur-live) production 에 일반값 설정을 넣고 배포를 다시 돌린다.
+#   대표 영구 위임(2026-11-17 *"계속 너한테 무한정 맡기고 싶어. 영구적으로"*)의 두 번째 장치(첫째: ops-copy-pages-var.yml).
+#   규칙은 scripts/ops/set-pages-var.mjs 머리말: 추가·갱신만 · 비밀 아닌 짧은 값만 · 시크릿 덮어쓰기 금지 · 전후 대조.
+#   실행: `ops/requests/set-pages-var.txt` 에 `NAME=value` 를 한 줄에 하나씩 적어 main 에 머지하면 돈다(PR 리뷰를 거친다).
+#   Pages 환경변수는 다음 배포부터 적용되므로 끝에 배포(main.yml)를 다시 돌린다.
+name: Ops - set Pages var
+
+on:
+  push:
+    branches: [main]
+    paths: ['ops/requests/set-pages-var.txt']
+
+permissions:
+  contents: read
+  actions: write
+
+jobs:
+  set:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Set (Pages production plain_text)
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          set -euo pipefail
+          PAIRS=$(grep -vE '^\s*(#|$)' ops/requests/set-pages-var.txt | tr -d ' \r' | paste -sd, -)
+          export PAIRS
+          node scripts/ops/set-pages-var.mjs
+      - name: Redeploy (env vars apply to new deployments)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run main.yml --repo "${{ github.repository }}" --ref main

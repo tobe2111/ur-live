@@ -14,7 +14,7 @@
  */
 import { describe, it, expect } from 'vitest'
 import { readFileSync } from 'node:fs'
-import { shippingReferralBase, isShippingOnlyOrder, SHIPPING_REFERRAL_MIN_HOLD_DAYS, SHIPPING_RETURN_WINDOW_DAYS } from '@/worker/utils/shipping-referral'
+import { shippingReferralBase, isShippingOnlyOrder, creditShippingReferral, SHIPPING_REFERRAL_MIN_HOLD_DAYS, SHIPPING_RETURN_WINDOW_DAYS } from '@/worker/utils/shipping-referral'
 
 const read = (p: string) => readFileSync(p, 'utf8')
 const SRC = read('src/worker/utils/shipping-referral.ts')
@@ -64,5 +64,39 @@ describe('택배 소개비 — 배선', () => {
   it('소개비 cron 이 택배 게이트를 성숙 UPDATE 에 붙인다', () => {
     expect(CRON).toMatch(/shippingDeliveredGateSql\(DB\)/)
     expect(CRON).toMatch(/\$\{shipGate\}\s*\n\s*\$\{useGate\.sql\}/)
+  })
+})
+
+describe('택배 소개비 — 스위치(shipping_referral_enabled, 없으면 꺼짐)', () => {
+  // 가짜 D1: platform_settings 조회만 답하고, 그 뒤 주문 조회가 오면 기록한다.
+  function fakeDB(value: string | null) {
+    const seen: string[] = []
+    const DB = {
+      prepare(sql: string) {
+        seen.push(sql)
+        const stmt = {
+          bind: () => stmt,
+          first: async () => (/platform_settings/.test(sql) ? (value === null ? null : { value }) : null),
+          all: async () => ({ results: [] }),
+          run: async () => ({ meta: { changes: 0 } }),
+        }
+        return stmt
+      },
+    }
+    return { DB: DB as unknown as Parameters<typeof creditShippingReferral>[0], seen }
+  }
+  it('설정이 없으면 꺼짐 — 주문을 읽지도 않고 switch_off', async () => {
+    const { DB, seen } = fakeDB(null)
+    expect(await creditShippingReferral(DB, 1)).toEqual({ amount: 0, skipped: 'switch_off' })
+    expect(seen.some((s) => /FROM orders/.test(s))).toBe(false)
+  })
+  it("'false' 도 꺼짐", async () => {
+    const { DB } = fakeDB('false')
+    expect((await creditShippingReferral(DB, 1)).skipped).toBe('switch_off')
+  })
+  it("'true' 면 다음 단계로 간다(주문을 읽는다)", async () => {
+    const { DB, seen } = fakeDB('true')
+    expect((await creditShippingReferral(DB, 1)).skipped).toBe('no_order')
+    expect(seen.some((s) => /FROM orders/.test(s))).toBe(true)
   })
 })

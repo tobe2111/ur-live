@@ -44,3 +44,18 @@
 
 ## 반영 커밋
 - 이 PR. 해시는 인계 `docs/handoff/2026-12-12-shipping-group-buy.md`.
+
+## 추가 (2026-12-13 실결제 점검 준비 중)
+
+- 라이브 실측: `SHOPPING_LEDGER_ENABLED` 가 **꺼져 있다**(Pages 환경변수에 없음). 이 상태로 택배 소개비를 적립하면 매장 정산에서 소개비가 빠지지 않아 **유어딜이 소개비를 대신 낸다**.
+- 그래서 적립을 스위치 `platform_settings.shipping_referral_enabled` 뒤로 옮겼다(**없으면 꺼짐**). 회수는 선점 줄이 있을 때만 돌아 스위치와 무관하다.
+- 켜는 순서: `SHOPPING_LEDGER_ENABLED=true` → `shipping_referral_enabled=true` → S-SHIPREF-1~8 → 끝나면 둘 다 끈다(STAGING_CHECKLIST 조건 ⓑ). 끄는 법: 설정 값을 `false` 로.
+- 지금 실매출 영향: 최근 60일 결제 주문 0건 · `shipping_referral_claims` 0줄(12-13 조회).
+
+## 실행 기록 — 시험 게이트 ON (2026-12-13, 전권 위임(2026-11-25)에 따라 세션 실행)
+
+- 대표 *"새 시험 매장 만들어서 진행해줘"*.
+- 새 장치 `ops-set-pages-var.yml`(요청 파일 머지 → Pages 일반값 설정 → 재배포)로 `SHOPPING_LEDGER_ENABLED=true` (전: 없음).
+- 이어서 어드민 설정으로 `shipping_referral_enabled=true` (전: 없음).
+- 영향 범위 실측: 최근 60일 결제 주문 0건 · 쇼핑 탭 숨김 · 배송 공구 입구 꺼짐 → 시험 주문 말고는 탈 주문이 없다.
+- 되돌리기: `ops/requests/set-pages-var.txt` 를 `SHOPPING_LEDGER_ENABLED=false` 로 바꿔 머지 + 어드민 머니 스위치 「택배 주문 소개비 적립」 OFF. 점검이 끝나면 둘 다 끈다(STAGING_CHECKLIST 조건 ⓑ).

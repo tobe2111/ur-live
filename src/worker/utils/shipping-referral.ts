@@ -32,6 +32,18 @@ export const SHIPPING_REFERRAL_MIN_HOLD_DAYS = 14
 /** 결제가 잡힌 주문 상태(이 밖이면 적립하지 않는다). */
 const CAPTURED = new Set(['PAID', 'DONE', 'PREPARING', 'SHIPPING', 'SHIPPED', 'DELIVERED', 'CONFIRMED'])
 const REF_RE = /^[a-zA-Z0-9_\-:]{1,64}$/
+/**
+ * 🔌 스위치(`platform_settings.shipping_referral_enabled`, **없으면 꺼짐**) — 2026-12-13 실측 뒤 추가.
+ * 매장 정산이 원장으로 돌 때(`SHOPPING_LEDGER_ENABLED`)만 소개비가 매장 몫에서 빠진다. 그 게이트가 꺼진 채
+ * 적립하면 매장은 전액을 받고 소개자도 받아 **유어딜이 소개비를 대신 낸다**(라이브는 꺼져 있었다).
+ * 그래서 적립 자체를 스위치 뒤에 둔다. 회수(clawback)는 선점 줄이 있을 때만 돌므로 스위치와 무관하다.
+ */
+export const SHIPPING_REFERRAL_SETTING = 'shipping_referral_enabled'
+async function shippingReferralOn(DB: D1Database): Promise<boolean> {
+  const r = await DB.prepare('SELECT value FROM platform_settings WHERE key = ?').bind(SHIPPING_REFERRAL_SETTING)
+    .first<{ value: string }>().catch(() => null)
+  return String(r?.value ?? '').trim().toLowerCase() === 'true'
+}
 
 const _ensured = new WeakSet<object>()
 async function ensureClaims(DB: D1Database): Promise<void> {
@@ -67,6 +79,7 @@ export function isShippingOnlyOrder(items: Pick<ItemRow, 'category' | 'deal_only
  */
 export async function creditShippingReferral(DB: D1Database, orderId: number): Promise<{ amount: number; skipped?: string }> {
   if (!(orderId > 0)) return { amount: 0, skipped: 'no_order' }
+  if (!(await shippingReferralOn(DB))) return { amount: 0, skipped: 'switch_off' }
   const o = await DB.prepare(
     `SELECT id, order_number, user_id, seller_id, total_amount, shipping_fee, extra_shipping_fee, status FROM orders WHERE id = ?`,
   ).bind(orderId).first<OrderRow>().catch(() => null)

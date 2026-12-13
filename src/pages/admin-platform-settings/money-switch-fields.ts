@@ -263,4 +263,10 @@ export const COMMISSION_BUDGET_FIELDS: MoneySwitchField[] = [
     options: [{ value: 'false', label: 'OFF (현행 — 유어딜 부담)' }, { value: 'true', label: 'ON — 매장 정산에서 차감' }],
     hint: '🔴 머니 경로. 켜면 **매장이 금액을 직접 설정한 건만** 그 매장 정산에서 빠진다(설정 안 한 매장은 그대로 유어딜 부담). 끄면 즉시 현행 복귀. 검증 절차: docs/STAGING_CHECKLIST.md (S11)',
   },
+  // 📦 2026-12-13 택배 주문 소개비 — 매장 원장 게이트(SHOPPING_LEDGER_ENABLED)가 꺼진 채 켜면 유어딜이 대신 낸다.
+  {
+    key: 'shipping_referral_enabled', label: '택배 주문 소개비 적립', default: 'false',
+    options: [{ value: 'false', label: 'OFF (현행 — 택배 주문엔 소개비 없음)' }, { value: 'true', label: 'ON — 매장이 맺은 딜 %로 적립' }],
+    hint: '🔴 머니 경로. 쇼핑 원장(SHOPPING_LEDGER_ENABLED)이 켜져 있을 때만 켤 것 — 꺼져 있으면 매장 정산에서 안 빠져 유어딜이 대신 낸다. 검증 절차: docs/STAGING_CHECKLIST.md (S-SHIPREF)',
+  },
 ]
