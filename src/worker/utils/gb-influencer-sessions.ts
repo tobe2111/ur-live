@@ -18,6 +18,7 @@
  */
 import type { D1Database } from '@cloudflare/workers-types'
 import { validateGbSession, resolveGbStatus, type GbSession } from '../../shared/gb-session'
+import { chunkForBinds } from '../../shared/db/d1-binds'
 
 export interface InfluencerSession {
   productId: number
@@ -116,13 +117,15 @@ export async function getLiveInfluencerPrices(DB: D1Database, productIds: number
   if (!ref || !INFLUENCER_REF_RE.test(ref) || ids.length === 0) return out
   try {
     await ensureInfluencerSessions(DB)
-    const ph = ids.map(() => '?').join(',')
-    const { results = [] } = await DB.prepare(
-      `SELECT product_id, influencer_id, price, start_at, deadline FROM gb_influencer_sessions WHERE influencer_id = ? AND product_id IN (${ph})`,
-    ).bind(ref, ...ids).all<Row>()
-    for (const r of results) {
-      const s = toSession(r)
-      if (s.price > 0 && isInfluencerSessionLive(s, nowMs)) out.set(s.productId, s.price)
+    // D1 바인딩 한도(100) — 소개자 id 1개를 뺀 크기로 나눠 묻는다.
+    for (const part of chunkForBinds(ids, 1)) {
+      const { results = [] } = await DB.prepare(
+        `SELECT product_id, influencer_id, price, start_at, deadline FROM gb_influencer_sessions WHERE influencer_id = ? AND product_id IN (${part.map(() => '?').join(',')})`,
+      ).bind(ref, ...part).all<Row>()
+      for (const r of results) {
+        const s = toSession(r)
+        if (s.price > 0 && isInfluencerSessionLive(s, nowMs)) out.set(s.productId, s.price)
+      }
     }
   } catch { /* 상시가로 진행 */ }
   return out
