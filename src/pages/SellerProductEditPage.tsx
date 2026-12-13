@@ -1,5 +1,5 @@
 import { useTranslation } from '@/lib/i18n-lite'
-import { useState, useEffect, lazy, Suspense } from 'react'; const StayManagePanel = lazy(() => import('./seller-product-edit/StayManagePanel')) // 🏨 숙소면 객실·달력·정책(2026-11-03 수정 화면 하나로)
+import { useState, useEffect, lazy, Suspense } from 'react'; const StayManagePanel = lazy(() => import('./seller-product-edit/StayManagePanel')); const ShippingDealPanel = lazy(() => import('./seller-product-edit/ShippingDealPanel')) // 🏨 숙소면 객실·달력·정책(2026-11-03 수정 화면 하나로) · 📦 택배 상품이면 기간 한정 특가·인플루언서 전용 특가(2026-12-13)
 import { useNavigate, useParams } from 'react-router-dom'
 import api from '@/lib/api'
 import { confirmPriceChange } from '@/pages/seller-product-edit/confirm-price-change'
@@ -7,7 +7,7 @@ import { useApiQuery } from '@/hooks/queries/useApiQuery'
 import { toast } from '@/hooks/useToast'
 import { Button } from '@/components/ui/button'
 import ProductOptionForm, { ProductOption } from '@/components/ProductOptionForm'
-import VoucherFields from '@/pages/seller-product-edit/VoucherFields'
+import VoucherFields from '@/pages/seller-product-edit/VoucherFields'; import { isShippingDealProduct } from '@/shared/shipping-deals'
 import ProductPhotoField, { parseProductPhotos } from '@/pages/seller-product-edit/ProductPhotoField'
 import ProductShortsField from '@/pages/seller-product-edit/ProductShortsField'
 import PriceStockFields from '@/pages/seller-product-edit/PriceStockFields'
@@ -593,7 +593,7 @@ export default function SellerProductEditPage() {
               </div>
             </div>
           </div>
-        </form>{formData.category === 'stay_voucher' && <div className="mt-6"><Suspense fallback={null}><StayManagePanel productId={Number(id)} /></Suspense></div>}
+        </form>{formData.category === 'stay_voucher' && <div className="mt-6"><Suspense fallback={null}><StayManagePanel productId={Number(id)} /></Suspense></div>}{id && isShippingDealProduct({ category: formData.category }) && <div className="mt-6"><Suspense fallback={null}><ShippingDealPanel productId={Number(id)} listPrice={Number(formData.price) || 0} /></Suspense></div>}
       </div>
     </SellerLayout>
   )

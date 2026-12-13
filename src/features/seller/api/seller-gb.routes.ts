@@ -31,6 +31,8 @@ import { isMallSlugCandidate } from '../../../shared/mall/resolve'
 import { ensureMallApplications, pendingApplication } from '../../../worker/utils/mall-applications'
 import { SELLER_PENDING_APPROVAL } from '../../../worker/utils/seller-approval-gate'
 import { isSeatableStoreStatus } from '../../../shared/seller-status'
+import { listInfluencerSessions, upsertInfluencerSession, deleteInfluencerSession, validateInfluencerSession } from '../../../worker/utils/gb-influencer-sessions'
+import { findActiveDealsForSeller } from '../../../worker/utils/influencer-deal'
 
 const app = new Hono<{ Bindings: Env }>()
 const MODES: readonly GbMode[] = ['off', 'scheduled', 'live', 'ended']
@@ -269,6 +271,74 @@ app.put('/:id', async (c) => {
     return c.json({ success: true, gb: session, pickup, gb_effective_status: resolveGbStatus(session, Date.now()) })
   } catch (err) {
     return safeError(c, err, '공구 설정 저장에 실패했습니다', '[seller-gb]')
+  }
+})
+
+// ── 👤 2026-12-13 인플루언서별 전용 특가 — `/:id/influencers` ─────────────────────────
+//   상품 하나에 소개자마다 다른 특가·기간. 후보 = 이 매장과 **활성 딜을 맺은** 소개자(소개비가 함께 붙는다).
+//   검증은 공구와 같은 `validateGbSession`(특가 < 상시가, 마감 필수). 소유권은 쿼리에서(`ownedProduct`).
+//   SSOT `worker/utils/gb-influencer-sessions.ts` · 가드 `gb-influencer-sessions-2026-12-13.test.ts`.
+app.get('/:id/influencers', async (c) => {
+  try {
+    const seat = await gbSeat(c.env.DB, c.req.header('Authorization'), c.env.JWT_SECRET)
+    if (!seat.ok) return c.json(seat.body, seat.status)
+    const id = intParam(c.req.param('id'), 0)
+    if (!id) return c.json({ success: false, error: '잘못된 상품 ID' }, 400)
+    const p = await ownedProduct(c.env.DB, id, seat.sellerId)
+    if (!p) return c.json({ success: false, error: '상품을 찾을 수 없습니다' }, 404)
+    const [sessions, candidates] = await Promise.all([
+      listInfluencerSessions(c.env.DB, id),
+      findActiveDealsForSeller(c.env.DB, seat.sellerId),
+    ])
+    return c.json({ success: true, data: { sessions, candidates, list_price: Number(p.price) || 0 } })
+  } catch (err) {
+    return safeError(c, err, '전용 특가를 불러오지 못했습니다', '[seller-gb:influencers]')
+  }
+})
+
+app.put('/:id/influencers', rateLimit({ action: 'seller-gb-influencer', max: 60, windowSec: 3600 }), async (c) => {
+  try {
+    const seat = await gbSeat(c.env.DB, c.req.header('Authorization'), c.env.JWT_SECRET)
+    if (!seat.ok) return c.json(seat.body, seat.status)
+    const id = intParam(c.req.param('id'), 0)
+    if (!id) return c.json({ success: false, error: '잘못된 상품 ID' }, 400)
+    const p = await ownedProduct(c.env.DB, id, seat.sellerId)
+    if (!p) return c.json({ success: false, error: '상품을 찾을 수 없습니다' }, 404)
+    const b = await c.req.json<Record<string, unknown>>().catch(() => ({} as Record<string, unknown>))
+    const s = {
+      productId: id,
+      influencerId: String(b.influencerId ?? '').trim(),
+      price: Math.floor(Number(b.price)),
+      startAt: typeof b.startAt === 'string' && b.startAt ? b.startAt : null,
+      deadline: typeof b.deadline === 'string' ? b.deadline : '',
+    }
+    const v = validateInfluencerSession(s, Number(p.price))
+    if (!v.ok) return c.json({ success: false, error: v.error || '설정값을 확인해주세요' }, 400)
+    // 딜 맺은 소개자만 — 아무 id 에나 할인을 걸 수 없다(소개비 없는 할인 링크가 퍼지는 것을 막는다).
+    const deals = await findActiveDealsForSeller(c.env.DB, seat.sellerId)
+    if (!deals.some((d) => d.influencerId === s.influencerId)) {
+      return c.json({ success: false, error: '소개 딜을 맺은 인플루언서에게만 전용 특가를 걸 수 있습니다' }, 400)
+    }
+    const r = await upsertInfluencerSession(c.env.DB, s, `seller:${seat.sellerId}`)
+    if (!r.ok) return c.json({ success: false, error: r.error }, 400)
+    return c.json({ success: true, data: await listInfluencerSessions(c.env.DB, id) })
+  } catch (err) {
+    return safeError(c, err, '전용 특가 저장에 실패했습니다', '[seller-gb:influencers]')
+  }
+})
+
+app.delete('/:id/influencers/:influencerId', async (c) => {
+  try {
+    const seat = await gbSeat(c.env.DB, c.req.header('Authorization'), c.env.JWT_SECRET)
+    if (!seat.ok) return c.json(seat.body, seat.status)
+    const id = intParam(c.req.param('id'), 0)
+    if (!id) return c.json({ success: false, error: '잘못된 상품 ID' }, 400)
+    const p = await ownedProduct(c.env.DB, id, seat.sellerId)
+    if (!p) return c.json({ success: false, error: '상품을 찾을 수 없습니다' }, 404)
+    await deleteInfluencerSession(c.env.DB, id, String(c.req.param('influencerId') || ''))
+    return c.json({ success: true, data: await listInfluencerSessions(c.env.DB, id) })
+  } catch (err) {
+    return safeError(c, err, '전용 특가 삭제에 실패했습니다', '[seller-gb:influencers]')
   }
 })
 

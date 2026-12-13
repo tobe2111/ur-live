@@ -36,6 +36,9 @@ const BLOCKED_ON_PURPOSE: Record<string, string> = {
   '/api/seller/streams': '라이브 커머스 영구 중단 — 수정 화면의 조회가 실패해도 빈 목록이다.',
   '/api/seller/urshorts': '숏츠는 매장 단위 — 수정 화면이 에이전시 좌석에겐 칸을 안 그린다.',
   '/api/seller/urshorts/12': '위와 같다.',
+  '/api/seller/gb/12': '택배 상품 기간 한정 특가 = 가격 결정(사장님 몫). 수정 화면이 에이전시 좌석에겐 칸을 안 그린다(2026-12-13).',
+  '/api/seller/gb/12/influencers': '인플루언서 전용 특가 = 가격·소개 딜 결정(사장님 몫). 위와 같다.',
+  '/api/seller/gb/12/influencers/12': '위와 같다.',
 }
 
 function agencyScreens(): RegExp[] {

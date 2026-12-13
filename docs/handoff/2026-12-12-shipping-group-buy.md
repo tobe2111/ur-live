@@ -23,3 +23,27 @@
 ## 남은 결정/대기
 - 장바구니 화면 단가(결제 견적은 공구가) · 브랜드 판매자 화면(매장 전용 모드) · 대행사 몫 레일 — 결재 파일 "남은 일".
 - 특가가 있는 상품의 상세는 세션 조회 뒤 가격 위 한 줄이 생긴다(첫 화면 뒤 밀림 가능) — 켜기 전에 `measure-live-vitals` 로 잴 것.
+
+---
+
+# 2026-12-13 2단계 — 택배 소개비 · 인플루언서 전용 특가 · 화면
+
+1단계 머지: PR #2574 → `c9535f0`. 결재 `docs/decisions/2026-12-13-shipping-referral-exclusive-price.md`.
+
+## 완료분
+- 택배 소개비 `src/worker/utils/shipping-referral.ts` — 적립(`creditOrderCommissions` 'store_deal' 축) · 회수(전액 환불 + 반품, 부분 비율) · 성숙 게이트(`influencer-payout` cron, 배송완료+7일 또는 구매확정). 적립·회수 본체는 이용권/숙소 함수 재사용.
+- 전용 특가 `src/worker/utils/gb-influencer-sessions.ts` + `loadGbOrderPricing(…, refId)` + 매장 API `GET/PUT/DELETE /api/seller/gb/:id/influencers` + 상세 API `exclusive` 플래그.
+- 화면: `seller-product-edit/ShippingDealPanel.tsx`(기간 특가 + 전용 특가) · 상품 상세 「이 상품 팔기」(`SellThisCard kind="shipping"`) · 장바구니 담기 단가 = 특가.
+- 가드 `shipping-referral-2026-12-13.test.ts`(주입 5) · `gb-influencer-sessions-2026-12-13.test.ts`(주입 4). 시험 2개 갱신(축 목록 4개 · 에이전시 좌석 막은 칸 3개).
+
+## 이어받는 세션의 첫 액션 (대표가 "배송 공구 이어서" 라고 했을 때만)
+1. `SHOPPING_LEDGER_ENABLED` 를 켤지 판단(켜지 않으면 택배 매장 수동 정산에 소개비 차감이 안 들어간다).
+2. staging `docs/STAGING_CHECKLIST.md` S-SHIPREF-1~8 → 그 뒤에만 `SHIPPING_DEALS_OPEN = true`.
+
+## 이번에 틀렸던 판단
+- 반품 환불에서 소개비를 **전액** 회수하게 처음 짰다 — 반품은 부분일 수 있어 환불액 비율로 고쳤다.
+- 「이 상품 팔기」 노출 조건을 `!pickupProduct` 로 썼는데 그건 픽업 정보 유무일 뿐 이용권 여부가 아니다 → `isShippingDealProduct` 로.
+
+## 남은 결정/대기
+- 홈 입구 위치(① 「전체」 옆 ② 「유어쇼츠」 자리 ③ 홈 중간 배너) — 대표 답 대기.
+- 배송 공구 목록(`/shipping-deals`)은 일반 특가만 보인다(전용 특가는 그 링크로 들어온 상세·결제에서만).

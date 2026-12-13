@@ -33,8 +33,10 @@ export type OfferView = (SeedingOffer & { slots_left: number }) | { enabled: fal
 /** 'loading' = 아직 모름(자리만 예약) · null = 로그아웃(묻지 않음) · 0 = 약정 없음 · N = 딜 N% */
 export type DealPct = number | 0 | null | 'loading'
 
-export default function SellThisCard({ productId, price, sellerId, hideForOwner: isOwner }: {
+export default function SellThisCard({ productId, price, sellerId, hideForOwner: isOwner, kind = 'voucher' }: {
   productId: number; price?: number; sellerId?: number | null; hideForOwner?: boolean
+  /** 📦 2026-12-13 택배 상품 상세에도 같은 줄('이 상품 팔기') — 확정 시점 문구만 다르다(배송 완료 + 반품 기간). */
+  kind?: 'voucher' | 'shipping'
 }) {
   const [offer, setOffer] = useState<OfferView | null>(null)
   const [deal, setDeal] = useState<DealPct>(() => (getUserIdSync() ? 'loading' : null))
@@ -74,7 +76,7 @@ export default function SellThisCard({ productId, price, sellerId, hideForOwner:
     <>
       <button type="button" onClick={() => { setApplyOnOpen(false); setOpen(true) }} aria-haspopup="dialog"
         className="flex h-[52px] w-full items-center gap-3 bg-transparent px-4 text-left">
-        <span className="min-w-0 flex-1 text-[15px] font-medium text-gray-900 dark:text-white">이 이용권 팔기</span>
+        <span className="min-w-0 flex-1 text-[15px] font-medium text-gray-900 dark:text-white">{kind === 'shipping' ? '이 상품 팔기' : '이 이용권 팔기'}</span>
         {deal !== null && (
           <span data-sell-value className={`shrink-0 text-[13px] ${deal === 'loading' ? 'invisible' : ''} ${typeof deal === 'number' && deal > 0 ? 'font-medium text-brand-text ur-st-pop' : 'text-gray-500 dark:text-gray-400'}`}>
             {typeof deal === 'number' && deal > 0 ? `딜 ${deal}%` : deal === 'loading' ? '딜 00%' : '수수료 없음'}
@@ -85,7 +87,7 @@ export default function SellThisCard({ productId, price, sellerId, hideForOwner:
       {open && (
         <Suspense fallback={null}>
           <SellThisSheet productId={productId} price={price} sellerId={sellerId ?? null} deal={deal} offer={offer}
-            applyOnOpen={applyOnOpen} onClose={() => setOpen(false)} />
+            applyOnOpen={applyOnOpen} onClose={() => setOpen(false)} kind={kind} />
         </Suspense>
       )}
     </>

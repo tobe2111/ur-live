@@ -54,12 +54,15 @@ export async function handleInfluencerPayout(env: Env): Promise<void> {
     //   기본 OFF(`platform_settings.payout_requires_voucher_use`) = 아래 SQL 이 빈 문자열이라
     //   **종전과 byte-동일**. 켜는 것은 등급 C(대표 판단 · staging 뒤).
     const useGate = await resolvePayoutUseGate(DB)
+    // 📦 2026-12-13 택배 소개비는 배송 완료 + 반품 창(7일) 뒤에 익는다 — 이용권의 '사용 뒤' 와 같은 자리(`shipping-referral.ts`).
+    const shipGate = await (await import('../utils/shipping-referral')).shippingDeliveredGateSql(DB).catch(() => '')
     const pendingToAvail = await DB.prepare(`
       UPDATE influencer_attributions
          SET status = 'available'
        WHERE status = 'pending'
          AND available_at IS NOT NULL
          AND datetime(available_at) <= datetime('now') -- 🕐 2026-11-25: available_at 은 ISO('…T…Z')라 글자 비교로는 같은 날 안에 영영 안 익었다(최대 하루 지연)
+         ${shipGate}
          ${useGate.sql}
     `).run().catch(() => ({ meta: { changes: 0 } }))
 

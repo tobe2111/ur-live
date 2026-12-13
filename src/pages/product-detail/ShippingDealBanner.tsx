@@ -17,6 +17,8 @@ export interface ShippingDealSession {
   original_price: number
   discount_pct: number
   deadline: string | null
+  /** 👤 2026-12-13 소개 링크 전용 특가(그 소개자 링크로 온 손님만) */
+  exclusive?: boolean
 }
 
 export function useShippingDealSession(productId: number | string | null | undefined): ShippingDealSession | null {
@@ -40,7 +42,7 @@ export default function ShippingDealBanner({ deal }: { deal: ShippingDealSession
   const left = remainingLabel(deal.deadline, Date.now())
   return (
     <p className="text-[13px] text-gray-600 dark:text-gray-300">
-      <span className="font-medium text-brand-text">배송 공구 특가</span>
+      <span className="font-medium text-brand-text">{deal.exclusive ? '소개 링크 전용 특가' : '배송 공구 특가'}</span>
       {left && <span> · {left}</span>}
     </p>
   )

@@ -844,6 +844,10 @@ export const COLUMN_REPAIRS: ColumnRepair[] = [
     { desc: 'table seller_influencer_deals', sql: "CREATE TABLE IF NOT EXISTS seller_influencer_deals (id INTEGER PRIMARY KEY AUTOINCREMENT, seller_id INTEGER NOT NULL, influencer_id TEXT NOT NULL, commission_pct REAL NOT NULL, starts_at DATETIME DEFAULT (datetime('now')), ends_at DATETIME, status TEXT DEFAULT 'proposed', proposed_by TEXT NOT NULL, message TEXT, created_at DATETIME DEFAULT (datetime('now')), responded_at DATETIME, UNIQUE(seller_id, influencer_id))" },
     { desc: 'idx_seller_inf_deals_seller', sql: "CREATE INDEX IF NOT EXISTS idx_seller_inf_deals_seller ON seller_influencer_deals(seller_id, status)" },
     { desc: 'idx_seller_inf_deals_inf', sql: "CREATE INDEX IF NOT EXISTS idx_seller_inf_deals_inf ON seller_influencer_deals(influencer_id, status)" },
+    // 👤 2026-12-13 인플루언서별 전용 특가(SSOT ensure: worker/utils/gb-influencer-sessions.ts) · 📦 택배 소개비 선점 줄(shipping-referral.ts).
+    { desc: 'table gb_influencer_sessions', sql: "CREATE TABLE IF NOT EXISTS gb_influencer_sessions (id INTEGER PRIMARY KEY AUTOINCREMENT, product_id INTEGER NOT NULL, influencer_id TEXT NOT NULL, price INTEGER NOT NULL, start_at TEXT, deadline TEXT NOT NULL, created_by TEXT, created_at TEXT DEFAULT (datetime('now')), updated_at TEXT DEFAULT (datetime('now')), UNIQUE(product_id, influencer_id))" },
+    { desc: 'idx_gb_inf_sessions_inf', sql: "CREATE INDEX IF NOT EXISTS idx_gb_inf_sessions_inf ON gb_influencer_sessions(influencer_id)" },
+    { desc: 'table shipping_referral_claims', sql: "CREATE TABLE IF NOT EXISTS shipping_referral_claims (order_id INTEGER PRIMARY KEY, referrer_id TEXT NOT NULL, amount INTEGER NOT NULL DEFAULT 0, created_at TEXT DEFAULT (datetime('now')))" },
     // 🎬 2026-07-12 WP-B 조건부 우대커미션 (콘텐츠 인증 시 발효). requires_content_proof=1 이면
     //   인플 링크제출(proof_url,proof_status='submitted') → 매장 승인 시 status='active'(발효).
     { desc: 'seller_influencer_deals.requires_content_proof', sql: "ALTER TABLE seller_influencer_deals ADD COLUMN requires_content_proof INTEGER DEFAULT 0" },

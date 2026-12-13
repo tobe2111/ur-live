@@ -59,9 +59,10 @@ describe('환불 역전과 읽기 경로는 남아 있다 (비대칭 방지)', (
 })
 
 describe('축 목록이 실제로 줄었다 — 검사가 헛돌지 않는지', () => {
-  it('남은 축이 3개(affiliate·multi_tier·supplier)', () => {
+  // 📦 2026-12-13 'store_deal'(택배 주문 소개비 — 매장 부담, `shipping-referral.ts`)이 새로 붙었다. 은퇴한 축이 돌아온 것은 아니다.
+  it('남은 축이 4개(affiliate·multi_tier·store_deal·supplier) — agency_intro·store_intro 는 없다', () => {
     const m = ORDERS.match(/export type CommissionAxis = ([^\n]+)/)
     const axes = (m?.[1] ?? '').split('|').map(s => s.trim().replace(/'/g, '')).filter(Boolean)
-    expect(axes.sort()).toEqual(['affiliate', 'multi_tier', 'supplier'])
+    expect(axes.sort()).toEqual(['affiliate', 'multi_tier', 'store_deal', 'supplier'])
   })
 })

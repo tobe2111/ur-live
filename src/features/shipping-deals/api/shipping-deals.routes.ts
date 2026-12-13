@@ -15,6 +15,7 @@ import { getCookie } from 'hono/cookie'
 import type { Env } from '../../../worker/types/env'
 import { getGbSession, getGbSessions } from '../../../worker/utils/gb-session-store'
 import { loadGbOrderPricing } from '../../../worker/utils/gb-order-pricing'
+import { getLiveInfluencerSession } from '../../../worker/utils/gb-influencer-sessions'
 import { mainScopeFor } from '../../../worker/utils/consumer-scope'
 import { resolveGbStatus, type GbSession } from '../../../shared/gb-session'
 import { isShippingDealProduct } from '../../../shared/shipping-deals'
@@ -114,19 +115,23 @@ app.get('/session/:id', async (c) => {
     const nowMs = Date.now()
     const s = await getGbSession(db, id)
     const status = resolveGbStatus(s, nowMs)
-    if (status !== 'live') {
+    // 👤 2026-12-13 소개 링크로 들어왔으면 그 사람 전용 특가도 본다(주문과 같은 `loadGbOrderPricing` 판정).
+    const ref = String(c.req.query('ref') || getCookie(c, 'affiliate_ref') || '').trim() || null
+    const exclusive = await getLiveInfluencerSession(db, id, ref, nowMs)
+    if (status !== 'live' && !exclusive) {
       return c.json({ success: true, data: { live: false, upcoming: status === 'scheduled', start_at: s.startAt ?? null } })
     }
     // 주문과 같은 판정 — `?ref`/어필리에이트 쿠키가 있으면 링크 전용 공구가도 적용된다.
-    const viaRef = Boolean(c.req.query('ref') || getCookie(c, 'affiliate_ref'))
-    const pricing = await loadGbOrderPricing(db, [id], viaRef, nowMs)
+    const pricing = await loadGbOrderPricing(db, [id], Boolean(ref), nowMs, ref)
     const list = Number(p.price) || 0
     const price = pricing.basePrice(id, list)
     if (!(price < list)) return c.json({ success: true, data: { live: false } })
     const orig = Math.max(Number(p.original_price) || 0, list)
+    const isExclusive = !!exclusive && price === Math.floor(exclusive.price)
     return c.json({ success: true, data: {
       live: true, price, list_price: list, original_price: orig, discount_pct: discountPct(orig, price),
-      deadline: s.deadline ?? null, target: s.target ?? null,
+      deadline: (isExclusive ? exclusive?.deadline : s.deadline) ?? null, target: isExclusive ? null : (s.target ?? null),
+      exclusive: isExclusive,
     } })
   } catch {
     return c.json({ success: true, data: { live: false } })

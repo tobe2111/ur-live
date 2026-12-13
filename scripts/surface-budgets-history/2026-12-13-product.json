@@ -1,0 +1,10 @@
+{
+  "date": "2026-12-13",
+  "reason": "배송 공구 2단계: 택배 상품 상세에 '이 상품 팔기 · 딜 N%' 한 줄(SellThisCard 는 lazy, 창은 누를 때만) + 소개 링크 전용 특가 배너 문구 — lz-product +0.5KB. lz-common +1.1 은 main 에서 이미 늘어 있던 값",
+  "surfaces": [
+    "product"
+  ],
+  "changes": [
+    "product: 208.9 → 210.4 KB (+1.6, 허용 1.5) · 늘어난 것: lz-common.js +1.1, lz-product.js +0.5"
+  ]
+}
