@@ -54,14 +54,14 @@ export function AgencyMoneyExplainer({ className = '' }: { className?: string })
         </div>
       )}
 
-      <h3 className="mt-6 text-[16px] font-semibold text-gray-900 dark:text-white">언제 붙나요</h3>
+      <h3 className="mt-8 text-[16px] font-semibold text-gray-900 dark:text-white">언제 붙나요</h3>
       <dl className="mt-2">
         <When term="유어딜 수수료" desc="모든 판매에 붙어요." />
         <When term="에이전시 수수료" desc="에이전시가 맡은 이용권이 팔릴 때마다 붙어요. 인플루언서 없이 팔려도 받아요." />
         <When term="인플루언서 소개비" desc="그 인플루언서 링크로 실제 결제된 건에만 붙어요. 손님이 환불하거나 기한 안에 쓰지 않으면 없어져요." last />
       </dl>
 
-      <h3 className="mt-6 text-[16px] font-semibold text-gray-900 dark:text-white">알아 두면 좋은 것</h3>
+      <h3 className="mt-8 text-[16px] font-semibold text-gray-900 dark:text-white">알아 두면 좋은 것</h3>
       <ul className="mt-2 flex flex-col gap-2 text-[13px] leading-relaxed text-gray-600 dark:text-gray-300">
         <li>에이전시 수수료와 소개비를 합친 값은 마케팅 비용 상한을 넘을 수 없어요. 넘기려면 사장님 승인이 필요해요.</li>
         <li>에이전시가 직접 홍보해도 돼요. 본인 유어샵 링크로 팔리면 에이전시 수수료와 소개비를 둘 다 받아요.</li>
@@ -72,7 +72,7 @@ export function AgencyMoneyExplainer({ className = '' }: { className?: string })
 
       {facts && (
         <div data-testid="agency-money-status">
-          <h3 className="mt-6 text-[16px] font-semibold text-gray-900 dark:text-white">지금 되는 것</h3>
+          <h3 className="mt-8 text-[16px] font-semibold text-gray-900 dark:text-white">지금 되는 것</h3>
           <dl className="mt-2">
             <When term="매장 영입과 이용권 운영" desc="지금 돼요. 판매 성과도 따로 볼 수 있어요." />
             <When term="에이전시가 소개비 걸기" desc={facts.dealsEnabled ? '지금 돼요. 상한 안이면 바로 적용돼요.' : '준비 중이에요. 그동안은 사장님이 매장 화면에서 직접 걸 수 있어요.'} pending={!facts.dealsEnabled} />
