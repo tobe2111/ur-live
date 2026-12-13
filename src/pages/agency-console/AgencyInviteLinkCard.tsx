@@ -211,7 +211,7 @@ function CostBreakdown({ urdealPct, feePct, budgetPct }: { urdealPct: number | n
     </div>
   )
   return (
-    <div className="mt-4 border-t border-rule pt-2" data-testid="agency-invite-cost-breakdown">
+    <div className="mt-3 border-t border-rule pt-2" data-testid="agency-invite-cost-breakdown">
       <p className="py-1 text-[12px] text-gray-500 dark:text-gray-400">사장님이 판매액에서 내는 돈</p>
       {row('유어딜 수수료', urdealPct == null ? '별도' : `${b.urdeal}%`, '우리 수수료와 따로 빠져요. 부가세 별도')}
       {row('우리 수수료', `${b.fee}%`)}
