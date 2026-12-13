@@ -9,6 +9,7 @@ import { KAKAO_SOLO_NOTICE } from '@/shared/agency-kakao'
 import { AgencyAuthShell, Field, FormError, PasswordRules, inputCls, primaryBtnCls } from './AgencyAuthShell'
 import { agencyMyPath, agencyRequest } from './agency-api'
 import { createKakaoAgency } from './agency-kakao-client'
+import { AgencyMoneyExplainer } from './AgencyMoneyExplainer'
 import { formatBizNo } from '@/utils/format-kr' // 🔢 사업자등록번호 000-00-00000 자동 하이픈(2026-11-03 대표 — 모든 입력란)
 
 type Kind = 'business' | 'individual'
@@ -99,6 +100,7 @@ export default function AgencySignupPage() {
     <AgencyAuthShell
       title="에이전시 만들기"
       lead="여러 매장을 맡아 운영하는 회사·팀을 위한 계정이에요."
+      aside={<AgencyMoneyExplainer />}
       footer={<p>이미 계정이 있어요 · <Link to="/agency/login" className="font-medium text-brand-text hover:underline underline-offset-4">로그인</Link></p>}
     >
       <SEO title="에이전시 만들기 - 유어딜" description="유어딜 에이전시 계정 만들기" url="/agency/signup" noindex />

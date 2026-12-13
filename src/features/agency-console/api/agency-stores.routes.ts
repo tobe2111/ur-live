@@ -39,6 +39,7 @@ import { registerAgencySalesRoute } from './agency-store-sales'
 import { registerAgencyPayoutRoutes } from './agency-payout.routes' // 💸 2026-11-01 에이전시 몫 지급(게이트 OFF)
 import { validateSharePct, validateBudgetPct } from './agency-share'
 import { registerAgencyDealRoutes } from './agency-influencer-deals.routes'
+import { registerAgencyMoneyFactsRoute } from './agency-money-facts'
 
 type Bindings = { DB: D1Database; JWT_SECRET: string; FRONTEND_URL?: string }
 type Vars = { agencyStaff: AgencyStaffContext }
@@ -347,3 +348,4 @@ registerAgencyNotificationRoutes(agencyStoresRoutes)
 registerAgencySalesRoute(agencyStoresRoutes)
 registerAgencyPayoutRoutes(agencyStoresRoutes)
 registerAgencyDealRoutes(agencyStoresRoutes) // 🤝💰 2026-11-11 소개비 계약(상한 안 · 스위치 OFF)
+registerAgencyMoneyFactsRoute(agencyStoresRoutes) // 💸 2026-12-13 설명 한 장(공개 · 읽기만)
