@@ -95,3 +95,12 @@ describe('전용 특가 — 배선', () => {
     expect(del).toMatch(/ownedProduct\(c\.env\.DB, id, seat\.sellerId\)/)
   })
 })
+
+describe('자기 링크 — 화면과 청구가 같아야 한다 (2026-12-13 라이브 점검)', () => {
+  it('상세 배너는 자기 user_id 와 같은 ref 를 소개로 보내지 않는다(주문이 자기 링크를 소개로 안 치므로)', () => {
+    const BANNER = readFileSync('src/pages/product-detail/ShippingDealBanner.tsx', 'utf8')
+    expect(BANNER).toMatch(/raw !== \(typeof localStorage !== 'undefined' \? localStorage\.getItem\('user_id'\) : null\)/)
+    const ORDER = readFileSync('src/worker/routes/order.routes.ts', 'utf8')
+    expect(ORDER).toMatch(/gbRefRaw && gbRefRaw !== String\(userId\) \? gbRefRaw : null/)
+  })
+})
