@@ -55,6 +55,7 @@ const KEYS_AT_CLEANUP = [
   'toss_payouts_enabled', // 💸 2026-11-03 토스 지급대행(결재 2026-11-03-settlement-structure) — 새 손잡이
   'payout_auto_approve_max_krw', // ✅ 2026-11-25 소액 자동 승인 상한 — 새 손잡이
   'agency_influencer_deals_enabled', // 🤝💰 2026-11-11 에이전시 인플루언서 소개비(결재 2026-11-11 ⑤) — 새 손잡이
+  'shipping_referral_enabled', // 📦 2026-12-13 택배 주문 소개비(결재 2026-12-13-shipping-referral-exclusive-price) — 새 손잡이
 ]
 
 describe('머니 스위치 라벨 — 짚을 수 있는가', () => {
