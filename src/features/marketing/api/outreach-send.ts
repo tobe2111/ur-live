@@ -24,7 +24,7 @@ export function withOptOut(body: string): string {
 }
 
 /** ⚖️ 전송자 정보 표기(정보통신망법 — 영리 광고 전송 시 전송자 명칭·연락처 명시 의무). 본문 하단에 코드로 강제. */
-export const SENDER_INFO_LINE = '보낸 곳: 유어딜(UR Team) · https://urdeal.kr · 문의: urteam.corp@gmail.com'
+export const SENDER_INFO_LINE = '보낸 곳: 유어딜(UR Team) · https://urdeal.kr · 문의: jiwon@ur-team.com'
 export function withSenderInfo(body: string): string {
   return body.includes(SENDER_INFO_LINE) ? body : `${body}\n${SENDER_INFO_LINE}`
 }

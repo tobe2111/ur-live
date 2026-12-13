@@ -42,7 +42,7 @@ ${row('팔린 이용권', `${s.sold}장`)}${row('이용권 판매액', won(s.sol
 ${s.orders ? row('쇼핑 주문', `${s.orders}건 · ${won(s.orderAmount)}`) : ''}${row('새 후기', s.newReviews ? `${s.newReviews}건 · 평균 ${s.avgRating.toFixed(1)}점` : '0건')}
 </table><p style="margin:16px 0 0;padding:14px;background:#f8f7fc;border-radius:10px;font-size:13px;color:#4f545a">${tip}</p>
 <div style="text-align:center;margin-top:20px"><a href="https://urdeal.kr/user/profile" style="display:inline-block;padding:12px 22px;background:#1c69ef;color:#fff;text-decoration:none;border-radius:10px;font-weight:700;font-size:15px">내 가게 보기</a></div></div>
-<div style="padding:12px;text-align:center;font-size:12px;color:#81868c">유어딜 · 리포트를 그만 받으려면 urteam.corp@gmail.com 으로 알려 주세요.</div>
+<div style="padding:12px;text-align:center;font-size:12px;color:#81868c">유어딜 · 리포트를 그만 받으려면 jiwon@ur-team.com 으로 알려 주세요.</div>
 </div></body></html>`
 }
 

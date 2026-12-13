@@ -79,10 +79,10 @@ export default function AccountDeletedPage() {
             {t('accountDeleted.feedbackPrefix')}
             <br />
             <a
-              href="mailto:urteam.corp@gmail.com"
+              href="mailto:jiwon@ur-team.com"
               className="text-purple-600 hover:text-purple-700 underline"
             >
-              urteam.corp@gmail.com
+              jiwon@ur-team.com
             </a>
             {t('accountDeleted.feedbackSuffix')}
           </p>

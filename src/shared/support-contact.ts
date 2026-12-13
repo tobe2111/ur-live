@@ -5,6 +5,9 @@
  * (ur-team.com 메일 서버 aspmx.daum.net 이 `550 5.1.1 No such user` 로 반송 — 2026-10-18 실측).
  * 고객이 보낸 문의가 전부 반송되고 있었는데 에러가 우리 쪽에 남지 않아 아무도 몰랐다.
  *
+ * 2026-12-13 — 대표가 메일을 jiwon@ur-team.com 계정으로 옮기면서 문의 주소도 그 주소로 바꿨다(대표 "다 해줘").
+ *   바꾸기 전 시험 메일을 보냈고, 이 주소는 10-18 에도 정상 수신이 확인됐던 주소다. 보고 받는 주소·발송 계정 설정은 그대로 둔다.
+ *
  * 주소를 바꾸려면 이 값 하나만 고친다. 바꾸기 전에 **그 주소로 메일을 보내 반송이 안 나는지** 먼저 확인할 것.
  */
-export const SUPPORT_EMAIL = 'urteam.corp@gmail.com'
+export const SUPPORT_EMAIL = 'jiwon@ur-team.com'
