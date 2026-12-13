@@ -66,8 +66,19 @@ export function approvedStatusSql(alias: string): string {
     SELECT 1 FROM sellers s_appr
      WHERE s_appr.id = ${alias}.seller_id
        AND COALESCE(s_appr.status, '') NOT IN ('approved', 'active')
+       AND NOT (s_appr.status = 'pending' AND EXISTS (
+         SELECT 1 FROM seller_meta sm_av
+          WHERE sm_av.seller_id = s_appr.id AND sm_av.key = '${AUTO_VISIBLE_META_KEY}' AND COALESCE(sm_av.value, '') != ''
+       ))
   )`
 }
+
+/**
+ * 🌙 **국세청 세 가지 일치 → 승인 전 먼저 노출** 표식 (2026-12-13 대표 결정 *"1번 안전한 방식"*).
+ * `store-auto-visible.ts` 만 쓴다. **대기(pending) 매장에만** 효과가 있다 — 반려·정지면 표식이 있어도 가린다.
+ * 정산은 이 표식과 무관하게 `sellers.status`(사람 승인)만 본다.
+ */
+export const AUTO_VISIBLE_META_KEY = 'auto_visible_at'
 
 /**
  * ⏳ **신규 매장 노출 유예** (2026-09-21 — 사기 방어 ②).
