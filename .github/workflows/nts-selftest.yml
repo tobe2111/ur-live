@@ -1,0 +1,64 @@
+# 🔬 2026-12-13 국세청 연결 자가 점검 — 사장님 가입 "새벽 자동 노출"이 국세청에 실제로 붙는지 운영에서 잰다.
+#
+# 왜: 자동 노출은 국세청이 응답하지 않으면 조용히 사람 확인으로 떨어진다(화면은 정상처럼 보인다).
+#   Cloudflare 시크릿은 값을 볼 수 없고, 세션 컨테이너는 공공 API 도메인이 막혀 있다 → 운영 서버 안에서 한 번 불러 본다.
+# 무엇을: `GET /api/_internal/nts-selftest`(X-Repair-Token) 를 부른다. 읽기 전용 — DB 쓰기·승인·노출 변경 없음, 키 값은 응답에 없다.
+#   새 배포가 끝나기 전에 돌 수 있으므로, 응답이 나올 때까지 최대 30분 기다린다.
+# 실행: ① `.github/nts-selftest-trigger` 를 바꿔 main 에 머지(세션 경로 — 세션 토큰은 workflow dispatch 가 403) ·
+#   ② 사람은 Actions 탭에서 workflow_dispatch.
+# 판정: 키 하나라도 `validate_ok: true` 이고 `validate_valid` 가 '02'(일부러 틀린 대표자) 면 연결 정상.
+name: NTS selftest (read-only)
+
+on:
+  push:
+    branches: [main]
+    paths: ['.github/nts-selftest-trigger']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: nts-selftest
+  cancel-in-progress: false
+
+jobs:
+  selftest:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - name: Call /api/_internal/nts-selftest
+        env:
+          TOKEN: ${{ secrets.REPAIR_SCHEMA_TOKEN }}
+        run: |
+          set -u
+          if [ -z "$TOKEN" ]; then echo "::error::REPAIR_SCHEMA_TOKEN 미설정 — 점검 불가"; exit 1; fi
+          UA='Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36'
+          URL=https://urdeal.kr/api/_internal/nts-selftest
+          ok=0
+          for i in $(seq 1 60); do
+            code=$(curl -sS --max-time 40 -o out.json -w '%{http_code}' -H "X-Repair-Token: $TOKEN" -H "User-Agent: $UA" "$URL" || echo 000)
+            if [ "$code" = "200" ] && grep -q '"keys"' out.json; then ok=1; break; fi
+            echo "[$i] HTTP $code — 배포 대기 중, 30초 뒤 다시"
+            sleep 30
+          done
+          if [ "$ok" != "1" ]; then echo "::error::30분 동안 점검 응답을 못 받음 (마지막 HTTP $code)"; head -c 300 out.json; exit 1; fi
+          python3 - <<'PY'
+          import json
+          d = json.load(open('out.json'))
+          print('자동 노출이 쓰는 키:', d.get('used_by_auto_visible'))
+          good = False
+          for k in d.get('keys', []):
+              print(json.dumps(k, ensure_ascii=False))
+              if k.get('validate_ok') and k.get('validate_valid') in ('01', '02'):
+                  good = True
+          print('지금까지 기록:', json.dumps(d.get('history'), ensure_ascii=False))
+          used = next((k for k in d.get('keys', []) if k.get('name') == d.get('used_by_auto_visible')), None)
+          if used and used.get('validate_ok'):
+              print('✅ 자동 노출이 쓰는 키로 국세청 연결 정상')
+          elif good:
+              print('::warning::다른 키는 되는데 자동 노출이 쓰는 키는 실패 — 키 순서/값 확인 필요')
+          else:
+              print('::error::국세청 연결 실패 — 키 없음 또는 거절')
+              raise SystemExit(1)
+          PY
