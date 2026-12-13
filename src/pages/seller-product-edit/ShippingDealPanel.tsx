@@ -11,6 +11,8 @@ import { Loader2, X } from 'lucide-react'
 import api from '@/lib/api'
 import { formatWon } from '@/utils/format'
 import { isAgencySeatToken } from '@/shared/agency-seat-token'
+import { Select } from '@/components/ui/select'
+import { DateInput } from '@/components/ui/date-input'
 
 type Candidate = { influencerId: string; pct: number; name: string | null }
 type Exclusive = { influencerId: string; price: number; deadline: string; name: string | null; live: boolean }
@@ -88,7 +90,7 @@ function Panel({ productId, listPrice }: { productId: number; listPrice: number 
       <p className="mt-1 text-[13px] text-gray-500">정한 날까지 모든 손님에게 특가로 팔아요. 지금 판매가 {formatWon(listPrice)}보다 낮아야 해요.</p>
       <div className="mt-3 grid grid-cols-2 gap-2">
         <input className={input} inputMode="numeric" placeholder="특가(원)" value={gbPrice} onChange={(e) => setGbPrice(e.target.value.replace(/\D/g, ''))} />
-        <input className={input} type="date" min={today} value={gbDate} onChange={(e) => setGbDate(e.target.value)} />
+        <DateInput type="date" className={input} min={today} value={gbDate} onChange={(e) => setGbDate(e.target.value)} aria-label="특가 마감일" />
       </div>
       <div className="mt-2 flex gap-2">
         <button type="button" disabled={busy || !gbPrice || !gbDate} onClick={() => saveGb(true)} className="ur-btn-primary rounded-lg px-4 py-2 text-[15px] disabled:opacity-40">
@@ -114,13 +116,13 @@ function Panel({ productId, listPrice }: { productId: number; listPrice: number 
         <p className="mt-3 text-[13px] text-gray-500">아직 소개 딜을 맺은 인플루언서가 없어요.</p>
       ) : (
         <div className="mt-3 space-y-2">
-          <select className={input} value={who} onChange={(e) => setWho(e.target.value)}>
+          <Select className={input} value={who} onChange={(e) => setWho(e.target.value)} aria-label="인플루언서">
             <option value="">인플루언서 고르기</option>
             {candidates.map((c) => <option key={c.influencerId} value={c.influencerId}>{c.name || `유저 ${c.influencerId}`} · 소개비 {c.pct}%</option>)}
-          </select>
+          </Select>
           <div className="grid grid-cols-2 gap-2">
             <input className={input} inputMode="numeric" placeholder="전용 특가(원)" value={exPrice} onChange={(e) => setExPrice(e.target.value.replace(/\D/g, ''))} />
-            <input className={input} type="date" min={today} value={exDate} onChange={(e) => setExDate(e.target.value)} />
+            <DateInput type="date" className={input} min={today} value={exDate} onChange={(e) => setExDate(e.target.value)} aria-label="전용 특가 마감일" />
           </div>
           <button type="button" disabled={busy || !who || !exPrice || !exDate} onClick={addExclusive} className="ur-btn-primary rounded-lg px-4 py-2 text-[15px] disabled:opacity-40">
             {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : '전용 특가 걸기'}
