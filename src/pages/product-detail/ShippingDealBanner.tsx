@@ -28,7 +28,9 @@ export function useShippingDealSession(productId: number | string | null | undef
     enabled: id !== '',
     staleTime: 15_000,
     queryFn: async () => {
-      const ref = typeof window !== 'undefined' ? new URLSearchParams(window.location.search).get('ref') : null
+      const raw = typeof window !== 'undefined' ? new URLSearchParams(window.location.search).get('ref') : null
+      // 🩸 2026-12-13 라이브 점검: 자기 링크로 들어오면 전용가를 보여 주면 안 된다 — 주문은 자기 링크를 소개로 안 쳐서 상시가로 청구한다.
+      const ref = raw && raw !== (typeof localStorage !== 'undefined' ? localStorage.getItem('user_id') : null) ? raw : null
       const r = await api.get(`/api/shipping-deals/session/${encodeURIComponent(id)}${ref ? `?ref=${encodeURIComponent(ref)}` : ''}`)
       const d = r.data?.data
       return d?.live === true && Number(d.price) > 0 ? (d as ShippingDealSession) : null
