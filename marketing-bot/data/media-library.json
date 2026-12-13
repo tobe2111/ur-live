@@ -704,8 +704,8 @@
     }
   ],
   "topics_last": {
-    "restaurant owner kitchen": "2026-12-06T18:50:20.633Z",
-    "small restaurant counter": "2026-12-06T18:50:20.633Z",
+    "restaurant owner kitchen": "2026-12-13T18:15:51.073Z",
+    "small restaurant counter": "2026-12-13T18:15:51.073Z",
     "audio:upbeat acoustic": "2026-12-09T17:12:43.926Z",
     "cafe owner barista": "2026-12-07T17:14:40.929Z",
     "chef plating food": "2026-12-07T17:14:40.929Z",
@@ -718,14 +718,14 @@
     "audio:cafe jazz": "2026-12-12T18:47:09.882Z",
     "vlogger cafe": "2026-12-10T18:48:09.169Z",
     "korean food table": "2026-12-10T18:48:09.169Z",
-    "audio:bright instrumental pop": "2026-12-07T17:14:40.929Z",
+    "audio:bright instrumental pop": "2026-12-13T18:15:51.073Z",
     "korean street food night": "2026-12-11T19:59:29.739Z",
     "friends eating restaurant": "2026-12-11T19:59:29.739Z",
     "audio:warm piano": "2026-12-08T16:57:10.026Z",
     "seoul street night": "2026-12-12T18:47:09.882Z",
     "qr code payment phone": "2026-12-12T18:47:09.882Z"
   },
-  "updated_at": "2026-12-12T18:47:09.882Z",
+  "updated_at": "2026-12-13T18:15:51.073Z",
   "rejected": [
     "pixabay-img-5753302",
     "pixabay-img-4807317",
@@ -841,6 +841,9 @@
     "pixabay-vid-149479",
     "pixabay-vid-1192",
     "pixabay-vid-847",
-    "pixabay-vid-27706"
+    "pixabay-vid-27706",
+    "pixabay-vid-33262",
+    "pixabay-vid-227134",
+    "pixabay-vid-1056"
   ]
 }
