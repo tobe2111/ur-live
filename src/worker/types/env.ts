@@ -167,6 +167,12 @@ export interface Env {
   //   유어애즈 AI마케터 진단·추천 + admin-review-generator. 미설정 시 해당 기능 자동 비활성(fail-soft).
   ANTHROPIC_API_KEY?: string;
 
+  // ---- 온다(ONDA) 숙박 공급처 (2026-12-14, 외부 공급처 연결 1단계) ----
+  //   둘 다 있어야 실제 온다를 부른다. 하나라도 없으면 가짜 데이터(mock)로 돈다 — 계약 전 개발용.
+  //   키는 온다 담당자가 개발·운영 환경별로 따로 발급한다. Authorization 헤더에 접두어 없이 그대로 넣는다.
+  ONDA_API_KEY?: string;
+  ONDA_API_BASE_URL?: string;
+
   // ---- 유어애즈 자동입찰 자율 엔진 글로벌 킬스위치 ----
   //   'true' 일 때만 cron 이 활성 규칙의 입찰가를 자동 조정. 미설정/기타값이면 cron 전체 skip(기본 OFF).
   //   ⚠️ 실 계정 1회 검증(estimate 응답·bid PUT 동작) 후에만 'true' 로.
