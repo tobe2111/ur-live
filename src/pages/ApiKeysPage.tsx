@@ -101,7 +101,7 @@ export default function ApiKeysPage() {
     <div className="min-h-[100dvh] bg-warm">
       <SEO title="내 API 키 - 유어딜" description="유어딜 파트너 API 키 관리" url="/account/api-keys" />
 
-      <header className="sticky top-0 md:top-14 z-40 bg-warm/95 backdrop-blur border-b border-rule">
+      <header className="sticky top-0 md:top-14 z-40 bg-warm border-b border-rule">
         <div className="ur-content-narrow flex items-center justify-between px-5 lg:px-8 h-[52px]">
           <button onClick={goBack} className="w-9 h-9 flex items-center justify-center" aria-label="뒤로가기">
             <ArrowLeft className="h-5 w-5 text-ink" />
