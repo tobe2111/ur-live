@@ -15,6 +15,7 @@
  */
 
 import { notShippingProductSql } from '../../../shared/shipping-deals'
+import { chunkForBinds } from '../../../shared/db/d1-binds'
 import { Hono } from 'hono';
 import { publicCache, markDegraded } from '../../../worker/middleware/edge-cache';
 import { cors } from 'hono/cors';
@@ -436,12 +437,14 @@ sectionsRoutes.post('/:id/products', requireAuth(), async (c) => {
   // 🚧 2026-12-14 — 택배 상품은 홈 섹션(이용권과 한 줄)에 못 담는다. 지우기 **전에** 거절해 기존 목록을 지킨다.
   {
     const ids = product_ids.map(Number).filter((n) => Number.isFinite(n) && n > 0);
-    if (ids.length) {
-      const { results: ship } = await DB.prepare(
-        `SELECT id FROM products WHERE id IN (${ids.map(() => '?').join(',')}) AND NOT ${notShippingProductSql('products')}`
-      ).bind(...ids).all<{ id: number }>();
-      if (ship?.length) return c.json({ success: false, error: `택배 상품은 홈 섹션에 담을 수 없어요 (상품 ${ship.map((r) => r.id).join(', ')})` }, 400);
+    const ship: number[] = [];
+    for (const chunk of chunkForBinds(ids)) {
+      const { results } = await DB.prepare(
+        `SELECT id FROM products WHERE id IN (${chunk.map(() => '?').join(',')}) AND NOT ${notShippingProductSql('products')}`
+      ).bind(...chunk).all<{ id: number }>();
+      for (const r of results ?? []) ship.push(r.id);
     }
+    if (ship.length) return c.json({ success: false, error: `택배 상품은 홈 섹션에 담을 수 없어요 (상품 ${ship.join(', ')})` }, 400);
   }
 
   // 기존 상품 제거 후 재삽입
