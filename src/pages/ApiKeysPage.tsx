@@ -21,6 +21,7 @@ const errText = (e: unknown): string => {
 }
 import { useSafeBack } from '@/hooks/useSafeBack'
 import { formatKST } from '@/utils/date'
+import { confirmDialog } from '@/components/ui/confirm-dialog'
 
 interface KeyRow {
   id: number
@@ -73,7 +74,8 @@ export default function ApiKeysPage() {
   }
 
   const revoke = async (k: KeyRow) => {
-    if (!window.confirm(`"${k.name || k.key_prefix}" 키를 지울까요? 이 키를 쓰는 프로그램은 바로 멈춥니다.`)) return
+    const ok = await confirmDialog({ title: '키를 지울까요?', message: `"${k.name || k.key_prefix}" 키를 쓰는 프로그램은 바로 멈춥니다.`, danger: true })
+    if (!ok) return
     setMessage(null)
     try {
       await api.delete(`/api/open/keys/${k.id}`)
@@ -104,7 +106,7 @@ export default function ApiKeysPage() {
           <button onClick={goBack} className="w-9 h-9 flex items-center justify-center" aria-label="뒤로가기">
             <ArrowLeft className="h-5 w-5 text-ink" />
           </button>
-          <h1 className="text-[15px] font-semibold text-ink">내 API 키</h1>
+          <h1 className="text-[15px] font-medium text-ink">내 API 키</h1>
           <div className="w-9" />
         </div>
       </header>
@@ -116,12 +118,12 @@ export default function ApiKeysPage() {
         </p>
 
         {fresh && (
-          <section className="mt-5 rounded-2xl bg-surface p-4" aria-live="polite">
-            <p className="text-[15px] font-semibold text-ink">새 키가 만들어졌어요</p>
+          <section className="mt-5 rounded-2xl bg-surface p-5" aria-live="polite">
+            <p className="text-[15px] font-medium text-ink">새 키가 만들어졌어요</p>
             <p className="mt-1 text-[13px] text-tone-warn">지금 복사해 두세요. 이 화면을 떠나면 다시 볼 수 없어요.</p>
             <code className="mt-3 block break-all rounded-xl bg-wash px-3 py-2 text-[13px] text-ink">{fresh.key}</code>
             <div className="mt-3 flex gap-2">
-              <button onClick={copyFresh} className="ur-btn-primary inline-flex items-center gap-1 rounded-full px-4 py-2 text-[13px] font-semibold">
+              <button onClick={copyFresh} className="ur-btn-primary inline-flex items-center gap-1 rounded-full px-4 py-2 text-[13px] font-medium">
                 <Copy className="h-4 w-4" /> {copied ? '복사됨' : '키 복사'}
               </button>
               <button onClick={() => setFresh(null)} className="rounded-full px-4 py-2 text-[13px] text-ink-soft">
@@ -132,7 +134,7 @@ export default function ApiKeysPage() {
           </section>
         )}
 
-        <section className="mt-6">
+        <section className="mt-8">
           <h2 className="text-[16px] font-semibold text-ink">새 키 만들기</h2>
           <div className="mt-3 flex gap-2">
             <input
@@ -145,7 +147,7 @@ export default function ApiKeysPage() {
             <button
               onClick={create}
               disabled={busy || full}
-              className="ur-btn-primary rounded-xl px-4 py-2 text-[15px] font-semibold disabled:opacity-40"
+              className="ur-btn-primary rounded-xl px-4 py-2 text-[15px] font-medium disabled:opacity-40"
             >
               만들기
             </button>
@@ -159,7 +161,7 @@ export default function ApiKeysPage() {
           {loadError ? (
             <div className="py-10 text-center">
               <p className="text-[15px] text-ink">키 목록을 불러오지 못했어요</p>
-              <button onClick={() => load()} className="mt-3 rounded-full bg-brand px-5 py-2 text-[15px] font-semibold text-white">다시 시도</button>
+              <button onClick={() => load()} className="mt-3 rounded-full bg-brand px-5 py-2 text-[15px] font-medium text-white">다시 시도</button>
             </div>
           ) : keys === null ? (
             <p className="py-10 text-center text-[13px] text-ink-faint">불러오는 중</p>
