@@ -5,6 +5,8 @@
  *
  * 🛡️ 2026-04-27: TD-006 partial split — worker/index.ts 인라인 핸들러 제거.
  */
+import { searchHiddenExcludeSql } from '../../shared/search-visibility'
+import { ensureSupplyMetaTable } from '../utils/product-supply-meta'
 import { Hono } from 'hono';
 import { consumerVisibleProductSql } from '../../shared/db/consumer-visible-product';
 import { canonicalShopPath } from '../../shared/seo/shop-canonical';
@@ -256,12 +258,16 @@ sitemapRoutes.get('/sitemap.xml', async (c) => {
       //   교환권 상세는 `/vouchers/:id` 에서 **의도적으로 noindex**(2026-07-07)인데 같은 상품을
       //   `/products/:id` 로 색인 요청하고 있었다 — 한 상품이 두 URL 로 갈려 한쪽만 막힌 상태였다.
       //   같은 커밋에서 `buildProductMeta` 도 deal_only 를 noindex 로 맞춰 두 경로가 일치한다.
+      // 🔎 2026-12-14 — 판매자가 "외부 검색 미노출" 로 둔 상품은 제출하지 않는다(IndexNow 도 이 sitemap 을 읽는다).
+      //   표가 없는 env 에서 NOT IN 서브쿼리가 터지지 않게 먼저 보장한다(있으면 DDL 0 — 읽기 확인만).
+      await ensureSupplyMetaTable(DB)
       const products = await DB.prepare(
         `SELECT id FROM products
          WHERE is_active = 1
            AND COALESCE(deal_only, 0) = 0
            AND category NOT IN (${VOUCHER_CATEGORY_SQL_IN})
            AND ${consumerVisibleProductSql('products')}${productScope}
+           AND ${searchHiddenExcludeSql('products.id')}
          ORDER BY id DESC LIMIT 500`
       ).all<{ id: number }>();
       for (const p of products.results || []) {

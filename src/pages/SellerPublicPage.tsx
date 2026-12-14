@@ -224,7 +224,7 @@ export default function SellerPublicPage({ sellerIdOverride, curator, sellerNume
       //   유어샵은 진열대다 — 진열대에서 물건이 조용히 없어지는 건 빈 화면보다 나쁘다(사장님은
       //   올렸다고 믿는다). 100 으로 올린다. 그 이상은 '더 보기'가 필요하고, 그건 별도 작업.
       api.get(`/api/products?seller_id=${numericId}&limit=100`)
-        .then(r => setProducts(r.data.data || []))
+        .then(r => setProducts((r.data.data || []).filter((p: Product) => isVoucherCategory(p.category) || Number(p.deal_only) === 1))) // 🚧 2026-12-14 택배 상품은 이용권과 한 화면에 안 뜬다(서버 동봉분은 linkshop-seller-products 에서 이미 뺐다)
         .catch(() => { /* graceful */ })
     }
 

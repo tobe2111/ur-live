@@ -39,3 +39,4 @@ export function remainingLabel(deadlineIso: string | null | undefined, nowMs: nu
   if (h > 0) return `${h}시간 ${m}분 남음`
   return `${Math.max(1, m)}분 남음`
 }
+

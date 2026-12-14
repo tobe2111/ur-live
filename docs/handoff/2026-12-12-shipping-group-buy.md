@@ -57,3 +57,12 @@
 - **이어받는 세션의 첫 액션**(대표가 이어서 하라고 했을 때): 대표가 시험 매장 로그인을 넘기면 그 매장에 택배 상품 30,000원 + 딜(테스트인플C user 37, 5%) → 대표가 `?ref=37` 로 결제 → `./q.sh "SELECT * FROM influencer_attributions ORDER BY id DESC LIMIT 3"` · `shipping_referral_claims` · `ledger_entries` 로 판정.
 - **시험 매장 새로 만듦(12-13 대표 "새 시험 매장 만들어서 진행해줘")**: 사장 user 53 · 인플 user 54(이메일 가입, 비밀번호는 레포에 없음) · 매장 seller 32 「[테스트] 배송공구 시험점」(어드민 승인) · 상품 3125(2,000원, food) · 딜 id 2(5%, active).
 - **실측으로 잡은 결함**: `findActiveDealsForSeller` 가 users JOIN 에서 `status` 접두어 누락 → 'ambiguous column' → 늘 빈 목록 → 전용 특가를 아무에게도 못 건다. 진짜 SQLite 시험 추가(`influencer-deals-for-seller-2026-12-13`).
+
+## 4. 이용권과 섞임 금지 + 상품별 외부 검색 노출 (2026-12-14)
+
+대표: *"각 제품마다 검색 노출/ 미노출 정할 수도 있나?"* → *"이용권이랑 같이 뜨면 안돼. 그리고 검색 노출이라는 건 구글이나 외부 사이트에 노출되는걸 얘기하는거야."*
+
+- **섞임 전수 조사**: 홈 피드·지도·지역·브랜드·검색은 이미 서버에서 이용권만 낸다. 섞일 수 있던 곳은 넷 — ① 유어샵 핀(+담기·추천) ② 매장 페이지 `/s/:id`·유어샵 동봉 「내 상품」 ③ 찜 ④ 홈 수동 섹션. 전부 `notShippingProductSql`(shared/shipping-deals-sql.ts)로 막고, 유어샵 담기·섹션 담기는 거절, 택배 상세엔 찜 버튼을 안 그린다. 라이브 영향 실측: 택배 상품은 시험 상품 3125 하나뿐, 핀·찜·섹션 0건.
+- **외부 검색 노출**: 판매자 상품 수정 화면 맨 아래 스위치(`SearchVisibilityPanel`, 에이전시 좌석엔 안 그림) → `PUT /api/seller/gb/:id/search-visibility`. 끄면 상세 서버 메타·화면 `<SEO>` 가 noindex, sitemap 에서 빠짐(IndexNow 도 sitemap 을 읽어 함께 빠진다). 사이트 안 검색은 그대로. 상세 KV 캐시 60초라 최대 1분 뒤 반영.
+- **틀린 판단**: SQL 판정을 처음에 `category IN (…)` 로 썼다 — 걸러내기(WHERE)는 같지만 섹션 담기 거절처럼 `NOT` 으로 쓰면 카테고리가 비어 있는 택배 상품이 새어 든다. `COALESCE(category,'')` 로 고치고 시험이 부정형도 대조한다.
+- 가드 `shipping-voucher-separation-2026-12-14.test.ts` · `search-visibility-2026-12-14.test.ts`(둘 다 일부러 깨뜨려 빨강 확인).
