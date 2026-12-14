@@ -179,7 +179,7 @@ import { csrfProtection, csrfTokenHandler } from '../lib/csrf';
 
 // 🛡️ 2026-04-26: 파일 중간 import 를 상단으로 이동 (CLAUDE.md 금지 패턴 — 2026-04-22 사고 재발 방지)
 import { blogRoutes } from '../features/blog/api/blog.routes';
-import { openApiPublicRoutes } from '../features/open-api/open-api-public.routes'; import { openApiPartnerRoutes } from '../features/open-api/open-api-partner.routes'; import { blogSeoRoutes } from '../features/blog/api/blog-seo.routes'; import { embedRoutes } from './routes/embed.routes';
+import { openApiPublicRoutes } from '../features/open-api/open-api-public.routes'; import { openApiPartnerRoutes } from '../features/open-api/open-api-partner.routes'; import { API_HOST, routeApiHost } from '../features/open-api/api-host'; import { adminPartnerKeyRoutes } from '../features/open-api/admin-partner-keys.routes'; import { blogSeoRoutes } from '../features/blog/api/blog-seo.routes'; import { embedRoutes } from './routes/embed.routes';
 import { buildBlogPostMeta, buildBlogListJsonLd } from '../features/blog/api/blog-ssr-meta';
 import { buildBlogPostBody, buildBlogListBody } from '../features/blog/api/blog-ssr-body'; import { buildBlogDetailFirstScreen } from './utils/blog-detail-first-screen'; import { buildBlogListFirstScreen } from './utils/blog-list-first-screen';
 import { resolveRenamedBlogPath } from '../features/blog/api/blog-slug-redirects';
@@ -1198,7 +1198,7 @@ app.route('/', internalDiagnosticsRoutes);
 app.route('/', opsAlertRoutes);
 app.route('/', internalAdminToolsRoutes);
 app.route('/', smokeTestRoutes);
-app.route('/', kakaoSkillWebhookRoutes); // 💬 CS FAQ 봇 — read-only, 시크릿 게이트(기본 404)
+app.route('/', kakaoSkillWebhookRoutes); app.route('/', adminPartnerKeyRoutes); // 💬 CS FAQ 봇 — read-only, 시크릿 게이트(기본 404) · 🔑 2026-12-14 어드민 API 키 목록·회수 — 역할 게이트 뒤(features/open-api/admin-partner-keys.routes.ts)
 app.route('/', instagramWebhookRoutes); // 💬 인스타 웹훅 — 서명 검증(앱 시크릿), 발송 게이트 기본 OFF
 app.route('/', repairSchemaRoutes); app.route('/', voucherImageUploadRoutes); app.route('/', ntsSelftestRoutes); // 🎁 X-Repair-Token 전용 — utils 주석 참조
 app.route('/', errorTelemetryRoutes);
@@ -2583,7 +2583,7 @@ export default {
   fetch: async (request: Request, env: unknown, ctx: unknown) => {
     try {
       const url = new URL(request.url);
-      const host = url.hostname.toLowerCase();
+      const host = url.hostname.toLowerCase(); if (host === API_HOST) { const r = routeApiHost(request); return r instanceof Response ? r : app.fetch(r, env as never, ctx as never); } // 🌐 2026-12-14 api.urdeal.kr — 주소만 바꿔 같은 공개 API 핸들러로(features/open-api/api-host.ts). 화면·쿠키 경로는 이 호스트에 없다
       // 🌐 2026-07-20 도메인 이전 [UNLOCK_LOADING] (대표 확정 urdeal.kr — "같이 작업, 빠짐없이"):
       //   구 도메인 GET/HEAD 내비게이션 → https://urdeal.kr 301 (영구). 발급된 QR(/v/*)·카톡/MMS 링크·
       //   검색 색인 전부 이 한 블록이 새 도메인으로 인계.

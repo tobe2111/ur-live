@@ -13,7 +13,7 @@ import { useNotificationSheet } from '@/components/notifications/useNotification
 // 🎨 2026-09-28: 남은 lucide 는 `ChevronRight`(프로필 편집 화살표) 하나뿐 — 조작이라 그대로 둔다.
 //    2026-09-30 수익·추천 구역이 빠지며 `ReceiptIcon`·`UrShopIcon` 소비처는 사라졌다.
 import { AgencyInviteDoor, AgencyTitleDoor, AgencyHeadDoor, warmAgencyZone } from '@/pages/user-profile/agency-doors'
-import { BellIcon, LogOutIcon, ScanIcon, MessageIcon, InfoIcon, ReceiptIcon } from '@/components/icons/urdeal-icons'
+import { BellIcon, LogOutIcon, ScanIcon, MessageIcon, InfoIcon, ReceiptIcon, GridIcon } from '@/components/icons/urdeal-icons'
 import { ListRow, rowIcon, SectionTitle } from './user-profile/list-grammar'
 import MyStats from './user-profile/MyStats'
 import AccountPcBand from './user-profile/AccountPcBand'
@@ -211,6 +211,9 @@ export default function UserProfilePage() {
           onClick={() => window.open('http://pf.kakao.com/_AITdn/chat', '_blank', 'noopener,noreferrer')} />
         <ListRow icon={rowIcon(InfoIcon)} label={t('userProfile.faq', { defaultValue: '자주 묻는 질문' })} to="/faq" />
         <ListRow icon={rowIcon(ReceiptIcon)} label={t('guest.my.terms', { defaultValue: '약관·정책' })} to="/terms" />
+        {/* 🔑 2026-12-14 대표 *"메뉴 진입점"* — 파트너 API 키(공개 API 2단계). 개발자 문서에서만 들어갈 수 있었다. */}
+        <ListRow icon={rowIcon(GridIcon)} label={t('userProfile.developerApi', { defaultValue: '개발자 API' })}
+          hint={t('userProfile.developerApiHint', { defaultValue: '소개 링크 자동화' })} to="/account/api-keys" />
         <ListRow icon={rowIcon(LogOutIcon)} label={t('userProfile.logout')} onClick={handleLogout} />
       </div>
     </SettingsGroup>

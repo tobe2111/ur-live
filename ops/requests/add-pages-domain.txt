@@ -1,0 +1,4 @@
+# Pages(ur-live) 에 붙일 urdeal.kr 하위 도메인(한 줄에 하나). 이 파일이 main 에 머지되면
+# `.github/workflows/ops-add-pages-domain.yml` 이 Pages 사용자 도메인 + DNS(CNAME → ur-live.pages.dev)를 **추가만** 한다.
+# 2026-12-14 대표 "api.urdeal.kr 설정" — 개발자용 API 주소(라우팅: src/features/open-api/api-host.ts).
+api.urdeal.kr
