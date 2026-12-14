@@ -74,3 +74,12 @@
 - 남긴 것: `/vouchers` 쇼핑 탭(`SHOPPING_TAB_HIDDEN` 클라 플래그 — 교환권 화면이고 그 탭을 다시 여는 것 자체가 대표 결정) · 유어숏츠의 상품 연결(영상 카드, 상품 목록 아님).
 - 유어샵 택배 칸: 두지 않음 — `docs/decisions/2026-12-14-ushop-no-shipping-section.md`.
 - 라이브 실측: 시험 상품 3125 스위치 OFF(`PUT /api/seller/gb/3125/search-visibility` → hidden:true) — 시험 상품이라 색인되지 않게 그대로 둔다.
+
+## 6. 브랜드 판매자 화면 (2026-12-14 대표 "일단 다른 나머지 작업 및 개선할 것들 다 해줘")
+
+- 결재 2026-12-12 "남은 일" 1: 셀러 대시보드가 매장 전용(`SELLER_STORE_ONLY_MODE`)이라 상품 메뉴가 닫혀 브랜드가 자기 택배 상품에 닿을 수 없었다. 화면(`/seller/products`·`/new`·수정)과 송장 입력(「주문」)은 살아 있었고 **메뉴만** 없었다.
+- 처방: 「택배 상품」 메뉴(`seller-nav.ts`, `shippingOnly`)를 **택배 상품이 1개 이상인 매장에만** 보인다 — `GET /api/seller/gb/shipping-summary`(`notShippingProductSql` 의 부정) + `useSellerShipsFlag`(좌석별 기억, 30분). 첫 상품은 운영팀 대리 등록, 그 뒤 매장이 직접.
+- 상품 화면의 '공급 상품' 탭 제거 — 도매 철거로 부르던 API 가 404(라이브 실측)였다.
+- 셀러 가이드 한 절(`shipping-products-menu`) + `GUIDE_SEED_VERSION` 88. 가드 `seller-shipping-nav-2026-12-14.test.ts`(주입 → 빨강 확인).
+- 남은 것: 대행사가 브랜드를 데려오는 몫(레일 없음 — 요율은 대표 판단) · 택배 정산을 이용권 주간 자동 송금과 맞출지(머니 경로, 코어러닝 답장과 함께 대표 판단).
+- 관측(남의 작업, 손대지 않음): `/pass/3123` 이 느린 건 사진이 base64 로 행에 들어 있어서다(HTML 279KB). 12-12 성능 세션이 원인 경로를 막았고 사진 재업로드가 남았다(`docs/handoff/2026-12-12-perf-i18n-img-gate-batch.md`).

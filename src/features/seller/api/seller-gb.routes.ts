@@ -34,6 +34,7 @@ import { isSeatableStoreStatus } from '../../../shared/seller-status'
 import { listInfluencerSessions, upsertInfluencerSession, deleteInfluencerSession, validateInfluencerSession } from '../../../worker/utils/gb-influencer-sessions'
 import { findActiveDealsForSeller } from '../../../worker/utils/influencer-deal'
 import { SEARCH_HIDDEN_META_KEY, isSearchHidden } from '../../../shared/search-visibility'
+import { notShippingProductSql } from '../../../shared/shipping-deals-sql'
 
 const app = new Hono<{ Bindings: Env }>()
 const MODES: readonly GbMode[] = ['off', 'scheduled', 'live', 'ended']
@@ -185,6 +186,22 @@ app.get('/support-contact', async (c) => {
     return c.json({ success: true, contact: contact || null })
   } catch (err) {
     return safeError(c, err, '문의처를 불러오지 못했습니다', '[seller-gb]')
+  }
+})
+
+// ── 📦 2026-12-14 택배 상품 수 — 대시보드가 「택배 상품」 메뉴를 그 매장에만 보여 주려고 묻는다 ──
+//   셀러 대시보드는 매장 전용(SELLER_STORE_ONLY_MODE)이라 상품 메뉴가 닫혀 있다. 택배 상품을 가진 매장
+//   (브랜드)에게만 문을 연다 — 판정은 `isShippingDealProduct` 의 SQL 짝(`notShippingProductSql` 의 부정).
+app.get('/shipping-summary', async (c) => {
+  try {
+    const seat = await gbSeat(c.env.DB, c.req.header('Authorization'), c.env.JWT_SECRET, { allowUnapproved: true })
+    if (!seat.ok) return c.json(seat.body, seat.status)
+    const row = await c.env.DB.prepare(
+      `SELECT COUNT(*) AS n FROM products p WHERE p.seller_id = ? AND NOT ${notShippingProductSql('p')}`
+    ).bind(seat.sellerId).first<{ n: number }>().catch(() => null)
+    return c.json({ success: true, data: { count: Number(row?.n ?? 0) } })
+  } catch (err) {
+    return safeError(c, err, '택배 상품 수를 불러오지 못했습니다', '[seller-gb:shipping]')
   }
 })
 

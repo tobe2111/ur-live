@@ -55,6 +55,8 @@ export const NAV_GROUPS: {
     mode?: SellerMode
     /** 🧭 탭으로 묶인 형제 라우트 — 이 경로들에서도 본 항목을 활성 표시. */
     also?: string[]
+    /** 📦 택배 상품이 있는 매장(브랜드)에게만 — `useSellerNavModel` 이 `/api/seller/gb/shipping-summary` 로 거른다. */
+    shippingOnly?: boolean
   }[]
   mode?: SellerMode
 }[] = [
@@ -69,6 +71,14 @@ export const NAV_GROUPS: {
   // 🏭 2026-06-04 (사용자 요청): 방송 그룹(라이브 방송/송출 키/쇼츠/라이브 분석) 숨김 — 셀러 대시보드 간소화.
   // 🏪 2026-07-19 (대표 확정 — SELLER_STORE_ONLY_MODE): 상품·소싱 그룹(온라인 상품 관리/도매 소싱) 숨김 —
   //   셀러 대시보드 = 순수 매장(이용권) 콘솔. 상품 판매는 유어샵으로 일원화. 라우트/코드 보존(가역).
+  // 📦 2026-12-14 배송 공구: 매장 전용 모드에서도 **택배 상품이 있는 매장(브랜드)** 에게는 상품 화면 문을 연다.
+  //   등록·수정·특가(`ShippingDealPanel`)·검색 노출은 그 화면에, 송장은 「주문」 에 있다. 다른 매장엔 안 보인다.
+  ...(SELLER_STORE_ONLY_MODE ? [{
+    labelKey: 'seller.layout.products',
+    items: [
+      { path: '/seller/products', labelKey: 'seller.nav.shippingProducts', icon: Package, mode: 'common' as SellerMode, exact: true, also: ['/seller/products/new'], shippingOnly: true },
+    ],
+  }] : []),
   ...(SELLER_STORE_ONLY_MODE ? [] : [{
     // 🛡️ 2026-06-01: '판매'(12) → 상품·소싱 / 공구·숙소 / 주문·고객 3그룹 분할 (탐색성). mode/hideFor 보존.
     labelKey: 'seller.layout.products',
