@@ -1,21 +1,21 @@
 {
   "weights": {
-    "deal-pick": 1.01,
-    "owner-note": 1.26,
-    "myth-fact": 1.24,
-    "udal-qna": 0.97,
-    "quick-guide": 0.68,
-    "encore": 1.52,
-    "by-numbers": 0.71
+    "deal-pick": 1.14,
+    "owner-note": 1.11,
+    "myth-fact": 1.08,
+    "encore": 1.49,
+    "quick-guide": 0.5,
+    "by-numbers": 0.88,
+    "udal-qna": 0.86
   },
   "counts": {
     "deal-pick": 7,
-    "owner-note": 5,
-    "myth-fact": 6,
-    "udal-qna": 5,
-    "quick-guide": 5,
-    "encore": 3,
-    "by-numbers": 7
+    "owner-note": 3,
+    "myth-fact": 5,
+    "encore": 4,
+    "quick-guide": 3,
+    "by-numbers": 5,
+    "udal-qna": 4
   },
-  "updated_at": "2026-12-07T08:44:32.628Z"
+  "updated_at": "2026-12-14T14:40:44.254Z"
 }
