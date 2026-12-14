@@ -60,6 +60,7 @@ const SellerProductNewPage = lazy(() => import('@/pages/SellerProductNewPage'))
 const SellerQuickGbPage = lazy(() => import('@/pages/SellerQuickGbPage'))
 // ↩️ 2026-08-01 세션 ⑤ — 반품 큐(API 는 있었는데 화면이 0건이었다)
 const SellerReturnsPage = lazy(() => import('@/pages/SellerReturnsPage'))
+const SellerProductQuestionsPage = lazy(() => import('@/pages/SellerProductQuestionsPage')) // 💬 2026-12-14 상품 문의
 const SellerProductEditPage = lazy(() => import('@/pages/SellerProductEditPage'))
 const SellerBookingSlotsPage = lazy(() => import('@/pages/SellerBookingSlotsPage'))
 const SellerBookingsPage = lazy(() => import('@/pages/SellerBookingsPage')) // 🗓️ 예약 화면 하나(시간 + 숙소)
@@ -211,6 +212,11 @@ export function SellerRoutes() {
       <Route path="/seller/returns" element={
         <ProtectedRoute requireSeller>
           <SellerReturnsPage />
+        </ProtectedRoute>
+      } />
+      <Route path="/seller/product-questions" element={
+        <ProtectedRoute requireSeller>
+          <SellerProductQuestionsPage />
         </ProtectedRoute>
       } />
       <Route path="/seller/products/:id/edit" element={

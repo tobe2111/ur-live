@@ -1,8 +1,8 @@
 /**
  * 반품/환불 API Routes
  *
- * User endpoints:
- *   POST /request         - 반품 신청
+ * User endpoints:  (📦 2026-12-14 교환·준비중 취소 요청은 request_type — `return-kind.ts`/`return-kind.routes.ts`)
+ *   POST /request         - 반품·교환 신청 (body.request_type='exchange' + exchange_option)
  *   GET  /my              - 내 반품 내역
  *   PUT  /:id/shipping    - 반품 배송 정보 등록
  *
@@ -24,7 +24,7 @@ import { splitPartialRefund } from '@/features/group-buy/api/partial-deal';
 import { createDashboardNotification } from '@/features/notifications/api/dashboard-notifications.routes';
 import { swallow } from '@/worker/utils/swallow';
 import { intParam } from '@/shared/pagination'
-import { parsePickup, isEmptyPickup, canRequestReturn } from '../../../shared/pickup'; import { isPurchaseConfirmed } from '../../../shared/purchase-confirm';
+import { parsePickup, isEmptyPickup, canRequestReturn } from '../../../shared/pickup'; import { isPurchaseConfirmed } from '../../../shared/purchase-confirm'; import { ensureReturnKindTable, getReturnKind, setReturnKind, OPEN_RETURN_SQL, RETURN_KIND_COLUMNS } from './return-kind'; import { normalizeRequestType, requestTypeName } from '../../../shared/return-request';
 import { getSupplyMeta } from '../../../worker/utils/product-supply-meta';
 import { orderHasGiftedVoucher, GIFTED_REFUND_BLOCKED, orderHasPendingGift, GIFT_PENDING_REFUND_BLOCKED } from '../../../worker/utils/voucher-gift'; // 🎁 2026-10-11 "받은 뒤엔 환불 막기"(대표 결정) — 선물로 넘긴 이용권 주문은 환불 요청 불가
 const returnsRoutes = new Hono<{ Bindings: Env }>();
@@ -64,9 +64,8 @@ async function ensureTable(DB: D1Database) {
       )
     `).run();
   } catch { /* already exists */ }
-  try {
-    await DB.prepare('CREATE INDEX IF NOT EXISTS idx_returns_order ON returns(order_id)').run();
-  } catch { /* */ }
+  await ensureReturnKindTable(DB) // 📦 2026-12-14 신청 종류 옆 표
+  try { await DB.prepare('CREATE INDEX IF NOT EXISTS idx_returns_order ON returns(order_id)').run(); } catch { /* */ }
   try {
     await DB.prepare('CREATE INDEX IF NOT EXISTS idx_returns_user ON returns(user_id)').run();
   } catch { /* */ }
@@ -93,9 +92,9 @@ returnsRoutes.post('/request', rateLimit({ action: 'return_request', max: 10, wi
   const body = await c.req.json<{
     order_id: number;
     reason: string;
-    detail_reason?: string;
+    detail_reason?: string; request_type?: string; exchange_option?: string;
   }>();
-
+  const reqType = normalizeRequestType(body.request_type) === 'exchange' ? 'exchange' : 'return' // 취소 요청은 /cancel-request 로만
   if (!body.order_id || !body.reason) {
     return c.json({ success: false, error: '주문 ID와 반품 사유는 필수입니다' }, 400);
   }
@@ -144,7 +143,7 @@ returnsRoutes.post('/request', rateLimit({ action: 'return_request', max: 10, wi
   if (voucher && await orderHasGiftedVoucher(DB, order.id)) return c.json({ success: false, error: GIFTED_REFUND_BLOCKED, code: 'GIFTED' }, 400); if (voucher && await orderHasPendingGift(DB, order.id)) return c.json({ success: false, error: GIFT_PENDING_REFUND_BLOCKED, code: 'GIFT_PENDING' }, 409); // 🎁 2026-10-12 선물 중이면 먼저 회수
 
   // 4. 중복 신청 확인
-  const existing = await DB.prepare("SELECT id FROM returns WHERE order_id = ? AND status NOT IN ('rejected','cancelled')").bind(body.order_id).first();
+  const existing = await DB.prepare(`SELECT r.id FROM returns r WHERE r.order_id = ? AND ${OPEN_RETURN_SQL}`).bind(body.order_id).first();
 
   if (existing) {
     return c.json({ success: false, error: '이미 반품 신청이 진행 중입니다' }, 400);
@@ -167,14 +166,15 @@ returnsRoutes.post('/request', rateLimit({ action: 'return_request', max: 10, wi
   ).run();
 
   // 5. 반품 신청 → 어드민 + 셀러 알림
-  createDashboardNotification(DB, 'admin', null, 'return_request', '반품 신청', `주문: ${order.order_number}`, '/admin/orders').catch(swallow('returns:api:returns'));
+  await setReturnKind(DB, Number(result.meta.last_row_id), reqType, body.exchange_option);
+  createDashboardNotification(DB, 'admin', null, 'return_request', `${requestTypeName(reqType)} 신청`, `주문: ${order.order_number}`, '/admin/orders').catch(swallow('returns:api:returns'));
   if (order.seller_id) {
-    createDashboardNotification(DB, 'seller', String(order.seller_id), 'return_request', '반품 신청 접수', `주문: ${order.order_number}`, '/seller/orders').catch(swallow('returns:api:returns'));
+    createDashboardNotification(DB, 'seller', String(order.seller_id), 'return_request', `${requestTypeName(reqType)} 신청 접수`, `주문: ${order.order_number}`, '/seller/orders').catch(swallow('returns:api:returns'));
   }
 
   return c.json({
     success: true,
-    message: '반품 신청이 완료되었습니다',
+    message: `${requestTypeName(reqType)} 신청이 완료되었습니다`,
     data: { id: result.meta.last_row_id },
   });
 });
@@ -190,9 +190,9 @@ returnsRoutes.get('/my', requireUser(), async (c) => {
   await ensureTable(DB);
 
   const returns = await DB.prepare(`
-    SELECT r.*, o.total_amount as order_total, o.status as order_status
+    SELECT r.*, o.total_amount as order_total, o.status as order_status, ${RETURN_KIND_COLUMNS}
     FROM returns r
-    LEFT JOIN orders o ON r.order_id = o.id
+    LEFT JOIN orders o ON r.order_id = o.id LEFT JOIN return_request_meta m ON m.return_id = r.id
     WHERE r.user_id = ?
     ORDER BY r.requested_at DESC
   `).bind(String(user.id)).all();
@@ -298,9 +298,9 @@ returnsRoutes.get('/admin', requireAuth(), async (c) => {
     SELECT r.*,
            o.order_number, o.total_amount AS order_total, o.status AS order_status,
            u.name AS user_name, u.email AS user_email, u.phone AS user_phone,
-           s.business_name AS seller_name
+           s.business_name AS seller_name, ${RETURN_KIND_COLUMNS}
     FROM returns r
-    LEFT JOIN orders o ON r.order_id = o.id
+    LEFT JOIN orders o ON r.order_id = o.id LEFT JOIN return_request_meta m ON m.return_id = r.id
     LEFT JOIN users u ON r.user_id = u.id
     LEFT JOIN sellers s ON r.seller_id = s.id
     WHERE 1=1 ${statusFilter}
@@ -329,9 +329,9 @@ returnsRoutes.get('/seller', requireAuth(), async (c) => {
 
   const returns = await DB.prepare(`
     SELECT r.*, o.total_amount as order_total, o.status as order_status,
-           o.shipping_name, o.shipping_phone, o.shipping_address
+           o.shipping_name, o.shipping_phone, o.shipping_address, ${RETURN_KIND_COLUMNS}
     FROM returns r
-    LEFT JOIN orders o ON r.order_id = o.id
+    LEFT JOIN orders o ON r.order_id = o.id LEFT JOIN return_request_meta m ON m.return_id = r.id
     WHERE r.seller_id = ?
     ORDER BY r.requested_at DESC
   `).bind(sellerId).all();
@@ -370,16 +370,14 @@ returnsRoutes.put('/:id/approve', rateLimit({ action: 'return_approve', max: 60,
   if (returnRecord.status !== 'requested') {
     return c.json({ success: false, error: '요청 상태의 반품만 승인할 수 있습니다' }, 400);
   }
-
-  await DB.prepare(`
-    UPDATE returns SET status = 'approved', approved_at = datetime('now') WHERE id = ?
-  `).bind(returnId).run();
+  const kind = (await getReturnKind(DB, returnId!)).request_type; if (kind === 'cancel') return c.json({ success: false, error: "취소 요청은 '취소 승인'으로 처리해 주세요(승인 즉시 환불)", code: 'USE_APPROVE_CANCEL' }, 400);
+  await DB.prepare(`UPDATE returns SET status = 'approved', approved_at = datetime('now') WHERE id = ?`).bind(returnId).run();
 
   // 🛡️ 2026-07-01: 반품 승인 → 구매자 인앱 알림(이전엔 status UPDATE 만, 구매자 무통보).
   try {
     const { notifyUser } = await import('../../../lib/notifications');
     if (returnRecord.user_id != null) {
-      notifyUser(DB, String(returnRecord.user_id), 'return_approved', '반품 승인', '요청하신 반품이 승인되었습니다. 환불이 진행됩니다.', '/my-returns').catch(swallow('returns:notify-approved'));
+      notifyUser(DB, String(returnRecord.user_id), 'return_approved', `${requestTypeName(kind)} 승인`, kind === 'exchange' ? '요청하신 교환이 승인되었습니다. 회수 송장을 등록해 주세요.' : '요청하신 반품이 승인되었습니다. 환불이 진행됩니다.', '/my-returns').catch(swallow('returns:notify-approved'));
     }
   } catch {}
 
@@ -527,6 +525,7 @@ returnsRoutes.put('/:id/refund', rateLimit({ action: 'refund', max: 3, windowSec
   if (returnRecord.status !== 'inspected') {
     return c.json({ success: false, error: '검수 완료된 반품만 환불 처리할 수 있습니다' }, 400);
   }
+  if ((await getReturnKind(DB, returnId!)).request_type !== 'return') return c.json({ success: false, error: '교환·취소 요청은 이 버튼으로 환불하지 않습니다(교환은 새 상품 발송).', code: 'NOT_A_RETURN' }, 400); // 📦 2026-12-14
 
   // ── Voucher used-state check ──
   // 이용권 등 이미 사용된 바우처가 포함된 주문은 환불 불가

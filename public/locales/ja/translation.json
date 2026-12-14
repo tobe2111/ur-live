@@ -2585,7 +2585,8 @@
       "operatingSummary": "運営サマリー",
       "storeInfo": "店舗情報",
       "plusFriendGuide": "カカオトークチャンネル追加",
-      "shippingProducts": "配送商品"
+      "shippingProducts": "配送商品",
+      "productQna": "お問い合わせ"
     },
     "monthlyGoalTitle": "今月の売上目標",
     "changeGoal": "目標変更",
@@ -3458,6 +3459,20 @@
       "sponsored": "PR",
       "loadFail": "読み込めませんでした",
       "actFail": "処理できませんでした"
+    },
+    "productQna": {
+      "title": "商品のお問い合わせ",
+      "summary": "回答待ち {{count}}件",
+      "loadFail": "一覧を読み込めませんでした",
+      "empty": "まだお問い合わせはありません",
+      "saveFail": "回答を保存できませんでした",
+      "open": "回答待ち",
+      "answered": "回答済み",
+      "secret": "非公開",
+      "placeholder": "お客様に表示される回答を入力してください",
+      "submit": "回答を登録",
+      "myAnswer": "自分の回答",
+      "edit": "編集"
     }
   },
   "admin": {
@@ -4868,7 +4883,11 @@
     "statusFilter": "注文状況",
     "statusPurchaseConfirmed": "購入確定",
     "receipt": "領収書",
-    "receiptFail": "領収書を読み込めませんでした"
+    "receiptFail": "領収書を読み込めませんでした",
+    "exchangeInProgress": "交換手続き中",
+    "cancelRequested": "キャンセル申請中",
+    "requestReturnExchange": "返品・交換",
+    "cancelRequest": "キャンセル申請"
   },
   "welcomeOnboarding": {
     "skip": "スキップ",
@@ -7341,5 +7360,40 @@
     "kindsCount": "[TODO:ja] {{n}}종",
     "expiryVaries": "[TODO:ja] 사용 기한은 이용권마다 달라요",
     "raffleValidity": "当選後に決済した利用券は購入日から12か月以内に使えます"
+  },
+  "returnRequest": {
+    "reasonOption": "サイズ・オプション変更",
+    "cancelReasonMistake": "注文ミス",
+    "cancelReasonDelay": "配送遅延",
+    "cancelTitle": "キャンセル申請",
+    "cancelSubmit": "キャンセル申請",
+    "exchangeSubmit": "交換を申請",
+    "cancelSuccess": "キャンセル申請を送信しました",
+    "kindLabel": "申請の種類",
+    "kindReturn": "返品(返金)",
+    "kindExchange": "交換",
+    "cancelReasonLabel": "キャンセル理由",
+    "exchangeOptionLabel": "希望のオプション(任意)",
+    "exchangeOptionPlaceholder": "例: Mサイズ・同じ商品",
+    "cancelNoticeTitle": "キャンセル申請について",
+    "cancelNotice1": "まだ発送前であれば、販売者が承認した時点でお支払い方法に返金されます。",
+    "cancelNotice2": "すでに発送済みの場合は申請が却下されることがあります。受け取り後に返品を申請してください。",
+    "noticeExchange": "検品後、販売者が新しい商品をお送りします。返金はありません。"
+  },
+  "productQna": {
+    "title": "商品のお問い合わせ",
+    "ask": "質問する",
+    "placeholder": "サイズ・配送・在庫など気になる点をご記入ください",
+    "secret": "非公開(販売者のみ閲覧)",
+    "submit": "投稿",
+    "sent": "お問い合わせを送信しました。回答があればお知らせします。",
+    "fail": "送信できませんでした",
+    "loadFail": "読み込めませんでした · 再試行",
+    "empty": "まだお問い合わせはありません。",
+    "answered": "回答済み",
+    "waiting": "回答待ち",
+    "mine": "自分の質問",
+    "secretHidden": "非公開の質問です",
+    "sellerAnswer": "販売者の回答"
   }
 }

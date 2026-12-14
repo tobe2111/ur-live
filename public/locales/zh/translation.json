@@ -2569,7 +2569,8 @@
       "operatingSummary": "运营摘要",
       "storeInfo": "门店信息",
       "plusFriendGuide": "添加KakaoTalk频道",
-      "shippingProducts": "快递商品"
+      "shippingProducts": "快递商品",
+      "productQna": "咨询"
     },
     "settlements": {
       "revenueCalendarTitle": "{{year}}년 {{month}}월 수익 캘린더",
@@ -3458,6 +3459,20 @@
       "sponsored": "赞助",
       "loadFail": "无法加载",
       "actFail": "无法处理"
+    },
+    "productQna": {
+      "title": "商品咨询",
+      "summary": "待回复 {{count}} 条",
+      "loadFail": "列表加载失败",
+      "empty": "暂无咨询",
+      "saveFail": "回复保存失败",
+      "open": "待回复",
+      "answered": "已回复",
+      "secret": "私密",
+      "placeholder": "请输入顾客可见的回复",
+      "submit": "提交回复",
+      "myAnswer": "我的回复",
+      "edit": "修改"
     }
   },
   "admin": {
@@ -4868,7 +4883,11 @@
     "statusFilter": "订单状态",
     "statusPurchaseConfirmed": "已确认收货",
     "receipt": "收据",
-    "receiptFail": "无法加载收据"
+    "receiptFail": "无法加载收据",
+    "exchangeInProgress": "换货处理中",
+    "cancelRequested": "已申请取消",
+    "requestReturnExchange": "退货/换货",
+    "cancelRequest": "申请取消"
   },
   "welcomeOnboarding": {
     "skip": "跳过",
@@ -7341,5 +7360,40 @@
     "kindsCount": "[TODO:zh] {{n}}종",
     "expiryVaries": "[TODO:zh] 사용 기한은 이용권마다 달라요",
     "raffleValidity": "中签后付款的使用券请在购买日起12个月内使用"
+  },
+  "returnRequest": {
+    "reasonOption": "更换尺码/选项",
+    "cancelReasonMistake": "下错订单",
+    "cancelReasonDelay": "发货延迟",
+    "cancelTitle": "申请取消",
+    "cancelSubmit": "申请取消",
+    "exchangeSubmit": "申请换货",
+    "cancelSuccess": "已提交取消申请",
+    "kindLabel": "申请类型",
+    "kindReturn": "退货(退款)",
+    "kindExchange": "换货",
+    "cancelReasonLabel": "取消原因",
+    "exchangeOptionLabel": "想换的选项(选填)",
+    "exchangeOptionPlaceholder": "例如: M码·同款商品",
+    "cancelNoticeTitle": "取消申请说明",
+    "cancelNotice1": "如果卖家尚未发货,批准后将立即退回原支付方式。",
+    "cancelNotice2": "如已发货,申请可能被拒绝。请在收货后申请退货。",
+    "noticeExchange": "检验完成后卖家会寄出新商品,不退款。"
+  },
+  "productQna": {
+    "title": "商品咨询",
+    "ask": "我要咨询",
+    "placeholder": "请写下尺码、配送、库存等疑问",
+    "secret": "私密(仅卖家可见)",
+    "submit": "提交",
+    "sent": "已提交咨询,回复后会通知您。",
+    "fail": "提交失败",
+    "loadFail": "加载失败 · 重试",
+    "empty": "暂无咨询,欢迎提问。",
+    "answered": "已回复",
+    "waiting": "待回复",
+    "mine": "我的咨询",
+    "secretHidden": "私密咨询",
+    "sellerAnswer": "卖家回复"
   }
 }

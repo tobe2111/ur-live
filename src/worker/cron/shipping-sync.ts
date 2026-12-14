@@ -76,8 +76,10 @@ export async function syncShippingStatusBatch(env: Env | any): Promise<SyncBatch
       continue
     }
 
-    const result = await fetchTrackerDelivery(trackerCode, order.tracking_number)
+    const result = await fetchTrackerDelivery(trackerCode, order.tracking_number, { env })
 
+    // 📦 2026-12-14 자격이 없으면 이번 회차는 접는다 — 주문마다 같은 실패로 D1 을 쓰지 않는다.
+    if (result.error === 'no_credentials') { skipped += candidates.length - synced - errors - skipped; break }
     if (!result.ok) {
       // tracker.delivery 실패 → 다음 cron 에서 재시도. last_sync 만 갱신.
       try {

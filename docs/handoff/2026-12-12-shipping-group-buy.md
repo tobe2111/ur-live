@@ -97,3 +97,11 @@ PR 다섯 개로 나눠 간다: A 구매확정·영수증·반품 입구 → B �
   확정 뒤 셀프 반품 불가. 카드 영수증 `GET /api/orders/:id/receipt`(Toss 조회 helper 호출만, 잠금 파일 무수정). 주문 목록 머리줄에 반품·교환 입구.
 - **틀렸던 것**: 마이 주문 카드의 송장·배송조회 줄은 **한 번도 안 떴다** — 목록 매핑(`order.repository.ts mapOrder`)이 `courier` 를 `tracking_company` 로만 내보냈다. 감사 때 "송장 줄 있음"으로 적었던 건 코드만 보고 판단한 것.
 - 공용 `Order` 타입(`src/shared/types/index.ts`)은 Toss 잠금 파일이라 넓히지 않고 mapOrder 안에서 교차 타입으로 더했다.
+- **B**(배송추적): 라이브 실측 `GET https://urdeal.kr/api/shipping/track/cj/123456789012` → `"Authorization header is missing."` — **자동 배송추적은 처음부터 한 번도 안 됐다**(tracker.delivery 가 인증을 요구하는데 키를 안 보냈다).
+  인증 = `TRACKQL-API-KEY <id>:<secret>`, 자격은 env `TRACKER_DELIVERY_CLIENT_ID/_SECRET` 우선, 없으면 `platform_settings` `tracker_delivery_client_id/_secret`(어드민 플랫폼 설정 → 연동 자격). 키가 없으면 fetch 없이 `no_credentials`.
+  주문 상세 추적(`orders.routes /:id/tracking`)도 같은 클라이언트로 통일 · 호출처 0 이던 내부 cron 라우트 2개(`/internal/auto-confirm`·`/internal/sync-deliveries`) 삭제.
+  ⚠️ v2 질의 모양(`track(carrierId, trackingNumber){ lastEvent events(last:30){edges{node}} }`)은 **문서 확인 전 추정**이다 — 대표가 키를 넣은 뒤 위 공개 주소로 실제 송장을 찔러 판정하고, 스키마 오류면 고친다.
+- **C**(교환·준비중 취소 요청): 라이브 `returns.status` 에 CHECK 제약이 있어(sqlite_master 실측) 새 상태를 못 쓴다 → 종류·교환 발송은 옆 표 `return_request_meta`(return_id 1:0~1). SSOT 판정·문구 `src/shared/return-request.ts`, 서버 `features/returns/api/return-kind.ts`·`return-kind.routes.ts`.
+  취소 요청(PREPARING) → 판매자·어드민 '취소 승인' = 선점 후 `refundOrderFully`(실패 시 선점 되돌림). 교환 = 반품 흐름 + 검수 뒤 새 상품 송장(`exchanged_at`), 돈 없음. 기존 '환불 처리'·'승인' 은 교환·취소를 거부한다.
+  덤으로 고친 것: 환불 끝난 반품이 주문 카드에 '반품 진행중' 으로 영원히 남던 것(`isReturnClosed`).
+  결재 기록 `docs/decisions/2026-12-14-seller-cancel-approval-refund.md`(전권 위임 실행). staging 실결제 미실행 — 준비중 주문 하나로 취소 요청 → 승인 → 환불을 확인할 것.
