@@ -19,13 +19,14 @@ import { OPEN_API_BASE, OPEN_CATEGORIES, OPEN_MAX_LIMIT, OPEN_MAX_PAGE } from '.
 import { MCP_TOOLS } from './mcp-server'
 import { PARTNER_KEY_MAX_ACTIVE, PARTNER_PER_MIN, AUTH_FAIL_PER_MIN } from './partner-keys'
 import { withCrumbRoot, crumbItems } from '@/shared/seo/breadcrumb'
+import { API_BASE_URL, API_MCP_URL, API_OPENAPI_URL } from '@/shared/developer-api'
 import { DEVELOPER_DOCS_CSS } from '../../worker/utils/developer-docs-style'
 
 export const DOCS_PATH = '/developers'
 export const DOCS_MD_PATH = '/developers.md'
 export const DOCS_UPDATED = '2026-12-14'
-const API = `${OPEN_API_BASE}/api/open/v1`
-const MCP_URL = `${OPEN_API_BASE}/mcp`
+const API = API_BASE_URL // 🌐 2026-12-14 api.urdeal.kr 전용 주소(옛 urdeal.kr/api/open/v1 도 계속 된다)
+const MCP_URL = API_MCP_URL
 
 export const DOCS_TITLE = '유어딜 개발자 문서: 할인 이용권 API와 MCP'
 export const DOCS_DESCRIPTION =
@@ -42,7 +43,7 @@ interface Section { id: string; title: string; blocks: Block[] }
 const AI_PROMPT = [
   `유어딜 공개 API 로 "내 주변 할인 이용권" 기능을 만들어 줘.`,
   `API 문서: ${OPEN_API_BASE}${DOCS_MD_PATH}`,
-  `OpenAPI 명세: ${API}/openapi.json`,
+  `OpenAPI 명세: ${API_OPENAPI_URL}`,
   '',
   '조건:',
   '- 인증 키는 필요 없다. GET 만 쓴다.',
@@ -77,7 +78,7 @@ export const DOCS_FAQ: Array<{ q: string; a: string }> = [
   { q: 'MCP 는 무엇이고 어떻게 연결하나요?', a: `MCP 는 Claude, ChatGPT, Cursor 같은 AI 도구가 외부 기능을 부르는 표준입니다. 주소 ${MCP_URL} 를 AI 도구의 MCP(커넥터) 설정에 넣으면 AI 가 유어딜 이용권을 직접 찾습니다.` },
   { q: '요청 한도가 있나요?', a: 'MCP 는 IP 하나당 분당 60회입니다. REST 는 결과를 1~5분 캐시하니 같은 요청을 반복하지 말고 저장해 두세요(5분 이내).' },
   { q: 'API 로 소개비를 받을 수 있나요?', a: `네. 회원이면 ${OPEN_API_BASE}/account/api-keys 에서 키를 만들어 파트너 API 로 내 소개 링크(referral_url)를 받습니다. 손님이 그 링크로 24시간 안에 사면 매장이 정한 소개비가 쌓입니다. 키는 서버에만 두세요.` },
-  { q: '문서를 AI 에게 읽히려면 어떤 주소를 주면 되나요?', a: `${OPEN_API_BASE}${DOCS_MD_PATH} (마크다운) 또는 ${API}/openapi.json (OpenAPI 명세) 를 주면 됩니다.` },
+  { q: '문서를 AI 에게 읽히려면 어떤 주소를 주면 되나요?', a: `${OPEN_API_BASE}${DOCS_MD_PATH} (마크다운) 또는 ${API_OPENAPI_URL} (OpenAPI 명세) 를 주면 됩니다.` },
 ]
 
 export const DOCS_SECTIONS: Section[] = [
@@ -86,7 +87,7 @@ export const DOCS_SECTIONS: Section[] = [
     title: '시작하기',
     blocks: [
       { t: 'p', text: '유어딜은 동네 가게 할인 이용권 서비스입니다. 손님은 온라인에서 할인가로 이용권을 사고 가게에서 QR 로 씁니다. 이 API 로 판매 중인 이용권을 내 앱, 블로그, 지도, AI 비서에 보여 줄 수 있습니다.' },
-      { t: 'list', items: ['인증 키 없음, 무료', '읽기 전용(조회만). 구매는 각 이용권의 `url` 에서', '응답은 JSON, 가격은 원(KRW) 정수, 시각은 UTC ISO 8601', `기본 주소 \`${API}\``] },
+      { t: 'list', items: ['인증 키 없음, 무료', '읽기 전용(조회만). 구매는 각 이용권의 `url` 에서', '응답은 JSON, 가격은 원(KRW) 정수, 시각은 UTC ISO 8601', `기본 주소 \`${API}\` (예전 주소 \`${OPEN_API_BASE}/api/open/v1\` 도 똑같이 됩니다)`] },
       { t: 'code', lang: 'bash', label: '첫 요청', code: `curl "${API}/deals?area=서초구&limit=3"` },
     ],
   },
@@ -96,7 +97,7 @@ export const DOCS_SECTIONS: Section[] = [
     blocks: [
       { t: 'p', text: 'Cursor, Claude Code, ChatGPT 같은 코딩 AI 에게 아래 프롬프트를 그대로 붙여 넣으세요. 문서 주소가 들어 있어 AI 가 필드와 규칙을 읽고 코드를 만듭니다.' },
       { t: 'code', lang: 'text', label: '복사해서 붙여 넣는 프롬프트', code: AI_PROMPT },
-      { t: 'list', items: [`AI 용 문서(마크다운): [${OPEN_API_BASE}${DOCS_MD_PATH}](${DOCS_MD_PATH})`, `OpenAPI 명세: [${API}/openapi.json](/api/open/v1/openapi.json)`, `사이트 요약: [${OPEN_API_BASE}/llms.txt](/llms.txt)`] },
+      { t: 'list', items: [`AI 용 문서(마크다운): [${OPEN_API_BASE}${DOCS_MD_PATH}](${DOCS_MD_PATH})`, `OpenAPI 명세: [${API_OPENAPI_URL}](${API_OPENAPI_URL})`, `사이트 요약: [${OPEN_API_BASE}/llms.txt](/llms.txt)`] },
     ],
   },
   {
@@ -308,7 +309,7 @@ export function renderDevelopersHtml(): string {
 <meta name="description" content="${esc(DOCS_DESCRIPTION)}">
 <link rel="canonical" href="${url}">
 <link rel="alternate" type="text/markdown" href="${OPEN_API_BASE}${DOCS_MD_PATH}" title="마크다운 문서(AI 용)">
-<link rel="alternate" type="application/json" href="${API}/openapi.json" title="OpenAPI">
+<link rel="alternate" type="application/json" href="${API_OPENAPI_URL}" title="OpenAPI">
 <meta name="robots" content="index,follow,max-snippet:-1">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="유어딜">

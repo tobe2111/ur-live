@@ -14,6 +14,8 @@
 import { describe, it, expect } from 'vitest'
 import { readFileSync } from 'node:fs'
 import { API_HOST, mapApiHostPath, routeApiHost, API_HOST_INDEX } from '@/features/open-api/api-host'
+import { API_BASE_URL, API_MCP_URL, API_OPENAPI_URL } from '@/shared/developer-api'
+import { openApiSpecV1 } from '@/features/open-api/open-api-spec'
 import { adminListPartnerKeys, adminRevokePartnerKey } from '@/features/open-api/partner-keys'
 // @ts-expect-error — .mjs 스크립트(타입 없음)
 import { parseDomains, dnsPlan } from '../../../scripts/ops/add-pages-domain.mjs'
@@ -167,5 +169,25 @@ describe('④ 진입점', () => {
   it('어드민 메뉴·라우트에 API 키', () => {
     expect(readFileSync('src/components/admin/admin-nav-config.ts', 'utf8')).toContain("path: '/admin/partner-keys'")
     expect(readFileSync('src/routes/admin.routes.tsx', 'utf8')).toContain('<Route path="/admin/partner-keys" element={<ProtectedRoute requireAdmin><AdminPartnerKeysPage /></ProtectedRoute>} />')
+  })
+})
+
+describe('⑤ 문서가 안내하는 주소 = api.urdeal.kr 이 실제로 받는 주소', () => {
+  // 문서가 알려 준 주소를 api 호스트가 못 받으면 개발자는 첫 요청부터 404 를 본다.
+  it('안내 주소 셋이 전부 api 호스트에서 매핑된다', () => {
+    for (const u of [`${API_BASE_URL}/deals`, `${API_BASE_URL}/partner/deals`, API_MCP_URL, API_OPENAPI_URL]) {
+      const url = new URL(u)
+      expect(url.hostname).toBe(API_HOST)
+      expect(mapApiHostPath(url.pathname), u).not.toBeNull()
+    }
+  })
+  it('OpenAPI servers: 새 주소가 첫째, 옛 주소도 남는다', () => {
+    expect(openApiSpecV1.servers[0].url).toBe('https://api.urdeal.kr/v1')
+    expect(openApiSpecV1.servers.map((x) => x.url)).toContain('https://urdeal.kr/api/open/v1')
+  })
+  it('API_HOST_INDEX 와 같은 주소를 쓴다', () => {
+    expect(API_HOST_INDEX.base_url).toBe(API_BASE_URL)
+    expect(API_HOST_INDEX.mcp).toBe(API_MCP_URL)
+    expect(API_HOST_INDEX.openapi).toBe(API_OPENAPI_URL)
   })
 })
