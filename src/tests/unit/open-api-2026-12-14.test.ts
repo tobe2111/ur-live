@@ -180,8 +180,9 @@ describe('⑤ 문서 SEO·GEO', () => {
     expect(html).toContain('<link rel="canonical" href="https://urdeal.kr/developers">')
     expect(html).toContain('<meta name="description"')
     expect(html).toContain('type="text/markdown"')
-    expect(html).toContain('claude mcp add --transport http urdeal https://urdeal.kr/mcp')
-    expect(html).toContain('/api/open/v1/deals')
+    expect(html).toContain('claude mcp add --transport http urdeal https://api.urdeal.kr/mcp')
+    expect(html).toContain('https://api.urdeal.kr/v1/deals')
+    expect(html).toContain('https://urdeal.kr/api/open/v1') // 옛 주소도 된다고 안내
     expect(html.replace(/<[^>]+>/g, '').length).toBeGreaterThan(3000) // 크롤러가 받는 글자
   })
   it('JSON-LD: TechArticle · WebAPI · FAQPage · BreadcrumbList', () => {
@@ -199,7 +200,7 @@ describe('⑤ 문서 SEO·GEO', () => {
   it('llms.txt·sitemap 에 실린다', () => {
     const txt = buildLlmsTxt('https://urdeal.kr')
     expect(txt).toContain('https://urdeal.kr/developers.md')
-    expect(txt).toContain('https://urdeal.kr/mcp')
+    expect(txt).toContain('https://api.urdeal.kr/mcp')
     expect(readFileSync('src/worker/routes/sitemap.routes.ts', 'utf8')).toContain("loc: '/developers'")
   })
   it('라우트가 SPA 대체보다 먼저, 전역 CORS 를 비켜 간다', () => {

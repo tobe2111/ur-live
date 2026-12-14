@@ -3,6 +3,7 @@
  * 옛 `src/worker/openapi.ts`(라이브 방송·Firebase 시절, 프로덕션 빌드에서 빠짐)와 **다른 것**이다 — 그 파일은 내부용 잔재다.
  */
 import { OPEN_CATEGORIES, OPEN_SORTS, OPEN_API_BASE, OPEN_MAX_LIMIT, OPEN_MAX_PAGE, NARROWING_REQUIRED_MESSAGE } from './open-deals'
+import { API_BASE_URL } from '@/shared/developer-api'
 
 const dealSchema = {
   type: 'object',
@@ -44,7 +45,7 @@ export const openApiSpecV1 = {
     version: '1.0.0',
     description: '판매 중인 동네 가게 할인 이용권을 조회합니다. 읽기 전용이며 인증 없이 쓸 수 있습니다.',
   },
-  servers: [{ url: `${OPEN_API_BASE}/api/open/v1` }],
+  servers: [{ url: API_BASE_URL }, { url: `${OPEN_API_BASE}/api/open/v1`, description: '같은 API 의 옛 주소(계속 된다)' }],
   paths: {
     '/deals': {
       get: {

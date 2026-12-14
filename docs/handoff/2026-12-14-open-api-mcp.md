@@ -88,3 +88,10 @@ Miniflare(workerd + 빌드 산출물)로 발급→사용→남의 키 삭제 404
 - 이어받는 첫 액션(대표가 이어서 하라고 했을 때):
   1) 워크플로 `Ops - add Pages domain` 결과 확인 → `curl -s https://api.urdeal.kr/v1/categories` 200 · `curl -s -o /dev/null -w '%{http_code}' https://api.urdeal.kr/v1/partner/me` 401 · `https://api.urdeal.kr/account/api-keys` 404.
   2) 그다음 developer-docs·open-api-spec 의 기본 주소를 `https://api.urdeal.kr/v1` 로(옛 주소 병기).
+
+## api.urdeal.kr 활성 + 문서 기본 주소 전환 (2026-12-14 저녁)
+- PR #2599 머지 뒤 ops 워크플로가 Pages 에 도메인은 붙였지만 **DNS 단계에서 실패**했다(GitHub 의 CF 토큰에 DNS 쓰기 권한 없음, `Authentication error 10000`).
+  대표가 대시보드에서 CNAME `api → ur-live.pages.dev`(프록시)를 직접 넣었다(19:2x KST). 다음에 하위 도메인을 더 붙일 때도 같은 벽이다 — 토큰에 Zone DNS Edit 를 더하기 전까지는 DNS 한 줄은 대표 몫.
+- 문서·OpenAPI `servers`·llms.txt 가 이제 `https://api.urdeal.kr/v1`·`/mcp`·`/openapi.json` 을 안내한다(SSOT `src/shared/developer-api.ts` `API_*`). 옛 주소 `urdeal.kr/api/open/v1`·`urdeal.kr/mcp` 는 계속 된다(servers 둘째 줄).
+- 가드: `open-api-host-admin-keys-2026-12-14.test.ts` ⑤ — 문서가 안내하는 주소가 api 호스트 매핑에서 전부 살아 있어야 한다.
+- 이 샌드박스 프록시는 `api.urdeal.kr` 을 막는다(CONNECT 403) — 라이브 실측은 바깥 수집기(Firecrawl)로 했다.
