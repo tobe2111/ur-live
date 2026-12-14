@@ -24,10 +24,10 @@ export default [
     why: '소개로 팔렸을 때 받는 돈을 부풀려 보인다.',
   },
   {
-    name: '[마진계산기] 저장된 소개비를 무시하고 입력값으로 계산한다',
+    name: '[마진계산기] 저장된 소개비를 무시하고 걸린 계약 %로 계산한다',
     file: CARD,
-    find: '    influencerPct: savedPromo ? Number(promoPct) : Number(influencerInput),',
-    replace: '    influencerPct: Number(influencerInput),',
+    find: '    influencerPct: savedPromo ? Number(promoPct) : dealItems.length ? activeDealPct(dealItems) : 0,',
+    replace: '    influencerPct: dealItems.length ? activeDealPct(dealItems) : 0,',
     test: TEST,
     why: '이용권에 저장된 소개비와 계산기 숫자가 갈린다.',
   },
