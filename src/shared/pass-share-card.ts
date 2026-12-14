@@ -20,7 +20,7 @@ export const PASS_OG_VERSION = 2 // 2026-12-14 가격·할인율 카드 — 카�
  *   ⚠️ `pad`(여백) 아니다 — 대표가 시안 1-가(가득)와 1-나(여백) 중 가득을 골랐다.
  */
 export function passShareCardUrl(id: number | string, origin = 'https://urdeal.kr', photo?: string | null): string {
-  return ogCardUrl(photo, origin, { fit: 'cover' }) || `${origin}/api/og/group-buy/${id}?v=${PASS_OG_VERSION}`
+  return ogCardUrl(photo, origin, { fit: 'cover' }) || passPriceCardUrl(id, origin)
 }
 
 /**
@@ -29,7 +29,7 @@ export function passShareCardUrl(id: number | string, origin = 'https://urdeal.k
  *   `passShareCardUrl`(사진 한 장, 2026-10-13 안 1-가)이 그대로 간다. 가르는 곳: `detail-ssr-meta.ts`.
  */
 export function passPriceCardUrl(id: number | string, origin = 'https://urdeal.kr'): string {
-  return `${origin}/api/og/group-buy/${id}?v=${PASS_OG_VERSION}`
+  return `${origin}/api/og/group-buy/${id}?v=${PASS_OG_VERSION}` // 사진 없는 이용권의 공유 카드도 이 주소(위 passShareCardUrl 폴백)
 }
 
 /** 카카오 링크 미리보기 봇인가 — UA 예: `facebookexternalhit/1.1; kakaotalk-scrap/1.0; +https://devtalk.kakao.com/…` */

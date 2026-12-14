@@ -91,6 +91,8 @@ export function generatePassCardSVG(p: PassForOG, photoUri: string | null, udalU
   </g>`
 
   const parts = passPriceParts(p)
+  // 사진은 data URI 로만(바깥 주소 0) — 두 판이 같은 한 줄을 쓴다.
+  const photoImg = photoUri ? `<image href="${photoUri}" x="0" y="0" width="${PASS_CARD_W}" height="${PASS_CARD_H}" preserveAspectRatio="xMidYMid slice"/>` : ''
 
   if (photoUri && parts) {
     // 사진 + 아래 스크림 위 가격. 로고는 왼쪽 위로(작게), 유달이는 없다(가격 옆 금지).
@@ -99,7 +101,7 @@ export function generatePassCardSVG(p: PassForOG, photoUri: string | null, udalU
     <stop offset="0" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity="0.72"/>
   </linearGradient></defs>
   <rect width="${PASS_CARD_W}" height="${PASS_CARD_H}" fill="#D9DCE1"/>
-  <image href="${photoUri}" x="0" y="0" width="${PASS_CARD_W}" height="${PASS_CARD_H}" preserveAspectRatio="xMidYMid slice"/>
+  ${photoImg}
   <rect x="0" y="${PASS_CARD_H - 320}" width="${PASS_CARD_W}" height="320" fill="url(#scrim)"/>
   <g>
     <rect x="40" y="40" width="160" height="58" rx="29" fill="#FFFFFF"/>
@@ -113,7 +115,7 @@ export function generatePassCardSVG(p: PassForOG, photoUri: string | null, udalU
   if (photoUri) {
     return `<svg xmlns="http://www.w3.org/2000/svg" width="${PASS_CARD_W}" height="${PASS_CARD_H}" viewBox="0 0 ${PASS_CARD_W} ${PASS_CARD_H}">
   <rect width="${PASS_CARD_W}" height="${PASS_CARD_H}" fill="#D9DCE1"/>
-  <image href="${photoUri}" x="0" y="0" width="${PASS_CARD_W}" height="${PASS_CARD_H}" preserveAspectRatio="xMidYMid slice"/>
+  ${photoImg}
   ${pill}
   ${udal}
 </svg>`
