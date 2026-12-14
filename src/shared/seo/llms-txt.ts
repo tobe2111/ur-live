@@ -27,6 +27,7 @@ import { CONCEPT_ABOUT_LINES, CONCEPT_FAQ } from './concept-content'
 import { LLMS_CATALOG_LINK_LABEL, LLMS_CATALOG_PATH } from './llms-catalog'
 import { agentSearchLines } from '../agent-search'
 import { agentCheckoutLines } from '../agent-checkout'
+import { developerApiLines } from '../developer-api'
 
 /** 법적·정책 표면 — 서비스 설명과 섞으면 "무엇을 파는 곳인가" 가 묻힌다. */
 const POLICY_PREFIXES = ['/terms', '/privacy', '/refund', '/gdpr'] as const
@@ -73,6 +74,7 @@ export function buildLlmsTxt(origin: string, opts: { agentSearch?: boolean; agen
     ...(opts.agentSearch ? agentSearchLines(base) : []),
     // 결제 링크는 검색 결과의 id 를 쓰므로 검색 창구가 함께 켜져 있을 때만 싣는다.
     ...(opts.agentSearch && opts.agentCheckout ? agentCheckoutLines(base) : []),
+    ...developerApiLines(base), // 🔌 2026-12-14 공개 API·MCP 입구(항상 열림 — 끄개는 open_api_disabled)
     '## 주요 페이지',
     '',
     ...service.map(linkLine),

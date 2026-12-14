@@ -1074,4 +1074,14 @@ WITHDRAWAL_DEFAULTS.UPGRADE_REOFFER_DAYS  // 30
 - 다이제스트/리포트가 안 오면: \`/admin/system-monitoring\` cron 실패 탭 → \`ops-daily-digest\`/\`weekly-cohort-report\` 확인.
 - 알림톡 미발송: SENS 4종 env(NCP_*) + 템플릿 승인 여부(\`docs/alimtalk-register-list.md\`).`,
   },
+  {
+    key: 'open-api-mcp-admin', icon: '🔌', title: '공개 API · MCP · 개발자 문서 (2026-12-14)', order: 860,
+    content: `외부 개발자와 AI(Claude·ChatGPT·Cursor)가 **판매 중인 이용권을 조회**하는 입구. 읽기 전용이고 결제·정산과 무관하다.
+
+- 문서: [/developers](/developers) (AI 용 마크다운 \`/developers.md\`, 명세 \`/api/open/v1/openapi.json\`)
+- API: \`GET /api/open/v1/deals\` · \`/deals/:id\` · \`/categories\` — 키 없음. 검색어·지역·위치 중 하나가 있어야 답하고 최대 10건·5쪽(가격표 통째 수확 차단)
+- MCP: \`POST /mcp\` — 도구 3개(search_deals · get_deal · list_categories), IP 당 분당 60회
+- 나가는 상품: 판매 중 이용권 중 **데모 · 외부 검색 숨김 · 미승인/정지 매장 · 운영자 몰 · 교환권 제외**
+- 🛑 **남용 시 즉시 닫기**: \`/admin/platform-settings\` 에서 \`open_api_disabled = true\` → API·MCP 가 503(배포 불필요). 다시 열려면 false.`,
+  },
 ]
