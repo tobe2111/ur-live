@@ -113,6 +113,8 @@ sitemapRoutes.get('/sitemap.xml', async (c) => {
     { loc: '/creators/apply', priority: 0.8, changefreq: 'weekly' },
     { loc: '/partners', priority: 0.7, changefreq: 'weekly' },
     { loc: '/about', priority: 0.6, changefreq: 'monthly' },
+    // 🔌 2026-12-14 개발자 문서(공개 API·MCP) — 서버가 본문을 다 그리는 정적 문서(features/open-api/developer-docs.ts).
+    { loc: '/developers', priority: 0.5, changefreq: 'monthly' },
     // 🚫 2026-07-29: '/group-buy' 제거 — 그 라우트는 실제로 `<Navigate to="/" replace/>`(App.tsx:726)
     //   라 **콘텐츠가 없는 리다이렉트**다. 그런데 sitemap 은 priority 0.95·hourly 로 두 번째로 높게
     //   제출하고 있었다(이미 있는 '/' 와 중복 신호 + 리다이렉트 URL 제출은 수집 신뢰도를 깎는다).

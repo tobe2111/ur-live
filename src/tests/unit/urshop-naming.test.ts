@@ -239,7 +239,9 @@ describe('N7 검색결과에 사람을 신분으로 부르지 않는다', () => 
     const app = readFileSync('src/App.tsx', 'utf-8')
     const locs = [...sm.matchAll(/loc:\s*'(\/[a-z0-9/-]*)'/g)].map(m => m[1])
       .filter(p => p !== '/' && !p.startsWith('/wholesale') && p !== '/region')
-    const missing = locs.filter(p => !app.includes(`path="${p}"`))
+    // 🔌 워커가 직접 그리는 표면은 App.tsx 밖이다 — 핸들러 실재는 check-sitemap-routes 의 SERVER_ROUTES 가 본다
+    const SERVER_SURFACES = new Set(['/developers'])
+    const missing = locs.filter(p => !SERVER_SURFACES.has(p) && !app.includes(`path="${p}"`))
     expect(missing, `사이트맵이 없는 라우트를 제출한다: ${missing.join(', ')}`).toEqual([])
   })
 })

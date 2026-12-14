@@ -136,6 +136,7 @@ const SENSITIVE_MUTATIONS: { readonly pattern: RegExp; readonly allow: readonly 
   { pattern: /^\/api\/flags\//, allow: ['ops'] },                                                           // 전역 기능 플래그
   { pattern: /^\/api\/kakao-social\/test\//, allow: [] },                                                  // 카카오 시험 발송 — super·admin 만
   { pattern: /^\/api\/upload\/image\//, allow: ['ops'] },                                                  // 저장소 객체 삭제
+  { pattern: /^\/api\/admin\/partner-keys\/[^/]+\/revoke(?:$|[/?])/, allow: ['ops'] },                  // 🔑 2026-12-14 파트너 API 키 회수(오남용 차단) — 운영
 ];
 
 /** 이 역할이 해당 경로에 '변경(mutation)' 을 할 수 있는가. (슈퍼전용 경로 차단은 호출 전 isSuperOnlyAdminPath 로) */

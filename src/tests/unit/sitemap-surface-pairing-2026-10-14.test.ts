@@ -68,6 +68,8 @@ const ELSEWHERE: Readonly<Record<string, { file: string; wiring: RegExp }>> = {
   //   않는 경로였고 이 파일의 마지막 단언이 바로 잡았다(같은 날 다른 가드에서 한 번 밟은 클래스 —
   //   가드가 가리키는 고정 경로는 **실재해야 한다**). 그래서 목록만 두지 않고 배선까지 단언한다.
   '/blog': { file: 'src/features/blog/api/blog-ssr-body.ts', wiring: /export function buildBlogListBody/ },
+  // 🔌 2026-12-14 개발자 문서는 SPA 가 아니라 자기 라우트가 HTML 전체를 낸다(features/open-api).
+  '/developers': { file: 'src/features/open-api/developer-docs.ts', wiring: /export function renderDevelopersHtml/ },
 }
 
 describe('R0 측정이 실제로 됐다 (0건이면 통과가 아니라 고장)', () => {

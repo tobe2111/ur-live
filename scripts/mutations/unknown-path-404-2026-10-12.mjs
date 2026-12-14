@@ -95,10 +95,26 @@ export default [
   {
     name: '🧩 워커 화면(/embed) 집합이 비었다 — 위젯이 다시 404',
     file: SSOT,
-    find: "new Set(['embed'])",
+    find: "new Set(['embed', 'developers'])",
     replace: "new Set<string>([])",
     test: TEST,
     why: '2026-10-31 라이브 실측 — 워커가 그리는 위젯·코드 만들기 화면이 본문은 멀쩡한데 HTTP 404 로 나갔다.',
+  },
+  {
+    name: '📘 워커 화면에서 developers 를 뺀다 — 개발자 문서가 다시 404 + noindex',
+    file: SSOT,
+    find: "new Set(['embed', 'developers'])",
+    replace: "new Set(['embed'])",
+    test: 'src/tests/unit/open-api-2026-12-14.test.ts',
+    why: '2026-12-14 라이브 실측 — /developers 가 본문은 멀쩡한데 404 + noindex(MALL:self-fetch-404). 색인 대상이라 검색·AI 노출이 막힌다.',
+  },
+  {
+    name: '📘 developers 를 몰 예약어에서 뺀다 — 몰 후보로 가 404, 누가 그 이름으로 몰을 만들면 문서를 먹는다',
+    file: 'src/shared/mall/slug.ts',
+    find: "  'developers',\n",
+    replace: "",
+    test: 'src/tests/unit/open-api-2026-12-14.test.ts',
+    why: '2026-12-14 라이브 실측 — /developers 가 MALL 슬롯 self-fetch 404 를 받았다.',
   },
   {
     name: '🧩 워커 화면 판정 줄이 사라졌다 — 위젯이 다시 404',

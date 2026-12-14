@@ -14,7 +14,8 @@ import { settingOn } from '../utils/owner-nudges'
 import { mainScopeFor } from '../utils/consumer-scope'
 import { VOUCHER_CATEGORIES } from '../../shared/constants/voucher-categories'
 import { demoSlugSql } from '../../shared/constants/demo-products'
-import { consumerVisibleProductSql, approvedSellerProductSql } from '../../shared/db/consumer-visible-product'
+import { consumerVisibleProductSql, approvedSellerProductSql, activeSellerProductSql } from '../../shared/db/consumer-visible-product'
+import { searchHiddenExcludeSql } from '../../shared/search-visibility' // 🔎 2026-12-14 외부 노출 끈 상품은 AI 창구에도 안 나간다(공개 API 와 같은 규칙)
 import {
   AGENT_SEARCH_GATE, AGENT_HOW_TO_BUY, parseAgentQuery, toAgentItem, type AgentRow,
 } from '../../shared/agent-search'
@@ -55,6 +56,7 @@ agentSearchRoutes.get('/search', async (c) => {
         AND COALESCE(p.deal_only, 0) = 0
         AND ${consumerVisibleProductSql('p')}
         AND ${approvedSellerProductSql('p')}
+        AND ${searchHiddenExcludeSql('p.id')} AND ${activeSellerProductSql('p')}
         AND NOT ${demoSlugSql('p')}${scope}
         ${where.length ? `AND ${where.join(' AND ')}` : ''}
       ORDER BY p.id DESC
@@ -98,6 +100,7 @@ agentSearchRoutes.get('/checkout', async (c) => {
         AND COALESCE(p.deal_only, 0) = 0
         AND ${consumerVisibleProductSql('p')}
         AND ${approvedSellerProductSql('p')}
+        AND ${searchHiddenExcludeSql('p.id')} AND ${activeSellerProductSql('p')}
         AND NOT ${demoSlugSql('p')}${scope}
       LIMIT 1
     `).bind(id, ...cats).first<AgentRow>()

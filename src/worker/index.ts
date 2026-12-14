@@ -179,7 +179,7 @@ import { csrfProtection, csrfTokenHandler } from '../lib/csrf';
 
 // 🛡️ 2026-04-26: 파일 중간 import 를 상단으로 이동 (CLAUDE.md 금지 패턴 — 2026-04-22 사고 재발 방지)
 import { blogRoutes } from '../features/blog/api/blog.routes';
-import { blogSeoRoutes } from '../features/blog/api/blog-seo.routes'; import { embedRoutes } from './routes/embed.routes';
+import { openApiPublicRoutes } from '../features/open-api/open-api-public.routes'; import { openApiPartnerRoutes } from '../features/open-api/open-api-partner.routes'; import { API_HOST, routeApiHost } from '../features/open-api/api-host'; import { adminPartnerKeyRoutes } from '../features/open-api/admin-partner-keys.routes'; import { blogSeoRoutes } from '../features/blog/api/blog-seo.routes'; import { embedRoutes } from './routes/embed.routes';
 import { buildBlogPostMeta, buildBlogListJsonLd } from '../features/blog/api/blog-ssr-meta';
 import { buildBlogPostBody, buildBlogListBody } from '../features/blog/api/blog-ssr-body'; import { buildBlogDetailFirstScreen } from './utils/blog-detail-first-screen'; import { buildBlogListFirstScreen } from './utils/blog-list-first-screen';
 import { resolveRenamedBlogPath } from '../features/blog/api/blog-slug-redirects';
@@ -425,7 +425,7 @@ const _globalCors = cors({
   credentials: true,
   maxAge: 86400,
 });
-app.use('*', _globalCors);
+const _isOpenApiPath = (p: string) => p === '/mcp' || p === '/developers.md' || p.startsWith('/api/open/v1/'); app.use('*', (c, next) => (_isOpenApiPath(c.req.path) ? next() : _globalCors(c, next))); // 🔌 2026-12-14 공개 API·MCP 는 자기 CORS(`*`, 자격 없음) — 전역 CORS(자격 있음·허용 출처만)를 그 경로만 비켜 간다(features/open-api/open-api-public.routes.ts)
 
 // ============================================================
 // Security Headers (CSP etc.)
@@ -1125,7 +1125,7 @@ app.route('/', killerSwRoutes);
 app.use('/sitemap.xml', publicCache(3600)); // 📉 2026-09-02: 크롤러·uptime 프로브 fetch 마다 D1 4쿼리(~1,300행 + 지역 집계 전수) → 1h 엣지(키에 호스트 포함 — 도매/소비자 안 섞임)
 app.route('/', sitemapRoutes);
 // 📝 2026-07-01 블로그 SEO 보조 — /blog/og/:slug(공유 배너 SVG) · /blog/rss(피드). SPA fallback 전에 등록.
-app.route('/', blogSeoRoutes); app.route('/', embedRoutes); // 🧩 2026-10-31 홈페이지 삽입 위젯 /embed/* (iframe 허용은 보안 헤더의 /embed/ 분기 — routes/embed.routes.ts)
+app.route('/', openApiPartnerRoutes); app.route('/', openApiPublicRoutes); /* 🔌 2026-12-14 공개 API /api/open/v1/* + MCP /mcp + /developers (읽기 전용 — features/open-api) */ app.route('/', blogSeoRoutes); app.route('/', embedRoutes); // 🧩 2026-10-31 홈페이지 삽입 위젯 /embed/* (iframe 허용은 보안 헤더의 /embed/ 분기 — routes/embed.routes.ts)
 
 // ============================================================
 // 🎯 2026-07-14 유어애즈 독립 Worker(ur-ads) 게이트드 프록시 (Phase C)
@@ -1198,7 +1198,7 @@ app.route('/', internalDiagnosticsRoutes);
 app.route('/', opsAlertRoutes);
 app.route('/', internalAdminToolsRoutes);
 app.route('/', smokeTestRoutes);
-app.route('/', kakaoSkillWebhookRoutes); // 💬 CS FAQ 봇 — read-only, 시크릿 게이트(기본 404)
+app.route('/', kakaoSkillWebhookRoutes); app.route('/', adminPartnerKeyRoutes); // 💬 CS FAQ 봇 — read-only, 시크릿 게이트(기본 404) · 🔑 2026-12-14 어드민 API 키 목록·회수 — 역할 게이트 뒤(features/open-api/admin-partner-keys.routes.ts)
 app.route('/', instagramWebhookRoutes); // 💬 인스타 웹훅 — 서명 검증(앱 시크릿), 발송 게이트 기본 OFF
 app.route('/', repairSchemaRoutes); app.route('/', voucherImageUploadRoutes); app.route('/', ntsSelftestRoutes); // 🎁 X-Repair-Token 전용 — utils 주석 참조
 app.route('/', errorTelemetryRoutes);
@@ -2583,7 +2583,7 @@ export default {
   fetch: async (request: Request, env: unknown, ctx: unknown) => {
     try {
       const url = new URL(request.url);
-      const host = url.hostname.toLowerCase();
+      const host = url.hostname.toLowerCase(); if (host === API_HOST) { const r = routeApiHost(request); return r instanceof Response ? r : app.fetch(r, env as never, ctx as never); } // 🌐 2026-12-14 api.urdeal.kr — 주소만 바꿔 같은 공개 API 핸들러로(features/open-api/api-host.ts). 화면·쿠키 경로는 이 호스트에 없다
       // 🌐 2026-07-20 도메인 이전 [UNLOCK_LOADING] (대표 확정 urdeal.kr — "같이 작업, 빠짐없이"):
       //   구 도메인 GET/HEAD 내비게이션 → https://urdeal.kr 301 (영구). 발급된 QR(/v/*)·카톡/MMS 링크·
       //   검색 색인 전부 이 한 블록이 새 도메인으로 인계.
