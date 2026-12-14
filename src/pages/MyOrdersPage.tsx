@@ -315,7 +315,7 @@ export default function MyOrdersPage() {
             목록 **아래**에 둔다: 반품 목록이 늦게 와도 위의 내용을 밀지 않는다(머리줄은 서버 첫 화면과 같아야 한다). */}
         {!loading && myReturns.length > 0 && (
           <button type="button" onClick={() => navigate('/my-returns')}
-            className="mt-6 w-full flex items-center justify-between py-3 text-[15px] font-medium text-gray-900 dark:text-white border-t border-rule">
+            className="mt-8 w-full flex items-center justify-between py-3 text-[15px] font-medium text-gray-900 dark:text-white border-t border-rule">
             {t('myOrders.returnsLink', { defaultValue: '반품·교환 내역' })}
             <ChevronRight className="h-4 w-4 text-gray-400 dark:text-gray-500" aria-hidden="true" />
           </button>
