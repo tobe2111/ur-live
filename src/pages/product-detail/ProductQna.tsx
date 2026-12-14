@@ -6,7 +6,6 @@
  */
 import { useEffect, useRef, useState, useCallback } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { Lock } from 'lucide-react'
 import { useTranslation } from '@/lib/i18n-lite'
 import api from '@/lib/api'
 import { toast } from '@/hooks/useToast'
@@ -75,7 +74,7 @@ export default function ProductQna({ productId, isLoggedIn }: { productId: strin
 
   return (
     <section ref={ref} id="qna" className="px-5 py-6">
-      <div className="flex items-center justify-between mb-4">
+      <div className="flex items-center justify-between mb-3">
         <p className="text-[13px] font-medium text-gray-900 dark:text-white">
           {t('productQna.title', { defaultValue: '상품 문의' })} <span className="text-gray-400 dark:text-gray-500 font-normal">({total})</span>
         </p>
@@ -138,7 +137,7 @@ export default function ProductQna({ productId, isLoggedIn }: { productId: strin
               </div>
               {q.question == null ? (
                 <p className="mt-2 flex items-center gap-1 text-[13px] text-gray-500 dark:text-gray-400">
-                  <Lock className="h-3 w-3" aria-hidden="true" /> {t('productQna.secretHidden', { defaultValue: '비밀글이에요' })}
+                  {t('productQna.secretHidden', { defaultValue: '비밀글이에요' })}
                 </p>
               ) : (
                 <>
