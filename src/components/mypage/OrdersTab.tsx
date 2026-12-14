@@ -503,7 +503,7 @@ function OrderCard({
           {canCancelRequest && (
             <button
               onClick={() => onRequestReturn!(order.id, orderNum, 'cancel')}
-              className="px-2 py-2 text-[12px] font-medium text-red-600 bg-white dark:bg-[#11141C] border border-red-100 dark:border-red-900/40 rounded-full hover:bg-red-50 dark:hover:bg-red-950/30 transition-colors"
+              className="px-2 py-2 text-[12px] font-medium text-red-600 bg-white dark:bg-warm border border-red-100 dark:border-red-900/40 rounded-full hover:bg-red-50 dark:hover:bg-red-950/30 transition-colors"
             >
               {t('ordersTab.cancelRequest', { defaultValue: '취소 요청' })}
             </button>
@@ -511,7 +511,7 @@ function OrderCard({
           {canCancel && (
             <button
               onClick={() => onCancelOrder(order.id, orderNum)}
-              className="px-2 py-2 text-[12px] font-medium text-red-600 bg-white dark:bg-[#11141C] border border-red-100 dark:border-red-900/40 rounded-full hover:bg-red-50 dark:hover:bg-red-950/30 transition-colors"
+              className="px-2 py-2 text-[12px] font-medium text-red-600 bg-white dark:bg-warm border border-red-100 dark:border-red-900/40 rounded-full hover:bg-red-50 dark:hover:bg-red-950/30 transition-colors"
             >
               {t('ordersTab.cancelOrder', { defaultValue: '취소' })}
             </button>

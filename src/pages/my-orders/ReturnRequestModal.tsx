@@ -104,7 +104,7 @@ export default function ReturnRequestModal({ orderId, orderNumber, mode = 'after
           </button>
         </div>
 
-        <div className="mb-4 p-4 bg-gray-50 dark:bg-[#1D1F29] rounded-xl">
+        <div className="mb-4 p-4 bg-gray-50 dark:bg-surface rounded-xl">
           <p className="text-[15px] text-gray-500 dark:text-gray-400 mb-1">{t('cancelOrder.orderNumber', { defaultValue: '주문번호' })}</p>
           <p className="font-medium text-gray-900 dark:text-white">{orderNumber}</p>
         </div>
@@ -118,7 +118,7 @@ export default function ReturnRequestModal({ orderId, orderNumber, mode = 'after
                 role="radio"
                 aria-checked={kind === k}
                 onClick={() => setKind(k)}
-                className={`py-2 rounded-full text-[15px] font-medium transition-colors ${kind === k ? 'bg-brand text-white' : 'bg-gray-50 dark:bg-[#1D1F29] text-gray-600 dark:text-gray-300'}`}
+                className={`py-2 rounded-full text-[15px] font-medium transition-colors ${kind === k ? 'bg-brand text-white' : 'bg-gray-50 dark:bg-surface text-gray-600 dark:text-gray-300'}`}
               >
                 {k === 'return' ? t('returnRequest.kindReturn', { defaultValue: '반품(환불)' }) : t('returnRequest.kindExchange', { defaultValue: '교환' })}
               </button>
@@ -133,7 +133,7 @@ export default function ReturnRequestModal({ orderId, orderNumber, mode = 'after
           <Select
             value={reason}
             onChange={(e) => setReason(e.target.value)}
-            className="w-full px-4 py-3 border border-gray-300 dark:border-[#3A3A3A] rounded-xl text-gray-900 dark:text-white focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all"
+            className="w-full px-4 py-3 border border-rule-strong rounded-xl text-gray-900 dark:text-white focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all"
           >
             <option value="">{t('returnRequest.reasonPlaceholder', { defaultValue: '사유를 선택해주세요' })}</option>
             {reasons.map(([v, key, dv]) => <option key={v} value={v}>{t(key, { defaultValue: dv })}</option>)}
@@ -150,7 +150,7 @@ export default function ReturnRequestModal({ orderId, orderNumber, mode = 'after
               onChange={(e) => setOption(e.target.value)}
               maxLength={200}
               placeholder={t('returnRequest.exchangeOptionPlaceholder', { defaultValue: '예: 사이즈 M · 같은 상품으로' })}
-              className="w-full px-4 py-3 border border-gray-300 dark:border-[#3A3A3A] rounded-xl text-[15px] text-gray-900 dark:text-white bg-white dark:bg-[#11141C] focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all"
+              className="w-full px-4 py-3 border border-rule-strong rounded-xl text-[15px] text-gray-900 dark:text-white bg-surface focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all"
             />
           </div>
         )}
@@ -165,7 +165,7 @@ export default function ReturnRequestModal({ orderId, orderNumber, mode = 'after
             rows={3}
             maxLength={1000}
             placeholder={t('returnRequest.detailPlaceholder', { defaultValue: '상세한 사유를 입력하면 처리가 빨라져요' })}
-            className="w-full px-4 py-3 border border-gray-300 dark:border-[#3A3A3A] rounded-xl text-[15px] text-gray-900 dark:text-white resize-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all"
+            className="w-full px-4 py-3 border border-rule-strong rounded-xl text-[15px] text-gray-900 dark:text-white resize-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all"
           />
         </div>
 
@@ -195,7 +195,7 @@ export default function ReturnRequestModal({ orderId, orderNumber, mode = 'after
         <div className="flex gap-3">
           <button
             onClick={onClose}
-            className="flex-1 py-3 px-4 bg-gray-50 dark:bg-[#1D1F29] text-gray-600 dark:text-gray-300 font-medium rounded-full hover:bg-gray-100 dark:hover:bg-[#1D1F29] transition-colors"
+            className="flex-1 py-3 px-4 bg-gray-50 dark:bg-surface text-gray-600 dark:text-gray-300 font-medium rounded-full hover:bg-gray-100 dark:hover:bg-surface transition-colors"
             disabled={processing}
           >
             {t('common.close', { defaultValue: '닫기' })}

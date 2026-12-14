@@ -806,7 +806,7 @@ export default function ProductDetailPage() {
           </div>
           <ProductReviews productId={product.id} limit={showAllReviews ? 100 : 5} />
         </section>
-        <div className="h-2 bg-gray-50 dark:bg-[#161616]" />
+        <div className="h-2 bg-gray-50 dark:bg-warm" />
         <ProductQna productId={product.id} isLoggedIn={isLoggedIn} />
 
         {/* v4 아코디언 — 3개 표준 섹션 */}

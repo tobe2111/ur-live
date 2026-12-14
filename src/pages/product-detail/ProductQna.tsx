@@ -97,7 +97,7 @@ export default function ProductQna({ productId, isLoggedIn }: { productId: strin
             maxLength={QNA_MAX_LEN}
             rows={3}
             placeholder={t('productQna.placeholder', { defaultValue: '사이즈·배송·재고처럼 궁금한 점을 적어 주세요' })}
-            className="w-full px-4 py-3 border border-gray-300 dark:border-[#3A3A3A] rounded-xl text-[15px] text-gray-900 dark:text-white bg-white dark:bg-[#11141C] resize-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+            className="w-full px-4 py-3 border border-rule-strong rounded-xl text-[15px] text-gray-900 dark:text-white bg-surface resize-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
           />
           <div className="mt-2 flex items-center justify-between">
             <label className="flex items-center gap-2 text-[13px] text-gray-600 dark:text-gray-300">
@@ -105,7 +105,7 @@ export default function ProductQna({ productId, isLoggedIn }: { productId: strin
               {t('productQna.secret', { defaultValue: '비밀글 (판매자만 봐요)' })}
             </label>
             <div className="flex gap-2">
-              <button onClick={() => setOpen(false)} disabled={busy} className="px-4 py-2 text-[13px] text-gray-600 dark:text-gray-300 rounded-full bg-gray-50 dark:bg-[#1D1F29]">
+              <button onClick={() => setOpen(false)} disabled={busy} className="px-4 py-2 text-[13px] text-gray-600 dark:text-gray-300 rounded-full bg-gray-50 dark:bg-surface">
                 {t('common.cancel', { defaultValue: '취소' })}
               </button>
               <button onClick={submit} disabled={busy || text.trim().length < 2} className="px-4 py-2 text-[13px] font-medium text-white rounded-full bg-brand disabled:opacity-50">
@@ -125,7 +125,7 @@ export default function ProductQna({ productId, isLoggedIn }: { productId: strin
         <p className="text-[13px] text-gray-500 dark:text-gray-400">{t('productQna.empty', { defaultValue: '아직 문의가 없어요. 궁금한 점을 먼저 물어보세요.' })}</p>
       )}
       {items.length > 0 && (
-        <ul className="divide-y divide-gray-100 dark:divide-[#2C2F35]">
+        <ul className="divide-y divide-line">
           {items.map((q) => (
             <li key={q.id} className="py-4">
               <div className="flex items-center gap-2 text-[12px] text-gray-500 dark:text-gray-400">

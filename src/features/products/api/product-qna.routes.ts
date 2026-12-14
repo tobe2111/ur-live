@@ -21,6 +21,7 @@ import { safeError } from '../../../worker/utils/safe-error'
 import { swallow } from '../../../worker/utils/swallow'
 import { createDashboardNotification } from '../../notifications/api/dashboard-notifications.routes'
 import { maskAskerName, QNA_MAX_LEN } from '../../../shared/product-qna'
+import { intParam } from '../../../shared/pagination'
 
 export const productQnaRoutes = new Hono<{ Bindings: Env }>()
 productQnaRoutes.use('*', async (c, next) => { await next(); c.header('Cache-Control', 'private, no-store') })
@@ -61,7 +62,7 @@ productQnaRoutes.get('/:productId', optionalAuth(), async (c) => {
     const { DB } = c.env
     await ensureProductQnaTable(DB)
     const viewer = getCurrentUser(c)
-    const limit = Math.min(50, Math.max(1, Number(c.req.query('limit')) || 20))
+    const limit = Math.min(50, Math.max(1, intParam(c.req.query('limit'), 20)))
     const rows = await DB.prepare(`
       SELECT q.id, q.product_id, q.seller_id, q.user_id, q.question, q.is_secret, q.answer, q.answered_at, q.status, q.created_at, u.name AS user_name
       FROM product_questions q LEFT JOIN users u ON u.id = CAST(q.user_id AS INTEGER)
