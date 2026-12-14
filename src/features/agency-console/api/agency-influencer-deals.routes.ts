@@ -19,7 +19,7 @@ import { storeGoPath } from '@/shared/store-deep-link'
 import { ensureAgencyConsoleTables, staffStoreAccessSql } from './agency-schema'
 import { requireAgencyStaff, type AgencyStaffContext } from './agency-session'
 import {
-  AGENCY_DEAL_TPL, endAgencyDeal, isAgencyDealsEnabled, listAgencyDeals, msgAgencyDealApproval, proposeAgencyDeal,
+  AGENCY_DEAL_TPL, endAgencyDeal, feeAndBudget, isAgencyDealsEnabled, listAgencyDeals, msgAgencyDealApproval, proposeAgencyDeal,
 } from './agency-influencer-deals'
 
 type Bindings = { DB: D1Database; JWT_SECRET: string; FRONTEND_URL?: string }
@@ -46,8 +46,9 @@ export function registerAgencyDealRoutes(app: Hono<{ Bindings: Bindings; Variabl
       const enabled = await isAgencyDealsEnabled(DB)
       if (!enabled) return c.json({ success: true, enabled: false, deals: [] })
       if (!(await ownsStore(DB, me, sellerId))) return c.json({ success: false, error: '우리 에이전시가 맡은 매장이 아니에요.' }, 403)
-      const deals = await listAgencyDeals(DB, { sellerId, agencyId: me.agencyId })
-      return c.json({ success: true, enabled: true, deals })
+      const [deals, terms] = await Promise.all([listAgencyDeals(DB, { sellerId, agencyId: me.agencyId }), feeAndBudget(DB, sellerId, me.agencyId)])
+      // 🧭 2026-12-14 수수료·상한도 같이 준다 — 거는 창이 "몇 %까지 바로 되는지" 를 입력 전에 보여 준다(판정은 여전히 POST 가 한다).
+      return c.json({ success: true, enabled: true, deals, fee: terms.fee, budget: terms.budget })
     } catch (err) {
       return safeError(c, err, '소개비 계약을 불러오지 못했어요', '[agency-console:deals]')
     }

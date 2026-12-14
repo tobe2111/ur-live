@@ -93,6 +93,7 @@ const OPEN = new Set([
   'GET /api/seller/products', // 목록 — 라우트가 이 에이전시 이용권만 고른다
   'POST /api/seller/products', // 등록 — 라우트가 이 에이전시를 찍는다
   'GET /api/seller/fee-context', // 수수료 안내(요율 읽기)
+  'GET /api/seller/deal-overview', // 🧭 2026-12-14 마진 계산기의 실제 소개비(읽기 전용 · 맡은 이용권의 에이전시 계약만 걸러 보인다)
   'GET /api/seller/stores/context', // 지금 좌석의 매장 이름·상태
   'POST /api/seller/upload-image', // 이용권 사진 올리기
   'GET /api/seller/stays-amenities', // 숙소 편의시설 목록(전 매장 공통 표 — 매장 데이터 아님) · 2026-12-07
