@@ -7,6 +7,8 @@
  *  3. 동기화가 사이드 테이블에 쓰고, 'enabled' 만 받고, 가격 기간을 갈아 끼우고, 실제 전환 때 가짜 행을 지운다.
  *  4. 실제 호출의 인증 헤더가 문서대로(접두어 없음)이고 실패 메시지에 키가 안 실린다.
  *  5. 🧱 이 연결은 products·orders·vouchers·결제를 **건드리지 않는다**(1단계 = 머니 경로 접촉 0).
+ *  6. 🙈 가짜 데이터는 손님에게 안 보인다(2026-12-14 대표 *"실제로 고객이 보는 페이지에선 보이면 안되지 가짜 데이터"*):
+ *     공급처 표를 읽는 곳은 어드민·동기화 두 파일뿐이고, 그 밖에서 읽으려면 `source_mode = 'live'` 거름이 있어야 한다.
  *
  * 못 막는 것: 진짜 온다 응답이 문서와 다른 경우(키 발급 뒤 실측해야 한다).
  */
@@ -188,5 +190,35 @@ describe('🧱 1단계는 머니 경로·소비자 카탈로그를 건드리지 
     expect('INSERT INTO products (name) VALUES (?)').toMatch(FORBIDDEN)
     expect('SELECT * FROM vouchers').toMatch(FORBIDDEN)
     expect(files.length).toBeGreaterThanOrEqual(8)
+  })
+})
+
+describe('🙈 가짜 데이터는 손님에게 안 보인다', () => {
+  // 어드민 전용 — 가짜 행을 보여 줘도 되는 곳은 이 둘뿐이다.
+  const ADMIN_ONLY = new Set([
+    'src/worker/utils/external-supply/store.ts',
+    'src/features/admin/api/admin-external-supply.routes.ts',
+  ])
+  const walk = (dir: string): string[] => readdirSync(dir, { withFileTypes: true }).flatMap((e) => {
+    const p = `${dir}/${e.name}`
+    if (e.isDirectory()) return e.name === 'tests' || e.name === 'node_modules' ? [] : walk(p)
+    return /\.(ts|tsx)$/.test(e.name) ? [p] : []
+  })
+  const LIVE_ONLY = /source_mode\s*=\s*'live'/
+  const readers = (paths: string[], read: (f: string) => string) =>
+    paths.filter((f) => !ADMIN_ONLY.has(f) && /external_supply_(listings|prices)/.test(read(f)) && !LIVE_ONLY.test(read(f)))
+
+  it('어드민 밖에서 공급처 표를 읽는 파일은 전부 live 만 거른다', () => {
+    const src = walk('src')
+    expect(src.length).toBeGreaterThan(500)
+    expect(readers(src, (f) => readFileSync(f, 'utf8'))).toEqual([])
+  })
+  it('검사가 헛돌지 않는다(거름 없는 손님 화면 코드를 넣으면 잡힌다)', () => {
+    const fake: Record<string, string> = {
+      'src/features/group-buy/api/stays-public.routes.ts': 'SELECT * FROM external_supply_listings WHERE region = ?',
+      'src/pages/StaysPage.tsx': "SELECT * FROM external_supply_prices WHERE source_mode = 'live'",
+      'src/worker/utils/external-supply/store.ts': 'SELECT * FROM external_supply_listings',
+    }
+    expect(readers(Object.keys(fake), (f) => fake[f])).toEqual(['src/features/group-buy/api/stays-public.routes.ts'])
   })
 })
