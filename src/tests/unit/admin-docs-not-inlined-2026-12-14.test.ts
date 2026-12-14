@@ -9,9 +9,10 @@
  */
 import { describe, it, expect } from 'vitest'
 import { readFileSync } from 'node:fs'
+import { stripComments } from '../helpers/source-text'
 
 const src = readFileSync('src/pages/admin/AdminPlatformModelPage.tsx', 'utf8')
-const code = src.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/.*$/gm, '')
+const code = stripComments(src)
 
 describe('플랫폼 모델 문서 화면', () => {
   it('문서를 ?raw 로 인라인하지 않는다', () => {
@@ -22,6 +23,6 @@ describe('플랫폼 모델 문서 화면', () => {
     expect(code).toMatch(/fetch\(url\)/)
   })
   it('못 받으면 빈 화면 대신 그렇다고 말한다', () => {
-    expect(code).toMatch(/문서를 불러오지 못했어요/)
+    expect(src).toMatch(/failed \? '문서를 불러오지 못했어요/)
   })
 })
