@@ -53,6 +53,7 @@ describe('배선', () => {
   })
   it('상세 화면 · 셀러 메뉴 · 셀러 라우트', () => {
     expect(read('src/pages/ProductDetailPage.tsx')).toMatch(/<ProductQna productId=\{product\.id\} isLoggedIn=\{isLoggedIn\} \/>/)
+    expect(read('src/pages/ProductDetailPage.tsx')).toMatch(/const ProductQna = lazy\(/)
     expect(read('src/components/seller/seller-tab-groups.ts')).toMatch(/path: '\/seller\/product-questions'/)
     expect(read('src/routes/seller.routes.tsx')).toMatch(/path="\/seller\/product-questions"/)
   })
