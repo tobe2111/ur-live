@@ -1,9 +1,13 @@
-import { useState } from 'react'
+import { useState, lazy, Suspense } from 'react'
 import { AlertIcon } from '@/components/icons/urdeal-icons'
 import { useTranslation } from '@/lib/i18n-lite'
 import { Plus, X } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { alertDialog } from '@/components/ui/confirm-dialog'
+
+// 🧩 2026-12-14 색상 × 사이즈 조합 — lazy: 조합 계산(shared/option-matrix)이 상품 상세 묶음에 같이 살아서, 정적으로 묶으면
+//   이 폼을 쓰는 어드민 첫 화면이 상품 상세 묶음을 통째로 받는다(+12KB 실측).
+const OptionMatrixBuilder = lazy(() => import('@/pages/product-options/OptionMatrixBuilder'))
 
 export interface ProductOption {
   id?: number
@@ -67,6 +71,8 @@ export default function ProductOptionForm({
           </p>
         </div>
       </div>
+
+      <Suspense fallback={null}><OptionMatrixBuilder options={options} onChange={onChange} disabled={disabled} /></Suspense>
 
       {options.length > 0 && (
         <div className="space-y-2">

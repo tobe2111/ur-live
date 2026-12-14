@@ -28,6 +28,8 @@ import { InfoIcon } from '@/components/icons/urdeal-icons'
 import { Minus, Plus } from 'lucide-react'
 import { formatNumber } from '@/utils/format'
 import type { ProductOption } from '@/hooks/useProduct'
+import OptionMatrixPicker from './OptionMatrixPicker' // 🧩 2026-12-14 2축 옵션
+import { parseOptionMatrix } from '@/shared/option-matrix'
 import RollingNumber from '@/components/ui/RollingNumber' // 🎬 2026-11-02 수량이 굴러가며 바뀐다
 
 interface Props {
@@ -58,6 +60,7 @@ export default function PurchasePicker({
 }: Props) {
   const { t } = useTranslation()
   const reward = Math.round(displayPrice * 0.03)
+  const matrix = parseOptionMatrix(options) // "색상 / 사이즈" 조합 행이면 두 줄로 나눠 고른다
 
   const dec = () => onQuantity(Math.max(1, quantity - 1))
   const inc = () => onQuantity(Math.min(Math.max(maxQuantity, 1), 99, quantity + 1))
@@ -67,7 +70,9 @@ export default function PurchasePicker({
       <section className="px-5 pt-6">
         <p className="text-[13px] font-medium tracking-[-0.03em] text-[#1A1719] dark:text-[#F3EFF1] mb-2">옵션</p>
 
-        {options.length > 0 ? (
+        {matrix ? (
+          <OptionMatrixPicker matrix={matrix} selectedOptionId={selectedOptionId} onSelectOption={onSelectOption} />
+        ) : options.length > 0 ? (
           <div className="flex flex-col gap-2">
             {options.map((opt) => {
               const soldOut = isSoldOut(opt)
@@ -149,7 +154,9 @@ export default function PurchasePicker({
   return (
     <section className="px-5 py-5">
       <p className="text-[13px] font-medium text-gray-900 dark:text-white mb-3">{t('productDetail.optionSelect')}</p>
-      {options.length > 0 ? (
+      {matrix ? (
+        <OptionMatrixPicker matrix={matrix} selectedOptionId={selectedOptionId} onSelectOption={onSelectOption} />
+      ) : options.length > 0 ? (
         <div className="space-y-2">
           {options.map((opt) => {
             const soldOut = isSoldOut(opt)
