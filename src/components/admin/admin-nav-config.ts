@@ -177,6 +177,7 @@ export const NAV_GROUPS: NavGroup[] = [
       { path: '/admin/returns',          label: '반품 검수',     icon: RotateCcw },
       // 🧭 2026-08-16 (고아 라우트 등재): 송장 일괄 등록도 주문 운영 실무인데 nav 에 없어 URL 전용이었다.
       { path: '/admin/kt-alpha',         label: 'KT Alpha (교환권)', icon: Gift },
+      { path: '/admin/external-supply',  label: '외부 공급처 (온다)', icon: Building2 }, // 🔌 2026-12-14 바깥 회사 상품 받아 두기(손님 노출 전)
       { path: '/admin/voucher-orders',   label: 'KT 발송 추적',  icon: Send },
       { path: '/admin/voucher-transactions', label: '교환권 거래', icon: Ticket },
       { path: '/admin/banners',          label: '배너 관리',     icon: Image },
