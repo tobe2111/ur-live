@@ -23,6 +23,7 @@ import { SELLER_TAB_GROUPS } from '@/components/seller/seller-tab-groups'
 import { readSellerStatus, shouldHideAdsDbNav } from '@/shared/seller-approval'
 import { SELLER_PRIMARY_NAV, activePrimaryKey, isCoveredByPrimary, type SellerPrimaryKey } from '@/components/seller/seller-primary-nav'
 import type { CommandItem } from '@/components/dashboard/CommandPalette'
+import { useSellerShipsFlag } from './useSellerShipsFlag'
 
 /** 사이드바 상단 파란 CTA 가 가리키는 곳. 메뉴가 아니라 '할 일'이라 모양이 다르다. */
 export const SIDEBAR_CTA_PATH = '/seller/meal-voucher/new'
@@ -42,12 +43,15 @@ export function useSellerNavModel() {
   //   user 세션 의존 항목(/host·/u/me/earnings)은 user_id 가 있을 때만 — 없으면 클릭 시 /login 으로 튕긴다.
   const hasUserSession = typeof window !== 'undefined' && !!localStorage.getItem('user_id')
   const sellerStatus = readSellerStatus()
+  // 📦 2026-12-14: 「택배 상품」 은 택배 상품을 가진 매장(브랜드)에게만.
+  const ships = useSellerShipsFlag()
   const filteredNavGroups: NavGroup[] = NAV_GROUPS
     .filter(group => !group.hideFor?.includes(sellerType))
     .map(group => ({
       ...group,
       items: group.items.filter(item => {
         if (item.hideFor?.includes(sellerType)) return false
+        if (item.shippingOnly && !ships) return false
         const itemMode = item.mode || 'common'
         if (LIVE_COMMERCE_SUSPENDED) {
           if (itemMode === 'live') return false

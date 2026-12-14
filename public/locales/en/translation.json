@@ -2575,7 +2575,8 @@
       "notifyGuide": "Alerts & guide",
       "operatingSummary": "Operating summary",
       "storeInfo": "Store info",
-      "plusFriendGuide": "Add KakaoTalk channel"
+      "plusFriendGuide": "Add KakaoTalk channel",
+      "shippingProducts": "Shipping products"
     },
     "bundlesSubtitle": "Bundle multiple products for set-discount sales",
     "bundleCreate": "Create Bundle",

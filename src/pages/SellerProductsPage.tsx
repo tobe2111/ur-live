@@ -35,35 +35,21 @@ export default function SellerProductsPage() {
   const navigate = useNavigate()
   const [deleting, setDeleting] = useState<number | null>(null)
   const [showBulkUpload, setShowBulkUpload] = useState(false)
-  const [activeTab, setActiveTab] = useState<'my' | 'supply'>('my')
   // 🔗 2026-07-02 (대표 #2 — 온라인 상품 판매 ↔ 이용권 철저 분리): '내 상품' 안에서 종류 구분.
   const [myKind, setMyKind] = useState<'product' | 'voucher'>('product')
   // 🛡️ 2026-06-03 Tier2(대시보드): 수동 Promise.allSettled → useApiQuery 2개(transform 은 select 에서).
   const productsQ = useApiQuery<Product[]>(['seller', 'products-mine'], '/api/seller/products', {
     select: (r: any) => (r?.success ? (r.data || []).filter((p: Product & { is_supply_product?: boolean }) => !p.is_supply_product) : []),
   })
-  const supplyQ = useApiQuery<Product[]>(['seller', 'products-supply'], '/api/supply/products', {
-    select: (r: any) => {
-      if (!r?.success) return []
-      const d = r.data
-      const items = Array.isArray(d) ? d : d?.items || []
-      return items.filter((p: Record<string, unknown>) => String(p.request_status || '').toUpperCase() === 'APPROVED')
-        .map((p: Record<string, unknown>) => ({
-          id: p.id, name: p.name, description: p.description || '',
-          price: p.retail_price || p.price, stock: p.stock || 0,
-          image_url: p.image_url || '', is_active: 1, category: p.category || '',
-        } as unknown as Product))
-    },
-  })
+  // 🧨 2026-12-14: '공급 상품' 탭 제거 — 도매몰 철거(2026-10-11)로 그 탭이 부르던 도매 상품 API 가 404 였다(라이브 실측).
   const products = productsQ.data ?? []
-  const supplyProducts = supplyQ.data ?? []
   // 🔗 2026-07-02 (#2): 온라인 상품(쇼핑몰) vs 이용권(오프라인 카테고리) 분리 — SSOT isVoucherCategory.
   const myOnline = products.filter(p => !isVoucherCategory(p.category || ''))
   const myVouchers = products.filter(p => isVoucherCategory(p.category || ''))
-  const displayList = activeTab === 'supply' ? supplyProducts : (myKind === 'voucher' ? myVouchers : myOnline)
-  const loading = productsQ.isLoading || supplyQ.isLoading
+  const displayList = myKind === 'voucher' ? myVouchers : myOnline
+  const loading = productsQ.isLoading
   const error = productsQ.isError ? t('seller.productListLoadFailed') : ''
-  const loadProducts = () => { productsQ.refetch(); supplyQ.refetch() }
+  const loadProducts = () => { productsQ.refetch() }
 
   useEffect(() => {
     if (!localStorage.getItem('seller_token')) navigate('/seller/login')
@@ -193,29 +179,9 @@ export default function SellerProductsPage() {
           </div>
         )}
 
-        {/* 탭: 내 상품 / 공급 상품 */}
-        <div className="mb-4 inline-flex gap-1 rounded-xl border border-gray-200 bg-white p-1">
-          <button
-            onClick={() => setActiveTab('my')}
-            className={`px-4 py-1.5 text-xs font-semibold rounded-lg transition-colors ${
-              activeTab === 'my' ? 'bg-brand-tint text-brand-text' : 'text-gray-500 hover:text-gray-900'
-            }`}
-          >
-            {t('seller.myProducts')} <span className="ml-1 opacity-70">{products.length}</span>
-          </button>
-          <button
-            onClick={() => setActiveTab('supply')}
-            className={`px-4 py-1.5 text-xs font-semibold rounded-lg transition-colors ${
-              activeTab === 'supply' ? 'bg-brand-tint text-brand-text' : 'text-gray-500 hover:text-gray-900'
-            }`}
-          >
-            {t('seller.supplyProductsTab')} <span className="ml-1 opacity-70">{supplyProducts.length}</span>
-          </button>
-        </div>
-
         {/* 🔗 2026-07-02 (대표 #2 — 온라인 상품 ↔ 이용권 철저 분리): '내 상품' 종류 서브탭.
             온라인 상품(쇼핑몰)이 주인공, 이용권은 부가 채널로 명확히 구분. */}
-        {activeTab === 'my' && (
+        {(
           <div className="mb-4 inline-flex gap-1 rounded-xl border border-gray-200 bg-white p-1">
             <button
               onClick={() => setMyKind('product')}
