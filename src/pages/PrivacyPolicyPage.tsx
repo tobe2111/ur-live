@@ -299,7 +299,7 @@ export default function PrivacyPolicyPage() {
                     <p>연락처: privacy@anthropic.com</p>
                     <p>이전 항목: 고객이 남긴 문의 내용</p>
                     <p>이용 목적: 문의 내용 자동 분류(상담 접수 처리)</p>
-                    <p>보유·이용 기간: 분류 처리 후 Anthropic 정책에 따른 기간(최대 30일) 안에 삭제</p>
+                    <p>보유·이용 기간: 분류 처리 후 Anthropic 정책에 따른 보관 기간이 지나면 삭제</p>
                   </div>
 
                   <div className="bg-gray-50 dark:bg-[#1D1F29] rounded-lg p-4">
