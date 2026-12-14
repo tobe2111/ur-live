@@ -271,10 +271,14 @@ export const HOME_TPL = {
 } as const
 
 export function msgRequestNew(categoryLabel: string, summary: string, date: string): string {
-  const message = `[유어딜] 새 ${categoryLabel || '-'} 요청
+  // 🔁 2026-12-14 카카오 반려("'요청' 타이틀이 광범위") → 고정 제목·수신 이유·변수 라벨을 넣어 재심사. SENS 등록 본문과 글자까지 같아야 한다.
+  const message = `[유어딜] 생활 서비스 견적 요청 도착
 
-${summary || '-'}
-희망 날짜: ${date || '-'}
+사장님이 신청하신 생활 서비스 요청 받기 지역·업종에 새 견적 요청이 들어왔습니다.
+
+· 서비스: ${categoryLabel || '-'}
+· 요청 내용: ${summary || '-'}
+· 희망 날짜: ${date || '-'}
 
 먼저 견적을 보낸 ${MAX_QUOTES_PER_REQUEST}명까지만 참여할 수 있습니다.
 아래 [요청 보기]에서 확인해 주세요.`
@@ -282,12 +286,19 @@ ${summary || '-'}
 }
 
 export function msgQuoteArrived(proName: string, categoryLabel: string, priceText: string): string {
-  const message = `[유어딜] ${proName || '-'}에서 견적을 보냈습니다
+  // 🔁 2026-12-14 카카오 반려(다발성 메시지) → 수신 이유·변수 라벨·"도착할 때마다 발송" 고정 문장을 넣어 재심사. SENS 등록 본문과 글자까지 같아야 한다.
+  const message = `[유어딜] 요청하신 견적 도착 안내
 
-${categoryLabel || '-'} 요청 · ${priceText || '-'}
+고객님이 유어딜에서 요청하신 견적이 도착했습니다.
+
+· 업체명: ${proName || '-'}
+· 요청 서비스: ${categoryLabel || '-'}
+· 견적 금액: ${priceText || '-'}
 
 받은 견적을 비교하고 마음에 드는 곳을 골라 주세요.
-고르기 전에는 연락처가 공개되지 않습니다.`
+고르기 전에는 연락처가 공개되지 않습니다.
+
+이 메시지는 고객님이 요청하신 견적이 도착할 때마다 발송됩니다.`
   return message
 }
 

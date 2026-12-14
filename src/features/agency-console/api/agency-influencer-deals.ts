@@ -193,6 +193,7 @@ export async function dealPctForDisplay(DB: D1Database, sellerId: number, produc
 
 /** 알림톡·앱 알림 문안(사장님) — 검수 신청서와 같은 문장이어야 한다(docs/alimtalk-register-list.md). */
 export function msgAgencyDealApproval(v: { store: string; agency: string; influencer: string; pct: number; fee: number; budget: number }): string {
-  const budgetLine = v.budget > 0 ? `동의하신 총 마케팅 비용 상한: ${v.budget}% (에이전시 수수료 ${v.fee}% 포함)` : '총 마케팅 비용 상한: 정하지 않음'
-  return `[유어딜] 소개비 승인 요청\n\n${v.store} 사장님, ${v.agency} 에이전시가 ${v.influencer}님에게 소개비 ${v.pct}%를 제안했어요.\n${budgetLine}\n\n상한을 넘는 제안이라 사장님 승인이 필요해요. 승인하기 전에는 소개비가 붙지 않아요.`
+  // 🔁 2026-12-14 카카오 반려(수신자 행동 문구 없음) → 수신 이유·변수 라벨을 넣어 재심사. SENS 등록 본문과 글자까지 같아야 한다.
+  const budgetText = v.budget > 0 ? `${v.budget}% (에이전시 수수료 ${v.fee}% 포함)` : '정하지 않음'
+  return `[유어딜] 소개비 승인 요청\n\n사장님이 에이전시에 매장 운영을 맡기며 동의하신 마케팅 비용 상한을 넘는 소개비 제안이 있어 안내드립니다.\n\n· 매장명: ${v.store}\n· 에이전시: ${v.agency}\n· 인플루언서: ${v.influencer}\n· 제안 소개비: ${v.pct}%\n· 비용 상한: ${budgetText}\n\n승인하기 전에는 소개비가 붙지 않아요. 아래 [승인하러 가기]에서 확인해 주세요.`
 }
