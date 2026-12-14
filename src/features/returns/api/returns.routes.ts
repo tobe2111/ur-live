@@ -24,7 +24,7 @@ import { splitPartialRefund } from '@/features/group-buy/api/partial-deal';
 import { createDashboardNotification } from '@/features/notifications/api/dashboard-notifications.routes';
 import { swallow } from '@/worker/utils/swallow';
 import { intParam } from '@/shared/pagination'
-import { parsePickup, isEmptyPickup, canRequestReturn } from '../../../shared/pickup';
+import { parsePickup, isEmptyPickup, canRequestReturn } from '../../../shared/pickup'; import { isPurchaseConfirmed } from '../../../shared/purchase-confirm';
 import { getSupplyMeta } from '../../../worker/utils/product-supply-meta';
 import { orderHasGiftedVoucher, GIFTED_REFUND_BLOCKED, orderHasPendingGift, GIFT_PENDING_REFUND_BLOCKED } from '../../../worker/utils/voucher-gift'; // 🎁 2026-10-11 "받은 뒤엔 환불 막기"(대표 결정) — 선물로 넘긴 이용권 주문은 환불 요청 불가
 const returnsRoutes = new Hono<{ Bindings: Env }>();
@@ -102,9 +102,9 @@ returnsRoutes.post('/request', rateLimit({ action: 'return_request', max: 10, wi
 
   // 1. 주문 조회 + 소유자 확인
   const order = await DB.prepare(
-    'SELECT id, order_number, user_id, seller_id, status, total_amount, delivered_at FROM orders WHERE id = ?'
+    'SELECT id, order_number, user_id, seller_id, status, total_amount, delivered_at, settlement_status FROM orders WHERE id = ?'
   ).bind(body.order_id).first<{
-    id: number;
+    id: number; settlement_status?: string | null;
     order_number: string;
     user_id: string;
     seller_id: number | null;
@@ -139,7 +139,7 @@ returnsRoutes.post('/request', rateLimit({ action: 'return_request', max: 10, wi
   // 🎟️ 2026-10-01 이용권 주문 = 발급된 `vouchers` 로 센다(실패 시 undefined → 종전 판정).
   const vRow = await DB.prepare("SELECT COUNT(*) AS total, SUM(CASE WHEN status = 'unused' THEN 1 ELSE 0 END) AS unused FROM vouchers WHERE order_id = ?").bind(order.id).first<{ total: number | null; unused: number | null }>().catch(() => null);
   const voucher = Number(vRow?.total) > 0 ? { total: Number(vRow?.total), unused: Number(vRow?.unused) || 0 } : undefined;
-  const elig = canRequestReturn({ status: String(order.status || ''), isPickup, basisIso, nowMs: Date.now(), voucher });
+  const elig = canRequestReturn({ status: String(order.status || ''), isPickup, basisIso, nowMs: Date.now(), voucher, purchaseConfirmed: isPurchaseConfirmed(order) });
   if (!elig.ok) return c.json({ success: false, error: elig.error }, 400);
   if (voucher && await orderHasGiftedVoucher(DB, order.id)) return c.json({ success: false, error: GIFTED_REFUND_BLOCKED, code: 'GIFTED' }, 400); if (voucher && await orderHasPendingGift(DB, order.id)) return c.json({ success: false, error: GIFT_PENDING_REFUND_BLOCKED, code: 'GIFT_PENDING' }, 409); // 🎁 2026-10-12 선물 중이면 먼저 회수
 

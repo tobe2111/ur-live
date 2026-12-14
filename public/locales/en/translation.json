@@ -763,7 +763,8 @@
     "cancelError": "An error occurred during cancellation.",
     "tabCart": "Cart",
     "tabOrders": "Orders",
-    "filterAll": "All"
+    "filterAll": "All",
+    "returnsLink": "Returns & exchanges"
   },
   "giftClaim": {
     "errorAddressInvalid": "Please enter your address correctly",
@@ -4862,7 +4863,10 @@
     "emptyGroupbuyTitle": "No pass purchases yet",
     "useInMyVouchers": "Use it in My Passes",
     "useInMyGifticons": "Use it in My Gift Vouchers",
-    "statusFilter": "Order status"
+    "statusFilter": "Order status",
+    "statusPurchaseConfirmed": "Purchase confirmed",
+    "receipt": "Receipt",
+    "receiptFail": "Couldn't load the receipt"
   },
   "welcomeOnboarding": {
     "skip": "Skip",

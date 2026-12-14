@@ -19,6 +19,8 @@ import { secretEquals } from '@/worker/utils/secret-compare';
 import { OrderRepository } from '../repositories/OrderRepository';
 import { requireAuth, getCurrentUser } from '@/worker/middleware/auth';
 import { rateLimit } from '@/worker/middleware/rate-limit';
+import { canConfirmPurchase, isPurchaseConfirmed } from '@/shared/purchase-confirm';
+import { tossGetPayment } from '@/worker/utils/toss-payments';
 
 type Bindings = {
   DB: D1Database;
@@ -27,6 +29,7 @@ type Bindings = {
   FIREBASE_PRIVATE_KEY: string;
   FIREBASE_CLIENT_EMAIL: string;
   DELIVERY_TRACKER_API_KEY?: string;
+  TOSS_SECRET_KEY?: string;
   /**
    * 🛡️ 2026-04-22 배치 120 (TD-008): fail-closed — 이 secret 없으면 cron
    *   엔드포인트가 500 반환. Dashboard/wrangler 로 반드시 세팅 필요.
@@ -192,6 +195,42 @@ ordersRoutes.get('/:id/tracking', cors(), requireAuth(), async (c) => {
 });
 
 /**
+ * GET /api/orders/:id/receipt
+ * 🧾 2026-12-14 카드 영수증 — 결제 직후 성공 화면에서만 보이던 영수증을 주문 내역에서 다시 연다.
+ * 영수증 주소는 저장하지 않는다(새 컬럼 X) — 누를 때 Toss 결제 조회로 받는다(SSOT helper 호출만).
+ */
+ordersRoutes.get('/:id/receipt', cors(), rateLimit({ action: 'order_receipt', max: 30, windowSec: 60 }), requireAuth(), async (c) => {
+  const { DB } = c.env;
+  const authUser = getCurrentUser(c);
+  if (!authUser) return c.json({ success: false, error: 'Unauthorized' }, 401);
+  const rawId = c.req.param('id') ?? '';
+  if (!/^\d+$/.test(rawId)) return c.json({ success: false, error: 'Invalid order ID' }, 400);
+  const order = await DB.prepare(
+    'SELECT id, user_id, seller_id, toss_payment_key, payment_key, payment_method FROM orders WHERE id = ?'
+  ).bind(Number(rawId)).first<{ id: number; user_id: number | null; seller_id: number | null; toss_payment_key: string | null; payment_key: string | null; payment_method: string | null }>();
+  if (!order) return c.json({ success: false, error: '주문을 찾을 수 없습니다' }, 404);
+  if (authUser.type === 'user') {
+    const dbUserId = await getUserDbIdFromFirebaseUid(DB, String(authUser.id));
+    if (order.user_id !== dbUserId) return c.json({ success: false, error: 'Forbidden' }, 403);
+  } else if (authUser.type === 'seller') {
+    if (String(order.seller_id) !== String(authUser.id)) return c.json({ success: false, error: 'Forbidden' }, 403);
+  } else if (authUser.type !== 'admin') {
+    return c.json({ success: false, error: 'Forbidden' }, 403);
+  }
+  const key = order.toss_payment_key || order.payment_key;
+  if (!key || order.payment_method === 'deal_points') {
+    return c.json({ success: false, code: 'NO_CARD_RECEIPT', error: '카드로 결제한 주문만 영수증이 있어요' }, 404);
+  }
+  if (!c.env.TOSS_SECRET_KEY) return c.json({ success: false, error: '영수증을 불러올 수 없습니다' }, 503);
+  const r = await tossGetPayment(key, c.env.TOSS_SECRET_KEY.replace(/^\uFEFF/, '').trim());
+  const url = r.success ? r.data.receipt?.url : undefined;
+  if (!url || !/^https:\/\//.test(url)) {
+    return c.json({ success: false, code: 'RECEIPT_UNAVAILABLE', error: '영수증을 불러오지 못했어요. 잠시 뒤 다시 시도해 주세요' }, 502);
+  }
+  return c.json({ success: true, data: { url } });
+});
+
+/**
  * POST /api/orders/:id/confirm
  * 구매확정: 유저가 직접 배송완료 처리 (배송중 상태에서만 가능)
  */
@@ -217,16 +256,26 @@ ordersRoutes.post('/:id/confirm', cors(), rateLimit({ action: 'order_confirm', m
     return c.json({ success: false, error: 'Forbidden' }, 403);
   }
 
-  if (!['SHIPPING'].includes(order.status)) {
-    return c.json({ success: false, error: '배송중 상태에서만 구매확정이 가능합니다.' }, 400);
+  // 📦 2026-12-14 배송완료 ≠ 구매확정(shared/purchase-confirm.ts) — 배송완료(추적이 잡은 것)에서도 확정할 수 있다.
+  if (!canConfirmPurchase(order)) {
+    return c.json({ success: false, error: isPurchaseConfirmed(order) ? '이미 구매확정된 주문입니다.' : '배송중이거나 배송완료된 주문만 구매확정할 수 있습니다.' }, 400);
   }
-
-  await DB.prepare(`
-    UPDATE orders
-    SET status = 'DELIVERED', delivered_at = datetime('now'),
-        settlement_status = 'confirmed', updated_at = datetime('now')
-    WHERE id = ? AND status IN ('SHIPPING')
-  `).bind(id).run();
+  const wasShipping = String(order.status).toUpperCase() === 'SHIPPING';
+  // CAS — 같은 버튼 두 번·자동 확정과 겹쳐도 한 번만 바뀐다.
+  const upd = wasShipping
+    ? await DB.prepare(`
+        UPDATE orders
+        SET status = 'DELIVERED', delivered_at = COALESCE(delivered_at, datetime('now')),
+            settlement_status = 'confirmed', updated_at = datetime('now')
+        WHERE id = ? AND status = 'SHIPPING'
+      `).bind(id).run()
+    : await DB.prepare(`
+        UPDATE orders SET settlement_status = 'confirmed', updated_at = datetime('now')
+        WHERE id = ? AND status = 'DELIVERED' AND COALESCE(settlement_status, '') NOT IN ('confirmed', 'completed')
+      `).bind(id).run();
+  if ((upd.meta?.changes ?? 0) === 0) {
+    return c.json({ success: true, data: { message: '이미 구매확정된 주문입니다.' } });
+  }
 
   // 셀러 정산 알림
   try {
@@ -239,7 +288,7 @@ ordersRoutes.post('/:id/confirm', cors(), rateLimit({ action: 'order_confirm', m
     // 유저에게 배송 완료 인앱 알림
     if (order.user_id) {
       const { notifyUser } = await import('../../../lib/notifications');
-      await notifyUser(DB, String(order.user_id), 'order_status', '\u2705 배송이 완료되었습니다. 상품을 확인해주세요!', `주문번호: ${orderInfo?.order_number || id}`, '/my-orders');
+      await notifyUser(DB, String(order.user_id), 'order_status', '\u2705 구매확정이 완료되었습니다.', `주문번호: ${orderInfo?.order_number || id}`, '/my-orders');
     }
   } catch {} // fire and forget
 

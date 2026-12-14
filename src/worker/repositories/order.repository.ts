@@ -721,8 +721,8 @@ export class OrderRepository {
       .run();
   }
 
-  private mapOrder(row: Record<string, unknown>, items: Record<string, unknown>[]): Order {
-    return {
+  private mapOrder(row: Record<string, unknown>, items: Record<string, unknown>[]): Order { // 📦 2026-12-14 courier(카드 송장 줄이 이걸 본다 — 없어서 한 번도 안 떴다) · settlement_status(구매확정 판정). Order 타입은 Toss 잠금 파일.
+    const mapped: Order & { courier?: string; settlement_status?: string } = { courier: row['courier'] ? String(row['courier']) : undefined, settlement_status: row['settlement_status'] ? String(row['settlement_status']) : undefined,
       id: String(row['id'] ?? ''),
       order_number: String(row['order_number'] ?? ''),
       user_id: String(row['user_id'] ?? ''),
@@ -776,6 +776,6 @@ export class OrderRepository {
         deal_only: item['deal_only'] != null ? Number(item['deal_only']) : undefined,
         group_buy_status: item['group_buy_status'] != null ? String(item['group_buy_status']) : undefined,
       } satisfies OrderItem)),
-    };
+    }; return mapped;
   }
 }

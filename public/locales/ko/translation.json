@@ -763,7 +763,8 @@
     "cancelError": "주문 취소 중 오류가 발생했습니다.",
     "tabCart": "장바구니",
     "tabOrders": "주문내역",
-    "filterAll": "전체"
+    "filterAll": "전체",
+    "returnsLink": "반품·교환 내역"
   },
   "giftClaim": {
     "errorAddressInvalid": "주소를 정확히 입력해주세요",
@@ -4862,7 +4863,10 @@
     "emptyGroupbuyTitle": "이용권 구매 내역이 없습니다",
     "useInMyVouchers": "'내 이용권'에서 사용하세요",
     "useInMyGifticons": "'내 교환권'에서 사용하세요",
-    "statusFilter": "주문 상태"
+    "statusFilter": "주문 상태",
+    "statusPurchaseConfirmed": "구매확정",
+    "receipt": "영수증",
+    "receiptFail": "영수증을 불러오지 못했어요"
   },
   "welcomeOnboarding": {
     "skip": "건너뛰기",

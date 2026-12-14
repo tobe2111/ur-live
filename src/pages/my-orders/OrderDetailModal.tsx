@@ -17,6 +17,8 @@ import TrackingModal from '@/components/shipping/TrackingModal'
 import type { Order, OrderItem } from '@/types/order'
 import { orderItemLineTotal } from '@/types/order'
 import { getOrderKind } from '@/shared/order-type'
+import { isPurchaseConfirmed } from '@/shared/purchase-confirm'
+import api from '@/lib/api'
 
 interface Props {
   order: Order
@@ -40,6 +42,30 @@ export default function OrderDetailModal({ order, onClose, onCancel, onHide }: P
   const shippingFee = isProduct ? (order.shipping_fee ?? 0) : 0
   const discountAmount = order.discount_amount ?? 0
   const totalAmount = order.total_amount ?? order.amount ?? 0
+  // 🧾 카드(Toss) 결제만 영수증이 있다 — 딜 결제·취소된 주문 중 미결제는 없다.
+  const hasCardReceipt = !!(order.toss_payment_key || order.payment_key) && order.payment_method !== 'deal_points'
+  const [receiptLoading, setReceiptLoading] = useState(false)
+  async function openReceipt() {
+    // 팝업 차단을 피하려고 누르는 순간 빈 창을 먼저 열고, 주소를 받으면 그 창을 보낸다.
+    const win = window.open('', '_blank')
+    setReceiptLoading(true)
+    try {
+      const res = await api.get(`/api/orders/${order.id}/receipt`)
+      const url = res.data?.data?.url as string | undefined
+      if (url && /^https:\/\//.test(url)) {
+        if (win) { win.opener = null; win.location.href = url } else window.location.href = url
+      } else {
+        win?.close()
+        toast.error(t('ordersTab.receiptFail', { defaultValue: '영수증을 불러오지 못했어요' }))
+      }
+    } catch (e: unknown) {
+      win?.close()
+      const msg = (e as { response?: { data?: { error?: string } } })?.response?.data?.error
+      toast.error(msg || t('ordersTab.receiptFail', { defaultValue: '영수증을 불러오지 못했어요' }))
+    } finally {
+      setReceiptLoading(false)
+    }
+  }
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 ur-veil" onClick={onClose} role="presentation">
@@ -190,6 +216,8 @@ export default function OrderDetailModal({ order, onClose, onCancel, onHide }: P
                   { label: t('orderDetail.stepPrepare', { defaultValue: '상품준비' }), done: ['SHIPPING', 'DELIVERED', 'DONE'].some(s => status?.includes(s)) || !!order.tracking_number },
                   { label: t('orderDetail.stepShipping', { defaultValue: '배송중' }), done: ['SHIPPING'].some(s => status?.includes(s)) || status === 'DELIVERED' },
                   { label: t('orderDetail.stepDelivered', { defaultValue: '배송완료' }), done: status === 'DELIVERED' },
+                  // 📦 2026-12-14 배송완료 ≠ 구매확정 — 마지막 칸을 따로 둔다(shared/purchase-confirm.ts).
+                  { label: t('ordersTab.statusPurchaseConfirmed', { defaultValue: '구매확정' }), done: status === 'DELIVERED' && isPurchaseConfirmed(order as { settlement_status?: string | null }) },
                 ]
                 return (
                   <div className="pt-3 border-t border-line">
@@ -273,6 +301,20 @@ export default function OrderDetailModal({ order, onClose, onCancel, onHide }: P
                 <div className="flex justify-between">
                   <span className="text-gray-500 dark:text-gray-400">{t('orderDetail.paymentMethod', { defaultValue: '결제수단' })}</span>
                   <span className="font-medium text-gray-900 dark:text-white">{order.payment_method}</span>
+                </div>
+              )}
+              {/* 🧾 2026-12-14 카드 영수증 — 결제 직후 화면에서만 보이던 것을 여기서 다시 연다(서버가 Toss 조회). */}
+              {hasCardReceipt && (
+                <div className="flex justify-end">
+                  <button
+                    type="button"
+                    onClick={openReceipt}
+                    disabled={receiptLoading}
+                    className="text-[13px] font-medium text-brand-text hover:opacity-60 transition-opacity flex items-center gap-1 disabled:opacity-40"
+                  >
+                    {t('ordersTab.receipt', { defaultValue: '영수증' })}
+                    <ChevronRight className="h-3.5 w-3.5" />
+                  </button>
                 </div>
               )}
             </div>

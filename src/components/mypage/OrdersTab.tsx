@@ -12,6 +12,7 @@ import { orderItemLineTotal } from '@/types/order'
 import { formatNumber } from '@/utils/format'
 import { cfImage, cfImageOnError } from '@/utils/cf-image'
 import { getOrderKind, type OrderKind } from '@/shared/order-type'
+import { canConfirmPurchase, isPurchaseConfirmed } from '@/shared/purchase-confirm'
 import { SHOPPING_TAB_HIDDEN } from '@/shared/feature-flags'
 import { Select } from '@/components/ui/select'
 
@@ -64,7 +65,7 @@ type KindFilter = 'all' | OrderKind
  *   즉 `취소/환불` · `구매완료` · `배송중` · `상품준비중` 이 **픽셀 단위로 같은 회색**이었고,
  *   에러가 없어 아무도 신고하지 않았다. 의미 색은 중화를 통과하는 `tone-*` 뿐이다.
  */
-function getStatusInfo(status: string, kind: OrderKind, t: TFunction): { label: string; cls: string } {
+function getStatusInfo(status: string, kind: OrderKind, t: TFunction, confirmed = false): { label: string; cls: string } {
   const s = (status || '').toLowerCase()
   if (s === 'cancelled' || s === 'refunded') {
     return { label: t('ordersTab.statusCancelled', { defaultValue: '취소/환불' }), cls: 'text-tone-bad' }
@@ -78,7 +79,10 @@ function getStatusInfo(status: string, kind: OrderKind, t: TFunction): { label: 
       return { label: t('ordersTab.statusShipping', { defaultValue: '배송중' }), cls: 'text-tone-info' }
     case 'delivered':
     case 'done':
-      return { label: t('ordersTab.statusDelivered', { defaultValue: '배송완료' }), cls: 'text-tone-ok' }
+      // 📦 2026-12-14 배송완료 ≠ 구매확정 — 확정된 주문만 '구매확정' 이라 쓴다(shared/purchase-confirm.ts).
+      return confirmed
+        ? { label: t('ordersTab.statusPurchaseConfirmed', { defaultValue: '구매확정' }), cls: 'text-tone-ok' }
+        : { label: t('ordersTab.statusDelivered', { defaultValue: '배송완료' }), cls: 'text-tone-ok' }
     case 'preparing':
       return { label: t('ordersTab.statusPreparing', { defaultValue: '상품준비중' }), cls: 'text-tone-warn' }
     default:
@@ -345,11 +349,13 @@ function OrderCard({
   onSellerContact: (o: Order) => void
   t: TFunction
 }) {
-  const status = getStatusInfo(order.status, kind, t)
+  const confirmed = isPurchaseConfirmed(order as { settlement_status?: string | null })
+  const status = getStatusInfo(order.status, kind, t, confirmed)
   const s = (order.status || '').toLowerCase()
   const canCancel  = ['pending', 'paid', 'confirmed', 'done'].includes(s)
-  const canConfirm = s === 'shipping' && !!onConfirmOrder
-  const canReturn  = kind === 'product' && ['delivered', 'done'].includes(s) && !!onRequestReturn && !returnStatus
+  // 📦 2026-12-14 배송완료(추적이 잡은 것)에서도 확정 버튼이 남는다 — 종전엔 배송중에만 떠서 추적이 먼저 잡으면 확정할 길이 없었다.
+  const canConfirm = kind === 'product' && canConfirmPurchase(order as { status?: string; settlement_status?: string | null }) && !returnStatus && !!onConfirmOrder
+  const canReturn  = kind === 'product' && ['delivered', 'done'].includes(s) && !confirmed && !!onRequestReturn && !returnStatus
   const orderNum = order.order_number ?? String(order.id)
   const items = Array.isArray(order.items) ? order.items : []
   const hasTracking = kind === 'product' && !!order.courier && !!order.tracking_number
