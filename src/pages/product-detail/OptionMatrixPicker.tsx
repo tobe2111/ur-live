@@ -70,7 +70,7 @@ export default function OptionMatrixPicker({ matrix, selectedOptionId, onSelectO
       </div>
       {chosen && (
         <p className="text-[13px] text-gray-900 dark:text-white">
-          {String(chosen.option_value).split(OPTION_AXIS_SEP).join(' · ')}
+          {String(chosen.option_value).split(OPTION_AXIS_SEP).join(', ')}
           {!!chosen.price_adjustment && (
             <span className="ml-2 text-gray-500 dark:text-gray-400">
               {chosen.price_adjustment > 0 ? '+' : '−'}{formatNumber(Math.abs(chosen.price_adjustment))}원
