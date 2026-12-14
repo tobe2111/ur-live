@@ -28,6 +28,9 @@ export const TEST_STORES: ReadonlyArray<{ id: number; name: string }> = [
   { id: 26, name: '달빛한스푼' },
 ]
 
+/** 비교용 — 글자·숫자만 남긴다(한글 포함). */
+export const normName = (v: unknown): string => String(v ?? '').replace(/[^\p{L}\p{N}]/gu, '')
+
 const REASON = '대표 시험 매장의 가짜 정산 없애기 (2026-12-14 대표 지시)'
 
 export interface VoidResult {
@@ -40,8 +43,12 @@ export interface VoidResult {
 export async function voidTestStoreSettlements(DB: D1Database): Promise<VoidResult[]> {
   const out: VoidResult[] = []
   for (const s of TEST_STORES) {
-    const seller = await DB.prepare('SELECT name FROM sellers WHERE id = ?').bind(s.id).first<{ name: string | null }>()
-    if (!seller || !String(seller.name ?? '').includes(s.name)) {
+    // 이름은 `name` 또는 `business_name` 어느 쪽에든 있을 수 있고, 운영 메일엔 '홍대(돈까스)' 처럼 괄호가 섞여 나온다
+    //   → 공백·괄호·기호를 뺀 글자끼리 비교한다.
+    const seller = await DB.prepare('SELECT name, business_name FROM sellers WHERE id = ?').bind(s.id)
+      .first<{ name: string | null; business_name: string | null }>()
+    const want = normName(s.name)
+    if (!seller || ![seller.name, seller.business_name].some((n) => normName(n).includes(want))) {
       out.push({ store: s.id, status: 'skipped', voided: 0, note: `매장 이름이 '${s.name}' 가 아님` })
       continue
     }
