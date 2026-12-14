@@ -39,6 +39,7 @@ const BLOCKED_ON_PURPOSE: Record<string, string> = {
   '/api/seller/gb/12': '택배 상품 기간 한정 특가 = 가격 결정(사장님 몫). 수정 화면이 에이전시 좌석에겐 칸을 안 그린다(2026-12-13).',
   '/api/seller/gb/12/influencers': '인플루언서 전용 특가 = 가격·소개 딜 결정(사장님 몫). 위와 같다.',
   '/api/seller/gb/12/influencers/12': '위와 같다.',
+  '/api/seller/gb/12/search-visibility': '상품별 외부 검색 노출 = 사장님 결정. 패널이 에이전시 좌석에겐 안 그린다(2026-12-14).',
 }
 
 function agencyScreens(): RegExp[] {

@@ -1,5 +1,5 @@
 import { useTranslation } from '@/lib/i18n-lite'
-import { useState, useEffect, lazy, Suspense } from 'react'; const StayManagePanel = lazy(() => import('./seller-product-edit/StayManagePanel')); const ShippingDealPanel = lazy(() => import('./seller-product-edit/ShippingDealPanel')) // 🏨 숙소면 객실·달력·정책(2026-11-03 수정 화면 하나로) · 📦 택배 상품이면 기간 한정 특가·인플루언서 전용 특가(2026-12-13)
+import { useState, useEffect, lazy, Suspense } from 'react'; const StayManagePanel = lazy(() => import('./seller-product-edit/StayManagePanel')); const ShippingDealPanel = lazy(() => import('./seller-product-edit/ShippingDealPanel')); const SearchVisibilityPanel = lazy(() => import('./seller-product-edit/SearchVisibilityPanel')) // 🏨 숙소면 객실·달력·정책(2026-11-03 수정 화면 하나로) · 📦 택배 상품이면 기간 한정 특가·인플루언서 전용 특가(2026-12-13)
 import { useNavigate, useParams } from 'react-router-dom'
 import api from '@/lib/api'
 import { confirmPriceChange } from '@/pages/seller-product-edit/confirm-price-change'
@@ -593,7 +593,7 @@ export default function SellerProductEditPage() {
               </div>
             </div>
           </div>
-        </form>{formData.category === 'stay_voucher' && <div className="mt-6"><Suspense fallback={null}><StayManagePanel productId={Number(id)} /></Suspense></div>}{id && isShippingDealProduct({ category: formData.category }) && <div className="mt-6"><Suspense fallback={null}><ShippingDealPanel productId={Number(id)} listPrice={Number(formData.price) || 0} /></Suspense></div>}
+        </form>{formData.category === 'stay_voucher' && <div className="mt-6"><Suspense fallback={null}><StayManagePanel productId={Number(id)} /></Suspense></div>}{id && isShippingDealProduct({ category: formData.category }) && <div className="mt-6"><Suspense fallback={null}><ShippingDealPanel productId={Number(id)} listPrice={Number(formData.price) || 0} /></Suspense></div>}{id && <div className="mt-6"><Suspense fallback={null}><SearchVisibilityPanel productId={Number(id)} /></Suspense></div>}
       </div>
     </SellerLayout>
   )

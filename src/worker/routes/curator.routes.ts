@@ -27,6 +27,7 @@ import {
 } from '../utils/handle-generator'
 import { CURATOR_DEFAULTS, WITHDRAWAL_DEFAULTS, TAX_POLICY, COMMISSION_DEFAULTS } from '../../shared/constants/policy'
 import { isVoucherCategory, voucherMinPriceError } from '../../shared/constants/voucher-categories'
+import { isShippingDealProduct, notShippingProductSql } from '../../shared/shipping-deals'
 import { getPolicy } from '../utils/dynamic-policy'
 import { intParam } from '@/shared/pagination'; import { dealFlag } from '../../shared/curator-pin-order'; import { loadLinkedSellerProducts } from '../utils/linkshop-seller-products' // 한 줄: 래칫 1397
 import { consumerVisibleProductSql } from '../../shared/db/consumer-visible-product'; import { snsLinkStatus, SNS_LABEL, type SnsPlatform } from '../../shared/sns-link'
@@ -163,6 +164,7 @@ curatorRoutes.get('/recommendations', requireAuth(), async (c) => {
        FROM products p
        WHERE p.is_active = 1
          AND COALESCE(p.referral_enabled, 0) = 1 AND ${consumerVisibleProductSql('p')}
+         AND ${notShippingProductSql('p')} -- 🚧 2026-12-14 택배 상품은 유어샵에 안 담는다(이용권과 섞임 금지)
          ${exclusion}
        ORDER BY p.sold_count DESC, p.id DESC
        LIMIT ?`,
@@ -241,6 +243,7 @@ curatorRoutes.get('/:handle', optionalAuth(), async (c) => {
          FROM product_pins pp
          JOIN products p ON p.id = pp.product_id
          WHERE pp.user_id = ? AND p.is_active = 1 AND ${consumerVisibleProductSql('p')}
+           AND ${notShippingProductSql('p')} -- 🚧 2026-12-14 대표 "이용권이랑 같이 뜨면 안돼" — 택배는 /shipping-deals 에만
          ORDER BY pp.position ASC, pp.created_at DESC
          LIMIT ?`,
       ).bind(userId, CURATOR_DEFAULTS.PIN_MAX_PER_USER).all().catch(() => ({ results: [] as Record<string, unknown>[] })),
@@ -429,14 +432,18 @@ curatorRoutes.post('/me/pins', requireUser(), async (c) => {
     const DB = c.env.DB
 
     // 상품 존재 + 활성 검증
-    const product = await DB.prepare('SELECT id, is_active, COALESCE(is_supply_product,0) AS is_supply_product, COALESCE(supply_source_id,0) AS supply_source_id FROM products WHERE id = ? LIMIT 1')
+    const product = await DB.prepare('SELECT id, is_active, COALESCE(is_supply_product,0) AS is_supply_product, COALESCE(supply_source_id,0) AS supply_source_id, category, COALESCE(deal_only,0) AS deal_only FROM products WHERE id = ? LIMIT 1')
       .bind(productId)
-      .first<{ id: number; is_active: number; is_supply_product: number; supply_source_id: number }>()
+      .first<{ id: number; is_active: number; is_supply_product: number; supply_source_id: number; category: string | null; deal_only: number }>()
     if (!product) return c.json({ success: false, error: '상품을 찾을 수 없습니다' }, 404)
     if (!product.is_active) return c.json({ success: false, error: '비활성 상품은 핀할 수 없습니다' }, 400)
     // 🛡️ 2026-06-26 분리 감사: 도매 카탈로그 마스터(공급상품)는 소비자 유어샵에 핀 불가.
     if (product.is_supply_product === 1 && product.supply_source_id === 0) {
       return c.json({ success: false, error: '도매 전용 상품은 핀할 수 없습니다' }, 400)
+    }
+    // 🚧 2026-12-14 대표 "이용권이랑 같이 뜨면 안돼" — 택배 상품은 유어샵(이용권 진열대)에 담지 않는다.
+    if (isShippingDealProduct(product)) {
+      return c.json({ success: false, error: '택배 상품은 유어샵에 담을 수 없어요. 상품 링크로 소개해 주세요' }, 400)
     }
 
     // 핀 상한 검증

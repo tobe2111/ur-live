@@ -14,6 +14,8 @@ export async function loadLinkedSellerProducts(DB: D1Database, sellerId: number,
     // 🛍️ 2026-10-14 — 상한을 인자로. 기본값 100 이라 기존 호출(curator 동봉)은 **byte-동일**이고,
     //   셀러 공개 페이로드는 작게 받는다(그 쓰임은 크롤러 본문 요약 한 덩어리뿐 — 상한 8).
     const r = await new ProductService(DB).getProducts({ sellerId }, { page: 1, limit })
-    return r.data ?? []
+    // 🚧 2026-12-14 대표 "이용권이랑 같이 뜨면 안돼" — 택배 상품은 유어샵·매장 페이지(이용권 진열대)에서 뺀다.
+    const { isShippingDealProduct } = await import('../../shared/shipping-deals')
+    return (r.data ?? []).filter((p) => !isShippingDealProduct(p as Parameters<typeof isShippingDealProduct>[0]))
   } catch { return null } // additive — 생략 시 클라 폴백 fetch
 }

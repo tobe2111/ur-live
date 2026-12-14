@@ -31,6 +31,7 @@ import { activeSellerProductSql } from '@/shared/db/consumer-visible-product';
 import { voucherCategoriesSqlClause } from '@/shared/constants/voucher-categories';
 import { parsePickup, isEmptyPickup } from '../../../shared/pickup';
 import { getSupplyMeta } from '../../../worker/utils/product-supply-meta';
+import { isSearchHidden } from '../../../shared/search-visibility';
 import { MAIN_MALL } from '../../../shared/mall/resolve';
 import { registerProductViewRoutes } from './product-view.routes'
 import { publicReadDb } from '../../../worker/utils/d1-read-replica';
@@ -437,6 +438,8 @@ productsRoutes.get('/:id', cors(), async (c) => {
         const metaMap = await getSupplyMeta(DB, [id]).catch(() => null);
         const pk = parsePickup(metaMap?.get(id) ?? null);
         (p as unknown as Record<string, unknown>).pickup = isEmptyPickup(pk) ? null : pk;
+        // 🔎 2026-12-14 상품별 외부 검색 노출(additive) — 서버 메타·화면 `<SEO noindex>` 가 이 값을 본다.
+        (p as unknown as Record<string, unknown>).search_hidden = isSearchHidden(metaMap?.get(id) ?? null);
         // 🏬 몰 귀속(additive). 위 쿼리가 실패한 env(컬럼 미적용)는 `MAIN_MALL` — 그런 env 엔
         //   경로로 열리는 몰 자체가 없다(`consumer_path` fail-closed). ⇒ 현행과 동일한 동작.
         await (await import('../../../worker/utils/mall-consumer')).stampConsumerMall(DB, p as unknown as Record<string, unknown>, sup?.mall_id);

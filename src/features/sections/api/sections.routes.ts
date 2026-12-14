@@ -14,6 +14,7 @@
  *   POST   /api/sections/reorder    - 섹션 순서 변경
  */
 
+import { notShippingProductSql } from '../../../shared/shipping-deals'
 import { Hono } from 'hono';
 import { publicCache, markDegraded } from '../../../worker/middleware/edge-cache';
 import { cors } from 'hono/cors';
@@ -181,6 +182,7 @@ sectionsRoutes.get('/', publicCache(120), async (c) => { // 🗺️ 2026-11-17 �
             FROM section_products sp
             JOIN products p ON sp.product_id = p.id AND p.is_active = 1
             WHERE sp.section_id IN (${ph})${productScope}
+              AND ${notShippingProductSql('p')} -- 🚧 2026-12-14 대표 "이용권이랑 같이 뜨면 안돼" — 손으로 담은 섹션도 택배는 홈에 안 뜬다
             ORDER BY sp.section_id ASC, sp.sort_order ASC
           `).bind(...sectionIds).all<{ section_id: number; sort_order: number } & Record<string, unknown>>();
 
@@ -431,6 +433,16 @@ sectionsRoutes.post('/:id/products', requireAuth(), async (c) => {
   const { product_ids } = await c.req.json<{ product_ids: number[] }>();
 
   if (!product_ids?.length) return c.json({ success: false, error: '상품 ID를 입력해주세요' }, 400);
+  // 🚧 2026-12-14 — 택배 상품은 홈 섹션(이용권과 한 줄)에 못 담는다. 지우기 **전에** 거절해 기존 목록을 지킨다.
+  {
+    const ids = product_ids.map(Number).filter((n) => Number.isFinite(n) && n > 0);
+    if (ids.length) {
+      const { results: ship } = await DB.prepare(
+        `SELECT id FROM products WHERE id IN (${ids.map(() => '?').join(',')}) AND NOT ${notShippingProductSql('products')}`
+      ).bind(...ids).all<{ id: number }>();
+      if (ship?.length) return c.json({ success: false, error: `택배 상품은 홈 섹션에 담을 수 없어요 (상품 ${ship.map((r) => r.id).join(', ')})` }, 400);
+    }
+  }
 
   // 기존 상품 제거 후 재삽입
   await DB.prepare('DELETE FROM section_products WHERE section_id = ?').bind(sectionId).run();

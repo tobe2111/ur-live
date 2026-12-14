@@ -33,6 +33,7 @@ import { SELLER_PENDING_APPROVAL } from '../../../worker/utils/seller-approval-g
 import { isSeatableStoreStatus } from '../../../shared/seller-status'
 import { listInfluencerSessions, upsertInfluencerSession, deleteInfluencerSession, validateInfluencerSession } from '../../../worker/utils/gb-influencer-sessions'
 import { findActiveDealsForSeller } from '../../../worker/utils/influencer-deal'
+import { SEARCH_HIDDEN_META_KEY, isSearchHidden } from '../../../shared/search-visibility'
 
 const app = new Hono<{ Bindings: Env }>()
 const MODES: readonly GbMode[] = ['off', 'scheduled', 'live', 'ended']
@@ -342,5 +343,40 @@ app.delete('/:id/influencers/:influencerId', async (c) => {
   }
 })
 
+
+// ── 🔎 2026-12-14 상품별 외부 검색(구글·네이버 등) 노출 — `/:id/search-visibility` ───────────
+//   숨김 = 상세 noindex + sitemap 제외. 사이트 안 목록·검색·링크 공유는 그대로다. SSOT `shared/search-visibility.ts`.
+app.get('/:id/search-visibility', async (c) => {
+  try {
+    const seat = await gbSeat(c.env.DB, c.req.header('Authorization'), c.env.JWT_SECRET)
+    if (!seat.ok) return c.json(seat.body, seat.status)
+    const id = intParam(c.req.param('id'), 0)
+    if (!id) return c.json({ success: false, error: '잘못된 상품 ID' }, 400)
+    const p = await ownedProduct(c.env.DB, id, seat.sellerId)
+    if (!p) return c.json({ success: false, error: '상품을 찾을 수 없습니다' }, 404)
+    const meta = await getSupplyMeta(c.env.DB, [id])
+    return c.json({ success: true, data: { hidden: isSearchHidden(meta.get(id)) } })
+  } catch (err) {
+    return safeError(c, err, '검색 노출 설정을 불러오지 못했습니다', '[seller-gb:search]')
+  }
+})
+
+app.put('/:id/search-visibility', rateLimit({ action: 'seller-gb-search', max: 60, windowSec: 3600 }), async (c) => {
+  try {
+    const seat = await gbSeat(c.env.DB, c.req.header('Authorization'), c.env.JWT_SECRET)
+    if (!seat.ok) return c.json(seat.body, seat.status)
+    const id = intParam(c.req.param('id'), 0)
+    if (!id) return c.json({ success: false, error: '잘못된 상품 ID' }, 400)
+    const p = await ownedProduct(c.env.DB, id, seat.sellerId)
+    if (!p) return c.json({ success: false, error: '상품을 찾을 수 없습니다' }, 404)
+    const b = await c.req.json<Record<string, unknown>>().catch(() => ({} as Record<string, unknown>))
+    if (typeof b.hidden !== 'boolean') return c.json({ success: false, error: 'hidden 은 true/false 여야 합니다' }, 400)
+    await setSupplyMeta(c.env.DB, id, { [SEARCH_HIDDEN_META_KEY]: b.hidden ? '1' : '0' })
+    // 상세 KV 캐시(60초)가 끝나면 화면·서버 메타가 새 값을 본다(KV delete 는 무료 한도라 쓰지 않는다).
+    return c.json({ success: true, data: { hidden: b.hidden } })
+  } catch (err) {
+    return safeError(c, err, '검색 노출 설정 저장에 실패했습니다', '[seller-gb:search]')
+  }
+})
 
 export { app as sellerGbRoutes }

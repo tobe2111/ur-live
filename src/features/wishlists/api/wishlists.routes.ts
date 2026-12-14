@@ -15,6 +15,7 @@
  * - GET    /api/wishlists/check/:userId/:productId  - 찜 여부 확인
  */
 
+import { notShippingProductSql } from '../../../shared/shipping-deals'
 import { Hono } from 'hono';
 import { cors } from 'hono/cors';
 import { requireAuth, getCurrentUser, requireUser } from '@/worker/middleware/auth';
@@ -108,6 +109,7 @@ wishlistRoutes.get('/', requireUser(), async (c) => {
       LEFT JOIN sellers s ON p.seller_id = s.id
       ${withBase ? 'LEFT JOIN wishlist_price_notifications n ON n.user_id = w.user_id AND n.product_id = w.product_id' : ''}
       WHERE w.user_id = ? AND p.is_active = 1
+        AND ${notShippingProductSql('p')} -- 🚧 2026-12-14 대표 "이용권이랑 같이 뜨면 안돼" — 택배 상품은 찜 목록에서 뺀다
       ORDER BY w.created_at DESC
       LIMIT ? OFFSET ?
     `;
@@ -320,6 +322,7 @@ wishlistRoutes.get('/:userId', requireAuth(), async (c) => {
       JOIN products p ON w.product_id = p.id
       LEFT JOIN sellers s ON p.seller_id = s.id
       WHERE w.user_id = ? AND p.is_active = 1
+        AND ${notShippingProductSql('p')} -- 🚧 2026-12-14 대표 "이용권이랑 같이 뜨면 안돼" — 택배 상품은 찜 목록에서 뺀다
       ORDER BY w.created_at DESC
       LIMIT ? OFFSET ?
     `).bind(userId, limit, offset).all();

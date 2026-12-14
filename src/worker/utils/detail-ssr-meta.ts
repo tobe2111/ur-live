@@ -79,6 +79,8 @@ export interface DetailMeta {
 }
 
 interface DetailData {
+  /** 🔎 2026-12-14 상품별 외부 검색 미노출(상세 API 의 additive 필드) */
+  search_hidden?: boolean
   id?: number | string
   name?: string
   restaurant_name?: string
@@ -551,6 +553,7 @@ export function buildProductMeta(ssrPayload: string, origin: string, pathname: s
     //   `/products/2192` 에선 `index, follow` 로 나갔고, sitemap 이 후자를 500건 제출하고 있었다
     //   — 즉 교환권 색인 제외 결정이 다른 URL 로 **우회**되고 있었다(실측 확인).
     //   deal_only 상품은 어느 경로로 오든 색인하지 않는다(DETAIL 슬롯의 교환권 처리와 대칭).
-    return { pageTitle, title: pageTitle, description, canonical, ogImage, ogType: 'product', noindex: isDeal, jsonLd }
+    // 🔎 2026-12-14 — 판매자가 "외부 검색 미노출" 로 둔 상품도 noindex(상세 API 의 `search_hidden`).
+    return { pageTitle, title: pageTitle, description, canonical, ogImage, ogType: 'product', noindex: isDeal || d.search_hidden === true, jsonLd }
   } catch { return null }
 }

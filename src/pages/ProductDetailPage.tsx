@@ -509,6 +509,7 @@ export default function ProductDetailPage() {
         image={product.image_url}
         url={`/products/${product.id}`}
         type="product"
+        noindex={(product as { search_hidden?: boolean }).search_hidden === true} // 🔎 2026-12-14 판매자 "외부 검색 미노출" — 서버 메타와 대칭
         jsonLd={productJsonLd({
           name: product.name,
           price: product.price,
@@ -832,7 +833,7 @@ export default function ProductDetailPage() {
           onBuyNow={handleBuyNow}
           disabled={(product.stock ?? 0) <= 0 && (product.stock_quantity ?? 0) <= 0} /* 🚑 2026-07-02: null===0 갭 — 한쪽 컬럼만 쓰는 품절 상품이 구매 가능하던 버그 */
           isWishlisted={isWishlisted}
-          onToggleWishlist={handleToggleWishlist}
+          onToggleWishlist={isShippingDealProduct(product) ? undefined : handleToggleWishlist} /* 🚧 2026-12-14 택배 상품은 찜(이용권과 한 목록)에 안 담는다 */
           price={gbDeal?.price ?? product.price}
           originalPrice={gbDeal ? gbDeal.original_price : product.original_price}
           dealOnly={Number(product.deal_only) === 1}
