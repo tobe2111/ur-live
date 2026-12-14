@@ -3,6 +3,30 @@ const TEST = 'src/tests/unit/open-api-host-admin-keys-2026-12-14.test.ts'
 
 export default [
   {
+    name: '[api-host] 문서 페이지가 api 호스트에서 404 가 된다',
+    file: 'src/features/open-api/api-host.ts',
+    find: "  if (pathname === DEVELOPER_DOCS_PATH || pathname === `${DEVELOPER_DOCS_PATH}.md` || pathname.startsWith(`${DEVELOPER_DOCS_PATH}/`)) return pathname\n",
+    replace: '',
+    test: TEST,
+    why: '대표 지시(2026-12-14 "api.urdeal.kr에서도 문서 페이지 열리게") — 문서 주소가 다시 죽는다.',
+  },
+  {
+    name: '[api-host] 브라우저로 루트에 와도 JSON 만 준다',
+    file: 'src/features/open-api/api-host.ts',
+    find: "    if (!wantsHtml || (request.method !== 'GET' && request.method !== 'HEAD')) return json({ success: true, data: API_HOST_INDEX }, 200)",
+    replace: "    return json({ success: true, data: API_HOST_INDEX }, 200)",
+    test: TEST,
+    why: 'api.urdeal.kr 을 주소창에 친 개발자가 문서 대신 JSON 을 본다.',
+  },
+  {
+    name: '[api-host] 실행해 보기 경로가 키 관리까지 넓어진다',
+    file: 'src/features/open-api/api-host.ts',
+    find: "  if (pathname.startsWith('/api/open/v1/')) return pathname",
+    replace: "  if (pathname.startsWith('/api/open/')) return pathname",
+    test: TEST,
+    why: '/api/open/keys(쿠키 세션 키 관리)가 api 호스트에서 열린다.',
+  },
+  {
     name: '[api-host] 키 관리 경로를 api 호스트로 넘긴다',
     file: 'src/features/open-api/api-host.ts',
     find: "  if (pathname === '/v1' || pathname.startsWith('/v1/')) return `/api/open${pathname}`",

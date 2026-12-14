@@ -47,8 +47,14 @@ describe('① api.urdeal.kr 라우팅', () => {
     ['/v1', '/api/open/v1'],
     ['/mcp', '/mcp'],
     ['/openapi.json', '/api/open/v1/openapi.json'],
+    // 📚 문서 페이지도 이 호스트에서 연다(대표 "api.urdeal.kr에서도 문서 페이지 열리게")
+    ['/developers', '/developers'],
+    ['/developers.md', '/developers.md'],
+    ['/developers/quickstart', '/developers/quickstart'],
+    ['/developers/deals-list.md', '/developers/deals-list.md'],
+    ['/api/open/v1/deals', '/api/open/v1/deals'],
   ])('%s → %s', (from, to) => expect(mapApiHostPath(from)).toBe(to))
-  it.each(['/api/open/keys', '/admin', '/api/admin/partner-keys', '/account/api-keys', '/developers', '/v1x', '/u/abc'])(
+  it.each(['/api/open/keys', '/admin', '/api/admin/partner-keys', '/account/api-keys', '/developersx', '/api/open/v1', '/api/open/keys/1', '/v1x', '/u/abc'])(
     '%s 는 넘기지 않는다 (화면·키 관리·어드민은 이 호스트에 없다)', (p) => {
       expect(mapApiHostPath(p)).toBeNull()
       const r = routeApiHost(new Request(`https://api.urdeal.kr${p}`))
@@ -65,6 +71,17 @@ describe('① api.urdeal.kr 라우팅', () => {
     expect(q.method).toBe('POST')
     expect(q.headers.get('Authorization')).toBe('Bearer urk_x')
     expect(await q.text()).toBe('{"a":1}')
+  })
+  it('브라우저로 루트에 오면 문서 첫 화면, /docs 는 문서로 301', () => {
+    const r = routeApiHost(new Request('https://api.urdeal.kr/', { headers: { Accept: 'text/html,application/xhtml+xml' } }))
+    expect(r).toBeInstanceOf(Request)
+    expect((r as Request).url).toBe('https://urdeal.kr/developers')
+    const d = routeApiHost(new Request('https://api.urdeal.kr/docs')) as Response
+    expect(d.status).toBe(301)
+    expect(d.headers.get('Location')).toBe('/developers')
+    // 문서의 아이콘·약관 링크는 본 도메인 절대 주소라 이 호스트에서도 안 깨진다
+    const fav = routeApiHost(new Request('https://api.urdeal.kr/favicon.ico')) as Response
+    expect(fav.headers.get('Location')).toBe('https://urdeal.kr/favicon.ico')
   })
   it('루트는 안내 JSON(문서·openapi·mcp 주소), robots 는 전부 막는다(색인은 본 도메인 문서로)', async () => {
     const r = routeApiHost(new Request('https://api.urdeal.kr/')) as Response

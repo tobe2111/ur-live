@@ -103,3 +103,10 @@ Miniflare(workerd + 빌드 산출물)로 발급→사용→남의 키 삭제 404
 - 새 페이지 = `pages-*.ts` 에 객체 하나. 메뉴·검색·sitemap·마크다운·이전/다음에 자동으로 실린다. 엔드포인트를 더하면 **명세(`open-api-spec.ts`)에도 같이** 더할 것 — 가드가 둘이 같은지 본다.
 - 가드 `open-api-docs-site-2026-12-14.test.ts`(21) + 주입 5(`scripts/mutations/open-api-docs-site-2026-12-14.mjs`, 전부 빨강 확인).
 - 확인: 로컬에서 그린 HTML 을 Playwright 로 데스크톱·다크·모바일 캡처, 탭·실행해 보기·검색 동작 확인(콘솔 오류 0).
+
+## api.urdeal.kr 에서도 문서 페이지 (2026-12-14 대표 *"api.urdeal.kr에서도 문서 페이지 열리게 해줘"*)
+- `api-host.ts` 가 `/developers`·`/developers.md`·`/developers/*`(페이지·.md)와 `/api/open/v1/*`("실행해 보기" 같은 출처 호출)를 본 호스트 핸들러로 넘긴다.
+- 루트 `/` 는 Accept 에 `text/html` 이 있으면 문서 첫 화면, 그 밖(curl·SDK)은 종전 JSON 안내. `/docs` → `/developers` 301.
+- 키 관리(`/api/open/keys`)·소비자 화면은 여전히 이 호스트에 없다(쿠키 세션 경계 그대로). 색인은 urdeal.kr 한 곳(canonical + api 호스트 robots Disallow).
+- 문서의 아이콘·약관 링크는 본 도메인 절대 주소로 바꿨다(api 호스트에서 안 깨지게).
+- 가드: `open-api-host-admin-keys-2026-12-14.test.ts` + 주입 3건 추가(문서 404 회귀 · 루트 JSON 고정 · /api/open/ 로 넓어짐).
