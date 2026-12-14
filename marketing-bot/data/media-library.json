@@ -1,6 +1,27 @@
 {
   "items": [
     {
+      "id": "pixabay-img-5037800",
+      "kind": "image",
+      "source": "pixabay",
+      "source_id": 5037800,
+      "page_url": "https://pixabay.com/photos/coffee-cafe-drink-cup-beverage-5037800/",
+      "author": "JessicaKwok",
+      "license": "Pixabay Content License (상업 이용 가능, 출처 표기 불요)",
+      "w": 3785,
+      "h": 5678,
+      "tags": "coffee, cafe, drink, cup, beverage, coffee cup, cappuccino, hot, fresh, espresso, brown coffee, cup of coffee, coffe cup, caffeine",
+      "preview": "https://pixabay.com/get/g24d5435fe36527e1f7e02a1789d4d63837d028fca507f1345f715d5606367cbed9ab273772a1035092a57744844cce5ceeeb7e44a4bc06fa2b6ceb657220de38_640.jpg",
+      "query": "cafe owner barista",
+      "tracks": [
+        "merchant"
+      ],
+      "score": 8,
+      "note": "라떼아트 컵에 초점이 선명하고 뒤쪽 바리스타는 흐려 얼굴 노출 걱정이 적으며, 어두운 바 배경 덕에 글자 올릴 여백도 충분함. 다만 한국 동네 카페보다 약간 세련된 해외 느낌.",
+      "added_at": "2026-12-14T19:55:03.500Z",
+      "used": []
+    },
+    {
       "id": "openverse-c5b35391-670c-42e1-b272-b8e6968aea44",
       "kind": "image",
       "source": "openverse",
@@ -576,6 +597,50 @@
       ]
     },
     {
+      "id": "pixabay-vid-15484",
+      "kind": "video",
+      "source": "pixabay",
+      "source_id": 15484,
+      "page_url": "https://pixabay.com/videos/id-15484/",
+      "author": "ThorstenF",
+      "license": "Pixabay Content License (상업 이용 가능, 출처 표기 불요)",
+      "duration": 14,
+      "w": 1920,
+      "h": 1080,
+      "tags": "coffee, espresso, barista, portafilter, tamper, tamping, ground coffee, espresso machine, coffee preparation, cafe, beverage, hand, close-up, stainless steel, countertop, professional, cafe work, coffee equipment, manual preparation, barista tool",
+      "preview": "https://cdn.pixabay.com/video/2018/04/08/15484-264671701_large.jpg",
+      "query": "cafe owner barista",
+      "tracks": [
+        "merchant"
+      ],
+      "score": 8,
+      "note": "실제 카페 같은 자연스러운 에스프레소 템핑 장면으로 선명하고 얼굴·워터마크·로고 없이 깔끔하며, 배경이 흐려 글자 얹을 여백도 충분함",
+      "added_at": "2026-12-14T19:55:03.500Z",
+      "used": []
+    },
+    {
+      "id": "pixabay-vid-69546",
+      "kind": "video",
+      "source": "pixabay",
+      "source_id": 69546,
+      "page_url": "https://pixabay.com/videos/id-69546/",
+      "author": "MahmurMarganti",
+      "license": "Pixabay Content License (상업 이용 가능, 출처 표기 불요)",
+      "duration": 9,
+      "w": 3840,
+      "h": 2160,
+      "tags": "coffee, barista, espresso, portafilter, grinder, coffee grinder, ground coffee, coffee preparation, café, hand, coffee equipment, close-up, dosing, espresso preparation, professional, black, espresso machine, portafilter holder, barista work, workflow, drink preparation",
+      "preview": "https://cdn.pixabay.com/video/2021/03/31/69546-533374239_large.jpg",
+      "query": "cafe owner barista",
+      "tracks": [
+        "merchant"
+      ],
+      "score": 8,
+      "note": "그라인더에서 원두가 포터필터로 떨어지는 장면이 선명하고 자연스러운 카페 현장감이라 동네 카페 소재로 잘 어울리며, 손만 나와 초상권 부담이 없고 브랜드 로고·워터마크도 없음. 다만",
+      "added_at": "2026-12-14T19:55:03.500Z",
+      "used": []
+    },
+    {
       "id": "pixabay-vid-174003",
       "kind": "video",
       "source": "pixabay",
@@ -623,6 +688,28 @@
           "post": "2026-11-23-creator"
         }
       ]
+    },
+    {
+      "id": "pixabay-vid-383947",
+      "kind": "video",
+      "source": "pixabay",
+      "source_id": 383947,
+      "page_url": "https://pixabay.com/videos/id-383947/",
+      "author": "MrWashingt0n",
+      "license": "Pixabay Content License (상업 이용 가능, 출처 표기 불요)",
+      "duration": 8,
+      "w": 2542,
+      "h": 1440,
+      "tags": "ai generated, boss, food preparation, gourmet dish, garnishing food, fresh herbs, culinary arts, professional cooking, fine dining, restaurant kitchen, food plating, chef at work, healthy eating choices, cooking tutorial, culinary skills, organic ingredients, food styling, recipe preparation, close up, macro shot, indoor shot, selective focus",
+      "preview": "https://cdn.pixabay.com/video/2026/10/21/383947_large.jpg",
+      "query": "chef plating food",
+      "tracks": [
+        "merchant"
+      ],
+      "score": 7,
+      "note": "투명 장갑 낀 손으로 허브를 뿌리는 플레이팅 클로즈업이 선명하고 음식이 돋보이며 얼굴 노출도 없지만, 접시가 정갈한 파인다이닝 느낌이라 동네 가게 분위기와는 조금 거리가 있고 글자",
+      "added_at": "2026-12-14T19:55:03.500Z",
+      "used": []
     },
     {
       "id": "pixabay-vid-32526",
@@ -707,8 +794,8 @@
     "restaurant owner kitchen": "2026-12-13T18:15:51.073Z",
     "small restaurant counter": "2026-12-13T18:15:51.073Z",
     "audio:upbeat acoustic": "2026-12-09T17:12:43.926Z",
-    "cafe owner barista": "2026-12-07T17:14:40.929Z",
-    "chef plating food": "2026-12-07T17:14:40.929Z",
+    "cafe owner barista": "2026-12-14T19:55:03.500Z",
+    "chef plating food": "2026-12-14T19:55:03.500Z",
     "audio:happy ukulele": "2026-12-10T18:48:09.169Z",
     "shop owner smartphone": "2026-12-08T16:57:10.026Z",
     "hair salon interior": "2026-12-08T16:57:10.026Z",
@@ -721,11 +808,11 @@
     "audio:bright instrumental pop": "2026-12-13T18:15:51.073Z",
     "korean street food night": "2026-12-11T19:59:29.739Z",
     "friends eating restaurant": "2026-12-11T19:59:29.739Z",
-    "audio:warm piano": "2026-12-08T16:57:10.026Z",
+    "audio:warm piano": "2026-12-14T19:55:03.500Z",
     "seoul street night": "2026-12-12T18:47:09.882Z",
     "qr code payment phone": "2026-12-12T18:47:09.882Z"
   },
-  "updated_at": "2026-12-13T18:15:51.073Z",
+  "updated_at": "2026-12-14T19:55:03.500Z",
   "rejected": [
     "pixabay-img-5753302",
     "pixabay-img-4807317",
@@ -844,6 +931,9 @@
     "pixabay-vid-27706",
     "pixabay-vid-33262",
     "pixabay-vid-227134",
-    "pixabay-vid-1056"
+    "pixabay-vid-1056",
+    "pixabay-vid-133988",
+    "pixabay-img-10609099",
+    "pixabay-vid-3625"
   ]
 }
