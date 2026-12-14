@@ -36,6 +36,7 @@ import { notShippingProductSql } from '../../../shared/shipping-deals-sql';
 import { MAIN_MALL } from '../../../shared/mall/resolve';
 import { registerProductViewRoutes } from './product-view.routes'
 import { publicReadDb } from '../../../worker/utils/d1-read-replica';
+import { productQnaRoutes } from './product-qna.routes'
 
 // 🛡️ 2026-04-22: bare cors() 는 모든 origin 허용. 민감 routes 에 쓰지 말고 아래 tightCors 사용.
 const tightCors = () => cors({ origin: [...ALLOWED_ORIGINS], credentials: true });
@@ -47,6 +48,7 @@ type Bindings = {
 
 export const productsRoutes = new Hono<{ Bindings: Bindings }>();
 registerProductViewRoutes(productsRoutes as never); // 👁️ 조회수 비콘(별도 파일 — 이 파일은 크기 동결)
+productsRoutes.route('/qna', productQnaRoutes); // 💬 2026-12-14 상품 문의(별도 파일) — 다른 라우트보다 먼저 붙인다
 
 // 🔐 2026-11-09: 키 게이트 데모 시드(`/demo-seed-linkshop`)는 삭제했다 — 키가 공개 레포에 있어
 //   누구나 아무 매장에 상품·리뷰를 넣을 수 있었다. 데모가 필요하면 어드민 시드(`/api/admin/...`)를 쓴다.

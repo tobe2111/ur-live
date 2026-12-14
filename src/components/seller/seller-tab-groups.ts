@@ -77,6 +77,7 @@ export const SELLER_TAB_GROUPS: SellerTabGroup[] = [
       { path: '/seller/bookings', labelKey: 'seller.nav.appointments', fallback: '예약' },
       { path: '/seller/returns', labelKey: 'seller.nav.returns', fallback: '환불' },
       { path: '/seller/reviews', labelKey: 'seller.nav.reviews', fallback: '리뷰' },
+      { path: '/seller/product-questions', labelKey: 'seller.nav.productQna', fallback: '문의' }, // 💬 2026-12-14 상품 문의
     ],
   },
   {

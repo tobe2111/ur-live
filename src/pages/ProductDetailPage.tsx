@@ -35,6 +35,7 @@ import { safeDate } from '@/utils/safe-date'
 import { resolveDetailDisplay } from './product-detail/detail-display'
 import AccordionSection from './product-detail/AccordionSection'
 import ProductReviews from './product-detail/ProductReviews'
+import ProductQna from './product-detail/ProductQna' // 💬 2026-12-14 상품 문의
 import ReferralSection from './product-detail/ReferralSection'
 import PurchasePicker from './product-detail/PurchasePicker'
 import { isMallProduct, mallRedirectPathFor } from '@/shared/mall/resolve'
@@ -805,6 +806,8 @@ export default function ProductDetailPage() {
           </div>
           <ProductReviews productId={product.id} limit={showAllReviews ? 100 : 5} />
         </section>
+        <div className="h-2 bg-gray-50 dark:bg-[#161616]" />
+        <ProductQna productId={product.id} isLoggedIn={isLoggedIn} />
 
         {/* v4 아코디언 — 3개 표준 섹션 */}
         <div className="border-t border-gray-100 dark:border-[#2C2F35]">

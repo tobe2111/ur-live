@@ -2607,7 +2607,8 @@
       "operatingSummary": "운영 요약",
       "storeInfo": "업체 정보",
       "plusFriendGuide": "알림톡 채널 추가",
-      "shippingProducts": "택배 상품"
+      "shippingProducts": "택배 상품",
+      "productQna": "문의"
     },
     "guide": {
       "title": "셀러 운영 가이드",
@@ -3456,6 +3457,20 @@
       "sponsored": "협찬",
       "loadFail": "불러오지 못했어요",
       "actFail": "처리하지 못했어요"
+    },
+    "productQna": {
+      "title": "상품 문의",
+      "summary": "답을 기다리는 문의 {{count}}건",
+      "loadFail": "목록을 불러오지 못했어요",
+      "empty": "아직 들어온 문의가 없어요",
+      "saveFail": "답변을 저장하지 못했어요",
+      "open": "답변 대기",
+      "answered": "답변 완료",
+      "secret": "비밀글",
+      "placeholder": "손님에게 보일 답변을 적어 주세요",
+      "submit": "답변 등록",
+      "myAnswer": "내 답변",
+      "edit": "고쳐 쓰기"
     }
   },
   "admin": {
@@ -7357,5 +7372,21 @@
     "cancelNotice1": "판매자가 아직 보내지 않았다면 승인하는 즉시 결제 수단으로 환불돼요.",
     "cancelNotice2": "이미 발송됐다면 요청이 거절될 수 있어요. 받으신 뒤 반품을 신청해 주세요.",
     "noticeExchange": "검수가 끝나면 판매자가 새 상품을 보내드려요. 환불은 없어요."
+  },
+  "productQna": {
+    "title": "상품 문의",
+    "ask": "문의하기",
+    "placeholder": "사이즈·배송·재고처럼 궁금한 점을 적어 주세요",
+    "secret": "비밀글 (판매자만 봐요)",
+    "submit": "등록",
+    "sent": "문의를 남겼어요. 답이 오면 알려드릴게요.",
+    "fail": "문의를 남기지 못했어요",
+    "loadFail": "문의를 불러오지 못했어요 · 다시 시도",
+    "empty": "아직 문의가 없어요. 궁금한 점을 먼저 물어보세요.",
+    "answered": "답변 완료",
+    "waiting": "답변 대기",
+    "mine": "내 문의",
+    "secretHidden": "비밀글이에요",
+    "sellerAnswer": "판매자 답변"
   }
 }
