@@ -4142,7 +4142,10 @@
     "emptyGroupbuyTitle": "Aucun achat de pass",
     "useInMyVouchers": "Utilisez-le dans Mes Pass",
     "useInMyGifticons": "Utilisez-le dans Mes Bons",
-    "statusFilter": "Statut de la commande"
+    "statusFilter": "Statut de la commande",
+    "statusPurchaseConfirmed": "Achat confirmé",
+    "receipt": "Reçu",
+    "receiptFail": "Impossible de charger le reçu"
   },
   "welcomeOnboarding": {
     "skip": "Passer",
@@ -4862,7 +4865,8 @@
     "cancelError": "Une erreur s'est produite lors de l'annulation.",
     "tabCart": "Panier",
     "tabOrders": "Commandes",
-    "filterAll": "Tous"
+    "filterAll": "Tous",
+    "returnsLink": "Retours"
   },
   "giftClaim": {
     "errorAddressInvalid": "Veuillez saisir l'adresse correctement",

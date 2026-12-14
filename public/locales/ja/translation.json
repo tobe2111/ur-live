@@ -763,7 +763,8 @@
     "cancelError": "注文キャンセル中にエラーが発生しました。",
     "tabCart": "カート",
     "tabOrders": "注文履歴",
-    "filterAll": "すべて"
+    "filterAll": "すべて",
+    "returnsLink": "返品・交換"
   },
   "giftClaim": {
     "errorAddressInvalid": "住所を正確に入力してください",
@@ -4862,7 +4863,10 @@
     "emptyGroupbuyTitle": "利用券の購入履歴がありません",
     "useInMyVouchers": "「マイ利用券」でご利用ください",
     "useInMyGifticons": "「マイ交換券」でご利用ください",
-    "statusFilter": "注文状況"
+    "statusFilter": "注文状況",
+    "statusPurchaseConfirmed": "購入確定",
+    "receipt": "領収書",
+    "receiptFail": "領収書を読み込めませんでした"
   },
   "welcomeOnboarding": {
     "skip": "スキップ",

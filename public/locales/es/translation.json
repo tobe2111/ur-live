@@ -4142,7 +4142,10 @@
     "emptyGroupbuyTitle": "Aún no hay compras de pases",
     "useInMyVouchers": "Úsalo en Mis Pases",
     "useInMyGifticons": "Úsalo en Mis Vales",
-    "statusFilter": "Estado del pedido"
+    "statusFilter": "Estado del pedido",
+    "statusPurchaseConfirmed": "Compra confirmada",
+    "receipt": "Recibo",
+    "receiptFail": "No se pudo cargar el recibo"
   },
   "welcomeOnboarding": {
     "skip": "Omitir",
@@ -4862,7 +4865,8 @@
     "cancelError": "Ocurrió un error durante la cancelación.",
     "tabCart": "Carrito",
     "tabOrders": "Pedidos",
-    "filterAll": "Todos"
+    "filterAll": "Todos",
+    "returnsLink": "Devoluciones"
   },
   "giftClaim": {
     "errorAddressInvalid": "Por favor ingresa la dirección correctamente",

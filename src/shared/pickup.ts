@@ -132,6 +132,8 @@ export interface ReturnEligibilityInput {
   nowMs: number
   /** 허용 일수(기본 7). */
   windowDays?: number
+  /** 📦 2026-12-14 택배 주문이 이미 구매확정됐는가(shared/purchase-confirm.ts) — 확정 뒤엔 셀프 반품을 받지 않는다. */
+  purchaseConfirmed?: boolean
   /**
    * 🎟️ 2026-10-01 이용권 주문이면 그 주문의 이용권 개수. 이용권도 `DELIVERED` 를 거치지 않는다 —
    *   결제(`PAID`/`DONE`) 후 매장에서 QR 로 소각될 뿐이라, 이 값 없이 판정하면 배송 게이트에 걸려
@@ -163,6 +165,8 @@ export function canRequestReturn(i: ReturnEligibilityInput): { ok: true } | { ok
     }
   } else if (st !== 'DELIVERED') {
     return { ok: false, error: '배송완료된 주문만 반품 신청이 가능합니다' }
+  } else if (i.purchaseConfirmed) {
+    return { ok: false, error: '구매확정한 주문은 반품 신청을 할 수 없어요. 문제가 있으면 판매처에 문의해 주세요' }
   }
 
   // 기준일이 없으면 **막지 않는다** — 기준을 모른다고 소비자 권리를 닫지 않는다(fail-open on window).

@@ -269,7 +269,18 @@ export default function MyOrdersPage() {
     <div className={`${SUB_PAGE_CLS} pb-safe-nav md:pb-20`}>
       <SEO title={t('myOrders.docTitle')} description={t('myOrders.seoDesc')} url="/my-orders" noindex />
 
-      <SubPageHeader title={t('myOrders.title')} backLabel={t('notifications.back', { defaultValue: '뒤로' })} />
+      {/* 📦 2026-12-14 반품·교환 내역(/my-returns) 입구 — 종전엔 라우트만 있고 들어가는 메뉴가 없었다.
+          머리줄 오른쪽 칸은 늘 자리를 잡고 있어 반품 목록이 늦게 와도 아래가 밀리지 않는다. */}
+      <SubPageHeader
+        title={t('myOrders.title')}
+        backLabel={t('notifications.back', { defaultValue: '뒤로' })}
+        wideSides
+        right={myReturns.length > 0 ? (
+          <button type="button" onClick={() => navigate('/my-returns')} className="text-[13px] font-medium text-brand-text whitespace-nowrap">
+            {t('myOrders.returnsLink', { defaultValue: '반품·교환' })}
+          </button>
+        ) : null}
+      />
 
       {/* Content */}
       {/* 📐 2026-10-01 — **본문이 최소 한 화면을 채운다.**
