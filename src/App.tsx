@@ -164,6 +164,7 @@ const ProductDetailPage = lazyPage(() => import('./pages/ProductDetailPage')); r
 
 // Account (탈퇴) 페이지들
 const AccountSettingsPage = lazy(() => import('./pages/AccountSettingsPage'))
+const ApiKeysPage = lazy(() => import('./pages/ApiKeysPage')) // 🔑 2026-12-14 공개 API 2단계 — 파트너 키
 const AccountDeleteWarningPage = lazy(() => import('./pages/AccountDeleteWarningPage'))
 const AccountDeletedPage = lazy(() => import('./pages/AccountDeletedPage'))
 
@@ -860,6 +861,11 @@ function AppContent() {
             <Route path="/account/settings" element={
               <ProtectedRoute requireUser>
                 <AccountSettingsPage />
+              </ProtectedRoute>
+            } />
+            <Route path="/account/api-keys" element={
+              <ProtectedRoute requireUser>
+                <ApiKeysPage />
               </ProtectedRoute>
             } />
             <Route path="/account/delete-warning" element={
