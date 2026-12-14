@@ -176,13 +176,13 @@ export function shellHtml(o: ShellOpts): string {
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="${esc(o.title)}">
 <meta name="twitter:description" content="${esc(o.description)}">
-<link rel="icon" href="/favicon.ico">
+<link rel="icon" href="${OPEN_API_BASE}/favicon.ico">
 ${o.jsonLd.map((x) => `<script type="application/ld+json">${ldJson(x)}</script>`).join('\n')}
 <style>${DOCS_SITE_CSS}</style>
 </head>
 <body>
 ${o.body}
-<footer class="foot">유어딜 Developers · 갱신 ${DOCS_UPDATED} · <a href="${OPENAPI_URL}">OpenAPI</a> · <a href="${DOCS_MD_PATH}">전체 마크다운</a> · <a href="/terms">이용약관</a></footer>
+<footer class="foot">유어딜 Developers · 갱신 ${DOCS_UPDATED} · <a href="${OPENAPI_URL}">OpenAPI</a> · <a href="${DOCS_MD_PATH}">전체 마크다운</a> · <a href="${OPEN_API_BASE}/terms">이용약관</a></footer>
 <div class="sx" role="dialog" aria-label="문서 검색"><div class="box"><input type="search" placeholder="무엇을 찾으세요? 예: 소개비, 429, MCP" aria-label="검색어"><ul></ul></div></div>
 <script type="application/json" id="sx-data">${searchIndex()}</script>
 <script>${CLIENT_JS}</script>
