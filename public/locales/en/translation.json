@@ -2459,6 +2459,8 @@
       "unusableDatesRemove": "Remove {{date}}",
       "unusableDatesHint": "Vouchers can't be redeemed on the chosen weekdays and dates. Customers see it like \"Every Wed·Thu, Dec 21\".",
       "unusableDatesSaveFailed": "Couldn't save. Please try again.",
+      "openDates": "Extra open dates",
+      "openDatesHint": "Vouchers can be redeemed on these dates even if they fall on a weekly closed day. e.g. closed every Wed·Thu, but open on Dec 23",
       "unusableWeekdays": "Weekly closed days"
     },
     "analyticsTitle": "Sales Analytics",
@@ -7207,6 +7209,7 @@
       "expiryMax": "up to 12 months from purchase",
       "callBookingTitle": "Booking required",
       "callBookingDesc": "After you buy, call the store to set a date. The call button appears right after purchase.",
+      "openDatesNote": "usable on {{dates}}",
       "unusableDatesTitle": "Not usable on"
     },
     "seller": {

@@ -2458,6 +2458,8 @@
       "unusableDatesRemove": "移除{{date}}",
       "unusableDatesHint": "所选星期和日期无法通过二维码核销。顾客页面会显示为“每周三·四，12月21日”。",
       "unusableDatesSaveFailed": "保存失败，请重试。",
+      "openDates": "例外营业日期",
+      "openDatesHint": "即使是每周休息日，所选日期也可以核销。例：每周三·四休息，但12月23日营业",
       "unusableWeekdays": "每周休息日"
     },
     "addProduct": "Add Product",
@@ -7207,6 +7209,7 @@
       "expiryMax": "最长自购买日起12个月",
       "callBookingTitle": "到店前需预约",
       "callBookingDesc": "购买后请致电商家确定日期。购买后会立即显示拨打按钮。",
+      "openDatesNote": "{{dates}}可使用",
       "unusableDatesTitle": "不可使用日期"
     },
     "seller": {

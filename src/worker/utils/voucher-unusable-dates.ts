@@ -8,7 +8,7 @@
  */
 import type { D1Database } from '@cloudflare/workers-types'
 import {
-  UNUSABLE_DATES_META_KEY, UNUSABLE_WEEKDAYS_META_KEY, normalizeUnusableDates, normalizeUnusableWeekdays, isUnusableOn, unusableTodayMessage,
+  UNUSABLE_DATES_META_KEY, UNUSABLE_WEEKDAYS_META_KEY, OPEN_DATES_META_KEY, normalizeUnusableDates, normalizeUnusableWeekdays, isUnusableOn, unusableTodayMessage,
 } from '../../shared/voucher-unusable-dates'
 
 export async function readUnusableDates(DB: D1Database, productId: number): Promise<string[]> {
@@ -26,6 +26,14 @@ export async function readUnusableWeekdays(DB: D1Database, productId: number): P
   return normalizeUnusableWeekdays(row?.value ?? '')
 }
 
+/** 🟢 2026-12-14 예외로 영업하는 날짜(매주 쉬는 요일이라도 이날은 연다) — 없거나 조회 실패면 빈 배열. */
+export async function readOpenDates(DB: D1Database, productId: number): Promise<string[]> {
+  if (!Number.isFinite(productId) || productId <= 0) return []
+  const row = await DB.prepare('SELECT value FROM product_supply_meta WHERE product_id = ? AND key = ? LIMIT 1')
+    .bind(productId, OPEN_DATES_META_KEY).first<{ value: string | null }>().catch(() => null)
+  return normalizeUnusableDates(row?.value ?? '')
+}
+
 /** 오늘 이 상품을 쓸 수 없으면 그 문장, 아니면 null. `code` 만 알 때는 이용권에서 상품을 찾는다. */
 export async function unusableDateBlock(
   DB: D1Database, ref: { productId?: number | null; code?: string | null }, nowMs: number = Date.now(),
@@ -37,6 +45,6 @@ export async function unusableDateBlock(
     pid = Number(v?.product_id)
   }
   if (!(pid > 0)) return null
-  const [dates, weekdays] = await Promise.all([readUnusableDates(DB, pid), readUnusableWeekdays(DB, pid)])
-  return isUnusableOn(dates, nowMs, weekdays) ? unusableTodayMessage(nowMs) : null
+  const [dates, weekdays, openDates] = await Promise.all([readUnusableDates(DB, pid), readUnusableWeekdays(DB, pid), readOpenDates(DB, pid)])
+  return isUnusableOn(dates, nowMs, weekdays, openDates) ? unusableTodayMessage(nowMs) : null
 }

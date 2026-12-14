@@ -1737,6 +1737,8 @@
       "unusableDatesRemove": "Retirer {{date}}",
       "unusableDatesHint": "Les jours et dates choisis ne peuvent pas être validés par QR. Le client voit par ex. « Chaque mer·jeu, 21 déc ».",
       "unusableDatesSaveFailed": "Échec de l'enregistrement. Réessayez.",
+      "openDates": "Jours d'ouverture exceptionnelle",
+      "openDatesHint": "Ces dates peuvent être validées même si elles tombent un jour de fermeture hebdomadaire. Ex. : fermé chaque mer·jeu, mais ouvert le 23 déc",
       "unusableWeekdays": "Jours de fermeture hebdomadaires"
     },
     "addProduct": "Add Product",
@@ -7207,6 +7209,7 @@
       "expiryMax": "jusqu'à 12 mois après l'achat",
       "callBookingTitle": "Réservation requise",
       "callBookingDesc": "Après l'achat, appelez l'établissement pour fixer une date. Le bouton d'appel apparaît juste après l'achat.",
+      "openDatesNote": "utilisable le {{dates}}",
       "unusableDatesTitle": "Inutilisable le"
     },
     "seller": {

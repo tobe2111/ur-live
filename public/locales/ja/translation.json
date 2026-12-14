@@ -2458,6 +2458,8 @@
       "unusableDatesRemove": "{{date}}を外す",
       "unusableDatesHint": "選んだ曜日・日付はQRで使用処理できません。お客様の画面には「毎週 水·木、12月21日」のように表示されます。",
       "unusableDatesSaveFailed": "保存できませんでした。もう一度お試しください。",
+      "openDates": "例外の営業日",
+      "openDatesHint": "定休日の曜日でも、選んだ日は使用処理できます。例）毎週 水·木 定休だが12月23日だけ営業",
       "unusableWeekdays": "毎週の定休日"
     },
     "addProduct": "Add Product",
@@ -7207,6 +7209,7 @@
       "expiryMax": "最長で購入日から12か月",
       "callBookingTitle": "来店前に予約が必要",
       "callBookingDesc": "購入後にお店へ電話して日にちを決めてください。購入するとすぐに電話ボタンが表示されます。",
+      "openDatesNote": "{{dates}}は利用可",
       "unusableDatesTitle": "利用できない日"
     },
     "seller": {
