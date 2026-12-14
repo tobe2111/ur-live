@@ -164,3 +164,62 @@ export function needsTouch(lastUsedAt: string | null | undefined, now = Date.now
   const t = Date.parse(lastUsedAt.replace(' ', 'T') + (/[zZ]|[+-]\d\d:?\d\d$/.test(lastUsedAt) ? '' : 'Z'))
   return !Number.isFinite(t) || now - t >= TOUCH_INTERVAL_SEC * 1000
 }
+
+// ── 어드민: 키 목록 · 개별 회수 (2026-12-14 대표 *"키 회수 기능"*) ─────────────
+// 종전엔 오남용이 보여도 끌 수 있는 것이 **전체 끄개**(partner_api_disabled)뿐이었다 — 한 사람 때문에 모두가 멈췄다.
+// 해시는 절대 돌려주지 않는다(앞 8자 접두만). 어드민도 원래 키는 볼 수 없다 — 키는 만든 순간 한 번만 보인다.
+
+export interface AdminPartnerKeyRow {
+  id: number
+  user_id: number
+  user_name: string | null
+  handle: string | null
+  name: string | null
+  key_prefix: string
+  created_at: string | null
+  last_used_at: string | null
+  revoked_at: string | null
+}
+
+export const ADMIN_KEY_LIST_LIMIT = 200
+
+/** 검색: 숫자면 유저 id, `urk_` 로 시작하면 키 접두, 그 외는 이름·핸들·키 이름 부분일치. */
+export async function adminListPartnerKeys(
+  DB: D1Database, opts: { q?: string; includeRevoked?: boolean } = {},
+): Promise<AdminPartnerKeyRow[]> {
+  await ensurePartnerKeysTable(DB)
+  const q = String(opts.q ?? '').trim().slice(0, 60)
+  const where: string[] = []
+  const binds: unknown[] = []
+  if (!opts.includeRevoked) where.push('k.revoked_at IS NULL')
+  if (/^\d{1,12}$/.test(q)) { where.push('k.user_id = ?'); binds.push(Number(q)) }
+  else if (q.startsWith(PARTNER_KEY_PREFIX)) { where.push('k.key_prefix = ?'); binds.push(q.slice(0, 8)) }
+  else if (q) {
+    const like = `%${q.replace(/[%_\\]/g, (m) => `\\${m}`)}%`
+    where.push("(u.name LIKE ? ESCAPE '\\' OR u.handle LIKE ? ESCAPE '\\' OR k.name LIKE ? ESCAPE '\\')")
+    binds.push(like, like, like)
+  }
+  const { results } = await DB.prepare(
+    `SELECT k.id, k.user_id, u.name AS user_name, u.handle, k.name, k.key_prefix, k.created_at, k.last_used_at, k.revoked_at
+       FROM user_api_keys k LEFT JOIN users u ON u.id = k.user_id
+      ${where.length ? `WHERE ${where.join(' AND ')}` : ''}
+      ORDER BY (k.revoked_at IS NULL) DESC, COALESCE(k.last_used_at, k.created_at) DESC, k.id DESC
+      LIMIT ${ADMIN_KEY_LIST_LIMIT}`,
+  ).bind(...binds).all<AdminPartnerKeyRow>()
+  return results ?? []
+}
+
+/** 어드민 회수 — 주인 조건 없이 id 로. 회수 전 행을 돌려줘 감사 기록에 남긴다(이미 회수됐으면 null). */
+export async function adminRevokePartnerKey(DB: D1Database, keyId: number): Promise<AdminPartnerKeyRow | null> {
+  if (!Number.isInteger(keyId) || keyId <= 0) return null
+  await ensurePartnerKeysTable(DB)
+  const before = await DB.prepare(
+    `SELECT k.id, k.user_id, u.name AS user_name, u.handle, k.name, k.key_prefix, k.created_at, k.last_used_at, k.revoked_at
+       FROM user_api_keys k LEFT JOIN users u ON u.id = k.user_id WHERE k.id = ?`,
+  ).bind(keyId).first<AdminPartnerKeyRow>()
+  if (!before || before.revoked_at) return null
+  const res = await DB.prepare(
+    "UPDATE user_api_keys SET revoked_at = datetime('now') WHERE id = ? AND revoked_at IS NULL",
+  ).bind(keyId).run()
+  return Number(res.meta?.changes ?? 0) > 0 ? before : null
+}

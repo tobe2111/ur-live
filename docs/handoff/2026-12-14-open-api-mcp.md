@@ -72,3 +72,19 @@ Miniflare(workerd + 빌드 산출물)로 발급→사용→남의 키 삭제 404
   1단계 때 로컬 Miniflare 시험은 그 HTMLRewriter 판정을 거치지 않아 못 잡았다 — **틀린 판단: "로컬 200 = 라이브 200"**.
 - 수리: `WORKER_SURFACE_SEGMENTS` 에 `developers` · 몰 `RESERVED_SLUGS` 에 `developers`. 시험 2건(주입 확인: 빼면 빨강).
 - 이어받는 첫 액션: 배포 뒤 `curl -s -o /dev/null -w '%{http_code}' https://urdeal.kr/developers` 가 200, robots 가 `index, follow` 인지.
+
+## api.urdeal.kr · 어드민 개별 회수 · 마이 진입점 (2026-12-14, 대표 *"api.urdeal.kr 설정이랑 메뉴 진입점, 키 회수 기능 해줘"*)
+
+- **api.urdeal.kr**: `features/open-api/api-host.ts` — `/v1/…`→`/api/open/v1/…`, `/mcp`, `/openapi.json`, `/`(안내 JSON), `/robots.txt`(전부 막음), 그 밖 404.
+  워커 fetch 맨 앞 한 줄(`index.ts`). 도메인 연결은 `ops/requests/add-pages-domain.txt` 머지 → `ops-add-pages-domain.yml`
+  (Pages 사용자 도메인 POST + DNS CNAME → ur-live.pages.dev, **추가만**, 다른 대상 레코드는 덮지 않음).
+  - 🩸 `new Request(url, request)` 는 Node 에서 메서드를 안 옮겼다(POST→GET) — 필드를 직접 옮긴다. 워커 기존 `pinApi` 줄은 GET 만이라 무관.
+  - ⚠️ GitHub 의 `CLOUDFLARE_API_TOKEN` 에 **DNS 편집 권한이 있는지 모른다**. 같은 계정 영역이라 Pages 가 CNAME 을 스스로 만들 수 있어
+    스크립트는 Pages 붙인 뒤 DNS 를 조회해 `keep` 이면 넘어간다. 실패하면 워크플로 로그의 `::error::` 를 본다.
+  - 문서(developer-docs·openapi servers)는 **아직 옛 주소만** 적었다 — 라이브에서 api 호스트가 200 인지 본 뒤 바꾼다(죽은 주소 광고 방지).
+- **어드민 회수**: `admin-partner-keys.routes.ts`(역할 게이트 **뒤**에 마운트 — 앞이면 security-hardening-9 가드가 빨강) · `/admin/partner-keys` ·
+  회수는 super·admin·ops(`shared/admin-roles.ts` SENSITIVE_MUTATIONS) · 사유 필수 · `admin_audit_logs` `partner_key_revoke`.
+- **진입점**: 마이 › 설정 › `개발자 API`(→ `/account/api-keys`).
+- 이어받는 첫 액션(대표가 이어서 하라고 했을 때):
+  1) 워크플로 `Ops - add Pages domain` 결과 확인 → `curl -s https://api.urdeal.kr/v1/categories` 200 · `curl -s -o /dev/null -w '%{http_code}' https://api.urdeal.kr/v1/partner/me` 401 · `https://api.urdeal.kr/account/api-keys` 404.
+  2) 그다음 developer-docs·open-api-spec 의 기본 주소를 `https://api.urdeal.kr/v1` 로(옛 주소 병기).

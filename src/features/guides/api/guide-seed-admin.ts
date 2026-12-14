@@ -1092,6 +1092,9 @@ WITHDRAWAL_DEFAULTS.UPGRADE_REOFFER_DAYS  // 30
 - 소개비 표시는 결제 때와 같은 조건(매장 소개비 계약 · 매장 마케팅 켜짐 · 상품 소개 허용 · 차단 명단 아님)일 때만
 - 보안: 키 원문은 서버에 없다(해시만, 발급 때 한 번만 보임) · 한 사람 3개 · 키당 분당 120회 · 브라우저에서 호출 불가(CORS 미허용) · 정지·탈퇴 계정 키는 바로 무효
 - 키 표: \`user_api_keys\`(revoked_at 이 찍히면 즉시 무효)
-- 🛑 **파트너 API 만 닫기**: \`partner_api_disabled = true\` → 503. \`open_api_disabled = true\` 면 1·2단계 모두 닫힌다.`,
+- 🛑 **파트너 API 만 닫기**: \`partner_api_disabled = true\` → 503. \`open_api_disabled = true\` 면 1·2단계 모두 닫힌다.
+- 🔑 **키 하나만 회수**: [/admin/partner-keys](/admin/partner-keys) — 유저 id·이름·핸들·키 앞자리(urk_…)로 찾아 \`회수하기\` → 사유 입력. 다음 요청부터 401. 사유는 감사 기록(admin_audit_logs, \`partner_key_revoke\`)에 남는다. 회수 권한: 최고관리자·관리자·운영(조회 전용·CS·재무는 못 함). 원래 키는 어드민도 볼 수 없다.
+- 🌐 **API 전용 주소** \`https://api.urdeal.kr\` — \`/v1/…\` = \`urdeal.kr/api/open/v1/…\`, \`/mcp\`, \`/openapi.json\`. 같은 핸들러라 인증·한도·끄개가 같다. 화면·로그인·키 관리는 이 주소에 없다(urdeal.kr 에만). 도메인 연결은 \`ops/requests/add-pages-domain.txt\` 머지 → 워크플로 \`Ops - add Pages domain\`.
+- 유저 진입점: 마이 › 설정 › \`개발자 API\`.`,
   },
 ]
