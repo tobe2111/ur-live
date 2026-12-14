@@ -211,7 +211,7 @@ describe('② 법정 문서 크롤러 본문이 실제 정책 글이다', () => 
     expect(body.length, `${body.length}자`).toBeGreaterThan(3000)
     expect(body).toContain('유어팀(상호명: 유어팀, 대표자: 정지원, 이하 "회사")은 다음의 목적을 위하여 개인정보를 처리합니다.')
     expect(surfaceCopyFor('/privacy')!.lines.some((l) => l.startsWith('처리하고 있는 개인정보는')), '문장 한가운데서 시작하는 줄이 돌아왔다').toBe(false)
-    for (const h of ['1. 개인정보의 처리 목적', '5. 개인정보처리의 위탁', '10. 권익침해 구제방법']) expect(body).toContain(h)
+    for (const h of ['1. 개인정보의 처리 목적', '5. 개인정보처리의 위탁', '11. 권익침해 구제방법']) expect(body).toContain(h)
   })
 
   it('/terms/seller — 첫 화면이 없으니 noscript 가 문서 전문을 싣는다(문서 자체에서 파생)', () => {
