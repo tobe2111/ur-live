@@ -15,7 +15,7 @@
  */
 import { normalizeKakaoPlaceUrl } from '@/shared/kakao-place-url'
 import { getPlatformQtyCap, resolveQtyCap } from '../../../worker/utils/purchase-cap'
-import { normalizeUnusableDates, normalizeUnusableWeekdays, UNUSABLE_DATES_META_KEY, UNUSABLE_WEEKDAYS_META_KEY } from '@/shared/voucher-unusable-dates'
+import { normalizeUnusableDates, normalizeUnusableWeekdays, UNUSABLE_DATES_META_KEY, UNUSABLE_WEEKDAYS_META_KEY, OPEN_DATES_META_KEY } from '@/shared/voucher-unusable-dates'
 
 type MetaMap = Map<number, Record<string, string>> | null | undefined
 
@@ -35,6 +35,8 @@ export type DetailMeta = {
   unusable_dates: string[]
   /** 🗓️ 2026-12-08 매주 쉬는 요일(0=일 … 6=토) — 화면이 "매주 수·목" 한 줄로 그린다. */
   unusable_weekdays: number[]
+  /** 🟢 2026-12-14 예외로 영업하는 날짜 — 매주 쉬는 요일이라도 이날은 쓸 수 있다. 화면이 "(12월 23일은 사용 가능)" 으로 그린다. */
+  open_dates: string[]
   /**
    * 🎯 2026-12-12 추첨(응모형) 상품인가 — `product_supply_meta.fcfs_enabled='1'`. 상세 화면이 응모 칸 자리를
    * **미리 비워 두는** 데만 쓴다(응모 수·마감은 종전대로 `/api/fcfs/:id`). 없으면 그 칸이 응답 도착 때
@@ -112,6 +114,7 @@ export async function buildDetailMeta(
     call_booking: meta?.call_booking === '1',
     unusable_dates: normalizeUnusableDates(meta?.[UNUSABLE_DATES_META_KEY] ?? ''),
     unusable_weekdays: normalizeUnusableWeekdays(meta?.[UNUSABLE_WEEKDAYS_META_KEY] ?? ''),
+    open_dates: normalizeUnusableDates(meta?.[OPEN_DATES_META_KEY] ?? ''),
     fcfs_enabled: meta?.fcfs_enabled === '1',
     fcfs_deadline: meta?.fcfs_enabled === '1' && meta?.fcfs_deadline ? String(meta.fcfs_deadline) : null,
   }

@@ -1737,6 +1737,8 @@
       "unusableDatesRemove": "Quitar {{date}}",
       "unusableDatesHint": "Los días de la semana y fechas elegidos no se pueden canjear con QR. El cliente lo ve como \"Cada mié·jue, 21 dic\".",
       "unusableDatesSaveFailed": "No se pudo guardar. Inténtalo de nuevo.",
+      "openDates": "Días de apertura excepcional",
+      "openDatesHint": "En estas fechas se puede canjear aunque caigan en un día de cierre semanal. Ej.: cierra cada mié·jue, pero abre el 23 dic",
       "unusableWeekdays": "Días de cierre semanales"
     },
     "addProduct": "Add Product",
@@ -7226,6 +7228,7 @@
       "expiryMax": "hasta 12 meses desde la compra",
       "callBookingTitle": "Requiere reserva",
       "callBookingDesc": "Tras la compra, llama al local para fijar la fecha. El botón de llamada aparece justo después de comprar.",
+      "openDatesNote": "se puede usar el {{dates}}",
       "unusableDatesTitle": "No se puede usar el"
     },
     "seller": {

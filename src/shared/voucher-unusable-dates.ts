@@ -85,15 +85,36 @@ function weekdayOf(date: string): number {
   return new Date(Date.UTC(y, m - 1, d)).getUTCDay()
 }
 
-/** 오늘(한국 날짜)이 사용 불가 날짜인가 — 고른 날짜이거나 매주 쉬는 요일이면. */
-export function isUnusableOn(dates: readonly string[], nowMs: number, weekdays: readonly number[] = []): boolean {
+/**
+ * 🟢 2026-12-14 **예외로 영업하는 날짜** (에이전시 *"매주 쉬는 요일을 체크하면 그 요일은 전부 막혀서, 이번 달만 23·24일을
+ *   열어두는 예외 설정이 안 보여요"* — 대표 전달). 매주 쉬는 요일이라도 이 날짜에는 사용처리가 된다.
+ *   규칙은 하나뿐이다: **요일 휴무만 연다.** 같은 날을 '사용 불가 날짜' 로도 골랐다면 막는 쪽이 이긴다
+ *   (화면은 한쪽에 넣으면 다른 쪽에서 빼므로 둘이 겹칠 일은 손으로 저장값을 건드렸을 때뿐이다).
+ * 저장은 `product_supply_meta.open_dates`(쉼표로 이은 날짜) — 형식·상한은 사용 불가 날짜와 같다.
+ */
+export const OPEN_DATES_META_KEY = 'open_dates'
+
+/** 오늘(한국 날짜)이 사용 불가 날짜인가 — 고른 날짜이거나, 매주 쉬는 요일인데 예외로 영업하는 날이 아니면. */
+export function isUnusableOn(
+  dates: readonly string[], nowMs: number, weekdays: readonly number[] = [], openDates: readonly string[] = [],
+): boolean {
   const today = kstDateOf(nowMs)
-  return dates.includes(today) || (weekdays.length > 0 && weekdays.includes(weekdayOf(today)))
+  if (dates.includes(today)) return true
+  return weekdays.length > 0 && weekdays.includes(weekdayOf(today)) && !openDates.includes(today)
 }
 
 /** 손님에게 보일 날짜 — 앞으로의 날 중 **매주 쉬는 요일과 겹치지 않는 것**만(겹치면 "매주 수·목" 한 줄이 이미 말한다). */
 export function extraUnusableDates(dates: readonly string[], weekdays: readonly number[], nowMs: number): string[] {
   return upcomingUnusableDates(dates, nowMs).filter((d) => !weekdays.includes(weekdayOf(d)))
+}
+
+/**
+ * 손님에게 "이 날은 쓸 수 있어요" 로 알릴 날짜 — 앞으로의 날 중 **매주 쉬는 요일에 떨어지는 것**만
+ * (평소 영업일을 예외로 고른 것은 말할 거리가 없다). 사용 불가 날짜로도 고른 날은 뺀다(막는 쪽이 이긴다).
+ */
+export function upcomingOpenDates(openDates: readonly string[], weekdays: readonly number[], nowMs: number, dates: readonly string[] = []): string[] {
+  if (!weekdays.length) return []
+  return upcomingUnusableDates(openDates, nowMs).filter((d) => weekdays.includes(weekdayOf(d)) && !dates.includes(d))
 }
 
 /** '2026-12-25' → '12월 25일' (해가 다르면 '2027년 1월 1일'). */

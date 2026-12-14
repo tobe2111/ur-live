@@ -146,3 +146,30 @@ agencyAdminRoutes.patch('/agency-accounts/:id/name', requireAdminRole('super', '
     return safeError(c, err, '이름을 바꾸지 못했어요', '[admin:agency-accounts]')
   }
 })
+
+/**
+ * 🪪 2026-12-14 (대표 *"뽀야가 근데 사업자가 아닌데"*) — 에이전시 **사업자/개인** 을 어드민이 바꾼다.
+ *   종전엔 가입 신청(pending) 때만 정할 수 있었고 승인 뒤엔 바꿀 길이 없었다. 이 값이 지급 때 세금을 가른다
+ *   (`planAgencyPayout` — 사업자 = 원천징수 없음·세금계산서 / 개인 = 사업소득 3.3% 원천징수 + 주민번호).
+ *   지급 **신청 시점**에 읽으므로 바꾼 뒤 신청분부터 적용된다(이미 만든 신청은 그대로). 감사 로그에 전후 값을 남긴다.
+ */
+agencyAdminRoutes.patch('/agency-accounts/:id/kind', requireAdminRole('super', 'finance'), async (c) => {
+  try {
+    const id = Number(c.req.param('id'))
+    const body = await c.req.json<{ kind?: unknown }>().catch(() => ({} as { kind?: unknown }))
+    const kind = body.kind === 'individual' || body.kind === 'business' ? body.kind : null
+    if (!Number.isInteger(id) || id <= 0 || !kind) return c.json({ success: false, error: "kind 는 'business' 또는 'individual' 이어야 해요." }, 400)
+    const DB = c.env.DB
+    await ensureAgencyConsoleTables(DB)
+    const before = await DB.prepare('SELECT kind FROM agency_accounts WHERE id = ? LIMIT 1').bind(id).first<{ kind: string }>()
+    if (!before) return c.json({ success: false, error: '에이전시를 찾지 못했어요.' }, 404)
+    await DB.prepare("UPDATE agency_accounts SET kind = ?, updated_at = datetime('now') WHERE id = ?").bind(kind, id).run()
+    await writeAuditLog(c, {
+      action: 'change_agency_kind', targetType: 'agency_account', targetId: String(id),
+      before: { kind: before.kind }, after: { kind },
+    }).catch(() => { /* 감사 로그 실패가 변경을 되돌리지는 않는다 */ })
+    return c.json({ success: true, data: { id, kind, before: before.kind } })
+  } catch (err) {
+    return safeError(c, err, '사업자/개인 구분을 바꾸지 못했어요', '[admin:agency-accounts]')
+  }
+})

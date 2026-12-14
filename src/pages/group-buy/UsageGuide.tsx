@@ -31,7 +31,7 @@ import { ClockIcon } from '@/components/icons/urdeal-icons'
 import RedeemHowTo from './RedeemHowTo'
 import { useTranslation } from '@/lib/i18n-lite'
 import { VOUCHER_VALIDITY_LABEL, voucherExpiryCap } from '@/shared/voucher-validity'
-import { normalizeUnusableDates, normalizeUnusableWeekdays, extraUnusableDates, unusableDateLabel, unusableWeekdaysLabel } from '@/shared/voucher-unusable-dates'
+import { normalizeUnusableDates, normalizeUnusableWeekdays, extraUnusableDates, upcomingOpenDates, unusableDateLabel, unusableWeekdaysLabel } from '@/shared/voucher-unusable-dates'
 
 const DEFAULT_TERMS: ReadonlyArray<readonly [string, string]> = [
   ['pass.usageGuide.defaultTermNoStacking', '현장에서 추가 할인이나 다른 쿠폰과 중복 적용되지 않아요.'],
@@ -39,8 +39,8 @@ const DEFAULT_TERMS: ReadonlyArray<readonly [string, string]> = [
 ]
 
 export default function UsageGuide({
-  voucherExpiry, voucherTerms, callBooking, unusableDates, unusableWeekdays,
-}: { voucherExpiry?: string | null; voucherTerms?: string | null; callBooking?: boolean; unusableDates?: string[] | null; unusableWeekdays?: number[] | null }) {
+  voucherExpiry, voucherTerms, callBooking, unusableDates, unusableWeekdays, openDates,
+}: { voucherExpiry?: string | null; voucherTerms?: string | null; callBooking?: boolean; unusableDates?: string[] | null; unusableWeekdays?: number[] | null; openDates?: string[] | null }) {
   const { t } = useTranslation()
   const expiry = voucherExpiry ? safeDate(voucherExpiry)?.toLocaleDateString('ko-KR') : null
   const terms = voucherTerms
@@ -56,6 +56,9 @@ export default function UsageGuide({
   const offWeekdays = normalizeUnusableWeekdays(unusableWeekdays ?? [])
   const offDays = extraUnusableDates(normalizeUnusableDates(unusableDates ?? []), offWeekdays, now)
   const offText = [unusableWeekdaysLabel(offWeekdays), ...offDays.map((d) => unusableDateLabel(d, now))].filter(Boolean).join(', ')
+  // 🟢 2026-12-14 예외로 영업하는 날 — 쉬는 요일에 떨어지는 앞으로의 날만 "(12월 23일, 24일은 사용 가능)" 으로 덧붙인다.
+  const openDays = upcomingOpenDates(normalizeUnusableDates(openDates ?? []), offWeekdays, now, normalizeUnusableDates(unusableDates ?? []))
+  const openText = openDays.map((d) => unusableDateLabel(d, now)).join(', ')
 
   return (
     <div style={{ padding: '20px 16px' }}>
@@ -70,6 +73,7 @@ export default function UsageGuide({
         <p className="mt-2 text-[13px] leading-[1.5]" style={{ color: 'var(--gbd-sub)' }} data-unusable-dates-notice>
           <b className="font-medium" style={{ color: 'var(--gbd-ink)' }}>{t('pass.usageGuide.unusableDatesTitle', { defaultValue: '사용할 수 없는 날' })}</b>
           {' '}{offText}
+          {openText && <span data-open-dates-notice> ({t('pass.usageGuide.openDatesNote', { defaultValue: '{{dates}}은 사용 가능', dates: openText })})</span>}
         </p>
       )}
       {/* 📞 2026-11-23 전화 예약형 이용권 — 사기 전에 알린다(산 뒤에야 알면 안 된다). 그 밖의 이용권에선 안 그린다. */}

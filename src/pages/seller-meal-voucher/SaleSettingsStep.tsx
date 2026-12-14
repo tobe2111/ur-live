@@ -101,7 +101,7 @@ export default function SaleSettingsStep({ form, update, showAdvanced, setShowAd
             <p className="mt-1 text-[12px] text-gray-500">{t('seller.mealVoucher.usageTermsHint', { defaultValue: "손님 화면 '유의사항'에 한 줄씩 보여요. 줄을 바꿔 여러 개 적을 수 있어요." })}</p>
           </div>
 
-          <UnusableDatesField value={form.unusable_dates} onChange={(d) => update('unusable_dates', d)} weekdays={form.unusable_weekdays} onWeekdaysChange={(w) => update('unusable_weekdays', w)} />
+          <UnusableDatesField value={form.unusable_dates} onChange={(d) => update('unusable_dates', d)} weekdays={form.unusable_weekdays} onWeekdaysChange={(w) => update('unusable_weekdays', w)} openDates={form.open_dates} onOpenDatesChange={(d) => update('open_dates', d)} />
 
           {/* ⚙️ 고급 설정 — 약관 + 예약 링크 접기 */}
           <button

@@ -122,7 +122,7 @@ describe('매주 쉬는 요일', () => {
     expect(m.extraUnusableDates(dates, [3, 4], at('2026-12-10'))).toEqual(['2026-12-21', '2026-12-22', '2026-12-28'])
   })
   it('배선 — 사용처리 판정·저장 라우트·상세 데이터·손님 화면이 요일을 쓴다', () => {
-    expect(read('src/worker/utils/voucher-unusable-dates.ts')).toMatch(/isUnusableOn\(dates, nowMs, weekdays\)/)
+    expect(read('src/worker/utils/voucher-unusable-dates.ts')).toMatch(/isUnusableOn\(dates, nowMs, weekdays(, openDates)?\)/) // 2026-12-14 예외 영업 날짜가 뒤에 붙었다
     expect(read('src/features/seller/api/seller-unusable-dates.routes.ts')).toMatch(/if \(body\.weekdays !== undefined\)/)
     expect(read('src/features/group-buy/api/detail-meta-enrich.ts')).toMatch(/unusable_weekdays: normalizeUnusableWeekdays/)
     expect(read('src/pages/group-buy/UsageGuide.tsx')).toMatch(/unusableWeekdaysLabel\(offWeekdays\)/)
