@@ -1,0 +1,14 @@
+{
+  "date": "2026-12-14",
+  "reason": "origin/main(3b0f9fe) 빌드도 같은 초과 — app-utils/lz-common +1.1~1.2KB 는 main 머지분. 공개 API 2단계는 lazy 라우트 1개뿐(제거 빌드로 대조)",
+  "surfaces": [
+    "__boot__",
+    "home",
+    "search"
+  ],
+  "changes": [
+    "__boot__: 162.6 → 164.2 KB (+1.6, 허용 1.5) · 늘어난 것: app-utils.js +1.2",
+    "home: 213.1 → 214.6 KB (+1.6, 허용 1.5) · 늘어난 것: lz-common.js +1.1, app-utils.js +0.3",
+    "search: 195.7 → 197.3 KB (+1.5, 허용 1.5) · 늘어난 것: lz-common.js +1.1, app-utils.js +0.3"
+  ]
+}
