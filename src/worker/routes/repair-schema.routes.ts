@@ -347,6 +347,21 @@ export async function runSchemaRepair(DB: D1Database): Promise<SchemaRepairResul
     tableResults.push({ name: 'backfill:voucher-refund-booking', status: 'error', error: String(e?.message || e).slice(0, 200) });
   }
 
+  // 🧹 2026-12-14 (결재 `2026-12-14-void-test-store-settlements.md`, 대표 "정산 건은 다 가짜야 없애줘"):
+  //   시험 매장 14·26 의 받을 돈을 장부 조정으로 0 으로. 멱등(고정 키) — 두 번째부터 아무것도 안 한다.
+  try {
+    const { voidTestStoreSettlements } = await import('./repair-schema/void-test-store-settlements');
+    for (const r of await voidTestStoreSettlements(DB)) {
+      tableResults.push({
+        name: `${r.status === 'skipped' ? '⚠️ ' : ''}backfill:void-test-store ${r.store} (${r.status}, ${r.voided}원)`,
+        status: r.status === 'skipped' && !String(r.note || '').includes('이름') ? 'error' : 'ok',
+        ...(r.note ? { error: r.note } : {}),
+      });
+    }
+  } catch (e: any) {
+    tableResults.push({ name: 'backfill:void-test-store', status: 'error', error: String(e?.message || e).slice(0, 200) });
+  }
+
   const columnCounts: Record<string, number> = {};
   const columnWarnings: string[] = [];
   for (const tbl of ['products', 'users', 'sellers', 'orders', 'suppliers']) {
