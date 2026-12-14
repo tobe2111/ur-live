@@ -36,7 +36,7 @@ describe('핀 공유 주소 서버 리다이렉트', () => {
     const r = read('src/worker/routes/curator.routes.ts')
     expect(r).toContain("curatorRoutes.get('/:handle/p/:productId/redirect', async (c) => {")
     expect(r).toContain('c.executionCtx.waitUntil(logPinClick(DB, pin, c.req.raw))')
-    expect(r).toContain('?aff=${pin.user_id}'); expect(r).toContain('?ref=${pin.user_id}')
+    expect(r).toContain('?aff=${ownerId}'); expect(r).toContain('?ref=${ownerId}') // 🔗 2026-12-14 핀 없어도 주인(resolveHandleOwnerId)
   })
   it('④ 앱 안 이동용 라우트는 남아 있다', () => {
     const app = read('src/App.tsx')
