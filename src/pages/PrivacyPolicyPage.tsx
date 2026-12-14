@@ -278,8 +278,62 @@ export default function PrivacyPolicyPage() {
               </div>
             </section>
 
+
+            <section className="border-t border-gray-100 dark:border-line pt-6 mt-8">
+              <h2 className="text-[15px] font-bold text-gray-900 dark:text-white mb-3">6. 개인정보의 국외 이전</h2>
+              <div className="space-y-2 text-[13px] text-gray-600 dark:text-gray-300 leading-relaxed">
+                <p>① 회사는 서비스 제공을 위해 아래와 같이 개인정보를 국외로 이전(보관·처리 위탁)합니다. 이전은 서비스를 이용할 때 정보통신망을 통해 수시로 이루어집니다.</p>
+                <div className="space-y-2 mt-2">
+                  <div className="bg-gray-50 dark:bg-surface rounded-lg p-4">
+                    <p className="font-medium text-gray-900 dark:text-white">Cloudflare, Inc.</p>
+                    <p>이전 국가: 미국 등 Cloudflare 해외 데이터센터</p>
+                    <p>연락처: privacyquestions@cloudflare.com</p>
+                    <p>이전 항목: 회원·주문·결제 기록 등 서비스 이용 중 생기는 데이터</p>
+                    <p>이용 목적: 서버 운영과 데이터 저장</p>
+                    <p>보유·이용 기간: 회원 탈퇴 또는 위탁계약 종료 시까지</p>
+                  </div>
+
+                  <div className="bg-gray-50 dark:bg-surface rounded-lg p-4">
+                    <p className="font-medium text-gray-900 dark:text-white">Anthropic PBC</p>
+                    <p>이전 국가: 미국</p>
+                    <p>연락처: privacy@anthropic.com</p>
+                    <p>이전 항목: 고객이 남긴 문의 내용</p>
+                    <p>이용 목적: 문의 내용 자동 분류(상담 접수 처리)</p>
+                    <p>보유·이용 기간: 분류 처리 후 Anthropic 정책에 따른 보관 기간이 지나면 삭제</p>
+                  </div>
+
+                  <div className="bg-gray-50 dark:bg-surface rounded-lg p-4">
+                    <p className="font-medium text-gray-900 dark:text-white">Plus Five Five, Inc.(Resend)</p>
+                    <p>이전 국가: 미국</p>
+                    <p>연락처: support@resend.com</p>
+                    <p>이전 항목: 이메일 주소, 보내는 메일 내용</p>
+                    <p>이용 목적: 안내·인증 메일 발송</p>
+                    <p>보유·이용 기간: 발송 기록 보관 기간 또는 위탁계약 종료 시까지</p>
+                  </div>
+
+                  <div className="bg-gray-50 dark:bg-surface rounded-lg p-4">
+                    <p className="font-medium text-gray-900 dark:text-white">Google LLC(Firebase)</p>
+                    <p>이전 국가: 미국</p>
+                    <p>연락처: Google 개인정보 문의 양식(support.google.com/policies)</p>
+                    <p>이전 항목: 기기 알림 토큰</p>
+                    <p>이용 목적: 앱 푸시 알림 발송</p>
+                    <p>보유·이용 기간: 알림 수신 해제, 회원 탈퇴 또는 위탁계약 종료 시까지</p>
+                  </div>
+
+                  <div className="bg-gray-50 dark:bg-surface rounded-lg p-4">
+                    <p className="font-medium text-gray-900 dark:text-white">Stripe, Inc.</p>
+                    <p>이전 국가: 미국</p>
+                    <p>연락처: privacy@stripe.com</p>
+                    <p>이전 항목: 해외 카드로 결제할 때의 결제 정보(이름, 이메일, 결제 수단 정보)</p>
+                    <p>이용 목적: 해외 카드 결제 처리</p>
+                    <p>보유·이용 기간: 관계 법령에 따른 거래 기록 보관 기간까지</p>
+                  </div>
+                </div>
+                <p className="mt-3">② 정보주체는 국외 이전을 원하지 않으면 회원 탈퇴 또는 해당 기능(알림 수신 등) 사용 중지로 거부할 수 있습니다. 다만 Cloudflare로의 이전은 서비스 제공에 꼭 필요하므로, 거부하면 서비스를 이용할 수 없습니다.</p>
+              </div>
+            </section>
             <section className="border-t border-gray-100 dark:border-[#2C2F35] pt-6 mt-6">
-              <h2 className="text-[15px] font-bold text-gray-900 dark:text-white mb-3">6. 정보주체의 권리·의무 및 행사방법</h2>
+              <h2 className="text-[15px] font-bold text-gray-900 dark:text-white mb-3">7. 정보주체의 권리·의무 및 행사방법</h2>
               <div className="space-y-2 text-[13px] text-gray-600 dark:text-gray-300 leading-relaxed">
                 <p>① 정보주체는 회사에 대해 언제든지 다음 각 호의 개인정보 보호 관련 권리를 행사할 수 있습니다:</p>
                 <ol className="list-decimal list-inside space-y-2 ml-2">
@@ -294,7 +348,7 @@ export default function PrivacyPolicyPage() {
             </section>
 
             <section className="border-t border-gray-100 dark:border-[#2C2F35] pt-6 mt-6">
-              <h2 className="text-[15px] font-bold text-gray-900 dark:text-white mb-3">7. 개인정보의 파기</h2>
+              <h2 className="text-[15px] font-bold text-gray-900 dark:text-white mb-3">8. 개인정보의 파기</h2>
               <div className="space-y-2 text-[13px] text-gray-600 dark:text-gray-300 leading-relaxed">
                 <p>① 회사는 개인정보 보유기간의 경과, 처리목적 달성 등 개인정보가 불필요하게 되었을 때에는
                   지체없이 해당 개인정보를 파기합니다.</p>
@@ -317,7 +371,7 @@ export default function PrivacyPolicyPage() {
             </section>
 
             <section className="border-t border-gray-100 dark:border-[#2C2F35] pt-6 mt-6">
-              <h2 className="text-[15px] font-bold text-gray-900 dark:text-white mb-3">8. 개인정보의 안전성 확보조치</h2>
+              <h2 className="text-[15px] font-bold text-gray-900 dark:text-white mb-3">9. 개인정보의 안전성 확보조치</h2>
               <div className="space-y-2 text-[13px] text-gray-600 dark:text-gray-300 leading-relaxed">
                 <p>회사는 개인정보의 안전성 확보를 위해 다음과 같은 조치를 취하고 있습니다:</p>
                 <ol className="list-decimal list-inside space-y-2 ml-2">
@@ -330,7 +384,7 @@ export default function PrivacyPolicyPage() {
             </section>
 
             <section className="border-t border-gray-100 dark:border-[#2C2F35] pt-6 mt-6">
-              <h2 className="text-[15px] font-bold text-gray-900 dark:text-white mb-3">9. 개인정보 보호책임자</h2>
+              <h2 className="text-[15px] font-bold text-gray-900 dark:text-white mb-3">10. 개인정보 보호책임자</h2>
               <div className="space-y-2 text-[13px] text-gray-600 dark:text-gray-300 leading-relaxed">
                 <p>① 회사는 개인정보 처리에 관한 업무를 총괄해서 책임지고,
                   개인정보 처리와 관련한 정보주체의 불만처리 및 피해구제 등을 위하여 아래와 같이 개인정보 보호책임자를 지정하고 있습니다:</p>
@@ -348,7 +402,7 @@ export default function PrivacyPolicyPage() {
             </section>
 
             <section className="border-t border-gray-100 dark:border-[#2C2F35] pt-6 mt-6">
-              <h2 className="text-[15px] font-bold text-gray-900 dark:text-white mb-3">10. 권익침해 구제방법</h2>
+              <h2 className="text-[15px] font-bold text-gray-900 dark:text-white mb-3">11. 권익침해 구제방법</h2>
               <div className="space-y-2 text-[13px] text-gray-600 dark:text-gray-300 leading-relaxed">
                 <p>정보주체는 개인정보침해로 인한 구제를 받기 위하여 개인정보분쟁조정위원회,
                   한국인터넷진흥원 개인정보침해신고센터 등에 분쟁해결이나 상담 등을 신청할 수 있습니다.</p>
@@ -363,16 +417,17 @@ export default function PrivacyPolicyPage() {
             </section>
 
             <section className="border-t border-gray-100 dark:border-[#2C2F35] pt-6 mt-6">
-              <h2 className="text-[15px] font-bold text-gray-900 dark:text-white mb-3">11. 개인정보 처리방침의 변경</h2>
+              <h2 className="text-[15px] font-bold text-gray-900 dark:text-white mb-3">12. 개인정보 처리방침의 변경</h2>
               <div className="space-y-2 text-[13px] text-gray-600 dark:text-gray-300 leading-relaxed">
                 <p>① 이 개인정보 처리방침은 2024년 1월 15일부터 적용됩니다.</p>
                 <p>② 이전의 개인정보 처리방침은 아래에서 확인하실 수 있습니다:</p>
                 <p className="ml-3 text-gray-500 dark:text-gray-400">- 해당 사항 없음</p>
                 <p>③ 2026년 10월 1일: 제12조(인스타그램 연결) 신설.</p>
+                <p>④ 2026년 12월 14일: 제6조(개인정보의 국외 이전) 신설, 이후 조항 번호를 한 칸씩 뒤로 옮김(인스타그램 연결은 제13조).</p>
               </div>
             </section>
 
-            <InstagramConnectSection number="12" />
+            <InstagramConnectSection number="13" />
           </div>
         )}
       </div>
