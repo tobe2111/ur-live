@@ -45,8 +45,9 @@ export default function OptionMatrixPicker({ matrix, selectedOptionId, onSelectO
       aria-pressed={on}
       onClick={onClick}
       className={`px-4 h-10 rounded-full text-[13px] font-medium transition-colors ${
-        off ? 'bg-gray-50 dark:bg-surface text-gray-400 dark:text-gray-500 line-through cursor-not-allowed'
-          : on ? 'bg-brand text-white' : 'bg-gray-100 dark:bg-surface text-gray-700 dark:text-gray-200'
+        on ? 'bg-brand text-white'
+          : off ? 'bg-gray-50 dark:bg-surface text-gray-400 dark:text-gray-500 line-through cursor-not-allowed'
+            : 'bg-gray-100 dark:bg-surface text-gray-700 dark:text-gray-200'
       }`}
     >
       {label}
