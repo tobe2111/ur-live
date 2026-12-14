@@ -14,7 +14,7 @@
  *   POST   /api/sections/reorder    - 섹션 순서 변경
  */
 
-import { notShippingProductSql } from '../../../shared/shipping-deals'
+import { notShippingProductSql } from '../../../shared/shipping-deals-sql'
 import { chunkForBinds } from '../../../shared/db/d1-binds'
 import { Hono } from 'hono';
 import { publicCache, markDegraded } from '../../../worker/middleware/edge-cache';

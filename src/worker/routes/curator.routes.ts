@@ -27,7 +27,7 @@ import {
 } from '../utils/handle-generator'
 import { CURATOR_DEFAULTS, WITHDRAWAL_DEFAULTS, TAX_POLICY, COMMISSION_DEFAULTS } from '../../shared/constants/policy'
 import { isVoucherCategory, voucherMinPriceError } from '../../shared/constants/voucher-categories'
-import { isShippingDealProduct, notShippingProductSql } from '../../shared/shipping-deals'
+import { isShippingDealProduct } from '../../shared/shipping-deals'; import { notShippingProductSql } from '../../shared/shipping-deals-sql'
 import { getPolicy } from '../utils/dynamic-policy'
 import { intParam } from '@/shared/pagination'; import { dealFlag } from '../../shared/curator-pin-order'; import { loadLinkedSellerProducts } from '../utils/linkshop-seller-products' // 한 줄: 래칫 1397
 import { consumerVisibleProductSql } from '../../shared/db/consumer-visible-product'; import { snsLinkStatus, SNS_LABEL, type SnsPlatform } from '../../shared/sns-link'

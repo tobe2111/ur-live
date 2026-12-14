@@ -9,7 +9,8 @@
 import { describe, it, expect } from 'vitest'
 import { createRequire } from 'node:module'
 import { readFileSync } from 'node:fs'
-import { isShippingDealProduct, notShippingProductSql } from '@/shared/shipping-deals'
+import { isShippingDealProduct } from '@/shared/shipping-deals'
+import { notShippingProductSql } from '@/shared/shipping-deals-sql'
 import { ALL_VOUCHER_CATEGORY_KEYS } from '@/shared/constants/voucher-categories'
 import { stripComments } from '../helpers/source-text'
 
@@ -42,7 +43,7 @@ describe('섞일 수 있던 네 곳이 그 조각을 쓴다', () => {
   })
   it('② 매장 페이지·유어샵 동봉 상품 — 서버 동봉분과 화면 fetch 둘 다', () => {
     expect(src('src/worker/utils/linkshop-seller-products.ts')).toMatch(/filter\(\(p\) => !isShippingDealProduct\(/)
-    expect(src('src/pages/SellerPublicPage.tsx')).toMatch(/\.filter\(\(p: Product\) => !isShippingDealProduct\(p\)\)/)
+    expect(src('src/pages/SellerPublicPage.tsx')).toMatch(/\.filter\(\(p: Product\) => isVoucherCategory\(p\.category\) \|\| Number\(p\.deal_only\) === 1\)/)
   })
   it('③ 찜 — 목록 SQL 두 곳 + 택배 상세엔 찜 버튼이 없다', () => {
     expect(src('src/features/wishlists/api/wishlists.routes.ts').match(/AND \$\{notShippingProductSql\('p'\)\}/g)?.length).toBe(2)

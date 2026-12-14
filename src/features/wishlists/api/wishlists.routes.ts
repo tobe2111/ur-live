@@ -15,7 +15,7 @@
  * - GET    /api/wishlists/check/:userId/:productId  - 찜 여부 확인
  */
 
-import { notShippingProductSql } from '../../../shared/shipping-deals'
+import { notShippingProductSql } from '../../../shared/shipping-deals-sql'
 import { Hono } from 'hono';
 import { cors } from 'hono/cors';
 import { requireAuth, getCurrentUser, requireUser } from '@/worker/middleware/auth';
