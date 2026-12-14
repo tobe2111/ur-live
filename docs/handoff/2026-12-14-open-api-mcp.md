@@ -95,3 +95,11 @@ Miniflare(workerd + 빌드 산출물)로 발급→사용→남의 키 삭제 404
 - 문서·OpenAPI `servers`·llms.txt 가 이제 `https://api.urdeal.kr/v1`·`/mcp`·`/openapi.json` 을 안내한다(SSOT `src/shared/developer-api.ts` `API_*`). 옛 주소 `urdeal.kr/api/open/v1`·`urdeal.kr/mcp` 는 계속 된다(servers 둘째 줄).
 - 가드: `open-api-host-admin-keys-2026-12-14.test.ts` ⑤ — 문서가 안내하는 주소가 api 호스트 매핑에서 전부 살아 있어야 한다.
 - 이 샌드박스 프록시는 `api.urdeal.kr` 을 막는다(CONNECT 403) — 라이브 실측은 바깥 수집기(Firecrawl)로 했다.
+
+## 개발자 사이트 개편 (2026-12-14 저녁, 대표 *"문서 페이지를 만들어야지 않겠어? https://developers.onda.me/ 이런 개발자 사이트처럼"*)
+- 참고 사이트는 이 샌드박스에서 접속이 막혀(DNS 실패) **직접 보지 못했다** — 일반적인 개발자 포털 구조(왼쪽 메뉴 · 본문 · 오른쪽 코드 칸)로 만들었다. 대표가 원한 모양과 다르면 캡처를 받아 맞출 것.
+- 구조: `src/features/open-api/docs/` — `types.ts`(모양) · `common.ts`(주소·예시 만들기) · `pages-guide.ts` · `pages-reference.ts` · `index.ts`(메뉴 순서·FAQ = SSOT) · `render.ts`(HTML·마크다운). 스타일은 `src/worker/utils/developer-docs-style.ts`(서버가 그리는 단독 HTML 이라 토큰을 못 써 hex 를 직접 쓴다. 이메일·임베드와 같은 자리 — 처음 `docs/style.ts` 에 두었다가 소비자 hex 래칫에 걸려 옮겼다). 입구 `/developers` 와 전체 `/developers.md` 는 `developer-docs.ts`.
+- 라우트 `GET /developers/:file`(`.md` 면 마크다운, 목록 밖이면 404+noindex) — `open-api-public.routes.ts`. sitemap 은 `DOCS_PAGES` 를 펼쳐 자동 제출.
+- 새 페이지 = `pages-*.ts` 에 객체 하나. 메뉴·검색·sitemap·마크다운·이전/다음에 자동으로 실린다. 엔드포인트를 더하면 **명세(`open-api-spec.ts`)에도 같이** 더할 것 — 가드가 둘이 같은지 본다.
+- 가드 `open-api-docs-site-2026-12-14.test.ts`(21) + 주입 5(`scripts/mutations/open-api-docs-site-2026-12-14.mjs`, 전부 빨강 확인).
+- 확인: 로컬에서 그린 HTML 을 Playwright 로 데스크톱·다크·모바일 캡처, 탭·실행해 보기·검색 동작 확인(콘솔 오류 0).

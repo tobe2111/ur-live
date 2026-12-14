@@ -80,6 +80,8 @@ const matchRoute = (path) => realRoutes.find((r) => toRe(r.path).test(path))
  */
 const SERVER_ROUTES = {
   '/developers': ['src/features/open-api/open-api-public.routes.ts', /\.get\(\s*DOCS_PATH\s*,/],
+  // 📚 2026-12-14 개발자 사이트 하위 페이지(`/developers/${p.slug}` → 보간은 X 로 바뀐다). 목록 밖 slug 는 핸들러가 404.
+  '/developers/X': ['src/features/open-api/open-api-public.routes.ts', /\.get\(\s*`\$\{DOCS_PATH\}\/:file`\s*,/],
 }
 const serverRouteOk = (path) => {
   const e = SERVER_ROUTES[path]

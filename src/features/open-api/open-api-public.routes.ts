@@ -17,7 +17,7 @@ import { settingOn } from '@/worker/utils/owner-nudges'
 import { publicCache } from '@/worker/middleware/edge-cache'
 import { openApiSpecV1 } from './open-api-spec'
 import { handleMcpMessage, RPC } from './mcp-server'
-import { renderDevelopersHtml, renderDevelopersMarkdown, DOCS_PATH, DOCS_MD_PATH } from './developer-docs'
+import { renderDevelopersHtml, renderDevelopersMarkdown, renderDocPageHtml, renderDocPageMd, findDocPage, DOCS_PATH, DOCS_MD_PATH } from './developer-docs'
 
 const openCors = (c: Context) => {
   c.header('Access-Control-Allow-Origin', '*')
@@ -135,6 +135,29 @@ openApiPublicRoutes.get(DOCS_MD_PATH, (c) => {
   _docsMd ??= renderDevelopersMarkdown()
   openCors(c)
   return c.body(_docsMd, 200, { 'Content-Type': 'text/markdown; charset=utf-8', 'Cache-Control': 'public, max-age=600' })
+})
+// 📚 2026-12-14 개발자 사이트: 페이지마다 `/developers/{slug}` (HTML) + `/developers/{slug}.md` (AI 용). 목록 밖 slug 는 404.
+const _pageHtml = new Map<string, string>()
+const _pageMd = new Map<string, string>()
+openApiPublicRoutes.get(`${DOCS_PATH}/:file`, (c) => {
+  const file = c.req.param('file')
+  const isMd = file.endsWith('.md')
+  const page = findDocPage(isMd ? file.slice(0, -3) : file)
+  if (!page) {
+    c.header('X-Robots-Tag', 'noindex')
+    return c.html(`<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><meta name="robots" content="noindex"><title>없는 문서 | 유어딜 Developers</title></head><body><p>없는 문서입니다. <a href="${DOCS_PATH}">개발자 문서 처음으로</a></p></body></html>`, 404)
+  }
+  if (isMd) {
+    let md = _pageMd.get(page.slug)
+    if (!md) { md = renderDocPageMd(page); _pageMd.set(page.slug, md) }
+    openCors(c)
+    return c.body(md, 200, { 'Content-Type': 'text/markdown; charset=utf-8', 'Cache-Control': 'public, max-age=600' })
+  }
+  let html = _pageHtml.get(page.slug)
+  if (!html) { html = renderDocPageHtml(page); _pageHtml.set(page.slug, html) }
+  c.header('Cache-Control', 'public, max-age=600')
+  c.header('CDN-Cache-Control', 'public, max-age=3600')
+  return c.html(html)
 })
 
 // 서버가 먼저 보내는 SSE 스트림은 제공하지 않는다 — 스펙상 405 로 알리면 클라이언트가 POST 만 쓴다.

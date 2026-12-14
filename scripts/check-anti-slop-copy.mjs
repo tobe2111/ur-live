@@ -52,7 +52,7 @@ const MARKETING = new RegExp([
   //   🔑 파일 목록이 아니라 **디렉터리 규칙**으로 둔다 — 새 문구 파일이 조용히 새지 않는다.
   '|src/shared/seo/[A-Za-z0-9-]+\\.ts$',
   // 🔌 2026-12-14 개발자 문서(서버가 그리는 대외 HTML·마크다운) — 문구가 이 파일 하나에 있다.
-  '|src/features/open-api/developer-docs\\.ts$',
+  '|src/features/open-api/(developer-docs|docs/[A-Za-z0-9-]+)\\.ts$',
   // 🌐 2026-10-14 — **메타 description·title 을 실제로 만드는 곳은 워커다.** 위 두 규칙은
   //   `.tsx` 페이지와 `src/shared/seo/*.ts` 만 보는데, 검색결과에 그대로 뜨는 줄
   //   (`/pass` 310 · `/stays` 49 · `/products` · `/u` · `/region` · 크롤러 본문)은
@@ -246,6 +246,10 @@ const EXTRA_COPY = [
   'src/worker/index.ts',            // 🔒 잠금 파일 — lockedEmDash 로 따로 센다
   'src/shared/stay-property-type.ts', // 숙소 49건 meta description 의 꼬리 문구
   'src/features/open-api/developer-docs.ts', // 🔌 2026-12-14 개발자 문서 — 서버가 그리는 대외 HTML·마크다운(MARKETING 규칙에도 등재)
+  'src/features/open-api/docs/pages-guide.ts', // 📚 2026-12-14 개발자 사이트 본문(가이드)
+  'src/features/open-api/docs/pages-reference.ts', // 📚 2026-12-14 개발자 사이트 본문(레퍼런스)
+  'src/features/open-api/docs/index.ts', // 📚 2026-12-14 개발자 사이트 FAQ
+  'src/features/open-api/docs/render.ts', // 📚 2026-12-14 개발자 사이트 화면 문구
 ]
 for (const rel of EXTRA_COPY) {
   if (!fs.existsSync(path.join(ROOT, rel))) {
