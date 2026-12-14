@@ -11,7 +11,7 @@
  */
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { readFileSync } from 'node:fs'
-import { render, screen, fireEvent, waitFor, cleanup } from '@testing-library/react'
+import { render, screen, waitFor, cleanup } from '@testing-library/react'
 
 const get = vi.fn()
 vi.mock('@/lib/api', () => ({ default: { get: (...a: unknown[]) => get(...a) } }))
@@ -42,11 +42,14 @@ describe('① 산술', () => {
   })
 })
 
-const feeCtx = (pct: number, channel: string | null = 'brokered') =>
-  get.mockResolvedValue({ data: { success: true, data: { channel, platform_fee_pct: pct, channel_rates_active: false } } })
+type Deal = { source: 'owner' | 'agency'; name: string; pct: number; status: 'active' | 'pending_owner' }
+const feeCtx = (pct: number, channel: string | null = 'brokered', items: Deal[] = []) =>
+  get.mockImplementation((url: string) => Promise.resolve(url.startsWith('/api/seller/deal-overview')
+    ? { data: { success: true, data: { seller_id: 7, items } } }
+    : { data: { success: true, data: { channel, platform_fee_pct: pct, channel_rates_active: false } } }))
 
 describe('② ③ 화면', () => {
-  it('서버 요율로 각 줄을 보이고, 인플루언서 % 를 넣으면 최종 마진이 바뀐다', async () => {
+  it('서버 요율로 각 줄을 보이고, 걸린 소개비가 없으면 소개비 0 · 지어낸 입력칸이 없다', async () => {
     feeCtx(20)
     render(<NetProceedsCard price={24000} originalPrice={30000} />)
     await screen.findByText('마진 계산기')
@@ -55,18 +58,34 @@ describe('② ③ 화면', () => {
     expect(screen.getByText('−4,800원')).toBeTruthy()
     expect(screen.getByText('−6,000원')).toBeTruthy()
     expect(screen.getByText(/^19,200원/)).toBeTruthy()
-    fireEvent.change(screen.getByLabelText(/소개비/), { target: { value: '10' } })
+    await screen.findByText(/걸린 소개비 없음/)
+    expect(screen.queryByRole('spinbutton')).toBeNull()
+  })
+  it('🧭 실제로 걸린 소개비 중 적용 중인 가장 큰 % 로 계산한다(승인 대기는 빼고)', async () => {
+    feeCtx(20, 'brokered', [
+      { source: 'owner', name: '맛집왕', pct: 5, status: 'active' },
+      { source: 'agency', name: '@foodie', pct: 10, status: 'active' },
+      { source: 'agency', name: '@big', pct: 30, status: 'pending_owner' },
+    ])
+    render(<NetProceedsCard price={24000} originalPrice={30000} />)
     await waitFor(() => expect(screen.getByText(/^16,800원/)).toBeTruthy())
+    expect(screen.getByText(/소개비 \(10% · 가장 큰 값\)/)).toBeTruthy()
+    expect(screen.getByText('@big · 에이전시')).toBeTruthy()
+    expect(screen.getByText(/30% · 승인 대기/)).toBeTruthy()
     expect(screen.getByText(/직접 팔리면 19,200원/)).toBeTruthy()
   })
-  it('저장된 소개비가 오면 그 값으로 계산하고 입력칸은 잠근다', async () => {
-    feeCtx(5)
+  it('저장된 소개비가 오면 그 값이 먼저다', async () => {
+    feeCtx(5, 'brokered', [{ source: 'owner', name: 'x', pct: 3, status: 'active' }])
     render(<NetProceedsCard price={10000} promoPct={15} />)
-    await screen.findByText('마진 계산기')
-    const input = screen.getByLabelText(/소개비/) as HTMLInputElement
-    expect(input.disabled).toBe(true)
-    expect(input.value).toBe('15')
-    expect(screen.getByText(/^8,000원/)).toBeTruthy()
+    await waitFor(() => expect(screen.getByText(/^8,000원/)).toBeTruthy())
+    expect(screen.getByText(/소개비 \(15%\)/)).toBeTruthy()
+  })
+  it('소개비 조회가 실패하면 0 으로 위장하지 않고 — 를 보인다', async () => {
+    get.mockImplementation((url: string) => url.startsWith('/api/seller/deal-overview')
+      ? Promise.reject(new Error('500'))
+      : Promise.resolve({ data: { success: true, data: { channel: 'brokered', platform_fee_pct: 5 } } }))
+    render(<NetProceedsCard price={10000} />)
+    await screen.findByText(/소개비 \(—\)/)
   })
   it('수수료를 못 받으면(미로그인·오류) 지어낸 숫자를 보이지 않는다', async () => {
     get.mockRejectedValue(new Error('401'))

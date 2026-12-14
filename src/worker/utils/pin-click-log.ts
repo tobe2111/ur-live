@@ -25,6 +25,22 @@ export async function findPin(DB: D1Database, handle: string, productId: number)
     .first<PinRow>()
 }
 
+/**
+ * 🔗 유어샵 링크(`/u/:handle/p/:id`)의 **주인 users.id** — 담기(핀) 여부와 무관 (2026-12-14 대표 *"유저가 링크 누르면 담기 없어도 자동으로 잡히게"*).
+ *   종전엔 핀이 없으면 소개 꼬리표 없이 상품으로 보냈다 — 에이전시가 담기 전에 링크부터 돌려 실적이 0 이 될 뻔했다(3123).
+ *   ① 지금 그 handle 을 가진 사람 ② 없고 `user{숫자}` 모양이면 그 번호의 사람 — 기본 아이디(`handle-generator` 의
+ *   `user{id}` 폴백)를 나중에 바꿔도 **이미 돌린 옛 링크가 계속 그 사람 몫**이 되게(현정 님 `user40` → `wangja_ppoya`).
+ *   ①이 먼저라 다른 사람이 `user40` 을 새로 가져가면 그 사람이 이긴다(지금 주인 우선).
+ */
+export async function resolveHandleOwnerId(DB: D1Database, handle: string): Promise<number | null> {
+  const row = await DB.prepare('SELECT id FROM users WHERE handle = ? LIMIT 1').bind(handle).first<{ id: number }>().catch(() => null)
+  if (row?.id) return Number(row.id)
+  const m = /^user(\d{1,10})$/.exec(handle)
+  if (!m) return null
+  const byId = await DB.prepare('SELECT id FROM users WHERE id = ? LIMIT 1').bind(Number(m[1])).first<{ id: number }>().catch(() => null)
+  return byId?.id ? Number(byId.id) : null
+}
+
 async function sha256Short(input: string): Promise<string> {
   try {
     const data = new TextEncoder().encode(input)

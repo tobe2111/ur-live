@@ -17,6 +17,7 @@
  *   **625줄로 동결**돼 있어 그 안에서는 한 줄도 못 늘린다(`scripts/file-size-baseline.json`).
  */
 import { DollarSign, Box, Tag } from 'lucide-react'
+import { useParams } from 'react-router-dom'
 import { useTranslation } from '@/lib/i18n-lite'
 import { priceDisplay } from '@/shared/price-display'
 import NetProceedsCard from '@/pages/seller-meal-voucher/NetProceedsCard'
@@ -35,6 +36,7 @@ interface Props {
 
 export default function PriceStockFields({ price, originalPrice, stock, margin, onChange }: Props) {
   const { t } = useTranslation()
+  const { id } = useParams<{ id: string }>() // 🧭 계산기가 이 이용권을 맡은 에이전시의 소개비만 보이게(2026-12-14)
 
   // 🔎 등록 화면 미리보기(`seller-meal-voucher/CardPreview`)와 **같은 SSOT** 로 계산한다.
   //   손으로 다시 계산하면 같은 상품이 화면마다 다른 할인율을 보이는 날이 온다.
@@ -116,7 +118,7 @@ export default function PriceStockFields({ price, originalPrice, stock, margin, 
           </p>
         )}
       </div>
-      {margin && <NetProceedsCard price={Number(price) || 0} originalPrice={Number(originalPrice) || 0} />}
+      {margin && <NetProceedsCard price={Number(price) || 0} originalPrice={Number(originalPrice) || 0} productId={Number(id) || undefined} />}
     </>
   )
 }

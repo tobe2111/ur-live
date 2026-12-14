@@ -37,6 +37,7 @@ import { LIST_PLATE_CLS } from '@/pages/user-profile/list-grammar'
 import { STORE_SCAN_PATH, ownPathFor } from '@/lib/seller-deep-link'
 import { enterAgencyStore, isMyAgencySeat } from './agency-api'
 import { AGENCY_PLATE_SCOPE_NOTE, isAgencyScreen, type StoreRow } from './agency-stores-model'
+import AgencyDealsRow from './AgencyDealsRow' // 🤝💰 2026-12-14 소개비를 판 위 자기 줄로
 
 const ToolPageSheet = lazy(() => import('@/pages/user-profile/seller-section/ToolPageSheet'))
 const VoucherNewSheet = lazy(() => import('@/pages/user-profile/seller-section/VoucherNewSheet'))
@@ -143,10 +144,11 @@ export default function AgencyStorePlate({ store, staffId, initialPath, onOpenSa
             onClick={onOpenSales}
             className="mt-2 w-full flex items-center gap-3 px-4 lg:px-5 min-h-[48px] rounded-[10px] text-left active:bg-gray-50 dark:active:bg-white/5"
           >
-            <span className="flex-1 min-w-0 text-[15px] font-medium text-gray-900 dark:text-white truncate">판매 내역 · 소개비</span>
+            <span className="flex-1 min-w-0 text-[15px] font-medium text-gray-900 dark:text-white truncate">판매 내역 · 통계</span>
             <ChevronRight className="w-4 h-4 shrink-0 text-gray-400 dark:text-gray-500" aria-hidden="true" />
           </button>
         )}
+        {!suspended && <AgencyDealsRow sellerId={store.sellerId} storeName={store.name} />}
         <p className="mt-3 px-1 text-[12px] leading-[1.55] text-gray-500 dark:text-gray-400">
           {AGENCY_PLATE_SCOPE_NOTE}
         </p>

@@ -10,7 +10,6 @@ import { formatNumber } from '@/utils/format'
 import { formatKSTShort } from '@/utils/date'
 import Sheet from '@/pages/user-profile/seller-section/Sheet'
 import { agencyRequest } from './agency-api'
-import AgencyDealsSection from './AgencyDealsSection'
 
 type Period = 'month' | '30d' | 'all'
 interface Summary { sold: number; revenue: number; used: number; refunded: number }
@@ -43,7 +42,7 @@ export default function AgencySalesSheet({ sellerId, storeName, onClose }: { sel
 
   const s = data?.summary
   return (
-    <Sheet title={`${storeName} 판매 내역 · 소개비`} onClose={onClose}>
+    <Sheet title={`${storeName} 판매 내역`} onClose={onClose}>
       <div className="px-4 pt-3">
         <div className="flex gap-1" role="tablist">
           {PERIODS.map((p) => (
@@ -87,8 +86,7 @@ export default function AgencySalesSheet({ sellerId, storeName, onClose }: { sel
               환불 안 된 판매에만 붙어요. 돈은 매장이 직접 보내고, 세금계산서는 우리가 매장에 발행해요.
             </p>
           </div>
-          {/* 🤝💰 2026-11-11 인플루언서 소개비(총 마케팅 비용 상한 안) — 스위치 OFF 면 그리지 않는다 */}
-          <AgencyDealsSection sellerId={sellerId} />
+          {/* 🤝💰 인플루언서 소개비는 2026-12-14 매장 판의 자기 줄(AgencyDealsRow)로 옮겼다 — 여기 묻혀 있어서 못 찾았다. */}
           {data.items.length === 0 ? (
             <p className="px-4 py-8 text-center text-[13px] text-gray-500 dark:text-gray-400">이 기간에 팔린 우리 이용권이 없어요.</p>
           ) : (
