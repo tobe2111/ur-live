@@ -31,7 +31,7 @@ function fixture(opts: { name14?: string; approved14?: boolean; credit26?: numbe
   const db = new DatabaseSync(':memory:')
   db.exec(`CREATE TABLE ledger_entries (id INTEGER PRIMARY KEY AUTOINCREMENT, event_type TEXT NOT NULL, reference_id TEXT NOT NULL, amount INTEGER NOT NULL,
       debit_account TEXT NOT NULL, credit_account TEXT NOT NULL, fee_amount INTEGER DEFAULT 0, fee_account TEXT, metadata TEXT, created_at DATETIME DEFAULT CURRENT_TIMESTAMP);
-    CREATE TABLE payouts (id INTEGER PRIMARY KEY, payee_type TEXT, payee_id TEXT, amount INTEGER, status TEXT, admin_memo TEXT);
+    CREATE TABLE payouts (id INTEGER PRIMARY KEY, payee_type TEXT, payee_id TEXT, amount INTEGER CHECK (amount > 0), status TEXT, admin_memo TEXT);
     CREATE TABLE sellers (id INTEGER PRIMARY KEY, name TEXT, business_name TEXT);`)
   const L = db.prepare('INSERT INTO ledger_entries (event_type, reference_id, amount, debit_account, credit_account, fee_amount) VALUES (?, ?, ?, ?, ?, ?)')
   L.run('voucher_used', 'voucher:3', 7125, 'platform:escrow', 'merchant:14', 0)
@@ -55,7 +55,7 @@ describe('가짜 정산 없애기', () => {
     const { db, D } = fixture()
     const r = await voidTestStoreSettlements(D)
     expect(r.find((x) => x.store === 14)).toMatchObject({ status: 'done', voided: 15200 })
-    expect(payout(db, 1)).toEqual({ amount: 0, status: 'cancelled' })
+    expect(payout(db, 1)).toEqual({ amount: 15200, status: 'cancelled' })
     expect(await getLedgerReceivable(D, 'seller:14')).toBe(0)
   })
 
@@ -78,6 +78,14 @@ describe('가짜 정산 없애기', () => {
     expect((db.prepare('SELECT COUNT(*) c FROM ledger_entries').get() as { c: number }).c).toBe(n)
     expect(payout(db, 9)).toEqual({ amount: 30000, status: 'pending' })
     expect(await getLedgerReceivable(D, 'seller:30')).toBe(30000)
+  })
+
+  it('끝난 뒤 새로 생긴 지급 대기는 건드리지 않는다', async () => {
+    const { db, D } = fixture()
+    await voidTestStoreSettlements(D)
+    db.exec(`INSERT INTO payouts VALUES (5, 'store_owner', '14', 9000, 'pending', NULL)`)
+    await voidTestStoreSettlements(D)
+    expect(payout(db, 5)).toEqual({ amount: 9000, status: 'pending' })
   })
 
   it('이름이 다르거나 승인된 지급이 있으면 손대지 않는다', async () => {
