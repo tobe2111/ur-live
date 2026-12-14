@@ -15,6 +15,7 @@ export function developerApiLines(base: string): string[] {
     `- [AI 용 문서(마크다운)](${base}${DEVELOPER_DOCS_MD_PATH}): 코딩 AI 에게 이 주소를 주면 연동 코드를 만들 수 있다`,
     `- [OpenAPI 명세](${base}${DEVELOPER_OPENAPI_PATH})`,
     `- MCP 서버: ${base}${DEVELOPER_MCP_PATH} (Streamable HTTP, 인증 없음, 도구 search_deals · get_deal · list_categories)`,
+    `- 파트너 API: ${base}/api/open/v1/partner/deals (회원 API 키, 서버 전용) 내가 소개비를 받는 이용권과 소개 링크`,
     '',
   ]
 }

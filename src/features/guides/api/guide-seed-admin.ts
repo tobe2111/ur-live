@@ -1084,4 +1084,14 @@ WITHDRAWAL_DEFAULTS.UPGRADE_REOFFER_DAYS  // 30
 - 나가는 상품: 판매 중 이용권 중 **데모 · 외부 검색 숨김 · 미승인/정지 매장 · 운영자 몰 · 교환권 제외**
 - 🛑 **남용 시 즉시 닫기**: \`/admin/platform-settings\` 에서 \`open_api_disabled = true\` → API·MCP 가 503(배포 불필요). 다시 열려면 false.`,
   },
+  {
+    key: 'open-api-partner-admin', icon: '🔑', title: '파트너 API 키 (2026-12-14, 공개 API 2단계)', order: 861,
+    content: `유저가 [/account/api-keys](/account/api-keys) 에서 **자기 키**를 만들어, 자기 서버에서 "내가 소개비를 받는 이용권 + 내 소개 링크"와 "내 소개 성과(합계)"를 읽는다. **읽기만 된다** — 주문·결제·정산 계좌는 못 건드리고, 소개비 적립·지급은 기존 결제·정산 경로 그대로다.
+
+- API: \`GET /api/open/v1/partner/me\` · \`/partner/deals\` · \`/partner/stats\` — \`Authorization: Bearer urk_…\` 헤더로만(주소에 넣으면 거절)
+- 소개비 표시는 결제 때와 같은 조건(매장 소개비 계약 · 매장 마케팅 켜짐 · 상품 소개 허용 · 차단 명단 아님)일 때만
+- 보안: 키 원문은 서버에 없다(해시만, 발급 때 한 번만 보임) · 한 사람 3개 · 키당 분당 120회 · 브라우저에서 호출 불가(CORS 미허용) · 정지·탈퇴 계정 키는 바로 무효
+- 키 표: \`user_api_keys\`(revoked_at 이 찍히면 즉시 무효)
+- 🛑 **파트너 API 만 닫기**: \`partner_api_disabled = true\` → 503. \`open_api_disabled = true\` 면 1·2단계 모두 닫힌다.`,
+  },
 ]

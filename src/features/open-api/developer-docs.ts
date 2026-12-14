@@ -17,6 +17,7 @@
  */
 import { OPEN_API_BASE, OPEN_CATEGORIES, OPEN_MAX_LIMIT, OPEN_MAX_PAGE } from './open-deals'
 import { MCP_TOOLS } from './mcp-server'
+import { PARTNER_KEY_MAX_ACTIVE, PARTNER_PER_MIN, AUTH_FAIL_PER_MIN } from './partner-keys'
 import { withCrumbRoot, crumbItems } from '@/shared/seo/breadcrumb'
 import { DEVELOPER_DOCS_CSS } from '../../worker/utils/developer-docs-style'
 
@@ -75,6 +76,7 @@ export const DOCS_FAQ: Array<{ q: string; a: string }> = [
   { q: 'API 로 결제나 예약을 할 수 있나요?', a: '지금은 조회만 됩니다. 구매는 응답의 url(유어딜 이용권 페이지)에서 손님이 직접 합니다.' },
   { q: 'MCP 는 무엇이고 어떻게 연결하나요?', a: `MCP 는 Claude, ChatGPT, Cursor 같은 AI 도구가 외부 기능을 부르는 표준입니다. 주소 ${MCP_URL} 를 AI 도구의 MCP(커넥터) 설정에 넣으면 AI 가 유어딜 이용권을 직접 찾습니다.` },
   { q: '요청 한도가 있나요?', a: 'MCP 는 IP 하나당 분당 60회입니다. REST 는 결과를 1~5분 캐시하니 같은 요청을 반복하지 말고 저장해 두세요(5분 이내).' },
+  { q: 'API 로 소개비를 받을 수 있나요?', a: `네. 회원이면 ${OPEN_API_BASE}/account/api-keys 에서 키를 만들어 파트너 API 로 내 소개 링크(referral_url)를 받습니다. 손님이 그 링크로 24시간 안에 사면 매장이 정한 소개비가 쌓입니다. 키는 서버에만 두세요.` },
   { q: '문서를 AI 에게 읽히려면 어떤 주소를 주면 되나요?', a: `${OPEN_API_BASE}${DOCS_MD_PATH} (마크다운) 또는 ${API}/openapi.json (OpenAPI 명세) 를 주면 됩니다.` },
 ]
 
@@ -153,6 +155,35 @@ export const DOCS_SECTIONS: Section[] = [
     ],
   },
   {
+    id: 'partner',
+    title: '파트너 API (소개비 링크)',
+    blocks: [
+      { t: 'p', text: `유어딜 회원이면 API 키를 만들어 **내가 소개비를 받는 이용권**과 **내 소개 링크**, **내 소개 성과**를 불러올 수 있습니다. 손님이 그 링크로 들어와 24시간 안에 사면 매장이 정한 소개비가 쌓입니다. 키는 [내 API 키](${OPEN_API_BASE}/account/api-keys) 에서 만듭니다(한 사람당 ${PARTNER_KEY_MAX_ACTIVE}개).` },
+      {
+        t: 'table',
+        head: ['주소', '내용'],
+        rows: [
+          ['`GET /partner/me`', '내 회원 번호, 유어샵 주소, 링크에 붙는 `ref` 값'],
+          ['`GET /partner/deals`', '매장과 소개비 계약이 있는 판매 중 이용권. 각 항목에 `referral_pct`(%)와 `referral_url`(내 링크). 검색 조건은 공개 /deals 와 같고 없어도 됩니다'],
+          ['`GET /partner/stats?days=90`', '상태별 건수·금액(확정 대기, 확정, 지급 완료, 취소)과 이용권별 합계. 주문 번호나 구매자 정보는 주지 않습니다'],
+        ],
+      },
+      { t: 'code', lang: 'bash', label: '요청', code: `curl "${API}/partner/deals?limit=5" \\\n  -H "Authorization: Bearer $URDEAL_API_KEY"` },
+      { t: 'code', lang: 'javascript', label: 'Node (서버에서만)', code: `const res = await fetch('${API}/partner/deals', {\n  headers: { Authorization: \`Bearer \${process.env.URDEAL_API_KEY}\` },\n})\nconst { data } = await res.json()\nfor (const d of data) console.log(d.name, d.referral_pct + '%', d.referral_url)` },
+      {
+        t: 'list',
+        items: [
+          '**키는 서버에만 두세요.** 이 API 는 브라우저에서 부를 수 없게 막혀 있습니다(CORS 미허용). 웹페이지 코드, 앱 번들, 깃허브에 키를 넣지 마세요.',
+          '키는 `Authorization: Bearer` 헤더로만 받습니다. 주소에 `?key=` 로 넣으면 거절하고, 그 키는 새었다고 보고 지우세요.',
+          '키는 만들 때 한 번만 보입니다. 유어딜도 원문을 갖고 있지 않습니다(복원 불가). 잃어버리면 지우고 새로 만드세요.',
+          `키 하나당 분당 ${PARTNER_PER_MIN}회까지입니다. 인증 실패가 IP 하나에서 분당 ${AUTH_FAIL_PER_MIN}회를 넘으면 잠시 막힙니다.`,
+          '키로는 읽기만 됩니다. 주문, 결제, 정산 계좌 변경은 할 수 없습니다.',
+          '내 링크로 내가 사면 소개비가 붙지 않습니다. 소개비 지급과 환불 시 환수는 유어딜 정산 규칙을 그대로 따릅니다.',
+        ],
+      },
+    ],
+  },
+  {
     id: 'rules',
     title: '이용 규칙',
     blocks: [
@@ -171,7 +202,7 @@ export const DOCS_SECTIONS: Section[] = [
   {
     id: 'changelog',
     title: '변경 기록',
-    blocks: [{ t: 'list', items: [`${DOCS_UPDATED}: v1 공개(이용권 검색·상세·카테고리, MCP 도구 3개)`] }],
+    blocks: [{ t: 'list', items: [`${DOCS_UPDATED}: v1 공개(이용권 검색·상세·카테고리, MCP 도구 3개)`, `${DOCS_UPDATED}: 파트너 API 추가(API 키, 소개비 이용권, 소개 링크, 소개 성과)`] }],
   },
 ]
 

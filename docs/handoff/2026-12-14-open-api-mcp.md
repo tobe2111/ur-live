@@ -28,6 +28,27 @@
 - 문서를 React 화면이 아니라 서버 HTML 로 — SPA 면 크롤러 본문이 로더뿐(이 레포가 여러 번 잰 문제).
 - 옛 `src/worker/openapi.ts`(라이브 방송·Firebase 시절, 프로덕션 빌드에서 DCE)는 건드리지 않았다 — 새 명세는 `open-api-spec.ts`.
 
+## 2단계 — 파트너 API 키 (같은 날, 대표 *"2단계도 이어서 만들자"* · *"보안 문제도 신경 최대한 쓰면서"*)
+| 무엇 | 내용 |
+|---|---|
+| `/account/api-keys` | 유저가 키를 만들고·보고·지우는 화면(`pages/ApiKeysPage.tsx`). 원문은 발급 직후 화면 메모리에만 |
+| `GET/POST /api/open/keys` · `DELETE /api/open/keys/:id` | 키 관리(카카오 세션, 전역 CORS). POST 는 JSON 만(폼 CSRF 차단)·시간당 10회 |
+| `GET /api/open/v1/partner/me·deals·stats` | `Authorization: Bearer urk_…` 로만. 서버 전용(CORS 없음·사전요청이 Authorization 불허), no-store |
+
+**보안 요점**: 원문 미저장(SHA-256 해시만, 표 `user_api_keys`) · 한 사람 활성 3개 · 회수 즉시 무효 · 정지/탈퇴 계정 키 무효 ·
+키당 분당 120 · IP 인증 실패 분당 20 · 쿼리스트링 키 거절(노출 안내) · 실패 이유 구분 안 함 · 회수/목록 user_id 조건(IDOR) ·
+성과는 합계만(주문·구매자 없음) · last_used_at 5분에 한 번만 쓰기. 끄개 `partner_api_disabled`(`open_api_disabled` 면 둘 다).
+
+**돈은 안 만진다** — 소개비 적립·지급·환수는 기존 결제 경로 그대로. 파트너 API 는 `seller_influencer_deals`(SSOT `findActiveDealPctsBySeller`)와
+결제 경로의 세 조건(marketing_enabled·referral_disabled·차단 명단)을 **읽기만** 한다. 링크는 기존 `?ref={userId}`(24시간 귀속) 그대로.
+에이전시 상품별 계약(`agencyDealPctForSale`)은 목록에 안 싣는다(과소 표시는 있어도 과대 표시 0).
+
+검증(E2): 단위 시험 30건(`open-api-partner-2026-12-14.test.ts`) + 주입 3건 빨강 확인(회수 user_id 제거 · CORS 추가 · referral_disabled 조건 제거) ·
+Miniflare(workerd + 빌드 산출물)로 발급→사용→남의 키 삭제 404→내 키 삭제→즉시 401, 정지 계정 401, 쿼리 키 400, 끄개 503, 원문 미저장 확인.
+가이드 섹션 `open-api-partner-admin`(GUIDE_SEED_VERSION 90).
+
+**이번에 틀렸던 판단**: 사전요청(OPTIONS)이 인증 미들웨어를 타서 401 + 인증 실패로 셌다 → 204(CORS 헤더 없음)로 고침.
+
 ## 이어받는 세션의 첫 액션 (대표가 이 작업을 이어서 하라고 했을 때만)
 1. 배포 뒤 라이브 실측(E4):
    - `curl -s "https://urdeal.kr/api/open/v1/deals?area=서초구"` → 200, 데모 0건
@@ -35,7 +56,9 @@
    - `curl -s -X POST https://urdeal.kr/mcp -H 'Content-Type: application/json' --data '{"jsonrpc":"2.0","id":1,"method":"tools/list"}'` → 도구 3개
    - `curl -s https://urdeal.kr/developers | grep -c 'application/ld+json'` → 4, `/developers.md` 200, `/llms.txt` 에 `/mcp`
    - Claude Code 에서 `claude mcp add --transport http urdeal https://urdeal.kr/mcp` 후 실제 검색
-2. 2단계(소개 API·키 발급)·3단계(매장 POS 사용 처리 = 머니 경로)는 **미착수**. 3단계는 단독 세션 + staging.
+2. 2단계 라이브 실측: 대표 계정으로 `/account/api-keys` 에서 키 발급 → `curl -H "Authorization: Bearer $K" https://urdeal.kr/api/open/v1/partner/me` 200 ·
+   키 없이 401 · `?key=` 400 · 지운 뒤 401. 다 보면 키는 지운다.
+3. 3단계(매장 POS 사용 처리 = 머니 경로)는 **미착수**. 단독 세션 + staging.
 
 ## 남은 것 / 모르는 것
 - 서버 HTML 후처리(`index.ts` 의 HTMLRewriter — text/html 전부에 nonce·로더 주입)가 이 문서에 무엇을 더 끼우는지는 라이브에서 확인 필요(같은 경로를 타는 `/embed/*` 는 정상 동작 중).

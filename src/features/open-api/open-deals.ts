@@ -71,7 +71,7 @@ export function openDealWhereSql(): string {
 
 const SELECT_COLS = `p.id, p.name, p.price, p.original_price, p.discount_rate, p.image_url, p.images, p.category,
   p.restaurant_name, p.restaurant_address, p.restaurant_phone, p.restaurant_lat, p.restaurant_lng,
-  p.group_buy_deadline, p.avg_rating, p.review_count, p.sold_count, p.group_buy_current`
+  p.group_buy_deadline, p.avg_rating, p.review_count, p.sold_count, p.group_buy_current, p.seller_id`
 
 const DETAIL_COLS = `${SELECT_COLS}, p.description, p.voucher_terms, p.voucher_expiry, p.booking_required`
 
@@ -263,10 +263,27 @@ export interface SearchResult {
 export async function searchOpenDeals(DB: D1Database, p: SearchParams): Promise<SearchResult> {
   // 방어 이중화 — 호출부가 needsNarrowing 을 빼먹어도 전체 목록은 안 나간다.
   if (needsNarrowing(p)) return { deals: [], page: 1, limit: 0, has_more: false }
+  const { rows, page, limit } = await queryOpenDealRows(DB, p)
+  return {
+    deals: rows.slice(0, limit).map((r) => toOpenDeal(r, p.near)),
+    page,
+    limit,
+    has_more: rows.length > limit && page < OPEN_MAX_PAGE,
+  }
+}
+
+/** 범위를 더 좁히는 조건(파트너 API: "내가 소개비를 받는 매장"). 공개 조건(`openDealWhereSql`)에 AND 로만 붙는다. */
+export interface DealScope { where: string[]; binds: unknown[] }
+
+/**
+ * 행 조회 본체 — 공개 검색과 파트너 검색이 **같은 판매 조건**을 쓰게 한 곳에 둔다.
+ * ⚠️ 이 함수는 좁히기 검사를 하지 않는다. 부르는 쪽이 `needsNarrowing` 또는 `scope` 로 범위를 반드시 줄일 것.
+ */
+export async function queryOpenDealRows(DB: D1Database, p: SearchParams, scope?: DealScope): Promise<{ rows: Row[]; page: number; limit: number }> {
   const limit = Math.min(OPEN_MAX_LIMIT, p.limit ?? OPEN_MAX_LIMIT)
   const page = Math.min(OPEN_MAX_PAGE, p.page ?? 1)
-  const where: string[] = [openDealWhereSql()]
-  const binds: unknown[] = []
+  const where: string[] = [openDealWhereSql(), ...(scope?.where ?? [])]
+  const binds: unknown[] = [...(scope?.binds ?? [])]
   if (p.category) {
     const cats = OPEN_CATEGORIES.find((c) => c.key === p.category)!.db
     where.push(`p.category IN (${cats.map(() => '?').join(',')})`) // d1-bind-ok: 공개 카테고리 하나가 가리키는 DB 카테고리(옛 이름 포함) 최대 3개
@@ -292,13 +309,7 @@ export async function searchOpenDeals(DB: D1Database, p: SearchParams): Promise<
   }
   const sql = `SELECT ${SELECT_COLS} FROM products p WHERE ${where.join('\n  AND ')} ORDER BY ${order} LIMIT ${limit + 1} OFFSET ${(page - 1) * limit}`
   const res = await DB.prepare(sql).bind(...binds).all<Row>()
-  const rows = res.results ?? []
-  return {
-    deals: rows.slice(0, limit).map((r) => toOpenDeal(r, p.near)),
-    page,
-    limit,
-    has_more: rows.length > limit && page < OPEN_MAX_PAGE,
-  }
+  return { rows: res.results ?? [], page, limit }
 }
 
 export async function getOpenDeal(DB: D1Database, id: number): Promise<OpenDealDetail | null> {

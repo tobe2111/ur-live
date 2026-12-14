@@ -34,6 +34,9 @@ const dealSchema = {
   },
 }
 
+const PARTNER_401 = { description: '키 없음 · 형식 오류 · 회수됨' } as const
+const PARTNER_429 = { description: '한도 초과(키당 분당 120 · IP 인증 실패 분당 20)' } as const
+
 export const openApiSpecV1 = {
   openapi: '3.1.0',
   info: {
@@ -91,5 +94,42 @@ export const openApiSpecV1 = {
       },
     },
     '/categories': { get: { summary: '카테고리 목록', responses: { 200: { description: '카테고리 키와 이름' } } } },
+    // 🔑 2026-12-14 2단계 — 파트너(키 인증). 서버 간 호출 전용(CORS 미허용).
+    '/partner/me': {
+      get: {
+        summary: '내 파트너 정보', security: [{ partnerKey: [] }],
+        responses: { 200: { description: 'user_id · handle · ushop_url · referral_param' }, 401: PARTNER_401, 429: PARTNER_429 },
+      },
+    },
+    '/partner/deals': {
+      get: {
+        summary: '내가 소개비를 받는 판매 중 이용권',
+        description: '매장과 활성 소개비 계약이 있는 이용권만. 각 항목에 referral_pct · referral_url. 검색 조건은 /deals 와 같고 생략 가능.',
+        security: [{ partnerKey: [] }],
+        parameters: [
+          { name: 'q', in: 'query', schema: { type: 'string', maxLength: 40 } },
+          { name: 'category', in: 'query', schema: { type: 'string', enum: OPEN_CATEGORIES.map((c) => c.key) } },
+          { name: 'limit', in: 'query', schema: { type: 'integer', minimum: 1, maximum: OPEN_MAX_LIMIT } },
+          { name: 'page', in: 'query', schema: { type: 'integer', minimum: 1, maximum: OPEN_MAX_PAGE } },
+        ],
+        responses: { 200: { description: '목록 + active_contracts' }, 401: PARTNER_401, 429: PARTNER_429 },
+      },
+    },
+    '/partner/stats': {
+      get: {
+        summary: '내 소개 성과(합계)',
+        security: [{ partnerKey: [] }],
+        parameters: [{ name: 'days', in: 'query', schema: { type: 'integer', minimum: 1, maximum: 365, default: 90 } }],
+        responses: { 200: { description: '상태별 건수·금액(totals) · 이용권별 합계(by_deal). 주문·구매자 정보 없음' }, 401: PARTNER_401, 429: PARTNER_429 },
+      },
+    },
+  },
+  components: {
+    securitySchemes: {
+      partnerKey: {
+        type: 'http', scheme: 'bearer', bearerFormat: 'urk_…',
+        description: 'https://urdeal.kr/account/api-keys 에서 발급. Authorization 헤더로만(쿼리 금지). 서버에만 보관.',
+      },
+    },
   },
 } as const
