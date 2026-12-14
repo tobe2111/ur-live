@@ -139,8 +139,8 @@ openApiPublicRoutes.get(DOCS_MD_PATH, (c) => {
 // 📚 2026-12-14 개발자 사이트: 페이지마다 `/developers/{slug}` (HTML) + `/developers/{slug}.md` (AI 용). 목록 밖 slug 는 404.
 const _pageHtml = new Map<string, string>()
 const _pageMd = new Map<string, string>()
-openApiPublicRoutes.get(`${DOCS_PATH}/:file`, (c) => {
-  const file = c.req.param('file')
+openApiPublicRoutes.get(`${DOCS_PATH}/:file`, publicCache(600), (c) => { // 실제 엣지 캐시(2xx 만, 404 는 안 담는다)
+  const file = c.req.param('file') ?? ''
   const isMd = file.endsWith('.md')
   const page = findDocPage(isMd ? file.slice(0, -3) : file)
   if (!page) {

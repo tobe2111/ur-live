@@ -82,13 +82,20 @@ describe('③ 레퍼런스 ⇔ 명세 ⇔ api 호스트', () => {
 
 describe('④ 라우트 · sitemap', () => {
   it('페이지와 페이지 마크다운이 200, 없는 slug 는 404 + noindex', async () => {
-    const ok = await openApiPublicRoutes.request('/developers/quickstart')
+    // 워커 전역 엣지 캐시(caches.default)와 waitUntil 을 흉내 낸다(라우트에 publicCache 가 붙어 있다).
+    const store = new Map<string, Response>()
+    ;(globalThis as unknown as { caches: unknown }).caches = {
+      default: { match: async (k: Request) => store.get(k.url)?.clone(), put: async (k: Request, r: Response) => { store.set(k.url, r) } },
+    }
+    const ctx = { waitUntil: () => {}, passThroughOnException: () => {}, props: {} }
+    const req = (path: string) => openApiPublicRoutes.request(path, {}, {}, ctx as never)
+    const ok = await req('/developers/quickstart')
     expect(ok.status).toBe(200)
     expect(await ok.text()).toContain('<h1>빠른 시작</h1>')
-    const md = await openApiPublicRoutes.request('/developers/deals-list.md')
+    const md = await req('/developers/deals-list.md')
     expect(md.status).toBe(200)
     expect(md.headers.get('content-type')).toContain('text/markdown')
-    const nf = await openApiPublicRoutes.request('/developers/nope')
+    const nf = await req('/developers/nope')
     expect(nf.status).toBe(404)
     expect(nf.headers.get('x-robots-tag')).toBe('noindex')
   })
