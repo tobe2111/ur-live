@@ -225,6 +225,7 @@ sitemapRoutes.get('/sitemap.xml', async (c) => {
       });
       facetsEmitted = facets.length;
 
+      await ensureSupplyMetaTable(DB) // 🔎 아래 두 쿼리의 외부 검색 미노출 제외 서브쿼리가 표 없는 env 에서 터지지 않게
       // 🛡️ 2026-05-15: 진행 중 공동구매 — 가장 높은 우선순위 (시간 민감)
       // 🏨 `category`·`deal_only` 는 `canonicalDetailPath` 가 정본 주소를 정하는 데 쓴다(아래).
       const groupBuys = await DB.prepare(
@@ -233,6 +234,7 @@ sitemapRoutes.get('/sitemap.xml', async (c) => {
            AND is_active = 1
            AND group_buy_status IN ('active','achieved')
            AND ${consumerVisibleProductSql('products')}${productScope}
+           AND ${searchHiddenExcludeSql('products.id')}
          ORDER BY updated_at DESC LIMIT 500`
       ).all<GroupBuyRow>().catch(() => ({ results: [] as GroupBuyRow[] }));
       for (const g of groupBuys.results || []) {

@@ -2605,7 +2605,8 @@
       "notifyGuide": "알림·가이드",
       "operatingSummary": "운영 요약",
       "storeInfo": "업체 정보",
-      "plusFriendGuide": "알림톡 채널 추가"
+      "plusFriendGuide": "알림톡 채널 추가",
+      "shippingProducts": "택배 상품"
     },
     "guide": {
       "title": "셀러 운영 가이드",

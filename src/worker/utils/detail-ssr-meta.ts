@@ -310,11 +310,13 @@ export function buildDetailMeta(ssrPayload: string, origin: string, pathname: st
     //   `d.image_url` 이 없을 때 `photo` 는 SVG 카드 주소로 떨어지므로 그걸 다시 감싸지 않게 원본 유무로 가른다.
     //   JSON-LD 의 image 는 위에서 사진 그대로 둔다 — 검색엔진에겐 상품 사진이 맞다.
     const shareCard = id != null ? passShareCardUrl(id, origin, d.image_url ? photo : null) : productShareImage(photo, origin)
-    return { pageTitle, title: pageTitle, description, canonical, ogImage: shareCard, ogType: 'product', noindex: false, jsonLd }
+    return { pageTitle, title: pageTitle, description, canonical, ogImage: shareCard, ogType: 'product', noindex: d.search_hidden === true, jsonLd } // 🔎 2026-12-14 판매자 외부 검색 미노출(숨기면 정본도 함께 noindex라 canonical 과 모순 아님)
   } catch { return null }
 }
 
 interface StayData {
+  /** 🔎 2026-12-14 외부 검색 미노출(숙소 상세 API additive) */
+  search_hidden?: boolean
   id?: number | string
   name?: string
   restaurant_name?: string
@@ -446,7 +448,7 @@ export function buildStayDetailMeta(ssrPayload: string, origin: string, pathname
       '@context': 'https://schema.org',
       '@graph': product ? [product, lodging, breadcrumb] : [lodging, breadcrumb],
     }))
-    return { pageTitle, title: pageTitle, description, canonical, ogImage, ogType: 'product', noindex: false, jsonLd }
+    return { pageTitle, title: pageTitle, description, canonical, ogImage, ogType: 'product', noindex: p.search_hidden === true, jsonLd } // 🔎 2026-12-14 판매자 외부 검색 미노출
   } catch { return null }
 }
 

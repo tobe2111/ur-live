@@ -1845,7 +1845,8 @@
       "notifyGuide": "Avisos y guía",
       "operatingSummary": "Resumen de operación",
       "storeInfo": "Info de tienda",
-      "plusFriendGuide": "Añadir canal de KakaoTalk"
+      "plusFriendGuide": "Añadir canal de KakaoTalk",
+      "shippingProducts": "Productos con envío"
     },
     "settlements": {
       "revenueCalendarTitle": "{{year}}년 {{month}}월 수익 캘린더",

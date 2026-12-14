@@ -60,35 +60,31 @@ export async function voidTestStoreSettlements(DB: D1Database): Promise<VoidResu
       out.push({ store: s.id, status: 'skipped', voided: 0, note: '승인·송금된 지급 행이 있어 사람이 봐야 함' })
       continue
     }
-    let voided = 0
-    let problem: string | undefined
+    // 한 번만: 이 매장의 조정 줄이 이미 있으면 끝난 것 — 뒤에 생긴 지급 대기는 건드리지 않는다.
+    const key = `void-test-store${s.id}-all`
+    const done = await DB.prepare(`SELECT id FROM ledger_entries WHERE reference_id = ? AND event_type = 'admin_adjustment'`)
+      .bind(`adj:${key}`).first<{ id: number }>()
+    if (done) { out.push({ store: s.id, status: 'nothing', voided: 0 }); continue }
+    // ① 지급 대기 행을 먼저 취소로 닫는다. (payouts.amount 는 CHECK amount > 0 이라 0 까지 줄일 수 없다 —
+    //    2026-12-14 첫 배포가 그 제약에 걸려 아무것도 바꾸지 못했다.) 취소만 하면 다음 생성 때 되살아나므로 ② 가 필요하다.
     for (const p of rows) {
-      const amt = Number(p.amount) || 0
-      if (amt > 0) {
-        if (amt > ADJUSTMENT_MAX) { problem = `지급 행 ${p.id} 금액이 너무 큼`; continue }
-        const r = await postLedgerAdjustment(DB, {
-          debitAccount: `seller:${s.id}`, creditAccount: 'platform:escrow', amount: amt,
-          reason: REASON, key: `void-test-store${s.id}-p${p.id}`, adminId: null, payoutId: p.id,
-        })
-        if (!r.ok) { problem = `지급 행 ${p.id}: ${r.error}`; continue }
-        if (!r.duplicate) voided += amt
-      }
       await DB.prepare(
         `UPDATE payouts SET status = 'cancelled', admin_memo = TRIM(COALESCE(admin_memo, '') || ' [가짜 정산 없앰 2026-12-14]')
-          WHERE id = ? AND status = 'pending' AND amount = 0`,
+          WHERE id = ? AND status = 'pending'`,
       ).bind(p.id).run()
     }
+    // ② 원장 순액을 0 으로 — 반대 방향 한 줄. 이게 실패하면 다음 실행(배포·매일)이 다시 시도한다(키가 아직 없으므로).
+    let voided = 0
+    let problem: string | undefined
     const rest = await getLedgerReceivable(DB, `seller:${s.id}`)
-    if (rest > 0) {
-      if (rest > ADJUSTMENT_MAX) problem = problem ?? '남은 금액이 너무 큼'
-      else {
-        const r = await postLedgerAdjustment(DB, {
-          debitAccount: `seller:${s.id}`, creditAccount: 'platform:escrow', amount: rest,
-          reason: REASON, key: `void-test-store${s.id}-rest`, adminId: null,
-        })
-        if (!r.ok) problem = problem ?? r.error
-        else if (!r.duplicate) voided += rest
-      }
+    if (rest > ADJUSTMENT_MAX) problem = '남은 금액이 너무 큼'
+    else if (rest > 0) {
+      const r = await postLedgerAdjustment(DB, {
+        debitAccount: `seller:${s.id}`, creditAccount: 'platform:escrow', amount: rest,
+        reason: REASON, key, adminId: null,
+      })
+      if (!r.ok) problem = r.error
+      else if (!r.duplicate) voided = rest
     }
     out.push({ store: s.id, status: problem ? 'skipped' : voided > 0 ? 'done' : 'nothing', voided, note: problem })
   }

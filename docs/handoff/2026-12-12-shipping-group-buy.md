@@ -66,3 +66,20 @@
 - **외부 검색 노출**: 판매자 상품 수정 화면 맨 아래 스위치(`SearchVisibilityPanel`, 에이전시 좌석엔 안 그림) → `PUT /api/seller/gb/:id/search-visibility`. 끄면 상세 서버 메타·화면 `<SEO>` 가 noindex, sitemap 에서 빠짐(IndexNow 도 sitemap 을 읽어 함께 빠진다). 사이트 안 검색은 그대로. 상세 KV 캐시 60초라 최대 1분 뒤 반영.
 - **틀린 판단**: SQL 판정을 처음에 `category IN (…)` 로 썼다 — 걸러내기(WHERE)는 같지만 섹션 담기 거절처럼 `NOT` 으로 쓰면 카테고리가 비어 있는 택배 상품이 새어 든다. `COALESCE(category,'')` 로 고치고 시험이 부정형도 대조한다.
 - 가드 `shipping-voucher-separation-2026-12-14.test.ts` · `search-visibility-2026-12-14.test.ts`(둘 다 일부러 깨뜨려 빨강 확인).
+
+## 5. 빈틈 메우기 (2026-12-14 대표 "응 다 해줘 이상적으로")
+
+- **틀린 판단(#2589)**: 검색 노출 스위치를 모든 상품 수정 화면에 두고 효과는 `/products/:id` 에만 걸었다. 이용권(`/pass`)·숙소(`/stays`)는 꺼도 색인됐다 → 상세 API 두 곳에 `search_hidden`, 서버 메타 두 빌더·화면 `<SEO>` 두 곳·sitemap 이용권 쿼리까지 확장.
+- 택배가 새던 나머지 길: 검색 추천어(`category IS NULL` 허용) · 옛 추천어 경로 · 유어샵 담기 화면의 '상품' 탭(담아도 서버가 거절) · 오픈 예정 · 선착순/체험단 — 전부 막음.
+- 남긴 것: `/vouchers` 쇼핑 탭(`SHOPPING_TAB_HIDDEN` 클라 플래그 — 교환권 화면이고 그 탭을 다시 여는 것 자체가 대표 결정) · 유어숏츠의 상품 연결(영상 카드, 상품 목록 아님).
+- 유어샵 택배 칸: 두지 않음 — `docs/decisions/2026-12-14-ushop-no-shipping-section.md`.
+- 라이브 실측: 시험 상품 3125 스위치 OFF(`PUT /api/seller/gb/3125/search-visibility` → hidden:true) — 시험 상품이라 색인되지 않게 그대로 둔다.
+
+## 6. 브랜드 판매자 화면 (2026-12-14 대표 "일단 다른 나머지 작업 및 개선할 것들 다 해줘")
+
+- 결재 2026-12-12 "남은 일" 1: 셀러 대시보드가 매장 전용(`SELLER_STORE_ONLY_MODE`)이라 상품 메뉴가 닫혀 브랜드가 자기 택배 상품에 닿을 수 없었다. 화면(`/seller/products`·`/new`·수정)과 송장 입력(「주문」)은 살아 있었고 **메뉴만** 없었다.
+- 처방: 「택배 상품」 메뉴(`seller-nav.ts`, `shippingOnly`)를 **택배 상품이 1개 이상인 매장에만** 보인다 — `GET /api/seller/gb/shipping-summary`(`notShippingProductSql` 의 부정) + `useSellerShipsFlag`(좌석별 기억, 30분). 첫 상품은 운영팀 대리 등록, 그 뒤 매장이 직접.
+- 상품 화면의 '공급 상품' 탭 제거 — 도매 철거로 부르던 API 가 404(라이브 실측)였다.
+- 셀러 가이드 한 절(`shipping-products-menu`) + `GUIDE_SEED_VERSION` 88. 가드 `seller-shipping-nav-2026-12-14.test.ts`(주입 → 빨강 확인).
+- 남은 것: 대행사가 브랜드를 데려오는 몫(레일 없음 — 요율은 대표 판단) · 택배 정산을 이용권 주간 자동 송금과 맞출지(머니 경로, 코어러닝 답장과 함께 대표 판단).
+- 관측(남의 작업, 손대지 않음): `/pass/3123` 이 느린 건 사진이 base64 로 행에 들어 있어서다(HTML 279KB). 12-12 성능 세션이 원인 경로를 막았고 사진 재업로드가 남았다(`docs/handoff/2026-12-12-perf-i18n-img-gate-batch.md`).
