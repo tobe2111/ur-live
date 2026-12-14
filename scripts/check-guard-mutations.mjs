@@ -8786,8 +8786,9 @@ canvas {
   {
     name: '🧱 유어샵 핀 목록이 도매 원본 제외를 잃는다(카드는 뜨는데 클릭하면 404)',
     file: 'src/worker/routes/curator.routes.ts',
-    find: "AND ${consumerVisibleProductSql('p')}\n         ORDER BY pp.position ASC",
-    replace: "AND 1=1\n         ORDER BY pp.position ASC",
+    // 2026-12-14 재조준: 그 사이에 택배 제외 줄이 들어와 앵커를 그 줄까지 늘렸다(지키는 것은 그대로).
+    find: "AND ${consumerVisibleProductSql('p')}\n           AND ${notShippingProductSql('p')} -- 🚧 2026-12-14 대표",
+    replace: "AND 1=1\n           AND ${notShippingProductSql('p')} -- 🚧 2026-12-14 대표",
     test: 'src/tests/unit/qa-round1-fixes-2026-09-03.test.ts',
     why:
       '2026-09-03 QA 실측: /u/jongmun 의 핀이 도매 원본(id 6)이라 소비자 API 어디에도 없는데 ' +
