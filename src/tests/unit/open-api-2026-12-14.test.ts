@@ -220,3 +220,17 @@ describe('주소 짝', () => {
     expect(routes).toContain(`'${shared.DEVELOPER_OPENAPI_PATH}'`)
   })
 })
+
+// 🩸 2026-12-14 라이브 실측 — /developers 가 본문은 멀쩡한데 **HTTP 404 + noindex** 로 나갔다
+//   (`x-ssr-status: MALL:self-fetch-404`). 워커가 그리는 화면이라 앱 라우트 표 밖이고, 1세그먼트라
+//   몰 슬러그 후보로 조회됐다. 색인 대상 문서라 검색·AI 노출이 통째로 막히는 결함이었다.
+describe('개발자 문서는 404 로 덮이지 않는다', () => {
+  it('아는 경로다 (워커 화면 세그먼트)', async () => {
+    const { isKnownAppPath } = await import('@/shared/seo/known-routes')
+    expect(isKnownAppPath('/developers')).toBe(true)
+  })
+  it('몰 슬러그로 예약돼 있다 — 몰 후보로 가지 않고, 누가 그 이름으로 몰을 만들어 문서를 먹지 못한다', async () => {
+    const { RESERVED_SLUGS } = await import('@/shared/mall/slug')
+    expect(RESERVED_SLUGS).toContain('developers')
+  })
+})

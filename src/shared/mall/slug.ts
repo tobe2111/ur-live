@@ -19,7 +19,11 @@ export const RESERVED_SLUGS: readonly string[] = [
   '500', 'a', 'about', 'account', 'admin', 'ads',
   'agency', 'agency-partner', 'area-report', 'auth', 'blog', 'brand', 'browse',
   'business', 'campaign', 'cart', 'checkout', 'community-group-buy', 'coupon', 'creator',
-  'creators', 'design', 'district',
+  'creators', 'design',
+  // 📘 2026-12-14: `developers` 는 워커가 그리는 개발자 문서(`/developers`, 라우트 표 밖). 예약 안 하면
+  //   1세그먼트가 몰 후보로 조회돼 본문은 멀쩡한데 404 + noindex(라이브 실측 `x-ssr-status: MALL:self-fetch-404`).
+  'developers',
+  'district',
   // 🧩 2026-10-31: `embed` 는 워커가 그리는 위젯·코드 만들기 화면(`/embed`, 라우트 표 밖).
   //   예약 안 하면 1세그먼트 `/embed` 가 몰 후보로 조회돼 **본문은 멀쩡한데 404**(라이브 실측
   //   `x-ssr-status: MALL:self-fetch-404`), 누가 그 슬러그로 몰을 만들면 위젯 화면을 먹는다.
