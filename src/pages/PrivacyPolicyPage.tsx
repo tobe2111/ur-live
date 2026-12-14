@@ -279,7 +279,7 @@ export default function PrivacyPolicyPage() {
             </section>
 
 
-            <section className="border-t border-gray-100 dark:border-[#2C2F35] pt-6 mt-6">
+            <section className="border-t border-gray-100 dark:border-[#2C2F35] pt-6 mt-8">
               <h2 className="text-[15px] font-bold text-gray-900 dark:text-white mb-3">6. 개인정보의 국외 이전</h2>
               <div className="space-y-2 text-[13px] text-gray-600 dark:text-gray-300 leading-relaxed">
                 <p>① 회사는 서비스 제공을 위해 아래와 같이 개인정보를 국외로 이전(보관·처리 위탁)합니다. 이전은 서비스를 이용할 때 정보통신망을 통해 수시로 이루어집니다.</p>
