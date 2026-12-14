@@ -111,3 +111,10 @@ PR 다섯 개로 나눠 간다: A 구매확정·영수증·반품 입구 → B �
 - 셀러: `ProductOptionForm` 위에 `OptionMatrixBuilder`(lazy, `src/pages/product-options/` — `src/components` 에 두면 공용 묶음이 상품 상세 묶음을 끌고 와 어드민 첫 화면 +12KB 였다)(축 2개 값 입력 → 조합 생성, 최대 100개). 손님: `PurchasePicker` 가 조합 행을 알아보면 `OptionMatrixPicker`(두 줄 칩, 품절 조합은 줄긋기).
 - 가드 `option-matrix-2026-12-14.test.ts` — 주입 2건(상한 해제·파서 무력화) 빨강 확인.
 - 남음: 배포 후 `/products/<2축 상품>` 실측 · 셀러 가이드 FAQ 한 줄(가이드 파일이 줄수 상한이라 분리 후).
+
+## 큰 코드 묶음 정리 — 결재함 문서를 JS 밖으로 (#2613, 머지 e87a3bd22)
+- `/admin/decisions` 가 결재 .md 를 `?raw`(JS 에 문자열로 박음) 대신 `?url&no-inline`(별도 파일)로 받는다 — `src/pages/admin/useRawDocs.ts`(실패하면 빈 목록이 아니라 오류 상자).
+- 전체 gzip JS 2.216 → 2.170MB, 예산 `totalGzipMB` 2.29 → 2.18. 가드 `admin-docs-not-in-js-2026-12-14.test.ts`.
+- 라이브 판정(E4, 2026-12-14 23:4x KST): 실제 어드민 로그인으로 열어 .md 39건 전부 200, "답 필요 12 · 조치 대기 7 · 구현 중 19 · 전체 39", 오류 상자 없음.
+- 틀렸던 판단: 플랫폼 모델 페이지는 #2609 가 먼저 `?url` 로 바꿔 놓아 충돌 → main 것을 유지. main 합류 시 화면무게 +1.5KB 는 #2612·#2614 몫이라 사유를 적고 기준 갱신(`surface-budgets-history/2026-12-14-homepc-vouchers-browse-and-4.json`).
+- CI 함정: "첫 화면 실행 비용" 잡이 러너의 apt(packages.microsoft.com 403)로 죽을 수 있다 — 코드 문제 아님. 이 세션은 rerun 권한이 없다(403). main 이 움직였으면 합류 커밋으로 재실행된다.
