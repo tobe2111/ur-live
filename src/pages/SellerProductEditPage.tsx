@@ -8,7 +8,7 @@ import { toast } from '@/hooks/useToast'
 import { Button } from '@/components/ui/button'
 import ProductOptionForm, { ProductOption } from '@/components/ProductOptionForm'
 import VoucherFields from '@/pages/seller-product-edit/VoucherFields'; import { isShippingDealProduct } from '@/shared/shipping-deals'
-import ProductPhotoField, { parseProductPhotos } from '@/pages/seller-product-edit/ProductPhotoField'
+import ProductPhotoField, { parseProductPhotos } from '@/pages/seller-product-edit/ProductPhotoField'; import { applyEditDraft, useEditDraftAutosave, clearEditDraft } from '@/pages/seller-product-edit/edit-draft' // 💾 2026-12-14 새로고침해도 고친 것(사진 등) 유지
 import ProductShortsField from '@/pages/seller-product-edit/ProductShortsField'
 import PriceStockFields from '@/pages/seller-product-edit/PriceStockFields'
 import { isVoucherCategory } from '@/shared/constants/voucher-categories'; import LifeSubcatPicker from '@/components/life/LifeSubcatPicker' // 🏠 생활 업종
@@ -92,7 +92,7 @@ export default function SellerProductEditPage() {
   // 🛡️ 2026-06-03 Tier2(대시보드): 수동 페칭 → useApiQuery. 편집 폼이라 데이터 도착 시 시드.
   const productQ = useApiQuery<any>(['seller', 'product-edit', id], `/api/seller/products/${id}`, { select: (r: any) => (r?.success ? r.data : null) })
   const streamsQ = useApiQuery<LiveStream[]>(['seller', 'product-edit-streams'], '/api/seller/streams', { select: (r: any) => (r?.success ? r.data || [] : []) })
-  const loading = productQ.isLoading
+  const loading = productQ.isLoading; useEditDraftAutosave(id, formData, !!productQ.data && !!product)
   useEffect(() => { if (streamsQ.data) setLiveStreams(streamsQ.data) }, [streamsQ.data])
   useEffect(() => {
     const productData = productQ.data
@@ -103,7 +103,7 @@ export default function SellerProductEditPage() {
       detailImages = typeof productData.detail_images === 'string' ? JSON.parse(productData.detail_images) : productData.detail_images
     }
     const photos = parseProductPhotos(productData)  // 🖼️ 2026-09-03 사진 목록(옛 상품은 대표 1장)
-    setFormData({
+    setFormData(applyEditDraft(id, {
       name: productData.name, description: productData.description || '', price: String(productData.price), stock: String(productData.stock),
       original_price: productData.original_price ? String(productData.original_price) : '',
       image_url: productData.image_url || '', live_stream_id: productData.live_stream_id ? String(productData.live_stream_id) : '',
@@ -115,7 +115,7 @@ export default function SellerProductEditPage() {
       store_verify_pin: productData.store_verify_pin || '',
       max_per_person: productData.max_per_person ? String(productData.max_per_person) : '',
       promo_pct: promoPctFromProduct(productData), life_subcat: String((productData as { life_subcat?: string | null }).life_subcat || ''),
-    })
+    }))
     if (productData.options && Array.isArray(productData.options)) setProductOptions(productData.options)
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [productQ.data])
@@ -187,7 +187,7 @@ export default function SellerProductEditPage() {
           toast.error(t('common.productSavedOptionsFailed'))
         }
         
-        toast.success(t('common.productUpdated'))
+        toast.success(t('common.productUpdated')); clearEditDraft(id)
         navigate('/seller/products')
       }
     } catch (error: unknown) {
