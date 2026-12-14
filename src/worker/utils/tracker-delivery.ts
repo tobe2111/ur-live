@@ -1,21 +1,14 @@
 /**
- * 🛡️ 2026-05-25 (migration 0279): tracker.delivery 무료 GraphQL API client.
+ * 📦 tracker.delivery GraphQL 클라이언트 — 택배 자동 추적의 **유일한** 호출부(SSOT).
  *
- * 무료 공개 API — API key 불필요. 한국 택배사 20+ 지원.
- * 엔드포인트: https://apis.tracker.delivery/graphql
- * 문서: https://tracker.delivery
- *
- * 사용 흐름:
- *   1. 어드민/셀러가 송장 입력 (`PUT /api/seller/orders/:id/tracking`)
- *   2. cron 6시간마다 `syncShippingStatus()` 호출 → tracker.delivery 조회
- *   3. 결과 → shipping_tracking_events INSERT + orders.tracking_status 갱신
- *   4. delivered 상태 감지 시 → orders.status='DELIVERED' + push 알림
- *   5. tracker.delivery 실패/미지원 시 → 외부 URL fallback (사용자 클릭)
- *
- * 보호:
- *   - timeout 5s
- *   - 1회 실패 retry 1회
- *   - rate limit: cron 에서 batch 50개씩 + 100ms 간격
+ * 🩸 2026-12-14 라이브 실측(`GET /api/shipping/track/cj/…`): 응답이 전부 `"Authorization header is missing."` 였다.
+ *   2026-05-25 작성 때 머리말이 *"무료 공개 API — API key 불필요"* 라고 적었고 그 전제로 인증 없이 불렀다 →
+ *   **자동 추적이 처음부터 한 번도 안 됐다**(배송완료는 7일 추정으로만 넘어갔다). 이제 자격을 붙여 부른다:
+ *   `Authorization: TRACKQL-API-KEY <client_id>:<client_secret>` (tracker.delivery 콘솔에서 발급).
+ *   자격은 환경변수 `TRACKER_DELIVERY_CLIENT_ID`/`_SECRET` 우선, 없으면 `platform_settings` 의 같은 이름 소문자 키
+ *   (어드민 플랫폼 설정 → 연동 자격 칸에서 넣는다). 자격이 없으면 호출하지 않고 `error:'no_credentials'` 를 돌려준다.
+ * 🩸 같은 날 정정: 호출부가 둘이었고 쿼리 모양이 서로 달랐다(`features/orders` 쪽 `trackId`+edges vs 여기 `trackingNumber`+배열).
+ *   이제 여기 하나다. 응답은 두 모양(edges/node · 배열, status.code · status.id)을 모두 받아 정규화한다.
  */
 
 import { SHIPPING_DEFAULTS } from '../../shared/constants/policy'
@@ -46,7 +39,7 @@ export interface TrackerResult {
  *   / attempt_fail / delivered / available_for_pickup / exception
  */
 function normalizeStatus(id: string): TrackerResult['status'] {
-  const v = String(id || '').toLowerCase()
+  const v = String(id || '').toLowerCase() // v2 는 'DELIVERED' 같은 대문자 code — 소문자로 맞춘다
   if (v === 'delivered') return 'delivered'
   if (v === 'out_for_delivery') return 'out_for_delivery'
   if (v === 'in_transit' || v === 'at_pickup') return 'in_transit'
@@ -59,20 +52,35 @@ function normalizeStatus(id: string): TrackerResult['status'] {
 const TRACK_QUERY = `
 query Track($carrierId: ID!, $trackingNumber: String!) {
   track(carrierId: $carrierId, trackingNumber: $trackingNumber) {
-    lastEvent {
-      time
-      status { id name }
-      description
-    }
-    events {
-      time
-      status { id name }
-      location { name }
-      description
-    }
+    lastEvent { time status { code name } description }
+    events(last: 30) { edges { node { time status { code name } description } } }
   }
 }
 `
+
+type TrackerEnv = { DB?: D1Database; TRACKER_DELIVERY_CLIENT_ID?: string; TRACKER_DELIVERY_CLIENT_SECRET?: string } | Record<string, unknown>
+
+let _authCache: { at: number; value: string | null } | null = null
+/** 자격 → Authorization 헤더 값. 없으면 null. platform_settings 조회는 isolate 당 5분 캐시. */
+export async function resolveTrackerAuth(env: TrackerEnv | undefined): Promise<string | null> {
+  const e = (env ?? {}) as { DB?: D1Database; TRACKER_DELIVERY_CLIENT_ID?: string; TRACKER_DELIVERY_CLIENT_SECRET?: string }
+  const id = String(e.TRACKER_DELIVERY_CLIENT_ID ?? '').trim()
+  const secret = String(e.TRACKER_DELIVERY_CLIENT_SECRET ?? '').trim()
+  if (id && secret) return `TRACKQL-API-KEY ${id}:${secret}`
+  if (!e.DB) return null
+  if (_authCache && Date.now() - _authCache.at < 300_000) return _authCache.value
+  let value: string | null = null
+  try {
+    const { results } = await e.DB.prepare(
+      "SELECT key, value FROM platform_settings WHERE key IN ('tracker_delivery_client_id','tracker_delivery_client_secret')",
+    ).all<{ key: string; value: string | null }>()
+    const m = new Map((results ?? []).map(r => [r.key, String(r.value ?? '').trim()]))
+    const pid = m.get('tracker_delivery_client_id'), psec = m.get('tracker_delivery_client_secret')
+    if (pid && psec) value = `TRACKQL-API-KEY ${pid}:${psec}`
+  } catch { /* 표 없음 등 — 자격 없음으로 */ }
+  _authCache = { at: Date.now(), value }
+  return value
+}
 
 /**
  * tracker.delivery API 호출.
@@ -81,11 +89,13 @@ query Track($carrierId: ID!, $trackingNumber: String!) {
 export async function fetchTrackerDelivery(
   carrierId: string,
   trackingNumber: string,
-  options: { timeoutMs?: number } = {},
+  options: { timeoutMs?: number; env?: TrackerEnv } = {},
 ): Promise<TrackerResult> {
   if (!carrierId || !trackingNumber) {
     return { ok: false, status: 'error', lastProgress: null, progresses: [], error: 'invalid_input' }
   }
+  const auth = await resolveTrackerAuth(options.env)
+  if (!auth) return { ok: false, status: 'error', lastProgress: null, progresses: [], error: 'no_credentials' }
 
   const timeout = options.timeoutMs ?? 5000
   const controller = new AbortController()
@@ -94,7 +104,7 @@ export async function fetchTrackerDelivery(
   try {
     const res = await fetch(SHIPPING_DEFAULTS.TRACKER_DELIVERY_API, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+      headers: { 'Content-Type': 'application/json', 'Accept': 'application/json', Authorization: auth },
       body: JSON.stringify({
         query: TRACK_QUERY,
         variables: { carrierId, trackingNumber: trackingNumber.replace(/\s+/g, '') },
@@ -122,17 +132,14 @@ export async function fetchTrackerDelivery(
       return { ok: false, status: 'unknown', lastProgress: null, progresses: [] }
     }
 
-    // events 가 schema 마다 progresses 일 수도 — fallback.
-    const eventsRaw = (track.events ?? track.progresses ?? []) as Array<{
-      time: string
-      status: { id: string; name?: string; text?: string }
-      location?: { name?: string | null } | null
-      description?: string | null
-    }>
+    // events — v2 는 edges/node 연결, 옛 모양은 배열. 둘 다 받는다.
+    type RawEv = { time: string; status: { id?: string; code?: string; name?: string; text?: string }; location?: { name?: string | null } | null; description?: string | null }
+    const evs = track.events ?? track.progresses ?? []
+    const eventsRaw = (Array.isArray(evs) ? evs : (evs.edges ?? []).map((e: { node: RawEv }) => e.node)) as RawEv[]
 
     const progresses: TrackerProgress[] = eventsRaw.map(ev => ({
       time: ev.time,
-      status: { id: ev.status?.id || '', text: ev.status?.name || ev.status?.text || '' },
+      status: { id: ev.status?.code || ev.status?.id || '', text: ev.status?.name || ev.status?.text || '' },
       location: ev.location ? { name: ev.location.name ?? null } : null,
       description: ev.description ?? null,
     }))
@@ -141,7 +148,7 @@ export async function fetchTrackerDelivery(
     const lastProgress: TrackerProgress | null = last
       ? {
           time: last.time,
-          status: { id: last.status?.id || '', text: last.status?.name || last.status?.text || '' },
+          status: { id: last.status?.code || last.status?.id || '', text: last.status?.name || last.status?.text || '' },
           location: last.location ? { name: last.location.name ?? null } : null,
           description: last.description ?? null,
         }

@@ -9,18 +9,18 @@
  * Endpoints (unique, non-overlapping with ordersRouter):
  * - GET  /api/orders/:id/tracking          - 실시간 배송 추적
  * - POST /api/orders/:id/confirm           - 구매확정
- * - POST /api/orders/internal/auto-confirm - cron: 자동 구매확정
- * - POST /api/orders/internal/sync-deliveries - cron: 배송 상태 동기화
+ * - GET  /api/orders/:id/receipt           - 카드 영수증(2026-12-14)
  */
 
 import { Hono } from 'hono';
 import { cors } from 'hono/cors';
-import { secretEquals } from '@/worker/utils/secret-compare';
 import { OrderRepository } from '../repositories/OrderRepository';
 import { requireAuth, getCurrentUser } from '@/worker/middleware/auth';
 import { rateLimit } from '@/worker/middleware/rate-limit';
 import { canConfirmPurchase, isPurchaseConfirmed } from '@/shared/purchase-confirm';
 import { tossGetPayment } from '@/worker/utils/toss-payments';
+import { fetchTrackerDelivery } from '@/worker/utils/tracker-delivery';
+import { getTrackerCode, normalizeCourierKey } from '@/worker/utils/courier-codes';
 
 type Bindings = {
   DB: D1Database;
@@ -28,71 +28,12 @@ type Bindings = {
   FIREBASE_PROJECT_ID: string;
   FIREBASE_PRIVATE_KEY: string;
   FIREBASE_CLIENT_EMAIL: string;
-  DELIVERY_TRACKER_API_KEY?: string;
+  TRACKER_DELIVERY_CLIENT_ID?: string;
+  TRACKER_DELIVERY_CLIENT_SECRET?: string;
   TOSS_SECRET_KEY?: string;
-  /**
-   * 🛡️ 2026-04-22 배치 120 (TD-008): fail-closed — 이 secret 없으면 cron
-   *   엔드포인트가 500 반환. Dashboard/wrangler 로 반드시 세팅 필요.
-   *   값: `openssl rand -base64 32`
-   */
-  INTERNAL_CRON_TOKEN?: string;
 };
 
 export const ordersRoutes = new Hono<{ Bindings: Bindings }>();
-
-// ─── 택배사 이름 → DeliveryTracker carrier ID 매핑 ───────────────────────────
-const CARRIER_ID_MAP: Record<string, string> = {
-  'CJ대한통운':       'kr.cjlogistics',
-  '우체국택배':        'kr.epost',
-  '한진택배':         'kr.hanjin',
-  '로젠택배':         'kr.logen',
-  '롯데택배':         'kr.lotte',
-  'GS택배':          'kr.gs',
-  'GS Postbox 택배':  'kr.gs',
-  '쿠팡로켓배송':      'kr.coupanglogistics',
-  '홈픽':            'kr.homepick',
-};
-
-const TRACKING_GQL = `
-  query Track($carrierId: ID!, $trackId: ID!) {
-    track(carrierId: $carrierId, trackId: $trackId) {
-      lastEvent {
-        time
-        status { code name }
-        description
-        location { name }
-      }
-      events(last: 30) {
-        edges {
-          node {
-            time
-            status { code name }
-            description
-            location { name }
-          }
-        }
-      }
-    }
-  }
-`;
-
-async function fetchDeliveryTracker(
-  carrierId: string,
-  trackId: string,
-  apiKey?: string
-) {
-  const headers: Record<string, string> = { 'Content-Type': 'application/json' };
-  if (apiKey) headers['Authorization'] = `Bearer ${apiKey}`;
-
-  const res = await fetch('https://apis.tracker.delivery/graphql', {
-    method: 'POST',
-    headers,
-    body: JSON.stringify({ query: TRACKING_GQL, variables: { carrierId, trackId } }),
-    // 🛡️ 2026-04-22: 10s timeout — 배송 추적 느릴 때 worker hang 방어
-    signal: AbortSignal.timeout(10_000),
-  });
-  return res.json() as Promise<any>;
-}
 
 /**
  * Helper: map Firebase UID → DB integer user id
@@ -142,56 +83,18 @@ ordersRoutes.get('/:id/tracking', cors(), requireAuth(), async (c) => {
     return c.json({ success: true, data: { events: [], orderStatus: order.status } });
   }
 
-  const carrierId = CARRIER_ID_MAP[courier];
-  if (!carrierId) {
-    return c.json({
-      success: true,
-      data: {
-        events: [], orderStatus: order.status,
-        courier, trackingNumber: tracking_number, unsupported: true,
-      },
-    });
+  // 📦 2026-12-14 추적 호출은 SSOT 하나(worker/utils/tracker-delivery.ts)로 — 여기 따로 있던 클라이언트는
+  //   쿼리 모양이 달랐고 자격 없이 불렀다(라이브: "Authorization header is missing.").
+  const trackerCode = getTrackerCode(normalizeCourierKey(courier));
+  if (!trackerCode) {
+    return c.json({ success: true, data: { events: [], orderStatus: order.status, courier, trackingNumber: tracking_number, unsupported: true } });
   }
-
-  try {
-    const json = await fetchDeliveryTracker(carrierId, tracking_number, c.env.DELIVERY_TRACKER_API_KEY);
-
-    if (json.errors?.length) {
-      return c.json({
-        success: true,
-        data: { events: [], orderStatus: order.status, courier, trackingNumber: tracking_number, apiError: json.errors[0].message },
-      });
-    }
-
-    const track = json.data?.track;
-    const events = ((track?.events?.edges ?? []) as any[])
-      .map((e: any) => ({
-        time: e.node.time,
-        statusCode: e.node.status?.code ?? '',
-        statusName: e.node.status?.name ?? '',
-        description: e.node.description ?? '',
-        location: e.node.location?.name ?? '',
-      }))
-      .reverse();
-
-    return c.json({
-      success: true,
-      data: {
-        events,
-        lastStatusCode: track?.lastEvent?.status?.code ?? '',
-        lastStatusName: track?.lastEvent?.status?.name ?? '',
-        orderStatus: order.status,
-        courier,
-        trackingNumber: tracking_number,
-      },
-    });
-  } catch (err) {
-    console.error('[Tracking] fetch error:', err);
-    return c.json({
-      success: true,
-      data: { events: [], orderStatus: order.status, courier, trackingNumber: tracking_number, apiError: '배송 조회 서비스 연결 실패' },
-    });
+  const r = await fetchTrackerDelivery(trackerCode, tracking_number, { env: c.env });
+  if (!r.ok) {
+    return c.json({ success: true, data: { events: [], orderStatus: order.status, courier, trackingNumber: tracking_number, apiError: r.error === 'no_credentials' ? '자동 배송조회 준비 중입니다' : '배송 조회 서비스 연결 실패' } });
   }
+  const events = r.progresses.map(p => ({ time: p.time, statusCode: p.status.id, statusName: p.status.text, description: p.description ?? '', location: p.location?.name ?? '' })).reverse();
+  return c.json({ success: true, data: { events, lastStatusCode: r.lastProgress?.status.id ?? '', lastStatusName: r.lastProgress?.status.text ?? '', orderStatus: order.status, courier, trackingNumber: tracking_number } });
 });
 
 /**
@@ -295,93 +198,7 @@ ordersRoutes.post('/:id/confirm', cors(), rateLimit({ action: 'order_confirm', m
   return c.json({ success: true, data: { message: '구매확정이 완료되었습니다.' } });
 });
 
-/**
- * POST /api/orders/internal/auto-confirm
- * Cron 전용: shipped_at 기준 14일 경과한 배송중 주문 자동 구매확정
- * X-Internal-Token: cron-sync-deliveries 헤더 필요
- */
-ordersRoutes.post('/internal/auto-confirm', cors(), async (c) => {
-  // 🛡️ 2026-04-22 배치 120 (TD-008): fail-closed — INTERNAL_CRON_TOKEN 필수.
-  //   legacy literal fallback 제거. secret 미세팅이면 500 반환 (bruteforce 차단).
-  const expectedToken = c.env.INTERNAL_CRON_TOKEN;
-  if (!expectedToken) {
-    console.error('[CronAuth] INTERNAL_CRON_TOKEN secret not configured');
-    return c.json({ success: false, error: 'Server misconfiguration' }, 500);
-  }
-  if (!secretEquals(expectedToken, c.req.header('X-Internal-Token'))) {
-    return c.json({ success: false, error: 'Unauthorized' }, 401);
-  }
-
-  const { DB } = c.env;
-
-  const { meta } = await DB.prepare(`
-    UPDATE orders
-    SET status = 'DELIVERED', delivered_at = datetime('now'),
-        settlement_status = 'confirmed', updated_at = datetime('now')
-    WHERE status IN ('SHIPPING')
-      AND shipped_at < datetime('now', '-14 days')
-  `).run();
-
-  const confirmed = meta.changes ?? 0;
-
-  return c.json({ success: true, data: { confirmed } });
-});
-
-/**
- * POST /api/orders/internal/sync-deliveries
- * Cron 전용: 배송중 주문을 DeliveryTracker로 확인해 자동 완료 처리
- * X-Internal-Token: cron-sync-deliveries 헤더 필요
- */
-ordersRoutes.post('/internal/sync-deliveries', cors(), async (c) => {
-  // 🛡️ 2026-04-22 배치 120 (TD-008): fail-closed — INTERNAL_CRON_TOKEN 필수.
-  //   legacy literal fallback 제거. secret 미세팅이면 500 반환 (bruteforce 차단).
-  const expectedToken = c.env.INTERNAL_CRON_TOKEN;
-  if (!expectedToken) {
-    console.error('[CronAuth] INTERNAL_CRON_TOKEN secret not configured');
-    return c.json({ success: false, error: 'Server misconfiguration' }, 500);
-  }
-  if (!secretEquals(expectedToken, c.req.header('X-Internal-Token'))) {
-    return c.json({ success: false, error: 'Unauthorized' }, 401);
-  }
-
-  const { DB } = c.env;
-
-  // 12시간 이상 배송중인 주문 최대 5개만 처리 (API 한도 절약)
-  const { results: rows = [] } = await DB.prepare(`
-    SELECT id, order_number, courier, tracking_number
-    FROM orders
-    WHERE status IN ('SHIPPING')
-      AND tracking_number IS NOT NULL
-      AND shipped_at < datetime('now', '-12 hours')
-    ORDER BY shipped_at ASC
-    LIMIT 5
-  `).all<{ id: number; order_number: string; courier: string; tracking_number: string }>();
-
-  let delivered = 0;
-  const errors: string[] = [];
-
-  for (const row of rows) {
-    const carrierId = CARRIER_ID_MAP[row.courier];
-    if (!carrierId) continue;
-
-    try {
-      const json = await fetchDeliveryTracker(carrierId, row.tracking_number, c.env.DELIVERY_TRACKER_API_KEY);
-      const lastStatus = json.data?.track?.lastEvent?.status?.code;
-
-      if (lastStatus === 'DELIVERED') {
-        await DB.prepare(`
-          UPDATE orders
-          SET status = 'DELIVERED', delivered_at = datetime('now'), updated_at = datetime('now')
-          WHERE id = ? AND status IN ('SHIPPING')
-        `).bind(row.id).run();
-        delivered++;
-      }
-    } catch (err) {
-      errors.push(`${row.order_number}: ${(err as Error).message}`);
-    }
-  }
-
-  return c.json({ success: true, data: { processed: rows.length, delivered, errors } });
-});
+// 📦 2026-12-14 `POST /internal/auto-confirm` · `/internal/sync-deliveries` 삭제 — 부르는 곳이 없었고(cron 은
+//   scheduled-cleanup → shipping-auto-confirm.ts · shipping-sync.ts), 옛 규칙(확정 = 배송완료)과 자격 없는 추적을 그대로 들고 있었다.
 
 export default ordersRoutes;

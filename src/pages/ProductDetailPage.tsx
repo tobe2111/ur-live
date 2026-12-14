@@ -54,6 +54,7 @@ import { useSafeBack } from '@/hooks/useSafeBack'
 const ProductImageCarousel = lazy(() => import('@/components/product/product-image-carousel').then(m => ({ default: m.ProductImageCarousel })))
 const FloatingActionBar = lazy(() => import('@/components/product/floating-action-bar').then(m => ({ default: m.FloatingActionBar })))
 const GiftSendModal = lazy(() => import('@/components/gift/GiftSendModal'))
+const ProductQna = lazy(() => import('./product-detail/ProductQna')) // 💬 2026-12-14 상품 문의 — 화면 아래라 첫 화면 무게에서 뺀다
 
 export default function ProductDetailPage() {
   const { t } = useTranslation()
@@ -805,6 +806,8 @@ export default function ProductDetailPage() {
           </div>
           <ProductReviews productId={product.id} limit={showAllReviews ? 100 : 5} />
         </section>
+        <div className="h-2 bg-gray-50 dark:bg-warm" />
+        <Suspense fallback={null}><ProductQna productId={product.id} isLoggedIn={isLoggedIn} /></Suspense>
 
         {/* v4 아코디언 — 3개 표준 섹션 */}
         <div className="border-t border-gray-100 dark:border-[#2C2F35]">

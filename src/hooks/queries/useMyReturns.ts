@@ -26,6 +26,12 @@ export interface ReturnRecord {
   refunded_at: string | null
   order_total: number | null
   order_status: string | null
+  /** 📦 2026-12-14 신청 종류·교환 발송 — `shared/return-request.ts` */
+  request_type?: 'return' | 'exchange' | 'cancel' | null
+  exchange_option?: string | null
+  exchange_courier?: string | null
+  exchange_tracking?: string | null
+  exchanged_at?: string | null
 }
 
 const CACHE_KEY = 'my-returns'

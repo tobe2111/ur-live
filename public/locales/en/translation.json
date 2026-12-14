@@ -2577,7 +2577,8 @@
       "operatingSummary": "Operating summary",
       "storeInfo": "Store info",
       "plusFriendGuide": "Add KakaoTalk channel",
-      "shippingProducts": "Shipping products"
+      "shippingProducts": "Shipping products",
+      "productQna": "Q&A"
     },
     "bundlesSubtitle": "Bundle multiple products for set-discount sales",
     "bundleCreate": "Create Bundle",
@@ -3456,6 +3457,20 @@
       "sponsored": "Sponsored",
       "loadFail": "Could not load",
       "actFail": "Could not save"
+    },
+    "productQna": {
+      "title": "Product Q&A",
+      "summary": "{{count}} questions awaiting an answer",
+      "loadFail": "Couldn't load the list",
+      "empty": "No questions yet",
+      "saveFail": "Couldn't save your answer",
+      "open": "Awaiting answer",
+      "answered": "Answered",
+      "secret": "Private",
+      "placeholder": "Write the answer your customer will see",
+      "submit": "Post answer",
+      "myAnswer": "My answer",
+      "edit": "Edit"
     }
   },
   "admin": {
@@ -4866,7 +4881,11 @@
     "statusFilter": "Order status",
     "statusPurchaseConfirmed": "Purchase confirmed",
     "receipt": "Receipt",
-    "receiptFail": "Couldn't load the receipt"
+    "receiptFail": "Couldn't load the receipt",
+    "exchangeInProgress": "Exchange in progress",
+    "cancelRequested": "Cancellation requested",
+    "requestReturnExchange": "Return/Exchange",
+    "cancelRequest": "Request cancellation"
   },
   "welcomeOnboarding": {
     "skip": "Skip",
@@ -7338,5 +7357,40 @@
     "kindsCount": "{{n}} types",
     "expiryVaries": "Expiry dates vary by voucher",
     "raffleValidity": "If you win and pay, use the voucher within 12 months of purchase"
+  },
+  "returnRequest": {
+    "reasonOption": "Change size/option",
+    "cancelReasonMistake": "Ordered by mistake",
+    "cancelReasonDelay": "Shipping delay",
+    "cancelTitle": "Request cancellation",
+    "cancelSubmit": "Request cancellation",
+    "exchangeSubmit": "Request exchange",
+    "cancelSuccess": "Cancellation request sent",
+    "kindLabel": "Request type",
+    "kindReturn": "Return (refund)",
+    "kindExchange": "Exchange",
+    "cancelReasonLabel": "Reason for cancellation",
+    "exchangeOptionLabel": "Option you want (optional)",
+    "exchangeOptionPlaceholder": "e.g. size M, same item",
+    "cancelNoticeTitle": "About cancellation requests",
+    "cancelNotice1": "If the seller hasn't shipped yet, you'll be refunded to your payment method as soon as they approve.",
+    "cancelNotice2": "If it has already shipped, the request may be declined. Please request a return after it arrives.",
+    "noticeExchange": "After inspection, the seller will send you a new item. No refund is issued."
+  },
+  "productQna": {
+    "title": "Product Q&A",
+    "ask": "Ask a question",
+    "placeholder": "Ask about size, shipping, stock and more",
+    "secret": "Private (only the seller can see)",
+    "submit": "Post",
+    "sent": "Question posted. We'll let you know when it's answered.",
+    "fail": "Couldn't post your question",
+    "loadFail": "Couldn't load questions · Retry",
+    "empty": "No questions yet. Be the first to ask.",
+    "answered": "Answered",
+    "waiting": "Awaiting answer",
+    "mine": "My question",
+    "secretHidden": "This question is private",
+    "sellerAnswer": "Seller's answer"
   }
 }

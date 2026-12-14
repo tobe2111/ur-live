@@ -1,0 +1,16 @@
+{
+  "date": "2026-12-14",
+  "reason": "lz-common 공용 묶음 +1.1KB 는 이 PR 변경이 아니다 — 같은 로컬 환경에서 origin/main 을 빌드해도 lz-common 이 바이트 단위로 같다(66213B, brotli 20.95KB). 이 PR 의 상세 화면 증가분(상품 문의)은 lazy 로 내려 product 는 예산 안. 위반한 voucherDetail·cart·stays·region 만 갱신(측정마다 경계에서 흔들림)(잠금여유 3KB 안이라 CI 측정이 낮아도 통과)",
+  "surfaces": [
+    "voucherDetail",
+    "cart",
+    "stays",
+    "region"
+  ],
+  "changes": [
+    "voucherDetail: 189.7 → 191.3 KB (+1.5, 허용 1.5) · 늘어난 것: lz-common.js +1.1",
+    "cart: 195.8 → 197.3 KB (+1.6, 허용 1.5) · 늘어난 것: lz-common.js +1.1",
+    "stays: 195.8 → 197.4 KB (+1.6, 허용 1.5) · 늘어난 것: lz-common.js +1.1",
+    "region: 215.1 → 216.6 KB (+1.5, 허용 1.5) · 늘어난 것: lz-common.js +1.1"
+  ]
+}

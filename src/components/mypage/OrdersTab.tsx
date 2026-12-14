@@ -26,7 +26,7 @@ interface OrdersTabProps {
   onSelectOrder: (order: Order) => void
   onConfirmOrder?: (orderId: number | string, orderNumber: string) => void
   // 🏁 2026-06-12 (전수조사 🔴 G6): 배송완료 주문 반품 신청 입구 + 진행 상태 표시.
-  onRequestReturn?: (orderId: number | string, orderNumber: string) => void
+  onRequestReturn?: (orderId: number | string, orderNumber: string, mode?: 'after' | 'cancel') => void
   returnsByOrder?: Record<string, string>   // order_id → 반품 status (rejected/cancelled 제외)
   /** 🧭 2026-10-19 — 상태 필터(결제완료·취소·환불…)는 종류 탭과 **같은 줄** 오른쪽에 선다.
    *  종전엔 상태 칩 줄과 종류 탭 줄이 위아래로 둘이라 "어느 줄이 무엇을 거르는지" 를 읽어야 했다. */
@@ -344,7 +344,7 @@ function OrderCard({
   onSelectOrder: (o: Order) => void
   onCancelOrder: (id: number | string, n: string) => void
   onConfirmOrder?: (id: number | string, n: string) => void
-  onRequestReturn?: (id: number | string, n: string) => void
+  onRequestReturn?: (id: number | string, n: string, mode?: 'after' | 'cancel') => void
   returnStatus?: string
   onSellerContact: (o: Order) => void
   t: TFunction
@@ -356,6 +356,8 @@ function OrderCard({
   // 📦 2026-12-14 배송완료(추적이 잡은 것)에서도 확정 버튼이 남는다 — 종전엔 배송중에만 떠서 추적이 먼저 잡으면 확정할 길이 없었다.
   const canConfirm = kind === 'product' && canConfirmPurchase(order as { status?: string; settlement_status?: string | null }) && !returnStatus && !!onConfirmOrder
   const canReturn  = kind === 'product' && ['delivered', 'done'].includes(s) && !confirmed && !!onRequestReturn && !returnStatus
+  // 📦 2026-12-14 상품 준비중(판매자가 포장을 시작했을 수 있다)은 바로 취소가 아니라 **취소 요청** — 판매자 승인 = 전액 환불.
+  const canCancelRequest = kind === 'product' && s === 'preparing' && !!onRequestReturn && !returnStatus
   const orderNum = order.order_number ?? String(order.id)
   const items = Array.isArray(order.items) ? order.items : []
   const hasTracking = kind === 'product' && !!order.courier && !!order.tracking_number
@@ -483,7 +485,11 @@ function OrderCard({
           {returnStatus && (
             /* 🚦 진행 *상태* 다(누르는 것이 아니다) — 중화되지 않는 tone 으로. */
             <span className="px-2 py-2 text-[12px] font-medium text-tone-warn bg-tone-warn-bg rounded-full">
-              {t('ordersTab.returnInProgress', { defaultValue: '반품 진행중' })}
+              {returnStatus === 'exchange'
+                ? t('ordersTab.exchangeInProgress', { defaultValue: '교환 진행중' })
+                : returnStatus === 'cancel'
+                  ? t('ordersTab.cancelRequested', { defaultValue: '취소 요청중' })
+                  : t('ordersTab.returnInProgress', { defaultValue: '반품 진행중' })}
             </span>
           )}
           {canReturn && (
@@ -491,13 +497,21 @@ function OrderCard({
               onClick={() => onRequestReturn!(order.id, orderNum)}
               className="px-2 py-2 text-[12px] font-medium text-gray-700 dark:text-gray-200 bg-white dark:bg-[#11141C] border border-line rounded-full hover:bg-gray-50 dark:hover:bg-[#1D1F29] transition-colors"
             >
-              {t('ordersTab.requestReturn', { defaultValue: '반품' })}
+              {t('ordersTab.requestReturnExchange', { defaultValue: '반품·교환' })}
+            </button>
+          )}
+          {canCancelRequest && (
+            <button
+              onClick={() => onRequestReturn!(order.id, orderNum, 'cancel')}
+              className="px-2 py-2 text-[12px] font-medium text-red-600 bg-white dark:bg-warm border border-red-100 dark:border-red-900/40 rounded-full hover:bg-red-50 dark:hover:bg-red-950/30 transition-colors"
+            >
+              {t('ordersTab.cancelRequest', { defaultValue: '취소 요청' })}
             </button>
           )}
           {canCancel && (
             <button
               onClick={() => onCancelOrder(order.id, orderNum)}
-              className="px-2 py-2 text-[12px] font-medium text-red-600 bg-white dark:bg-[#11141C] border border-red-100 dark:border-red-900/40 rounded-full hover:bg-red-50 dark:hover:bg-red-950/30 transition-colors"
+              className="px-2 py-2 text-[12px] font-medium text-red-600 bg-white dark:bg-warm border border-red-100 dark:border-red-900/40 rounded-full hover:bg-red-50 dark:hover:bg-red-950/30 transition-colors"
             >
               {t('ordersTab.cancelOrder', { defaultValue: '취소' })}
             </button>

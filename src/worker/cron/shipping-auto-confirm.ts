@@ -9,6 +9,7 @@
  */
 import { SHIPPING_DEFAULTS } from '../../shared/constants/policy'
 import { AUTO_PURCHASE_CONFIRM_DAYS } from '../../shared/purchase-confirm'
+import { ensureReturnKindTable, OPEN_RETURN_SQL } from '../../features/returns/api/return-kind'
 
 export async function runShippingAutoConfirm(DB: D1Database): Promise<{ auto_delivered: number; auto_confirmed: number }> {
   const days = SHIPPING_DEFAULTS.AUTO_DELIVERED_AFTER_DAYS
@@ -34,11 +35,12 @@ export async function runShippingAutoConfirm(DB: D1Database): Promise<{ auto_del
     } catch { /* 알림 실패는 상태 변경을 되돌리지 않는다 */ }
   }
 
+  await ensureReturnKindTable(DB) // 📦 교환 발송까지 끝난 교환은 '진행 중'이 아니다 — 그 판정이 옆 표를 본다
   const { meta } = await DB.prepare(`
     UPDATE orders SET settlement_status = 'confirmed', updated_at = datetime('now')
     WHERE status = 'DELIVERED' AND delivered_at < datetime('now', ?)
       AND (settlement_status IS NULL OR settlement_status = 'pending')
-      AND NOT EXISTS (SELECT 1 FROM returns r WHERE r.order_id = orders.id AND r.status NOT IN ('rejected','cancelled','refunded'))
+      AND NOT EXISTS (SELECT 1 FROM returns r WHERE r.order_id = orders.id AND ${OPEN_RETURN_SQL})
   `).bind(`-${AUTO_PURCHASE_CONFIRM_DAYS} days`).run()
   return { auto_delivered, auto_confirmed: meta.changes ?? 0 }
 }

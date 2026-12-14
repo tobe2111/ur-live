@@ -13,6 +13,10 @@
  *
  * > 승인/거절은 **상태 전이**이고, 환불은 **돈**이다. 한 화면에 섞지 않는다.
  *
+ * 📦 2026-12-14 예외 하나 + 교환: **준비중 취소 요청**은 아직 안 보낸 주문이라 판매자가 '취소 승인'을
+ *   누르면 바로 전액 환불된다(`PUT /:id/approve-cancel` → `refundOrderFully` SSOT — 금액을 만지지 않는다).
+ *   **교환**은 돈이 없다 — 돌아온 상품을 검수하고 새 상품 송장을 넣는다(`/:id/inspect` · `/:id/exchange-ship`).
+ *
  * ---
  * ## 🎨 2026-08-02 시안 적용 〔`docs/design/operator-mall-pilot.md` 화면 D〕
  *
@@ -32,6 +36,7 @@ import SEO from '@/components/SEO'
 import api from '@/lib/api'
 import { formatWon } from '@/utils/format'
 import { formatKSTDate } from '@/utils/date'
+import { requestTypeName } from '@/shared/return-request'
 
 interface ReturnRow {
   id: number
@@ -41,6 +46,10 @@ interface ReturnRow {
   requested_at?: string | null
   order_total?: number | null
   shipping_name?: string | null
+  request_type?: 'return' | 'exchange' | 'cancel' | null
+  exchange_option?: string | null
+  exchanged_at?: string | null
+  return_tracking_number?: string | null
 }
 
 /** 재사용 요소 팔레트〔시안〕. 모르는 상태는 회색으로 떨군다(추측한 색을 칠하지 않는다). */
@@ -92,13 +101,15 @@ export default function SellerReturnsPage() {
 
   useEffect(load, [load])
 
-  async function act(id: number, kind: 'approve' | 'reject') {
-    setBusy(id)
+  const [notice, setNotice] = useState<string | null>(null)
+  async function act(id: number, kind: 'approve' | 'reject' | 'approve-cancel' | 'inspect' | 'exchange-ship', body?: object) {
+    setBusy(id); setNotice(null)
     try {
-      await api.put(`/api/returns/${id}/${kind}`)
+      await api.put(`/api/returns/${id}/${kind}`, body)
       load()
-    } catch {
-      setError(true)
+    } catch (e: unknown) {
+      // 서버가 이유를 말하면(예: 이미 발송한 주문) 그대로 보여 준다 — 목록 조회 실패와 섞지 않는다.
+      setNotice((e as { response?: { data?: { error?: string } } })?.response?.data?.error || '처리하지 못했어요. 잠시 후 다시 시도해 주세요.')
     } finally {
       setBusy(null)
     }
@@ -115,6 +126,10 @@ export default function SellerReturnsPage() {
             내 상품에 들어온 환불 요청이에요. 환불 실행은 관리자가 처리해요.
           </p>
         </div>
+
+        {notice && (
+          <p role="alert" className="mt-3 rounded-[10px] bg-[#FDEEEE] px-3 py-[11px] text-[12.5px] text-[#B0443A] tracking-[-0.02em]">{notice}</p>
+        )}
 
         {loading && (
           <div className="py-16 flex justify-center"><Loader2 className="w-5 h-5 animate-spin text-[#A9A2A6]" /></div>
@@ -151,7 +166,7 @@ export default function SellerReturnsPage() {
               return (
                 <li key={r.id} className="bg-white border border-[#EAE5E7] rounded-[var(--dash-radius,16px)] p-4">
                   <div className="flex items-center justify-between gap-3">
-                    <span className="text-[11.5px] font-bold text-[#8A8288] tracking-[0.01em]">#{r.order_id}</span>
+                    <span className="text-[11.5px] font-bold text-[#8A8288] tracking-[0.01em]">{requestTypeName(r.request_type)} · #{r.order_id}</span>
                     <span className={`shrink-0 text-[10.5px] font-extrabold px-[7px] py-1 rounded-md tracking-[-0.02em] ${st.cls}`}>
                       {st.label}
                     </span>
@@ -180,8 +195,40 @@ export default function SellerReturnsPage() {
                     </div>
                   )}
 
+                  {r.exchange_option && (
+                    <p className="mt-2 text-[12.5px] text-[#4A4448] tracking-[-0.02em]">받을 옵션: {r.exchange_option}</p>
+                  )}
+
+                  {/* 📦 준비중 취소 요청 — 아직 안 보냈으면 '취소 승인' = 전액 환불. 이미 보냈으면 거절(받은 뒤 반품). */}
+                  {r.request_type === 'cancel' && r.status === 'requested' && (
+                    <div className="mt-3.5 grid grid-cols-2 gap-2">
+                      <button disabled={busy === r.id} onClick={() => act(r.id, 'reject', { reason: '이미 발송했어요. 받으신 뒤 반품을 신청해 주세요.' })}
+                        className="h-[50px] rounded-xl bg-[#F1EDEF] text-[#3F383C] text-[14.5px] font-bold tracking-[-0.02em] active:bg-[#E8E3E5] disabled:opacity-50">
+                        이미 발송함
+                      </button>
+                      <button disabled={busy === r.id} onClick={() => act(r.id, 'approve-cancel')}
+                        className="ur-btn ur-btn-md ur-btn-primary h-[50px] bg-[#1A1719] text-[14.5px] tracking-[-0.02em] disabled:opacity-50">
+                        취소 승인(환불)
+                      </button>
+                    </div>
+                  )}
+
+                  {/* 📦 교환 — 돌아온 상품 검수 → 새 상품 송장 */}
+                  {r.request_type === 'exchange' && (r.status === 'shipped' || r.status === 'received') && (
+                    <button disabled={busy === r.id} onClick={() => act(r.id, 'inspect', { inspection_result: 'approved' })}
+                      className="mt-3.5 w-full ur-btn ur-btn-md ur-btn-primary h-[50px] bg-[#1A1719] text-[14.5px] tracking-[-0.02em] disabled:opacity-50">
+                      돌아온 상품 확인(검수 완료)
+                    </button>
+                  )}
+                  {r.request_type === 'exchange' && r.status === 'inspected' && !r.exchanged_at && (
+                    <ExchangeShipForm busy={busy === r.id} onSubmit={(shipping_company, tracking_number) => act(r.id, 'exchange-ship', { shipping_company, tracking_number })} />
+                  )}
+                  {r.request_type === 'exchange' && r.exchanged_at && (
+                    <p className="mt-3 text-[11.5px] font-semibold text-[#2E7D5B] tracking-[-0.02em]">교환 상품 발송 완료</p>
+                  )}
+
                   {/* 승인·거절만. 환불(=돈)은 여기 없다 — 위 주석 참조. */}
-                  {r.status === 'requested' && (
+                  {r.request_type !== 'cancel' && r.status === 'requested' && (
                     <div className="mt-3.5 grid grid-cols-2 gap-2">
                       <button disabled={busy === r.id} onClick={() => act(r.id, 'reject')}
                         className="h-[50px] rounded-xl bg-[#F1EDEF] text-[#3F383C] text-[14.5px] font-bold tracking-[-0.02em] active:bg-[#E8E3E5] disabled:opacity-50">
@@ -195,7 +242,7 @@ export default function SellerReturnsPage() {
                   )}
 
                   {/* 🔴 승인 뒤에 **다음이 무엇인지** 말한다 — 안 그러면 운영자가 환불을 찾아 헤맨다. */}
-                  {r.status === 'approved' && (
+                  {r.status === 'approved' && r.request_type !== 'exchange' && (
                     <p className="mt-3 flex items-center gap-1.5 text-[11.5px] font-semibold text-[#8A8288] tracking-[-0.02em]">
                       <Clock className="w-[13px] h-[13px]" strokeWidth={2.2} />
                       환불은 관리자가 처리 중이에요
@@ -208,5 +255,27 @@ export default function SellerReturnsPage() {
         )}
       </div>
     </SellerLayout>
+  )
+}
+
+/** 📦 교환 상품 송장 — 택배사와 번호 두 칸. */
+function ExchangeShipForm({ busy, onSubmit }: { busy: boolean; onSubmit: (courier: string, tracking: string) => void }) {
+  const [courier, setCourier] = useState('')
+  const [tracking, setTracking] = useState('')
+  const ok = courier.trim() && tracking.trim()
+  return (
+    <div className="mt-3.5">
+      <p className="text-[11.5px] font-bold text-[#8A8288] mb-2">새 상품 보내기</p>
+      <div className="grid grid-cols-2 gap-2">
+        <input value={courier} onChange={(e) => setCourier(e.target.value)} placeholder="택배사 (예: CJ대한통운)"
+          className="h-12 px-3 rounded-xl border border-[#E2DDDF] text-[14px] text-[#1A1719] bg-white" />
+        <input value={tracking} onChange={(e) => setTracking(e.target.value.replace(/[^0-9-]/g, ''))} placeholder="송장번호" inputMode="numeric"
+          className="h-12 px-3 rounded-xl border border-[#E2DDDF] text-[14px] text-[#1A1719] bg-white tabular-nums" />
+      </div>
+      <button disabled={busy || !ok} onClick={() => onSubmit(courier.trim(), tracking.trim())}
+        className="mt-2 w-full ur-btn ur-btn-md ur-btn-primary h-[50px] bg-[#1A1719] text-[14.5px] tracking-[-0.02em] disabled:opacity-50">
+        교환 상품 발송 등록
+      </button>
+    </div>
   )
 }

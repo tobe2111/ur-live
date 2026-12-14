@@ -1846,7 +1846,8 @@
       "operatingSummary": "Résumé d'exploitation",
       "storeInfo": "Infos boutique",
       "plusFriendGuide": "Ajouter la chaîne KakaoTalk",
-      "shippingProducts": "Produits expédiés"
+      "shippingProducts": "Produits expédiés",
+      "productQna": "Questions"
     },
     "settlements": {
       "revenueCalendarTitle": "{{year}}년 {{month}}월 수익 캘린더",
@@ -2735,6 +2736,20 @@
       "sponsored": "Sponsorisé",
       "loadFail": "Chargement impossible",
       "actFail": "Enregistrement impossible"
+    },
+    "productQna": {
+      "title": "Questions sur les produits",
+      "summary": "{{count}} questions en attente",
+      "loadFail": "Impossible de charger la liste",
+      "empty": "Aucune question pour l'instant",
+      "saveFail": "Impossible d'enregistrer la réponse",
+      "open": "En attente",
+      "answered": "Répondue",
+      "secret": "Privée",
+      "placeholder": "Rédigez la réponse visible par le client",
+      "submit": "Publier la réponse",
+      "myAnswer": "Ma réponse",
+      "edit": "Modifier"
     }
   },
   "admin": {
@@ -4145,7 +4160,11 @@
     "statusFilter": "Statut de la commande",
     "statusPurchaseConfirmed": "Achat confirmé",
     "receipt": "Reçu",
-    "receiptFail": "Impossible de charger le reçu"
+    "receiptFail": "Impossible de charger le reçu",
+    "exchangeInProgress": "Échange en cours",
+    "cancelRequested": "Annulation demandée",
+    "requestReturnExchange": "Retour/Échange",
+    "cancelRequest": "Demander l'annulation"
   },
   "welcomeOnboarding": {
     "skip": "Passer",
@@ -7338,5 +7357,40 @@
     "kindsCount": "[TODO:fr] {{n}}종",
     "expiryVaries": "[TODO:fr] 사용 기한은 이용권마다 달라요",
     "raffleValidity": "Si vous gagnez et payez, utilisez le bon dans les 12 mois suivant l'achat"
+  },
+  "returnRequest": {
+    "reasonOption": "Changer taille/option",
+    "cancelReasonMistake": "Commande par erreur",
+    "cancelReasonDelay": "Retard de livraison",
+    "cancelTitle": "Demander l'annulation",
+    "cancelSubmit": "Demander l'annulation",
+    "exchangeSubmit": "Demander un échange",
+    "cancelSuccess": "Demande d'annulation envoyée",
+    "kindLabel": "Type de demande",
+    "kindReturn": "Retour (remboursement)",
+    "kindExchange": "Échange",
+    "cancelReasonLabel": "Motif d'annulation",
+    "exchangeOptionLabel": "Option souhaitée (facultatif)",
+    "exchangeOptionPlaceholder": "ex. : taille M, même article",
+    "cancelNoticeTitle": "À propos des demandes d'annulation",
+    "cancelNotice1": "Si le vendeur n'a pas encore expédié, vous êtes remboursé sur votre moyen de paiement dès son approbation.",
+    "cancelNotice2": "S'il est déjà expédié, la demande peut être refusée. Demandez un retour après réception.",
+    "noticeExchange": "Après inspection, le vendeur vous envoie un nouvel article. Aucun remboursement."
+  },
+  "productQna": {
+    "title": "Questions sur le produit",
+    "ask": "Poser une question",
+    "placeholder": "Posez vos questions sur la taille, la livraison, le stock…",
+    "secret": "Privée (visible par le vendeur uniquement)",
+    "submit": "Publier",
+    "sent": "Question publiée. Nous vous préviendrons dès la réponse.",
+    "fail": "Impossible de publier la question",
+    "loadFail": "Chargement impossible · Réessayer",
+    "empty": "Aucune question pour l'instant. Soyez le premier.",
+    "answered": "Répondue",
+    "waiting": "En attente",
+    "mine": "Ma question",
+    "secretHidden": "Question privée",
+    "sellerAnswer": "Réponse du vendeur"
   }
 }

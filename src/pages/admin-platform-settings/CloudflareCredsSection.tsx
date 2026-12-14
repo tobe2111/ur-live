@@ -29,11 +29,14 @@ export default function CloudflareCredsSection({ settings, setSettings, savedTic
     // 🧾 2026-11-26 대표 "팝빌로 할 것 같아" — 매장 수수료 세금계산서 즉시 발행(LinkID + SecretKey). 테스트/운영은 머니 스위치 popbill_is_test.
     { key: 'popbill_link_id', label: '팝빌 LinkID (세금계산서 발행)', hint: '팝빌 연동 신청 후 받는 링크아이디. 테스트/운영은 아래 머니 스위치 "팝빌 테스트 서버" 로 고릅니다.' },
     { key: 'popbill_secret_key', label: '팝빌 SecretKey', hint: '링크아이디와 함께 받는 비밀키(base64). 발행 전에 팝빌에서 유어딜 공동인증서를 등록하세요.' },
+    // 📦 2026-12-14 택배 자동 추적 — 라이브 실측상 이 자격 없이는 tracker.delivery 가 전부 거절한다("Authorization header is missing.").
+    { key: 'tracker_delivery_client_id', label: '택배 자동 추적 Client ID (tracker.delivery)', hint: 'console.tracker.delivery 가입 → 앱(Credential) 만들기 → Client ID. 넣으면 배송중 주문이 자동으로 배송완료로 바뀌고 손님 배송조회 화면이 채워집니다.' },
+    { key: 'tracker_delivery_client_secret', label: '택배 자동 추적 Client Secret', hint: 'Client ID 와 함께 나오는 비밀값. 만든 화면에서 한 번만 보입니다.' },
   ]
   return (
     <div className="bg-white rounded-2xl border border-gray-200 overflow-hidden mt-6">
       <div className="px-5 py-4 border-b border-gray-100">
-        <h2 className="text-sm font-semibold text-gray-900">☁️ 연동 자격 — Cloudflare 진단 · 팝빌 세금계산서 (선택)</h2>
+        <h2 className="text-sm font-semibold text-gray-900">☁️ 연동 자격 — Cloudflare 진단 · 팝빌 세금계산서 · 택배 자동 추적 (선택)</h2>
         <p className="text-xs text-gray-400 mt-0.5">라이브 인프라 조회용. 없어도 서비스는 정상 동작합니다.</p>
       </div>
       <div className="divide-y divide-gray-100">

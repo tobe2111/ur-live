@@ -144,7 +144,7 @@ export const WITHDRAWAL_DEFAULTS = {
 //   신규 calculateShippingFeeV2 가 본 정책 + regional_shipping_fees 테이블 사용.
 //
 //   배송 추적 3중 안전망:
-//     1. tracker.delivery GraphQL (무료, https://apis.tracker.delivery/graphql)
+//     1. tracker.delivery GraphQL (자격 필요 — 2026-12-14 실측, utils/tracker-delivery.ts)
 //     2. 외부 페이지 URL fallback (택배사별 매핑)
 //     3. cron sync 6시간 + 14일→7일 추정 fallback
 export const SHIPPING_DEFAULTS = {

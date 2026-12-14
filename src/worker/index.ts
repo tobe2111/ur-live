@@ -1724,8 +1724,7 @@ app.route('/api/affiliate', affiliateRoutes);
 //   POST /, GET /, GET /:id, POST /refund, POST /:id/cancel
 //
 // featureOrdersRoutes → features/orders (delivery tracking & cron)
-//   GET /:id/tracking, POST /:id/confirm,
-//   POST /internal/auto-confirm, POST /internal/sync-deliveries
+//   GET /:id/tracking, GET /:id/receipt, POST /:id/confirm
 //
 // 🛡️ 2026-04-22 배치 112: featureOrdersRoutes 의 중복 경로 (GET /, GET /:id, POST /)
 //    삭제 완료 → 이제 완전 non-overlapping.
