@@ -269,7 +269,7 @@ export async function searchOpenDeals(DB: D1Database, p: SearchParams): Promise<
   const binds: unknown[] = []
   if (p.category) {
     const cats = OPEN_CATEGORIES.find((c) => c.key === p.category)!.db
-    where.push(`p.category IN (${cats.map(() => '?').join(',')})`)
+    where.push(`p.category IN (${cats.map(() => '?').join(',')})`) // d1-bind-ok: 공개 카테고리 하나가 가리키는 DB 카테고리(옛 이름 포함) 최대 3개
     binds.push(...cats)
   }
   if (p.q) {

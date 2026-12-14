@@ -74,6 +74,17 @@ const toRe = (p) => new RegExp('^' + p.replace(/:[A-Za-z0-9_]+/g, '[^/]+').repla
 const NEAR_CATCH_ALL = new Set(['*', '/*', '/:mallSlug'])
 const realRoutes = routes.filter((r) => !NEAR_CATCH_ALL.has(r.path))
 const matchRoute = (path) => realRoutes.find((r) => toRe(r.path).test(path))
+/**
+ * 🔌 2026-12-14: 워커가 직접 HTML 을 그리는 페이지(React 라우트 표 밖). 라우트 대신 **워커 핸들러가
+ *   실재하는지**를 본다 — 목록에만 올리고 핸들러를 지우면 여기서 빨개진다(면제가 아니라 다른 검사).
+ */
+const SERVER_ROUTES = {
+  '/developers': ['src/features/open-api/open-api-public.routes.ts', /\.get\(\s*DOCS_PATH\s*,/],
+}
+const serverRouteOk = (path) => {
+  const e = SERVER_ROUTES[path]
+  return !!e && existsSync(e[0]) && e[1].test(readFileSync(e[0], 'utf8'))
+}
 
 const sitemap = readFileSync(SITEMAP, 'utf8')
 // 주석 제거 — 설명 문장 안의 예시 URL 을 제출로 오인하지 않도록.
@@ -124,7 +135,9 @@ for (const m of code.matchAll(/loc:\s*[`'"]([^`'"]+)[`'"]/g)) {
   const path = raw.replace(/\$\{[^}]*\}/g, 'X').split('?')[0]
   checked++
   const hit = matchRoute(path)
-  if (!hit) {
+  if (!hit && serverRouteOk(path)) {
+    // 워커 핸들러 실재 확인됨
+  } else if (!hit) {
     violations.push(`라우트 없음: ${raw}`)
   } else if (hit.redirect) {
     violations.push(`리다이렉트 전용 URL 제출: ${raw} (라우트 ${hit.path} 가 <Navigate>)`)

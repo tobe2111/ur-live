@@ -56,8 +56,8 @@ agentSearchRoutes.get('/search', async (c) => {
         AND COALESCE(p.deal_only, 0) = 0
         AND ${consumerVisibleProductSql('p')}
         AND ${approvedSellerProductSql('p')}
-        AND NOT ${demoSlugSql('p')}${scope}
         AND ${searchHiddenExcludeSql('p.id')} AND ${activeSellerProductSql('p')}
+        AND NOT ${demoSlugSql('p')}${scope}
         ${where.length ? `AND ${where.join(' AND ')}` : ''}
       ORDER BY p.id DESC
       LIMIT ?
@@ -100,8 +100,8 @@ agentSearchRoutes.get('/checkout', async (c) => {
         AND COALESCE(p.deal_only, 0) = 0
         AND ${consumerVisibleProductSql('p')}
         AND ${approvedSellerProductSql('p')}
-        AND NOT ${demoSlugSql('p')}${scope}
         AND ${searchHiddenExcludeSql('p.id')} AND ${activeSellerProductSql('p')}
+        AND NOT ${demoSlugSql('p')}${scope}
       LIMIT 1
     `).bind(id, ...cats).first<AgentRow>()
     if (!row) return c.json({ success: false, error: '지금 살 수 있는 이용권이 아닙니다' }, 404)
