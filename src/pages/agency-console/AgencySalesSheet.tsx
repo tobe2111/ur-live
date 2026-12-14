@@ -43,7 +43,7 @@ export default function AgencySalesSheet({ sellerId, storeName, onClose }: { sel
 
   const s = data?.summary
   return (
-    <Sheet title={`${storeName} 판매 내역`} onClose={onClose}>
+    <Sheet title={`${storeName} 판매 내역 · 소개비`} onClose={onClose}>
       <div className="px-4 pt-3">
         <div className="flex gap-1" role="tablist">
           {PERIODS.map((p) => (
