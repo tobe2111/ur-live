@@ -10,10 +10,15 @@ import MarkdownView from '@/components/MarkdownView'
 import api from '@/lib/api'
 import AnswerBox, { type PendingAnswer } from './decisions/AnswerBox'
 import { parseDecision, sortDecisions, slugFromPath, isDecisionFile, type Decision, type DecisionStatus } from './decisions/parse-decision'
+import { useRawDocs } from './useRawDocs'
 import AdminLayout from '@/components/AdminLayout'
 
-// ⚠️ repo 의 실제 결재 파일을 빌드 시 인라인. 파일 추가·수정 → 배포 → 자동 반영.
-const RAW = import.meta.glob('../../../docs/decisions/*.md', { query: '?raw', import: 'default', eager: true }) as Record<string, string>
+// ⚠️ repo 의 실제 결재 파일. 파일 추가·수정 → 배포 → 자동 반영. 2026-12-14 부터 JS 에 넣지 않고 정적 파일로 내보내
+//   이 화면을 열 때 받는다(`?url&no-inline` — useRawDocs.ts 머리말 · 전체 JS 53KB gzip 절감).
+const URLS = Object.fromEntries(
+  Object.entries(import.meta.glob('../../../docs/decisions/*.md', { query: '?url&no-inline', import: 'default', eager: true }) as Record<string, string>)
+    .filter(([p]) => isDecisionFile(p)),
+)
 
 const GITHUB_DIR = 'https://github.com/tobe2111/ur-live/blob/main/docs/decisions/'
 
@@ -98,13 +103,19 @@ function DecisionCard({ d, open, onToggle, pending, onSaved }: { d: Decision; op
 }
 
 function AdminDecisionsPageBody() {
+  const docs = useRawDocs(URLS)
   const decisions = useMemo(() => {
-    const list = Object.entries(RAW)
-      .filter(([p]) => isDecisionFile(p))
-      .map(([p, raw]) => parseDecision(slugFromPath(p), raw))
+    const list = Object.entries(docs.texts).map(([p, raw]) => parseDecision(slugFromPath(p), raw))
     return sortDecisions(list)
-  }, [])
-  const [openSlug, setOpenSlug] = useState<string | null>(() => decisions.find(d => d.status === 'open')?.slug ?? null)
+  }, [docs.texts])
+  const [openSlug, setOpenSlug] = useState<string | null>(null)
+  // 문서가 도착하면 첫 '답 필요' 카드를 한 번 펼친다(예전엔 빌드 시 인라인이라 첫 렌더에 바로 했다)
+  const [autoOpened, setAutoOpened] = useState(false)
+  useEffect(() => {
+    if (autoOpened || docs.status !== 'ready') return
+    setAutoOpened(true)
+    setOpenSlug(decisions.find(d => d.status === 'open')?.slug ?? null)
+  }, [autoOpened, docs.status, decisions])
   const [answers, setAnswers] = useState<Record<string, PendingAnswer>>({})
   useEffect(() => {
     let alive = true
@@ -135,7 +146,11 @@ function AdminDecisionsPageBody() {
         카드에서 번호를 누르거나 한 줄을 적으면 답이 저장되고, 4시간 안에 결재 파일에 반영돼 구현이 시작됩니다. 결재 내용은 코드(<code className="px-1 rounded bg-gray-100 text-[0.85em]">docs/decisions/*.md</code>)와 연동돼 배포 시 자동 최신화됩니다.
       </p>
 
-      {decisions.length === 0 ? (
+      {docs.status === 'loading' ? (
+        <div className="rounded-[var(--dash-radius,16px)] border border-gray-200 bg-white p-8 text-center text-[13px] text-gray-400">결재 파일을 불러오는 중…</div>
+      ) : docs.status === 'error' ? (
+        <div className="rounded-[var(--dash-radius,16px)] border border-gray-200 bg-white p-8 text-center text-[13px] text-gray-500">결재 파일을 불러오지 못했어요. 새로고침해 주세요.</div>
+      ) : decisions.length === 0 ? (
         <div className="rounded-[var(--dash-radius,16px)] border border-gray-200 bg-white p-8 text-center text-[13px] text-gray-500">열린 결재가 없습니다.</div>
       ) : (
         <div className="space-y-3">
