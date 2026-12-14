@@ -7,7 +7,8 @@
 - 판정: `POST /api/admin/external-supply/onda/sync` 응답 `mode:"live"`, `saved>0`, `failed:[]`.
 
 ## 2. 완료분
-- 공통 틀 + 온다 어댑터(가짜/실제) + 사이드 테이블 동기화 + 어드민 API 4개. 커밋·PR 해시는 아래에 추가.
+- 공통 틀 + 온다 어댑터(가짜/실제) + 사이드 테이블 동기화 + 어드민 API 4개 — PR tobe2111/ur-live#2591, 머지 `b27b4b2e`.
+- [E4] 라이브(2026-12-14 15시대 KST): `GET /api/admin/external-supply` → onda `mode:mock` · `POST …/onda/sync?days=14` → saved 4 · prices 56 · failed 0 · 목록에 [샘플] 4곳 최저가 붙음. 라이브 사이드 테이블에 [샘플] 4곳이 남아 있다(실제 키로 첫 동기화 때 자동 삭제).
 - 가드 `src/tests/unit/external-supply-onda-2026-12-14.test.ts` 22건. 주입 2건(인증 헤더에 Bearer 붙이기, store 에 products 참조) 모두 빨강 확인 후 복원.
 
 ## 3. 이번에 틀렸던 판단
