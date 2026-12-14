@@ -24,8 +24,7 @@ import { splitPartialRefund } from '@/features/group-buy/api/partial-deal';
 import { createDashboardNotification } from '@/features/notifications/api/dashboard-notifications.routes';
 import { swallow } from '@/worker/utils/swallow';
 import { intParam } from '@/shared/pagination'
-import { parsePickup, isEmptyPickup, canRequestReturn } from '../../../shared/pickup';
-import { isPurchaseConfirmed } from '../../../shared/purchase-confirm';
+import { parsePickup, isEmptyPickup, canRequestReturn } from '../../../shared/pickup'; import { isPurchaseConfirmed } from '../../../shared/purchase-confirm';
 import { getSupplyMeta } from '../../../worker/utils/product-supply-meta';
 import { orderHasGiftedVoucher, GIFTED_REFUND_BLOCKED, orderHasPendingGift, GIFT_PENDING_REFUND_BLOCKED } from '../../../worker/utils/voucher-gift'; // 🎁 2026-10-11 "받은 뒤엔 환불 막기"(대표 결정) — 선물로 넘긴 이용권 주문은 환불 요청 불가
 const returnsRoutes = new Hono<{ Bindings: Env }>();
@@ -105,8 +104,7 @@ returnsRoutes.post('/request', rateLimit({ action: 'return_request', max: 10, wi
   const order = await DB.prepare(
     'SELECT id, order_number, user_id, seller_id, status, total_amount, delivered_at, settlement_status FROM orders WHERE id = ?'
   ).bind(body.order_id).first<{
-    settlement_status?: string | null;
-    id: number;
+    id: number; settlement_status?: string | null;
     order_number: string;
     user_id: string;
     seller_id: number | null;

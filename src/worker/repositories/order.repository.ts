@@ -721,13 +721,8 @@ export class OrderRepository {
       .run();
   }
 
-  private mapOrder(row: Record<string, unknown>, items: Record<string, unknown>[]): Order {
-    // 📦 2026-12-14 마이 주문 카드가 읽는 두 값을 더한다 — 종전엔 `courier` 를 `tracking_company` 로만 내보내
-    //   카드의 송장·배송조회 줄(`order.courier` 를 본다)이 **한 번도 안 떴다**. `settlement_status` 는
-    //   배송완료 ≠ 구매확정 판정(shared/purchase-confirm.ts)에 쓴다. 공용 Order 타입은 Toss 잠금 파일이라 건드리지 않는다.
-    const mapped: Order & { courier?: string; settlement_status?: string } = {
-      courier: row['courier'] ? String(row['courier']) : undefined,
-      settlement_status: row['settlement_status'] ? String(row['settlement_status']) : undefined,
+  private mapOrder(row: Record<string, unknown>, items: Record<string, unknown>[]): Order { // 📦 2026-12-14 courier(카드 송장 줄이 이걸 본다 — 없어서 한 번도 안 떴다) · settlement_status(구매확정 판정). Order 타입은 Toss 잠금 파일.
+    const mapped: Order & { courier?: string; settlement_status?: string } = { courier: row['courier'] ? String(row['courier']) : undefined, settlement_status: row['settlement_status'] ? String(row['settlement_status']) : undefined,
       id: String(row['id'] ?? ''),
       order_number: String(row['order_number'] ?? ''),
       user_id: String(row['user_id'] ?? ''),
@@ -781,7 +776,6 @@ export class OrderRepository {
         deal_only: item['deal_only'] != null ? Number(item['deal_only']) : undefined,
         group_buy_status: item['group_buy_status'] != null ? String(item['group_buy_status']) : undefined,
       } satisfies OrderItem)),
-    };
-    return mapped;
+    }; return mapped;
   }
 }

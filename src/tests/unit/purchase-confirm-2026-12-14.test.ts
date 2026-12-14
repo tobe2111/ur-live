@@ -41,7 +41,7 @@ describe('배송완료 ≠ 구매확정 판정', () => {
 
 describe('배선', () => {
   const confirm = read('src/features/orders/api/orders.routes.ts')
-  const cron = read('src/worker/cron/scheduled-cleanup.ts')
+  const cron = read('src/worker/cron/scheduled-cleanup.ts') + read('src/worker/cron/shipping-auto-confirm.ts')
   const repo = read('src/worker/repositories/order.repository.ts')
   const card = read('src/components/mypage/OrdersTab.tsx')
   const modal = read('src/pages/my-orders/OrderDetailModal.tsx')

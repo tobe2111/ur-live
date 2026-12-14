@@ -377,55 +377,9 @@ export async function handleScheduled(env: Env, tiers: CleanupTiers = ALL_TIERS)
 
   }
   if (tiers.hourly) { // ⏱️ hourly 티어 — 근거: 파일 헤더 '읽기 다이어트'(2026-09-02)
-  // ── 10. 자동 구매확정: 배송 14일 경과 ──
-  // 프로덕션 DB는 대문자 상태값 사용 ('SHIPPING', 'DELIVERED').
-  // settlement_status는 'completed' 사용 (정산 자동화 스크립트와 일치).
-  // ✅ FIX (Cron C3): settlement_status가 이미 completed/paid인 행은 건너뛰어
-  // 이미 정산된 주문을 재처리하지 않도록 필터링.
-  // 🛡️ 2026-05-25 (migration 0279): 14일 → SHIPPING_DEFAULTS.AUTO_DELIVERED_AFTER_DAYS (7일).
-  //   tracker.delivery sync 가 매 6시간 동작 — 평소엔 자동 delivered 가 더 빨리 잡힘.
-  //   본 cron 은 추적 미지원 택배사 / API 실패 케이스 fallback.
-  // 📦 2026-12-14 배송완료 ≠ 구매확정(shared/purchase-confirm.ts). 종전엔 이 한 문장이 **추정 배송완료와
-  //   구매확정을 한꺼번에, 손님에게 아무 말 없이** 했다(대표 감사 1번). 이제 두 단계이고 첫 단계는 알린다.
-  //   ① 발송 7일 지났는데 추적이 못 잡은 주문 → 배송완료로 **추정** + 손님에게 알림(못 받았으면 반품·문의).
-  try {
-    const { SHIPPING_DEFAULTS } = await import('../../shared/constants/policy')
-    const days = SHIPPING_DEFAULTS.AUTO_DELIVERED_AFTER_DAYS
-    const { results: due = [] } = await DB.prepare(`
-      SELECT id, user_id, order_number FROM orders
-      WHERE status = 'SHIPPING' AND shipped_at < datetime('now', ?)
-        AND (settlement_status IS NULL OR settlement_status = 'pending')
-      LIMIT 50
-    `).bind(`-${days} days`).all<{ id: number; user_id: number | string | null; order_number: string | null }>();
-    let n = 0
-    for (const o of due) {
-      const r = await DB.prepare(
-        "UPDATE orders SET status = 'DELIVERED', delivered_at = datetime('now'), updated_at = datetime('now') WHERE id = ? AND status = 'SHIPPING'"
-      ).bind(o.id).run().catch(() => null)
-      if (!r || (r.meta?.changes ?? 0) === 0) continue
-      n++
-      if (o.user_id != null) {
-        try {
-          const { notifyUser } = await import('../../lib/notifications')
-          await notifyUser(DB, String(o.user_id), 'order_status', '📦 배송완료로 처리했어요',
-            `주문 ${o.order_number || o.id} — 발송 ${days}일이 지나 배송완료로 바꿨어요. 아직 못 받으셨으면 주문 내역에서 문의하거나 반품을 신청해 주세요.`, '/my-orders')
-        } catch { /* 알림 실패는 상태 변경을 되돌리지 않는다 */ }
-      }
-    }
-    results.auto_delivered = n;
-  } catch (e) { logError('[Cron] auto_delivered error:', { error: String(e) }) }
-
-  //   ② 배송완료 7일 지나도 손님이 확정·반품을 안 했으면 구매확정. 진행 중 반품·교환이 있으면 건너뛴다.
-  try {
-    const { AUTO_PURCHASE_CONFIRM_DAYS } = await import('../../shared/purchase-confirm')
-    const { meta } = await DB.prepare(`
-      UPDATE orders SET settlement_status = 'confirmed', updated_at = datetime('now')
-      WHERE status = 'DELIVERED' AND delivered_at < datetime('now', ?)
-        AND (settlement_status IS NULL OR settlement_status = 'pending')
-        AND NOT EXISTS (SELECT 1 FROM returns r WHERE r.order_id = orders.id AND r.status NOT IN ('rejected','cancelled','refunded'))
-    `).bind(`-${AUTO_PURCHASE_CONFIRM_DAYS} days`).run();
-    results.auto_confirmed = meta.changes ?? 0;
-  } catch (e) { logError('[Cron] auto_confirm error:', { error: String(e) }) }
+  // ── 10. 자동 배송완료 추정 · 자동 구매확정 (옛 경위: git log -S 'AUTO_DELIVERED_AFTER_DAYS') ──
+  // 📦 2026-12-14 배송완료 ≠ 구매확정 — 추정 배송완료(+손님 알림)와 자동 구매확정을 두 단계로(shipping-auto-confirm.ts).
+  try { Object.assign(results, await (await import('./shipping-auto-confirm')).runShippingAutoConfirm(DB)) } catch (e) { logError('[Cron] auto_confirm error:', { error: String(e) }) }
 
   // 🛡️ 2026-05-25 (migration 0279): tracker.delivery 자동 sync — 무료 외부 API.
   //   매 cron 마다 50개 batch — 6시간 cron 이면 하루 4회 × 50 = 200건 / day.
