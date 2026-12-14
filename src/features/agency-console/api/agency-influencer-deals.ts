@@ -69,7 +69,7 @@ export function capDealPct(dealPct: number, feePct: number, budgetPct: number, o
   return Math.max(0, Math.min(dealPct, budgetPct - feePct))
 }
 
-async function feeAndBudget(DB: D1Database, sellerId: number, agencyId: number): Promise<{ fee: number; budget: number }> {
+export async function feeAndBudget(DB: D1Database, sellerId: number, agencyId: number): Promise<{ fee: number; budget: number }> {
   const r = await DB.prepare(
     `SELECT ${currentSharePctSql('?', '?')} AS fee, ${currentBudgetPctSql('?', '?')} AS budget`,
   ).bind(sellerId, agencyId, sellerId, agencyId).first<{ fee: number | null; budget: number | null }>().catch(() => null)
