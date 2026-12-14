@@ -66,3 +66,11 @@
 - **외부 검색 노출**: 판매자 상품 수정 화면 맨 아래 스위치(`SearchVisibilityPanel`, 에이전시 좌석엔 안 그림) → `PUT /api/seller/gb/:id/search-visibility`. 끄면 상세 서버 메타·화면 `<SEO>` 가 noindex, sitemap 에서 빠짐(IndexNow 도 sitemap 을 읽어 함께 빠진다). 사이트 안 검색은 그대로. 상세 KV 캐시 60초라 최대 1분 뒤 반영.
 - **틀린 판단**: SQL 판정을 처음에 `category IN (…)` 로 썼다 — 걸러내기(WHERE)는 같지만 섹션 담기 거절처럼 `NOT` 으로 쓰면 카테고리가 비어 있는 택배 상품이 새어 든다. `COALESCE(category,'')` 로 고치고 시험이 부정형도 대조한다.
 - 가드 `shipping-voucher-separation-2026-12-14.test.ts` · `search-visibility-2026-12-14.test.ts`(둘 다 일부러 깨뜨려 빨강 확인).
+
+## 5. 빈틈 메우기 (2026-12-14 대표 "응 다 해줘 이상적으로")
+
+- **틀린 판단(#2589)**: 검색 노출 스위치를 모든 상품 수정 화면에 두고 효과는 `/products/:id` 에만 걸었다. 이용권(`/pass`)·숙소(`/stays`)는 꺼도 색인됐다 → 상세 API 두 곳에 `search_hidden`, 서버 메타 두 빌더·화면 `<SEO>` 두 곳·sitemap 이용권 쿼리까지 확장.
+- 택배가 새던 나머지 길: 검색 추천어(`category IS NULL` 허용) · 옛 추천어 경로 · 유어샵 담기 화면의 '상품' 탭(담아도 서버가 거절) · 오픈 예정 · 선착순/체험단 — 전부 막음.
+- 남긴 것: `/vouchers` 쇼핑 탭(`SHOPPING_TAB_HIDDEN` 클라 플래그 — 교환권 화면이고 그 탭을 다시 여는 것 자체가 대표 결정) · 유어숏츠의 상품 연결(영상 카드, 상품 목록 아님).
+- 유어샵 택배 칸: 두지 않음 — `docs/decisions/2026-12-14-ushop-no-shipping-section.md`.
+- 라이브 실측: 시험 상품 3125 스위치 OFF(`PUT /api/seller/gb/3125/search-visibility` → hidden:true) — 시험 상품이라 색인되지 않게 그대로 둔다.

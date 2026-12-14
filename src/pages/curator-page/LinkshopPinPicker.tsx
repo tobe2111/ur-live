@@ -12,7 +12,7 @@
  */
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { Link, useNavigate, useSearchParams } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import { ArrowLeft, Check, Loader2, Plus, Search, X } from 'lucide-react'
 import api from '@/lib/api'
 import { curatorApi } from '@/features/curator/api/curator-api'
@@ -60,9 +60,9 @@ const freshVoucher = () => (_voucherCache && Date.now() - _voucherCache.at < PIC
 export default function LinkshopPinPicker() {
   const navigate = useNavigate()
   const goBack = useSafeBack('/u/me')
-  const [searchParams] = useSearchParams()
-  const initialTab: PickerTab = searchParams.get('tab') === 'voucher' ? 'voucher' : 'shop'
-  const [tab, setTab] = useState<PickerTab>(initialTab)
+  // 🚧 2026-12-14 대표 "이용권이랑 같이 뜨면 안돼" — 유어샵엔 택배(쇼핑) 상품을 못 담으므로(서버 거절) '상품' 탭을 닫고 이용권 탭만 연다.
+  const initialTab = 'voucher' as PickerTab
+  const [tab] = useState<PickerTab>(initialTab)
   const [query, setQuery] = useState('')
 
   // 이미 핀된 상품: product_id → pin_id (토글 제거에 pin_id 필요).
@@ -232,21 +232,6 @@ export default function LinkshopPinPicker() {
             >
               완료
             </button>
-          </div>
-          {/* 탭 */}
-          <div className="max-w-3xl mx-auto px-3 flex gap-1">
-            {([['shop', '상품'], ['voucher', '이용권·동네딜']] as [PickerTab, string][]).map(([key, label]) => (
-              <button
-                key={key}
-                onClick={() => { setTab(key); setQuery('') }}
-                className={`relative flex-1 py-2 text-[13px] font-medium transition-colors ${
-                  tab === key ? 'text-gray-900 dark:text-white' : 'text-gray-400 dark:text-gray-500'
-                }`}
-              >
-                {label}
-                {tab === key && <span className="absolute bottom-0 left-1/2 -translate-x-1/2 w-10 h-[2.5px] rounded-full bg-gray-900 dark:bg-white" />}
-              </button>
-            ))}
           </div>
         </div>
 

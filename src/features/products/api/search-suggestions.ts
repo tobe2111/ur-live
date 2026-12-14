@@ -57,7 +57,7 @@ export async function buildSearchSuggestions(
          AND ${sellerLive}
          AND NOT (COALESCE(is_supply_product,0) = 1 AND COALESCE(supply_source_id,0) = 0)
          AND (deal_only IS NULL OR deal_only = 0)
-         AND (category IS NULL OR category IN (${vc.placeholders}))`;
+         AND category IN (${vc.placeholders})`; // 🚧 2026-12-14 `category IS NULL` 허용 제거 — 카테고리 빈 택배 상품 이름이 이용권 추천어로 새던 길
   // exchange 스코프는 카테고리 목록을 안 쓰므로 바인딩도 없다(개수가 어긋나면 D1 이 거절한다).
   const scopeArgs = exchange ? [] : vc.values;
 

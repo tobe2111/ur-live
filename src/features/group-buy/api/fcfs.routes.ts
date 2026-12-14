@@ -16,6 +16,7 @@
  *          GET  /api/admin/fcfs/:productId/applicants — 지원자 목록
  *          POST /api/admin/fcfs/:productId/select — 선정(winners[] 또는 count 랜덤) + 알림
  */
+import { notShippingProductSql } from '../../../shared/shipping-deals-sql'
 import { Hono } from 'hono'; import { swallow } from '../../../worker/utils/swallow'
 import { toPublicProductRows } from '@/shared/constants/demo-products'
 import type { Env } from '@/worker/types/env'
@@ -152,6 +153,7 @@ publicApp.get('/active', async (c) => {
               (CASE WHEN COALESCE(p.slug,'') LIKE 'demo-%' THEN 1 ELSE 0 END) AS is_demo
          FROM products p ${fcfsJoin} ${regionJoin}
         WHERE p.is_active=1 ${regionWhere}
+          AND ${notShippingProductSql('p')} -- 🚧 2026-12-14 택배 상품은 이용권 선착순·체험단 목록에 안 뜬다
         ORDER BY is_demo, p.created_at DESC`
     ).bind(...regionBinds).all<Record<string, unknown>>().catch(() => { failed = true; return { results: [] as Record<string, unknown>[] } })
     // 🧯 2026-07-02: 상품별 COUNT 루프(N+1) → GROUP BY 단일 쿼리 — 캐시 miss 시에도 D1 왕복 상수화.

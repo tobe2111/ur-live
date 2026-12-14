@@ -13,6 +13,7 @@
  *   - GET /verify/:code                voucher 정보 조회 (PIN 입력 전, 마스킹)
  */
 
+import { isSearchHidden } from '../../../shared/search-visibility'
 import type { Hono } from 'hono'
 import { requireAuth, requireUser, getCurrentUser, requireAdmin } from '@/worker/middleware/auth'
 import { resolveUserIdString } from '@/worker/utils/resolve-user-id'
@@ -636,6 +637,7 @@ export function registerPublicEndpoints(router: Hono<{ Bindings: Env }>): void {
         next_tier: null,                          // 🛡️ 2026-05-30: 동적 인하 제거 (즉시판매)
         next_tier_remaining: null,
         ...(seller_handle ? { seller_handle } : {}),  // 🔗 셀러 유어샵 handle (있을 때만)
+        ...(isSearchHidden(metaMap?.get(Number(id)) ?? null) ? { search_hidden: true } : {}),  // 🔎 2026-12-14 외부 검색 미노출(있을 때만 — 나머지 상품 응답은 byte-동일)
         ...(menu ? { menu } : {}),                // 🍽️ #5: 대표 메뉴 (있을 때만)
         ...(max_per_person ? { max_per_person } : {}),  // 🎯 1인당 구매 한도 (있을 때만)
         ...(qty_cap ? { qty_cap } : {}),  // 🧾 실효 상한(상품별 ?? 플랫폼 기본) — 스테퍼 cap
