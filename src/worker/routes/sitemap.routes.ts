@@ -11,6 +11,7 @@ import { Hono } from 'hono';
 import { consumerVisibleProductSql } from '../../shared/db/consumer-visible-product';
 import { canonicalShopPath } from '../../shared/seo/shop-canonical';
 import { buildLlmsTxt } from '../../shared/seo/llms-txt'
+import { DOCS_PAGES } from '../../features/open-api/docs/index'
 import { AGENT_SEARCH_GATE } from '../../shared/agent-search'
 import { AGENT_CHECKOUT_GATE } from '../../shared/agent-checkout'
 import { settingOn } from '../utils/owner-nudges'
@@ -115,6 +116,8 @@ sitemapRoutes.get('/sitemap.xml', async (c) => {
     { loc: '/about', priority: 0.6, changefreq: 'monthly' },
     // 🔌 2026-12-14 개발자 문서(공개 API·MCP) — 서버가 본문을 다 그리는 정적 문서(features/open-api/developer-docs.ts).
     { loc: '/developers', priority: 0.5, changefreq: 'monthly' },
+    // 📚 2026-12-14 개발자 사이트 하위 페이지 — 목록 SSOT 는 docs/index.ts DOCS_PAGES(페이지를 더하면 여기도 자동).
+    ...DOCS_PAGES.map((p) => ({ loc: `/developers/${p.slug}`, priority: 0.4, changefreq: 'monthly' })),
     // 🚫 2026-07-29: '/group-buy' 제거 — 그 라우트는 실제로 `<Navigate to="/" replace/>`(App.tsx:726)
     //   라 **콘텐츠가 없는 리다이렉트**다. 그런데 sitemap 은 priority 0.95·hourly 로 두 번째로 높게
     //   제출하고 있었다(이미 있는 '/' 와 중복 신호 + 리다이렉트 URL 제출은 수집 신뢰도를 깎는다).
