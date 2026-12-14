@@ -8,7 +8,7 @@
  */
 
 // 🔄 이용권 공유 카드 주소·판 번호는 `shared/pass-share-card.ts` 한 곳(화면의 공유 버튼과 같은 값).
-import { passShareCardUrl } from '@/shared/pass-share-card'
+import { passShareCardUrl, passPriceCardUrl } from '@/shared/pass-share-card'
 import { stayDetailTitle, voucherDetailTitle, passDetailTitle } from '../../shared/seo/detail-title'
 import { passDetailDescription } from '../../shared/seo/detail-description'
 // 🏨 정본 상세 주소 SSOT — 숙소 이용권은 `/stays/:id` 다(두 벌로 적으면 갈린다).
@@ -169,7 +169,7 @@ function absImage(raw: string, origin: string, id: number | string | undefined, 
  *     (옛 `/group-buy/:id` 는 워커 진입부에서 301 되므로 canonical 은 언제나 정본이다.)
  * payload 없거나 파싱 실패 시 null(기본 메타 유지).
  */
-export function buildDetailMeta(ssrPayload: string, origin: string, pathname: string): DetailMeta | null {
+export function buildDetailMeta(ssrPayload: string, origin: string, pathname: string, opts: { kakaoScrap?: boolean } = {}): DetailMeta | null {
   try {
     const d = (JSON.parse(ssrPayload) as { data?: DetailData })?.data
     if (!d || !d.name) return null
@@ -309,7 +309,11 @@ export function buildDetailMeta(ssrPayload: string, origin: string, pathname: st
     // 🖼️ 2026-10-13 대표 확정(안 1-가): 공유 미리보기 = 사진을 가득 채운 1200×630 한 장(사진 없으면 종전 카드).
     //   `d.image_url` 이 없을 때 `photo` 는 SVG 카드 주소로 떨어지므로 그걸 다시 감싸지 않게 원본 유무로 가른다.
     //   JSON-LD 의 image 는 위에서 사진 그대로 둔다 — 검색엔진에겐 상품 사진이 맞다.
-    const shareCard = id != null ? passShareCardUrl(id, origin, d.image_url ? photo : null) : productShareImage(photo, origin)
+    // 💸 2026-12-14 대표 *"가격이랑 할인율 얹어줘"*: **카카오 스크래퍼에게만** 가격 카드(SVG — 카카오만 그린다).
+    //   다른 봇은 위 사진 한 장 그대로. 이 HTML 은 엣지 캐시되지 않아(워커가 매 요청 생성) UA 로 갈라도 섞이지 않는다.
+    const shareCard = id != null
+      ? (opts.kakaoScrap ? passPriceCardUrl(id, origin) : passShareCardUrl(id, origin, d.image_url ? photo : null))
+      : productShareImage(photo, origin)
     return { pageTitle, title: pageTitle, description, canonical, ogImage: shareCard, ogType: 'product', noindex: d.search_hidden === true, jsonLd } // 🔎 2026-12-14 판매자 외부 검색 미노출(숨기면 정본도 함께 noindex라 canonical 과 모순 아님)
   } catch { return null }
 }

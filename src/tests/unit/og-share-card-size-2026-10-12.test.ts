@@ -141,7 +141,7 @@ describe('🖼️ 공유 카드 — 1200×630 한 장 + 봇 셸 치수 선언', 
   //   사진이 없으면 종전 카드 주소 그대로(이미 공유된 링크·사진 없는 상품).
   it('②-3 `/pass/:id` — 사진 있으면 가득 채운 카드(cover), 없으면 종전 카드', () => {
     const m = buildDetailMeta(pass, O, '/pass/2919')
-    expect(m!.ogImage).toBe(`${O}/api/og/group-buy/2919?v=1`)
+    expect(m!.ogImage).toBe(`${O}/api/og/group-buy/2919?v=2`) // 2026-12-14 가격 카드로 판 번호 2
     const withPhoto = JSON.stringify({ success: true, data: { ...JSON.parse(pass).data, image_url: 'https://media.ur-team.com/u/a.jpg' } })
     const p = buildDetailMeta(withPhoto, O, '/pass/2919')!.ogImage
     expect(p).toContain(`width=${OG_CARD_W},height=${OG_CARD_H}`)
