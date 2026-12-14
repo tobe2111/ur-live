@@ -11,7 +11,7 @@ import {
   disconnect, disconnectByIgUserId, pruneOldSends, SEND_RETENTION_DAYS,
 } from '@/features/instagram-autodm/api/autodm-store'
 import { processWebhookPayload } from '@/features/instagram-autodm/api/autodm-service'
-import { signState, verifyState, safeReturnPath, authorizeUrl, STATE_TTL_MS, parseSignedRequest } from '@/features/instagram-autodm/api/autodm-oauth'
+import { signState, verifyState, safeReturnPath, authorizeUrl, STATE_TTL_MS, parseSignedRequest, exchangeCode, redactForError } from '@/features/instagram-autodm/api/autodm-oauth'
 import { canonicalOrigin } from '@/features/instagram-autodm/api/autodm.routes'
 import { readCode } from '../helpers/source-text'
 
@@ -378,5 +378,37 @@ describe('개인정보 처리방침 — 인스타 연결 문단(메타 심사 �
   it('문단이 적은 보관 기간이 코드의 값과 같다', () => {
     const section = readCode('src/pages/privacy/InstagramConnectSection.tsx')
     expect(section).toContain(`${SEND_RETENTION_DAYS}일이 지나면 파기`)
+  })
+})
+
+describe('코드 교환 — 응답 모양·오류 문구 (2026-12-14 "코드 교환 실패: 200")', () => {
+  afterEach(() => vi.unstubAllGlobals())
+  const mk = (first: () => Response) => vi.fn(async (url: string) => {
+    if (String(url).startsWith('https://api.instagram.com/oauth/access_token')) return first()
+    return new Response(JSON.stringify({ access_token: 'IGAAlongTOKEN', expires_in: 5184000 }), { status: 200 })
+  })
+
+  it('200 인데 JSON 이 아니면 무엇이 왔는지 오류에 남긴다(상태만 띄우지 않는다)', async () => {
+    vi.stubGlobal('fetch', mk(() => new Response('<html>login</html>', { status: 200, headers: { 'content-type': 'text/html' } })))
+    const r = await exchangeCode('1', 's', 'https://urdeal.kr/cb', 'c')
+    expect(r.ok).toBe(false)
+    expect(r.error).toContain('text/html')
+    expect(r.error).toContain('<html>login')
+  })
+
+  it('{ data: { ... } } 모양도 읽는다', async () => {
+    vi.stubGlobal('fetch', mk(() => new Response(JSON.stringify({ data: { access_token: 'short', user_id: 1 } }), { status: 200 })))
+    const r = await exchangeCode('1', 's', 'https://urdeal.kr/cb', 'c')
+    expect(r.ok).toBe(true)
+  })
+
+  it('17자리 user_id 를 끝자리 그대로 받는다', async () => {
+    vi.stubGlobal('fetch', mk(() => new Response('{"access_token":"short","user_id":28641841168830624}', { status: 200 })))
+    const r = await exchangeCode('1', 's', 'https://urdeal.kr/cb', 'c')
+    expect(r.user_id).toBe('28641841168830624')
+  })
+
+  it('오류 문구에 토큰 값이 남지 않는다', () => {
+    expect(redactForError('{"access_token":"IGAAsecretvalue1234567890abc","x":1}')).not.toContain('secretvalue')
   })
 })
