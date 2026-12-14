@@ -321,6 +321,7 @@ describe('D1 읽기 복제 — 공개 편성 읽기만 사본으로', () => {
       'src/features/blog/api/blog.routes.ts', // 2단계 — 발행 글 읽기만(아래 시험)
       'src/features/group-buy/api/group-buy-public.routes.ts', // 3단계 — 공개 목록·상세 GET 만(아래 시험)
       'src/worker/routes/embed.routes.ts', // 🧩 2026-10-31 홈페이지 위젯 — 공개 GET 만, 쓰기 0(아래 시험). 엣지 캐시 5분이라 사본 지연은 묻힌다
+      'src/features/open-api/open-api-public.routes.ts', // 🔌 2026-12-14 공개 API — 판매 중 이용권 GET 만, 쓰기 0(open-api-2026-12-14 시험). 엣지 캐시 60s 라 사본 지연은 묻힌다
       'src/features/products/api/products.routes.ts', // 🔎 2026-11-13 공개 목록·검색 GET 만(아래 시험) — KV 60s 캐시라 사본 지연은 묻힌다
     ])
     const hits = execSync(`grep -rlE "publicReadDb\\(" src --include=*.ts --include=*.tsx`, { encoding: 'utf-8' })

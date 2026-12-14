@@ -14,6 +14,7 @@ import { publicReadDb } from '@/worker/utils/d1-read-replica'
 import { safeError } from '@/worker/utils/safe-error'
 import { normalizeSearch, searchOpenDeals, getOpenDeal, listOpenCategories, needsNarrowing, NARROWING_REQUIRED_MESSAGE, OPEN_API_KILL_SWITCH } from './open-deals'
 import { settingOn } from '@/worker/utils/owner-nudges'
+import { publicCache } from '@/worker/middleware/edge-cache'
 import { openApiSpecV1 } from './open-api-spec'
 import { handleMcpMessage, RPC } from './mcp-server'
 import { renderDevelopersHtml, renderDevelopersMarkdown, DOCS_PATH, DOCS_MD_PATH } from './developer-docs'
@@ -62,7 +63,7 @@ openApiPublicRoutes.get('/api/open/v1/categories', (c) => {
   return c.json({ success: true, data: listOpenCategories() })
 })
 
-openApiPublicRoutes.get('/api/open/v1/deals', async (c) => {
+openApiPublicRoutes.get('/api/open/v1/deals', publicCache(60), async (c) => { // 실제 엣지 캐시(2xx 만) — 같은 검색 반복이 D1 에 닿지 않게
   openCors(c)
   try {
     if (await closed(c)) return c.json(CLOSED_BODY, 503)
@@ -77,7 +78,7 @@ openApiPublicRoutes.get('/api/open/v1/deals', async (c) => {
   }
 })
 
-openApiPublicRoutes.get('/api/open/v1/deals/:id', async (c) => {
+openApiPublicRoutes.get('/api/open/v1/deals/:id', publicCache(60), async (c) => {
   openCors(c)
   try {
     const id = Number(c.req.param('id'))
@@ -96,13 +97,6 @@ openApiPublicRoutes.get('/api/open/v1/deals/:id', async (c) => {
 // ── MCP (Streamable HTTP, stateless) ─────────────────────────────
 openApiPublicRoutes.options('/mcp', (c) => { openCors(c); return c.body(null, 204) })
 
-// 서버가 먼저 보내는 SSE 스트림은 제공하지 않는다 — 스펙상 405 로 알리면 클라이언트가 POST 만 쓴다.
-openApiPublicRoutes.get('/mcp', (c) => {
-  openCors(c)
-  c.header('Allow', 'POST, OPTIONS')
-  return c.json({ jsonrpc: '2.0', id: null, error: { code: RPC.INVALID_REQUEST, message: 'POST JSON-RPC only. 문서: https://urdeal.kr/developers' } }, 405)
-})
-openApiPublicRoutes.delete('/mcp', (c) => { openCors(c); return c.body(null, 405) })
 
 openApiPublicRoutes.post('/mcp', async (c) => {
   openCors(c)
@@ -142,3 +136,11 @@ openApiPublicRoutes.get(DOCS_MD_PATH, (c) => {
   openCors(c)
   return c.body(_docsMd, 200, { 'Content-Type': 'text/markdown; charset=utf-8', 'Cache-Control': 'public, max-age=600' })
 })
+
+// 서버가 먼저 보내는 SSE 스트림은 제공하지 않는다 — 스펙상 405 로 알리면 클라이언트가 POST 만 쓴다.
+openApiPublicRoutes.get('/mcp', (c) => {
+  openCors(c)
+  c.header('Allow', 'POST, OPTIONS')
+  return c.json({ jsonrpc: '2.0', id: null, error: { code: RPC.INVALID_REQUEST, message: 'POST JSON-RPC only. 문서: https://urdeal.kr/developers' } }, 405)
+})
+openApiPublicRoutes.delete('/mcp', (c) => { openCors(c); return c.body(null, 405) })
