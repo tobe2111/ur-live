@@ -279,12 +279,12 @@ export default function PrivacyPolicyPage() {
             </section>
 
 
-            <section className="border-t border-gray-100 dark:border-[#2C2F35] pt-6 mt-8">
+            <section className="border-t border-gray-100 dark:border-line pt-6 mt-8">
               <h2 className="text-[15px] font-bold text-gray-900 dark:text-white mb-3">6. 개인정보의 국외 이전</h2>
               <div className="space-y-2 text-[13px] text-gray-600 dark:text-gray-300 leading-relaxed">
                 <p>① 회사는 서비스 제공을 위해 아래와 같이 개인정보를 국외로 이전(보관·처리 위탁)합니다. 이전은 서비스를 이용할 때 정보통신망을 통해 수시로 이루어집니다.</p>
                 <div className="space-y-2 mt-2">
-                  <div className="bg-gray-50 dark:bg-[#1D1F29] rounded-lg p-4">
+                  <div className="bg-gray-50 dark:bg-surface rounded-lg p-4">
                     <p className="font-medium text-gray-900 dark:text-white">Cloudflare, Inc.</p>
                     <p>이전 국가: 미국 등 Cloudflare 해외 데이터센터</p>
                     <p>연락처: privacyquestions@cloudflare.com</p>
@@ -293,7 +293,7 @@ export default function PrivacyPolicyPage() {
                     <p>보유·이용 기간: 회원 탈퇴 또는 위탁계약 종료 시까지</p>
                   </div>
 
-                  <div className="bg-gray-50 dark:bg-[#1D1F29] rounded-lg p-4">
+                  <div className="bg-gray-50 dark:bg-surface rounded-lg p-4">
                     <p className="font-medium text-gray-900 dark:text-white">Anthropic PBC</p>
                     <p>이전 국가: 미국</p>
                     <p>연락처: privacy@anthropic.com</p>
@@ -302,7 +302,7 @@ export default function PrivacyPolicyPage() {
                     <p>보유·이용 기간: 분류 처리 후 Anthropic 정책에 따른 보관 기간이 지나면 삭제</p>
                   </div>
 
-                  <div className="bg-gray-50 dark:bg-[#1D1F29] rounded-lg p-4">
+                  <div className="bg-gray-50 dark:bg-surface rounded-lg p-4">
                     <p className="font-medium text-gray-900 dark:text-white">Plus Five Five, Inc.(Resend)</p>
                     <p>이전 국가: 미국</p>
                     <p>연락처: support@resend.com</p>
@@ -311,7 +311,7 @@ export default function PrivacyPolicyPage() {
                     <p>보유·이용 기간: 발송 기록 보관 기간 또는 위탁계약 종료 시까지</p>
                   </div>
 
-                  <div className="bg-gray-50 dark:bg-[#1D1F29] rounded-lg p-4">
+                  <div className="bg-gray-50 dark:bg-surface rounded-lg p-4">
                     <p className="font-medium text-gray-900 dark:text-white">Google LLC(Firebase)</p>
                     <p>이전 국가: 미국</p>
                     <p>연락처: Google 개인정보 문의 양식(support.google.com/policies)</p>
@@ -320,7 +320,7 @@ export default function PrivacyPolicyPage() {
                     <p>보유·이용 기간: 알림 수신 해제, 회원 탈퇴 또는 위탁계약 종료 시까지</p>
                   </div>
 
-                  <div className="bg-gray-50 dark:bg-[#1D1F29] rounded-lg p-4">
+                  <div className="bg-gray-50 dark:bg-surface rounded-lg p-4">
                     <p className="font-medium text-gray-900 dark:text-white">Stripe, Inc.</p>
                     <p>이전 국가: 미국</p>
                     <p>연락처: privacy@stripe.com</p>
