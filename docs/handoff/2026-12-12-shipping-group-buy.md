@@ -108,6 +108,6 @@ PR 다섯 개로 나눠 간다: A 구매확정·영수증·반품 입구 → B �
 
 ### E — 2축 옵션(색상 × 사이즈) (2026-12-14)
 - 새 테이블·새 주문 경로 없음. 기존 `product_options` 에 **조합 행** 하나씩: `option_type="색상 / 사이즈"`, `option_value="블랙 / M"` (구분자 `' / '`, SSOT `src/shared/option-matrix.ts`). 주문·장바구니·재고는 그대로 option_id 하나.
-- 셀러: `ProductOptionForm` 위에 `OptionMatrixBuilder`(축 2개 값 입력 → 조합 생성, 최대 100개). 손님: `PurchasePicker` 가 조합 행을 알아보면 `OptionMatrixPicker`(두 줄 칩, 품절 조합은 줄긋기).
+- 셀러: `ProductOptionForm` 위에 `OptionMatrixBuilder`(lazy, `src/pages/product-options/` — `src/components` 에 두면 공용 묶음이 상품 상세 묶음을 끌고 와 어드민 첫 화면 +12KB 였다)(축 2개 값 입력 → 조합 생성, 최대 100개). 손님: `PurchasePicker` 가 조합 행을 알아보면 `OptionMatrixPicker`(두 줄 칩, 품절 조합은 줄긋기).
 - 가드 `option-matrix-2026-12-14.test.ts` — 주입 2건(상한 해제·파서 무력화) 빨강 확인.
 - 남음: 배포 후 `/products/<2축 상품>` 실측 · 셀러 가이드 FAQ 한 줄(가이드 파일이 줄수 상한이라 분리 후).
