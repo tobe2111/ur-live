@@ -14,7 +14,7 @@
  */
 
 import { Hono } from 'hono'
-import { curatorAdminDiagnostic } from './curator/admin-diagnostic.routes'; import { curatorSnsPosts } from './curator/sns-posts.routes'; import { findPin, logPinClick } from '../utils/pin-click-log'
+import { curatorAdminDiagnostic } from './curator/admin-diagnostic.routes'; import { curatorSnsPosts } from './curator/sns-posts.routes'; import { findPin, logPinClick, resolveHandleOwnerId } from '../utils/pin-click-log'
 import { findActiveDealPctsBySeller } from '@/worker/utils/influencer-deal'
 import type { Env } from '../types/env'
 import { requireAuth, requireUser, optionalAuth, requireAdmin } from '../middleware/auth'
@@ -353,9 +353,11 @@ curatorRoutes.get('/:handle/p/:productId/redirect', async (c) => {
     const DB = c.env.DB
 
     const pin = await findPin(DB, handle, productId)
-    // 핀 없어도 상품 페이지로는 안전하게 redirect (404 보다 UX 우월)
-    if (!pin) return c.redirect(`/products/${productId}`, 302)
-    c.executionCtx.waitUntil(logPinClick(DB, pin, c.req.raw)) // 클릭 로그 + count (best-effort — 통계 전용)
+    // 🔗 2026-12-14 대표 *"담기 없어도 자동으로 잡히게"* — 핀이 없어도 그 유어샵 주인에게 소개를 붙인다.
+    //   주인을 못 찾으면(없는 아이디) 종전처럼 꼬리표 없이 상품으로(404 보다 낫다).
+    const ownerId = pin ? pin.user_id : await resolveHandleOwnerId(DB, handle)
+    if (!ownerId) return c.redirect(`/products/${productId}`, 302)
+    if (pin) c.executionCtx.waitUntil(logPinClick(DB, pin, c.req.raw)) // 클릭 로그 + count (best-effort — 통계 전용 · 핀이 있을 때만)
 
     // 🧭 2026-06-10 (유어샵×교환권 적립 루프 단절 fix): 교환권/공구 상품 핀은 공구 상세로 —
     //   기존엔 무조건 /products(물리상품 레일)로 보내 교환권 핀 구매가 적립 0 이었음.
@@ -369,12 +371,12 @@ curatorRoutes.get('/:handle/p/:productId/redirect', async (c) => {
       //   일반 쇼핑 상품까지 voucher 흐름으로 오분류 → /group-buy 교환권 chrome 으로 떨어짐.
       //   order-type.ts SSOT 와 동일하게 deal_only=1(교환권) 또는 voucher 카테고리(오프라인 공구)만 voucher 흐름.
       // 🏨 2026-11-03 숙소 통일 A: 숙소 핀이 이용권 상세(/pass)로 가 객실·날짜 없이 열렸다 — 숙소 상세로. (?aff 귀속은 결재 B 에서 숙소가 읽는다)
-      if (prod && Number(prod.deal_only) !== 1 && prod.category === 'stay_voucher') return c.redirect(`/stays/${productId}?aff=${pin.user_id}`, 302)
+      if (prod && Number(prod.deal_only) !== 1 && prod.category === 'stay_voucher') return c.redirect(`/stays/${productId}?aff=${ownerId}`, 302)
       const isVoucherFlow = !!prod && (Number(prod.deal_only) === 1 || isVoucherCategory(prod.category))
-      if (isVoucherFlow) return c.redirect(`${Number(prod!.deal_only) === 1 ? '/vouchers' : '/pass'}/${productId}?aff=${pin.user_id}`, 302) // 🧭 2026-10-15 교환권은 /vouchers(숙소는 /pass — /stays 는 ?aff 를 안 읽는다)
+      if (isVoucherFlow) return c.redirect(`${Number(prod!.deal_only) === 1 ? '/vouchers' : '/pass'}/${productId}?aff=${ownerId}`, 302) // 🧭 2026-10-15 교환권은 /vouchers(숙소는 /pass — /stays 는 ?aff 를 안 읽는다)
     } catch { /* 판별 실패 — 기존 경로 */ }
     // 물리상품 — ProductDetailPage 가 localStorage.affiliate_ref 저장 (기존 시스템 재활용)
-    return c.redirect(`/products/${productId}?ref=${pin.user_id}`, 302)
+    return c.redirect(`/products/${productId}?ref=${ownerId}`, 302)
   } catch (err) {
     return safeError(c, err, '리다이렉트 처리 중 오류가 발생했습니다', '[curator:redirect]')
   }
