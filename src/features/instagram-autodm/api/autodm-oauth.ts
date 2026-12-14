@@ -96,6 +96,25 @@ export interface ExchangeResult {
   error?: string
 }
 
+/** 응답 본문을 오류 문구에 넣을 때 토큰처럼 보이는 값은 가린다(로그·화면에 토큰이 남지 않게). */
+export function redactForError(text: string): string {
+  return text
+    .replace(/("?access_token"?\s*[:=]\s*"?)[^"&,\s}]+/gi, '$1***')
+    .replace(/\b(IG|EA|IGQ|IGAA)[A-Za-z0-9_-]{20,}/g, '***')
+    .replace(/\s+/g, ' ')
+    .slice(0, 120)
+}
+
+/** 단기 토큰 응답 모양이 여러 가지다 — 평평한 것, { data: [ {...} ] }, { data: {...} }. */
+export function pickShortToken(b: unknown): { access_token?: string; user_id?: string | number; error_message?: string } {
+  if (!b || typeof b !== 'object') return {}
+  const o = b as Record<string, unknown>
+  if (typeof o.access_token === 'string') return o as { access_token?: string; user_id?: string | number }
+  if (Array.isArray(o.data) && o.data[0] && typeof o.data[0] === 'object') return o.data[0] as { access_token?: string; user_id?: string | number }
+  if (o.data && typeof o.data === 'object') return o.data as { access_token?: string; user_id?: string | number }
+  return o as { error_message?: string }
+}
+
 /** code → 단기 토큰 → 장기 토큰(60일). 둘 중 하나라도 실패하면 이유를 돌려준다(throw 하지 않는다). */
 export async function exchangeCode(appId: string, appSecret: string, redirectUri: string, code: string): Promise<ExchangeResult> {
   try {
@@ -104,21 +123,33 @@ export async function exchangeCode(appId: string, appSecret: string, redirectUri
       redirect_uri: redirectUri, code: code.replace(/#_$/, ''),
     })
     const r1 = await fetch('https://api.instagram.com/oauth/access_token', {
-      method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: form.toString(),
+      method: 'POST',
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded', Accept: 'application/json', 'User-Agent': 'urdeal-autodm/1.0' },
+      body: form.toString(),
+      redirect: 'manual',
     })
-    const b1 = (await r1.json().catch(() => ({}))) as Record<string, unknown>
-    // 응답이 { data: [ {...} ] } 로 오기도 하고 평평하게 오기도 한다.
-    const short = (Array.isArray(b1.data) ? b1.data[0] : b1) as { access_token?: string; user_id?: string | number; error_message?: string }
+    // 본문을 글자로 먼저 받는다 — JSON 이 아니면(로그인 화면·차단 화면 등) 무엇이 왔는지 오류에 남기기 위해.
+    const t1 = await r1.text().catch(() => '')
+    let b1: Record<string, unknown> = {}
+    try { b1 = JSON.parse(t1) as Record<string, unknown> } catch { /* JSON 아님 */ }
+    const short = pickShortToken(b1)
     if (!r1.ok || !short?.access_token) {
-      return { ok: false, error: `코드 교환 실패: ${short?.error_message || (b1.error as { message?: string })?.message || r1.status}`.slice(0, 300) }
+      const why = short?.error_message || (b1.error as { message?: string })?.message || (b1.error_description as string | undefined)
+      const detail = why || `${r1.status} ${r1.headers.get('content-type') || ''} ${redactForError(t1) || '(빈 응답)'}`.trim()
+      return { ok: false, error: `코드 교환 실패: ${detail}`.slice(0, 300) }
     }
     const q = new URLSearchParams({ grant_type: 'ig_exchange_token', client_secret: appSecret, access_token: short.access_token })
-    const r2 = await fetch(`https://graph.instagram.com/access_token?${q.toString()}`)
-    const b2 = (await r2.json().catch(() => ({}))) as { access_token?: string; expires_in?: number; error?: { message?: string } }
+    const r2 = await fetch(`https://graph.instagram.com/access_token?${q.toString()}`, { headers: { Accept: 'application/json', 'User-Agent': 'urdeal-autodm/1.0' } })
+    const t2 = await r2.text().catch(() => '')
+    let b2: { access_token?: string; expires_in?: number; error?: { message?: string } } = {}
+    try { b2 = JSON.parse(t2) } catch { /* JSON 아님 */ }
     if (!r2.ok || !b2.access_token) {
-      return { ok: false, error: `장기 토큰 교환 실패: ${b2.error?.message || r2.status}`.slice(0, 300) }
+      return { ok: false, error: `장기 토큰 교환 실패: ${b2.error?.message || `${r2.status} ${redactForError(t2)}`}`.slice(0, 300) }
     }
-    return { ok: true, access_token: b2.access_token, user_id: short.user_id != null ? String(short.user_id) : undefined, expires_in: b2.expires_in }
+    // user_id 는 17자리라 JSON 숫자로 읽으면 끝자리가 바뀐다 — 원문에서 글자 그대로 꺼낸다.
+    const rawId = t1.match(/"user_id"\s*:\s*"?(\d+)"?/)?.[1]
+    const userId = rawId || (short.user_id != null ? String(short.user_id) : undefined)
+    return { ok: true, access_token: b2.access_token, user_id: userId, expires_in: b2.expires_in }
   } catch (e) {
     return { ok: false, error: `네트워크 오류: ${(e as Error).message}`.slice(0, 300) }
   }
