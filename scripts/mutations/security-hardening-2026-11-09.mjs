@@ -88,8 +88,9 @@ export default [
   {
     name: '[sec] 구매확정의 비-소비자 차단을 뺀다',
     file: 'src/features/orders/api/orders.routes.ts',
-    find: "  } else if (authUser.type !== 'admin') {\n    return c.json({ success: false, error: 'Forbidden' }, 403);\n  }\n\n  if (!['SHIPPING']",
-    replace: "  }\n\n  if (!['SHIPPING']",
+    // 📦 2026-12-14 재조준: 확정 판정이 `canConfirmPurchase` 로 바뀌어 앞 줄 기준을 옮겼다(영수증 라우트에 같은 차단이 있어 뒤 줄까지 포함).
+    find: "  } else if (authUser.type !== 'admin') {\n    return c.json({ success: false, error: 'Forbidden' }, 403);\n  }\n\n  // 📦 2026-12-14 배송완료 ≠ 구매확정",
+    replace: "  }\n\n  // 📦 2026-12-14 배송완료 ≠ 구매확정",
     test: TEST,
     why: '셀러가 남의 주문까지 구매확정해 정산을 앞당긴다.',
   },

@@ -179,7 +179,7 @@ describe('⑤ 로그인 신원의 "종류"는 서명된 값으로만 정하고, 
     expect(inv).not.toMatch(/requireAuth\(\)/)
     expect(inv).toMatch(/requireUserType\('seller', 'admin'\)/)
     const orders = readCode('src/features/orders/api/orders.routes.ts')
-    expect(orders.match(/\} else if \(authUser\.type !== 'admin'\) \{\n\s+return c\.json\(\{ success: false, error: 'Forbidden' \}, 403\);/g)?.length).toBe(2)
+    expect(orders.match(/\} else if \(authUser\.type !== 'admin'\) \{\n\s+return c\.json\(\{ success: false, error: 'Forbidden' \}, 403\);/g)?.length).toBe(3) // 배송조회 · 영수증(2026-12-14) · 구매확정
   })
 })
 
