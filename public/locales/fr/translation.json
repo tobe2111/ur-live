@@ -5659,7 +5659,8 @@
       "back": "Retour",
       "share": "Partager",
       "cart": "Panier"
-    }
+    },
+    "optionPickFirst": "Choisissez d'abord {{axis}}"
   },
   "paymentSuccess": {
     "approving": "Approbation du paiement...",
@@ -5980,7 +5981,15 @@
     "tip3": "Stock : gérez l'inventaire indépendamment par option",
     "tip4": "Sans options, le stock du produit de base est utilisé",
     "alertTypeValue": "Veuillez entrer le type et la valeur de l'option.",
-    "alertStock": "Le stock doit être supérieur ou égal à 0."
+    "alertStock": "Le stock doit être supérieur ou égal à 0.",
+    "matrixOpen": "Créer des combinaisons (ex. couleur × taille)",
+    "matrixAxis1": "Premier nom",
+    "matrixAxis2": "Second nom",
+    "matrixValues1": "Noir, Blanc",
+    "matrixValues2": "S, M, L",
+    "matrixStock": "Stock par combinaison",
+    "matrixHint": "Séparez par des virgules. {{count}} combinaisons seront créées.",
+    "matrixAdd": "Ajouter les combinaisons"
   },
   "sellerApply": {
     "title": "Devenir vendeur",

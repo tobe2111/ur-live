@@ -4,6 +4,7 @@ import { useTranslation } from '@/lib/i18n-lite'
 import { Plus, X } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { alertDialog } from '@/components/ui/confirm-dialog'
+import OptionMatrixBuilder from '@/components/OptionMatrixBuilder' // 🧩 2026-12-14 색상 × 사이즈 조합
 
 export interface ProductOption {
   id?: number
@@ -67,6 +68,8 @@ export default function ProductOptionForm({
           </p>
         </div>
       </div>
+
+      <OptionMatrixBuilder options={options} onChange={onChange} disabled={disabled} />
 
       {options.length > 0 && (
         <div className="space-y-2">

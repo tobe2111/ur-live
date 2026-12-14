@@ -5659,7 +5659,8 @@
       "back": "Go back",
       "share": "Share",
       "cart": "Cart"
-    }
+    },
+    "optionPickFirst": "Choose {{axis}} first"
   },
   "paymentSuccess": {
     "approving": "Approving payment...",
@@ -6033,7 +6034,15 @@
     "tip3": "Stock: manage inventory independently per option",
     "tip4": "If no options are set, the base product stock is used",
     "alertTypeValue": "Please enter an option type and value.",
-    "alertStock": "Stock must be 0 or more."
+    "alertStock": "Stock must be 0 or more.",
+    "matrixOpen": "Build combinations (e.g. color × size)",
+    "matrixAxis1": "First name",
+    "matrixAxis2": "Second name",
+    "matrixValues1": "Black, White",
+    "matrixValues2": "S, M, L",
+    "matrixStock": "Stock per combination",
+    "matrixHint": "Separate with commas. {{count}} combinations will be created.",
+    "matrixAdd": "Add combinations"
   },
   "sellerApply": {
     "title": "Become a Seller",

@@ -5659,7 +5659,8 @@
       "back": "返回",
       "share": "分享",
       "cart": "购物车"
-    }
+    },
+    "optionPickFirst": "请先选择{{axis}}"
   },
   "paymentSuccess": {
     "approving": "正在批准付款...",
@@ -5980,7 +5981,15 @@
     "tip3": "库存：可按选项独立管理库存",
     "tip4": "如果没有选项，则使用基本商品库存",
     "alertTypeValue": "请输入选项类型和值。",
-    "alertStock": "库存必须大于等于0。"
+    "alertStock": "库存必须大于等于0。",
+    "matrixOpen": "按两种属性组合生成(如: 颜色 × 尺码)",
+    "matrixAxis1": "第一个名称",
+    "matrixAxis2": "第二个名称",
+    "matrixValues1": "黑色, 白色",
+    "matrixValues2": "S, M, L",
+    "matrixStock": "每个组合的库存",
+    "matrixHint": "请用逗号分隔,将生成 {{count}} 个组合。",
+    "matrixAdd": "添加组合"
   },
   "sellerApply": {
     "title": "成为卖家",

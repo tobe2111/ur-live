@@ -5659,7 +5659,8 @@
       "back": "뒤로가기",
       "share": "공유",
       "cart": "장바구니"
-    }
+    },
+    "optionPickFirst": "{{axis}}을(를) 먼저 골라 주세요"
   },
   "paymentSuccess": {
     "approving": "결제를 승인하는 중입니다...",
@@ -6232,7 +6233,15 @@
     "tip3": "재고: 옵션별 독립적인 재고 관리 가능",
     "tip4": "옵션이 없으면 기본 상품 재고가 사용됩니다",
     "alertTypeValue": "옵션 타입과 값을 입력해주세요.",
-    "alertStock": "재고는 0 이상이어야 합니다."
+    "alertStock": "재고는 0 이상이어야 합니다.",
+    "matrixOpen": "두 가지로 조합 만들기 (예: 색상 × 사이즈)",
+    "matrixAxis1": "첫째 이름",
+    "matrixAxis2": "둘째 이름",
+    "matrixValues1": "블랙, 화이트",
+    "matrixValues2": "S, M, L",
+    "matrixStock": "조합마다 재고",
+    "matrixHint": "쉼표로 나눠 적어 주세요. {{count}}개 조합이 생겨요.",
+    "matrixAdd": "조합 추가"
   },
   "sellerApply": {
     "title": "셀러로 활동하기",

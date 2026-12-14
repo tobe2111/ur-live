@@ -5659,7 +5659,8 @@
       "back": "戻る",
       "share": "シェア",
       "cart": "カート"
-    }
+    },
+    "optionPickFirst": "先に{{axis}}を選んでください"
   },
   "paymentSuccess": {
     "approving": "決済を承認中です...",
@@ -5980,7 +5981,15 @@
     "tip3": "在庫：オプション別に個別の在庫管理が可能",
     "tip4": "オプションがない場合は基本商品の在庫が使用されます",
     "alertTypeValue": "オプションのタイプと値を入力してください。",
-    "alertStock": "在庫は0以上である必要があります。"
+    "alertStock": "在庫は0以上である必要があります。",
+    "matrixOpen": "2つの組み合わせを作成(例: 色 × サイズ)",
+    "matrixAxis1": "1つ目の名前",
+    "matrixAxis2": "2つ目の名前",
+    "matrixValues1": "ブラック, ホワイト",
+    "matrixValues2": "S, M, L",
+    "matrixStock": "組み合わせごとの在庫",
+    "matrixHint": "カンマで区切ってください。{{count}}件の組み合わせができます。",
+    "matrixAdd": "組み合わせを追加"
   },
   "sellerApply": {
     "title": "セラーとして活動する",
