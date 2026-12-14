@@ -134,7 +134,7 @@ describe('⑤ 응급·cron·웹훅 토큰은 상수 시간으로 비교하고, �
     const files = {
       'src/worker/routes/internal-admin-tools.routes.ts': 3,
       'src/worker/routes/repair-schema.routes.ts': 2,
-      'src/features/orders/api/orders.routes.ts': 2,
+      // orders.routes.ts 는 2026-12-14 내부 cron 라우트 2개(/internal/auto-confirm·sync-deliveries — 호출처 0)를 지워 토큰 비교 자체가 없다
       'src/worker/routes/kakao-skill-webhook.routes.ts': 1,
     }
     for (const [f, n] of Object.entries(files)) {

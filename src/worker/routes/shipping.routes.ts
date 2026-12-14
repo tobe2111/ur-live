@@ -77,7 +77,7 @@ shippingRoutes.get('/track/:carrier/:trackingNumber', async (c) => {
     const externalUrl = getExternalTrackingUrl(courierKey, trackingNumber)
 
     // tracker.delivery 호출 (best-effort)
-    const result = await fetchTrackerDelivery(trackerCode, trackingNumber)
+    const result = await fetchTrackerDelivery(trackerCode, trackingNumber, { env: c.env })
 
     // public response — 외부 URL 항상 포함 (자동 추적 실패 시에도 클릭 추적 가능)
     return c.json({
@@ -174,7 +174,7 @@ shippingRoutes.get('/order/:orderId/track', requireUser(), async (c) => {
     }
 
     // tracker.delivery 호출
-    const result = await fetchTrackerDelivery(trackerCode, order.tracking_number)
+    const result = await fetchTrackerDelivery(trackerCode, order.tracking_number, { env: c.env })
 
     // 결과를 shipping_tracking_events 에 저장 (audit)
     if (result.ok && result.lastProgress) {
