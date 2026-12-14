@@ -16,6 +16,7 @@ import { inlineImage, toAbsolute } from '../utils/og-inline-image'
 import { generateCuratorSVG, tileWidth, TILE_H, OG_UDAL_SRC, OG_AVATAR_TINT, type CuratorForOG } from '../utils/og-curator-card'
 import { generatePassCardSVG, PASS_PHOTO_W, PASS_PHOTO_H } from '../utils/og-pass-card'
 import { loadUdalOgPng } from '../utils/og-udal-png'
+import { maxTierDiscount } from '../../features/group-buy/api/helpers'
 
 const ogRoutes = new Hono<{ Bindings: Env }>()
 
@@ -24,6 +25,10 @@ interface ProductForOG {
   name: string
   image_url: string | null
   restaurant_name: string | null
+  price: number | null
+  original_price: number | null
+  discount_rate: number | null
+  group_buy_tiers: string | null
 }
 
 // ============================================================
@@ -96,7 +101,7 @@ ogRoutes.get('/group-buy/:id', async (c) => {
 
   try {
     const product = await DB.prepare(`
-      SELECT id, name, image_url, restaurant_name
+      SELECT id, name, image_url, restaurant_name, price, original_price, discount_rate, group_buy_tiers
       FROM products
       WHERE id = ?
     `).bind(id).first<ProductForOG>()
@@ -122,6 +127,9 @@ ogRoutes.get('/group-buy/:id', async (c) => {
     const photoAbs = toAbsolute(product.image_url, origin)
     if (!photoUri && photoAbs) return c.redirect(photoAbs, 302)
     const udalUri = await loadUdalOgPng(c.env.ASSETS, origin) // 📦 정적 파일에서(워커 다이어트 2026-10-11)
+    // 💸 2026-12-14 대표 *"가격이랑 할인율 얹어줘"* — 상세와 같은 판매가(최대 tier 할인 반영, 공개 라우트와 같은 식).
+    const md = maxTierDiscount(product.group_buy_tiers)
+    if (md > 0) product.price = Math.round((Number(product.price) || 0) * (1 - md / 100))
     const svg = generatePassCardSVG(product, photoUri, udalUri)
     return new Response(svg, {
       headers: {

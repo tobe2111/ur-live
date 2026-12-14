@@ -183,7 +183,7 @@ import { openApiPublicRoutes } from '../features/open-api/open-api-public.routes
 import { buildBlogPostMeta, buildBlogListJsonLd } from '../features/blog/api/blog-ssr-meta';
 import { buildBlogPostBody, buildBlogListBody } from '../features/blog/api/blog-ssr-body'; import { buildBlogDetailFirstScreen } from './utils/blog-detail-first-screen'; import { buildBlogListFirstScreen } from './utils/blog-list-first-screen';
 import { resolveRenamedBlogPath } from '../features/blog/api/blog-slug-redirects';
-import { buildDetailMeta, buildStayDetailMeta, buildProductMeta } from './utils/detail-ssr-meta';
+import { buildDetailMeta, buildStayDetailMeta, buildProductMeta } from './utils/detail-ssr-meta'; import { isKakaoScrapUa } from '../shared/pass-share-card';
 // 🔎 2026-07-29 정적 소비자 표면 메타 SSOT(워커·클라 공용). ⚠️ 워커 값 import 는 alias 금지 — 상대경로.
 import { resolveConsumerSurfaceSeo } from '../shared/seo/consumer-surfaces';
 import { resolveConsumerAlias } from '../shared/seo/consumer-redirects'; import { pinRedirectApiPath } from '../shared/seo/pin-link'; import { productCanonicalRedirect } from './utils/product-canonical-redirect'; import { curatorMovedRedirect } from './utils/curator-moved-redirect'; import { SHORTS_ALL_PRELOAD_LINK } from '../shared/urshorts-list-cache'; import { videosStartIdOf, videosCoverSrc } from '../shared/videos-first'; import { buildVideosFirstScreen } from './utils/videos-first-screen';
@@ -935,7 +935,7 @@ app.use('*', async (c, next) => {
     //   **SSR inject(__SSR_INITIAL_DETAIL__)·0-RTT·#root 정적 로더·edgeCache 전부 불변 — 메타 rewrite만 additive.**
     //   순수 계산은 detail-ssr-meta.ts(god 파일 성장 방지). /vouchers/:id(교환권)는 noindex(클라 <SEO noindex> 대칭).
     if (ssrSlot === 'DETAIL' && ssrPayload) {
-      const dm = buildDetailMeta(ssrPayload, origin2, url.pathname);
+      const dm = buildDetailMeta(ssrPayload, origin2, url.pathname, { kakaoScrap: isKakaoScrapUa(c.req.header('user-agent')) }); // 💸 2026-12-14 카톡 미리보기 = 가격 카드
       if (dm) {
         // 교환권(/vouchers/:id)의 noindex 도 applySurfaceMeta 가 처리(meta.noindex).
         rb = applySurfaceMeta(rb, dm);
