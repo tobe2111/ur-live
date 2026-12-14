@@ -13,8 +13,7 @@
  *   - GET /verify/:code                voucher 정보 조회 (PIN 입력 전, 마스킹)
  */
 
-import { isSearchHidden } from '../../../shared/search-visibility'
-import type { Hono } from 'hono'
+import type { Hono } from 'hono'; import { isSearchHidden } from '../../../shared/search-visibility' // 🔎 2026-12-14 한 줄(파일 크기 래칫)
 import { requireAuth, requireUser, getCurrentUser, requireAdmin } from '@/worker/middleware/auth'
 import { resolveUserIdString } from '@/worker/utils/resolve-user-id'
 import { rateLimit } from '@/worker/middleware/rate-limit'; import { feedCacheAgeMs, FEED_CACHE_FRESH_MS } from './feed-cache-age'
@@ -636,8 +635,7 @@ export function registerPublicEndpoints(router: Hono<{ Bindings: Env }>): void {
         current_discount_pct: fixedDiscountPct,  // 🛡️ 2026-05-30: 단일가 — 인원 무관 고정
         next_tier: null,                          // 🛡️ 2026-05-30: 동적 인하 제거 (즉시판매)
         next_tier_remaining: null,
-        ...(seller_handle ? { seller_handle } : {}),  // 🔗 셀러 유어샵 handle (있을 때만)
-        ...(isSearchHidden(metaMap?.get(Number(id)) ?? null) ? { search_hidden: true } : {}),  // 🔎 2026-12-14 외부 검색 미노출(있을 때만 — 나머지 상품 응답은 byte-동일)
+        ...(seller_handle ? { seller_handle } : {}), ...(isSearchHidden(metaMap?.get(Number(id)) ?? null) ? { search_hidden: true } : {}),  // 🔗 셀러 유어샵 handle · 🔎 2026-12-14 외부 검색 미노출(둘 다 있을 때만 — 나머지 응답 byte-동일)
         ...(menu ? { menu } : {}),                // 🍽️ #5: 대표 메뉴 (있을 때만)
         ...(max_per_person ? { max_per_person } : {}),  // 🎯 1인당 구매 한도 (있을 때만)
         ...(qty_cap ? { qty_cap } : {}),  // 🧾 실효 상한(상품별 ?? 플랫폼 기본) — 스테퍼 cap
