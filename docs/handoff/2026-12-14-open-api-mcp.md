@@ -63,3 +63,12 @@ Miniflare(workerd + 빌드 산출물)로 발급→사용→남의 키 삭제 404
 ## 남은 것 / 모르는 것
 - 서버 HTML 후처리(`index.ts` 의 HTMLRewriter — text/html 전부에 nonce·로더 주입)가 이 문서에 무엇을 더 끼우는지는 라이브에서 확인 필요(같은 경로를 타는 `/embed/*` 는 정상 동작 중).
 - 색인·AI 인용 여부는 외부 판정(수일~수주).
+
+## 라이브 판정 후 수리 (2026-12-14, 1·2단계 머지 2ff2e42 뒤)
+
+- 라이브 실측: 파트너 API 401·no-store·쿼리 키 400·사전요청 CORS 없음·openapi 에 partner 경로 3개·MCP 도구 3개 — 의도대로.
+- 🩸 **결함**: `/developers` 가 본문은 멀쩡한데 **HTTP 404 + `noindex, follow`** 로 나갔다(`x-ssr-status: MALL:self-fetch-404`).
+  워커가 그리는 화면이라 앱 라우트 표 밖이고, 1세그먼트라 **몰 슬러그 후보**로 조회됐다(2026-10-31 `/embed` 와 같은 클래스).
+  1단계 때 로컬 Miniflare 시험은 그 HTMLRewriter 판정을 거치지 않아 못 잡았다 — **틀린 판단: "로컬 200 = 라이브 200"**.
+- 수리: `WORKER_SURFACE_SEGMENTS` 에 `developers` · 몰 `RESERVED_SLUGS` 에 `developers`. 시험 2건(주입 확인: 빼면 빨강).
+- 이어받는 첫 액션: 배포 뒤 `curl -s -o /dev/null -w '%{http_code}' https://urdeal.kr/developers` 가 200, robots 가 `index, follow` 인지.

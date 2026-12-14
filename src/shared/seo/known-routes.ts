@@ -106,8 +106,11 @@ import { categoryDef } from '../home-service-categories'
  * 위젯 화면(`worker/routes/embed.routes.ts`)이 **본문은 멀쩡한데 HTTP 404** 로 나갔다.
  * 색인 제외는 그 화면이 스스로 `noindex` 를 단다 — 여기는 상태코드만의 문제다.
  * ⚠️ 새 워커 화면을 만들면 여기에 한 줄. 존재하지 않는 세그먼트를 넣으면 그 아래 쓰레기 경로가 200 이 된다.
+ *
+ * 📘 2026-12-14 `developers` — 개발자 문서(`features/open-api/open-api-public.routes.ts`). embed 와 달리
+ *   **색인 대상**이다(스스로 `index, follow`). 여기 없으면 워커가 404 + noindex 로 덮어쓴다(라이브 실측).
  */
-export const WORKER_SURFACE_SEGMENTS: ReadonlySet<string> = new Set(['embed'])
+export const WORKER_SURFACE_SEGMENTS: ReadonlySet<string> = new Set(['embed', 'developers'])
 
 /**
  * 이 경로가 앱 라우트 표의 모양과 맞는가(= 404 로 선언하지 **않을** 경로인가).
