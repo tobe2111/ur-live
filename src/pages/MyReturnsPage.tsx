@@ -4,6 +4,7 @@
  * /my-returns
  *
  * - 반품 상태별 표시 (requested → approved → shipped → received → inspected → refunded)
+ *   📦 2026-12-14 교환(검수 뒤 새 상품 발송)·준비중 취소 요청도 여기 함께 뜬다
  * - shipped 상태인 반품: 회수 송장 추적 모달 (carrier + tracking_number)
  * - approved 상태: 회수 송장 등록 inline form
  */
@@ -18,16 +19,14 @@ import { toast } from '@/hooks/useToast'
 import { formatNumber } from '@/utils/format'
 import { useMyReturns, useApplyReturnTracking, type ReturnRecord } from '@/hooks/queries/useMyReturns'
 import { formatKSTDate } from '@/utils/date'
+import { returnStatusLabel, requestTypeName, type ReturnTone } from '@/shared/return-request'
 
-const STATUS_LABEL: Record<string, { label: string; color: string }> = {
-  requested: { label: '요청', color: 'bg-gray-100 dark:bg-[#1D1F29] text-gray-700 dark:text-gray-200' },
-  approved: { label: '승인 (회수 송장 등록 필요)', color: 'bg-tone-info-bg text-tone-info' },
-  shipped: { label: '회수 발송', color: 'bg-tone-info-bg text-tone-info' },
-  received: { label: '수령 완료', color: 'bg-tone-info-bg text-tone-info' },
-  inspected: { label: '검수 완료', color: 'bg-tone-ok-bg text-tone-ok' },
-  refunded: { label: '환불 완료', color: 'bg-tone-ok-bg text-tone-ok' },
-  rejected: { label: '반려', color: 'bg-tone-bad-bg text-tone-bad' },
-  cancelled: { label: '취소', color: 'bg-gray-100 dark:bg-[#1D1F29] text-gray-500' },
+// 📦 2026-12-14 문구·색은 종류(반품·교환·취소 요청)까지 보고 정한다 — SSOT `shared/return-request.ts`.
+const TONE_CLASS: Record<ReturnTone, string> = {
+  neutral: 'bg-gray-100 dark:bg-[#1D1F29] text-gray-700 dark:text-gray-200',
+  info: 'bg-tone-info-bg text-tone-info',
+  ok: 'bg-tone-ok-bg text-tone-ok',
+  bad: 'bg-tone-bad-bg text-tone-bad',
 }
 
 export default function MyReturnsPage() {
@@ -69,7 +68,8 @@ export default function MyReturnsPage() {
           ) : (
             <div className="space-y-3">
               {returns.map((r) => {
-                const status = STATUS_LABEL[r.status] || STATUS_LABEL.requested
+                const st = returnStatusLabel(r)
+                const status = { label: st.label, color: TONE_CLASS[st.tone] }
                 const canTrack = r.status === 'shipped' || r.status === 'received'
                   ? Boolean(r.return_shipping_company && r.return_tracking_number)
                   : false
@@ -80,7 +80,8 @@ export default function MyReturnsPage() {
                       <time className="text-[12px] text-gray-400">{formatKSTDate(r.requested_at)}</time>
                     </header>
 
-                    <p className="text-[15px] font-medium mb-1">주문 {r.order_number}</p>
+                    <p className="text-[15px] font-medium mb-1">{requestTypeName(r.request_type)} · 주문 {r.order_number}</p>
+                    {r.exchange_option && <p className="text-[12px] text-gray-600 dark:text-gray-300 mb-1">받을 옵션: {r.exchange_option}</p>}
                     <p className="text-[12px] text-gray-500 dark:text-gray-400 mb-2">사유: {r.reason}</p>
                     {r.detail_reason && <p className="text-[12px] text-gray-600 dark:text-gray-300 mb-2">{r.detail_reason}</p>}
 
@@ -109,6 +110,22 @@ export default function MyReturnsPage() {
                               📦 추적 →
                             </button>
                           )}
+                        </div>
+                      </div>
+                    )}
+
+                    {/* 📦 교환 상품 발송 송장 */}
+                    {r.exchange_tracking && r.exchange_courier && (
+                      <div className="mt-3 bg-surface rounded-lg p-3 border border-gray-100 dark:border-[#2C2F35]">
+                        <p className="text-[12px] text-gray-500 dark:text-gray-400 mb-1">교환 상품 송장</p>
+                        <div className="flex items-center justify-between">
+                          <span className="text-[15px] tabular-nums">{r.exchange_courier} · {r.exchange_tracking}</span>
+                          <button
+                            onClick={() => setTrackingTarget({ carrier: r.exchange_courier!, number: r.exchange_tracking! })}
+                            className="text-[12px] text-gray-900 dark:text-white font-medium hover:underline"
+                          >
+                            📦 추적 →
+                          </button>
                         </div>
                       </div>
                     )}

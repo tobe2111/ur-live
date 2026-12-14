@@ -21,6 +21,7 @@ import { queryKeys } from '@/hooks/queries/queryKeys'
 // 🛡️ 2026-05-27 (loading P1): 모달 ~10-15KB lazy — 사용자가 상세 클릭 시만 fetch.
 const OrderDetailModal = lazy(() => import('./my-orders/OrderDetailModal'))
 // 🏁 2026-06-12 (전수조사 🔴 G6): 반품 신청 입구 — 배송완료 주문에서 진입.
+import { isReturnClosed } from '@/shared/return-request'
 const ReturnRequestModal = lazy(() => import('./my-orders/ReturnRequestModal'))
 import CancelOrderModal from './my-orders/CancelOrderModal'
 
@@ -116,11 +117,10 @@ export default function MyOrdersPage() {
   const { data: myReturns = [] } = useMyReturns()
   const returnsByOrder: Record<string, string> = {}
   for (const r of myReturns) {
-    if (r.order_id != null && !['rejected', 'cancelled'].includes(r.status)) {
-      returnsByOrder[String(r.order_id)] = r.status
-    }
+    // 📦 2026-12-14 값 = 신청 종류(반품·교환·취소 요청). 끝난 것(환불·발송 끝난 교환)은 빼서 '진행중' 칩이 남지 않게.
+    if (r.order_id != null && !isReturnClosed(r)) returnsByOrder[String(r.order_id)] = r.request_type || 'return'
   }
-  const [returnModal, setReturnModal] = useState<{ orderId: number | string; orderNumber: string } | null>(null)
+  const [returnModal, setReturnModal] = useState<{ orderId: number | string; orderNumber: string; mode?: 'after' | 'cancel' } | null>(null)
   const [processing, setProcessing] = useState(false)
   const [selectedOrder, setSelectedOrder] = useState<Order | null>(null)
   useEscapeKey(() => { if (selectedOrder) setSelectedOrder(null) })
@@ -304,7 +304,7 @@ export default function MyOrdersPage() {
             onCancelOrder={handleCancelOrder}
             onSelectOrder={(order) => setSelectedOrder(order)}
             onConfirmOrder={handleConfirmOrder}
-            onRequestReturn={(orderId, orderNumber) => setReturnModal({ orderId, orderNumber })}
+            onRequestReturn={(orderId, orderNumber, mode) => setReturnModal({ orderId, orderNumber, mode })}
             returnsByOrder={returnsByOrder}
             statusOptions={STATUS_FILTERS}
             statusValue={activeFilter.key}
@@ -340,6 +340,7 @@ export default function MyOrdersPage() {
           <ReturnRequestModal
             orderId={returnModal.orderId}
             orderNumber={returnModal.orderNumber}
+            mode={returnModal.mode}
             onClose={() => setReturnModal(null)}
             onSubmitted={() => {
               setReturnModal(null)

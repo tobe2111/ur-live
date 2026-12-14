@@ -4866,7 +4866,11 @@
     "statusFilter": "注文状況",
     "statusPurchaseConfirmed": "購入確定",
     "receipt": "領収書",
-    "receiptFail": "領収書を読み込めませんでした"
+    "receiptFail": "領収書を読み込めませんでした",
+    "exchangeInProgress": "交換手続き中",
+    "cancelRequested": "キャンセル申請中",
+    "requestReturnExchange": "返品・交換",
+    "cancelRequest": "キャンセル申請"
   },
   "welcomeOnboarding": {
     "skip": "スキップ",
@@ -7338,5 +7342,24 @@
     "kindsCount": "[TODO:ja] {{n}}종",
     "expiryVaries": "[TODO:ja] 사용 기한은 이용권마다 달라요",
     "raffleValidity": "当選後に決済した利用券は購入日から12か月以内に使えます"
+  },
+  "returnRequest": {
+    "reasonOption": "サイズ・オプション変更",
+    "cancelReasonMistake": "注文ミス",
+    "cancelReasonDelay": "配送遅延",
+    "cancelTitle": "キャンセル申請",
+    "cancelSubmit": "キャンセル申請",
+    "exchangeSubmit": "交換を申請",
+    "cancelSuccess": "キャンセル申請を送信しました",
+    "kindLabel": "申請の種類",
+    "kindReturn": "返品(返金)",
+    "kindExchange": "交換",
+    "cancelReasonLabel": "キャンセル理由",
+    "exchangeOptionLabel": "希望のオプション(任意)",
+    "exchangeOptionPlaceholder": "例: Mサイズ・同じ商品",
+    "cancelNoticeTitle": "キャンセル申請について",
+    "cancelNotice1": "まだ発送前であれば、販売者が承認した時点でお支払い方法に返金されます。",
+    "cancelNotice2": "すでに発送済みの場合は申請が却下されることがあります。受け取り後に返品を申請してください。",
+    "noticeExchange": "検品後、販売者が新しい商品をお送りします。返金はありません。"
   }
 }

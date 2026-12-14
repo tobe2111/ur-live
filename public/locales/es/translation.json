@@ -4145,7 +4145,11 @@
     "statusFilter": "Estado del pedido",
     "statusPurchaseConfirmed": "Compra confirmada",
     "receipt": "Recibo",
-    "receiptFail": "No se pudo cargar el recibo"
+    "receiptFail": "No se pudo cargar el recibo",
+    "exchangeInProgress": "Cambio en curso",
+    "cancelRequested": "Cancelación solicitada",
+    "requestReturnExchange": "Devolución/Cambio",
+    "cancelRequest": "Solicitar cancelación"
   },
   "welcomeOnboarding": {
     "skip": "Omitir",
@@ -7338,5 +7342,24 @@
     "kindsCount": "[TODO:es] {{n}}종",
     "expiryVaries": "[TODO:es] 사용 기한은 이용권마다 달라요",
     "raffleValidity": "Si ganas y pagas, usa el bono en los 12 meses siguientes a la compra"
+  },
+  "returnRequest": {
+    "reasonOption": "Cambiar talla/opción",
+    "cancelReasonMistake": "Pedido por error",
+    "cancelReasonDelay": "Retraso en el envío",
+    "cancelTitle": "Solicitar cancelación",
+    "cancelSubmit": "Solicitar cancelación",
+    "exchangeSubmit": "Solicitar cambio",
+    "cancelSuccess": "Solicitud de cancelación enviada",
+    "kindLabel": "Tipo de solicitud",
+    "kindReturn": "Devolución (reembolso)",
+    "kindExchange": "Cambio",
+    "cancelReasonLabel": "Motivo de la cancelación",
+    "exchangeOptionLabel": "Opción deseada (opcional)",
+    "exchangeOptionPlaceholder": "p. ej.: talla M, mismo producto",
+    "cancelNoticeTitle": "Sobre la solicitud de cancelación",
+    "cancelNotice1": "Si el vendedor aún no lo ha enviado, se reembolsará a tu método de pago en cuanto lo apruebe.",
+    "cancelNotice2": "Si ya se envió, la solicitud puede ser rechazada. Solicita la devolución cuando lo recibas.",
+    "noticeExchange": "Tras la inspección, el vendedor te enviará un artículo nuevo. No hay reembolso."
   }
 }

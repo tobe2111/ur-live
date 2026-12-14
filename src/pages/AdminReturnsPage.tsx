@@ -19,6 +19,7 @@ import { formatNumber } from '@/utils/format'
 import { ChevronDown, ChevronUp, Loader2, RefreshCw, RotateCw } from 'lucide-react'
 import { confirmDialog, promptDialog } from '@/components/ui/confirm-dialog'
 import RefundAmountEditor from '@/components/admin/RefundAmountEditor'
+import { requestTypeName } from '@/shared/return-request'
 
 interface ReturnRecord {
   id: number
@@ -43,6 +44,11 @@ interface ReturnRecord {
   seller_name: string | null
   order_total: number | null
   order_status: string | null
+  request_type?: 'return' | 'exchange' | 'cancel' | null
+  exchange_option?: string | null
+  exchange_courier?: string | null
+  exchange_tracking?: string | null
+  exchanged_at?: string | null
 }
 
 const STATUS_OPTIONS: Array<{ key: string; label: string; color: string }> = [
@@ -79,6 +85,31 @@ export default function AdminReturnsPage() {
       loadReturns()
     } catch (err: any) {
       toast.error(err?.response?.data?.error || '승인 실패')
+    }
+  }
+
+  // 📦 2026-12-14 준비중 취소 요청 승인 = 전액 환불(refundOrderFully) · 교환 상품 발송(돈 없음)
+  async function handleApproveCancel(id: number) {
+    if (!(await confirmDialog({ message: '취소를 승인하고 전액 환불할까요? (아직 발송 전인 주문만 됩니다)', danger: true }))) return
+    try {
+      await api.put(`/api/returns/${id}/approve-cancel`, {}, h)
+      toast.success('취소 승인 · 환불 완료')
+      loadReturns()
+    } catch (err: any) {
+      toast.error(err?.response?.data?.error || '취소 승인 실패')
+    }
+  }
+  async function handleExchangeShip(id: number) {
+    const courier = await promptDialog({ message: '교환 상품 택배사:', prompt: {} })
+    if (!courier) return
+    const tracking = await promptDialog({ message: '교환 상품 송장번호:', prompt: {} })
+    if (!tracking) return
+    try {
+      await api.put(`/api/returns/${id}/exchange-ship`, { shipping_company: courier, tracking_number: tracking }, h)
+      toast.success('교환 상품 발송을 등록했어요')
+      loadReturns()
+    } catch (err: any) {
+      toast.error(err?.response?.data?.error || '교환 발송 등록 실패')
     }
   }
 
@@ -199,6 +230,7 @@ export default function AdminReturnsPage() {
                         <td className="px-4 py-3 text-gray-700 font-mono">#{r.id}</td>
                         <td className="px-4 py-3">
                           <span className={`px-2 py-0.5 rounded text-[10px] font-bold ${badge.color}`}>{badge.label}</span>
+                          <div className="text-[10px] text-gray-500 mt-1">{requestTypeName(r.request_type)}{r.exchanged_at ? ' · 발송함' : ''}</div>
                         </td>
                         <td className="px-4 py-3 text-gray-700">
                           {r.order_number || `#${r.order_id}`}
@@ -262,7 +294,19 @@ export default function AdminReturnsPage() {
 
                               {/* 액션 버튼들 */}
                               <div className="flex flex-wrap gap-2">
-                                {r.status === 'requested' && (
+                                {r.exchange_option && <p className="w-full text-xs text-gray-700">받을 옵션: {r.exchange_option}</p>}
+                                {r.exchange_tracking && <p className="w-full text-xs text-gray-700">교환 상품 송장: {r.exchange_courier} · {r.exchange_tracking}</p>}
+                                {r.status === 'requested' && r.request_type === 'cancel' && (
+                                  <>
+                                    <button onClick={() => handleApproveCancel(r.id)} className="ur-btn ur-btn-sm ur-btn-primary rounded">
+                                      취소 승인(환불)
+                                    </button>
+                                    <button onClick={() => handleReject(r.id)} className="ur-btn ur-btn-sm ur-btn-danger rounded">
+                                      반려
+                                    </button>
+                                  </>
+                                )}
+                                {r.status === 'requested' && r.request_type !== 'cancel' && (
                                   <>
                                     <button onClick={() => handleApprove(r.id)} className="ur-btn ur-btn-sm ur-btn-primary rounded">
                                       승인
@@ -283,7 +327,12 @@ export default function AdminReturnsPage() {
                                     </button>
                                   </>
                                 )}
-                                {r.status === 'inspected' && r.inspection_result === 'approved' && (
+                                {r.status === 'inspected' && r.request_type === 'exchange' && !r.exchanged_at && (
+                                  <button onClick={() => handleExchangeShip(r.id)} className="ur-btn ur-btn-sm ur-btn-primary rounded">
+                                    교환 상품 발송
+                                  </button>
+                                )}
+                                {r.status === 'inspected' && r.inspection_result === 'approved' && (r.request_type || 'return') === 'return' && (
                                   <>
                                     {/* 💸 ④-c: 금액을 정하는 것과 돈을 내보내는 것은 다른 결정이라 버튼이 따로다.
                                         게이트(`partial_refund_enabled`)가 꺼져 있으면 저장이 403 으로 거부된다. */}

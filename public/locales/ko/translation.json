@@ -4866,7 +4866,11 @@
     "statusFilter": "주문 상태",
     "statusPurchaseConfirmed": "구매확정",
     "receipt": "영수증",
-    "receiptFail": "영수증을 불러오지 못했어요"
+    "receiptFail": "영수증을 불러오지 못했어요",
+    "exchangeInProgress": "교환 진행중",
+    "cancelRequested": "취소 요청중",
+    "requestReturnExchange": "반품·교환",
+    "cancelRequest": "취소 요청"
   },
   "welcomeOnboarding": {
     "skip": "건너뛰기",
@@ -7334,5 +7338,24 @@
     "kindsCount": "{{n}}종",
     "expiryVaries": "사용 기한은 이용권마다 달라요",
     "raffleValidity": "당첨 후 결제한 이용권은 구매일로부터 12개월 안에 사용해요"
+  },
+  "returnRequest": {
+    "reasonOption": "사이즈·옵션 변경",
+    "cancelReasonMistake": "주문 실수",
+    "cancelReasonDelay": "배송 지연",
+    "cancelTitle": "취소 요청",
+    "cancelSubmit": "취소 요청",
+    "exchangeSubmit": "교환 신청",
+    "cancelSuccess": "취소 요청을 보냈어요",
+    "kindLabel": "신청 종류",
+    "kindReturn": "반품(환불)",
+    "kindExchange": "교환",
+    "cancelReasonLabel": "취소 사유",
+    "exchangeOptionLabel": "받고 싶은 옵션 (선택)",
+    "exchangeOptionPlaceholder": "예: 사이즈 M · 같은 상품으로",
+    "cancelNoticeTitle": "취소 요청 안내",
+    "cancelNotice1": "판매자가 아직 보내지 않았다면 승인하는 즉시 결제 수단으로 환불돼요.",
+    "cancelNotice2": "이미 발송됐다면 요청이 거절될 수 있어요. 받으신 뒤 반품을 신청해 주세요.",
+    "noticeExchange": "검수가 끝나면 판매자가 새 상품을 보내드려요. 환불은 없어요."
   }
 }

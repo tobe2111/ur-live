@@ -13,7 +13,9 @@ import { Hono } from 'hono'
 import type { Env } from '../../../worker/types/env'
 import { returnsRoutes as coreReturnsRoutes } from './returns.routes'
 import { returnAmountRoutes } from './return-amount.routes'
+import { returnKindRoutes } from './return-kind.routes' // 📦 2026-12-14 준비중 취소 요청 · 교환 발송
 
 export const returnsRoutes = new Hono<{ Bindings: Env }>()
   .route('/', coreReturnsRoutes)
   .route('/', returnAmountRoutes)
+  .route('/', returnKindRoutes)

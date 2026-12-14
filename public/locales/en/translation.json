@@ -4866,7 +4866,11 @@
     "statusFilter": "Order status",
     "statusPurchaseConfirmed": "Purchase confirmed",
     "receipt": "Receipt",
-    "receiptFail": "Couldn't load the receipt"
+    "receiptFail": "Couldn't load the receipt",
+    "exchangeInProgress": "Exchange in progress",
+    "cancelRequested": "Cancellation requested",
+    "requestReturnExchange": "Return/Exchange",
+    "cancelRequest": "Request cancellation"
   },
   "welcomeOnboarding": {
     "skip": "Skip",
@@ -7338,5 +7342,24 @@
     "kindsCount": "{{n}} types",
     "expiryVaries": "Expiry dates vary by voucher",
     "raffleValidity": "If you win and pay, use the voucher within 12 months of purchase"
+  },
+  "returnRequest": {
+    "reasonOption": "Change size/option",
+    "cancelReasonMistake": "Ordered by mistake",
+    "cancelReasonDelay": "Shipping delay",
+    "cancelTitle": "Request cancellation",
+    "cancelSubmit": "Request cancellation",
+    "exchangeSubmit": "Request exchange",
+    "cancelSuccess": "Cancellation request sent",
+    "kindLabel": "Request type",
+    "kindReturn": "Return (refund)",
+    "kindExchange": "Exchange",
+    "cancelReasonLabel": "Reason for cancellation",
+    "exchangeOptionLabel": "Option you want (optional)",
+    "exchangeOptionPlaceholder": "e.g. size M, same item",
+    "cancelNoticeTitle": "About cancellation requests",
+    "cancelNotice1": "If the seller hasn't shipped yet, you'll be refunded to your payment method as soon as they approve.",
+    "cancelNotice2": "If it has already shipped, the request may be declined. Please request a return after it arrives.",
+    "noticeExchange": "After inspection, the seller will send you a new item. No refund is issued."
   }
 }

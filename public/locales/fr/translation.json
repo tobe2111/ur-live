@@ -4145,7 +4145,11 @@
     "statusFilter": "Statut de la commande",
     "statusPurchaseConfirmed": "Achat confirmé",
     "receipt": "Reçu",
-    "receiptFail": "Impossible de charger le reçu"
+    "receiptFail": "Impossible de charger le reçu",
+    "exchangeInProgress": "Échange en cours",
+    "cancelRequested": "Annulation demandée",
+    "requestReturnExchange": "Retour/Échange",
+    "cancelRequest": "Demander l'annulation"
   },
   "welcomeOnboarding": {
     "skip": "Passer",
@@ -7338,5 +7342,24 @@
     "kindsCount": "[TODO:fr] {{n}}종",
     "expiryVaries": "[TODO:fr] 사용 기한은 이용권마다 달라요",
     "raffleValidity": "Si vous gagnez et payez, utilisez le bon dans les 12 mois suivant l'achat"
+  },
+  "returnRequest": {
+    "reasonOption": "Changer taille/option",
+    "cancelReasonMistake": "Commande par erreur",
+    "cancelReasonDelay": "Retard de livraison",
+    "cancelTitle": "Demander l'annulation",
+    "cancelSubmit": "Demander l'annulation",
+    "exchangeSubmit": "Demander un échange",
+    "cancelSuccess": "Demande d'annulation envoyée",
+    "kindLabel": "Type de demande",
+    "kindReturn": "Retour (remboursement)",
+    "kindExchange": "Échange",
+    "cancelReasonLabel": "Motif d'annulation",
+    "exchangeOptionLabel": "Option souhaitée (facultatif)",
+    "exchangeOptionPlaceholder": "ex. : taille M, même article",
+    "cancelNoticeTitle": "À propos des demandes d'annulation",
+    "cancelNotice1": "Si le vendeur n'a pas encore expédié, vous êtes remboursé sur votre moyen de paiement dès son approbation.",
+    "cancelNotice2": "S'il est déjà expédié, la demande peut être refusée. Demandez un retour après réception.",
+    "noticeExchange": "Après inspection, le vendeur vous envoie un nouvel article. Aucun remboursement."
   }
 }
