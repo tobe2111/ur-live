@@ -33,6 +33,18 @@ import { feePctWithVat } from '@/shared/fee-vat'
 // 계산은 공용 순수 함수(`@/shared/voucher-margin`) — 이 카드와 첫 이용권 화면이 같은 함수를 쓴다.
 export { voucherMargin } from '@/shared/voucher-margin'
 
+/**
+ * 🧭 이 칸은 계산만 한다 — 그러면 **실제로는 어디서 거는지** 같이 말해야 한다 (2026-12-14 대표 *"응 둘 다 고쳐줘"*).
+ *   에이전시가 이 칸을 보고 "소개비 거는 기능은 아직 안 나왔다" 로 읽었다. 진짜 거는 곳은 따로 있었다.
+ *   같은 화면을 에이전시 콘솔(`/agency…` 안의 시트)과 사장님 대시보드가 같이 쓰므로 바깥 주소로 가른다
+ *   (시트 안은 메모리 라우터라 `useLocation` 은 늘 `/seller/…` 다).
+ */
+export function dealWhereNote(pathname: string = typeof window === 'undefined' ? '' : window.location.pathname): string {
+  return pathname.startsWith('/agency')
+    ? "실제로 소개비를 걸려면 에이전시 화면에서 이 매장의 '판매 내역 · 소개비' → '인플루언서 소개비'에서 걸어요."
+    : "실제로 소개비를 걸려면 '인플 협업' 메뉴에서 인플루언서에게 제안해요."
+}
+
 export default function NetProceedsCard({ price, originalPrice, promoPct }: { price: number; originalPrice?: number; promoPct?: number }) {
   const [fee, setFee] = useState<{ channel: string | null; platform_fee_pct: number; channel_rates_active?: boolean; agency_shares?: Array<{ name: string; pct: number; budgetPct?: number }>; fee_vat_on?: boolean; fee_vat_from?: string | null } | null>(null)
   const [influencerInput, setInfluencerInput] = useState('')
@@ -113,6 +125,9 @@ export default function NetProceedsCard({ price, originalPrice, promoPct }: { pr
         {m.influencerCut > 0
           ? `소개비는 소개 링크로 팔렸을 때만 빠져요. 직접 팔리면 ${formatNumber(price - platformCut - m.agencyCut)}원이에요.`
           : '인플루언서와 소개비를 약속했다면 그 %를 넣어 보세요. 계산용이라 저장되지 않아요.'}
+      </p>
+      <p className="mt-1 text-[12px] leading-[1.55] text-gray-500" data-testid="margin-deal-where">
+        {dealWhereNote()}
       </p>
       {!vatOn && fee.fee_vat_from && (
         <p className="mt-1 text-[12px] leading-[1.55] text-gray-500" data-testid="margin-fee-vat-notice">
