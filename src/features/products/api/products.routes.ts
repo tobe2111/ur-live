@@ -32,6 +32,7 @@ import { voucherCategoriesSqlClause } from '@/shared/constants/voucher-categorie
 import { parsePickup, isEmptyPickup } from '../../../shared/pickup';
 import { getSupplyMeta } from '../../../worker/utils/product-supply-meta';
 import { isSearchHidden } from '../../../shared/search-visibility';
+import { notShippingProductSql } from '../../../shared/shipping-deals-sql';
 import { MAIN_MALL } from '../../../shared/mall/resolve';
 import { registerProductViewRoutes } from './product-view.routes'
 import { publicReadDb } from '../../../worker/utils/d1-read-replica';
@@ -143,6 +144,7 @@ productsRoutes.get('/search/suggestions', cors(), async (c) => {
       `SELECT DISTINCT name FROM products WHERE name LIKE ? AND is_active = 1
          AND ${activeSellerProductSql('products')}
          AND NOT (COALESCE(is_supply_product,0) = 1 AND COALESCE(supply_source_id,0) = 0)
+         AND ${notShippingProductSql('products')} -- 🚧 2026-12-14 택배 상품 이름은 추천어로 안 낸다(이용권·교환권만)
        ORDER BY sold_count DESC, name ASC LIMIT 10`
     ).bind(`%${q}%`).all<{ name: string }>().catch(() => ({ results: [] }))
 

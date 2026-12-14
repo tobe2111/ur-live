@@ -554,6 +554,7 @@ export default function GroupBuyDetailPage() {
            Googlebot 쪽만 나쁜 문장을 받고 있었다. 근거·규율은 `shared/seo/detail-description.ts`. */
         description={passDetailDescription(detail)}
         url={`/pass/${productId}`}
+        noindex={(detail as { search_hidden?: boolean }).search_hidden === true} /* 🔎 2026-12-14 판매자 외부 검색 미노출 — 서버 메타와 대칭 */
         image={detail.image_url || `https://urdeal.kr/api/og/group-buy/${productId}.png`}
         type="product"
         jsonLd={[{

@@ -6,6 +6,7 @@
  *   - GET /stays/:productId/availability    — 특정 날짜 범위 가용 객실 조회
  *   - GET /stays/:productId/reviews         — 리뷰 목록
  */
+import { isSearchHidden } from '../../../shared/search-visibility'
 import { isDemoProductForPurchase, DEMO_PURCHASE_ERROR } from '../../../worker/utils/fcfs-gate'; import { swallow } from '../../../worker/utils/swallow'; import { capValidityDays } from '../../../shared/voucher-validity'
 import { Hono } from 'hono'
 import { cors } from 'hono/cors'
@@ -197,6 +198,7 @@ staysPublicRoutes.get('/stays/:productId', cors(), publicCache(120), async (c) =
       const meta = await getSupplyMeta(c.env.DB, [productId])
       const placeUrl = meta.get(productId)?.kakao_place_url
       if (placeUrl) (product as Record<string, unknown>).kakao_place_url = placeUrl
+      if (isSearchHidden(meta.get(productId))) (product as Record<string, unknown>).search_hidden = true // 🔎 2026-12-14 외부 검색 미노출
     } catch { /* 메타 실패가 상세를 막지 않음 */ }
 
     return c.json({

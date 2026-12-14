@@ -10,7 +10,7 @@
 import { describe, it, expect } from 'vitest'
 import { createRequire } from 'node:module'
 import { readFileSync } from 'node:fs'
-import { buildProductMeta } from '@/worker/utils/detail-ssr-meta'
+import { buildProductMeta, buildDetailMeta, buildStayDetailMeta } from '@/worker/utils/detail-ssr-meta'
 import { isSearchHidden, searchHiddenExcludeSql, SEARCH_HIDDEN_META_KEY } from '@/shared/search-visibility'
 import { stripComments } from '../helpers/source-text'
 
@@ -69,5 +69,25 @@ describe('판매자 설정 — 남의 상품은 못 바꾼다', () => {
   })
   it('사이트 안 검색·목록은 건드리지 않는다 — 상품 목록 라우트에 제외 조각이 없다', () => {
     expect(src('src/features/products/api/products.routes.ts')).not.toMatch(/searchHiddenExcludeSql/)
+  })
+})
+
+describe('이용권(/pass)·숙소(/stays) 도 같은 스위치를 따른다 — 스위치는 모든 상품 수정 화면에 보인다', () => {
+  const gb = (extra: Record<string, unknown>) => JSON.stringify({ data: { id: 2823, name: '불족발 세트', price: 36600, category: 'meal_voucher', restaurant_name: '안서방왕족발', ...extra } })
+  const stay = (extra: Record<string, unknown>) => JSON.stringify({ data: { product: { id: 2887, name: '그랑블루', region_sido: '강원', ...extra }, rooms: [] } })
+  it('서버 메타 noindex', () => {
+    expect(buildDetailMeta(gb({ search_hidden: true }), O, '/pass/2823')?.noindex).toBe(true)
+    expect(buildDetailMeta(gb({}), O, '/pass/2823')?.noindex).toBe(false)
+    expect(buildStayDetailMeta(stay({ search_hidden: true }), O, '/stays/2887')?.noindex).toBe(true)
+    expect(buildStayDetailMeta(stay({}), O, '/stays/2887')?.noindex).toBe(false)
+  })
+  it('상세 API 가 숨김일 때만 search_hidden 을 싣는다', () => {
+    expect(src('src/features/group-buy/api/group-buy-public.routes.ts')).toMatch(/isSearchHidden\(metaMap\?\.get\(Number\(id\)\) \?\? null\) \? \{ search_hidden: true \}/)
+    expect(src('src/features/group-buy/api/stays-public.routes.ts')).toMatch(/if \(isSearchHidden\(meta\.get\(productId\)\)\) \(product as Record<string, unknown>\)\.search_hidden = true/)
+  })
+  it('화면 <SEO noindex> 와 sitemap 의 이용권 쿼리', () => {
+    expect(src('src/pages/GroupBuyDetailPage.tsx')).toMatch(/noindex=\{\(detail as \{ search_hidden\?: boolean \}\)\.search_hidden === true\}/)
+    expect(src('src/pages/StayDetailPage.tsx')).toMatch(/noindex=\{\(stay as \{ search_hidden\?: boolean \}\)\.search_hidden === true\}/)
+    expect(src('src/worker/routes/sitemap.routes.ts').match(/AND \$\{searchHiddenExcludeSql\('products\.id'\)\}/g)?.length).toBe(2)
   })
 })

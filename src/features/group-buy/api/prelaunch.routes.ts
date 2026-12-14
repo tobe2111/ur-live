@@ -28,6 +28,7 @@
  *   · 데모는 뒤로(2026-07-04 대표 "데모 이용권 노출은 항상 후순위")
  *   · `publicCache(300)` — 오픈 예정 목록은 초 단위로 안 바뀐다
  */
+import { notShippingProductSql } from '../../../shared/shipping-deals-sql'
 import { Hono } from 'hono'
 import type { Env } from '@/worker/types/env'
 import { publicCache } from '@/worker/middleware/edge-cache'
@@ -54,6 +55,7 @@ app.get('/prelaunch', publicCache(300), async (c) => {
          JOIN product_supply_meta m ON m.product_id = p.id AND m.key = 'prelaunch' AND m.value = '1'
         WHERE p.is_active = 1
           AND ${approvedSellerProductSql('p')}
+          AND ${notShippingProductSql('p')} -- 🚧 2026-12-14 택배 상품은 이용권 '오픈 예정' 목록에 안 뜬다
         ORDER BY is_demo, p.created_at DESC
         LIMIT ?`
     ).bind(limit).all<Record<string, unknown>>()

@@ -58,3 +58,20 @@ describe('섞일 수 있던 네 곳이 그 조각을 쓴다', () => {
     expect(guard).toBeLessThan(route.indexOf("DELETE FROM section_products WHERE section_id = ?"))
   })
 })
+
+describe('그 밖의 길 — 추천어·유어샵 담기 화면·관리자 목록', () => {
+  it('검색 추천어: 카테고리 빈 상품 허용 제거 + 옛 추천어 경로도 택배 제외', () => {
+    expect(src('src/features/products/api/search-suggestions.ts')).not.toMatch(/category IS NULL OR category IN/)
+    expect(src('src/features/products/api/products.routes.ts')).toMatch(/AND \$\{notShippingProductSql\('products'\)\}/)
+  })
+  it('유어샵 담기 화면에 \'상품\'(택배·쇼핑) 탭이 없다 — 담아도 서버가 거절하는 것을 보여 주지 않는다', () => {
+    const s = src('src/pages/curator-page/LinkshopPinPicker.tsx')
+    expect(s).toMatch(/const initialTab = 'voucher' as PickerTab/)
+    expect(s).not.toMatch(/\['shop', '상품'\]/)
+  })
+  it('오픈 예정·선착순 목록도 택배 제외', () => {
+    expect(src('src/features/group-buy/api/prelaunch.routes.ts')).toMatch(/AND \$\{notShippingProductSql\('p'\)\}/)
+    expect(src('src/features/group-buy/api/fcfs.routes.ts')).toMatch(/AND \$\{notShippingProductSql\('p'\)\}/)
+  })
+})
+
