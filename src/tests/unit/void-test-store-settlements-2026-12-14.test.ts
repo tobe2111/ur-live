@@ -32,7 +32,7 @@ function fixture(opts: { name14?: string; approved14?: boolean; credit26?: numbe
   db.exec(`CREATE TABLE ledger_entries (id INTEGER PRIMARY KEY AUTOINCREMENT, event_type TEXT NOT NULL, reference_id TEXT NOT NULL, amount INTEGER NOT NULL,
       debit_account TEXT NOT NULL, credit_account TEXT NOT NULL, fee_amount INTEGER DEFAULT 0, fee_account TEXT, metadata TEXT, created_at DATETIME DEFAULT CURRENT_TIMESTAMP);
     CREATE TABLE payouts (id INTEGER PRIMARY KEY, payee_type TEXT, payee_id TEXT, amount INTEGER, status TEXT, admin_memo TEXT);
-    CREATE TABLE sellers (id INTEGER PRIMARY KEY, name TEXT);`)
+    CREATE TABLE sellers (id INTEGER PRIMARY KEY, name TEXT, business_name TEXT);`)
   const L = db.prepare('INSERT INTO ledger_entries (event_type, reference_id, amount, debit_account, credit_account, fee_amount) VALUES (?, ?, ?, ?, ?, ?)')
   L.run('voucher_used', 'voucher:3', 7125, 'platform:escrow', 'merchant:14', 0)
   L.run('voucher_used', 'voucher:5', 7125, 'platform:escrow', 'merchant:14', 0)
@@ -40,9 +40,9 @@ function fixture(opts: { name14?: string; approved14?: boolean; credit26?: numbe
   L.run('broker_share', 'GB-1', 620, 'seller:26', 'influencer:3', 0)
   if (opts.credit26) L.run('voucher_used', 'voucher:9', opts.credit26, 'platform:escrow', 'merchant:26', 0)
   L.run('voucher_used', 'voucher:77', 30000, 'platform:escrow', 'merchant:30', 0)
-  db.prepare('INSERT INTO sellers VALUES (?, ?)').run(14, opts.name14 ?? '홍대돈까스')
-  db.prepare('INSERT INTO sellers VALUES (?, ?)').run(26, '달빛한스푼')
-  db.prepare('INSERT INTO sellers VALUES (?, ?)').run(30, '진짜가게')
+  db.prepare('INSERT INTO sellers VALUES (?, ?, ?)').run(14, opts.name14 ?? '홍대 돈까스', opts.name14 ? null : '홍대(돈까스)')
+  db.prepare('INSERT INTO sellers VALUES (?, ?, ?)').run(26, '달빛 한스푼', null)
+  db.prepare('INSERT INTO sellers VALUES (?, ?, ?)').run(30, '진짜가게', null)
   db.exec(`INSERT INTO payouts VALUES (1, 'store_owner', '14', 15200, 'pending', NULL), (9, 'store_owner', '30', 30000, 'pending', NULL);`)
   if (opts.approved14) db.exec(`INSERT INTO payouts VALUES (2, 'store_owner', '14', 5000, 'approved', NULL);`)
   return { db, D: d1(db) }

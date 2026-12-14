@@ -387,7 +387,9 @@ repairSchemaRoutes.post('/api/_internal/repair-schema/auto', async (c) => {
   if (!DB) return c.json({ success: false, error: 'No DB binding' }, 500)
   const result = await runSchemaRepair(DB)
   const errs = result.columns.filter((r) => r.status === 'error').length
-  return c.json({ success: true, errors: errs, warnings: result.column_warnings || [], counts: result.column_counts || {} })
+  // 데이터 수리(backfill:*) 결과를 배포 로그에서 볼 수 있게 함께 돌려준다 — 금액·매장 번호만, 개인정보 없음.
+  const backfills = (result.tables || []).filter((t) => t.name.includes('backfill:'))
+  return c.json({ success: true, errors: errs, warnings: result.column_warnings || [], counts: result.column_counts || {}, backfills })
 })
 
 // 🛡️ 2026-06-17 보안 PIN 잠금 복구(무로그인) — REPAIR_SCHEMA_TOKEN 인증. PIN 분실로 로그인 불가 시
