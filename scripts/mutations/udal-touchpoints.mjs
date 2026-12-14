@@ -90,8 +90,8 @@ export default [
   {
     name: '[유달이자리] 🖼️이용권 공유 카드가 사진 가득(cover) 대신 여백(pad)으로',
     file: 'src/shared/pass-share-card.ts',
-    find: "  return ogCardUrl(photo, origin, { fit: 'cover' }) || `${origin}/api/og/group-buy/${id}?v=${PASS_OG_VERSION}`",
-    replace: "  return ogCardUrl(photo, origin, { fit: 'pad' }) || `${origin}/api/og/group-buy/${id}?v=${PASS_OG_VERSION}`",
+    find: "  return ogCardUrl(photo, origin, { fit: 'cover' }) || passPriceCardUrl(id, origin)", // 2026-12-14 재조준(폴백 주소를 한 함수로)
+    replace: "  return ogCardUrl(photo, origin, { fit: 'pad' }) || passPriceCardUrl(id, origin)",
     test: TEST,
     why: '대표가 1-가(가득)와 1-나(여백) 중 가득을 골랐다 — 서버 og:image 와 공유 버튼이 함께 바뀐다.',
   },
