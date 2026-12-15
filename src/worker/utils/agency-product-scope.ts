@@ -96,6 +96,13 @@ const OPEN = new Set([
   'GET /api/seller/deal-overview', // 🧭 2026-12-14 마진 계산기의 실제 소개비(읽기 전용 · 맡은 이용권의 에이전시 계약만 걸러 보인다)
   'GET /api/seller/stores/context', // 지금 좌석의 매장 이름·상태
   'POST /api/seller/upload-image', // 이용권 사진 올리기
+  // 📷 2026-12-15 (대표 신고 *"업로드가 안돼 사진"*): 수정·등록 화면의 사진 칸(`PhotoGalleryEditor` · 숙소의
+  //   `MultiImageUpload`)은 위 셀러 주소가 아니라 공용 업로드(`/api/upload/*`)를 좌석 토큰으로 부른다. 이 둘이 목록에
+  //   없어 에이전시 좌석의 사진은 **전부 403**("업로드 실패")이었다 — 저장소에 에이전시가 올린 사진이 0장.
+  //   여는 게 안전한 이유: 파일 자리는 토큰의 매장 id 로 서버가 정하고(`uploads/seller/{매장}/…`) 매장 데이터를
+  //   읽지도 바꾸지도 않는다. 사진을 상품에 붙이는 건 따로 `PUT /products/:id`(맡은 이용권만) 를 거친다.
+  'POST /api/upload/image',
+  'POST /api/upload/image-sized',
   'GET /api/seller/stays-amenities', // 숙소 편의시설 목록(전 매장 공통 표 — 매장 데이터 아님) · 2026-12-07
 ])
 

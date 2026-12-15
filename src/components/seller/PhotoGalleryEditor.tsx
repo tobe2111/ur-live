@@ -6,6 +6,12 @@ import { toast } from '@/hooks/useToast'
 import api from '@/lib/api'
 import { getSellerToken } from '@/lib/seller-auth'
 import { prepareImageForUpload, UploadTooLargeError, uploadTooLargeMessage } from '@/lib/prepare-upload'
+
+/** 서버가 준 실패 이유(`{ error: '…' }`) — 없으면 null. */
+function uploadFailReason(e: unknown): string | null {
+  const msg = (e as { response?: { data?: { error?: unknown } } })?.response?.data?.error
+  return typeof msg === 'string' && msg.trim() ? `업로드 실패: ${msg}` : null
+}
 const injectMotionCss = (id: string, css: string) => { if (typeof document !== 'undefined' && !document.getElementById(id)) document.head.appendChild(Object.assign(document.createElement('style'), { id, textContent: css })) } // 움직임 CSS 를 이 부품이 불러올 때 한 번 꽂는다 — 공유 모듈로 빼면 묶음기가 화면마다 청크를 하나 더 만든다(2026-11-02 실측)
 injectMotionCss('ur-m-upload', `.ur-upload-img { transition: filter .45s, opacity .45s; }.ur-uploading { filter: blur(6px) saturate(.6); opacity: .7; }.ur-upload-bar { position: absolute; left: 6px; right: 6px; bottom: 6px; height: 4px; border-radius: 999px; background: rgba(255,255,255,.5); overflow: hidden; }.ur-upload-bar > span { display: block; height: 100%; background: #fff; transition-property: width; transition-timing-function: ease-out; }@media (prefers-reduced-motion: reduce){.ur-upload-img,.ur-upload-bar>span{transition:none!important}}`)
 
@@ -100,9 +106,11 @@ export default function PhotoGalleryEditor({ photos, onChange, max = PHOTO_MAX, 
           if (!res.data?.success || !url) throw new Error('upload failed')
           added.push(url)
           markDone(fi)
-        } catch {
+        } catch (e) {
           // 칸을 비운 채 둔다 — 사장님이 다시 올리면 된다(가짜 사진으로 채우면 손님 화면이 느려진다, 위 머리말).
-          toast.error(t('common.uploadFailed', { defaultValue: '업로드 실패' }))
+          // 🔎 2026-12-15: 서버가 이유를 주면 그걸 보인다 — "업로드 실패" 한 마디로는 권한(403)·크기(413)·횟수(429)를
+          //   구분할 수 없어 에이전시 좌석의 403 이 원인 모른 채 남았다.
+          toast.error(uploadFailReason(e) ?? t('common.uploadFailed', { defaultValue: '업로드 실패' }))
         }
       } catch {
         toast.error(t('common.uploadFailed', { defaultValue: '업로드 실패' }))
