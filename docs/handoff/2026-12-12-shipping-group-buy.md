@@ -100,7 +100,7 @@ PR 다섯 개로 나눠 간다: A 구매확정·영수증·반품 입구 → B �
 - **B**(배송추적): 라이브 실측 `GET https://urdeal.kr/api/shipping/track/cj/123456789012` → `"Authorization header is missing."` — **자동 배송추적은 처음부터 한 번도 안 됐다**(tracker.delivery 가 인증을 요구하는데 키를 안 보냈다).
   인증 = `TRACKQL-API-KEY <id>:<secret>`, 자격은 env `TRACKER_DELIVERY_CLIENT_ID/_SECRET` 우선, 없으면 `platform_settings` `tracker_delivery_client_id/_secret`(어드민 플랫폼 설정 → 연동 자격). 키가 없으면 fetch 없이 `no_credentials`.
   주문 상세 추적(`orders.routes /:id/tracking`)도 같은 클라이언트로 통일 · 호출처 0 이던 내부 cron 라우트 2개(`/internal/auto-confirm`·`/internal/sync-deliveries`) 삭제.
-  ⚠️ v2 질의 모양(`track(carrierId, trackingNumber){ lastEvent events(last:30){edges{node}} }`)은 **문서 확인 전 추정**이다 — 대표가 키를 넣은 뒤 위 공개 주소로 실제 송장을 찔러 판정하고, 스키마 오류면 고친다.
+  ~~⚠️ v2 질의 모양은 문서 확인 전 추정~~ → **2026-12-15 공식 문서로 확정**(아래 「배송추적 공식 문서 대조」). 대표가 키를 넣은 뒤 위 공개 주소로 실제 송장 1건을 찔러 최종 판정한다.
 - **C**(교환·준비중 취소 요청): 라이브 `returns.status` 에 CHECK 제약이 있어(sqlite_master 실측) 새 상태를 못 쓴다 → 종류·교환 발송은 옆 표 `return_request_meta`(return_id 1:0~1). SSOT 판정·문구 `src/shared/return-request.ts`, 서버 `features/returns/api/return-kind.ts`·`return-kind.routes.ts`.
   취소 요청(PREPARING) → 판매자·어드민 '취소 승인' = 선점 후 `refundOrderFully`(실패 시 선점 되돌림). 교환 = 반품 흐름 + 검수 뒤 새 상품 송장(`exchanged_at`), 돈 없음. 기존 '환불 처리'·'승인' 은 교환·취소를 거부한다.
   덤으로 고친 것: 환불 끝난 반품이 주문 카드에 '반품 진행중' 으로 영원히 남던 것(`isReturnClosed`).
@@ -118,3 +118,12 @@ PR 다섯 개로 나눠 간다: A 구매확정·영수증·반품 입구 → B �
 - 라이브 판정(E4, 2026-12-14 23:4x KST): 실제 어드민 로그인으로 열어 .md 39건 전부 200, "답 필요 12 · 조치 대기 7 · 구현 중 19 · 전체 39", 오류 상자 없음.
 - 틀렸던 판단: 플랫폼 모델 페이지는 #2609 가 먼저 `?url` 로 바꿔 놓아 충돌 → main 것을 유지. main 합류 시 화면무게 +1.5KB 는 #2612·#2614 몫이라 사유를 적고 기준 갱신(`surface-budgets-history/2026-12-14-homepc-vouchers-browse-and-4.json`).
 - CI 함정: "첫 화면 실행 비용" 잡이 러너의 apt(packages.microsoft.com 403)로 죽을 수 있다 — 코드 문제 아님. 이 세션은 rerun 권한이 없다(403). main 이 움직였으면 합류 커밋으로 재실행된다.
+
+## 배송추적 공식 문서 대조 (2026-12-15, 대표 "온라인 커머스 공동구매 확대 세션 작업도 해줘")
+- 대조한 곳: tracker.delivery/docs 의 tracking-api(질의) · authentication(헤더 `TRACKQL-API-KEY id:secret`) · api-schema(TrackEvent · TrackEventStatusCode 9개 · Location) · /carriers + 공개 소스 carrier 폴더.
+- 질의 모양·헤더·상태 코드는 12-14 추정과 **같았다**.
+- **틀렸던 것**: GS 편의점 택배 ID 를 `kr.gspostbox` 로 적었다 — tracker.delivery 에 없는 ID(공식 = `kr.cvsnet`). GS 송장은 키를 넣어도 늘 실패했을 것.
+- 함께 고침: 장소(`location { name }`)를 질의에 넣지 않아 추적 모달 장소 칸이 늘 비었다 · `AVAILABLE_FOR_PICKUP`(편의점 점포 도착)을 unknown 으로 버렸다 → 배송 출발 칸.
+- 어드민 연동 자격 칸 안내 문구를 콘솔 실제 순서(프로젝트 → Credentials → Create Credentials)로.
+- 가드 `tracker-delivery-official-schema-2026-12-15.test.ts`(GS ID 되돌림 → 빨강 확인).
+- 문서 경고: 주기적 폴링은 권하지 않고 웹훅(Tracking Webhook API)을 권한다. 지금은 cron 폴링 — 송장 수가 늘면 웹훅 전환 검토(지금은 송장 0건이라 손대지 않음).
