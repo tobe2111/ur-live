@@ -538,7 +538,7 @@ sellerOrdersRoutes.get('/products/:id', async (c) => {
          p.id, p.name, p.description, p.price, p.original_price,
          COALESCE(p.stock, p.stock_quantity, 0) AS stock,
          COALESCE(p.thumbnail_url, p.image_url) AS image_url,
-         p.detail_images, p.category, p.product_type,
+         p.detail_images, p.images, p.category, p.product_type,
          p.live_stream_id,${withLive ? ' p.live_only_price, p.live_price_enabled,' : ''}
          COALESCE(p.status, 'ACTIVE') AS status, COALESCE(p.is_active, 1) AS is_active,
          p.restaurant_name, p.restaurant_address, p.restaurant_phone,
@@ -1090,9 +1090,17 @@ sellerOrdersRoutes.put('/products/:id', async (c) => {
     if (body.category !== undefined) { fields.push('category = ?'); values.push(canonicalCategory(body.category)); }
     // 🛡️ 2026-07-02 상세 설명/이미지 · 🖼️ 2026-09-03 사진 목록 — 길이·형식 방어(값은 JSON 문자열).
     //   `images` 를 여기 안 넣으면 수정 한 번에 추가 사진이 조용히 사라진다.
+    //   📷 2026-12-15: 한도를 넘으면 **조용히 건너뛰지 않고 거절한다.** 종전엔 그 칸만 빼고 나머지를 저장해
+    //   "저장됐어요" 가 떴는데 사진은 그대로였다(휴일도 부산점 — 옛 방식 사진 128KB 가 목록에 섞여 10만 자를 넘었다).
     for (const [f, cap] of [['long_description', 50000], ['detail_images', 100000], ['images', 100000]] as const) {
       const v = (body as Record<string, unknown>)[f];
-      if (v !== undefined && typeof v === 'string' && v.length <= cap) { fields.push(`${f} = ?`); values.push(v); }
+      if (v === undefined || typeof v !== 'string') continue;
+      if (v.length > cap) {
+        return c.json({ success: false, code: 'FIELD_TOO_LARGE', field: f, error: f === 'long_description'
+          ? '상세 설명이 너무 길어요. 줄여서 다시 저장해 주세요.'
+          : '사진 목록이 너무 커서 저장하지 못했어요. 예전에 올린 사진을 지우고 다시 올려 주세요.' }, 400);
+      }
+      fields.push(`${f} = ?`); values.push(v);
     }
     // 🛠️ 2026-09-21: 라이브 전용가 두 컬럼은 라이브 DB 에 없다. 편집 페이지는 `LivePriceSection` 을 렌더하지도
     //   않으면서 폼 기본값으로 이 필드를 **항상** 보내(`null`) UPDATE 에 섞여 들어가 저장이 매번 500 이었다.
