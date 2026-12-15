@@ -57,6 +57,7 @@ const BLOCKED_ON_PURPOSE: Record<string, string> = {
 const NO_SEAT_TOKEN: Record<string, string> = {
   '/api/naver/image/search': '헤더 없이 `api.get` — 셀러 토큰은 `/api/seller/` 등에만 자동으로 붙는다(lib/api.ts).',
   '/api/kakao/place/address': '맨 `fetch` — 헤더 없음.',
+  '/api/kakao/place/search': '맨 `fetch` — 헤더 없음(KakaoMapPicker).',
   '/api/group-buy/commission-rate': '헤더 없이 `useApiQuery` — 공개 요율 읽기.',
   '/api/upload/business-cert': '헤더 없이 `api.post` — 매장 등록(사람 기준) 창이고 좌석 토큰을 안 싣는다.',
 }
@@ -92,8 +93,9 @@ function resolve(base: string): string | null {
   return null
 }
 
-/** 셀러 화면 파일만 따라간다(공용 UI·라이브러리는 셀러 API 를 부르지 않는다 — 부르면 그 파일을 여기 더할 것). */
-const FOLLOW = /\/src\/(pages\/(Seller|seller-)|components\/(seller|upload)\/)/
+/** 셀러 화면 + 공용 부품(`components/`) + 매장 전환을 따라간다. 🩸 2026-12-15: 종전엔 `components/seller/` 만 따라가
+ *  공용 부품(`components/ImageUpload` · `components/upload/`)의 호출이 시험 밖이었다. lib·hooks 는 주소 판정표를 담고 있어 뺀다. */
+const FOLLOW = /\/src\/(pages\/(Seller|seller-)|components\/|utils\/enter-store)/
 
 function sellerApiCalls(seeds: string[]): Map<string, string> {
   const seen = new Set<string>()
