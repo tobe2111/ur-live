@@ -21,7 +21,7 @@ import { readFileSync, existsSync, statSync } from 'node:fs'
 import path from 'node:path'
 import { agencyScopeDecision } from '@/worker/utils/agency-product-scope'
 import { isStoreSeatGuardSkipped } from '@/worker/utils/store-seat-guard'
-import { readCode } from '../helpers/source-text'
+import { readCode, stripComments } from '../helpers/source-text'
 
 const ROOT = path.resolve('src')
 
@@ -40,6 +40,25 @@ const BLOCKED_ON_PURPOSE: Record<string, string> = {
   '/api/seller/gb/12/influencers': '인플루언서 전용 특가 = 가격·소개 딜 결정(사장님 몫). 위와 같다.',
   '/api/seller/gb/12/influencers/12': '위와 같다.',
   '/api/seller/gb/12/search-visibility': '상품별 외부 검색 노출 = 사장님 결정. 패널이 에이전시 좌석에겐 안 그린다(2026-12-14).',
+  '/api/group-buy/seller-voucher-stats': '매장 전체 사용 통계 — 목록 화면이 에이전시 좌석에겐 조회를 끈다(`enabled: !agencySeat`).',
+  '/api/group-buy/voucher-logs': '매장 전체 PIN 기록 — 위와 같다.',
+  '/api/gb-proposals/seller/list': '공구 제안 인박스 = 사장님 결정. 패널이 에이전시 좌석에겐 안 그린다(`!agencySeat`).',
+  '/api/gb-proposals/seller/12/respond': '위와 같다.',
+  '/api/gb-proposals/seller': '위와 같다.',
+  '/api/affiliate/link/stay/12': '소개 링크는 사람 기준 — 숙소 관리의 링크 버튼이 에이전시 좌석에겐 안 그린다(2026-12-15).',
+}
+
+/**
+ * 📷 2026-12-15 — 좌석 토큰을 **아예 안 싣는** 호출(공개·손님 주소). 좌석 검사는 셀러 토큰이 붙은 요청에만 걸리므로
+ *   판정 대상이 아니다. 새로 더할 때는 그 호출이 토큰을 안 싣는다는 근거를 적는다(손으로 `Bearer` 를 붙이면 여기 못 둔다).
+ *   🩸 이 목록이 생긴 이유: 종전엔 `/api/seller/` 만 훑어서, 사진 칸이 좌석 토큰으로 부르는 `/api/upload/*` 가 시험 밖이었다
+ *   — 에이전시 사진 업로드가 전부 403 인데 초록이었다.
+ */
+const NO_SEAT_TOKEN: Record<string, string> = {
+  '/api/naver/image/search': '헤더 없이 `api.get` — 셀러 토큰은 `/api/seller/` 등에만 자동으로 붙는다(lib/api.ts).',
+  '/api/kakao/place/address': '맨 `fetch` — 헤더 없음.',
+  '/api/group-buy/commission-rate': '헤더 없이 `useApiQuery` — 공개 요율 읽기.',
+  '/api/upload/business-cert': '헤더 없이 `api.post` — 매장 등록(사람 기준) 창이고 좌석 토큰을 안 싣는다.',
 }
 
 function agencyScreens(): RegExp[] {
@@ -74,7 +93,7 @@ function resolve(base: string): string | null {
 }
 
 /** 셀러 화면 파일만 따라간다(공용 UI·라이브러리는 셀러 API 를 부르지 않는다 — 부르면 그 파일을 여기 더할 것). */
-const FOLLOW = /\/src\/(pages\/(Seller|seller-)|components\/seller\/)/
+const FOLLOW = /\/src\/(pages\/(Seller|seller-)|components\/(seller|upload)\/)/
 
 function sellerApiCalls(seeds: string[]): Map<string, string> {
   const seen = new Set<string>()
@@ -84,14 +103,14 @@ function sellerApiCalls(seeds: string[]): Map<string, string> {
     const f = queue.pop()!
     if (seen.has(f)) continue
     seen.add(f)
-    const src = readFileSync(f, 'utf8')
+    const src = stripComments(readFileSync(f, 'utf8')) // 주석 속 주소는 호출이 아니다
     for (const m of src.matchAll(/(?:from\s+|import\()\s*['"]([^'"]+)['"]/g)) {
       const spec = m[1]
       const base = spec.startsWith('@/') ? path.join(ROOT, spec.slice(2)) : spec.startsWith('.') ? path.resolve(path.dirname(f), spec) : null
       const r = base && resolve(base)
       if (r && FOLLOW.test(r)) queue.push(r)
     }
-    for (const m of src.matchAll(/[`'"](\/api\/seller\/[^`'"\s?]*)/g)) {
+    for (const m of src.matchAll(/[`'"](\/api\/[a-z][^`'"\s?]*)/g)) {
       const u = m[1].replace(/\$\{[^}]+\}/g, '12').replace(/\/$/, '')
       if (!urls.has(u)) urls.set(u, path.relative(ROOT, f))
     }
@@ -115,7 +134,7 @@ describe('에이전시 화면이 부르는 셀러 API — 전부 판정돼 있�
   })
 
   it('🔴 열려 있지도, 일부러 막은 목록에도 없는 호출이 0 이다', () => {
-    const loose = [...calls].filter(([u]) => !opened(u) && !(u in BLOCKED_ON_PURPOSE)).map(([u, f]) => `${u}  ← ${f}`)
+    const loose = [...calls].filter(([u]) => !opened(u) && !(u in BLOCKED_ON_PURPOSE) && !(u in NO_SEAT_TOKEN)).map(([u, f]) => `${u}  ← ${f}`)
     expect(loose, '에이전시 좌석이 누르면 403 이 나는 칸이다 — agency-product-scope 허용목록에 열거나, 이 시험의 BLOCKED_ON_PURPOSE 에 이유와 함께 적을 것').toEqual([])
   })
 
@@ -124,6 +143,22 @@ describe('에이전시 화면이 부르는 셀러 API — 전부 판정돼 있�
     expect(agencyScopeDecision('PUT', '/api/seller/products/12/unusable-dates')).toEqual({ allow: true, productId: 12 })
     expect(agencyScopeDecision('GET', '/api/seller/products/12/unusable-dates')).toEqual({ allow: true, productId: 12 })
     expect(agencyScopeDecision('PUT', '/api/seller/products/12/call-booking')).toEqual({ allow: true, productId: 12 })
+  })
+
+  it('📷 사진 칸이 부르는 공용 업로드 두 주소가 훑어지고, 열려 있다 (2026-12-15 "업로드가 안돼 사진")', () => {
+    expect(calls.get('/api/upload/image')).toMatch(/PhotoGalleryEditor|ImageUpload/)
+    expect(calls.get('/api/upload/image-sized')).toMatch(/PhotoGalleryEditor|ImageUpload/)
+    expect(agencyScopeDecision('POST', '/api/upload/image')).toEqual({ allow: true })
+    expect(agencyScopeDecision('POST', '/api/upload/image-sized')).toEqual({ allow: true })
+    // 업로드를 연 것이 다른 업로드(등록증·배너 영상)까지 연 것은 아니다
+    expect(agencyScopeDecision('POST', '/api/upload/business-cert')).toEqual({ allow: false })
+    expect(agencyScopeDecision('POST', '/api/upload/banner-video')).toEqual({ allow: false })
+  })
+
+  it('좌석 토큰을 안 싣는다는 목록도 낡지 않는다 — 화면이 안 부르거나 손으로 Bearer 를 붙이면 지운다', () => {
+    for (const [u, f] of Object.entries(NO_SEAT_TOKEN)) {
+      expect(calls.has(u), `${u} 는 이제 화면이 안 부른다 — 목록에서 지울 것 (${f})`).toBe(true)
+    }
   })
 
   it('일부러 막은 목록이 낡지 않는다 — 화면에서 사라졌거나 이미 열린 주소는 지운다', () => {
@@ -136,6 +171,7 @@ describe('에이전시 화면이 부르는 셀러 API — 전부 판정돼 있�
   it('막은 칸은 에이전시 좌석 화면에 안 그린다(무상 체험 · 숏츠)', () => {
     expect(readFileSync('src/pages/SellerMealVoucherNewPage.tsx', 'utf8')).toContain('!isAgencySeatToken(token) && <SeedingOfferFields')
     expect(readFileSync('src/pages/seller-product-edit/ProductShortsField.tsx', 'utf8')).toContain("if (isAgencySeatToken(localStorage.getItem('seller_token'))) return null")
+    expect(readFileSync('src/pages/seller-product-edit/StayManagePanel.tsx', 'utf8')).toContain("{!isAgencySeatToken(localStorage.getItem('seller_token')) && <ShareLinkButton")
   })
 })
 

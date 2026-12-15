@@ -18,6 +18,7 @@ import { MultiImageUpload } from '@/components/upload/ImageUpload'
 import { formatNumber } from '@/utils/format'
 import CalendarTab from './StayCalendarTab'
 import { DateInput } from '@/components/ui/date-input'
+import { isAgencySeatToken } from '@/shared/agency-seat-token'
 import StaySaleFields from '../seller-meal-voucher/StaySaleFields'
 import { isStaySaleMode, resolveStaySale, type StaySaleMode } from '@/shared/stay-sale-mode'
 
@@ -98,7 +99,9 @@ export default function StayManagePanel({ productId }: { productId: number }) {
     <section className="space-y-4" data-stay-manage>
       <div className="flex items-center justify-between">
         <h2 className="text-base font-bold text-gray-900">숙소 관리</h2>
-        <ShareLinkButton productId={productId} />
+        {/* 🤝 2026-12-15: 소개 링크는 사람(셀러 본인) 기준이다 — 에이전시 좌석엔 닫혀 있어(403) 버튼을 안 그린다.
+            에이전시의 홍보 링크는 콘솔의 딜 시트가 따로 만든다. */}
+        {!isAgencySeatToken(localStorage.getItem('seller_token')) && <ShareLinkButton productId={productId} />}
       </div>
       <div className="flex gap-1 border-b border-gray-200">
         {[
