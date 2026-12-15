@@ -14,7 +14,7 @@
 ## 고친 것
 1. OPEN 에 `POST /api/upload/image` · `POST /api/upload/image-sized` 추가(파일 자리는 토큰의 매장 id 로 서버가 정한다).
    등록증·배너 영상 업로드는 그대로 닫힘(시험이 고정).
-2. 시험이 모든 `/api/` 주소를 훑는다(주석 제외) + `components/upload/` 도 따라간다. 좌석 토큰을 안 싣는 호출은
+2. 시험이 모든 `/api/` 주소를 훑는다(주석 제외) + 공용 부품 `components/` 전체와 매장 전환(`utils/enter-store`)도 따라간다. 좌석 토큰을 안 싣는 호출은
    `NO_SEAT_TOKEN`(근거 필수), 일부러 막은 것은 `BLOCKED_ON_PURPOSE`. 새 호출은 셋 중 하나를 고를 때까지 빨강.
 3. 넓힌 김에 드러난 것: 숙소 관리의 "링크 복사"(`/api/affiliate/link/stay/:id`)도 에이전시 좌석엔 403 — 버튼을 안 그린다.
 4. `PhotoGalleryEditor` 실패 토스트가 서버 이유를 보인다("업로드 실패: …") — 다음엔 원인이 화면에 뜬다.
