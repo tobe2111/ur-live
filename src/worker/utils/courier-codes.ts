@@ -61,7 +61,7 @@ export const COURIERS: Record<string, CourierInfo> = {
   },
   gs: {
     name: 'GS편의점택배',
-    trackerCode: 'kr.gspostbox',
+    trackerCode: 'kr.cvsnet', // 2026-12-15: 'kr.gspostbox' 는 tracker.delivery 에 없는 ID 였다(공식 목록 = kr.cvsnet)
     externalUrl: 'https://www.cvsnet.co.kr/invoice/tracking.do?invoice_no={number}',
     aliases: ['gs', 'gspostbox', 'gs편의점택배', 'gs택배', 'gs25', 'cvsnet'],
   },

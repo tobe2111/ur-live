@@ -9,6 +9,9 @@
  *   (어드민 플랫폼 설정 → 연동 자격 칸에서 넣는다). 자격이 없으면 호출하지 않고 `error:'no_credentials'` 를 돌려준다.
  * 🩸 같은 날 정정: 호출부가 둘이었고 쿼리 모양이 서로 달랐다(`features/orders` 쪽 `trackId`+edges vs 여기 `trackingNumber`+배열).
  *   이제 여기 하나다. 응답은 두 모양(edges/node · 배열, status.code · status.id)을 모두 받아 정규화한다.
+ * ✅ 2026-12-15 공식 문서 대조(tracker.delivery/docs — tracking-api · authentication · api-schema): 질의 모양
+ *   (`track(carrierId, trackingNumber){ lastEvent events(last:N){ edges{ node } } }`)·인증 헤더·상태 코드 9개가 문서와 같다.
+ *   문서 대조로 고친 것: 장소(`location { name }`)를 받지 않고 있었다 · `AVAILABLE_FOR_PICKUP`(편의점 도착)을 unknown 으로 버렸다.
  */
 
 import { SHIPPING_DEFAULTS } from '../../shared/constants/policy'
@@ -34,14 +37,15 @@ export interface TrackerResult {
 
 /**
  * tracker.delivery status.id → 우리 시스템 enum.
- * tracker.delivery 의 status.id 값:
- *   information_received / at_pickup / in_transit / out_for_delivery
- *   / attempt_fail / delivered / available_for_pickup / exception
+ * tracker.delivery v2 `TrackEventStatusCode`(공식 스키마, 대문자): UNKNOWN / INFORMATION_RECEIVED / AT_PICKUP /
+ *   IN_TRANSIT / OUT_FOR_DELIVERY / ATTEMPT_FAIL / DELIVERED / AVAILABLE_FOR_PICKUP / EXCEPTION
  */
 function normalizeStatus(id: string): TrackerResult['status'] {
   const v = String(id || '').toLowerCase() // v2 는 'DELIVERED' 같은 대문자 code — 소문자로 맞춘다
   if (v === 'delivered') return 'delivered'
   if (v === 'out_for_delivery') return 'out_for_delivery'
+  // 편의점 택배(CU·GS)는 '점포 도착 · 찾아가세요' 가 사실상 도착이다 — 배송 출발과 같은 칸으로 본다(배송완료는 아님).
+  if (v === 'available_for_pickup') return 'out_for_delivery'
   if (v === 'in_transit' || v === 'at_pickup') return 'in_transit'
   if (v === 'information_received') return 'pending'
   if (v === 'exception' || v === 'attempt_fail') return 'error'
@@ -52,8 +56,8 @@ function normalizeStatus(id: string): TrackerResult['status'] {
 const TRACK_QUERY = `
 query Track($carrierId: ID!, $trackingNumber: String!) {
   track(carrierId: $carrierId, trackingNumber: $trackingNumber) {
-    lastEvent { time status { code name } description }
-    events(last: 30) { edges { node { time status { code name } description } } }
+    lastEvent { time status { code name } location { name } description }
+    events(last: 30) { edges { node { time status { code name } location { name } description } } }
   }
 }
 `
