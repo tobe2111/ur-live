@@ -15,6 +15,7 @@
 import { describe, it, expect } from 'vitest'
 import { readCode } from '../helpers/source-text'
 import { parseProductPhotos } from '@/pages/seller-product-edit/ProductPhotoField'
+import { productLongTextUpdates } from '@/features/seller/api/product-field-writers'
 
 const ROUTE = readCode('src/features/seller/api/seller-orders.routes.ts')
 const getStart = ROUTE.indexOf("sellerOrdersRoutes.get('/products/:id'")
@@ -38,7 +39,9 @@ describe('📷 상품 수정 — 사진 목록', () => {
   })
 
   it('② PUT 은 한도를 넘는 사진 목록을 조용히 건너뛰지 않고 거절한다', () => {
-    expect(PUT).toMatch(/if \(v\.length > cap\) \{\s*return c\.json\(\{ success: false, code: 'FIELD_TOO_LARGE'/)
-    expect(PUT).not.toMatch(/typeof v === 'string' && v\.length <= cap\) \{ fields\.push/)
+    expect(PUT).toContain("if ('tooLarge' in longText) return c.json(fieldTooLargeResponse(longText.tooLarge), 400)")
+    expect(productLongTextUpdates({ images: 'x'.repeat(100_001), name: 'a' })).toEqual({ tooLarge: 'images' })
+    expect(productLongTextUpdates({ images: '["/a.webp"]', detail_images: '[]' })).toEqual({ sets: [['detail_images', '[]'], ['images', '["/a.webp"]']] })
+    expect(productLongTextUpdates({ images: null })).toEqual({ sets: [] })
   })
 })

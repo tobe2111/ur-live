@@ -17,9 +17,9 @@ export default [
   },
   {
     name: '[수정 사진] PUT 이 한도 넘는 사진 목록을 다시 조용히 건너뛴다',
-    file: ROUTE,
-    find: '      if (v.length > cap) {',
-    replace: '      if (false && v.length > cap) {',
+    file: 'src/features/seller/api/product-field-writers.ts',
+    find: '    if (v.length > cap) return { tooLarge: f };',
+    replace: '    if (v.length > cap) continue;',
     test: TEST,
     why: '"저장됐어요" 가 뜨는데 사진은 그대로다(2026-12-15 휴일도 부산점).',
   },
