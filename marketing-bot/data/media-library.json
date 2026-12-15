@@ -793,12 +793,12 @@
   "topics_last": {
     "restaurant owner kitchen": "2026-12-13T18:15:51.073Z",
     "small restaurant counter": "2026-12-13T18:15:51.073Z",
-    "audio:upbeat acoustic": "2026-12-09T17:12:43.926Z",
+    "audio:upbeat acoustic": "2026-12-15T17:38:10.320Z",
     "cafe owner barista": "2026-12-14T19:55:03.500Z",
     "chef plating food": "2026-12-14T19:55:03.500Z",
     "audio:happy ukulele": "2026-12-10T18:48:09.169Z",
-    "shop owner smartphone": "2026-12-08T16:57:10.026Z",
-    "hair salon interior": "2026-12-08T16:57:10.026Z",
+    "shop owner smartphone": "2026-12-15T17:38:10.320Z",
+    "hair salon interior": "2026-12-15T17:38:10.320Z",
     "audio:lofi chill": "2026-12-11T19:59:29.739Z",
     "food photography smartphone": "2026-12-09T17:12:43.926Z",
     "woman filming video phone": "2026-12-09T17:12:43.926Z",
@@ -812,7 +812,7 @@
     "seoul street night": "2026-12-12T18:47:09.882Z",
     "qr code payment phone": "2026-12-12T18:47:09.882Z"
   },
-  "updated_at": "2026-12-14T19:55:03.500Z",
+  "updated_at": "2026-12-15T17:38:10.320Z",
   "rejected": [
     "pixabay-img-5753302",
     "pixabay-img-4807317",
@@ -934,6 +934,8 @@
     "pixabay-vid-1056",
     "pixabay-vid-133988",
     "pixabay-img-10609099",
-    "pixabay-vid-3625"
+    "pixabay-vid-3625",
+    "pixabay-vid-29916",
+    "pixabay-vid-51913"
   ]
 }
