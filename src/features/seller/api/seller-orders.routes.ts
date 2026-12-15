@@ -24,7 +24,7 @@ import { rateLimit } from '../../../worker/middleware/rate-limit';
 import { buildShippingMessage, buildCancellationMessage } from '../../alimtalk/messages';
 import { swallow } from '@/worker/utils/swallow';
 import { VOUCHER_CATEGORY_SET, canonicalCategory, isVoucherCategory, voucherMinPriceError } from '@/shared/constants/voucher-categories';
-import { writeDigitalProductFields, writeVoucherProductFields, writeProductText } from './product-field-writers';
+import { writeDigitalProductFields, writeVoucherProductFields, writeProductText, productLongTextUpdates, fieldTooLargeResponse } from './product-field-writers';
 
 import { invalidateGroupBuyProductsCache } from '../../group-buy/api/cache-keys';
 import { ensureSupplyVisibilitySchema } from '../../supply/api/supply-visibility';
@@ -538,7 +538,7 @@ sellerOrdersRoutes.get('/products/:id', async (c) => {
          p.id, p.name, p.description, p.price, p.original_price,
          COALESCE(p.stock, p.stock_quantity, 0) AS stock,
          COALESCE(p.thumbnail_url, p.image_url) AS image_url,
-         p.detail_images, p.category, p.product_type,
+         p.detail_images, p.images, p.category, p.product_type,
          p.live_stream_id,${withLive ? ' p.live_only_price, p.live_price_enabled,' : ''}
          COALESCE(p.status, 'ACTIVE') AS status, COALESCE(p.is_active, 1) AS is_active,
          p.restaurant_name, p.restaurant_address, p.restaurant_phone,
@@ -1088,12 +1088,10 @@ sellerOrdersRoutes.put('/products/:id', async (c) => {
       values.push(body.image_url, body.image_url);
     }
     if (body.category !== undefined) { fields.push('category = ?'); values.push(canonicalCategory(body.category)); }
-    // 🛡️ 2026-07-02 상세 설명/이미지 · 🖼️ 2026-09-03 사진 목록 — 길이·형식 방어(값은 JSON 문자열).
-    //   `images` 를 여기 안 넣으면 수정 한 번에 추가 사진이 조용히 사라진다.
-    for (const [f, cap] of [['long_description', 50000], ['detail_images', 100000], ['images', 100000]] as const) {
-      const v = (body as Record<string, unknown>)[f];
-      if (v !== undefined && typeof v === 'string' && v.length <= cap) { fields.push(`${f} = ?`); values.push(v); }
-    }
+    // 🛡️ 2026-07-02 상세 설명/이미지 · 🖼️ 2026-09-03 사진 목록 — `images` 를 안 넣으면 수정 한 번에 추가 사진이 사라진다.
+    const longText = productLongTextUpdates(body as Record<string, unknown>); // 📷 2026-12-15 한도 초과는 조용히 빼지 않고 거절
+    if ('tooLarge' in longText) return c.json(fieldTooLargeResponse(longText.tooLarge), 400);
+    for (const [f, v] of longText.sets) { fields.push(`${f} = ?`); values.push(v); }
     // 🛠️ 2026-09-21: 라이브 전용가 두 컬럼은 라이브 DB 에 없다. 편집 페이지는 `LivePriceSection` 을 렌더하지도
     //   않으면서 폼 기본값으로 이 필드를 **항상** 보내(`null`) UPDATE 에 섞여 들어가 저장이 매번 500 이었다.
     //   라이브커머스는 영구중단이라 되살릴 값이 아니다 — 서버가 쓰지 않는다(읽기는 위 GET 이 흡수).

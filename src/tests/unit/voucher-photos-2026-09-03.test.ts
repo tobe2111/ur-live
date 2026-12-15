@@ -108,6 +108,8 @@ describe('⑤ 배선 — 등록·수정·서버가 한 벌로 움직인다', () 
 
   it('서버가 등록·수정 양쪽에서 저장한다', () => {
     expect((ROUTES.match(/'images'/g) || []).length).toBeGreaterThanOrEqual(1)
-    expect(ROUTES).toMatch(/\['long_description', 50000\], \['detail_images', 100000\], \['images', 100000\]/)
+    // 📷 2026-12-15: 수정(PUT)의 긴 글 칸 판정이 `product-field-writers.ts` 로 옮겨 갔다(한도 초과 = 거절).
+    expect(ROUTES).toContain('productLongTextUpdates(body as Record<string, unknown>)')
+    expect(readFileSync('src/features/seller/api/product-field-writers.ts', 'utf8')).toMatch(/\['long_description', 50000\], \['detail_images', 100000\], \['images', 100000\]/)
   })
 })

@@ -67,3 +67,25 @@ export async function writeProductText(db: D1Database, productId: number, field:
   if (typeof val !== 'string' || val.length === 0 || val.length > 100000) return;
   await writeOne(db, field, val, productId);
 }
+
+/**
+ * 📷 수정(PUT)에서 함께 쓰는 긴 글 칸 — 한도를 넘으면 **조용히 건너뛰지 않고** 거절 사유를 돌려준다 (2026-12-15).
+ * 종전엔 그 칸만 빼고 나머지를 저장해 "저장됐어요" 가 떴는데 사진은 그대로였다(휴일도 부산점 — 옛 방식 사진
+ * 128KB 가 목록에 섞여 10만 자를 넘었다). 가드 `edit-photos-load-2026-12-15.test.ts`.
+ */
+const LONG_TEXT_CAPS = [['long_description', 50000], ['detail_images', 100000], ['images', 100000]] as const;
+export function productLongTextUpdates(body: Record<string, unknown>): { sets: [string, string][] } | { tooLarge: string } {
+  const sets: [string, string][] = [];
+  for (const [f, cap] of LONG_TEXT_CAPS) {
+    const v = body[f];
+    if (v === undefined || typeof v !== 'string') continue;
+    if (v.length > cap) return { tooLarge: f };
+    sets.push([f, v]);
+  }
+  return { sets };
+}
+export function fieldTooLargeResponse(field: string) {
+  return { success: false, code: 'FIELD_TOO_LARGE', field, error: field === 'long_description'
+    ? '상세 설명이 너무 길어요. 줄여서 다시 저장해 주세요.'
+    : '사진 목록이 너무 커서 저장하지 못했어요. 예전에 올린 사진을 지우고 다시 올려 주세요.' };
+}
