@@ -2,6 +2,8 @@
 // Shared Utilities
 // ============================================================
 
+import { safeRandomUUID } from '../../lib/safe-uuid';
+
 /**
  * Generate a unique order number
  * Format: ORD-{timestamp}-{random}
@@ -18,7 +20,7 @@ export function generateOrderNumber(): string {
  * Generate a UUID v4
  */
 export function generateId(): string {
-  return crypto.randomUUID();
+  return safeRandomUUID();
 }
 
 /**

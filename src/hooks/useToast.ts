@@ -1,4 +1,5 @@
 import { create } from 'zustand'
+import { safeRandomUUID } from '@/lib/safe-uuid'
 
 interface ToastItem {
   id: string
@@ -52,7 +53,7 @@ function pushToast(
   }
   lastShownMap.set(key, now)
 
-  const id = crypto.randomUUID()
+  const id = safeRandomUUID()
   set((s) => ({ toasts: [...s.toasts, { id, message, type, ttl }] }))
   setTimeout(() => {
     set((s) => ({ toasts: s.toasts.filter((t) => t.id !== id) }))
