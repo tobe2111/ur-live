@@ -380,7 +380,7 @@ export const SURFACE_COPY: Readonly<Record<string, SurfaceCopy>> = {
     lines: [
       '유어딜(UR Deal, 운영: 유어팀) 앱과 웹사이트의 계정과 개인정보 삭제를 요청하는 방법입니다.',
       '1. 앱이나 웹사이트에서 직접 삭제하기',
-      '유어딜 앱 또는 urdeal.kr 에 로그인합니다.',
+      '유어딜 앱 또는 urdeal.kr에 로그인합니다.',
       '마이페이지(urdeal.kr/mypage)로 들어갑니다.',
       '화면 맨 아래 회원 탈퇴를 누릅니다.',
       '안내를 확인하고 탈퇴를 완료하면 계정이 삭제됩니다.',

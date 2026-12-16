@@ -48,7 +48,7 @@ export default function AccountDeletionInfoPage() {
         <section>
           <h2 className={CLS.h2}>1. 앱이나 웹사이트에서 직접 삭제하기</h2>
           <ol className={CLS.list}>
-            <li>유어딜 앱 또는 urdeal.kr 에 로그인합니다.</li>
+            <li>유어딜 앱 또는 urdeal.kr에 로그인합니다.</li>
             <li>마이페이지(urdeal.kr/mypage)로 들어갑니다.</li>
             <li>화면 맨 아래 회원 탈퇴를 누릅니다.</li>
             <li>안내를 확인하고 탈퇴를 완료하면 계정이 삭제됩니다.</li>
