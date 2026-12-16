@@ -138,18 +138,23 @@ export async function initNativeFeatures() {
   } catch {}
 
   // 5. 키보드 (iOS 자동 스크롤 방지)
+  // 🛡️ 2026-12-16: 키보드 플러그인이 없는 옛 앱(1.0.0)에서 addListener 가 비동기로 거절돼
+  //   try/catch 를 빠져나가 Sentry 에 '"Keyboard" plugin is not implemented on android' 로 찍혔다.
+  //   플러그인이 실제로 있을 때만 붙이고, 거절도 조용히 받는다.
   try {
-    const { Keyboard } = await import('@capacitor/keyboard')
+    if (Capacitor.isPluginAvailable('Keyboard')) {
+      const { Keyboard } = await import('@capacitor/keyboard')
 
-    Keyboard.addListener('keyboardWillShow', (info) => {
-      document.documentElement.style.setProperty('--keyboard-height', `${info.keyboardHeight}px`)
-      document.body.classList.add('keyboard-open')
-    })
+      Keyboard.addListener('keyboardWillShow', (info) => {
+        document.documentElement.style.setProperty('--keyboard-height', `${info.keyboardHeight}px`)
+        document.body.classList.add('keyboard-open')
+      }).catch(swallow('native:keyboard-listener'))
 
-    Keyboard.addListener('keyboardWillHide', () => {
-      document.documentElement.style.setProperty('--keyboard-height', '0px')
-      document.body.classList.remove('keyboard-open')
-    })
+      Keyboard.addListener('keyboardWillHide', () => {
+        document.documentElement.style.setProperty('--keyboard-height', '0px')
+        document.body.classList.remove('keyboard-open')
+      }).catch(swallow('native:keyboard-listener'))
+    }
   } catch {}
 }
 
