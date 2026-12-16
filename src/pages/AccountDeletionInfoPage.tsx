@@ -1,6 +1,7 @@
 import { ChevronLeft } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import SEO from '@/components/SEO'
+import { CONSUMER_SURFACE_SEO } from '@/shared/seo/consumer-surfaces'
 import { useSafeBack } from '@/hooks/useSafeBack'
 
 /**
@@ -9,6 +10,8 @@ import { useSafeBack } from '@/hooks/useSafeBack'
  *   눈에 띄게 보여 주고 ③ 지워지는/보관되는 데이터와 보관 기간을 밝히길 요구한다.
  *   실제 탈퇴 화면(`/account/delete-warning`)은 로그인해야 열려서 그 링크로 쓸 수 없다 → 이 공개 페이지.
  *   보관 기간 문구는 개인정보처리방침(`PrivacyPolicyPage` 2항)과 같은 값이다.
+ *   2026-12-16 오후: 구글 자동 점검이 JS 없이 읽어 내용이 비어 보였다 → 서버 본문(`surface-copy`)·메타(표)·sitemap 에 올렸다.
+ *   그래서 단계 문장 안에 태그(<b>)를 두지 않는다 — 크롤러 본문 대조(클로킹 가드)가 문장을 통째로 찾는다.
  */
 const CLS = {
   root: 'min-h-screen bg-warm pb-20',
@@ -28,7 +31,7 @@ export default function AccountDeletionInfoPage() {
   const goBack = useSafeBack('/')
   return (
     <div className={CLS.root}>
-      <SEO title="유어딜 계정 삭제 안내" description="유어딜(UR Deal) 계정과 개인정보 삭제를 요청하는 방법, 지워지는 정보와 보관되는 정보를 안내합니다." url="/account-deletion" noindex />
+      <SEO title={CONSUMER_SURFACE_SEO['/account-deletion'].title} description={CONSUMER_SURFACE_SEO['/account-deletion'].description} url="/account-deletion" />
       <div className={CLS.header}>
         <div className={CLS.headerRow}>
           <button onClick={goBack} aria-label="뒤로 가기" className="text-ink">
@@ -45,9 +48,9 @@ export default function AccountDeletionInfoPage() {
         <section>
           <h2 className={CLS.h2}>1. 앱이나 웹사이트에서 직접 삭제하기</h2>
           <ol className={CLS.list}>
-            <li>유어딜 앱 또는 urdeal.kr 에 로그인합니다.</li>
-            <li><b>마이페이지</b>(urdeal.kr/mypage)로 들어갑니다.</li>
-            <li>화면 맨 아래 <b>회원 탈퇴</b>를 누릅니다.</li>
+            <li>유어딜 앱 또는 urdeal.kr에 로그인합니다.</li>
+            <li>마이페이지(urdeal.kr/mypage)로 들어갑니다.</li>
+            <li>화면 맨 아래 회원 탈퇴를 누릅니다.</li>
             <li>안내를 확인하고 탈퇴를 완료하면 계정이 삭제됩니다.</li>
           </ol>
           <p className="mt-2">

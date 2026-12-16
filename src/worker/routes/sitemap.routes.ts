@@ -188,6 +188,7 @@ sitemapRoutes.get('/sitemap.xml', async (c) => {
     { loc: '/privacy', priority: 0.3, changefreq: 'yearly' },
     { loc: '/refund', priority: 0.3, changefreq: 'yearly' },
     { loc: '/gdpr', priority: 0.3, changefreq: 'yearly' },         // 영문 개인정보·GDPR (2026-10-14 본문 382자 확보 후 제출)
+    { loc: '/account-deletion', priority: 0.2, changefreq: 'yearly' }, // 🗑️ 2026-12-16 구글플레이 계정 삭제 URL(서버 본문 있음)
     // 🧨 도매몰(유통스타트) 페이지는 여기 없다 — 2026-06-26 에 호스트 분리로 뺐고, 2026-10-11 철거(#1710)로
     //   서비스 자체가 사라졌다. 그 네 URL 은 이제 410 Gone 이다(`isRetiredSurface`). 되살리지 말 것.
   ];

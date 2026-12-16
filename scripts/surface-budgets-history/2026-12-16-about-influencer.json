@@ -1,0 +1,12 @@
+{
+  "date": "2026-12-16",
+  "reason": "구글플레이 계정 삭제 URL(/account-deletion)을 서버 메타·본문 표에 올림 — 공용 SEO 표에 항목 1개(약 0.2KB). main 이 이미 허용선(+1.5)에 닿아 있어 넘김",
+  "surfaces": [
+    "about",
+    "influencer"
+  ],
+  "changes": [
+    "about: 212.8 → 214.5 KB (+1.7, 허용 1.5) · 늘어난 것: lz-common.js +1.0",
+    "influencer: 213.6 → 215.3 KB (+1.7, 허용 1.5) · 늘어난 것: lz-common.js +1.0"
+  ]
+}
