@@ -201,6 +201,8 @@ const GroupBuyTermsPage = lazy(() => import('./pages/GroupBuyTermsPage'))
 const PrivacyPolicyPage = lazy(() => import('./pages/PrivacyPolicyPage'))
 const RefundPolicyPage = lazyPage(() => import('./pages/RefundPolicyPage')); registerBootPage('refund', RefundPolicyPage.load)
 const GDPRPage = lazy(() => import('./pages/GDPRPage'))
+// 🗑️ 2026-12-16 — 구글플레이 데이터 보안 '계정 삭제 URL' 용 공개 안내(로그인 불필요)
+const AccountDeletionInfoPage = lazy(() => import('./pages/AccountDeletionInfoPage'))
 const AffiliatePage = lazy(() => import('./pages/AffiliatePage'))
 const GbMarketplacePage = lazy(() => import('./pages/GbMarketplacePage'))
 const FAQPage = lazyPage(() => import('./pages/FAQPage')); registerBootPage('faq', FAQPage.load)
@@ -935,6 +937,7 @@ function AppContent() {
             <Route path="/terms/group-buy" element={<GroupBuyTermsPage />} />
             <Route path="/privacy" element={<PrivacyPolicyPage />} />
             <Route path="/gdpr" element={<GDPRPage />} />
+            <Route path="/account-deletion" element={<AccountDeletionInfoPage />} />
             <Route path="/user/affiliate" element={<AffiliatePage />} />
             <Route path="/gb-market" element={<GbMarketplacePage />} />
             <Route path="/refund" element={<RefundPolicyPage />} />
