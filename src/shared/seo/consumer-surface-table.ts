@@ -271,11 +271,11 @@ const SURFACE_ENTRIES: Readonly<Record<string, () => ConsumerSurfaceSeo>> = {
     title: 'Privacy Policy (GDPR)',
     description: 'YourDeal privacy policy and GDPR compliance: who controls your data, how long we keep it, which cookies we use, and how to delete your account.',
   }),
-  // 🗑️ 2026-12-16 — 구글플레이 '계정 삭제 URL'. 구글 자동 점검이 JS 없이 읽어 앱 이름·단계가 안 보였다 → 서버 메타·본문.
+  // 🗑️ 2026-12-16 구글플레이 계정 삭제 URL — 서버 메타(본문은 surface-copy). 공용 묶음 예산 때문에 설명을 짧게 둔다.
   '/account-deletion': () => ({
     crumb: '계정 삭제 안내',
     title: '유어딜 계정 삭제 안내',
-    description: '유어딜(UR Deal, 운영: 유어팀) 계정과 개인정보를 삭제하는 방법을 안내합니다. 마이페이지의 회원 탈퇴로 직접 지우거나 이메일로 요청할 수 있고, 지워지는 정보와 법에 따라 보관되는 정보, 보관 기간도 함께 밝힙니다.',
+    description: '유어딜(운영: 유어팀) 계정을 지우는 방법과 지워지는 정보, 법에 따라 보관되는 정보와 기간을 안내합니다.',
   }),
 
   // ── 🚫 색인 제외 ──────────────────────────────────────────────────────
