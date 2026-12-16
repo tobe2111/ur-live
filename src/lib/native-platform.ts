@@ -21,3 +21,14 @@ export function nativePlatform(win: unknown = typeof window === 'undefined' ? un
 
 export const isNativeShell = (win?: unknown): boolean => nativePlatform(win) !== 'web'
 export const isIOSShell = (win?: unknown): boolean => nativePlatform(win) === 'ios'
+
+/**
+ * 앱 빌드에 AdMob 네이티브 플러그인이 들어 있나 — `@capacitor/core` 를 불러오지 않고 본다.
+ * 네이티브 브리지가 `window.Capacitor.PluginHeaders` 에 실린 플러그인 목록을 넣는다.
+ */
+export function hasAdMobPlugin(win: unknown = typeof window === 'undefined' ? undefined : window): boolean {
+  const cap = (win as { Capacitor?: { PluginHeaders?: Array<{ name?: string }>; isPluginAvailable?: (n: string) => boolean } } | undefined)?.Capacitor
+  if (!cap) return false
+  if (Array.isArray(cap.PluginHeaders)) return cap.PluginHeaders.some((h) => h?.name === 'AdMob')
+  return typeof cap.isPluginAvailable === 'function' ? cap.isPluginAvailable('AdMob') === true : false
+}
