@@ -15,7 +15,7 @@ const CLS = {
   header: 'sticky top-0 md:top-14 z-40 bg-surface border-b border-rule',
   headerRow: 'ur-content-medium flex items-center justify-between px-5 py-3',
   title: 'text-[16px] font-semibold text-ink',
-  content: 'ur-content-medium px-5 pt-6 space-y-7 text-[14px] leading-relaxed text-ink',
+  content: 'ur-content-medium px-5 pt-6 space-y-8 text-[15px] leading-relaxed text-ink',
   h2: 'text-[15px] font-bold text-ink mb-2',
   list: 'list-decimal pl-5 space-y-1',
   bullets: 'list-disc pl-5 space-y-1',
