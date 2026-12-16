@@ -1,11 +1,14 @@
 /**
- * 🌏 구글로 계속하기 — 외국인 손님에게만 (2026-11-18 대표 지시).
+ * 🌏 구글로 계속하기 — 외국인 손님에게만 (2026-11-18 대표 지시 · 2026-12-16 해외 IP 추가).
  *
- * 보이는 조건 둘:
+ * 보이는 조건 — ②가 참이고 ①·③ 중 하나라도 참일 때:
  *   ① 기기(브라우저) 언어가 한국어가 아니다 — `navigator.language` 가 'ko' 로 시작하지 않는다.
- *      관광객은 한국에서 한국 IP 를 쓰므로 IP 나라로 가르지 않는다.
- *   ② 서버가 구글 로그인이 설정됐다고 답한다 — `GET /api/auth/google/enabled`.
- * 한국어 손님은 **요청도 하지 않고** 아무것도 그리지 않는다(로그인 화면이 지금과 똑같다).
+ *      한국에 온 관광객(한국 IP · 외국어 기기)을 잡는다.
+ *   ② 서버가 구글 로그인이 설정됐다고 답한다 — `GET /api/auth/google/enabled` 의 `enabled`.
+ *   ③ 서버가 본 접속 나라가 한국 밖이다 — 같은 응답의 `abroad`(Cloudflare 나라 코드 · 2026-12-16 대표
+ *      *"IP 주소 기반으로 하면 될듯"*). 해외에서 들어온 손님은 기기 언어가 한국어여도 보인다.
+ * 한국 IP · 한국어 기기 손님은 아무것도 그리지 않는다(로그인 화면이 지금과 똑같다). 나라는 서버만 알 수 있어서
+ * 이제는 한국어 기기도 작은 요청 하나(`no-store` JSON)는 보낸다 — 화면 첫 그림과 무관하다(마운트 뒤).
  *
  * 디자인: 중립 버튼(구글 브랜드 가이드의 neutral 테마 — 채운 회색 면, 테두리 없음 · 색은 토큰/회색 램프) + 공식 "G" 로고 인라인 SVG.
  */
@@ -19,16 +22,23 @@ export function isForeignLanguage(lang: string | null | undefined): boolean {
   return !l.startsWith('ko')
 }
 
+/** 버튼을 보일지 — 켜졌고(enabled) 외국어 기기이거나 해외 접속(abroad)일 때. 순수 함수라 시험이 그대로 부른다. */
+export function shouldShowGoogleLogin(lang: string | null | undefined, res: { enabled?: unknown; abroad?: unknown } | null): boolean {
+  if (!res || res.enabled !== true) return false
+  return isForeignLanguage(lang) || res.abroad === true
+}
+
 export default function GoogleLoginButton({ returnUrl }: { returnUrl: string }) {
   const { t } = useTranslation()
   const [enabled, setEnabled] = useState(false)
 
   useEffect(() => {
-    if (typeof navigator === 'undefined' || !isForeignLanguage(navigator.language)) return
+    if (typeof navigator === 'undefined') return
+    const lang = navigator.language
     let alive = true
     fetch('/api/auth/google/enabled', { credentials: 'same-origin' })
-      .then((r) => (r.ok ? r.json() as Promise<{ enabled?: boolean }> : null))
-      .then((j: { enabled?: boolean } | null) => { if (alive && j?.enabled === true) setEnabled(true) })
+      .then((r) => (r.ok ? r.json() as Promise<{ enabled?: boolean; abroad?: boolean }> : null))
+      .then((j: { enabled?: boolean; abroad?: boolean } | null) => { if (alive && shouldShowGoogleLogin(lang, j)) setEnabled(true) })
       .catch(() => { /* 못 물으면 안 보인다 — 카카오·이메일은 그대로 */ })
     return () => { alive = false }
   }, [])

@@ -30,5 +30,11 @@ export default [
     why: '시크릿이 없는데 버튼이 떠서 누르면 항상 실패한다.' },
   { name: 'google: 한국어 기기에도 버튼', file: 'src/pages/login/GoogleLoginButton.tsx', test: T,
     find: "  return !l.startsWith('ko')", replace: '  return true',
-    why: '한국어 손님의 로그인 화면이 바뀌고 요청이 하나 는다(대표 결정: 외국어 기기만).' },
+    why: '한국 IP·한국어 손님의 로그인 화면이 바뀐다(대표 결정: 외국어 기기 또는 해외 IP 만).' },
+  { name: 'google: 해외 IP 를 안 본다', file: 'src/pages/login/GoogleLoginButton.tsx', test: T,
+    find: '  return isForeignLanguage(lang) || res.abroad === true', replace: '  return isForeignLanguage(lang)',
+    why: '해외에서 한국어 기기로 들어온 손님에게 버튼이 안 보인다(2026-12-16 대표 "IP 주소 기반으로 하면 될듯").' },
+  { name: 'google: 한국 IP 도 해외로 본다', file: S, test: T,
+    find: "  return cc !== 'KR'", replace: '  return true',
+    why: '한국 IP·한국어 손님의 로그인 화면에도 구글 버튼이 뜬다.' },
 ]

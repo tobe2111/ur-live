@@ -7,7 +7,8 @@
  *   ③ 같은 이메일 회원(카카오)이 있으면 잇지 않고 `/login?error=email_in_use_kakao`
  *   ④ 자격이 없으면 enabled=false · start 는 구글로 가지 않는다
  *   ⑤ 새 회원 → 신원 한 줄(멱등) · 세션 쿠키 + `#st=` 티켓 · 두 번째 로그인은 같은 회원
- *   ⑥ 버튼은 기기 언어가 한국어가 아니고 서버가 켜졌다고 할 때만 — 한국어면 요청조차 안 한다
+ *   ⑥ 버튼은 서버가 켜졌다고 하고 (기기 언어가 한국어가 아니거나 해외 접속)일 때만 — 한국 IP·한국어 기기면 안 그린다
+ *   ⑦ 해외 접속 판정(2026-12-16 대표 "IP 주소 기반으로 하면 될듯") — CF-IPCountry 가 KR·모름이면 abroad=false
  *
  * ⚠️ 못 보는 것: 실제 구글 동의 화면·토큰 엔드포인트(자격이 아직 없다 — 인계 문서의 콘솔 절차 뒤 라이브에서 재야 한다)
  *   · D1 과 node:sqlite 의 차이 · 버튼이 보기 좋은지.
@@ -18,12 +19,12 @@ import { Hono } from 'hono'
 import { render, screen, waitFor } from '@testing-library/react'
 import { sign } from 'hono/jwt'
 import {
-  validateGoogleIdTokenClaims, decodeJwtPayload, isGoogleLoginConfigured, findOrCreateGoogleUser,
+  validateGoogleIdTokenClaims, decodeJwtPayload, isGoogleLoginConfigured, findOrCreateGoogleUser, isAbroadCountry,
 } from '@/features/auth/services/google-oauth'
 import { googleOauthRoutes, resolveGoogleState, GOOGLE_STATE_PURPOSE, loginErrorPath } from '@/features/auth/api/google.routes'
 import { __signOauthStateForTest as signKakaoState } from '@/features/auth/api/kakao.routes'
 import { signPurposeState } from '@/worker/utils/oauth-signed-state'
-import GoogleLoginButton, { isForeignLanguage } from '@/pages/login/GoogleLoginButton'
+import GoogleLoginButton, { isForeignLanguage, shouldShowGoogleLogin } from '@/pages/login/GoogleLoginButton'
 
 const { DatabaseSync } = createRequire(import.meta.url)('node:sqlite') as typeof import('node:sqlite')
 type Db = InstanceType<typeof DatabaseSync>
@@ -153,14 +154,14 @@ describe('④ 자격이 없으면 아무것도 안 한다', () => {
     expect(isGoogleLoginConfigured({ GOOGLE_CLIENT_ID: CLIENT, GOOGLE_CLIENT_SECRET: ' ' })).toBe(false)
     const env = { JWT_SECRET: SECRET }
     const r = await app().request('/api/auth/google/enabled', {}, env)
-    expect(await r.json()).toEqual({ enabled: false })
+    expect(await r.json()).toEqual({ enabled: false, abroad: false })
     const s = await app().request('/auth/google/start?redirect=/pass/1', {}, env)
     expect(s.status).toBe(302)
     expect(s.headers.get('location')).toBe('/login?error=google_unavailable&returnUrl=%2Fpass%2F1')
   })
   it('둘 다 있으면 enabled=true · start 는 구글 동의 화면(scope·prompt·state·쿠키)', async () => {
     const env = { JWT_SECRET: SECRET, GOOGLE_CLIENT_ID: CLIENT, GOOGLE_CLIENT_SECRET: 'sec' }
-    expect(await (await app().request('/api/auth/google/enabled', {}, env)).json()).toEqual({ enabled: true })
+    expect(await (await app().request('/api/auth/google/enabled', {}, env)).json()).toEqual({ enabled: true, abroad: false })
     const s = await app().request('https://urdeal.kr/auth/google/start?redirect=/pass/1', {}, env)
     const loc = new URL(s.headers.get('location')!)
     expect(loc.origin + loc.pathname).toBe('https://accounts.google.com/o/oauth2/v2/auth')
@@ -219,20 +220,51 @@ describe('⑤ 콜백 끝까지', () => {
   })
 })
 
-describe('⑥ 버튼은 외국어 기기 + 켜짐일 때만', () => {
+describe('⑦ 해외 접속 판정 (2026-12-16)', () => {
+  it('isAbroadCountry — 한국·모름은 false, 다른 나라는 true', () => {
+    for (const c of ['KR', 'kr', ' KR ', '', null, undefined, 'XX', 'T1', 'KOR', '1A']) expect(isAbroadCountry(c as string)).toBe(false)
+    for (const c of ['US', 'JP', 'cn', 'VN', 'TH', 'GB']) expect(isAbroadCountry(c)).toBe(true)
+  })
+  it('enabled 라우트가 CF-IPCountry 로 abroad 를 답한다(나라 코드는 돌려주지 않는다)', async () => {
+    const env = { JWT_SECRET: SECRET, GOOGLE_CLIENT_ID: CLIENT, GOOGLE_CLIENT_SECRET: 'sec' }
+    const us = await (await app().request('/api/auth/google/enabled', { headers: { 'CF-IPCountry': 'US' } }, env)).json()
+    expect(us).toEqual({ enabled: true, abroad: true })
+    const kr = await (await app().request('/api/auth/google/enabled', { headers: { 'CF-IPCountry': 'KR' } }, env)).json()
+    expect(kr).toEqual({ enabled: true, abroad: false })
+    const off = await (await app().request('/api/auth/google/enabled', { headers: { 'CF-IPCountry': 'JP' } }, { JWT_SECRET: SECRET })).json()
+    expect(off).toEqual({ enabled: false, abroad: true })
+  })
+})
+
+describe('⑥ 버튼은 켜짐 + (외국어 기기 또는 해외 접속)일 때만', () => {
+  it('shouldShowGoogleLogin', () => {
+    expect(shouldShowGoogleLogin('ko-KR', { enabled: true, abroad: false })).toBe(false)
+    expect(shouldShowGoogleLogin('ko-KR', { enabled: true, abroad: true })).toBe(true)
+    expect(shouldShowGoogleLogin('en-US', { enabled: true, abroad: false })).toBe(true)
+    expect(shouldShowGoogleLogin('en-US', { enabled: false, abroad: true })).toBe(false)
+    expect(shouldShowGoogleLogin('en-US', null)).toBe(false)
+    expect(shouldShowGoogleLogin('ko-KR', { enabled: true, abroad: 'yes' })).toBe(false)
+  })
   const setLang = (l: string) => Object.defineProperty(window.navigator, 'language', { value: l, configurable: true })
   it('isForeignLanguage', () => {
     for (const l of ['ko', 'ko-KR', 'KO-kr']) expect(isForeignLanguage(l)).toBe(false)
     for (const l of ['en-US', 'ja', 'zh-CN', 'fr-FR']) expect(isForeignLanguage(l)).toBe(true)
     expect(isForeignLanguage('')).toBe(false)
   })
-  it('한국어 기기 → 요청도 안 하고 안 그린다', async () => {
+  it('한국어 기기 + 한국 IP → 안 그린다', async () => {
     setLang('ko-KR')
-    const f = vi.fn(); vi.stubGlobal('fetch', f)
+    const f = vi.fn(async () => new Response(JSON.stringify({ enabled: true, abroad: false })))
+    vi.stubGlobal('fetch', f)
     const { container } = render(<GoogleLoginButton returnUrl="/" />)
+    await waitFor(() => expect(f).toHaveBeenCalledWith('/api/auth/google/enabled', expect.anything()))
     await new Promise((r) => setTimeout(r, 10))
-    expect(f).not.toHaveBeenCalled()
     expect(container.innerHTML).toBe('')
+  })
+  it('한국어 기기 + 해외 IP → Continue with Google', async () => {
+    setLang('ko-KR')
+    vi.stubGlobal('fetch', vi.fn(async () => new Response(JSON.stringify({ enabled: true, abroad: true }))))
+    render(<GoogleLoginButton returnUrl="/" />)
+    expect(await screen.findByText('Continue with Google')).toBeTruthy()
   })
   it('외국어 기기 + enabled=false → 안 그린다', async () => {
     setLang('en-US')
