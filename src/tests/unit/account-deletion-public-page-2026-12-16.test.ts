@@ -5,6 +5,8 @@
 import { describe, it, expect } from 'vitest'
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
+import { buildStaticSurfaceNoscript } from '@/worker/utils/crawler-noscript'
+import { CONSUMER_SURFACE_SEO } from '@/shared/seo/consumer-surfaces'
 
 const root = resolve(__dirname, '../../..')
 const page = readFileSync(resolve(root, 'src/pages/AccountDeletionInfoPage.tsx'), 'utf8')
@@ -23,5 +25,13 @@ describe('계정 삭제 공개 안내 페이지', () => {
     expect(page).toContain('5년')
     expect(page).toContain('3년')
     expect(page).toContain('6개월')
+  })
+  it('JS 없이 읽는 구글 점검기도 앱 이름·회사·삭제 단계를 본다 (서버 본문·메타)', () => {
+    const ns = buildStaticSurfaceNoscript('/account-deletion')
+    expect(ns).toContain('유어딜(UR Deal, 운영: 유어팀)')
+    expect(ns).toContain('회원 탈퇴를 누릅니다')
+    expect(ns).toContain('5년 (전자상거래법)')
+    expect(CONSUMER_SURFACE_SEO['/account-deletion']?.title).toBe('유어딜 계정 삭제 안내')
+    expect(CONSUMER_SURFACE_SEO['/account-deletion']?.noindex).not.toBe(true)
   })
 })

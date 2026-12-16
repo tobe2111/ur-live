@@ -96,6 +96,8 @@ describe('① 🔴 SSOT 의 모든 줄이 그 페이지 소스에 실재한다 (
     //   `surface-copy.ts` 의 그 항목 주석).
     // 2026-11-25: 상호 변경(Lister Corporation → UrTeam)으로 글자 수가 줄었다(382 → 372) — 줄이 빠진 게 아니다.
     '/gdpr': 370,
+    // 🗑️ 2026-12-16 — 구글플레이 계정 삭제 안내(화면 문장 20줄, 616자).
+    '/account-deletion': 610,
     '/creators': 230,
     '/creators/apply': 150,
     '/experience': 120,
