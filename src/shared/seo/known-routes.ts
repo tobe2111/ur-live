@@ -50,7 +50,7 @@
 
 /** 세그먼트가 하나뿐인 **정적** 라우트. 1세그먼트 경로는 이것과 정확히 일치해야 한다. */
 export const KNOWN_SINGLE_ROUTES: ReadonlySet<string> = new Set([
-  '500', 'about', 'admin', 'ads', 'agency', 'area-report', 'blog', 'browse',
+  '500', 'about', 'account-deletion', 'admin', 'ads', 'agency', 'area-report', 'blog', 'browse',
   'business', 'cart', 'checkout', 'creator', 'creators', 'experience', 'fail', 'faq',
   'following', 'gb-market', 'gdpr', 'group-buy', 'host', 'influencer', 'interest-list', 'introduce',
   'join', 'kakao-debug', 'life', 'login', 'mall-admin', 'map', 'meal-vouchers', 'my-appointments', 'my-commissions',
