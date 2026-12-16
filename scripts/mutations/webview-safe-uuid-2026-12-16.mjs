@@ -10,8 +10,8 @@ export default [
   {
     name: '[webview-uuid] randomUUID 가 없을 때 대신 만드는 길이 사라진다',
     file: 'src/lib/safe-uuid.ts',
-    find: "    if (c && typeof c.randomUUID === 'function') return c.randomUUID()\n",
-    replace: '    return (c as Crypto).randomUUID()\n',
+    find: '  const bytes = new Uint8Array(16)\n',
+    replace: "  throw new TypeError('crypto.randomUUID is not a function')\n  const bytes = new Uint8Array(16)\n",
     test: 'src/tests/unit/webview-safe-uuid-2026-12-16.test.ts',
     why: 'randomUUID 없는 폰에서 그대로 에러가 난다.',
   },
