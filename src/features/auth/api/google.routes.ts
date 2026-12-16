@@ -1,12 +1,15 @@
 /**
  * 🌏 구글 로그인 — 외국인 손님 전용 (2026-11-18 대표 지시).
  *
- *   GET /api/auth/google/enabled   → { enabled }  (GOOGLE_CLIENT_ID·GOOGLE_CLIENT_SECRET 둘 다 있을 때만 true)
+ *   GET /api/auth/google/enabled   → { enabled, abroad }  (enabled: GOOGLE_CLIENT_ID·GOOGLE_CLIENT_SECRET 둘 다 있을 때만 true ·
+ *                                    abroad: Cloudflare 가 본 접속 나라가 한국 밖일 때 true — 2026-12-16)
  *   GET /auth/google/start         → 서명 state + state 쿠키 → 구글 동의 화면
  *   GET /auth/google/callback      → state 확인 → 서버에서 code 교환 → id_token 클레임 확인 → 회원 → 세션
  *
- * 버튼은 기기 언어가 한국어가 아닐 때만 보인다(`pages/login/GoogleLoginButton.tsx`) — 관광객은 한국 IP 라
- *   IP 로 가르지 않는다. 자격이 없으면 모든 길이 아무것도 안 한다(enabled=false · start/callback 은 /login 으로).
+ * 버튼은 기기 언어가 한국어가 아니거나 **접속 나라가 한국 밖일 때** 보인다(`pages/login/GoogleLoginButton.tsx`).
+ *   2026-11-18 엔 언어만 봤다(관광객은 한국 IP) → 2026-12-16 대표 *"IP 주소 기반으로 하면 될듯"* 으로 해외 IP 도 더했다.
+ *   둘 중 하나면 보인다 — 한국에 온 관광객(외국어 기기)과 해외에서 들어온 손님(한국어 기기여도) 둘 다 잡는다.
+ *   자격이 없으면 모든 길이 아무것도 안 한다(enabled=false · start/callback 은 /login 으로).
  *
  * 세션은 카카오와 **같은 방식**이다: 302 에 `ur_session`(크롬 등) + fragment `#st=` 확립 티켓(iOS — same-origin
  *   POST /api/auth/session/establish 로 교환). 근거: CLAUDE.md 카카오 OAuth 룰 · iOS 쿠키 영속 룰.
@@ -24,7 +27,7 @@ import { signPurposeState, verifyPurposeState } from '../../../worker/utils/oaut
 import { oauthSafeRedirect as safeRedirect, oauthReadCookie as readCookie } from './kakao.routes'
 import {
   GOOGLE_AUTHORIZE_URL, isGoogleLoginConfigured, exchangeGoogleCode, decodeJwtPayload,
-  validateGoogleIdTokenClaims, findOrCreateGoogleUser,
+  validateGoogleIdTokenClaims, findOrCreateGoogleUser, isAbroadCountry,
 } from '../services/google-oauth'
 
 type Bindings = {
@@ -69,10 +72,12 @@ export async function resolveGoogleState(
   }
 }
 
-// 버튼을 그릴지 — 비밀 값은 돌려주지 않는다(있다/없다만).
+// 버튼을 그릴지 — 비밀 값은 돌려주지 않는다(있다/없다만). abroad 는 접속 나라가 한국 밖인지(나라 코드 자체는 돌려주지 않는다).
 googleOauthRoutes.get('/enabled', (c) => {
   c.header('Cache-Control', 'no-store')
-  return c.json({ enabled: isGoogleLoginConfigured(c.env) })
+  const cfCountry = (c.req.raw as unknown as { cf?: { country?: string } }).cf?.country
+  const country = cfCountry || c.req.header('CF-IPCountry') || ''
+  return c.json({ enabled: isGoogleLoginConfigured(c.env), abroad: isAbroadCountry(country) })
 })
 
 googleOauthRoutes.get('/start', rateLimit({ action: 'google_start', max: 30, windowSec: 60 }), async (c) => {

@@ -1,7 +1,7 @@
 /**
  * 🌏 구글 로그인(외국인 손님 전용) — 토큰 교환 · id_token 클레임 확인 · 계정 찾기/만들기 (2026-11-18 대표 지시).
  *
- * 화면 쪽 조건(기기 언어가 한국어가 아닐 때만 버튼)은 `pages/login/GoogleLoginButton.tsx`, 라우트는
+ * 화면 쪽 조건(기기 언어가 한국어가 아니거나 접속 나라가 한국 밖일 때 버튼 · 2026-12-16 IP 추가)은 `pages/login/GoogleLoginButton.tsx`, 라우트는
  * `features/auth/api/google.routes.ts`. 이 파일은 순수 로직이라 단위 시험이 실제 함수를 부른다.
  *
  * 🔒 Firebase 와 무관하다 — 2026-07-28 에 닫은 문(`check-no-firebase-auth.mjs`)은 *브라우저가 낸 Firebase ID 토큰을
@@ -21,6 +21,18 @@ export const GOOGLE_ISSUERS = ['accounts.google.com', 'https://accounts.google.c
 /** 두 값이 모두 있어야 켜진다 — 하나라도 없으면 버튼도 라우트도 없다. */
 export function isGoogleLoginConfigured(env: { GOOGLE_CLIENT_ID?: string; GOOGLE_CLIENT_SECRET?: string }): boolean {
   return !!(env.GOOGLE_CLIENT_ID && env.GOOGLE_CLIENT_ID.trim() && env.GOOGLE_CLIENT_SECRET && env.GOOGLE_CLIENT_SECRET.trim())
+}
+
+/**
+ * 🌏 접속 나라가 한국 밖인가 (2026-12-16 대표 *"IP 주소 기반으로 하면 될듯"*).
+ *   Cloudflare 가 붙이는 나라 코드(`request.cf.country` / `CF-IPCountry`)를 본다.
+ *   모르는 값(빈 값·`XX` 알 수 없음·`T1` Tor·두 글자가 아님)은 한국으로 본다 — 확실할 때만 버튼을 더 보인다.
+ */
+export function isAbroadCountry(country: string | null | undefined): boolean {
+  const cc = (country || '').trim().toUpperCase()
+  if (!/^[A-Z]{2}$/.test(cc)) return false
+  if (cc === 'XX' || cc === 'T1') return false
+  return cc !== 'KR'
 }
 
 export interface GoogleClaims {
