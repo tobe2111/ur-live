@@ -1683,5 +1683,40 @@
     "slot_kst": "19:30",
     "link": "https://urdeal.kr/partners?utm_source=threads&utm_medium=social&utm_campaign=merchant-recruit&utm_content=th-20261213",
     "text": "보통 온라인 노출은 보였다는 것만 알고 끝나요.\n유어딜은 이용권이 몇 장 팔렸고 그중 몇 명이 QR로 실제 방문했는지 매장 화면에 남아요."
+  },
+  {
+    "platform": "instagram",
+    "id": "18064789823799668",
+    "media_type": "REELS",
+    "media": "reel",
+    "format": "1",
+    "media_set": "gen-2026-12-16-consumer",
+    "series": "deal-pick",
+    "generated": {
+      "source": "product",
+      "credit": "입점 매장",
+      "title": "14,500원 돈가스, 7,500원에",
+      "photo_url": "https://d2uja84sd90jmv.cloudfront.net/posts/_TtozWo9bUxKncT51tuQGw/ms.jpg?updated=-62167392000",
+      "reel": true
+    },
+    "hook": "number",
+    "topic": "오늘의 딜 상품을 운영자 입장에서 솔직하게 소개(왜 골랐는지, 어떤 상황에 좋은지)",
+    "content_id": "ig",
+    "track": "consumer",
+    "promo": true,
+    "product_id": 2915,
+    "posted_at": "2026-12-16T01:19:14.515Z",
+    "date_kst": "2026-12-16",
+    "slot_kst": "09:00",
+    "bio_link": "https://urdeal.kr/pass/2915?utm_source=instagram&utm_medium=social&utm_campaign=todaydeal&utm_content=ig-20261216",
+    "text": "정가 14,500원 돈가스 세트가 유어딜에선 7,500원이에요.\n버크셔 프리미엄 돈가스 1인 세트고, 전주시 덕진구 가리내10길에서 이용할 수 있어요.\n혼밥이나 가볍게 점심 해결할 때 떠올려 보셔도 좋아요. 자세한 내용은 프로필 링크에서 확인해 주세요.\n\n#전주맛집 #덕진구맛집 #돈가스"
+  },
+  {
+    "platform": "instagram_story",
+    "id": "18142628296732313",
+    "track": "consumer",
+    "series": "deal-pick",
+    "posted_at": "2026-12-16T01:19:14.515Z",
+    "date_kst": "2026-12-16"
   }
 ]
