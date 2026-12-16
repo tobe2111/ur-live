@@ -438,9 +438,7 @@ ${data.restaurantName} 사장님,
 3. 이미 유어딜에서 결제가 끝났으니 따로 결제 받지 마세요
 
 💰 정산
-사용 처리된 금액이 정산 계좌로 지급됩니다. 계좌를 아직 안 올리셨다면 아래 [정산 계좌 등록]에서 등록해 주세요.
-
-문의: 유어딜 고객센터`
+사용 처리된 금액이 정산 계좌로 지급됩니다. 계좌를 아직 안 올리셨다면 아래 [정산 계좌 등록]에서 등록해 주세요.`
     await sendTextNotice(env, cleanPhone, { tpl: 'seller_first_voucher', title: '첫 이용권 판매', text: message, sellerId: data.sellerId })
   } catch { /* graceful */ }
 }

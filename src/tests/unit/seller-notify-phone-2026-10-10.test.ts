@@ -107,7 +107,7 @@ describe('② 판매 알림 — 첫 판매 한 번(CAS) · 그 뒤 건별', () =
   it('첫 판매 문구에 옛 모델(식권·매장 전용 링크·7일 자동송금)이 없다', async () => {
     const src = readFileSync('src/features/group-buy/api/helpers.ts', 'utf8')
     const i = src.indexOf('첫 이용권이 팔렸어요')
-    const block = src.slice(i, src.indexOf('문의: 유어딜 고객센터', i))
+    const block = src.slice(i, src.indexOf("tpl: 'seller_first_voucher'", i))
     expect(i).toBeGreaterThan(0)
     expect(block).not.toMatch(/식권|7일 후|store\/stats/)
   })
