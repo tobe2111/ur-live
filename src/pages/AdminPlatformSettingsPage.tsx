@@ -86,7 +86,17 @@ const SETTINGS_FIELDS = [
  * ⚠️ 이 값들만으로는 아무 일도 일어나지 않는다 — 실제 적용은 게이트
  *   `pickup_unclaimed_policy_enabled`(기본 OFF, `/admin/system-monitoring`)가 켜져야 한다.
  */
-export const OPS_POLICY_FIELDS: Array<{ key: string; label: string; hint: string; text?: boolean }> = [
+export const OPS_POLICY_FIELDS: Array<{ key: string; label: string; hint: string; text?: boolean; wide?: boolean }> = [
+  {
+    // 📮 2026-12-16 (대표 "발송 켜기"): 알림톡 승인 목록 — 코드 곳곳에서 '어드민에 적으면 나간다'고 하는데
+    //   **적을 칸이 어느 화면에도 없었다**. 카카오 검수 21개 승인 후 켜려다 발견.
+    //   형식은 `lib/text-notice.ts` parseTemplateCodeMap — 이름만, 또는 `이름=SENS코드`, 쉼표·줄바꿈 구분.
+    key: 'alimtalk_approved_templates',
+    label: '알림톡 승인 템플릿 목록',
+    hint: '카카오 검수를 통과한 템플릿만 적는다. 형식: 우리이름=SENS코드 를 쉼표로 구분(예: voucher_issued=voucherissued). 비우거나 빠진 템플릿은 알림톡이 안 나가고 기록만 남는다 — 적는 순간 실제 발송이 시작된다',
+    text: true,
+    wide: true,
+  },
   {
     // 🎯 2026-08-12: 파일럿 매장을 정해도 **넣을 칸이 없었다**(어느 화면에도 없음).
     //   ⚠️ 반드시 `text: true` — 값이 `5,12` 형태라 위 커미션 배열에 두면 `validateSetting` 이
@@ -451,7 +461,7 @@ export default function AdminPlatformSettingsPage() {
                     placeholder="미설정"
                     autoComplete="off" name={`ops-${f.key}`} // 브라우저가 로그인 아이디를 여기 채우지 않게(2026-11-26)
                     onChange={e => setSettings(prev => ({ ...prev, [f.key]: e.target.value }))}
-                    className={settingControlCls(f.text ? 'sm:w-56' : 'sm:w-28', f.text ? '' : 'text-right')}
+                    className={settingControlCls(f.wide ? 'sm:w-[32rem]' : f.text ? 'sm:w-56' : 'sm:w-28', f.text ? '' : 'text-right')}
                   />
                 </SettingRow>
               ))}
