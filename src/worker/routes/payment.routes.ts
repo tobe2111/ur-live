@@ -950,8 +950,9 @@ paymentsRouter.get('/client-key', async (c) => {
   // 🛡️ 2026-05-24 v2: variantKey 도 server-side 진실원천 — Cloudflare env 변경 시 즉시 반영
   //   (build 재배포 불필요). 콘솔 variant 이름 바뀔 때마다 빌드 안 해도 됨.
   //   미설정 시 빈 문자열 → 클라이언트가 variantKey 안 보냄 → Toss SDK 가 'DEFAULT' 자동 사용.
-  const variantPayment = (c.env as { TOSS_VARIANT_PAYMENT?: string }).TOSS_VARIANT_PAYMENT || ''
-  const variantAgreement = (c.env as { TOSS_VARIANT_AGREEMENT?: string }).TOSS_VARIANT_AGREEMENT || ''
+  // 🌏 2026-12-16 외국인(해외 접속·외국어 브라우저)이면 해외카드 variant · 스위치 꺼짐=지금과 같음 · [UNLOCK] docs/locks/toss/2026-12-16-foreign-card-variant.md
+  const cfCountry = (c.req.raw as unknown as { cf?: { country?: string } }).cf?.country || c.req.header('CF-IPCountry') || ''
+  const picked = (await import('../utils/foreign-pay-variant')).pickTossVariants(c.env as unknown as Record<string, string | undefined>, cfCountry, c.req.header('Accept-Language'))
   c.header('Cache-Control', 'no-store, no-cache, must-revalidate, private')
   c.header('Pragma', 'no-cache')
   return c.json({
@@ -964,8 +965,9 @@ paymentsRouter.get('/client-key', async (c) => {
       key_prefix: tossKey.slice(0, 8),
       key_length: tossKey.length,
       // 🛡️ variantKey 진실원천 (server-side).
-      variant_payment: variantPayment,
-      variant_agreement: variantAgreement,
+      variant_payment: picked.payment,
+      variant_agreement: picked.agreement,
+      foreign_variant: picked.foreign,
     },
   });
 });
