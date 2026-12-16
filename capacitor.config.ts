@@ -77,6 +77,21 @@ const config: CapacitorConfig = {
     captureInput: false,
     // 🛡️ 2026-11-03: 푸시 준비 표식(위 NATIVE_PUSH_UA_MARK 설명)
     appendUserAgent: appUserAgent(ANDROID_PUSH_READY),
+    // 🛡️ 2026-12-16 (대표 결정 "광고 빼고 출시"): 안드로이드 앱 빌드에서 AdMob 을 뺀다.
+    //   AndroidManifest 에 AdMob 앱 ID(com.google.android.gms.ads.APPLICATION_ID)가 없는데 SDK 가 실리면
+    //   앱이 켜자마자 죽는다. 연결된 AdMob 계정도 비활성이라 광고가 나오지 않는다.
+    //   웹(package.json)은 그대로 — 이 목록은 `cap sync android` 에만 쓰인다.
+    //   광고를 다시 넣을 땐: AdMob 앱 ID 를 매니페스트에 넣고 아래에 '@capacitor-community/admob' 를 추가.
+    includePlugins: [
+      '@capacitor/app',
+      '@capacitor/browser',
+      '@capacitor/haptics',
+      '@capacitor/keyboard',
+      '@capacitor/push-notifications',
+      '@capacitor/share',
+      '@capacitor/splash-screen',
+      '@capacitor/status-bar',
+    ],
   },
   ios: {
     contentInset: 'automatic',

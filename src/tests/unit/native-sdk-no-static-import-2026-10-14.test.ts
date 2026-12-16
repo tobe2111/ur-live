@@ -36,7 +36,7 @@ describe('📦 Capacitor 정적 import 는 감싼 파일 하나뿐', () => {
   })
   it('보상 광고 카드는 import 없는 판정을 쓴다', () => {
     const s = readFileSync('src/components/my-page/reward-ad-card.tsx', 'utf8')
-    expect(s).toMatch(/import \{ isNativeShell \} from '@\/lib\/native-platform'/)
+    expect(s).toMatch(/import \{ isNativeShell(, hasAdMobPlugin)? \} from '@\/lib\/native-platform'/)
     expect(s).toMatch(/const isNative = isNativeShell\(\)/)
   })
 })

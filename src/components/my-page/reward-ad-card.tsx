@@ -4,7 +4,7 @@ import { Play } from 'lucide-react'
 import api from '@/lib/api'
 // 📦 2026-10-14 — `@capacitor/core` 를 정적으로 부르면 웹의 마이 첫 화면이 네이티브 SDK(capacitor 청크 5KB br)를
 //   같이 받았다(이 카드는 웹에선 렌더조차 안 하는데). 판정은 import 없는 SSOT 로 한다(`native-platform` — main.tsx 와 같은 것).
-import { isNativeShell } from '@/lib/native-platform'
+import { isNativeShell, hasAdMobPlugin } from '@/lib/native-platform'
 import { formatNumber } from '@/utils/format'
 import { alertDialog } from '@/components/ui/confirm-dialog'
 
@@ -21,14 +21,16 @@ export function RewardAdCard() {
   const [rewarded, setRewarded] = useState<number | null>(null)
   const [newBalance, setNewBalance] = useState<number | null>(null)
   const isNative = isNativeShell()
+  // 🛡️ 2026-12-16: AdMob 이 빠진 앱 빌드(안드로이드 — capacitor.config android.includePlugins)에선 카드를 숨긴다.
+  const adsReady = isNative && hasAdMobPlugin()
 
   useEffect(() => {
     // 웹은 렌더 자체를 안 하므로 상태 조회도 생략 (네이티브 전용).
-    if (!isNative) return
+    if (!isNative || !adsReady) return
     api.get('/api/points/ad-reward/status')
       .then(r => { if (r.data.success) setStatus(r.data.data) })
       .catch((e) => { if (import.meta.env.DEV) console.warn('[RewardAdCard] status fetch failed:', e) })
-  }, [isNative])
+  }, [isNative, adsReady])
 
   const showRewardedAd = useCallback(async () => {
     if (loading) return
@@ -101,6 +103,7 @@ export function RewardAdCard() {
   // 🗑️ 2026-06-17 (사용자 요청): 웹 앱 다운로드 유도 배너 제거 — 웹에선 아무것도 렌더 X (리워드 광고는 네이티브 전용).
   // 🛡️ 2026-07-02: 이 early-return 을 훅들 뒤로 이동 — 훅 앞 조건부 return 은 React Hooks 규칙 위반.
   if (!isNative) return null
+  if (!adsReady) return null
   if (!status) return null
 
   const remaining = status.dailyLimit - status.todayCount
