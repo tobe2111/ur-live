@@ -597,6 +597,29 @@
       ]
     },
     {
+      "id": "pixabay-vid-267249",
+      "kind": "video",
+      "source": "pixabay",
+      "source_id": 267249,
+      "page_url": "https://pixabay.com/videos/id-267249/",
+      "author": "Jangmose",
+      "license": "Pixabay Content License (상업 이용 가능, 출처 표기 불요)",
+      "duration": 18,
+      "w": 3840,
+      "h": 2160,
+      "tags": "seaweed soup, Korean cuisine, soup, seaweed, stone pot, simmering, steam, hot food, broth, Korean side dish, radish kimchi, banchan, restaurant, dining table, close-up, traditional food, savory, meal, black pot, bubbling",
+      "preview": "https://cdn.pixabay.com/video/2025/03/25/267249_large.jpg",
+      "query": "korean food table",
+      "tracks": [
+        "consumer",
+        "merchant"
+      ],
+      "score": 8,
+      "note": "뚝배기 미역국이 보글보글 끓는 모습이 선명하고 반찬·수저가 놓인 실제 한식당 식탁 장면이라 동네 가게 분위기와 잘 맞고, 워터마크·로고·얼굴 없이 가장자리 여백도 있어 글자 얹기 ",
+      "added_at": "2026-12-17T16:49:50.812Z",
+      "used": []
+    },
+    {
       "id": "pixabay-vid-15484",
       "kind": "video",
       "source": "pixabay",
@@ -799,12 +822,12 @@
     "audio:happy ukulele": "2026-12-16T16:03:43.356Z",
     "shop owner smartphone": "2026-12-15T17:38:10.320Z",
     "hair salon interior": "2026-12-15T17:38:10.320Z",
-    "audio:lofi chill": "2026-12-11T19:59:29.739Z",
+    "audio:lofi chill": "2026-12-17T16:49:50.812Z",
     "food photography smartphone": "2026-12-16T16:03:43.356Z",
     "woman filming video phone": "2026-12-16T16:03:43.356Z",
     "audio:cafe jazz": "2026-12-12T18:47:09.882Z",
-    "vlogger cafe": "2026-12-10T18:48:09.169Z",
-    "korean food table": "2026-12-10T18:48:09.169Z",
+    "vlogger cafe": "2026-12-17T16:49:50.812Z",
+    "korean food table": "2026-12-17T16:49:50.812Z",
     "audio:bright instrumental pop": "2026-12-13T18:15:51.073Z",
     "korean street food night": "2026-12-11T19:59:29.739Z",
     "friends eating restaurant": "2026-12-11T19:59:29.739Z",
@@ -812,7 +835,7 @@
     "seoul street night": "2026-12-12T18:47:09.882Z",
     "qr code payment phone": "2026-12-12T18:47:09.882Z"
   },
-  "updated_at": "2026-12-16T16:03:43.356Z",
+  "updated_at": "2026-12-17T16:49:50.812Z",
   "rejected": [
     "pixabay-img-5753302",
     "pixabay-img-4807317",
@@ -936,6 +959,9 @@
     "pixabay-img-10609099",
     "pixabay-vid-3625",
     "pixabay-vid-29916",
-    "pixabay-vid-51913"
+    "pixabay-vid-51913",
+    "pixabay-img-1291656",
+    "pixabay-vid-180",
+    "pixabay-vid-46989"
   ]
 }
