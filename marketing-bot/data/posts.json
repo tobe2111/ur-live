@@ -1748,5 +1748,26 @@
     "track": "merchant",
     "posted_at": "2026-12-18T03:12:13.431Z",
     "date_kst": "2026-12-18"
+  },
+  {
+    "platform": "threads",
+    "id": "18115207127618897",
+    "reply_id": "18131286484997602",
+    "topic_tag": "자영업",
+    "hook": "headline",
+    "len": "2",
+    "tformat": "list",
+    "cta": "merchant:draft",
+    "topic": "비는 시간(평일 오후)에 손님을 부르는 방법",
+    "media": "text",
+    "content_id": "th",
+    "track": "merchant",
+    "series": "owner-note",
+    "promo": false,
+    "posted_at": "2026-12-18T09:58:05.270Z",
+    "date_kst": "2026-12-18",
+    "slot_kst": "09:00",
+    "link": "https://urdeal.kr/store/new?utm_source=threads&utm_medium=social&utm_campaign=merchant-recruit&utm_content=th-20261218",
+    "text": "금요일 오후에 홀이 비면 마음이 급해지죠.\n한가한 시간대에만 쓰는 이용권을 걸어 두세요.\n할인율, 수량, 유효기간은 사장님이 정해요."
   }
 ]
