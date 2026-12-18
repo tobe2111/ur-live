@@ -974,5 +974,11 @@
     "media": "image",
     "topic_tag": "동네맛집",
     "tformat": "myth"
+  },
+  {
+    "platform": "threads",
+    "track": "merchant",
+    "skipped": "error",
+    "date_kst": "2026-12-18"
   }
 ]

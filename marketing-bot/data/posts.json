@@ -1740,5 +1740,13 @@
     "slot_kst": "21:30",
     "link": "https://urdeal.kr/pass/2915?utm_source=threads&utm_medium=social&utm_campaign=todaydeal&utm_content=th-20261216",
     "text": "돈가스 한 끼 정가가 14,500원이라고 생각하기 쉬운데, 유어딜에선 7,500원이에요. 전주시 덕진구 버크셔 프리미엄 돈가스 1인 세트. 7,000원 차이예요.\n연말 회식 앞두고 가볍게 점심 드실 때 참고하세요."
+  },
+  {
+    "platform": "threads",
+    "skipped": "error",
+    "error": "Meta POST 29196793233237833/threads_publish: {\"message\":\"Fatal\",\"code\":-1,\"type\":\"OAuthException\",\"error_subcode\":4279047,\"is_transient\":false,\"error_user_msg\":\"The post you're trying to publish has an invalid link attachment.\",\"error_user_title\":\"Invalid Link Attachment\",\"fbtrace_id\":\"AEssJmmqbh6Xz",
+    "track": "merchant",
+    "posted_at": "2026-12-18T03:12:13.431Z",
+    "date_kst": "2026-12-18"
   }
 ]
