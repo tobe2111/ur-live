@@ -167,7 +167,7 @@ staysPublicRoutes.get('/stays/:productId', cors(), publicCache(120), async (c) =
     //   seedDemoReviews 가 products.avg_rating/review_count 갱신)로 폴백 → 카드·상세 평점 일치.
     const product = await c.env.DB.prepare(
       `SELECT p.id, p.name, p.description, p.image_url, p.is_active, p.seller_id,
-              p.restaurant_name, p.images,
+              p.restaurant_name, p.images, p.detail_images,
               psi.*,
               s.name as seller_name,
               COALESCE(
@@ -189,6 +189,17 @@ staysPublicRoutes.get('/stays/:productId', cors(), publicCache(120), async (c) =
         WHERE product_id = ? AND is_active = 1
         ORDER BY base_price_weekday`
     ).bind(productId).all<Record<string, unknown>>().catch(() => ({ results: [] }))
+
+    // 🖼️ 2026-12-20 (플레이가비) — 객실 사진을 '전체 사진' 에 싣는다. 상품에는 `image_urls` 컬럼이 없어 그 이름 자리에
+    //   객실들의 사진을 모아 둔다 → 화면·서버 첫 화면이 같은 SSOT(`detailGalleryImages`)로 센다. 객실 카드 자체는 그대로.
+    try {
+      const roomPhotos: string[] = []
+      for (const r of rooms.results || []) {
+        const arr = JSON.parse(String(r.image_urls || '[]'))
+        if (Array.isArray(arr)) for (const u of arr) if (typeof u === 'string' && u) roomPhotos.push(u)
+      }
+      if (roomPhotos.length) (product as Record<string, unknown>).image_urls = JSON.stringify(roomPhotos)
+    } catch { /* 객실 사진 JSON 이 깨져도 상세는 뜬다 */ }
 
     // 🗺️ 2026-07-21 (대표 "숙소 카카오맵 연결 무조건 되게"): kakao_place_url 은 products 컬럼이
     //   아니라 product_supply_meta(컬럼 예산제) — 상세 응답에 동봉해야 StayDetailPage 미니맵이

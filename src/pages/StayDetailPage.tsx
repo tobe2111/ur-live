@@ -18,7 +18,7 @@ import { useFcfsDetail } from '@/features/group-buy/useFcfsDetail'
 import { SectionTitle, propertyTypeLabel, StayReviews, StayPolicyInfo } from './stay-detail/StayInfoSections'
 import StayRoomPicker from './stay-detail/StayRoomPicker'
 import SimilarStays from './stay-detail/SimilarStays'
-import DetailGallery from './group-buy/DetailGallery'
+import DetailGallery from './group-buy/DetailGallery'; import { detailGalleryImages, STAY_GALLERY_MAX } from '@/shared/detail-hero-image'
 import StoreShortsPill from './group-buy/StoreShortsPillLazy'
 import DetailTitleHeader from './group-buy/DetailTitleHeader'
 import DetailBreadcrumb, { stayCrumbs } from '@/components/deal/DetailBreadcrumb'
@@ -183,19 +183,8 @@ export default function StayDetailPage() {
   // 🏨 2026-10-31 공통 시설 + 객실 시설(셀러 폼은 둘을 나눠 저장한다) — 그리드는 둘을 합쳐 판정한다.
   const amenitiesArr: string[] = [...parseAmenities(stay?.amenities), ...parseAmenities((stay as { room_amenities?: string | null } | null)?.room_amenities)]
 
-  // 🖼️ 2026-07-21 (대표 "사진 3~5장"): 딜 상세와 동일 병합 — image_url + images(JSON) 중복제거.
-  const galleryImages: string[] = (() => {
-    if (!stay) return []
-    const out: string[] = []
-    if (stay.image_url) out.push(stay.image_url)
-    if (stay.images) {
-      try {
-        const arr = JSON.parse(stay.images)
-        if (Array.isArray(arr)) for (const u of arr) if (typeof u === 'string' && u) out.push(u)
-      } catch { /* not json */ }
-    }
-    return Array.from(new Set(out)).slice(0, 8)
-  })()
+  // 🖼️ 2026-12-20: 대표 사진 + 객실 사진 + 상세 이미지 — 서버 첫 화면과 **같은 함수·같은 상한**(종전엔 여기만 따로 세서 대표 사진만 나왔다).
+  const galleryImages: string[] = stay ? detailGalleryImages(stay, STAY_GALLERY_MAX) : []
   // 🖼️ 2026-08-19: 스와이프/화살표/도트 상태는 전부 `DetailGallery`(공용) 안으로 옮겼다 —
   //   숙소만 자체 갤러리를 갖고 있어서 이용권 상세 개편이 여기 안 닿던 문제의 근본 수리.
 

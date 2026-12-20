@@ -47,3 +47,10 @@
 
 ### 남은 것(대표 미승인 — 하지 말 것)
 iCal 연동 · 금·일 요일별 가격 · 상품 설명↔숙소 소개 통합 · 저장 버튼 통일 · 수수료 예시 · 앱. 사장님 "숙박권 0개" 는 사장님 화면 캡처가 있어야 판정 가능.
+
+## 4차 — 숙소 '전체 사진' 에 객실 사진·상세 이미지 (2026-12-20 현정 보고)
+
+- 원인: ① 상세 API(`stays-public.routes.ts` GET /stays/:id)가 `detail_images` 를 안 실었다 ② 객실 사진(`product_stay_rooms.image_urls`)은 손님 화면 어디서도 안 그렸다 ③ `StayDetailPage` 가 SSOT(`detailGalleryImages`) 대신 자기 병합(대표 사진만, 8장)을 썼다.
+- 수리: API 가 `p.detail_images` 를 싣고, 객실 사진을 모아 `product.image_urls` 로 실음 → 화면·서버 첫 화면이 같은 `detailGalleryImages(…, STAY_GALLERY_MAX=30)`. 순서 = 대표 → 객실 → 상세(중복 제거).
+- 가드: `stay-gallery-all-photos-2026-12-20.test.ts`(3) + 주입 3/3 빨강.
+- E4 확인법: 배포 뒤 `/stays/3126` 에서 '전체 사진 N장' 이 대표 5 + 객실 + 상세 중복 제외 장수인지.
