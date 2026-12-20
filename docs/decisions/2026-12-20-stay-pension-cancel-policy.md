@@ -23,7 +23,7 @@
 
 ## 실행 내용
 - 정책 `pension`: **한국 날짜**로 이용일 며칠 전인지 센다. 문구 SSOT `shared/stay-cancel-policy.ts`.
-- 어드민 `PUT /api/admin/stays/:id/info` · `PUT /api/admin/stays/:id/calendar-prices`(요금만, 막은 날 보존) — 감사 로그.
+- 어드민 `PUT /api/admin/stays/:id/info` · `PUT /api/admin/stays/:id/calendar-days`(요금·막기 중 준 칸만) — 감사 로그.
 - 하우스 룰 200 → 1000자.
 - 전후 값: 기존 네 정책의 환불율은 변화 없음(시험이 고정). 정책은 **취소 시점의 숙소 설정**을 읽는다(종전 구조) — 3126 은 바꾼 시점 예약 0건.
 - staging 실결제는 건너뛰었다: 80·60·40% 는 기존 50%(strict·standard)와 같은 토스 부분 취소 경로(`stayCancelAmountFor` 금액 지정)를 탄다. 새로 생긴 것은 환불율 숫자뿐이고 순수 함수로 시험했다. 첫 실제 펜션형 취소가 나면 환불 금액을 확인한다.

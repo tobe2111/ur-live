@@ -2,7 +2,7 @@
  * 🏨 어드민 숙소 대리 입력 (2026-12-20 플레이가비 세팅 문의 — 대표 *"오빠가 직접 넣어주세요"*)
  *
  *   PUT /admin/stays/:productId/info            — `product_stay_info` 칸(셀러 수정과 **같은 목록** `STAY_INFO_EDIT_FIELDS`)
- *   PUT /admin/stays/:productId/calendar-prices — 날짜별 요금만 덮는다(막은 날·남은 객실 수는 그대로 둔다)
+ *   PUT /admin/stays/:productId/calendar-days   — 날짜별 요금·막기 중 **준 칸만** 바꾼다(남은 객실 수는 그대로 둔다)
  *
  * 왜 있나: 그날 숙소 소개·시설·취소 정책·좌표를 넣을 화면이 셀러·에이전시 어디에도 없었고, 어드민에도 숙소를 고치는
  * 경로가 없어 **사장님이 보낸 정보를 아무도 페이지에 못 넣었다.** 입력칸은 같은 PR 에서 셀러 화면에 생겼다 —
@@ -55,34 +55,45 @@ adminStayEditRoutes.put('/stays/:productId/info', cors(), async (c) => {
   }
 })
 
-adminStayEditRoutes.put('/stays/:productId/calendar-prices', cors(), async (c) => {
+adminStayEditRoutes.put('/stays/:productId/calendar-days', cors(), async (c) => {
+  type Day = { date?: string; price?: number | null; is_blocked?: boolean }
   try {
     const productId = Number(c.req.param('productId'))
-    const body = await c.req.json<{ room_id?: number; prices?: Array<{ date?: string; price?: number | null }> }>().catch(() => ({} as { room_id?: number; prices?: Array<{ date?: string; price?: number | null }> }))
+    const body = await c.req.json<{ room_id?: number; days?: Day[] }>().catch(() => ({} as { room_id?: number; days?: Day[] }))
     const roomId = Number(body.room_id)
-    const prices = Array.isArray(body.prices) ? body.prices : []
-    if (!Number.isInteger(productId) || !Number.isInteger(roomId) || !prices.length) return c.json({ success: false, error: 'room_id + prices 필요' }, 400)
-    if (prices.length > 366) return c.json({ success: false, error: '한번에 최대 366일까지' }, 400)
+    const days = Array.isArray(body.days) ? body.days : []
+    if (!Number.isInteger(productId) || !Number.isInteger(roomId) || !days.length) return c.json({ success: false, error: 'room_id + days 필요' }, 400)
+    if (days.length > 366) return c.json({ success: false, error: '한번에 최대 366일까지' }, 400)
     const room = await c.env.DB.prepare('SELECT id, total_inventory FROM product_stay_rooms WHERE id = ? AND product_id = ?')
       .bind(roomId, productId).first<{ id: number; total_inventory: number }>()
     if (!room) return c.json({ success: false, error: '객실 없음' }, 404)
+    const inv = Math.max(0, Number(room.total_inventory) || 1)
     const stmts = []
-    for (const p of prices) {
-      if (!p.date || !/^\d{4}-\d{2}-\d{2}$/.test(p.date)) continue
-      const price = p.price == null ? null : Math.floor(Number(p.price))
-      if (price != null && (!Number.isFinite(price) || price < 0 || price > 10_000_000)) continue
-      // 요금만 바꾼다 — 이미 있는 줄의 남은 객실·막은 날은 건드리지 않는다.
+    for (const d of days) {
+      if (!d.date || !/^\d{4}-\d{2}-\d{2}$/.test(d.date)) continue
+      // 준 칸만 바꾼다 — 안 준 칸(남은 객실 수 · 다른 쪽 값)은 이미 있는 줄 그대로.
+      const sets: string[] = []
+      const vals: unknown[] = []
+      let price: number | null = null
+      if (d.price !== undefined) {
+        price = d.price == null ? null : Math.floor(Number(d.price))
+        if (price != null && (!Number.isFinite(price) || price < 0 || price > 10_000_000)) continue
+        sets.push('price_override = excluded.price_override')
+      }
+      if (d.is_blocked !== undefined) sets.push('is_blocked = excluded.is_blocked')
+      if (!sets.length) continue
+      vals.push(roomId, productId, d.date, inv, price, d.is_blocked ? 1 : 0)
       stmts.push(c.env.DB.prepare(
         `INSERT INTO product_stay_calendar (room_id, product_id, stay_date, available_count, price_override, is_blocked)
-         VALUES (?, ?, ?, ?, ?, 0)
-         ON CONFLICT(room_id, stay_date) DO UPDATE SET price_override = excluded.price_override`,
-      ).bind(roomId, productId, p.date, Math.max(0, Number(room.total_inventory) || 1), price))
+         VALUES (?, ?, ?, ?, ?, ?)
+         ON CONFLICT(room_id, stay_date) DO UPDATE SET ${sets.join(', ')}`,
+      ).bind(...vals))
     }
     if (!stmts.length) return c.json({ success: false, error: '유효한 날짜 없음' }, 400)
     await c.env.DB.batch(stmts)
-    await writeAuditLog(c, { action: 'admin_edit_stay_prices', targetType: 'product', targetId: String(productId), after: { room_id: roomId, days: stmts.length } })
+    await writeAuditLog(c, { action: 'admin_edit_stay_calendar', targetType: 'product', targetId: String(productId), after: { room_id: roomId, days: stmts.length } })
     return c.json({ success: true, data: { days: stmts.length } })
   } catch (err) {
-    return safeError(c, err, '날짜별 요금 저장 중 오류가 발생했습니다', '[admin-stay-edit]')
+    return safeError(c, err, '달력 저장 중 오류가 발생했습니다', '[admin-stay-edit]')
   }
 })

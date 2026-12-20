@@ -30,11 +30,19 @@ export default [
     why: '화면엔 21일 전 100% 라고 보이는데 실제 취소는 0원 환불.',
   },
   {
-    name: '[숙소 대리 입력] 요금 입력이 막은 날을 풀어 버린다',
+    name: '[숙소 대리 입력] 달력 입력이 남은 객실 수까지 덮는다',
     file: 'src/features/admin/api/admin-stays/stay-edit.ts',
-    find: 'DO UPDATE SET price_override = excluded.price_override`',
-    replace: 'DO UPDATE SET price_override = excluded.price_override, is_blocked = 0`',
+    find: "      if (d.is_blocked !== undefined) sets.push('is_blocked = excluded.is_blocked')",
+    replace: "      if (d.is_blocked !== undefined) sets.push('is_blocked = excluded.is_blocked')\n      sets.push('available_count = excluded.available_count')",
     test: TEST,
-    why: '에어비앤비 예약으로 막아 둔 날이 다시 열려 이중 예약.',
+    why: '이미 예약으로 줄어든 남은 객실 수가 객실 총수로 되돌아가 초과 예약.',
+  },
+  {
+    name: '[숙소 달력] 날짜를 다시 UTC 로 잘라 하루 밀린다',
+    file: 'src/pages/seller-product-edit/StayCalendarTab.tsx',
+    find: '    const ds = localYmd(date)\n    const cal = calMap.get(ds)',
+    replace: '    const ds = date.toISOString().slice(0, 10)\n    const cal = calMap.get(ds)',
+    test: TEST,
+    why: '12/25 를 막으면 12/24 가 막히고 12/25 손님 예약은 열린다(에어비앤비 이중 예약).',
   },
 ]

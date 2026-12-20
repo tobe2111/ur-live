@@ -24,7 +24,7 @@ import { healStayAmenities, healStayDescriptions } from './admin-stays/heal-stay
 //   자매 파일(admin-products.routes.ts new Hono<{ Bindings: Env }>)과 동일하게 전체 Env 사용.
 type Bindings = Env
 export const adminStaysRoutes = new Hono<{ Bindings: Bindings }>()
-adminStaysRoutes.route('/', adminStayEditRoutes) // 🏨 2026-12-20 숙소 대리 입력(PUT /stays/:id/info · /calendar-prices)
+adminStaysRoutes.route('/', adminStayEditRoutes) // 🏨 2026-12-20 숙소 대리 입력(PUT /stays/:id/info · /calendar-days)
 
 function safeAdminError(err: unknown, _env: Bindings): string {
   return import.meta.env.DEV ? (err as Error).message : 'Internal error'

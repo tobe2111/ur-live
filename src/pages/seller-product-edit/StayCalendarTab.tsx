@@ -28,7 +28,6 @@ export default function CalendarTab({ productId, rooms, calendar, onChanged }: {
   const room = rooms.find((r) => r.id === activeRoomId) || rooms[0]
   const today = new Date()
   const baseMonth = new Date(today.getFullYear(), today.getMonth() + monthOffset, 1)
-  const monthYear = baseMonth.toISOString().slice(0, 7) // 'YYYY-MM'
 
   // 해당 월 calendar row 인덱싱.
   const calMap = new Map<string, CalendarRow>()
@@ -41,7 +40,7 @@ export default function CalendarTab({ productId, rooms, calendar, onChanged }: {
   }
 
   function effectiveFor(date: Date) {
-    const ds = date.toISOString().slice(0, 10)
+    const ds = localYmd(date)
     const cal = calMap.get(ds)
     const edit = edits[ds]
     return {
@@ -92,7 +91,7 @@ export default function CalendarTab({ productId, rooms, calendar, onChanged }: {
     for (let d = 1; d <= daysInMonth; d++) {
       const date = new Date(baseMonth.getFullYear(), baseMonth.getMonth(), d)
       if (date < new Date(today.toDateString())) continue
-      const ds = date.toISOString().slice(0, 10)
+      const ds = localYmd(date)
       next[ds] = { ...next[ds], available_count: n }
     }
     setEdits(next)
@@ -219,3 +218,10 @@ export default function CalendarTab({ productId, rooms, calendar, onChanged }: {
   )
 }
 
+/**
+ * 달력 칸(브라우저 현지 자정)의 날짜 문자열. 🩸 2026-12-20: 종전 `toISOString().slice(0,10)` 은 UTC 로 바꿔 자르므로
+ * 한국(+9)에서는 **하루 전 날짜**가 됐다 — 12/25 를 막으면 12/24 가 막히고 12/25 손님 예약은 열려 있었다(플레이가비, 이중 예약 위험).
+ */
+export function localYmd(d: Date): string {
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
+}

@@ -15,6 +15,7 @@ import { STAY_CANCEL_POLICIES, stayCancelPolicyLabel, isStayCancelPolicy } from 
 import { STAY_USE_NOTE_MAX, cleanStayUseNote } from '@/shared/stay-sale-mode'
 import { STAY_INFO_EDIT_FIELDS } from '@/features/seller/api/stay-info-fields'
 import { parseAmenityList } from '@/pages/seller-product-edit/StayDetailsFields'
+import { localYmd } from '@/pages/seller-product-edit/StayCalendarTab'
 
 const read = (p: string) => readFileSync(p, 'utf8')
 const hoursUntil = (checkIn: string, now: number) => (new Date(checkIn).getTime() - now) / 3600000
@@ -67,8 +68,12 @@ describe('숙소 정보 칸', () => {
     expect(read('src/features/admin/api/admin-stays/stay-edit.ts')).toContain('for (const f of STAY_INFO_EDIT_FIELDS)')
     expect(read('src/features/admin/api/admin-stays.routes.ts')).toContain("adminStaysRoutes.route('/', adminStayEditRoutes)")
   })
-  it('어드민 요금 입력은 막은 날·남은 객실을 덮지 않는다', () => {
-    expect(read('src/features/admin/api/admin-stays/stay-edit.ts')).toContain('DO UPDATE SET price_override = excluded.price_override`')
+  it('어드민 달력 입력은 준 칸만 바꾼다(남은 객실 수는 안 덮는다)', () => {
+    const src = read('src/features/admin/api/admin-stays/stay-edit.ts')
+    expect(src).toContain('ON CONFLICT(room_id, stay_date) DO UPDATE SET ${sets.join(\', \')}')
+    expect(src).not.toMatch(/sets\.push\('available_count/)
+    expect(src).toContain("if (d.price !== undefined) {")
+    expect(src).toContain("if (d.is_blocked !== undefined) sets.push('is_blocked = excluded.is_blocked')")
   })
   it('시설 목록은 JSON 문자열·배열 둘 다 읽는다', () => {
     expect(parseAmenityList('["wifi","parking"]')).toEqual(['wifi', 'parking'])
@@ -78,5 +83,15 @@ describe('숙소 정보 칸', () => {
   it('하우스 룰 1000자', () => {
     expect(STAY_USE_NOTE_MAX).toBeGreaterThanOrEqual(1000)
     expect(cleanStayUseNote('가'.repeat(900))?.length).toBe(900)
+  })
+})
+
+describe('숙소 달력 날짜 — 한국에서 하루 밀리지 않는다 (2026-12-20 플레이가비 12/25 → 12/24 로 막힘)', () => {
+  it('현지 자정의 날짜를 그대로 쓴다', () => {
+    expect(localYmd(new Date(2026, 11, 25))).toBe('2026-12-25')
+    expect(localYmd(new Date(2027, 0, 1))).toBe('2027-01-01')
+  })
+  it('달력 화면에 UTC 변환으로 날짜를 자르는 코드가 없다', () => {
+    expect(read('src/pages/seller-product-edit/StayCalendarTab.tsx')).not.toMatch(/=\s*\w+\.toISOString\(\)/)
   })
 })
