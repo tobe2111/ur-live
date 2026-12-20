@@ -22,7 +22,8 @@ export const STAY_VALIDITY_OPTIONS: ReadonlyArray<{ days: number; label: string 
   { days: 90, label: '3개월' }, { days: 180, label: '6개월' }, { days: 365, label: '12개월' },
 ]
 
-export const STAY_USE_NOTE_MAX = 200
+/** 하우스 룰(이용 안내) 글자 수 — 2026-12-20 200 → 1000(플레이가비: 장박 할인·반려견 규정이 잘렸다). 열은 TEXT 라 길이 제한이 없다. */
+export const STAY_USE_NOTE_MAX = 1000
 
 export function isStaySaleMode(v: unknown): v is StaySaleMode {
   return v === 'voucher' || v === 'date' || v === 'both'

@@ -20,6 +20,7 @@ import CalendarTab from './StayCalendarTab'
 import { DateInput } from '@/components/ui/date-input'
 import { isAgencySeatToken } from '@/shared/agency-seat-token'
 import StaySaleFields from '../seller-meal-voucher/StaySaleFields'
+import StayDetailsFields, { type StayDetailsValue } from './StayDetailsFields'
 import { isStaySaleMode, resolveStaySale, type StaySaleMode } from '@/shared/stay-sale-mode'
 
 export interface StayRoom {
@@ -53,7 +54,7 @@ export interface CalendarRow {
   blocked_reason: string | null
 }
 
-interface StayInfo {
+interface StayInfo extends StayDetailsValue {
   id: number
   name: string
   property_type: string
@@ -62,7 +63,7 @@ interface StayInfo {
   region_sigungu: string
   check_in_time: string
   check_out_time: string
-  cancellation_policy: string
+  cancellation_policy: string | null
   min_nights: number
   advance_booking_days: number
   is_active: number
@@ -107,7 +108,7 @@ export default function StayManagePanel({ productId }: { productId: number }) {
         {[
           { key: 'rooms' as const, label: `객실 (${rooms.length})`, icon: <Bed className="w-4 h-4" /> },
           { key: 'calendar' as const, label: '달력', icon: <Calendar className="w-4 h-4" /> },
-          { key: 'info' as const, label: '체크인·정책', icon: <Building2 className="w-4 h-4" /> },
+          { key: 'info' as const, label: '숙소 정보·정책', icon: <Building2 className="w-4 h-4" /> },
         ].map((tb) => (
           <button key={tb.key} type="button" onClick={() => setTab(tb.key)}
             className={`px-4 py-2 text-sm font-medium border-b-2 transition-colors flex items-center gap-1.5 ${tab === tb.key ? 'border-brand text-brand-text' : 'border-transparent text-gray-500 hover:text-gray-700'}`}>
@@ -182,6 +183,8 @@ function InfoTab({ info, productId, onSaved }: { info: StayInfo; productId: numb
       </div>
       <StaySaleFields mode={saleMode} validityDays={Number(f.voucher_validity_days) || 0} note={f.house_rules || ''}
         onChange={(p) => setF({ ...f, ...(p.mode !== undefined ? { sale_mode: p.mode } : {}), ...(p.validityDays !== undefined ? { voucher_validity_days: p.validityDays } : {}), ...(p.note !== undefined ? { house_rules: p.note } : {}) })} />
+      {/* 🏨 2026-12-20 숙소 소개·부대시설·취소 정책·지도 위치 — 서버는 받는데 입력칸이 없던 넷(플레이가비 세팅 문의) */}
+      <StayDetailsFields value={f} onChange={(p) => setF({ ...f, ...p })} />
       <button
         type="button"
         onClick={save}

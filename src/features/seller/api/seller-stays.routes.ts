@@ -27,6 +27,8 @@ import { safeError } from '@/worker/utils/safe-error';
 import { intParam } from '@/shared/pagination'
 import { insertStayInfo } from './stay-info-insert'
 import { resolveStaySale, cleanStayUseNote } from '@/shared/stay-sale-mode'
+import { STAY_INFO_EDIT_FIELDS, STAY_INFO_JSON_FIELDS } from './stay-info-fields'
+import { isStayCancelPolicy } from '@/shared/stay-cancel-policy'
 
 type Bindings = { DB: D1Database; JWT_SECRET: string }
 type Vars = { sellerId?: number }
@@ -211,25 +213,16 @@ sellerStaysRoutes.put('/stays/:productId', cors(), async (c) => {
       body.sale_mode = sale.sale_mode; body.voucher_validity_days = sale.voucher_validity_days
     }
     if (body.house_rules !== undefined) body.house_rules = cleanStayUseNote(body.house_rules)
+    if (body.cancellation_policy !== undefined && !isStayCancelPolicy(body.cancellation_policy)) body.cancellation_policy = 'standard' // 환불 계산이 아는 값만
 
-    const fields = [
-      'property_type','star_rating','total_rooms','check_in_time','check_out_time',
-      'address','address_detail','postal_code','region_sido','region_sigungu',
-      'latitude','longitude','amenities','room_amenities',
-      'cancellation_policy','custom_cancellation_text','house_rules','check_in_instructions',
-      'description_full','nearby_attractions','min_nights','max_nights','advance_booking_days',
-      // 🛡️ 2026-05-18: sale_mode + voucher + referral.
-      'sale_mode','voucher_validity_days','voucher_weekday_only','voucher_weekend_only',
-      'referral_enabled','influencer_discount_pct','influencer_commission_pct',
-    ]
+    const fields = STAY_INFO_EDIT_FIELDS // 🏨 2026-12-20 어드민 대리 입력과 같은 목록(`stay-info-fields.ts`)
     const setParts: string[] = ["updated_at = datetime('now')"]
     const params: unknown[] = []
     for (const f of fields) {
       if (body[f] !== undefined) {
         setParts.push(`${f} = ?`)
         const v = body[f]
-        params.push((f === 'amenities' || f === 'room_amenities' || f === 'nearby_attractions') && typeof v !== 'string'
-          ? JSON.stringify(v) : v)
+        params.push(STAY_INFO_JSON_FIELDS.has(f) && typeof v !== 'string' ? JSON.stringify(v) : v)
       }
     }
     if (setParts.length === 1) return c.json({ success: false, error: '변경 사항 없음' }, 400)

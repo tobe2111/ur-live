@@ -17,13 +17,14 @@ import type { Env } from '@/worker/types/env'
 import { executeQuery, executeRun } from '@/worker/utils/database'
 import { writeAuditLog } from '@/worker/middleware/admin-security'
 import { rehostImageToR2 } from '@/worker/utils/rehost-image'
-import { healStayAmenities, healStayDescriptions } from './admin-stays/heal-stay-descriptions'; import { propertyTypeDesc } from '../../../shared/stay-property-type'; import { findExistingStay, mergeDuplicateDemoStays } from './admin-stays/dedupe-demo-stays'; import { demoStayOriginalPrice, healDemoStayDiscounts } from './admin-stays/demo-stay-discount' // 한 줄: 파일크기 래칫 안
+import { healStayAmenities, healStayDescriptions } from './admin-stays/heal-stay-descriptions'; import { propertyTypeDesc } from '../../../shared/stay-property-type'; import { findExistingStay, mergeDuplicateDemoStays } from './admin-stays/dedupe-demo-stays'; import { demoStayOriginalPrice, healDemoStayDiscounts } from './admin-stays/demo-stay-discount'; import { adminStayEditRoutes } from './admin-stays/stay-edit' // 한 줄: 파일크기 래칫 안
 
 // 🛡️ 2026-07-20: 데모 숙소 시드가 kakaoPlaceLookup / fetchNaverImageUrl(전체 Env 기대)를
 //   호출하는데 로컬 Bindings 가 { DB, JWT_SECRET } 로 좁아 c.env 타입 불일치(배포 차단 TS2345/2559).
 //   자매 파일(admin-products.routes.ts new Hono<{ Bindings: Env }>)과 동일하게 전체 Env 사용.
 type Bindings = Env
 export const adminStaysRoutes = new Hono<{ Bindings: Bindings }>()
+adminStaysRoutes.route('/', adminStayEditRoutes) // 🏨 2026-12-20 숙소 대리 입력(PUT /stays/:id/info · /calendar-prices)
 
 function safeAdminError(err: unknown, _env: Bindings): string {
   return import.meta.env.DEV ? (err as Error).message : 'Internal error'
