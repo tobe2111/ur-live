@@ -10,12 +10,10 @@
  * - 좌석 전환이 `bumpSeatGeneration` 을 **안 부르고** 토큰만 바꾸는 새 경로(아래 ③ 이 아는 두 경로만 본다).
  * - `'seller'` 로 시작하지 않는 키에 좌석 데이터를 담는 새 화면(지금 좌석 토큰을 쓰는 쿼리 30곳은 전부 `'seller'` 로 시작한다).
  */
-import { describe, it, expect } from 'vitest'
+import { describe, it, expect, vi } from 'vitest'
 import { readFileSync } from 'node:fs'
 import { queryClient } from '@/lib/react-query'
 import { bumpSeatGeneration } from '@/lib/seller-seat'
-
-const flush = () => new Promise((r) => setTimeout(r, 0))
 
 describe('좌석 전환 → 판매 캐시 리셋', () => {
   it('① 앞 매장의 이용권 목록이 지워진다', async () => {
@@ -23,16 +21,16 @@ describe('좌석 전환 → 판매 캐시 리셋', () => {
     queryClient.setQueryData(['seller', 'product-edit', '3123'], { id: 3123 })
     expect(queryClient.getQueryData(['seller', 'home', 'vouchers'])).toBeTruthy()
     bumpSeatGeneration()
-    await flush()
-    expect(queryClient.getQueryData(['seller', 'home', 'vouchers'])).toBeUndefined()
+    await vi.waitFor(() => expect(queryClient.getQueryData(['seller', 'home', 'vouchers'])).toBeUndefined())
     expect(queryClient.getQueryData(['seller', 'product-edit', '3123'])).toBeUndefined()
   })
 
   it('② 손님 화면 캐시는 그대로 둔다(가게를 바꿔도 손님은 같다)', async () => {
     queryClient.setQueryData(['my', 'orders'], [{ id: 1 }])
     queryClient.setQueryData(['popularSearches'], ['김밥'])
+    queryClient.setQueryData(['seller', 'probe'], 1)
     bumpSeatGeneration()
-    await flush()
+    await vi.waitFor(() => expect(queryClient.getQueryData(['seller', 'probe'])).toBeUndefined())
     expect(queryClient.getQueryData(['my', 'orders'])).toEqual([{ id: 1 }])
     expect(queryClient.getQueryData(['popularSearches'])).toEqual(['김밥'])
   })

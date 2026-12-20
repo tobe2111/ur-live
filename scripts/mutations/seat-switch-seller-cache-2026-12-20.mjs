@@ -6,9 +6,9 @@ const TEST = 'src/tests/unit/seat-switch-seller-cache-2026-12-20.test.ts'
 
 export default [
   {
-    name: '[좌석 전환] 판매 캐시 리셋 구독이 빠진다',
-    file: 'src/lib/react-query.tsx',
-    find: 'onSeatChange(() => { void resetSellerQueriesOnSeatChange().catch(() => null) })',
+    name: '[좌석 전환] 좌석 세대가 올라도 판매 캐시를 안 비운다',
+    file: 'src/lib/seller-seat.ts',
+    find: "  void import('./react-query').then((m) => m.resetSellerQueriesOnSeatChange()).catch(() => null)\n",
     replace: '',
     test: TEST,
     why: '매장을 바꿔도 앞 매장의 이용권 목록이 그대로 보인다(refetchOnMount:false).',
