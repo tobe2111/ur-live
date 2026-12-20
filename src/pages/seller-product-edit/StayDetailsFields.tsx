@@ -10,6 +10,7 @@ import api from '@/lib/api'
 import { toast } from '@/hooks/useToast'
 import StayAmenityPicker from '../seller-meal-voucher/StayAmenityPicker'
 import { STAY_CANCEL_POLICIES } from '@/shared/stay-cancel-policy'
+import { Select } from '@/components/ui/select'
 
 export interface StayDetailsValue {
   description_full?: string | null
@@ -65,9 +66,9 @@ export default function StayDetailsFields({ value, onChange }: { value: StayDeta
 
       <div>
         <label className={LABEL}>취소 정책</label>
-        <select value={value.cancellation_policy || 'standard'} onChange={(e) => onChange({ cancellation_policy: e.target.value })} className={INPUT}>
+        <Select value={value.cancellation_policy || 'standard'} onChange={(e) => onChange({ cancellation_policy: e.target.value })} className={INPUT}>
           {STAY_CANCEL_POLICIES.map((p) => <option key={p.value} value={p.value}>{p.label}</option>)}
-        </select>
+        </Select>
         <p className="mt-1 text-[12px] text-gray-500">손님이 취소하면 고른 정책대로 자동 환불돼요.</p>
         <textarea value={value.custom_cancellation_text || ''} maxLength={500} rows={2}
           onChange={(e) => onChange({ custom_cancellation_text: e.target.value })}
