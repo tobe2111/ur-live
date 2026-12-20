@@ -483,9 +483,15 @@ export default function SellerSection({ state }: { state: MyStoresState }) {
             <p className="mt-2 px-4 text-[12px] text-gray-500 dark:text-gray-400">
               매장 승인 대기 중이에요 — 승인되면 주문이 여기에 보여요.
             </p>
+          ) : work.agencyScoped ? (
+            <p className="mt-2 px-4 text-[12px] text-gray-500 dark:text-gray-400" data-agency-scoped-note>
+              에이전시로 들어와 있어 매장 주문은 사장님 화면에서만 보여요. 맡은 이용권은 대시보드에서 관리해요.
+            </p>
           ) : work.failed && (
+            /* 🩸 2026-12-20 현정 보고 — "잠시 후 다시 열어 주세요" 만으로는 무엇을 누를지 몰랐다. 바로 다시 부르는 버튼을 준다. */
             <p className="mt-2 px-4 text-[12px] text-gray-500 dark:text-gray-400">
-              목록을 불러오지 못했습니다. 잠시 후 다시 열어 주세요.
+              목록을 불러오지 못했어요.{' '}
+              <button type="button" onClick={work.refetch} className="font-medium text-brand-text underline">다시 불러오기</button>
             </p>
           )}
         </>

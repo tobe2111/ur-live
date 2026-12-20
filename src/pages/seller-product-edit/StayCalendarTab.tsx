@@ -4,7 +4,6 @@ import { promptDialog } from '@/components/ui/confirm-dialog'
 import { toast } from '@/hooks/useToast'
 import api from '@/lib/api'
 import { Calendar, Save, ChevronLeft, ChevronRight, Ban } from 'lucide-react'
-import { formatNumber } from '@/utils/format'
 import type { StayRoom, CalendarRow } from './StayManagePanel'
 
 // ─── Calendar Tab ─────────────────────────────────────────────────────────
@@ -15,6 +14,9 @@ export default function CalendarTab({ productId, rooms, calendar, onChanged }: {
   const [monthOffset, setMonthOffset] = useState(0)
   const [edits, setEdits] = useState<Record<string, { available_count?: number; price_override?: number | null; is_blocked?: boolean }>>({})
   const [saving, setSaving] = useState(false)
+  // 📱 2026-12-20 현정 보고 — 폰에는 우클릭이 없어 날짜를 막을 수 없었다. 이제 날짜를 **눌러 고르고**(여러 날 가능)
+  // 달력 아래 버튼으로 막기·풀기·가격·잔여 수를 바꾼다. PC·폰이 같은 방법이다.
+  const [selected, setSelected] = useState<string[]>([])
 
   if (rooms.length === 0) {
     return (
@@ -97,6 +99,33 @@ export default function CalendarTab({ productId, rooms, calendar, onChanged }: {
     setEdits(next)
   }
 
+  // 📱 고른 날짜에 한꺼번에 적용 — 저장 전까지는 미저장(edits)으로만 쌓인다.
+  function blockSelected() {
+    selected.forEach((ds) => updateDay(ds, { is_blocked: true }))
+    setSelected([])
+  }
+  function unblockSelected() {
+    selected.forEach((ds) => updateDay(ds, { is_blocked: false, available_count: room.total_inventory }))
+    setSelected([])
+  }
+  async function priceSelected() {
+    const v = await promptDialog({ message: `${selected.length}일의 1박 가격 (비우면 기본 가격으로 되돌림):`, prompt: { defaultValue: '' } })
+    if (v === null) return
+    if (v.trim() === '') { selected.forEach((ds) => updateDay(ds, { price_override: null })); setSelected([]); return }
+    const n = Number(v.replace(/[,\s원]/g, ''))
+    if (!Number.isFinite(n) || n < 0) { toast.error('숫자로 입력해 주세요'); return }
+    selected.forEach((ds) => updateDay(ds, { price_override: n }))
+    setSelected([])
+  }
+  async function countSelected() {
+    const v = await promptDialog({ message: `${selected.length}일의 남은 객실 수 (전체 ${room.total_inventory}개):`, prompt: { defaultValue: String(room.total_inventory) } })
+    if (v === null) return
+    const n = Number(v)
+    if (!Number.isInteger(n) || n < 0) { toast.error('0 이상의 숫자로 입력해 주세요'); return }
+    selected.forEach((ds) => updateDay(ds, { available_count: n }))
+    setSelected([])
+  }
+
   // 캘린더 그리드 (월별).
   const daysInMonth = new Date(baseMonth.getFullYear(), baseMonth.getMonth() + 1, 0).getDate()
   const firstDow = baseMonth.getDay()
@@ -112,7 +141,7 @@ export default function CalendarTab({ productId, rooms, calendar, onChanged }: {
           <button
             key={r.id}
             type="button"
-            onClick={() => { setActiveRoomId(r.id); setEdits({}) }}
+            onClick={() => { setActiveRoomId(r.id); setEdits({}); setSelected([]) }}
             className={`px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap ${
               activeRoomId === r.id ? 'bg-brand-tint text-brand-text' : 'bg-white text-gray-700 border border-gray-200 hover:border-gray-300'
             }`}
@@ -124,14 +153,14 @@ export default function CalendarTab({ productId, rooms, calendar, onChanged }: {
 
       {/* Month navigation + actions */}
       <div className="flex items-center justify-between bg-white rounded-xl border border-gray-200 p-3">
-        <button type="button" onClick={() => setMonthOffset((o) => o - 1)} disabled={monthOffset <= 0} className="p-1.5 rounded hover:bg-gray-100 disabled:opacity-30">
+        <button type="button" onClick={() => { setMonthOffset((o) => o - 1); setSelected([]) }} disabled={monthOffset <= 0} className="p-1.5 rounded hover:bg-gray-100 disabled:opacity-30">
           <ChevronLeft className="w-4 h-4" />
         </button>
         <p className="text-sm font-bold text-gray-900">
           {baseMonth.getFullYear()}년 {baseMonth.getMonth() + 1}월
           {Object.keys(edits).length > 0 && <span className="text-xs text-gray-700 ml-2">· 미저장 {Object.keys(edits).length}일</span>}
         </p>
-        <button type="button" onClick={() => setMonthOffset((o) => o + 1)} className="p-1.5 rounded hover:bg-gray-100">
+        <button type="button" onClick={() => { setMonthOffset((o) => o + 1); setSelected([]) }} className="p-1.5 rounded hover:bg-gray-100">
           <ChevronRight className="w-4 h-4" />
         </button>
       </div>
@@ -159,35 +188,20 @@ export default function CalendarTab({ productId, rooms, calendar, onChanged }: {
             const eff = effectiveFor(cell)
             const price = eff.price_override ?? priceFor(cell)
             const isWeekend = cell.getDay() === 5 || cell.getDay() === 6
+            const isSelected = selected.includes(eff.ds)
             return (
               <button
                 key={i}
                 type="button"
                 disabled={past}
-                onClick={async () => {
+                aria-pressed={isSelected}
+                onClick={() => {
                   if (past) return
-                  const ds = eff.ds
-                  const cur = effectiveFor(cell)
-                  // 클릭 사이클: 가용 → 차단 → 가용 복귀.
-                  if (cur.is_blocked) {
-                    updateDay(ds, { is_blocked: false, available_count: room.total_inventory })
-                  } else {
-                    const newPrice = (await promptDialog({ message: `${ds} 가격 (비워두면 ${isWeekend ? '주말' : '평일'} ${formatNumber(priceFor(cell))}원), 잔여 수 / 차단:`, prompt: { defaultValue: String(price) } }))
-                    if (newPrice === null) return
-                    if (newPrice === '') updateDay(ds, { price_override: null })
-                    else {
-                      const n = Number(newPrice)
-                      if (Number.isFinite(n) && n >= 0) updateDay(ds, { price_override: n })
-                    }
-                  }
-                }}
-                onContextMenu={(e) => {
-                  e.preventDefault()
-                  if (past) return
-                  updateDay(eff.ds, { is_blocked: !eff.is_blocked })
+                  setSelected((cur) => cur.includes(eff.ds) ? cur.filter((d) => d !== eff.ds) : [...cur, eff.ds])
                 }}
                 className={`aspect-[3/4] rounded-lg text-left p-1 border transition-all ${
                   past ? 'bg-gray-50 border-gray-100 text-gray-300 cursor-not-allowed' :
+                  isSelected ? 'bg-brand-tint border-brand ring-1 ring-brand' :
                   eff.is_blocked ? 'bg-white border-rule hover:bg-gray-100' :
                   eff.hasEdit ? 'bg-white border-rule hover:bg-gray-100' :
                   'bg-white border-gray-200 hover:border-rule'
@@ -210,9 +224,35 @@ export default function CalendarTab({ productId, rooms, calendar, onChanged }: {
             )
           })}
         </div>
-        <p className="text-[10px] text-gray-400 mt-2 px-1">
-          ※ 좌클릭 = 가격/잔여 수정 · 우클릭 = 차단/해제 토글
-        </p>
+        {selected.length === 0 ? (
+          <p className="text-[12px] text-gray-500 mt-2 px-1">
+            날짜를 눌러 고르세요. 여러 날을 한 번에 고를 수 있어요.
+          </p>
+        ) : (
+          <div className="mt-3 border-t border-gray-100 pt-3">
+            <p className="text-[12px] font-semibold text-gray-900 mb-2">
+              {selected.length === 1 ? selected[0] : `${selected.length}일 고름`}
+            </p>
+            <div className="grid grid-cols-2 gap-2">
+              <button type="button" onClick={blockSelected} className="ur-btn ur-btn-sm ur-btn-secondary inline-flex items-center justify-center gap-1">
+                <Ban className="w-3 h-3" /> 막기
+              </button>
+              <button type="button" onClick={unblockSelected} className="ur-btn ur-btn-sm ur-btn-secondary">
+                막기 풀기
+              </button>
+              <button type="button" onClick={priceSelected} className="ur-btn ur-btn-sm ur-btn-secondary">
+                가격 바꾸기
+              </button>
+              <button type="button" onClick={countSelected} className="ur-btn ur-btn-sm ur-btn-secondary">
+                남은 객실 수
+              </button>
+            </div>
+            <button type="button" onClick={() => setSelected([])} className="mt-2 text-[12px] text-gray-500 underline">
+              고른 날짜 지우기
+            </button>
+          </div>
+        )}
+        <p className="text-[12px] text-gray-500 mt-2 px-1">바꾼 뒤 위의 <b>저장</b>을 눌러야 손님 화면에 반영돼요.</p>
       </div>
     </div>
   )

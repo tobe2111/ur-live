@@ -183,7 +183,7 @@ export default function PaymentCompleteTicket({ productId, qty, amount, dealUsed
         {!stay && issued?.code && <Suspense fallback={null}><CallBookingBlock code={issued.code} className="ur-pc-notes mt-5" /></Suspense>}
         <div className="ur-pc-notes mt-5 mb-8">
           <TicketNotes items={stay ? [
-            '체크인할 때 프런트에 QR 을 보여 주세요. 휴대폰이 없으면 예약자 이름을 말해도 돼요.',
+            '체크인할 때 숙소에 QR 을 보여 주세요. 무인 숙소거나 휴대폰이 없으면 숙소가 예약자 이름으로 체크인해요.',
             '예약 취소는 내 숙소 예약에서 해요. 날짜에 따라 환불 금액이 달라요.',
           ] : [
             t('passBuy.noteUseQr', { defaultValue: '매장에서 QR 또는 코드로 사용해요.' }),

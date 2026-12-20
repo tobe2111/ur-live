@@ -17,11 +17,11 @@ describe('숙소 이용 방법 · 결제 완료 움직임', () => {
   it('① 상세에 이용권과 같은 이용 방법 부품(숙소판)', () => {
     const page = read('src/pages/StayDetailPage.tsx')
     expect(page).toContain('<RedeemHowTo steps={STAY_STEPS} fallbackLabel={STAY_FALLBACK_LABEL} fallback={STAY_REDEEM_FALLBACK} />')
-    expect(read('src/pages/stay-detail/stay-howto.ts')).toContain("{ n: '2', t: '프런트에 보여주기', d: '직원이 스캔해요' }")
+    expect(read('src/pages/stay-detail/stay-howto.ts')).toContain("{ n: '2', t: '숙소에 보여주기', d: '사장님·직원이 스캔해요' }")
     expect(read('src/pages/group-buy/RedeemHowTo.tsx')).toContain('{steps.map(({ n, t, d }, i) => (')
   })
   it('② 예약자 이름 → 사장님 체크인이 이용권 사용 처리까지', () => {
-    expect(read('src/pages/stay-detail/stay-howto.ts')).toContain('예약자 이름을 말해도 돼요')
+    expect(read('src/pages/stay-detail/stay-howto.ts')).toContain('예약자 이름으로 체크인하면 사용 처리까지 끝나요')
     expect(read('src/features/seller/api/seller-stays.routes.ts')).toContain("if (targetStatus === 'checked_in') await (await import('../../group-buy/api/stay-voucher-unify')).settleStayVoucherAfterManual(")
     expect(read('src/features/group-buy/api/stay-voucher-unify.ts')).toContain("path: 'seller_scan', waitUntil: opts.waitUntil, stayAfterManual: true")
   })

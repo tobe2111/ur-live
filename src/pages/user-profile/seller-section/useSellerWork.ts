@@ -68,6 +68,11 @@ export interface SellerWorkState {
   failed: boolean
   /** 🪑 좌석은 유효한데 **매장이 아직 승인 전**(서버 403 `SELLER_PENDING_APPROVAL`). 실패가 아니다. */
   pendingApproval: boolean
+  /**
+   * 🏢 에이전시 좌석이라 매장 전체 주문이 **일부러 닫혀 있다**(서버 403 `AGENCY_SCOPE` — `agency-product-scope`). 실패가 아니다.
+   * 🩸 2026-12-20 현정 보고 — 종전엔 이것도 "목록을 불러오지 못했습니다" 로 보여 고장인 줄 알았다.
+   */
+  agencyScoped: boolean
   /** 지금 처리 중인 주문번호 · 상품 id (버튼 잠금용) */
   busyOrder: string | null
   busyProduct: number | null
@@ -103,6 +108,7 @@ export function useSellerWork(
   const [loading, setLoading] = useState(false)
   const [failed, setFailed] = useState(false)
   const [pendingApproval, setPendingApproval] = useState(false)
+  const [agencyScoped, setAgencyScoped] = useState(false)
   const [busyOrder, setBusyOrder] = useState<string | null>(null)
   const [busyProduct, setBusyProduct] = useState<number | null>(null)
   const alive = useRef(true)
@@ -131,6 +137,9 @@ export function useSellerWork(
         (r as { status?: number; data?: { code?: string } } | null)?.data?.code === 'SELLER_PENDING_APPROVAL'
       if (isPending(oRes) || isPending(pRes)) { setPendingApproval(true); setFailed(false); setLoading(false); return }
       setPendingApproval(false)
+      const isAgencyScope = (r: unknown) => (r as { data?: { code?: string } } | null)?.data?.code === 'AGENCY_SCOPE'
+      if (isAgencyScope(oRes)) { setAgencyScoped(true); setOrders([]); setFailed(false); setLoading(false); return }
+      setAgencyScoped(false)
       // 🔴 상품을 안 받는 화면(첫 화면)에서는 `pRes` 가 늘 null 이다 — 그걸 실패로 세면
       //   주문이 멀쩡히 와도 "불러오지 못했습니다" 가 뜬다. 받은 것만으로 판정한다.
       const asked = withProducts ? [oRes, pRes] : [oRes]
@@ -201,5 +210,5 @@ export function useSellerWork(
     } catch { return false } finally { if (alive.current) setBusyProduct(null) }
   }), [guarded])
 
-  return { orders, products, loading, failed, pendingApproval, busyOrder, busyProduct, confirmOrder, toggleProduct, refetch: load }
+  return { orders, products, loading, failed, pendingApproval, agencyScoped, busyOrder, busyProduct, confirmOrder, toggleProduct, refetch: load }
 }

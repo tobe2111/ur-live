@@ -303,8 +303,7 @@ export default function SellerProductEditPage() {
               <p>{error}</p>
             </div>
           </div>
-        )}
-
+        )}{/* 🏨 2026-12-20 현정 보고 — 숙소는 객실·달력·정책이 본론이라 맨 위로(아래 일반 칸은 공통 정보). */}{formData.category === 'stay_voucher' && <Suspense fallback={null}><StayManagePanel productId={Number(id)} /></Suspense>}
         {/* Form */}
         <form id={EDIT_FORM_ID} onSubmit={handleSubmit} className="rounded-[var(--dash-radius,16px)] border border-rule bg-white border p-6 space-y-6">
           {/* Product Name */}
@@ -570,14 +569,14 @@ export default function SellerProductEditPage() {
             </label>
           </div>
 
-          {/* Product Options */}
-          <div className="bg-white p-6 rounded-lg border border-gray-200">
+          {/* Product Options — 🎫 이용권·숙소엔 색상·사이즈 옵션이 없다(2026-12-20 현정 보고). 이미 옵션이 있는 옛 상품은 그대로 보인다. */}
+          {(!isVoucherCategory(formData.category) || productOptions.length > 0) && <div className="bg-white p-6 rounded-lg border border-gray-200">
             <ProductOptionForm
               options={productOptions}
               onChange={setProductOptions}
               disabled={submitting}
             />
-          </div>
+          </div>}
 
           {/* Help Text */}
           <div className="pt-4 border-t">
@@ -593,7 +592,7 @@ export default function SellerProductEditPage() {
               </div>
             </div>
           </div>
-        </form>{formData.category === 'stay_voucher' && <div className="mt-6"><Suspense fallback={null}><StayManagePanel productId={Number(id)} /></Suspense></div>}{id && isShippingDealProduct({ category: formData.category }) && <div className="mt-6"><Suspense fallback={null}><ShippingDealPanel productId={Number(id)} listPrice={Number(formData.price) || 0} /></Suspense></div>}{id && <div className="mt-6"><Suspense fallback={null}><SearchVisibilityPanel productId={Number(id)} /></Suspense></div>}
+        </form>{id && isShippingDealProduct({ category: formData.category }) && <div className="mt-6"><Suspense fallback={null}><ShippingDealPanel productId={Number(id)} listPrice={Number(formData.price) || 0} /></Suspense></div>}{id && <div className="mt-6"><Suspense fallback={null}><SearchVisibilityPanel productId={Number(id)} /></Suspense></div>}
       </div>
     </SellerLayout>
   )

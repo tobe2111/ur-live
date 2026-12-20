@@ -42,6 +42,7 @@ import { useStoreInfo, type StoreInfoForm } from './seller-store-info/useStoreIn
 import StorePreviewCard from './seller-store-info/StorePreviewCard'
 import ImageField from './seller-store-info/ImageField'
 import { kakaoPlaceUrlFromId } from '@/shared/kakao-place-url'
+import { isAgencySeatToken } from '@/shared/agency-seat-token'
 
 const INPUT = 'w-full min-h-[40px] rounded-lg border border-rule px-3 py-2 text-sm text-gray-900 placeholder:text-gray-400'
 
@@ -58,7 +59,10 @@ export default function SellerStoreInfoPage() {
     return Number.isFinite(ls) && ls > 0 ? ls : null
   }, [sp])
 
-  const { form, set, loading, loadError, saving, dirty, storeDirty, save, productCount, category } = useStoreInfo(sellerId)
+  // 🏢 2026-12-20 현정 보고 — 에이전시 좌석은 매장 정보·유어샵 소개를 **서버가 일부러 막는다**(사장님 몫, `agency-product-scope`).
+  //   종전엔 그대로 불러 403 을 받고 "업체 정보를 불러오지 못했습니다" 라는 고장처럼 보이는 문구를 띄웠다. 이제 부르지 않고 이유를 말한다.
+  const agencySeat = useMemo(() => typeof window !== 'undefined' && isAgencySeatToken(localStorage.getItem('seller_token')), [])
+  const { form, set, loading, loadError, saving, dirty, storeDirty, save, productCount, category } = useStoreInfo(agencySeat ? null : sellerId)
   const [showMap, setShowMap] = useState(false)
   const KAKAO_JS_KEY = import.meta.env?.VITE_KAKAO_JAVASCRIPT_KEY || ''
 
@@ -95,6 +99,22 @@ export default function SellerStoreInfoPage() {
   const saveLabel = saving ? '저장 중…'
     : productCount > 0 && storeDirty ? `저장 (이용권 ${productCount}개 반영)`
     : '저장'
+
+  if (agencySeat) {
+    return (
+      <SellerLayout title="업체 정보">
+        <div className="mx-auto max-w-5xl" data-agency-store-info-note>
+          <DashboardCard>
+            <p className="text-sm font-semibold text-gray-900">업체 정보는 사장님 계정에서 바꿀 수 있어요</p>
+            <p className="mt-1 text-sm text-gray-600">
+              에이전시는 맡은 이용권만 관리해요. 매장 주소·전화·소개를 바꿔야 하면 사장님께 부탁해 주세요.{' '}
+              <Link to="/seller/products" className="font-semibold text-brand-text underline">맡은 이용권 보기</Link>
+            </p>
+          </DashboardCard>
+        </div>
+      </SellerLayout>
+    )
+  }
 
   if (!sellerId) {
     return (
