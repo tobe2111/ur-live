@@ -143,7 +143,7 @@ staysPublicRoutes.get('/stays/my-bookings', cors(), async (c) => {
 
     // 🛡️ 2026-05-18: voucher 모드는 check_in_date 가 NULL — created_at 으로 fallback.
     const rows = await c.env.DB.prepare(
-      `SELECT b.*, p.name as product_name, r.name as room_name, p.image_url, p.restaurant_phone as store_phone
+      `SELECT b.*, p.name as product_name, r.name as room_name, p.image_url, p.restaurant_phone as store_phone, (SELECT s.kakao_chat_url FROM sellers s WHERE s.id = p.seller_id) as store_kakao_chat
          FROM stay_bookings b
          LEFT JOIN products p ON p.id = b.product_id
          LEFT JOIN product_stay_rooms r ON r.id = b.room_id

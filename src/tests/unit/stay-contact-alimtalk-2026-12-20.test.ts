@@ -9,7 +9,7 @@
  * - 알림톡이 실제로 도착하는지(SENS·카카오 쪽) · 매장 번호가 유선이면 알림톡은 건너뛴다(`pickNotifyPhone`).
  */
 import { describe, it, expect } from 'vitest'
-import { stayBookingContactOpen } from '@/pages/my-stays/StayVoucherContact'
+import { stayBookingContactOpen, kakaoChatHref } from '@/pages/my-stays/StayVoucherContact'
 import { readCode } from '../helpers/source-text'
 
 describe('숙소 예약 연락 흐름', () => {
@@ -30,5 +30,14 @@ describe('숙소 예약 연락 흐름', () => {
   it('③ 내 숙소 예약의 날짜 예약 줄에 연락 버튼이 붙어 있다', () => {
     const s = readCode('src/pages/MyStaysPage.tsx')
     expect(s).toContain('{stayBookingContactOpen(b.status, b.check_out_date) && <StayBookingContact phone={b.store_phone}')
+  })
+  it('④ 카카오톡 채널·오픈채팅 링크는 카카오 주소만 버튼이 된다', () => {
+    expect(kakaoChatHref('http://pf.kakao.com/_abc')).toBe('http://pf.kakao.com/_abc')
+    expect(kakaoChatHref('https://open.kakao.com/o/sXyZ')).toBe('https://open.kakao.com/o/sXyZ')
+    expect(kakaoChatHref('https://evil.example.com/kakao.com')).toBe('')
+    expect(kakaoChatHref('javascript:alert(1)')).toBe('')
+    expect(kakaoChatHref(null)).toBe('')
+    expect(readCode('src/features/group-buy/api/stays-public.routes.ts')).toContain('(SELECT s.kakao_chat_url FROM sellers s WHERE s.id = p.seller_id) as store_kakao_chat')
+    expect(readCode('src/pages/MyStaysPage.tsx')).toContain('checkIn={b.check_in_date} kakao={b.store_kakao_chat} />')
   })
 })

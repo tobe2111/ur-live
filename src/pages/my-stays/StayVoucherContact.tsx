@@ -11,6 +11,20 @@ export function telDigits(phone: string | null | undefined): string {
   return (phone || '').replace(/[^0-9+]/g, '')
 }
 
+/**
+ * 💬 2026-12-20 대표 *"고객이 결제하면 그 매장의 카카오 채팅 링크로나 할 수 있도록"* — 사장님이 업체 정보에 넣은
+ *   카카오톡 채널·오픈채팅 링크(`sellers.kakao_chat_url`). 카카오 주소만 버튼으로 만든다(아무 주소나 손님 화면에 걸지 않는다).
+ */
+export function kakaoChatHref(url: string | null | undefined): string {
+  try {
+    const u = new URL(String(url || ''))
+    if (u.protocol !== 'https:' && u.protocol !== 'http:') return ''
+    return /(^|\.)kakao\.com$|(^|\.)kakaocorp\.com$/i.test(u.hostname) ? u.toString() : ''
+  } catch { return '' }
+}
+
+const KAKAO_BTN = 'h-9 px-4 inline-flex items-center rounded-full bg-gray-100 dark:bg-white/[0.06] text-gray-900 dark:text-white text-[13px] font-medium'
+
 /** 문자 앱에 미리 채울 문구 — 코드가 있으면 같이 적는다. `?&body=` 는 iOS·안드로이드 양쪽에서 열린다. */
 export function smsHref(phone: string, productName: string, code: string | null | undefined): string {
   const body = `유어딜에서 '${productName}' 숙소 이용권을 구매했어요.${code ? ` 이용권 코드 ${code}.` : ''} 희망 날짜: `
@@ -26,12 +40,14 @@ export function stayVoucherExpired(expiresAt: string | null | undefined, now: nu
   return !!d && d.getTime() < now
 }
 
-export default function StayVoucherContact({ phone, productName, code }: {
+export default function StayVoucherContact({ phone, productName, code, kakao }: {
   phone: string | null | undefined
   productName: string
   code: string | null | undefined
+  kakao?: string | null
 }) {
   const tel = telDigits(phone)
+  const chat = kakaoChatHref(kakao)
   return (
     <div className="mt-2" data-stay-voucher-contact>
       {code && (
@@ -45,6 +61,7 @@ export default function StayVoucherContact({ phone, productName, code }: {
           <div className="mt-2 flex gap-2">
             <a href={`tel:${tel}`} className="h-9 px-4 inline-flex items-center rounded-full bg-brand text-white text-[13px] font-medium">전화하기</a>
             <a href={smsHref(tel, productName, code)} className="h-9 px-4 inline-flex items-center rounded-full bg-gray-100 dark:bg-white/[0.06] text-gray-900 dark:text-white text-[13px] font-medium">문자 보내기</a>
+            {chat && <a href={chat} target="_blank" rel="noopener noreferrer" className={KAKAO_BTN}>카톡 문의</a>}
           </div>
         </>
       ) : (
@@ -65,16 +82,18 @@ export function stayBookingContactOpen(status: string | null | undefined, checkO
   return Number.isFinite(end) && end > 0 ? now <= end : status === 'confirmed'
 }
 
-export function StayBookingContact({ phone, productName, checkIn }: { phone: string | null | undefined; productName: string; checkIn: string | null | undefined }) {
+export function StayBookingContact({ phone, productName, checkIn, kakao }: { phone: string | null | undefined; productName: string; checkIn: string | null | undefined; kakao?: string | null }) {
   const tel = telDigits(phone)
-  if (!tel) return null
+  const chat = kakaoChatHref(kakao)
+  if (!tel && !chat) return null
   const body = `유어딜에서 '${productName}'${checkIn ? ` ${checkIn}` : ''} 예약한 손님이에요. 요청: `
   return (
     <div className="mt-2" data-stay-booking-contact>
       <p className="text-[12px] text-gray-500 dark:text-gray-400">바베큐 같은 추가 요청이나 문의는 숙소에 바로 연락하세요.</p>
       <div className="mt-2 flex gap-2">
-        <a href={`tel:${tel}`} className="h-9 px-4 inline-flex items-center rounded-full bg-brand text-white text-[13px] font-medium">전화하기</a>
-        <a href={`sms:${tel}?&body=${encodeURIComponent(body)}`} className="h-9 px-4 inline-flex items-center rounded-full bg-gray-100 dark:bg-white/[0.06] text-gray-900 dark:text-white text-[13px] font-medium">문자 보내기</a>
+        {tel && <a href={`tel:${tel}`} className="h-9 px-4 inline-flex items-center rounded-full bg-brand text-white text-[13px] font-medium">전화하기</a>}
+        {tel && <a href={`sms:${tel}?&body=${encodeURIComponent(body)}`} className="h-9 px-4 inline-flex items-center rounded-full bg-gray-100 dark:bg-white/[0.06] text-gray-900 dark:text-white text-[13px] font-medium">문자 보내기</a>}
+        {chat && <a href={chat} target="_blank" rel="noopener noreferrer" className={KAKAO_BTN}>카톡 문의</a>}
       </div>
     </div>
   )

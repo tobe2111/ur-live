@@ -124,7 +124,7 @@ export default function MyStaysPage() {
                       {b.sale_mode === 'voucher' ? (
                         <>
                           <VoucherInfo booking={b} />
-                          {b.status === 'confirmed' && !b.voucher_used_at && !stayVoucherExpired(b.voucher_expires_at) && <StayVoucherContact phone={b.store_phone} productName={b.product_name} code={b.check_in_code} />}
+                          {b.status === 'confirmed' && !b.voucher_used_at && !stayVoucherExpired(b.voucher_expires_at) && <StayVoucherContact phone={b.store_phone} productName={b.product_name} code={b.check_in_code} kakao={b.store_kakao_chat} />}
                         </>
                       ) : (<>
                         <div className="flex items-center gap-1 text-[12px] text-gray-700 dark:text-gray-300 mt-1">
@@ -132,7 +132,7 @@ export default function MyStaysPage() {
                           <span>{b.check_in_date} ~ {b.check_out_date}</span>
                           <span className="text-gray-400 dark:text-gray-500">({b.nights}박 · {b.guest_count}명)</span>
                         </div>
-                        {stayBookingContactOpen(b.status, b.check_out_date) && <StayBookingContact phone={b.store_phone} productName={b.product_name} checkIn={b.check_in_date} />}
+                        {stayBookingContactOpen(b.status, b.check_out_date) && <StayBookingContact phone={b.store_phone} productName={b.product_name} checkIn={b.check_in_date} kakao={b.store_kakao_chat} />}
                       </>)}
                       {b.voucher_code && b.voucher_status === 'unused' && b.status === 'confirmed' ? (
                         <Link to="/my-vouchers" className="mt-2 inline-flex items-center gap-1 h-9 px-3 rounded-full bg-brand text-white text-[13px] font-medium">

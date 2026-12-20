@@ -29,4 +29,12 @@ export default [
     test: TEST,
     why: '날짜 지정 예약 손님이 숙소에 연락할 버튼이 다시 없어진다.',
   },
+  {
+    name: '[숙소 연락] 아무 주소나 카톡 버튼이 된다',
+    file: 'src/pages/my-stays/StayVoucherContact.tsx',
+    find: "return /(^|\\.)kakao\\.com$|(^|\\.)kakaocorp\\.com$/i.test(u.hostname) ? u.toString() : ''",
+    replace: "return u.toString()",
+    test: TEST,
+    why: '사장님이 넣은 아무 링크(피싱 포함)가 손님 화면 버튼이 된다.',
+  },
 ]

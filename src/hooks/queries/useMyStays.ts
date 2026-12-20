@@ -33,6 +33,8 @@ export interface MyBooking {
   voucher_used_at?: string | null
   /** 🏨 2026-11-24 매장 전화(먼저 산 숙소 이용권의 날짜 잡기 버튼용). */
   store_phone?: string | null
+  /** 💬 2026-12-20 매장 카카오톡 채널·오픈채팅 링크(sellers.kakao_chat_url) — 손님 연락 버튼. */
+  store_kakao_chat?: string | null
 }
 
 const CACHE_KEY = 'my-stays'
