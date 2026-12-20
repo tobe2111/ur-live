@@ -93,3 +93,12 @@ export function normalizeKakaoPlaceUrl(url: unknown): string | null {
   if (!isValidKakaoPlaceUrl(url)) return null
   return kakaoPlaceCanonicalUrl(url) ?? url.trim().replace(/^http:/, 'https:')
 }
+
+/**
+ * 📍 좌표 핀 링크(2026-12-20 플레이가비) — 카카오에 등록 안 된 장소는 이름 검색이 빈 결과라 좌표로 연다.
+ * 카카오 `link/map` 은 쉼표로 칸을 나눈다 — 이름의 쉼표는 빼야 좌표가 밀리지 않는다.
+ */
+export function kakaoPinUrl(name: string | undefined, lat: number, lng: number): string {
+  const label = (name || '위치').replace(/,/g, ' ').trim() || '위치'
+  return `https://map.kakao.com/link/map/${encodeURIComponent(label)},${lat},${lng}`
+}

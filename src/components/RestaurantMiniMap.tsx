@@ -18,7 +18,7 @@ import { PinIcon } from '@/components/icons/urdeal-icons'
 import { ExternalLink } from 'lucide-react'
 import { ensureKakaoMaps } from '@/lib/kakao-sdk'
 import { escapeHtml } from '@/shared/utils/html'
-import { normalizeKakaoPlaceUrl } from '@/shared/kakao-place-url'
+import { kakaoPinUrl, normalizeKakaoPlaceUrl } from '@/shared/kakao-place-url'
 
 declare global {
   interface Window { kakao: any }
@@ -39,9 +39,15 @@ interface Props {
    * 카카오 장소 링크는 지도 위 작은 버튼으로 남는다. 기본 false — 숙소 상세는 종전 모양 그대로.
    */
   bare?: boolean
+  /**
+   * 📍 2026-12-20 (플레이가비 *"카카오맵 버튼 누르면 '검색 결과 없음'"*) — 카카오에 **장소 등록이 안 된** 숙소는
+   *   이름+주소 검색(`link/search`)이 빈 결과다(펜션·독채는 대개 등록 전이다). 좌표가 있으면 그 자리에 핀을 꽂는
+   *   `link/map/{이름},{위도},{경도}` 로 연다. place_url 이 있으면 그게 먼저다. 식당(이용권 상세)은 2026-07-01 결정대로 검색을 유지한다.
+   */
+  pinLink?: boolean
 }
 
-export default function RestaurantMiniMap({ name, address, lat, lng, placeUrl, height = 220, bare = false }: Props) {
+export default function RestaurantMiniMap({ name, address, lat, lng, placeUrl, height = 220, bare = false, pinLink = false }: Props) {
   const containerRef = useRef<HTMLDivElement>(null)
   const mapRef = useRef<HTMLDivElement>(null)
   const mapInstance = useRef<any>(null)
@@ -174,6 +180,8 @@ export default function RestaurantMiniMap({ name, address, lat, lng, placeUrl, h
   const kakaoSearchQuery = [name, address].filter(Boolean).join(' ').trim()
   const kakaoMapUrl = normalizedPlaceUrl
     ? normalizedPlaceUrl
+    : pinLink && resolvedCoord
+    ? kakaoPinUrl(name, resolvedCoord.lat, resolvedCoord.lng)
     : kakaoSearchQuery
     ? `https://map.kakao.com/link/search/${encodeURIComponent(kakaoSearchQuery)}`
     : resolvedCoord
