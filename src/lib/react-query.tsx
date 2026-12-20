@@ -46,6 +46,26 @@ export const queryClient = new QueryClient({
   },
 })
 
+/**
+ * 🪑 2026-12-20 — **가게를 바꾸면 판매 화면 캐시를 버린다.**
+ *
+ * 판매 화면 캐시 키는 `['seller', …]` 인데 **매장 id 가 없다**(`['seller','home','vouchers']` 등). 좌석 토큰이
+ * 매장을 고르기 때문이다. 그런데 위 기본값이 `refetchOnMount: false` 라, 매장을 바꿔도 같은 키에 남은
+ * **앞 매장의 목록**이 그대로 다시 쓰인다(gcTime 1시간 동안).
+ * 🩸 실제 신고: 에이전시 직원이 휴일도 부산점 이용권 관리를 열었다 닫고 플레이가비로 바꿔 다시 열었더니
+ *   **휴일도 이용권이 보였다**. 새로고침하면 맞게 나와서 "가끔 엇갈린다" 로 보였다.
+ *
+ * 좌석 전환은 언제나 세대를 올린다(`switchSeat` · `enterAgencyStore` → `bumpSeatGeneration`). 그 함수가 이걸
+ * **동적으로** 불러 판매 캐시를 리셋한다 — 떠 있는 화면은 새 좌석으로 다시 받고, 안 떠 있는 화면은 비워 둔다.
+ * ⚠️ 여기서 `onSeatChange` 를 정적으로 구독하지 않는다 — 그러면 모든 첫 화면이 좌석 모듈을 실행한다
+ *   (`check-exec-cost` 가 에이전시 콘솔 +4.1KB 로 잡았다).
+ * ⚠️ 판매 캐시가 아닌 것(손님 화면)은 건드리지 않는다 — 가게를 바꿔도 손님 정보는 같다.
+ */
+export const SELLER_QUERY_ROOT = 'seller'
+export function resetSellerQueriesOnSeatChange(): Promise<void> {
+  return queryClient.resetQueries({ queryKey: [SELLER_QUERY_ROOT] })
+}
+
 interface QueryProviderProps {
   children: ReactNode
 }

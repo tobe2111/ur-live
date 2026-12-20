@@ -412,6 +412,7 @@ export default function StayDetailPage() {
                 lat={stay.latitude}
                 lng={stay.longitude}
                 placeUrl={stay.kakao_place_url}
+                pinLink
               />
               </div>
             </Suspense>

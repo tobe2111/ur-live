@@ -141,6 +141,9 @@ export function bumpSeatGeneration(): void {
   for (const fn of [...listeners]) {
     try { fn() } catch { /* 한 구독자의 실패가 나머지를 막지 않는다 */ }
   }
+  // 🪑 2026-12-20 판매 캐시(`['seller', …]` — 매장 id 없는 키)를 버린다. 안 버리면 앞 매장 목록이 다시 쓰인다
+  //   (플레이가비를 골랐는데 휴일도 이용권이 보였다). 동적 import — 그 모듈은 앱이 이미 들고 있어 요청이 늘지 않는다.
+  void import('./react-query').then((m) => m.resetSellerQueriesOnSeatChange()).catch(() => null)
 }
 
 /**
