@@ -10,6 +10,7 @@
  *   채울 수 있지만, 더 돌려준 것은 되돌릴 수 없다.
  */
 import type { D1Database } from '@cloudflare/workers-types'
+import { stayPensionRefundRate } from '../../../shared/stay-cancel-policy'
 
 export function stayIsSoleBooking(siblingCount: number | null | undefined): boolean {
   return Number(siblingCount) === 1
@@ -53,6 +54,8 @@ export function stayVoucherExpiredUnused(b: CancelBooking, now: number = Date.no
  * 취소 환불율(0~1). 2026-11-25 에 `stays-public.routes.ts` 취소 분기에서 **계산 그대로** 옮겼다(그 파일이 크기 동결값에 붙어 있다).
  *   숙박권(날짜 없음): 미사용 · 미만료면 100%, 아니면 0 — 날짜가 없어 임박 취소 손실 개념이 없고 달력도 안 쓴다.
  *   날짜 예약: flexible 24시간 전 100% · standard 48시간 전 100% / 24시간 전 50% · strict 72시간 전 50% · non_refundable 0.
+ *   pension(2026-12-20): **한국 날짜로** 이용일 며칠 전인지 — 21일 100% · 16일 80% · 11일 60% · 6일 40% · 그 안은 0.
+ *     `check_in_date` 는 UTC 자정으로 읽히므로(호출부 `new Date(YYYY-MM-DD)`) 시각 차로 날짜를 세면 KST 새벽에 하루 어긋난다.
  */
 export function stayCancelRefundRate(b: CancelBooking, policy: string, hoursUntilCheckIn: number, now: number = Date.now()): number {
   if (b.sale_mode === 'voucher') {
@@ -62,5 +65,10 @@ export function stayCancelRefundRate(b: CancelBooking, policy: string, hoursUnti
   if (policy === 'flexible') return hoursUntilCheckIn >= 24 ? 1.0 : 0
   if (policy === 'standard') return hoursUntilCheckIn >= 48 ? 1.0 : (hoursUntilCheckIn >= 24 ? 0.5 : 0)
   if (policy === 'strict') return hoursUntilCheckIn >= 72 ? 0.5 : 0
+  if (policy === 'pension') {
+    const checkInDay = Math.round((now + hoursUntilCheckIn * 3600000) / 86400000)
+    const todayKst = Math.floor((now + 9 * 3600000) / 86400000)
+    return stayPensionRefundRate(checkInDay - todayKst)
+  }
   return 0
 }

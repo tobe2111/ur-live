@@ -44,7 +44,7 @@ describe('판매 방식 판정 (화면·서버 공용)', () => {
     expect(cleanStayUseNote('  설 연휴 불가  ')).toBe('설 연휴 불가')
     expect(cleanStayUseNote('   ')).toBeNull()
     expect(cleanStayUseNote(123)).toBeNull()
-    expect(cleanStayUseNote('가'.repeat(500))?.length).toBe(STAY_USE_NOTE_MAX)
+    expect(cleanStayUseNote('가'.repeat(5000))?.length).toBe(STAY_USE_NOTE_MAX)
   })
 })
 

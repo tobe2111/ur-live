@@ -12,6 +12,7 @@
  *   - 모바일(<lg)은 이 패널을 안 쓴다 — 페이지의 객실 카드 + 하단바가 종전대로 담당.
  */
 import { formatNumber } from '@/utils/format'
+import { stayCancelPolicyLabel } from '@/shared/stay-cancel-policy'
 import { stayAutoCompleteNotice } from '@/shared/stay-auto-complete-notice'
 import RollingNumber from '@/components/ui/RollingNumber' // 🎬 2026-11-03 14차 ④ — 객실 수·합계가 바뀌면 숫자가 위아래로 넘어간다
 import { PURCHASE_BOX_CLS, PURCHASE_CTA_CLS } from '@/components/deal/BuyBar'
@@ -27,12 +28,9 @@ export interface PanelRoom {
   nights: number
 }
 
-/** 취소 정책 한 줄 — 페이지 본문 '이용 안내'와 같은 문장을 쓴다(두 벌이면 반드시 갈린다). */
+/** 취소 정책 한 줄 — 페이지 본문 '이용 안내'와 같은 문장을 쓴다(두 벌이면 반드시 갈린다). 문구 SSOT: `shared/stay-cancel-policy`. */
 export function cancellationLabel(policy?: string | null): string {
-  return policy === 'flexible' ? '체크인 24시간 전까지 무료 취소'
-    : policy === 'strict' ? '체크인 72시간 전 50% 환불 · 이후 환불 불가'
-    : policy === 'non_refundable' ? '환불 불가 (대신 가격 할인)'
-    : '체크인 48시간 전 100% 환불 · 24시간 전 50% 환불'
+  return stayCancelPolicyLabel(policy)
 }
 
 export default function StayBookingPanel({

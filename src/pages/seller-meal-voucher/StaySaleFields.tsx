@@ -50,7 +50,7 @@ export default function StaySaleFields({ mode, validityDays, note, onChange }: {
       )}
 
       <label className="block text-sm font-medium text-gray-700">쓸 수 없는 날 · 이용 안내
-        <textarea value={note} maxLength={STAY_USE_NOTE_MAX} rows={2}
+        <textarea value={note} maxLength={STAY_USE_NOTE_MAX} rows={5}
           onChange={(e) => onChange({ note: e.target.value })}
           placeholder="예: 12/24~25, 설·추석 연휴는 이용할 수 없어요. 예약은 이용 3일 전까지 전화로 잡아 주세요"
           className="mt-1 w-full px-3 py-2.5 border border-gray-300 rounded-lg text-sm text-gray-900 focus:border-brand focus:outline-none" />
