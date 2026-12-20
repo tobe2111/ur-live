@@ -5,11 +5,14 @@
  * 숙소 이용권은 **직원 스캔으로만** 쓴다(손님 셀프·확인코드 거절 — `stay-voucher-unify.ts` 불변식). 휴대폰이 없으면
  * 사장님이 예약 목록에서 이름으로 [체크인] 을 누르고, 그때 이용권도 같이 사용 처리·정산 기록된다
  * (`settleStayVoucherAfterManual` → `redeemVoucherForStore`). 그래서 갈래가 '확인코드' 가 아니라 '예약자 이름' 이다.
+ *
+ * 🩸 2026-12-20 현정 보고(플레이가비) — *"프런트에 보여주기"* 는 프런트 없는 펜션·무인 숙소에 안 맞았다. 그래서 '숙소에 보여주기
+ * · 사장님·직원' 으로 넓히고, 만날 사람이 없는 숙소는 예약자 이름 체크인 갈래로 안내한다(동작은 위 그대로 — 문구만).
  */
 export const STAY_STEPS: readonly { n: string; t: string; d: string }[] = [
   { n: '1', t: '체크인 QR 열기', d: '마이 → 내 숙소 예약' },
-  { n: '2', t: '프런트에 보여주기', d: '직원이 스캔해요' },
+  { n: '2', t: '숙소에 보여주기', d: '사장님·직원이 스캔해요' },
   { n: '3', t: '체크인 완료', d: '따로 누를 건 없어요' },
 ]
-export const STAY_FALLBACK_LABEL = '휴대폰이 없으면?'
-export const STAY_REDEEM_FALLBACK = '예약자 이름을 말해도 돼요. 숙소가 예약 목록에서 확인해 체크인하면 사용 처리까지 끝나요.'
+export const STAY_FALLBACK_LABEL = '무인 숙소거나 휴대폰이 없으면?'
+export const STAY_REDEEM_FALLBACK = '따로 보여주지 않아도 돼요. 숙소가 예약 목록에서 예약자 이름으로 체크인하면 사용 처리까지 끝나요.'
