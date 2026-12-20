@@ -16,8 +16,8 @@ export default [
   {
     name: '[숙소 전체 사진] 객실 사진을 안 모은다',
     file: 'src/features/group-buy/api/stays-public.routes.ts',
-    find: '(product as Record<string, unknown>).image_urls = JSON.stringify(roomPhotos)',
-    replace: 'void roomPhotos',
+    find: 'if (rp) (product as Record<string, unknown>).image_urls = rp',
+    replace: 'if (rp) void rp',
     test: TEST,
     why: '객실 사진이 어디에도 안 보인다.',
   },

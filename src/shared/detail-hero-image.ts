@@ -117,6 +117,21 @@ export function detailGalleryImages(src: {
  */
 export const STAY_GALLERY_MAX = 30
 
+/**
+ * 객실들의 사진(`product_stay_rooms.image_urls` JSON)을 한 줄로 모은다 — 상세 API 가 `product.image_urls` 자리에 싣는다
+ * (상품에는 그 컬럼이 없다). 사진이 없거나 JSON 이 깨진 객실은 건너뛴다(상세는 늘 뜬다). 없으면 null.
+ */
+export function stayRoomPhotosJson(rooms: readonly { image_urls?: unknown }[] | null | undefined): string | null {
+  const out: string[] = []
+  for (const r of rooms || []) {
+    try {
+      const arr = JSON.parse(String(r.image_urls || '[]'))
+      if (Array.isArray(arr)) for (const u of arr) if (typeof u === 'string' && u) out.push(u)
+    } catch { /* 그 객실만 건너뛴다 */ }
+  }
+  return out.length ? JSON.stringify(out) : null
+}
+
 /** 워커 UA 판정 — 폰이면 모바일 히어로 URL 을, 아니면 PC 대형 URL 을 preload 한다. */
 export function isMobileUserAgent(ua: string | null | undefined): boolean {
   return /Mobi|Android|iPhone|iPad|iPod/i.test(ua || '')

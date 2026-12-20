@@ -14,7 +14,7 @@ import { safeError } from '../../../worker/utils/safe-error'
 import { rateLimit } from '../../../worker/middleware/rate-limit'
 import { publicCache } from '../../../worker/middleware/edge-cache'
 import { releaseStayInventory } from '../../../worker/utils/stay-inventory'
-import { parseSessionCookie } from '../../../worker/utils/session'
+import { parseSessionCookie } from '../../../worker/utils/session'; import { stayRoomPhotosJson } from '../../../shared/detail-hero-image'
 import { stayOrderNumber, kstToday } from './stay-order-number'; import { unifiedStayReferrer, clawbackStayReferral } from './stay-referral' // 🏨 ③
 
 type Bindings = { DB: D1Database }
@@ -190,16 +190,7 @@ staysPublicRoutes.get('/stays/:productId', cors(), publicCache(120), async (c) =
         ORDER BY base_price_weekday`
     ).bind(productId).all<Record<string, unknown>>().catch(() => ({ results: [] }))
 
-    // 🖼️ 2026-12-20 (플레이가비) — 객실 사진을 '전체 사진' 에 싣는다. 상품에는 `image_urls` 컬럼이 없어 그 이름 자리에
-    //   객실들의 사진을 모아 둔다 → 화면·서버 첫 화면이 같은 SSOT(`detailGalleryImages`)로 센다. 객실 카드 자체는 그대로.
-    try {
-      const roomPhotos: string[] = []
-      for (const r of rooms.results || []) {
-        const arr = JSON.parse(String(r.image_urls || '[]'))
-        if (Array.isArray(arr)) for (const u of arr) if (typeof u === 'string' && u) roomPhotos.push(u)
-      }
-      if (roomPhotos.length) (product as Record<string, unknown>).image_urls = JSON.stringify(roomPhotos)
-    } catch { /* 객실 사진 JSON 이 깨져도 상세는 뜬다 */ }
+    { const rp = stayRoomPhotosJson(rooms.results); if (rp) (product as Record<string, unknown>).image_urls = rp } // 🖼️ 2026-12-20 객실 사진 → '전체 사진'(SSOT 주석: shared/detail-hero-image)
 
     // 🗺️ 2026-07-21 (대표 "숙소 카카오맵 연결 무조건 되게"): kakao_place_url 은 products 컬럼이
     //   아니라 product_supply_meta(컬럼 예산제) — 상세 응답에 동봉해야 StayDetailPage 미니맵이

@@ -10,7 +10,7 @@
  */
 import { describe, it, expect } from 'vitest'
 import { readFileSync } from 'node:fs'
-import { detailGalleryImages, STAY_GALLERY_MAX } from '@/shared/detail-hero-image'
+import { detailGalleryImages, STAY_GALLERY_MAX, stayRoomPhotosJson } from '@/shared/detail-hero-image'
 import { readCode } from '../helpers/source-text'
 
 describe('숙소 전체 사진', () => {
@@ -28,7 +28,9 @@ describe('숙소 전체 사진', () => {
   it('② 상세 API 가 상세 이미지를 싣고 객실 사진을 image_urls 로 모은다', () => {
     const s = readCode('src/features/group-buy/api/stays-public.routes.ts')
     expect(s).toContain('p.restaurant_name, p.images, p.detail_images,')
-    expect(s).toContain('(product as Record<string, unknown>).image_urls = JSON.stringify(roomPhotos)')
+    expect(s).toContain('const rp = stayRoomPhotosJson(rooms.results); if (rp) (product as Record<string, unknown>).image_urls = rp')
+    expect(stayRoomPhotosJson([{ image_urls: '["a","b"]' }, { image_urls: 'broken' }, { image_urls: null }, { image_urls: '["c"]' }])).toBe('["a","b","c"]')
+    expect(stayRoomPhotosJson([])).toBeNull()
   })
 
   it('③ 화면과 서버 첫 화면이 같은 함수·같은 상한을 쓴다', () => {
