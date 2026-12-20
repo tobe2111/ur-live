@@ -46,7 +46,7 @@
  */
 import {
   DETAIL_HERO_MOBILE_WIDTH,
-  detailGalleryImages,
+  detailGalleryImages, STAY_GALLERY_MAX,
   detailHeroMobileUrl,
 } from '../../shared/detail-hero-image'
 import { STAY_HEAD, staySubLine } from '../../shared/stay-head'
@@ -95,7 +95,7 @@ export function buildStayDetailFirstScreen(ssrPayload: string, loaderHtml: strin
     const title = (p.restaurant_name || p.name || '').trim()
     if (!title) return ''
 
-    const images = detailGalleryImages(p as Record<string, unknown>)
+    const images = detailGalleryImages(p as Record<string, unknown>, STAY_GALLERY_MAX)
     const main = images[0] || ''
     /**
      * 사진을 못 만들면 그릴 것도 없다 → `''`(호출부가 `<noscript>` + 로더로 폴백, 유형 아이콘은 React 가).

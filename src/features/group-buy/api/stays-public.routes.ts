@@ -14,7 +14,7 @@ import { safeError } from '../../../worker/utils/safe-error'
 import { rateLimit } from '../../../worker/middleware/rate-limit'
 import { publicCache } from '../../../worker/middleware/edge-cache'
 import { releaseStayInventory } from '../../../worker/utils/stay-inventory'
-import { parseSessionCookie } from '../../../worker/utils/session'
+import { parseSessionCookie } from '../../../worker/utils/session'; import { stayRoomPhotosJson } from '../../../shared/detail-hero-image'
 import { stayOrderNumber, kstToday } from './stay-order-number'; import { unifiedStayReferrer, clawbackStayReferral } from './stay-referral' // 🏨 ③
 
 type Bindings = { DB: D1Database }
@@ -167,7 +167,7 @@ staysPublicRoutes.get('/stays/:productId', cors(), publicCache(120), async (c) =
     //   seedDemoReviews 가 products.avg_rating/review_count 갱신)로 폴백 → 카드·상세 평점 일치.
     const product = await c.env.DB.prepare(
       `SELECT p.id, p.name, p.description, p.image_url, p.is_active, p.seller_id,
-              p.restaurant_name, p.images,
+              p.restaurant_name, p.images, p.detail_images,
               psi.*,
               s.name as seller_name,
               COALESCE(
@@ -189,6 +189,8 @@ staysPublicRoutes.get('/stays/:productId', cors(), publicCache(120), async (c) =
         WHERE product_id = ? AND is_active = 1
         ORDER BY base_price_weekday`
     ).bind(productId).all<Record<string, unknown>>().catch(() => ({ results: [] }))
+
+    { const rp = stayRoomPhotosJson(rooms.results); if (rp) (product as Record<string, unknown>).image_urls = rp } // 🖼️ 2026-12-20 객실 사진 → '전체 사진'(SSOT 주석: shared/detail-hero-image)
 
     // 🗺️ 2026-07-21 (대표 "숙소 카카오맵 연결 무조건 되게"): kakao_place_url 은 products 컬럼이
     //   아니라 product_supply_meta(컬럼 예산제) — 상세 응답에 동봉해야 StayDetailPage 미니맵이

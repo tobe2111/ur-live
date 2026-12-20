@@ -95,7 +95,7 @@ export function detailGalleryImages(src: {
   images?: string | null
   image_urls?: string | null
   detail_images?: string | null
-} | null | undefined): string[] {
+} | null | undefined, max = 8): string[] {
   if (!src) return []
   const out: string[] = []
   if (src.image_url) out.push(src.image_url)
@@ -106,7 +106,30 @@ export function detailGalleryImages(src: {
       if (Array.isArray(arr)) for (const u of arr) if (typeof u === 'string' && u) out.push(u)
     } catch { /* JSON 아님 — 건너뛴다 */ }
   }
-  return Array.from(new Set(out)).slice(0, 8)
+  return Array.from(new Set(out)).slice(0, max)
+}
+
+/**
+ * 🏨 2026-12-20 (플레이가비 — 현정 *"상세 이미지랑 객실 이미지 3장씩 넣었는데 숙소 페이지에는 안 보여요"*):
+ *   숙소 '전체 사진' 은 대표 사진 + **객실 사진**(`image_urls` 자리에 서버가 모아 싣는다) + **상세 이미지**까지 담는다.
+ *   8장 상한이면 대표 사진 5장 + 객실 3장에서 이미 차서 상세 이미지가 또 잘린다. 화면(`StayDetailPage`)과
+ *   서버 첫 화면(`stay-detail-ssr-body`)이 **이 상수 하나**를 써야 장수가 같다(갈리면 '+N' 글자가 마운트 때 바뀐다).
+ */
+export const STAY_GALLERY_MAX = 30
+
+/**
+ * 객실들의 사진(`product_stay_rooms.image_urls` JSON)을 한 줄로 모은다 — 상세 API 가 `product.image_urls` 자리에 싣는다
+ * (상품에는 그 컬럼이 없다). 사진이 없거나 JSON 이 깨진 객실은 건너뛴다(상세는 늘 뜬다). 없으면 null.
+ */
+export function stayRoomPhotosJson(rooms: readonly { image_urls?: unknown }[] | null | undefined): string | null {
+  const out: string[] = []
+  for (const r of rooms || []) {
+    try {
+      const arr = JSON.parse(String(r.image_urls || '[]'))
+      if (Array.isArray(arr)) for (const u of arr) if (typeof u === 'string' && u) out.push(u)
+    } catch { /* 그 객실만 건너뛴다 */ }
+  }
+  return out.length ? JSON.stringify(out) : null
 }
 
 /** 워커 UA 판정 — 폰이면 모바일 히어로 URL 을, 아니면 PC 대형 URL 을 preload 한다. */

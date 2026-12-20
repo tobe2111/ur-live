@@ -11,6 +11,9 @@ export interface StayDetail {
   image_url?: string
   // 🖼️ 2026-07-21: 데모 시드가 저장하는 실사진 3~5장(products.images JSON) — 스와이프 갤러리 소비.
   images?: string | null
+  /** 🏨 2026-12-20 상세 이미지(products.detail_images) · 객실 사진 모음(서버가 객실들의 image_urls 를 합쳐 싣는다) — '전체 사진' 에 같이. */
+  detail_images?: string | null
+  image_urls?: string | null
   // 🗺️ 2026-07-21: 위치(product_stay_info psi.* 로 이미 응답에 포함) + 카카오 장소 페이지 URL(supply_meta 동봉).
   latitude?: number | null
   longitude?: number | null
