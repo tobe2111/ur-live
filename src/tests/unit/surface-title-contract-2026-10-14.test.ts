@@ -126,7 +126,9 @@ describe('소비자 표면 제목 계약 (2026-10-14)', () => {
     //   이 숫자를 **함께** 내리는 것이 그 결정을 의식하게 만든다.
     // 📣 2026-10-31: 23 → 22 — 같은 말을 하던 두 번째 모집 랜딩(`InfluencerLandingPage`)을 지웠다
     //   (대표 "인플루언서용은 하나로 통일"). `/influencer` 는 이제 `CreatorsPage` 가 띄운다.
-    expect(reads).toBeGreaterThanOrEqual(22)
+    // 📣 2026-12-20: 22 → 23 — 계정 삭제 안내 페이지(#2632)가 표를 읽는 23번째 페이지가 됐다. 하한이 22 로 남아
+    //   페이지 하나가 `<SEO>` 를 잃어도 통과해, 주입 검사(GDPR 에서 <SEO> 제거)가 main 에서 빨갛게 됐다.
+    expect(reads).toBeGreaterThanOrEqual(23)
   })
 
   it('⑦ `/gdpr`·`/partnership`·`/` 가 실측 회귀 자리다', () => {
