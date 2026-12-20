@@ -54,3 +54,11 @@ iCal 연동 · 금·일 요일별 가격 · 상품 설명↔숙소 소개 통합
 - 수리: API 가 `p.detail_images` 를 싣고, 객실 사진을 모아 `product.image_urls` 로 실음 → 화면·서버 첫 화면이 같은 `detailGalleryImages(…, STAY_GALLERY_MAX=30)`. 순서 = 대표 → 객실 → 상세(중복 제거).
 - 가드: `stay-gallery-all-photos-2026-12-20.test.ts`(3) + 주입 3/3 빨강.
 - E4 확인법: 배포 뒤 `/stays/3126` 에서 '전체 사진 N장' 이 대표 5 + 객실 + 상세 중복 제외 장수인지.
+
+## 5차 — 숙소 예약 연락 흐름 (2026-12-20 대표 "알림톡이랑 전화 버튼 둘 다 고쳐줘")
+
+- 알림톡: 숙소 결제 확정(`stays-public.routes.ts` checkout-return)이 벨만 만들던 것에 이용권 판매 알림톡 SSOT(`notifySellerVoucherSale`) 추가. 상품명 칸 = `이름 (체크인 ~ 체크아웃)`. 결재 기록 `docs/decisions/2026-12-20-stay-sale-alimtalk.md`.
+- 전화 버튼: **날짜 지정 예약엔 손님 연락 버튼이 아예 없었다**(먼저 판매 숙박권 전용 `StayVoucherContact` 뿐). `StayBookingContact` 신설 — 확정·체크인 상태에서 체크아웃 날(KST)까지 [전화하기]·[문자 보내기].
+- ❌ 이번에 틀린 판단: 처음에 "전화 버튼은 체크인 전까지만 보인다" 고 보고했다 — 플레이가비는 `sale_mode='date'` 라 그 버튼이 애초에 안 나오는 경로였다. **어느 판매 방식인지 먼저 봤어야 했다.**
+- 가드 `stay-contact-alimtalk-2026-12-20.test.ts`(3) + 주입 3/3.
+- 남은 것: 에이전시 좌석은 숙소 예약자 명단(`/api/seller/stays/bookings`)이 막혀 있다(손님 개인정보 — 사장님 몫). 열지 말지는 대표 판단.
