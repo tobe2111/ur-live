@@ -143,7 +143,7 @@ staysPublicRoutes.get('/stays/my-bookings', cors(), async (c) => {
 
     // 🛡️ 2026-05-18: voucher 모드는 check_in_date 가 NULL — created_at 으로 fallback.
     const rows = await c.env.DB.prepare(
-      `SELECT b.*, p.name as product_name, r.name as room_name, p.image_url, p.restaurant_phone as store_phone
+      `SELECT b.*, p.name as product_name, r.name as room_name, p.image_url, p.restaurant_phone as store_phone, (SELECT s.kakao_chat_url FROM sellers s WHERE s.id = p.seller_id) as store_kakao_chat
          FROM stay_bookings b
          LEFT JOIN products p ON p.id = b.product_id
          LEFT JOIN product_stay_rooms r ON r.id = b.room_id
@@ -1110,6 +1110,8 @@ staysPublicRoutes.post('/stays/bookings/confirm', cors(), rateLimit({ action: 's
               '🏡 숙소 예약 확정', `${periodText}${claimed.length > 1 ? ` · ${claimed.length}객실` : ''} · ₩${Number(order.total_amount).toLocaleString('ko-KR')}`,
               '/seller/bookings?tab=stay',
             ).catch(swallow('stays-public'))
+            // 📣 2026-12-20 (플레이가비 — 현정 *"결제하면 사장님께 알림톡이 가나요?"*): 벨만 있었다. 이용권과 같은 판매 알림톡(SSOT) — 상품명 칸에 날짜를 붙인다(문구는 등록 템플릿 그대로).
+            const pn = await c.env.DB.prepare('SELECT name FROM products WHERE id = ?').bind(firstClaimed.product_id).first<{ name: string }>().catch(() => null); await (await import('./seller-sale-notify')).notifySellerVoucherSale(c.env, c.env.DB, { sellerId: sellerRow.seller_id, productName: `${pn?.name || '숙소'} (${periodText})`, qty: claimed.length, amount: Number(order.total_amount) || 0 })
           }
           // 🔔 2026-06-26 (소비자 감사 B): 셀러만 통보되고 소비자는 무통보이던 누락 보강 — 예약자 인앱 알림.
           //   물리상품 환불/취소는 알림 가는데 숙소 확정만 빠져있던 비대칭. fail-soft.
