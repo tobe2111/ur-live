@@ -24,7 +24,7 @@ export default [
   {
     name: '[사장님 화면 정리] 주문 확인 판이 다시 화면 끝에 붙는다',
     file: 'src/pages/user-profile/seller-section/PendingOrders.tsx',
-    find: '<div className="mt-3 mx-4 overflow-hidden">',
+    find: '<div className="mt-3 px-4 overflow-hidden">',
     replace: '<div className="mt-3 rounded-2xl bg-surface shadow-lift overflow-hidden">',
     test: TEST,
     why: '그림자 카드가 왼쪽 여백 없이 화면 끝에 붙어 글자가 잘려 보인다.',

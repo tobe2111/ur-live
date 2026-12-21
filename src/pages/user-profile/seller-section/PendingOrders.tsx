@@ -19,7 +19,7 @@ export default function PendingOrders({ work, onDone }: { work: SellerWorkState;
   return (
     // 🧾 2026-12-21 — 흐름 속 판이라 평면(그림자 없음)이고, 옆 목록과 같은 좌우 여백 안에 있다.
     //   종전엔 그림자 카드가 화면 끝에 붙어 그려졌다(미리보기 실측 — 글자가 화면 왼쪽 끝에 닿았다).
-    <div className="mt-3 mx-4 overflow-hidden">
+    <div className="mt-3 px-4 overflow-hidden">
       <div className="flex items-center justify-between h-11 border-b border-rule">
         <span className="text-[15px] font-bold text-gray-900 dark:text-white">주문 확인</span>
         <span className="text-[13px] font-medium text-brand-text tabular-nums">{formatNumber(orders.length)}건</span>

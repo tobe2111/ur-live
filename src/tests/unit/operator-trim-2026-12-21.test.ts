@@ -55,7 +55,7 @@ describe('③ 정산 안내는 두 문장', () => {
 describe('④ 주문 확인 판 — 평면 · 옆 목록과 같은 여백', () => {
   it('그림자 카드가 아니고 좌우 여백 안에 있다', () => {
     expect(PENDING).not.toContain('shadow-lift')
-    expect(PENDING).toContain('<div className="mt-3 mx-4 overflow-hidden">')
+    expect(PENDING).toContain('<div className="mt-3 px-4 overflow-hidden">')
   })
 })
 
