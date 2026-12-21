@@ -110,8 +110,12 @@ describe('④ 숙소 취소 금액', () => {
     const code = readCode('src/features/group-buy/api/stays-public.routes.ts')
     // 2026-11-25: 같은 모듈을 핸들러 머리에서 한 번 불러(`sca`) 환불율·만료 판정과 함께 쓴다 — 부르는 함수와 인자는 그대로.
     expect(code).toMatch(/const sca = await import\('\.\/stay-cancel-amount'\)/)
-    expect(code).toMatch(/amount: await sca\.stayCancelAmountFor\(c\.env\.DB, booking\.order_id, refundRate, refundAmount\),/)
+    // 2026-12-21 토스 호출은 공용 뼈대(stay-refund-core)로 옮겼다 — 손님·사장님·어드민이 같은 금액 규칙을 탄다.
+    expect(code).toMatch(/runStayRefund\(c\.env\.DB, \{\s*bookingId: id, actor: 'user'/)
+    const core = readCode('src/features/group-buy/api/stay-refund-core.ts')
+    expect(core).toMatch(/amount: await stayCancelAmountFor\(DB, orderId, rate, refundAmount\),/)
     expect(code).not.toMatch(/amount: refundRate < 1\.0 \? refundAmount : undefined/)
+    expect(core).not.toMatch(/refundAmount < total \? refundAmount : undefined/)
   })
 })
 
