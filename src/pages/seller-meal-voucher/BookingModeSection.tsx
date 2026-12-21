@@ -41,8 +41,7 @@ export default function BookingModeSection({ form, update }: {
 
       {form.booking_mode === 'call' && (
         <p className="text-[12px] leading-relaxed text-gray-500">
-          손님 이용권에 [매장에 전화해 예약하기] 버튼이 뜨고, 이용권이 팔리면 알림을 보내 드려요. 통화로 정한 날짜는 [예약 관리]에 적어 둘 수 있어요.
-          손님이 오면 평소처럼 QR 로 사용 처리하면 돼요.
+          손님 이용권에 [전화해 예약하기] 버튼이 떠요.
         </p>
       )}
 
@@ -68,7 +67,7 @@ export default function BookingModeSection({ form, update }: {
             className="w-full py-2.5 rounded-lg border border-dashed border-gray-300 text-sm font-bold text-gray-700 flex items-center justify-center gap-1">
             <Plus className="w-4 h-4" /> 시간 추가
           </button>
-          <p className="text-[12px] text-gray-500">요일 · 시작 · 끝 · 한 번에 받는 인원. 들어온 예약은 [예약 관리]에서 확인해요.</p>
+          <p className="text-[12px] text-gray-500">요일 · 시작 · 끝 · 받는 인원</p>
         </div>
       )}
     </div>

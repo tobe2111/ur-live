@@ -111,22 +111,17 @@ export default function NetProceedsCard({ price, originalPrice, promoPct, produc
       </div>
       {m.influencerCut > 0 && (
         <p className="mt-2 text-[12px] leading-[1.55] text-gray-500">
-          소개비는 소개 링크로 팔렸을 때만 빠져요. 직접 팔리면 {formatNumber(price - platformCut - m.agencyCut)}원이에요.
+          소개 없이 팔리면 {formatNumber(price - platformCut - m.agencyCut)}원
         </p>
       )}
       {!vatOn && fee.fee_vat_from && (
         <p className="mt-1 text-[12px] leading-[1.55] text-gray-500" data-testid="margin-fee-vat-notice">
-          {fee.fee_vat_from.replace(/^(\d{4})-(\d{2})-(\d{2})$/, (_, y, mo, d) => `${y}년 ${Number(mo)}월 ${Number(d)}일`)}부터 수수료에 부가세(수수료의 10%)가 더해져요. 일반과세 매장은 부가세 신고 때 돌려받아요.
+          {fee.fee_vat_from.replace(/^(\d{4})-(\d{2})-(\d{2})$/, (_, y, mo, d) => `${y}년 ${Number(mo)}월 ${Number(d)}일`)}부터 수수료에 부가세 10%가 붙어요
         </p>
       )}
       {budgetPct > 0 && (
         <p className="mt-1 text-[12px] leading-[1.55] text-gray-500" data-testid="margin-agency-budget">
-          에이전시가 소개비까지 총 마케팅 비용 상한({budgetPct}%)을 다 쓰면 최종 마진은 {formatNumber(Math.max(0, price - platformCut - Math.round((price * budgetPct) / 100)))}원이에요.
-        </p>
-      )}
-      {m.agencyCut > 0 && (
-        <p className="mt-1 text-[12px] leading-[1.55] text-gray-500">
-          에이전시 수수료는 에이전시가 맡아 판 이용권에서 빠져요{agencies.length > 1 ? '. 맡은 에이전시마다 % 가 달라 가장 큰 값으로 계산했어요' : ''}.
+          마케팅 비용 상한({budgetPct}%)을 다 쓰면 {formatNumber(Math.max(0, price - platformCut - Math.round((price * budgetPct) / 100)))}원
         </p>
       )}
     </div>

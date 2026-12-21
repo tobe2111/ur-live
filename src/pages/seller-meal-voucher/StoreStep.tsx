@@ -208,7 +208,6 @@ export default function StoreStep({ form, update, onApplyContext, onPlaceSelect,
                 </p>
                 {form.restaurant_address && <p className="text-xs text-gray-600 mt-1 truncate">{form.restaurant_address}</p>}
                 {form.restaurant_phone && <p className="text-[11px] text-gray-500 mt-0.5">{form.restaurant_phone}</p>}
-                <p className="text-[10px] text-tone-ok mt-1">{t('seller.mealVoucher.storeAutoFilled', { defaultValue: '등록된 매장 정보를 자동으로 불러왔어요' })}</p>
               </div>
               <button
                 type="button"
@@ -225,10 +224,7 @@ export default function StoreStep({ form, update, onApplyContext, onPlaceSelect,
           {showMap && (
             <div className="bg-gray-50 border border-gray-200 rounded-xl p-4">
               <div className="flex items-center justify-between mb-3">
-                <div>
-                  <label className="block text-sm font-bold text-gray-900">{t('seller.mealVoucher.findOnMap')}</label>
-                  <p className="text-[11px] text-gray-500 mt-0.5">{t('seller.mealVoucher.findOnMapDesc')}</p>
-                </div>
+                <label className="block text-sm font-bold text-gray-900">{t('seller.mealVoucher.findOnMap')}</label>
                 {placeSelected && (
                   <div className="flex items-center gap-1 text-xs text-tone-ok shrink-0">
                     <CheckCircle className="w-3.5 h-3.5" />
@@ -264,7 +260,7 @@ export default function StoreStep({ form, update, onApplyContext, onPlaceSelect,
                   : hasOtherStore
                     /* 이미 운영 중인 매장이 있는데 다른 좌석에 앉아 있다 — 시켜야 할 일은 '등록'이 아니라 '선택'이다.
                        (등록을 시키면 같은 가게가 두 번 등록될 뿐이다.) */
-                    ? t('seller.mealVoucher.pickStoreHint', { defaultValue: '위에서 매장을 고르면 그 매장의 이용권으로 등록돼요 — 새 매장이면 아래로 등록하세요' })
+                    ? t('seller.mealVoucher.pickStoreHint', { defaultValue: '위에서 매장을 고르거나, 새 매장이면 등록하세요' })
                     : t('seller.mealVoucher.registerStoreHint', { defaultValue: '이 매장을 매장 관리에 등록하면 다음부터 자동으로 불러와요' })}
               </p>
               <button
@@ -278,7 +274,8 @@ export default function StoreStep({ form, update, onApplyContext, onPlaceSelect,
             </div>
           )}
 
-          {/* 자동 입력된 정보 (수정 가능) */}
+          {/* 자동 입력된 정보 (수정 가능) — ✂️ 2026-12-21 등록된 매장이면 위 요약 카드로 충분하다. 칸은 [다시 검색]·매장 없음일 때만. */}
+          {(!hasStoreInfo || showMap) && (<>
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-1">{t('seller.mealVoucher.restaurantNameLabel')} *</label>
             <input
@@ -307,11 +304,6 @@ export default function StoreStep({ form, update, onApplyContext, onPlaceSelect,
                 {t('seller.mealVoucher.postalCode')}
               </button>
             </div>
-            {form.restaurant_lat && form.restaurant_lng && (
-              <p className="text-[10px] text-tone-ok mt-1">
-                {t('seller.mealVoucher.coordinates')}: {Number(form.restaurant_lat).toFixed(6)}, {Number(form.restaurant_lng).toFixed(6)} ({t('seller.mealVoucher.shownOnMap')})
-              </p>
-            )}
           </div>
 
           <div className="grid grid-cols-2 gap-4">
@@ -334,11 +326,9 @@ export default function StoreStep({ form, update, onApplyContext, onPlaceSelect,
                 placeholder={t('seller.mealVoucher.pinPlaceholder')}
                 className="w-full px-3 py-2.5 border border-gray-300 rounded-lg text-sm text-gray-900 focus:border-brand focus:outline-none"
               />
-              <p className="text-[10px] text-gray-400 mt-1">
-                {t('seller.mealVoucher.pinHint', { defaultValue: '식당 전화번호를 입력하시면 사장님께 통계 페이지 링크가 알림톡으로 자동 발송됩니다 (PIN 불필요).' })}
-              </p>
             </div>
           </div>
+          </>)}
         </div>
       </div>
 

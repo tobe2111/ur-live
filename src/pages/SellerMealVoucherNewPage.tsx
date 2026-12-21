@@ -56,6 +56,11 @@ injectMotionCss('ur-m-rise', `@keyframes ur-rise { from { opacity: 0; transform:
 injectMotionCss('ur-m-popin', `@keyframes ur-popin { 0% { opacity: 0; transform: scale(.5); } 70% { opacity: 1; transform: scale(1.1); } 100% { opacity: 1; transform: none; } }.ur-popin { animation: ur-popin .4s cubic-bezier(.3,1.3,.5,1) both; }@media (prefers-reduced-motion: reduce){.ur-popin{animation:none!important}}`)
 injectMotionCss('ur-m-step', `@keyframes ur-step-fwd { from { opacity: 0; transform: translateX(24px); } to { opacity: 1; transform: none; } }@keyframes ur-step-back { from { opacity: 0; transform: translateX(-24px); } to { opacity: 1; transform: none; } }.ur-step-fwd { animation: ur-step-fwd .3s cubic-bezier(.2,1,.3,1) backwards; }.ur-step-back { animation: ur-step-back .3s cubic-bezier(.2,1,.3,1) backwards; }@media (prefers-reduced-motion: reduce){.ur-step-fwd,.ur-step-back{animation:none!important}}`)
 
+/** ✂️ 매장 단계를 건너뛰어도 되는가 — 등록 완료 · 운영 방식 선택 완료 · 매장 이름이 **모두** 확인됐을 때만. */
+export function shouldSkipStoreStep(storeReady: boolean | null, channelSet: boolean | null, storeNamed: boolean): boolean {
+  return storeReady === true && channelSet === true && storeNamed
+}
+
 export default function SellerMealVoucherNewPage({ embedded = false, onClose, onCreated }: {
   /** 🪟 마이 안 시트에서 열렸는가 — 껍데기를 벗고, 라우팅 대신 콜백으로 끝낸다. */
   embedded?: boolean
@@ -81,7 +86,6 @@ export default function SellerMealVoucherNewPage({ embedded = false, onClose, on
   const [placeSelected, setPlaceSelected] = useState(false)
   const [suggestedImages, setSuggestedImages] = useState<string[]>([])
   const [loadingImages, setLoadingImages] = useState(false)
-  const [showAdvanced, setShowAdvanced] = useState(false)
   // 임시저장 복원 배너 — 결정 전에는 자동저장을 멈춰 기존 드래프트를 덮어쓰지 않는다.
   const skipContextPrefill = useRef(false)
   // 🚪 2026-08-24 (대표): 매장 등록이 무조건 선행 — 서버 판정(store_ready). false 면 1단계에서
@@ -143,19 +147,26 @@ export default function SellerMealVoucherNewPage({ embedded = false, onClose, on
   //   + store_ready(매장 등록 선행 게이트 판정)도 같은 응답에서 읽는다.
   useEffect(() => {
     let alive = true
-    api.get('/api/seller/stores/context')
+    // ✂️ 2026-12-21 대표 *"필요없는 과정은 빼는"* — 매장이 이미 정해져 있으면(등록 완료 · 운영 방식 선택 완료 · 매장 이름 있음)
+    //   '매장' 단계를 건너뛰고 '이용권' 부터 연다. 셋 중 하나라도 모르면 종전처럼 매장 단계에서 시작한다.
+    let ready: boolean | null = null, channel: boolean | null = null, named = false
+    const ctxReq = api.get('/api/seller/stores/context')
       .then(r => {
         if (!alive || !r.data?.success || !r.data.data) return
-        if (typeof r.data.data.store_ready === 'boolean') setStoreReady(r.data.data.store_ready)
-        if (skipContextPrefill.current) return
+        if (typeof r.data.data.store_ready === 'boolean') { ready = r.data.data.store_ready; setStoreReady(r.data.data.store_ready) }
         const s = r.data.data.store as StoreContext | undefined
+        named = !!s?.name
+        if (skipContextPrefill.current) return
         if (!s?.name) return
         setForm(f => (f.restaurant_name ? f : applyStoreContext(f, s)))
       })
       .catch(() => { /* 프리필 실패는 조용히 — 지도 검색이 언제나 대안 */ })
-    api.get('/api/seller/fee-context')
-      .then(r => { if (alive && r.data?.success && typeof r.data.data?.channel_set === 'boolean') setChannelSet(r.data.data.channel_set) })
+    const feeReq = api.get('/api/seller/fee-context')
+      .then(r => { if (alive && r.data?.success && typeof r.data.data?.channel_set === 'boolean') { channel = r.data.data.channel_set; setChannelSet(r.data.data.channel_set) } })
       .catch(() => { /* 판정 실패는 막지 않는다 */ })
+    void Promise.all([ctxReq, feeReq]).then(() => {
+      if (alive && shouldSkipStoreStep(ready, channel, named)) setStep(s => (s === 0 ? 1 : s))
+    })
     return () => { alive = false }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
@@ -341,9 +352,6 @@ export default function SellerMealVoucherNewPage({ embedded = false, onClose, on
           <div className="ur-rise bg-white rounded-[var(--dash-radius,16px)] border border-gray-200 p-8 text-center mt-8">
             <CheckCircle className="ur-popin w-12 h-12 text-tone-ok mx-auto mb-3" style={{ animationDelay: '150ms' }} />
             <h2 className="text-lg font-bold text-gray-900">{t('seller.mealVoucher.doneTitle', { defaultValue: '이용권이 등록됐어요!' })}</h2>
-            <p className="text-sm text-gray-500 mt-2">
-              {t('seller.mealVoucher.doneDesc', { defaultValue: '소개해 줄 사람에게 제안을 보내면 소개 판매가 시작돼요. 커미션은 팔렸을 때만 발생합니다.' })}
-            </p>
             {/* 📣 2026-08-23: 첫 판로는 단골 카톡방 — 등록 즉시 공유(커머스 카드: 정가취소선+할인가). */}
             {createdId && (
               <div className="mt-5 space-y-2">
@@ -390,11 +398,8 @@ export default function SellerMealVoucherNewPage({ embedded = false, onClose, on
   return (
     <SellerLayout title={t('seller.mealVoucher.title')} bare={embedded}>
       <div className="mx-auto max-w-5xl space-y-4">
-        <DashboardPageHeader
-          title={t('seller.mealVoucher.title')}
-          subtitle={t('seller.mealVoucher.subtitle', { defaultValue: '이용권/공동구매 상품 등록' })}
-          icon={<Utensils className="h-5 w-5" />}
-        />
+        {/* ✂️ 시트 안에서는 시트 제목('이용권 등록')이 이미 있다 — 같은 머리글을 두 번 그리지 않는다. */}
+        {!embedded && <DashboardPageHeader title={t('seller.mealVoucher.title')} icon={<Utensils className="h-5 w-5" />} />}
 
         {/* 단계 표시 */}
         <div className="flex items-center gap-2">
@@ -410,10 +415,6 @@ export default function SellerMealVoucherNewPage({ embedded = false, onClose, on
               {i + 1}. {label}
             </button>
           ))}
-        </div>
-        {/* 🎬 2026-11-02 시안 6차 "등록 단계"(대표 "다 넣어줘") — 진행선이 단계만큼 차오르고, 칸 내용은 앞으로 가면 오른쪽에서 · 뒤로 가면 왼쪽에서 들어온다. */}
-        <div className="h-1 rounded-full bg-gray-100 overflow-hidden" aria-hidden="true">
-          <div className="h-full bg-brand transition-[width] duration-500 ease-out motion-reduce:transition-none" style={{ width: `${((step + 1) / steps.length) * 100}%` }} />
         </div>
 
         <form onSubmit={handleSubmit} className="space-y-4">
@@ -434,6 +435,12 @@ export default function SellerMealVoucherNewPage({ embedded = false, onClose, on
           {step === 0 && channelSet === false && (
             <StoreChannelRequired onDone={() => setChannelSet(true)} />
           )}
+          {step === 1 && form.restaurant_name && (
+            <div className="flex items-center justify-between gap-3 px-1">
+              <span className="truncate text-sm font-medium text-gray-700">{form.restaurant_name}</span>
+              <button type="button" onClick={() => setStep(0)} className="shrink-0 text-sm font-medium text-brand-text">{t('seller.mealVoucher.changeStore', { defaultValue: '매장 바꾸기' })}</button>
+            </div>
+          )}
           {step === 1 && (
             <VoucherInfoStep
               form={form}
@@ -445,7 +452,7 @@ export default function SellerMealVoucherNewPage({ embedded = false, onClose, on
             />
           )}
           {step === 2 && (
-            <SaleSettingsStep form={form} update={update} showAdvanced={showAdvanced} setShowAdvanced={setShowAdvanced} />
+            <SaleSettingsStep form={form} update={update} />
           )}
           {step === 2 && form.category !== 'stay_voucher' && <BookingModeSection form={form} update={update} />}
           {/* 🤝 2026-12-07 무상 체험은 매장이 비용을 대는 결정이라 에이전시 좌석엔 서버가 닫혀 있다(`agency-product-scope`) — 칸도 안 보인다.

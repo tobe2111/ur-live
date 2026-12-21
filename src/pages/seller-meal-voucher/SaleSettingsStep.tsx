@@ -13,11 +13,9 @@ import { DateInput } from '@/components/ui/date-input'
 interface Props {
   form: VoucherForm
   update: (key: string, value: string | number | string[] | number[]) => void
-  showAdvanced: boolean
-  setShowAdvanced: (fn: (v: boolean) => boolean) => void
 }
 
-export default function SaleSettingsStep({ form, update, showAdvanced, setShowAdvanced }: Props) {
+export default function SaleSettingsStep({ form, update }: Props) {
   const { t } = useTranslation()
   const expiryEnabled = !!form.voucher_expiry
 
@@ -98,35 +96,12 @@ export default function SaleSettingsStep({ form, update, showAdvanced, setShowAd
               rows={3}
               className="w-full px-3 py-2.5 border border-gray-300 rounded-lg text-sm text-gray-900 focus:border-brand focus:outline-none resize-none"
             />
-            <p className="mt-1 text-[12px] text-gray-500">{t('seller.mealVoucher.usageTermsHint', { defaultValue: "손님 화면 '유의사항'에 한 줄씩 보여요. 줄을 바꿔 여러 개 적을 수 있어요." })}</p>
+            <p className="mt-1 text-[12px] text-gray-500">{t('seller.mealVoucher.usageTermsHint', { defaultValue: "손님 화면 '유의사항'에 줄마다 보여요." })}</p>
           </div>
 
           <UnusableDatesField value={form.unusable_dates} onChange={(d) => update('unusable_dates', d)} weekdays={form.unusable_weekdays} onWeekdaysChange={(w) => update('unusable_weekdays', w)} openDates={form.open_dates} onOpenDatesChange={(d) => update('open_dates', d)} />
 
-          {/* ⚙️ 고급 설정 — 약관 + 예약 링크 접기 */}
-          <button
-            type="button"
-            onClick={() => setShowAdvanced(v => !v)}
-            className="w-full flex items-center justify-between py-2 px-3 bg-gray-50 hover:bg-gray-100 rounded-lg text-sm font-medium text-gray-700 transition"
-          >
-            <span>고급 설정</span>
-            <span className="text-xs text-gray-400">{showAdvanced ? '접기 ▲' : '펼치기 ▼'}</span>
-          </button>
-
-          {showAdvanced && (
-          <>
-          {/* 🗓️ 2026-11-03: 외부 예약 링크는 '예약 방식'(`BookingModeSection`)으로 옮겼다 — 바로 사용 · 시간 예약 · 외부 예약 중 하나. */}
-          {/* 즉시판매 단일가 모델 안내 */}
-          <div className="border-t border-gray-200 pt-4">
-            <div className="bg-brand-tint border border-rule rounded-lg p-3">
-              <p className="text-sm font-bold text-gray-900">{t('seller.mealVoucher.singlePriceTitle', { defaultValue: '공구가는 단일 가격이에요' })}</p>
-              <p className="text-[11px] text-gray-600 mt-1 leading-relaxed">
-                {t('seller.mealVoucher.singlePriceDesc', { defaultValue: '위에 입력한 판매가가 모든 참여자에게 동일하게 적용되는 공구가예요. 인원수에 따라 가격이 바뀌지 않으며, 결제 즉시 교환권이 발급됩니다. 정가(원가)를 함께 입력하면 할인율이 자동 표시돼요.' })}
-              </p>
-            </div>
-          </div>
-          </>
-          )}
+          {/* ✂️ 2026-12-21 '고급 설정' 접힘 제거 — 펼쳐도 낡은 '공구가는 단일 가격' 안내 한 장뿐이었다(외부 예약 링크는 2026-11-03 예약 방식으로 이사). */}
         </div>
       </div>
 

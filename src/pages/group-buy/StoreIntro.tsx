@@ -24,8 +24,14 @@
  * 병합돼 있어(`GroupBuyDetailPage` 의 갤러리 병합 로직) 여기 넣으면 같은 사진이 두 번 나온다.
  * "글·사진 조합"의 사진은 갤러리와 아바타가 맡는다.
  */
+import { lazy, Suspense } from 'react'
 import { cfImage } from '@/utils/cf-image'
 import { useTranslation } from '@/lib/i18n-lite'
+
+/* 정리기는 첫 화면 밖(설명 구역)이라 나중에 받는다 — 이용권·숙소 상세 첫 화면 무게 예산(surface budgets).
+   받기 전까지는 종전 그대로(줄바꿈만 살린 문단)를 보여 준다 — 글자는 같고 모양만 늦게 정리된다. */
+const SellerText = lazy(() => import('./seller-text'))
+const PRE = { margin: '12px 0 0', fontSize: 15, lineHeight: 1.72, color: 'var(--gbd-ink2)', whiteSpace: 'pre-line' } as const
 
 /** 이 상품에 '가게 소개' 로 보여 줄 것이 하나라도 있는가. */
 export interface StoreIntroSource {
@@ -94,14 +100,15 @@ export default function StoreIntro({
       {spec && (
         <>
           <div style={{ fontSize: 15, fontWeight: 700, color: 'var(--gbd-ink)', letterSpacing: '-.02em' }}>{t('pass.storeIntro.composition', { defaultValue: '상품 구성' })}</div>
-          <p style={{ margin: '12px 0 0', fontSize: 15, lineHeight: 1.72, color: 'var(--gbd-ink2)', whiteSpace: 'pre-line' }}>{spec}</p>
+          {/* 사장님 글의 `- 이름: 값` 정리를 살려 그린다 — 글자는 그대로, 모양만(`seller-text.tsx`). */}
+          <Suspense fallback={<p style={PRE}>{spec}</p>}><SellerText text={spec} heading={t('pass.storeIntro.composition', { defaultValue: '상품 구성' })} /></Suspense>
         </>
       )}
 
       {(body || bio) && (
         <>
           <div style={{ fontSize: 15, fontWeight: 700, color: 'var(--gbd-ink)', letterSpacing: '-.02em', marginTop: spec ? 26 : 0 }}>{t('pass.storeIntro.title', { defaultValue: '가게 소개' })}</div>
-          {body && <p style={{ margin: '12px 0 0', fontSize: 15, lineHeight: 1.72, color: 'var(--gbd-ink2)', whiteSpace: 'pre-line' }}>{body}</p>}
+          {body && <Suspense fallback={<p style={PRE}>{body}</p>}><SellerText text={body} heading={t('pass.storeIntro.title', { defaultValue: '가게 소개' })} /></Suspense>}
           {bio && (
             <div style={{ display: 'flex', gap: 11, alignItems: 'flex-start', marginTop: body ? 16 : 12 }}>
               {avatar
