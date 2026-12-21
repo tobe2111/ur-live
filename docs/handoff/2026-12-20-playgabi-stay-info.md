@@ -88,3 +88,19 @@ iCal 연동 · 금·일 요일별 가격 · 상품 설명↔숙소 소개 통합
 - 이용권 발급 실패 시(삼켜짐) 그 예약은 정산 원장이 영영 안 생김(`stay-voucher-unify.ts:98`).
 - 사장님 숙소 취소 기능 없음(어드민 경유).
 - E4: 첫 실제 숙소 예약 때 `agency_share_credits` 1행 + 손님 알림톡 수신 확인.
+
+## 7차 — 6차의 남은 다섯 가지 (2026-12-21 대표 "다 해줘")
+- 어드민 환불·사장님 취소 공용 뼈대 `src/features/group-buy/api/stay-refund-core.ts` (손님 취소는 기존 경로 그대로 — 시험이 그 문장을 고정하고 있어 이번엔 건드리지 않음).
+- 사장님 취소 `PATCH /api/seller/stays/bookings/:bookingId/cancel` + 숙소 예약 관리의 [취소] 버튼 · 상태 버튼 CAS.
+- 이용권 발급 실패: 어드민 벨(`stay_voucher_issue_failed`) · 손 체크인 때 발급 · 마감 cron(`stay-no-show`) 맨 앞 `backfillMissingStayVouchers`.
+- 에이전시 오늘 숫자(`agency-store-today.ts`)에 숙소 예약 더함.
+- 숙소 후기: `/api/reviews/my` · `/api/seller/analytics/reviews` 에 `stay_booking_reviews` 합침(id `stay-<번호>`), 답글은 숙소 표로.
+- 셀러 가이드 문장 + `GUIDE_SEED_VERSION` 94.
+- 시험 `stay-refund-core-2026-12-21.test.ts`(18) · 주입 9건 전부 빨강 확인.
+- 결정 기록: `docs/decisions/2026-12-21-stay-flow-gaps.md` 2차.
+
+**이어받는 세션의 첫 액션**(대표가 이어서 하라고 했을 때만): 첫 숙소 취소·환불이 생기면
+`SELECT status, refund_amount FROM stay_bookings WHERE id=?` · `SELECT status FROM vouchers WHERE stay_booking_id=?` ·
+`SELECT refunded_amount FROM orders WHERE id=?` 세 값이 서로 맞는지 본다(E4).
+
+**틀렸던 판단**: 없음(이번 차수). 주의 — 어드민 환불에서 "체크인 뒤 환불" 은 종전에도 허용됐지만 매장 몫 원장을 안 뒤집어 이중 지급 구멍이었다. 지금은 뒤집는다.

@@ -22,11 +22,11 @@ export default function SellerReviewsPage() {
     REVIEWS_KEY, '/api/seller/analytics/reviews',
     { select: (r: any) => (r?.success ? r.data || [] : []) },
   )
-  const [replyId, setReplyId] = useState<number | null>(null)
+  const [replyId, setReplyId] = useState<number | string | null>(null) // 숙소 후기는 'stay-<번호>'
   const [replyText, setReplyText] = useState('')
-  const [justReplied, setJustReplied] = useState<number | null>(null)
+  const [justReplied, setJustReplied] = useState<number | string | null>(null)
 
-  const submitReply = async (reviewId: number) => {
+  const submitReply = async (reviewId: number | string) => {
     if (!replyText.trim()) return
     const reply = replyText.trim()
     try {

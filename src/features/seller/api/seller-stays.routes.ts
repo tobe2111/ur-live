@@ -508,11 +508,13 @@ async function transitionBooking(
       setExtras.push(`no_show_marked_at = ${now}`, `no_show_marked_by = ${sellerId}`)
     }
 
-    await c.env.DB.prepare(
+    // 🛡️ 2026-12-21 CAS — 읽은 상태 그대로일 때만 바꾼다(손님 취소·이용권 스캔과 겹치면 진 쪽은 409).
+    const moved = await c.env.DB.prepare(
       `UPDATE stay_bookings
           SET status = ?, updated_at = datetime('now')${setExtras.length ? ', ' + setExtras.join(', ') : ''}
-        WHERE id = ?`
-    ).bind(targetStatus, bookingId).run()
+        WHERE id = ? AND status = ?`
+    ).bind(targetStatus, bookingId, booking.status).run()
+    if ((moved.meta?.changes ?? 0) === 0) return c.json({ success: false, error: '예약 상태가 방금 바뀌었어요. 새로고침해 주세요' }, 409)
 
     await c.env.DB.prepare(
       `INSERT INTO stay_booking_status_log (booking_id, prev_status, new_status, changed_by_role, changed_by_id, reason)
@@ -595,6 +597,30 @@ sellerStaysRoutes.patch('/stays/bookings/:bookingId/check-out',
   cors(), (c) => transitionBooking(c, 'checked_out', ['checked_in']))
 sellerStaysRoutes.patch('/stays/bookings/:bookingId/no-show',
   cors(), (c) => transitionBooking(c, 'no_show', ['confirmed']))
+
+// 🏡 2026-12-21 사장님 취소(매장 사정 — 오버부킹·시설 문제) — 언제나 **전액 환불**. 이미 체크인(이용권 사용)된 예약은 거절.
+//   뼈대는 어드민 환불과 공용(stay-refund-core.ts): 이용권 선점 · 예약 CAS · 다객실 금액 · 회수 · 재고 · 손님 알림.
+sellerStaysRoutes.patch('/stays/bookings/:bookingId/cancel', cors(), async (c) => {
+  const sellerId = await getSellerId(c)
+  if (!sellerId) return c.json({ success: false, error: '인증 필요' }, 401)
+  try {
+    const bookingId = Number(c.req.param('bookingId'))
+    if (!Number.isFinite(bookingId)) return c.json({ success: false, error: 'Invalid bookingId' }, 400)
+    const body = await c.req.json<{ reason?: string }>().catch(() => ({} as { reason?: string }))
+    const reason = String(body?.reason || '').trim().slice(0, 300)
+    if (reason.length < 2) return c.json({ success: false, error: '취소 사유를 적어 주세요' }, 400)
+    const { runStayRefund } = await import('../../group-buy/api/stay-refund-core')
+    const r = await runStayRefund(c.env.DB, {
+      bookingId, actor: 'seller', actorId: sellerId, sellerId, reason,
+      tossEnv: c.env as unknown as { TOSS_SECRET_KEY?: string },
+      waitUntil: (p) => { try { c.executionCtx.waitUntil(p) } catch { /* no ctx */ } },
+    })
+    if (!r.ok) return c.json({ success: false, code: r.code, error: r.error }, r.httpStatus)
+    return c.json({ success: true, data: { refund_amount: r.refundAmount, refund_done: r.refundDone, refund_error: r.refundError } })
+  } catch (err) {
+    return safeError(c, err, '요청 처리 중 오류가 발생했습니다', '[seller-stays]')
+  }
+})
 
 // ─── 14. 셀러 숙소 KPI (대시보드용 — OCC, ADR, RevPAR) ────────────────
 //   OCC (Occupancy Rate) = 예약된 객실-일 / 전체 객실-일 × 100
