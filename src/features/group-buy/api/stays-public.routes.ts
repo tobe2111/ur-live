@@ -1123,6 +1123,8 @@ staysPublicRoutes.post('/stays/bookings/confirm', cors(), rateLimit({ action: 's
               '/my-stays',
             ).catch(swallow('stays-public'))
           }
+          // 🏡 2026-12-21 숙소 점검 — 이용권엔 있고 숙소엔 없던 것: 에이전시 몫 · 손님 알림톡 · 어드민 벨(stay-sale-effects.ts)
+          const ev = await c.env.DB.prepare('SELECT o.order_number, v.expires_at FROM orders o LEFT JOIN vouchers v ON v.order_id = o.id WHERE o.id = ? LIMIT 1').bind(orderId).first<{ order_number: string | null; expires_at: string | null }>().catch(() => null); await (await import('./stay-sale-effects')).afterStayPaid(c.env as unknown as Record<string, unknown>, c.env.DB, { orderId: Number(orderId), orderNumber: String(ev?.order_number || orderId), userId: order.user_id, productId: Number(firstClaimed.product_id), totalAmount: Number(order.total_amount) || 0, qty: claimed.length, periodText, expiresAt: ev?.expires_at ?? null })
         } catch { /* fail-soft */ }
       })())
     } catch { /* no ctx */ }
@@ -1245,8 +1247,10 @@ staysPublicRoutes.patch('/stays/bookings/:id/cancel', cors(), rateLimit({ action
       await c.env.DB.prepare(
         "UPDATE affiliate_earnings SET status = 'refunded' WHERE order_id = ? AND COALESCE(status, 'pending') IN ('granted', 'pending', 'holding')"
       ).bind(booking.order_id).run().catch(() => null)
-      await clawbackStayReferral(c.env.DB, { orderId: Number(booking.order_id), bookingId: Number(id), refundAmount, reason: 'stay_cancel' }).catch(() => 0) // 🏨 ③ 이용권 장부도 비례 회수
     }
+    // 🏡 2026-12-21: 회수는 환불액이 정해진 순간 한다 — 토스가 잠시 실패해 재시도 cron 이 나중에 돌려줘도 소개비·에이전시 몫은 이미 회수돼 있어야 한다(종전엔 즉시 성공 때만).
+    if (refundAmount > 0) await clawbackStayReferral(c.env.DB, { orderId: Number(booking.order_id), bookingId: Number(id), refundAmount, reason: 'stay_cancel' }).catch(() => 0) // 🏨 ③ 이용권 장부도 비례 회수
+    await (await import('./stay-sale-effects')).afterStayCancelled(c.env.DB, { bookingId: Number(id), bookingTotal: Number(booking.total_amount) || 0, refundAmount, periodText: booking.check_in_date ? `${booking.check_in_date} ~ ${booking.check_out_date}` : '숙박권', wasConfirmed: booking.status === 'confirmed' }).catch(() => null) // 🏡 취소 수수료 → 매장 정산 · 사장님 벨
 
     // 🛡️ 2026-05-31: confirmed 였던 예약은 차감된 객실 야간 재고 복원 (취소 시 영구 unavailable 방지).
     //   pending 은 미차감이므로 복원 안 함 (과다 증가 방지).
