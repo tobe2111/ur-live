@@ -52,7 +52,8 @@ export default [
   {
     name: '[전용길] 마이 깊은 링크 — 등록을 대시보드 화면 시트로',
     file: 'src/pages/user-profile/SellerSection.tsx',
-    find: "open: (p, own) => { if (own === 'voucherNew') { setPageFrom(null); setTool('voucherNew'); return } void openPage(p, '') }",
+    // 🔁 2026-12-21 재조준 — 등록 전용 길이 openVoucherNew(사장님=한 화면 · 에이전시=위저드 시트)로 모였다.
+    find: "open: (p, own) => { if (own === 'voucherNew') { openVoucherNew(null); return } void openPage(p, '') }",
     replace: "open: (p) => { void openPage(p, '') }",
     test: T,
     why: '하단 ➕·유어샵에서 \'이용권 등록\' 을 누르면 전용 등록 시트 대신 대시보드 화면 시트가 열린다(같은 일에 화면이 둘).',
