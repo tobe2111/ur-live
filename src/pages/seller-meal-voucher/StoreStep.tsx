@@ -122,7 +122,7 @@ export default function StoreStep({ form, update, onApplyContext, onPlaceSelect,
     const w = window as unknown as { daum?: { Postcode: new (opts: { oncomplete: (data: { roadAddress: string; jibunAddress: string }) => void }) => { open: () => void } } }
     if (!w.daum?.Postcode) {
       const script = document.createElement('script')
-      script.src = 'https://t1.daumcdn.net/mapjsapi/bundle/postcode/prod/postcode.v2.js'
+      script.src = 'https://t1.kakaocdn.net/mapjsapi/bundle/postcode/prod/postcode.v2.js'
       script.onload = () => openKakaoAddress()
       document.head.appendChild(script)
       return

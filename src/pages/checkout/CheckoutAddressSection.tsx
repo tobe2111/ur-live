@@ -66,7 +66,7 @@ export default function CheckoutAddressSection({
 
   // Daum Postcode SDK 로드 (마운트 시 1회)
   useEffect(() => {
-    const DAUM_SRC = '//t1.daumcdn.net/mapjsapi/bundle/postcode/prod/postcode.v2.js'
+    const DAUM_SRC = '//t1.kakaocdn.net/mapjsapi/bundle/postcode/prod/postcode.v2.js'
     const existing = document.querySelector(`script[src="${DAUM_SRC}"]`)
     let script: HTMLScriptElement | null = null
     if (!existing) {

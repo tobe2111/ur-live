@@ -65,7 +65,7 @@ export default function AddressManagementPage() {
 
   // ✅ UX H15 FIX: Daum Postcode SDK 1회만 로드 (JSX <script> 중복 등록 방지)
   useEffect(() => {
-    const DAUM_SRC = '//t1.daumcdn.net/mapjsapi/bundle/postcode/prod/postcode.v2.js'
+    const DAUM_SRC = '//t1.kakaocdn.net/mapjsapi/bundle/postcode/prod/postcode.v2.js'
     if (document.querySelector(`script[src="${DAUM_SRC}"]`)) return
     const s = document.createElement('script')
     s.src = DAUM_SRC
