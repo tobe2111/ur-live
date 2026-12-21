@@ -20,7 +20,7 @@ describe('QR 창 단순화 (2026-12-21)', () => {
     expect(src).toMatch(/useState\(false\)\n/)
   })
   it('② 이용권 취소 확인은 이용권이라 말한다', () => {
-    expect(src).toMatch(/voucher\.source === 'kt_alpha'\s*\n\s*\? t\('voucher\.cancelConfirm'/)
+    expect(src).toMatch(/const cancelMsg = voucher\.source === 'kt_alpha'[^\n]*\n\s*\? t\('voucher\.cancelConfirm'/)
     const ko = JSON.parse(R('../public/locales/ko/translation.json'))
     expect(ko.voucher.cancelConfirmPass).toContain('이 이용권 구매를 취소')
   })
