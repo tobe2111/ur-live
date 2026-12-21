@@ -14,6 +14,7 @@ import { resolveSellerNotifyTarget } from '../../../worker/utils/seller-notify-p
 import { Hono } from 'hono'
 import { requireUser, requireSeller, getCurrentUser } from '../../../worker/middleware/auth'
 import type { Env } from '../../../worker/types/env'
+import { CALL_BOOKING_META_KEY } from '../../../worker/utils/visit-plan'
 
 export const appointmentsRoutes = new Hono<{ Bindings: Env }>()
 
@@ -469,6 +470,28 @@ appointmentsRoutes.get('/seller/appointments', requireSeller(), async (c) => {
       LIMIT 100`,
   ).bind(...params).all().catch(() => ({ results: [] }))
   return c.json({ success: true, data: rows.results || [] })
+})
+
+/**
+ * 🗓️ 2026-12-21 이 매장이 **쓰는 예약 종류** — 예약 화면이 그 탭만 그린다(대표 *"예약 탭도 정리"*).
+ *   종류마다 "설정이 있거나 **지난 예약이 한 건이라도 있으면**" true — 이용권을 내려도 그동안 받은 예약 목록은 남는다.
+ *   조회가 실패한 종류는 `null`(모름) — 화면은 그 탭을 보인다(숨겨서 예약을 못 보게 하는 쪽이 더 나쁘다).
+ */
+appointmentsRoutes.get('/seller/booking-kinds', requireSeller(), async (c) => {
+  const user = getCurrentUser(c)
+  if (!user || user.type !== 'seller') return c.json({ success: false, error: 'Unauthorized' }, 401)
+  const { DB } = c.env
+  const any = (sql: string, ...b: unknown[]): Promise<boolean | null> =>
+    DB.prepare(sql).bind(...b).first().then((r) => !!r).catch(() => null)
+  const [time, stay, call] = await Promise.all([
+    any(`SELECT 1 FROM product_booking_slots WHERE seller_id = ?
+         UNION ALL SELECT 1 FROM appointment_bookings WHERE seller_id = ? LIMIT 1`, user.id, user.id),
+    any(`SELECT 1 FROM products WHERE seller_id = ? AND category = 'stay_voucher'
+         UNION ALL SELECT 1 FROM stay_bookings WHERE seller_id = ? LIMIT 1`, user.id, user.id),
+    any(`SELECT 1 FROM product_supply_meta m JOIN products p ON p.id = m.product_id
+          WHERE p.seller_id = ? AND m.key = ? AND m.value = '1' LIMIT 1`, user.id, CALL_BOOKING_META_KEY),
+  ])
+  return c.json({ success: true, data: { time, stay, call } })
 })
 
 // ─── Seller: 완료 / 노쇼 처리 ────────────────────────────────────────
