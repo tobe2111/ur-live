@@ -107,7 +107,7 @@ function Panel({ productId, listPrice }: { productId: number; listPrice: number 
             <li key={x.influencerId} className="flex items-center justify-between py-2 text-[15px]">
               <span className="text-gray-900">{x.name || `유저 ${x.influencerId}`} · <b className="font-bold">{formatWon(x.price)}</b>
                 <span className="ml-2 text-[13px] text-gray-500">{x.live ? `${kstDate(x.deadline)}까지` : '진행 중 아님'}</span></span>
-              <button type="button" aria-label="전용 특가 지우기" disabled={busy} onClick={() => removeExclusive(x.influencerId)} className="p-1 text-gray-500"><X className="h-4 w-4" /></button>
+              <button type="button" aria-label="전용 특가 지우기" disabled={busy} onClick={() => removeExclusive(x.influencerId)} className="p-1 text-gray-400"><X className="h-4 w-4" /></button>
             </li>
           ))}
         </ul>

@@ -196,7 +196,7 @@ export default function SellerInfluencerDealsPage() {
         {/* 적용 범위 안내 — 재원 주장 없이 중립 카피만 */}
         <div className="flex items-start gap-2.5 rounded-[var(--dash-radius,16px)] border border-rule bg-white px-4 py-3">
           <Info className="mt-0.5 h-4 w-4 shrink-0 text-gray-700" />
-          <p className="text-xs leading-relaxed text-gray-700">
+          <p className="text-[11px] leading-relaxed text-gray-700">
             {t('seller.influencerDeals.pinNote', { defaultValue: '우대 커미션은 소개(핀)로 팔린 건에만 적용됩니다.' })}
           </p>
         </div>
@@ -231,7 +231,7 @@ export default function SellerInfluencerDealsPage() {
                 onPick={(row) => setForm((f) => ({ ...f, influencer_id: row.user_id }))}
               />
               {form.influencer_id && (
-                <p className="rounded-lg bg-gray-50 px-3 py-2 text-xs text-gray-600">
+                <p className="rounded-lg bg-gray-50 px-3 py-2 text-[11px] text-gray-600">
                   선택됨 · <span className="font-mono">{form.influencer_id}</span>
                 </p>
               )}
@@ -247,7 +247,7 @@ export default function SellerInfluencerDealsPage() {
                   onChange={(e) => setForm((f) => ({ ...f, commission_pct: e.target.value }))}
                   className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm text-gray-900"
                 />
-                <p className="mt-1 text-xs text-gray-500">
+                <p className="mt-1 text-[10px] text-gray-400">
                   {t('seller.influencerDeals.capNote', { defaultValue: '플랫폼 상한(cap)을 넘으면 서버에서 거부됩니다 — 오류 메시지에 허용 범위가 표시됩니다.' })}
                 </p>
               </div>
@@ -282,7 +282,7 @@ export default function SellerInfluencerDealsPage() {
                   onChange={(e) => setForm((f) => ({ ...f, requires_content_proof: e.target.checked }))}
                   className="mt-0.5 h-4 w-4 shrink-0 accent-amber-600"
                 />
-                <span className="text-xs leading-relaxed text-tone-warn">
+                <span className="text-[11px] leading-relaxed text-tone-warn">
                   <b className="font-bold">{t('seller.influencerDeals.proofGateLabel', { defaultValue: '콘텐츠 게시 인증 시 발효' })}</b>
                   {' — '}
                   {t('seller.influencerDeals.proofGateDesc', { defaultValue: '상대가 콘텐츠(블로그/SNS)를 게시하고 링크를 제출한 뒤, 내가 확인·승인해야 우대 커미션이 발효됩니다. 승인 전 판매분은 기본 커미션이 적용됩니다.' })}
@@ -340,7 +340,7 @@ export default function SellerInfluencerDealsPage() {
               <button
                 type="button"
                 onClick={() => dealsQ.refetch()}
-                className="inline-flex items-center gap-1 rounded-full border border-gray-200 bg-white px-2.5 py-1 text-xs font-bold text-gray-600 hover:bg-gray-50"
+                className="inline-flex items-center gap-1 rounded-full border border-gray-200 bg-white px-2.5 py-1 text-[11px] font-bold text-gray-600 hover:bg-gray-50"
               >
                 <RefreshCw className="h-3 w-3" />
                 {t('common.refresh', { defaultValue: '새로고침' })}
@@ -363,7 +363,7 @@ export default function SellerInfluencerDealsPage() {
                     <div key={d.id} className="flex flex-wrap items-center gap-3 px-4 py-3">
                       <div className="min-w-[170px] flex-1">
                         <p className="truncate font-mono text-sm font-medium text-gray-900">{d.influencer_id}</p>
-                        <p className="mt-0.5 text-xs text-gray-500">
+                        <p className="mt-0.5 text-[11px] text-gray-500">
                           {d.commission_pct}%
                           {' · '}
                           {d.proposed_by === 'seller'
@@ -384,10 +384,10 @@ export default function SellerInfluencerDealsPage() {
                             </>
                           )}
                         </p>
-                        {d.message && <p className="mt-0.5 truncate text-xs italic text-gray-600">&ldquo;{d.message}&rdquo;</p>}
+                        {d.message && <p className="mt-0.5 truncate text-[10px] italic text-gray-600">&ldquo;{d.message}&rdquo;</p>}
                         {/* 🎬 WP-B: 조건부 딜 인증 상태 */}
                         {isConditional && d.status !== 'active' && (
-                          <p className="mt-1 text-xs font-medium text-tone-warn">
+                          <p className="mt-1 text-[10px] font-medium text-tone-warn">
                             {d.proof_status === 'submitted'
                               ? t('seller.influencerDeals.proofSubmitted', { defaultValue: '콘텐츠 인증 제출됨 — 검토 필요' })
                               : d.proof_status === 'rejected'
@@ -404,7 +404,7 @@ export default function SellerInfluencerDealsPage() {
                           </p>
                         )}
                       </div>
-                      <span className={`rounded-full border px-2 py-0.5 text-xs font-bold ${badge.cls}`}>
+                      <span className={`rounded-full border px-2 py-0.5 text-[10px] font-bold ${badge.cls}`}>
                         {badge.label}
                       </span>
                       {(d.status === 'active' || d.status === 'proposed') && !canRespond && (
@@ -414,13 +414,13 @@ export default function SellerInfluencerDealsPage() {
                               onChange={(e) => setEditing({ id: d.id, pct: e.target.value })}
                               onKeyDown={(e) => { if (e.key === 'Enter') void saveAdjust(d); if (e.key === 'Escape') setEditing(null) }}
                               className="w-20 rounded-lg border border-gray-300 px-2 py-1 text-sm text-gray-900" />
-                            <span className="text-xs text-gray-500">%</span>
+                            <span className="text-[11px] text-gray-500">%</span>
                             <button type="button" disabled={responding != null} onClick={() => saveAdjust(d)} className="ur-btn ur-btn-sm ur-btn-primary disabled:opacity-40">저장</button>
-                            <button type="button" onClick={() => setEditing(null)} className="rounded-full px-2 py-1.5 text-xs font-bold text-gray-500">취소</button>
+                            <button type="button" onClick={() => setEditing(null)} className="rounded-full px-2 py-1.5 text-[11px] font-bold text-gray-500">취소</button>
                           </div>
                         ) : (
                           <button type="button" onClick={() => setEditing({ id: d.id, pct: String(d.commission_pct) })}
-                            className="inline-flex shrink-0 items-center rounded-full border border-gray-200 px-2.5 py-1 text-xs font-bold text-gray-700 hover:bg-gray-50">
+                            className="inline-flex shrink-0 items-center rounded-full border border-gray-200 px-2.5 py-1 text-[11px] font-bold text-gray-700 hover:bg-gray-50">
                             {t('seller.influencerDeals.adjustPct', { defaultValue: '% 조정' })}
                           </button>
                         )
@@ -431,7 +431,7 @@ export default function SellerInfluencerDealsPage() {
                             type="button"
                             disabled={responding != null}
                             onClick={() => reviewProof(d, 'approve')}
-                            className="inline-flex items-center gap-1 rounded-full border border-transparent px-3 py-1.5 text-xs font-bold text-tone-ok hover:bg-gray-100 disabled:opacity-40"
+                            className="inline-flex items-center gap-1 rounded-full border border-transparent px-3 py-1.5 text-[11px] font-bold text-tone-ok hover:bg-gray-100 disabled:opacity-40"
                           >
                             <Check className="h-3 w-3" />
                             {t('seller.influencerDeals.approveProof', { defaultValue: '인증 승인' })}
@@ -440,7 +440,7 @@ export default function SellerInfluencerDealsPage() {
                             type="button"
                             disabled={responding != null}
                             onClick={() => reviewProof(d, 'reject')}
-                            className="inline-flex items-center gap-1 rounded-full border border-transparent px-3 py-1.5 text-xs font-bold text-tone-bad hover:bg-gray-100 disabled:opacity-40"
+                            className="inline-flex items-center gap-1 rounded-full border border-transparent px-3 py-1.5 text-[11px] font-bold text-tone-bad hover:bg-gray-100 disabled:opacity-40"
                           >
                             <X className="h-3 w-3" />
                             {t('seller.influencerDeals.rejectProof', { defaultValue: '반려' })}
@@ -453,7 +453,7 @@ export default function SellerInfluencerDealsPage() {
                             type="button"
                             disabled={responding != null}
                             onClick={() => respond(d, 'accept')}
-                            className="inline-flex items-center gap-1 rounded-full border border-transparent px-3 py-1.5 text-xs font-bold text-tone-ok hover:bg-gray-100 disabled:opacity-40"
+                            className="inline-flex items-center gap-1 rounded-full border border-transparent px-3 py-1.5 text-[11px] font-bold text-tone-ok hover:bg-gray-100 disabled:opacity-40"
                           >
                             <Check className="h-3 w-3" />
                             {t('seller.influencerDeals.accept', { defaultValue: '수락' })}
@@ -462,7 +462,7 @@ export default function SellerInfluencerDealsPage() {
                             type="button"
                             disabled={responding != null}
                             onClick={() => respond(d, 'reject')}
-                            className="inline-flex items-center gap-1 rounded-full border border-transparent px-3 py-1.5 text-xs font-bold text-tone-bad hover:bg-gray-100 disabled:opacity-40"
+                            className="inline-flex items-center gap-1 rounded-full border border-transparent px-3 py-1.5 text-[11px] font-bold text-tone-bad hover:bg-gray-100 disabled:opacity-40"
                           >
                             <X className="h-3 w-3" />
                             {t('seller.influencerDeals.reject', { defaultValue: '거절' })}

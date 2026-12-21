@@ -56,7 +56,7 @@ export default function OrderDetailModal({ order, updating, trackingForm, onTrac
             <h2 className="text-lg font-bold text-gray-900">{t('seller.orderDetail')}</h2>
             <button
               onClick={onClose}
-              className="text-gray-500 hover:text-gray-600 transition-colors"
+              className="text-gray-400 hover:text-gray-600 transition-colors"
             >
               <XCircle className="w-6 h-6" />
             </button>
@@ -173,7 +173,7 @@ export default function OrderDetailModal({ order, updating, trackingForm, onTrac
                             onError={(e) => cfImageOnError(e.currentTarget, item.image_url)}
                           />
                         ) : (
-                          <div className="w-full h-full flex items-center justify-center text-gray-500 text-xs">
+                          <div className="w-full h-full flex items-center justify-center text-gray-400 text-xs">
                             No Image
                           </div>
                         )}

@@ -168,7 +168,7 @@ export default function SellerAlimtalkPage() {
 
   const headerRight = (
     <div className="flex items-center gap-2">
-      <span className="text-xs text-gray-500">{t('seller.remainingCredits')}</span>
+      <span className="text-xs text-gray-400">{t('seller.remainingCredits')}</span>
       <span className={`text-sm font-bold ${balance > 0 ? 'text-gray-700' : 'text-tone-bad'}`}>
         {formatNumber(balance)}{t('seller.creditsUnit')}
       </span>
@@ -228,9 +228,9 @@ export default function SellerAlimtalkPage() {
               <div key={item.trigger} className="flex items-center justify-between p-4">
                 <div>
                   <p className="text-sm font-medium text-gray-900">{item.trigger}</p>
-                  <p className="text-xs text-gray-500 mt-0.5">{item.desc}</p>
+                  <p className="text-xs text-gray-400 mt-0.5">{item.desc}</p>
                 </div>
-                <span className={`text-xs font-medium px-2.5 py-1 rounded-full ${item.active ? 'bg-tone-ok-bg text-tone-ok' : 'bg-gray-100 text-gray-500'}`}>
+                <span className={`text-xs font-medium px-2.5 py-1 rounded-full ${item.active ? 'bg-tone-ok-bg text-tone-ok' : 'bg-gray-100 text-gray-400'}`}>
                   {item.active ? t('seller.activeStatus') : t('seller.preparingStatus')}
                 </span>
               </div>
@@ -249,7 +249,7 @@ export default function SellerAlimtalkPage() {
             {creditHistory.length === 0 ? (
               <div className="py-16 text-center">
                 <CreditCard className="w-10 h-10 text-gray-200 mx-auto mb-3" />
-                <p className="text-sm text-gray-500">{t('seller.noChargeHistory')}</p>
+                <p className="text-sm text-gray-400">{t('seller.noChargeHistory')}</p>
                 <button onClick={() => setChargeModal(true)} className="ur-btn ur-btn-md ur-btn-primary mt-3">
                   {t('seller.firstCharge')}
                 </button>
@@ -260,14 +260,14 @@ export default function SellerAlimtalkPage() {
                   <div key={tx.id} className="flex items-center justify-between px-4 py-3">
                     <div>
                       <p className="text-sm text-gray-800">{tx.description ?? (tx.type === 'charge' ? t('seller.creditChargeLabel') : t('seller.creditDeductLabel'))}</p>
-                      <p className="text-xs text-gray-500">{formatKST(tx.created_at)}</p>
+                      <p className="text-xs text-gray-400">{formatKST(tx.created_at)}</p>
                     </div>
                     <div className="text-right">
                       <p className={`text-sm font-semibold ${tx.amount > 0 ? 'text-gray-700' : 'text-gray-500'}`}>
                         {tx.amount > 0 ? '+' : ''}{formatNumber(tx.amount)}{t('seller.creditsUnit')}
                       </p>
                       {tx.price_paid && (
-                        <p className="text-xs text-gray-500">{formatNumber(tx.price_paid)}{t('common.won')}</p>
+                        <p className="text-xs text-gray-400">{formatNumber(tx.price_paid)}{t('common.won')}</p>
                       )}
                     </div>
                   </div>
@@ -285,7 +285,7 @@ export default function SellerAlimtalkPage() {
             ) : logs.length === 0 ? (
               <div className="py-16 text-center">
                 <History className="w-10 h-10 text-gray-200 mx-auto mb-3" />
-                <p className="text-sm text-gray-500">{t('seller.noSendHistory')}</p>
+                <p className="text-sm text-gray-400">{t('seller.noSendHistory')}</p>
               </div>
             ) : (
               <div className="divide-y divide-gray-50">
@@ -298,10 +298,10 @@ export default function SellerAlimtalkPage() {
                     <div className="flex-1 min-w-0">
                       <p className="text-sm text-gray-800">
                         {log.receiver.replace(/(\d{3})(\d{4})(\d{4})/, '$1-$2-$3')}
-                        {log.order_id && <span className="text-xs text-gray-500 ml-2">{t('seller.orderLabelPrefix')} {log.order_id}</span>}
+                        {log.order_id && <span className="text-xs text-gray-400 ml-2">{t('seller.orderLabelPrefix')} {log.order_id}</span>}
                       </p>
-                      {log.error_msg && <p className="text-xs text-gray-500">{log.error_msg}</p>}
-                      <p className="text-xs text-gray-500">{formatKST(log.created_at)}</p>
+                      {log.error_msg && <p className="text-xs text-gray-400">{log.error_msg}</p>}
+                      <p className="text-xs text-gray-400">{formatKST(log.created_at)}</p>
                     </div>
                   </div>
                 ))}
@@ -317,11 +317,11 @@ export default function SellerAlimtalkPage() {
           <div className="fixed inset-0 bg-black/50" onClick={() => setChargeModal(false)} />
           <div className="relative rounded-[var(--dash-radius,16px)] border border-rule bg-white shadow-xl w-full max-w-sm max-h-[85dvh] overflow-y-auto p-5">
             <h3 className="text-sm font-semibold text-gray-900 mb-1">{t('seller.creditChargeTitle')}</h3>
-            <p className="text-xs text-gray-500 mb-4">{t('seller.creditChargeDesc')}</p>
+            <p className="text-xs text-gray-400 mb-4">{t('seller.creditChargeDesc')}</p>
 
             <div className="space-y-2 mb-5">
               {packages.length === 0 ? (
-                <p className="text-sm text-gray-500 text-center py-4">{t('seller.loadingPackages')}</p>
+                <p className="text-sm text-gray-400 text-center py-4">{t('seller.loadingPackages')}</p>
               ) : packages.map(pkg => {
                 const unitPrice = pkg.credits > 0 ? (pkg.price / pkg.credits).toFixed(1) : '0'
                 const isSelected = selectedPkgId === pkg.id
@@ -335,7 +335,7 @@ export default function SellerAlimtalkPage() {
                       <Package className={`w-4 h-4 ${isSelected ? 'text-gray-700' : 'text-gray-400'}`} />
                       <div className="text-left">
                         <p className={`text-sm font-semibold ${isSelected ? 'text-gray-700' : 'text-gray-800'}`}>{pkg.label}</p>
-                        <p className="text-xs text-gray-500">{t('seller.perUnit', { price: unitPrice })}</p>
+                        <p className="text-xs text-gray-400">{t('seller.perUnit', { price: unitPrice })}</p>
                       </div>
                     </div>
                     <p className={`text-sm font-bold ${isSelected ? 'text-gray-700' : 'text-gray-700'}`}>

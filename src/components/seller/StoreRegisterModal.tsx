@@ -331,7 +331,7 @@ export default function StoreRegisterModal({ initialPlace, onClose, onDone, dism
                 다른 매장으로 다시 찾기
               </button>
             </div>
-            <p className="text-[12px] text-gray-500 mt-4 leading-relaxed">
+            <p className="text-[12px] text-gray-400 mt-4 leading-relaxed">
               사장님이신데 들어갈 수 없다면 사업자등록증으로 소유권을 신청해주세요. 확인 후 그 매장의 주인으로
               등록해 드리고, 지금까지 쌓인 상품·주문·정산 이력은 그대로 남습니다.
             </p>
@@ -364,12 +364,12 @@ export default function StoreRegisterModal({ initialPlace, onClose, onDone, dism
               <button
                 onClick={() => (step === 0 ? onClose() : setStep(step - 1))}
                 aria-label={step === 0 ? '닫기' : '이전 단계'}
-                className={asPage ? '-ml-2 w-10 h-10 flex items-center justify-center rounded-full text-gray-700 hover:bg-gray-100' : '-ml-1 p-1 text-gray-500 hover:text-gray-700'}
+                className={asPage ? '-ml-2 w-10 h-10 flex items-center justify-center rounded-full text-gray-700 hover:bg-gray-100' : '-ml-1 p-1 text-gray-400 hover:text-gray-700'}
               >
                 {step === 0 ? <X className={asPage ? 'w-5 h-5' : 'w-4 h-4'} /> : <ArrowLeft className={asPage ? 'w-5 h-5' : 'w-4 h-4'} />}
               </button>
             )}
-            <span className="text-[12px] font-medium text-gray-500 tabular-nums">{step + 1} / {STEPS.length}</span>
+            <span className="text-[12px] font-medium text-gray-400 tabular-nums">{step + 1} / {STEPS.length}</span>
           </div>
           {/* 진행바 — 몇 개 남았는지가 보이면 중간 이탈이 줄어든다(당근 시안 공통) */}
           <div className="mt-2 h-1 rounded-full bg-gray-100 overflow-hidden">
@@ -423,7 +423,7 @@ export default function StoreRegisterModal({ initialPlace, onClose, onDone, dism
                   </button>
                   {/* 🚪 운영 방식 단계를 뺀 대신 에이전시의 길을 여기 남긴다(막다른 선택지 → 처음부터 다른 문) */}
                   {PERSONAL_BROKER_SIGNUP_DISABLED && (
-                    <button type="button" onClick={() => { onClose(); navigate(AGENCY_SIGNUP_PATH) }} className="text-[12px] text-gray-500 underline">
+                    <button type="button" onClick={() => { onClose(); navigate(AGENCY_SIGNUP_PATH) }} className="text-[12px] text-gray-400 underline">
                       사장님 대신 등록하는 대행사라면 — 에이전시로 가입
                     </button>
                   )}
@@ -446,7 +446,7 @@ export default function StoreRegisterModal({ initialPlace, onClose, onDone, dism
               />
               <p className="text-[13px] text-gray-500 mt-2 leading-relaxed">
                 이 매장을 관리하는 분의 휴대폰 번호예요.
-                {picked?.phone && <span className="text-gray-500"> 매장 대표번호({picked.phone})와는 별개예요.</span>}
+                {picked?.phone && <span className="text-gray-400"> 매장 대표번호({picked.phone})와는 별개예요.</span>}
               </p>
             </div>
           )}
@@ -547,7 +547,7 @@ export default function StoreRegisterModal({ initialPlace, onClose, onDone, dism
               {/* 🏷️ 당근 원칙 ②: 선택인 것은 제목에 적는다 — 안 쓰면 못 넘어가나 고민하지 않게. */}
               <div className="pt-1">
                 <p className="text-[13px] font-medium text-gray-700 mb-2">
-                  {channel === 'brokered' ? '매장 사업자번호' : '사업자번호'} <span className="font-normal text-gray-500">(선택 — 지금 안 적어도 등록돼요)</span>
+                  {channel === 'brokered' ? '매장 사업자번호' : '사업자번호'} <span className="font-normal text-gray-400">(선택 — 지금 안 적어도 등록돼요)</span>
                 </p>
                 {/* 🔢 2026-09-21 (대표 "000-00-00000 형태로 자동 입력되게"): 타이핑하는 대로 하이픈이 붙는다.
                     포매터는 가입 폼과 **같은 함수**(SSOT) — 두 벌이면 언젠가 갈린다. 전송은 그대로 숫자만(`replace(/-/g,'')`). */}

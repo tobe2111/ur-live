@@ -53,7 +53,7 @@ export default function PromoMarginCalculator({ price, originalPrice, promoPct, 
   const Row = ({ label, value, sign, strong, muted }: { label: string; value: number; sign?: '−' | '='; strong?: boolean; muted?: boolean }) => (
     <div className={`flex items-center justify-between py-1.5 ${strong ? 'border-t border-gray-200 mt-1 pt-2.5' : ''}`}>
       <span className={`text-[13px] ${muted ? 'text-gray-500' : strong ? 'font-bold text-gray-900' : 'text-gray-700'}`}>
-        {sign && <span className="inline-block w-3 text-gray-500">{sign}</span>} {label}
+        {sign && <span className="inline-block w-3 text-gray-400">{sign}</span>} {label}
       </span>
       <span className={`font-mono text-[13px] ${strong ? 'font-bold text-tone-ok' : muted ? 'text-gray-500' : 'text-gray-800'}`}>
         {sign === '−' ? '-' : ''}{formatNumber(value)}원
@@ -65,9 +65,9 @@ export default function PromoMarginCalculator({ price, originalPrice, promoPct, 
     <div className="rounded-xl border border-gray-200 bg-gray-50 p-4">
       <div className="flex items-center justify-between mb-1">
         <p className="text-sm font-bold text-gray-900">매장 실수령 계산기</p>
-        <span className="text-xs text-gray-500">건당 기준</span>
+        <span className="text-[11px] text-gray-400">건당 기준</span>
       </div>
-      <p className="text-xs text-gray-500 mb-3 leading-relaxed">
+      <p className="text-[11px] text-gray-500 mb-3 leading-relaxed">
         {guide.label} 권장 소개비 <strong className="text-gray-700">{guide.min}~{guide.max}%</strong> · {guide.note}
       </p>
 
@@ -78,14 +78,14 @@ export default function PromoMarginCalculator({ price, originalPrice, promoPct, 
           <Row label={`소개비 ${promoPct || 0}% → 인플루언서`} value={b.promo} sign="−" muted />
           <Row label="매장 실수령" value={b.ownerNet} sign="=" strong />
           {promoPct > 0 && (
-            <p className="text-xs text-tone-ok border border-rule bg-white rounded-lg px-2.5 py-2 mt-2.5 leading-relaxed">
+            <p className="text-[11px] text-tone-ok border border-rule bg-white rounded-lg px-2.5 py-2 mt-2.5 leading-relaxed">
               추천 판매 1건당 인플루언서에게 <strong>{formatNumber(b.promo)}원</strong>이 지급돼요. 소개비는
               추천 링크로 <strong>실제 판매가 확정된 건에만</strong> 발생하며, 소비자 결제액에 추가되지 않아요.
             </p>
           )}
         </div>
       ) : (
-        <p className="text-[12px] text-gray-500 py-2">판매가를 입력하면 실수령이 계산돼요.</p>
+        <p className="text-[12px] text-gray-400 py-2">판매가를 입력하면 실수령이 계산돼요.</p>
       )}
     </div>
   )

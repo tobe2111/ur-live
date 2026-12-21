@@ -230,12 +230,12 @@ export function AgencyStoresPanel({ onExpired, staffId, agencyRows, trailingRows
                 >
                   <span className={`w-full truncate text-[15px] ${on ? 'font-bold text-gray-900 dark:text-white' : 'font-medium text-gray-700 dark:text-gray-200'}`}>{r.name}</span>
                   {hint.text && (
-                    <span className={`text-[12px] ${hint.urgent ? 'font-medium text-brand-text' : 'text-gray-500'}`}>{hint.text}</span>
+                    <span className={`text-[12px] ${hint.urgent ? 'font-medium text-brand-text' : 'text-gray-400'}`}>{hint.text}</span>
                   )}
                 </button>
               )
             })}
-            {rows !== null && active.length === 0 && <p className="px-4 text-[13px] text-gray-500 dark:text-gray-500">아직 없어요</p>}
+            {rows !== null && active.length === 0 && <p className="px-4 text-[13px] text-gray-400 dark:text-gray-500">아직 없어요</p>}
           </div>
         </nav>
 
@@ -339,7 +339,7 @@ export function AgencyStoresPanel({ onExpired, staffId, agencyRows, trailingRows
             type="button"
             disabled={busyId === picked.linkId}
             onClick={() => act(picked, 'release')}
-            className="mt-3 px-1 text-[13px] font-medium text-gray-500 dark:text-gray-500 hover:text-gray-600 dark:hover:text-gray-300 disabled:opacity-50"
+            className="mt-3 px-1 text-[13px] font-medium text-gray-400 dark:text-gray-500 hover:text-gray-600 dark:hover:text-gray-300 disabled:opacity-50"
           >
             이 매장 운영 내려놓기
           </button>
@@ -361,7 +361,7 @@ export function AgencyStoresPanel({ onExpired, staffId, agencyRows, trailingRows
                     className="flex min-h-[56px] w-full items-center gap-3 px-4 text-left active:bg-gray-50 dark:active:bg-white/5"
                   >
                     <span className={`min-w-0 flex-1 truncate text-[15px] ${on ? 'font-bold text-gray-900 dark:text-white' : 'font-medium text-gray-700 dark:text-gray-200'}`}>{r.name}</span>
-                    {hint.text && <span className={`shrink-0 text-[13px] ${hint.urgent ? 'font-medium text-brand-text' : 'text-gray-500'}`}>{hint.text}</span>}
+                    {hint.text && <span className={`shrink-0 text-[13px] ${hint.urgent ? 'font-medium text-brand-text' : 'text-gray-400'}`}>{hint.text}</span>}
                     {on && <span className="shrink-0 text-[13px] font-medium text-brand-text">보는 중</span>}
                   </button>
                 </li>

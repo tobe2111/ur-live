@@ -522,7 +522,7 @@ export default function SellerBusinessInfoPage() {
             <span className="flex-1 text-[13px] font-semibold text-gray-800">
               {t('seller.certHint', { defaultValue: '사업자등록증 사진은 여기서 올려요' })}
             </span>
-            <span className="text-[12px] text-gray-500">→</span>
+            <span className="text-[12px] text-gray-400">→</span>
           </button>
         )}
 

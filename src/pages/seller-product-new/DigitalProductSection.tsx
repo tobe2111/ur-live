@@ -41,7 +41,7 @@ export default function DigitalProductSection({ formData, onChange, onKindChange
               }`}
             >
               <div className="text-sm font-bold text-gray-900">{opt.label}</div>
-              <div className="text-xs text-gray-500 mt-0.5">{opt.desc}</div>
+              <div className="text-[11px] text-gray-500 mt-0.5">{opt.desc}</div>
             </button>
           ))}
         </div>
@@ -61,7 +61,7 @@ export default function DigitalProductSection({ formData, onChange, onKindChange
               placeholder={t('seller.products.contentUrlPlaceholder', { defaultValue: 'https://media.ur-team.com/digital/abc.pdf 또는 YouTube/Vimeo 링크' })}
               className="w-full px-3 py-2 border border-rule rounded-lg text-sm text-gray-900 focus:ring-2 focus:ring-purple-500 bg-white"
             />
-            <p className="text-xs text-gray-700 mt-1">{t('seller.products.contentUrlHint', { defaultValue: 'R2 또는 외부 CDN URL. 구매자만 접근 가능한 signed URL이 자동 발급됩니다.' })}</p>
+            <p className="text-[11px] text-gray-700 mt-1">{t('seller.products.contentUrlHint', { defaultValue: 'R2 또는 외부 CDN URL. 구매자만 접근 가능한 signed URL이 자동 발급됩니다.' })}</p>
           </div>
           <div className="grid grid-cols-2 gap-3">
             <div>
@@ -106,7 +106,7 @@ export default function DigitalProductSection({ formData, onChange, onKindChange
               className="w-full px-3 py-2 border border-rule rounded-lg text-sm text-gray-900 focus:ring-2 focus:ring-purple-500 bg-white"
             />
           </div>
-          <div className="bg-white border border-rule rounded p-3 text-xs text-tone-warn">
+          <div className="bg-white border border-rule rounded p-3 text-[11px] text-tone-warn">
             {t('seller.products.digitalLegalNotice', { defaultValue: '디지털 상품은 「전자상거래법」상 청약철회 제한 가능. 약관에 명시되며, 구매자는 결제 즉시 마이페이지 → 디지털 보관함에서 다운로드 가능합니다.' })}
           </div>
         </>

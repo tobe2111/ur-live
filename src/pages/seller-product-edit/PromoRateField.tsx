@@ -44,7 +44,7 @@ export default function PromoRateField({ promoPct, onChange, price, originalPric
       <div>
         <label className="block text-sm font-medium text-gray-700 mb-1">
           {t('seller.mealVoucher.promoLabel', { defaultValue: '추천 소개비 (%)' })}
-          <span className="ml-2 text-xs font-normal text-gray-500">
+          <span className="ml-2 text-[11px] font-normal text-gray-400">
             {t('seller.mealVoucher.promoRecommend', {
               defaultValue: `권장 ${guide.min}~${guide.max}%`, min: guide.min, max: guide.max,
             })}
@@ -62,9 +62,9 @@ export default function PromoRateField({ promoPct, onChange, price, originalPric
                그 옛 유틸 이름을 여기 적지 말 것 — 가드는 주석까지 본다. */
             className="w-full px-3 py-2.5 pr-8 border border-gray-300 rounded-lg text-sm text-gray-900 focus:outline-none focus:ring-2 focus:ring-brand/40"
           />
-          <span className="absolute right-3 top-1/2 -translate-y-1/2 text-sm text-gray-500">%</span>
+          <span className="absolute right-3 top-1/2 -translate-y-1/2 text-sm text-gray-400">%</span>
         </div>
-        <p className="text-xs text-gray-500 mt-1 leading-relaxed">
+        <p className="text-[11px] text-gray-500 mt-1 leading-relaxed">
           {t('seller.mealVoucher.promoHint', { defaultValue: '누군가 내 이용권을 소개해 팔아 주면 이 비율만큼 소개비를 지급해요. 할인과 함께 하나의 마케팅 예산으로 설계하세요. 소개 판매가 없으면 발생하지 않아요.' })}
         </p>
       </div>

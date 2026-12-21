@@ -340,7 +340,7 @@ export default function StoreOwnerClaimPage() {
               className="w-full py-3 rounded-xl bg-brand hover:bg-brand-dark text-white text-[15px] font-bold disabled:opacity-40 transition">
               {busy ? '접수 중…' : '소유권 신청하기'}
             </button>
-            <p className="text-[12px] text-gray-500 leading-relaxed">
+            <p className="text-[12px] text-gray-400 leading-relaxed">
               신청하면 유어딜이 등록증을 확인한 뒤 소유자로 등록해 드립니다. 사업자번호가 같다는 것만으로는
               바로 넘겨드릴 수 없어요 — 번호는 누구나 볼 수 있기 때문이에요.
             </p>
@@ -359,7 +359,7 @@ export default function StoreOwnerClaimPage() {
                     <span className="ml-2 text-[12px] text-gray-500">{STATUS_LABEL[m.status] || m.status}</span>
                   </p>
                   {m.decision_reason && <p className="text-[12px] text-gray-500 mt-1">{m.decision_reason}</p>}
-                  <p className="text-[12px] text-gray-500 mt-1">
+                  <p className="text-[12px] text-gray-400 mt-1">
                     {m.created_at ? formatKSTDate(m.created_at) : ''}
                     {m.decided_at ? ` · 처리 ${formatKSTDate(m.decided_at)}` : ''}
                   </p>

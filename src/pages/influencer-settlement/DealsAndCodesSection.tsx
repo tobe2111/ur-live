@@ -111,7 +111,7 @@ export default function DealsAndCodesSection({ ownerFunded }: { ownerFunded: boo
           <p className="text-[12px] text-emerald-700 dark:text-emerald-400 mb-2">우대 커미션은 매장 promo(매장 몫) 재원에서 지급됩니다 — 유어딜 5%(인프라비)와 무관.</p>
         )}
         {deals.length === 0 ? (
-          <p className="text-[12px] text-gray-500 text-center py-4">아직 협업 중인 매장이 없어요. 위에 코드를 넣거나, 매장의 제안을 기다려 보세요.</p>
+          <p className="text-[12px] text-gray-400 text-center py-4">아직 협업 중인 매장이 없어요. 위에 코드를 넣거나, 매장의 제안을 기다려 보세요.</p>
         ) : (
           <ul className="space-y-3">
             {deals.map((d) => (

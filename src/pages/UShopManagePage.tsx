@@ -142,7 +142,7 @@ export default function UShopManagePage() {
         <div className="mt-8"><SectionTitle>{t('ushop.manageMyStore', { defaultValue: '내 가게' })}</SectionTitle></div>
         <div className="mt-3"><Suspense fallback={null}><SellOwnProductsCTA /></Suspense></div>
 
-        <p className="pt-8 text-[12px] text-gray-500 dark:text-gray-500 leading-[1.7]">
+        <p className="pt-8 text-[12px] text-gray-400 dark:text-gray-500 leading-[1.7]">
           {t('ushop.manageFoot', { defaultValue: '담은 이용권이 팔리면 소개비가 자동으로 쌓입니다.' })}
         </p>
       </div>

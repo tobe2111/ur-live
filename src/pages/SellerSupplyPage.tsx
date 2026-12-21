@@ -253,7 +253,7 @@ export default function SellerSupplyPage() {
             ) : products.length === 0 ? (
               <div className="py-20 text-center">
                 <Truck className="w-12 h-12 text-gray-200 mx-auto mb-3" />
-                <p className="text-sm text-gray-500">{t('seller.noSupplyProductsEmpty')}</p>
+                <p className="text-sm text-gray-400">{t('seller.noSupplyProductsEmpty')}</p>
               </div>
             ) : (
               <div className="space-y-3">
@@ -284,15 +284,15 @@ export default function SellerSupplyPage() {
                       {/* 🛡️ 2026-06-01 INC-7: 마진 표시 — 셀러가 한눈에 수익성 판단. */}
                       {product.retail_price > product.supply_price && (
                         <div className="mt-1.5 inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md bg-tone-ok-bg border border-transparent">
-                          <span className="text-xs font-bold text-tone-ok">
+                          <span className="text-[11px] font-bold text-tone-ok">
                             {t('seller.marginLabel', { defaultValue: '마진' })} {formatNumber(product.retail_price - product.supply_price)}{t('common.won')}
                           </span>
-                          <span className="text-xs text-tone-ok">
+                          <span className="text-[10px] text-tone-ok">
                             ({Math.round(((product.retail_price - product.supply_price) / product.retail_price) * 100)}%)
                           </span>
                         </div>
                       )}
-                      <p className="text-xs text-gray-500 mt-0.5">{t('seller.stockCount', { count: product.stock })}</p>
+                      <p className="text-xs text-gray-400 mt-0.5">{t('seller.stockCount', { count: product.stock })}</p>
                     </div>
 
                     {/* CTA */}
@@ -336,7 +336,7 @@ export default function SellerSupplyPage() {
             ) : requests.length === 0 ? (
               <div className="py-20 text-center">
                 <Package className="w-12 h-12 text-gray-200 mx-auto mb-3" />
-                <p className="text-sm text-gray-500 mb-4">{t('seller.noSampleRequests')}</p>
+                <p className="text-sm text-gray-400 mb-4">{t('seller.noSampleRequests')}</p>
                 <button
                   onClick={() => setActiveTab('catalog')}
                   className="ur-btn ur-btn-md ur-btn-primary flex items-center gap-1.5 mx-auto"
@@ -362,7 +362,7 @@ export default function SellerSupplyPage() {
                         {req.status === 'PENDING' && <span className="inline-flex items-center gap-0.5 px-1.5 py-0.5 text-xs font-medium rounded-full bg-tone-warn-bg text-tone-warn"><Clock className="w-3 h-3" /> {t('seller.reviewing')}</span>}
                         {req.status === 'APPROVED' && <span className="inline-flex items-center gap-0.5 px-1.5 py-0.5 text-xs font-medium rounded-full bg-tone-ok-bg text-tone-ok"><CheckCircle className="w-3 h-3" /> {t('seller.approved')}</span>}
                         {req.status === 'REJECTED' && <span className="inline-flex items-center gap-0.5 px-1.5 py-0.5 text-xs font-medium rounded-full bg-tone-bad-bg text-tone-bad"><XCircle className="w-3 h-3" /> {t('seller.rejected')}</span>}
-                        <span className="text-xs text-gray-500">{formatKSTDate(req.created_at)}</span>
+                        <span className="text-xs text-gray-400">{formatKSTDate(req.created_at)}</span>
                       </div>
                       <p className="text-sm font-semibold text-gray-900">{req.product_name}</p>
                       <div className="flex items-center gap-3 mt-1">

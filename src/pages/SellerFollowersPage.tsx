@@ -85,7 +85,7 @@ export default function SellerFollowersPage() {
             <Bell className="w-4 h-4 text-brand-text" /> 알림 ON 비율
           </p>
           {data.total === 0 ? (
-            <p className="text-xs text-gray-500 py-4 text-center">단골 없음</p>
+            <p className="text-xs text-gray-400 py-4 text-center">단골 없음</p>
           ) : (
             <div className="space-y-3">
               {([
@@ -114,7 +114,7 @@ export default function SellerFollowersPage() {
             <TrendingUp className="w-4 h-4 text-brand-text" /> 최근 30일 신규 단골
           </p>
           {data.daily.length === 0 ? (
-            <p className="text-xs text-gray-500 py-8 text-center">데이터 없음 — 첫 단골을 기다리는 중</p>
+            <p className="text-xs text-gray-400 py-8 text-center">데이터 없음 — 첫 단골을 기다리는 중</p>
           ) : (
             <>
               <div className="flex items-end gap-0.5 h-24">
@@ -130,7 +130,7 @@ export default function SellerFollowersPage() {
                   )
                 })}
               </div>
-              <div className="flex items-center justify-between mt-2 text-xs text-gray-500">
+              <div className="flex items-center justify-between mt-2 text-[10px] text-gray-400">
                 <span>{data.daily[Math.min(29, data.daily.length - 1)]?.day || ''}</span>
                 <span>최대 {maxDaily}명/일</span>
                 <span>{data.daily[0]?.day || ''}</span>
@@ -145,7 +145,7 @@ export default function SellerFollowersPage() {
             <p className="text-sm font-bold text-gray-900">최근 단골 등록자</p>
           </div>
           {data.recent_followers.length === 0 ? (
-            <p className="text-xs text-gray-500 py-8 text-center">아직 단골 없음</p>
+            <p className="text-xs text-gray-400 py-8 text-center">아직 단골 없음</p>
           ) : (
             <div className="divide-y divide-gray-50">
               {data.recent_followers.map((f, i) => (
@@ -157,7 +157,7 @@ export default function SellerFollowersPage() {
                   )}
                   <div className="flex-1 min-w-0">
                     <p className="text-xs font-bold text-gray-900">{f.masked_name}</p>
-                    <p className="text-xs text-gray-500 mt-0.5">{parseUTCDate(f.created_at).toLocaleString('ko-KR', { timeZone: 'Asia/Seoul', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' })}</p>
+                    <p className="text-[10px] text-gray-500 mt-0.5">{parseUTCDate(f.created_at).toLocaleString('ko-KR', { timeZone: 'Asia/Seoul', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' })}</p>
                   </div>
                 </div>
               ))}

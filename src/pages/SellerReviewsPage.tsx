@@ -57,12 +57,12 @@ export default function SellerReviewsPage() {
                     <p className="text-sm font-medium text-gray-900">{r.product_name}</p>
                     <div className="flex items-center gap-1 mt-0.5">
                       {Array.from({ length: 5 }).map((_, i) => (
-                        <Star key={i} className={`w-3.5 h-3.5 ${i < r.rating ? 'text-gray-500 fill-yellow-400' : 'text-gray-200'}`} />
+                        <Star key={i} className={`w-3.5 h-3.5 ${i < r.rating ? 'text-gray-400 fill-yellow-400' : 'text-gray-200'}`} />
                       ))}
                       <span className="text-xs text-gray-500 ml-1">{r.user_name || t('seller.reviews.customer')}</span>
                     </div>
                   </div>
-                  <span className="text-xs text-gray-500">{formatKSTDate(r.created_at)}</span>
+                  <span className="text-xs text-gray-400">{formatKSTDate(r.created_at)}</span>
                 </div>
                 <p className="text-sm text-gray-700">{r.content}</p>
                 {r.seller_reply ? (

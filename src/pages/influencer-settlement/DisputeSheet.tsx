@@ -68,7 +68,7 @@ export default function DisputeSheet({ onClose }: { onClose: () => void }) {
           <textarea value={desc} onChange={(e) => setDesc(e.target.value)} rows={5} aria-label="내용"
             placeholder="어떤 주문·매장인지, 무엇이 이상한지 적어 주세요"
             className="w-full px-3 py-3 rounded-xl bg-gray-100 dark:bg-white/[0.06] text-[15px] text-gray-900 dark:text-white placeholder:text-gray-400 outline-none resize-none" />
-          <p className={`text-[12px] mt-1 ${ok ? 'text-gray-500' : 'text-gray-500 dark:text-gray-400'}`}>{ok ? `${desc.trim().length}자` : `${MIN}자 이상 적어 주세요`}</p>
+          <p className={`text-[12px] mt-1 ${ok ? 'text-gray-400' : 'text-gray-500 dark:text-gray-400'}`}>{ok ? `${desc.trim().length}자` : `${MIN}자 이상 적어 주세요`}</p>
         </div>
       </div>
     </Sheet>

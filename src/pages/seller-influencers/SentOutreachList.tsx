@@ -37,7 +37,7 @@ export default function SentOutreachList({ refreshKey }: { refreshKey?: number }
             <div key={r.id} className="py-2 flex items-center justify-between gap-2 text-xs">
               <div className="min-w-0">
                 <span className="font-semibold text-gray-900">{r.target_count}명에게 커미션 {r.commission_pct}%</span>
-                <span className="text-gray-500 ml-1.5">{formatKSTShort(r.created_at)}</span>
+                <span className="text-gray-400 ml-1.5">{formatKSTShort(r.created_at)}</span>
               </div>
               <div className="flex items-center gap-1.5 flex-shrink-0">
                 {r.accepted_count > 0 && (

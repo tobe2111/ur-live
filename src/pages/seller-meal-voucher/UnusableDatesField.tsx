@@ -63,7 +63,7 @@ function DatePickList({ label, dates, saving, onAdd, onRemove, testId }: {
                 className="inline-flex items-center gap-1 px-3 py-1.5 rounded-full border border-gray-300 bg-white text-[13px] text-gray-900"
                 aria-label={t('seller.mealVoucher.unusableDatesRemove', { defaultValue: '{{date}} 빼기', date: unusableDateLabel(d) })}>
                 {unusableDateLabel(d, Date.now())}
-                <span aria-hidden className="text-gray-500">×</span>
+                <span aria-hidden className="text-gray-400">×</span>
               </button>
             </li>
           ))}
@@ -152,14 +152,8 @@ export default function UnusableDatesField({ value, onChange, productId, weekday
             onAdd={(d) => void commit({ open: [...open, d], dates: dates.filter((x) => x !== d) })}
             onRemove={(d) => void commit({ open: open.filter((x) => x !== d) })}
           />
-          <p className="mt-1 text-[12px] text-gray-500">
-            {t('seller.mealVoucher.openDatesHint', { defaultValue: '쉬는 요일이라도 고른 날은 사용처리가 돼요. 예) 매주 수·목 휴무인데 12월 23일만 영업' })}
-          </p>
         </div>
       )}
-      <p className="mt-1 text-[12px] text-gray-500">
-        {t('seller.mealVoucher.unusableDatesHint', { defaultValue: '고른 요일·날짜에는 QR 사용처리가 되지 않아요. 손님 화면에는 "매주 수·목, 12월 21일"처럼 보여요.' })}
-      </p>
       {err && <p className="mt-1 text-[12px] text-tone-bad">{err}</p>}
     </div>
   )

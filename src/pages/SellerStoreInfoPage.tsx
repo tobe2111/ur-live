@@ -151,7 +151,7 @@ export default function SellerStoreInfoPage() {
                   <Field label="주소">
                     <input value={form.address} onChange={(e) => set('address', e.target.value)} className={INPUT} />
                     {form.lat && form.lng && (
-                      <p className="mt-1 flex items-center gap-0.5 text-xs text-tone-ok">
+                      <p className="mt-1 flex items-center gap-0.5 text-[10px] text-tone-ok">
                         <MapPin className="h-3 w-3" /> 좌표 {Number(form.lat).toFixed(5)}, {Number(form.lng).toFixed(5)}
                       </p>
                     )}
@@ -233,7 +233,7 @@ export default function SellerStoreInfoPage() {
                 </div>
               </DashboardCard>
 
-              <p className="px-1 text-xs text-gray-500">
+              <p className="px-1 text-[11px] text-gray-400">
                 사업자 정보 · 정산 계좌 · 등록증은{' '}
                 {/* 🩸 2026-10-06: 여기에 `tap-reach` 를 걸었다가 **되돌렸다.** 하네스가 `reachDead: 1` 로
                     잡았다 — 선언한 40px 가 실제로는 안 닿는다(문장 속 inline 박스라 ::after 밴드의
@@ -256,7 +256,7 @@ export default function SellerStoreInfoPage() {
                 {saveLabel}
               </button>
               {!dirty && !saving && (
-                <p className="hidden text-center text-xs text-gray-500 lg:block">바뀐 내용이 없어요</p>
+                <p className="hidden text-center text-[11px] text-gray-400 lg:block">바뀐 내용이 없어요</p>
               )}
             </aside>
           </div>
@@ -281,7 +281,7 @@ function Field({ label, hint, children }: { label: string; hint?: string; childr
   return (
     <div>
       <label className="mb-1 block text-xs font-bold text-gray-700">{label}</label>
-      {hint && <p className="mb-1 text-xs text-gray-500">{hint}</p>}
+      {hint && <p className="mb-1 text-[11px] text-gray-500">{hint}</p>}
       {children}
     </div>
   )

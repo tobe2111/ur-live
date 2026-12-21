@@ -102,7 +102,7 @@ export default function KakaoBotLinkCard() {
             <li key={l.key} className="flex items-center justify-between gap-2 py-2">
               <div className="min-w-0">
                 <p className="text-[13px] font-semibold text-gray-900 truncate">
-                  {l.user_name || t('seller.kakaoBot.chat', { defaultValue: '채팅' })} <span className="text-gray-500 font-normal">{l.key_masked}</span>
+                  {l.user_name || t('seller.kakaoBot.chat', { defaultValue: '채팅' })} <span className="text-gray-400 font-normal">{l.key_masked}</span>
                 </p>
                 <p className="text-[12px] text-gray-500">
                   {t('seller.kakaoBot.lastUsed', { defaultValue: '마지막 사용' })} {l.last_used_at ? formatKSTShort(l.last_used_at) : '-'}

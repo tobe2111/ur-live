@@ -45,7 +45,7 @@ export default function StorePreviewCard({ form, category }: Props) {
 
   return (
     <div className="rounded-xl bg-white shadow-lift overflow-hidden">
-      <p className="px-4 pt-3 text-xs font-bold text-gray-500">손님에게 보이는 모습</p>
+      <p className="px-4 pt-3 text-[11px] font-bold text-gray-400">손님에게 보이는 모습</p>
 
       {form.banner_url ? (
         <img
@@ -78,7 +78,7 @@ export default function StorePreviewCard({ form, category }: Props) {
             <p className="truncate text-[15px] font-bold text-gray-900">
               {form.name || '매장 이름'}
             </p>
-            {sub && <p className="truncate text-xs text-gray-500">{sub}</p>}
+            {sub && <p className="truncate text-[11px] text-gray-500">{sub}</p>}
           </div>
         </div>
 
@@ -98,7 +98,7 @@ export default function StorePreviewCard({ form, category }: Props) {
 
         {/* 좌표가 있으면 그 사실만 알린다 — 여기서 지도를 또 띄우면 편집 폼의 지도와 두 벌이 된다. */}
         {form.lat && form.lng && (
-          <p className="mt-2 text-xs text-gray-500">
+          <p className="mt-2 text-[10px] text-gray-400">
             지도에 표시됨 · {Number(form.lat).toFixed(4)}, {Number(form.lng).toFixed(4)}
           </p>
         )}

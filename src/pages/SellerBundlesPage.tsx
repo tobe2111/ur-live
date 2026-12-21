@@ -229,7 +229,7 @@ export default function SellerBundlesPage() {
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center gap-2 mb-0.5">
                     <p className="text-sm font-bold text-gray-900 truncate">{b.name}</p>
-                    <span className={`text-xs px-1.5 py-0.5 rounded-full font-medium ${
+                    <span className={`text-[10px] px-1.5 py-0.5 rounded-full font-medium ${
                       b.is_active ? 'bg-tone-ok-bg text-tone-ok' : 'bg-gray-100 text-gray-500'
                     }`}>
                       {b.is_active ? t('common.active', '활성') : t('common.inactive', '비활성')}
@@ -247,7 +247,7 @@ export default function SellerBundlesPage() {
                     {b.is_active ? <ToggleRight className="w-5 h-5 text-tone-ok" /> : <ToggleLeft className="w-5 h-5 text-gray-400" />}
                   </button>
                   <button onClick={() => deleteBundle(b.id)}
-                    className="p-2 rounded-lg hover:bg-gray-100 text-gray-500 hover:text-tone-bad">
+                    className="p-2 rounded-lg hover:bg-gray-100 text-gray-400 hover:text-tone-bad">
                     <Trash2 className="w-4 h-4" />
                   </button>
                 </div>

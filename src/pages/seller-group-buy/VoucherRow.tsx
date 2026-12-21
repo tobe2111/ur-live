@@ -122,7 +122,7 @@ export default function VoucherRow({ v, stat, commissionRate, onChanged }: Props
           )}
         </div>
         <div className="min-w-0 flex-1">
-          <p className="truncate text-[15px] font-extrabold text-gray-500 line-through">{v.name}</p>
+          <p className="truncate text-[15px] font-extrabold text-gray-400 line-through">{v.name}</p>
           <p className="mt-0.5 text-[12.5px] text-gray-500">
             {t('seller.vouchers.deletedNote', { defaultValue: '새 판매만 멈췄어요. 이미 발급된 이용권은 그대로 쓸 수 있습니다.' })}
           </p>
@@ -148,15 +148,15 @@ export default function VoucherRow({ v, stat, commissionRate, onChanged }: Props
         <button type="button" onClick={() => setOpen((o) => !o)} className="min-w-0 flex-1 text-left">
           <p className="truncate text-[15px] font-extrabold text-gray-900">{v.name}</p>
           <p className="mt-0.5 truncate text-[12.5px] text-gray-500 md:hidden">
-            {discounted && <s className="mr-1 text-gray-500">{formatWon(v.original_price)}</s>}{formatWon(v.price)}
+            {discounted && <s className="mr-1 text-gray-400">{formatWon(v.original_price)}</s>}{formatWon(v.price)}
           </p>
           <p className="mt-0.5 text-[13px] text-gray-700 md:hidden">
             {t('seller.home.soldCount', { defaultValue: '{{count}}건', count: v.sold })} · <em className="not-italic font-extrabold text-brand-text">{formatWon(gross)}</em>
           </p>
-          {v.restaurant_name && <p className="hidden truncate text-[12px] text-gray-500 md:block">{v.restaurant_name}</p>}
+          {v.restaurant_name && <p className="hidden truncate text-[12px] text-gray-400 md:block">{v.restaurant_name}</p>}
         </button>
         <p className="hidden text-[13px] text-gray-500 md:block">
-          {discounted && <s className="mr-1 text-gray-500">{formatWon(v.original_price)}</s>}{formatWon(v.price)}
+          {discounted && <s className="mr-1 text-gray-400">{formatWon(v.original_price)}</s>}{formatWon(v.price)}
         </p>
         <p className="hidden text-[13px] font-semibold text-gray-900 md:block">{formatNumber(v.sold)}</p>
         <p className="hidden text-[13px] font-extrabold text-brand-text md:block">{formatWon(gross)}</p>
@@ -173,7 +173,7 @@ export default function VoucherRow({ v, stat, commissionRate, onChanged }: Props
         <button type="button" onClick={goEdit} aria-label={t('seller.vouchers.edit', { defaultValue: '편집' })} className={`${GHOST} px-2 md:px-3`}>
           <Pencil size={13} /> <span className="hidden md:inline">{t('seller.vouchers.edit', { defaultValue: '편집' })}</span>
         </button>
-        <button type="button" onClick={() => setOpen((o) => !o)} aria-expanded={open} aria-label={t('seller.vouchers.more', { defaultValue: '더 보기' })} className="shrink-0 p-1 text-gray-500 md:hidden">
+        <button type="button" onClick={() => setOpen((o) => !o)} aria-expanded={open} aria-label={t('seller.vouchers.more', { defaultValue: '더 보기' })} className="shrink-0 p-1 text-gray-400 md:hidden">
           <ChevronDown size={18} className={`transition-transform ${open ? 'rotate-180' : ''}`} />
         </button>
       </div>
@@ -184,12 +184,12 @@ export default function VoucherRow({ v, stat, commissionRate, onChanged }: Props
             <div>
               <p className="text-gray-500">{t('seller.vouchers.expectedNet', { defaultValue: '예상 정산액' })}</p>
               <p className="mt-0.5 text-[14px] font-extrabold text-gray-900">{formatWon(net)}</p>
-              <p className="text-xs text-gray-500">{t('seller.vouchers.feeNote', { defaultValue: '수수료 {{pct}}% 차감', pct: (safeNum(commissionRate) * 100).toFixed(1) })}</p>
+              <p className="text-[11px] text-gray-400">{t('seller.vouchers.feeNote', { defaultValue: '수수료 {{pct}}% 차감', pct: (safeNum(commissionRate) * 100).toFixed(1) })}</p>
             </div>
             <div>
               <p className="text-gray-500">{t('seller.vouchers.usage', { defaultValue: '바우처 사용' })}</p>
               <p className="mt-0.5 text-[14px] font-extrabold text-gray-900">{stat ? `${formatNumber(stat.used)} / ${formatNumber(stat.total)}` : '0 / 0'}</p>
-              {stat && stat.expired > 0 && <p className="text-xs text-tone-warn">{t('seller.vouchers.expired', { defaultValue: '만료 {{count}}', count: stat.expired })}</p>}
+              {stat && stat.expired > 0 && <p className="text-[11px] text-tone-warn">{t('seller.vouchers.expired', { defaultValue: '만료 {{count}}', count: stat.expired })}</p>}
             </div>
           </div>
           <div className="flex flex-wrap gap-2">

@@ -109,12 +109,12 @@ export default function SettlementsTable({ settlements, onDownload }: {
                     {getStatusBadge(settlement.status)}
                     {/* 🛡️ 배치 170: 예상 입금일 표시 */}
                     {settlement.status === 'pending' && (
-                      <p className="text-xs text-tone-warn mt-0.5">
+                      <p className="text-[10px] text-tone-warn mt-0.5">
                         {t('seller.settlementEstimate', '예상 입금: 요청 후 영업일 3~5일')}
                       </p>
                     )}
                     {settlement.status === 'approved' && (
-                      <p className="text-xs text-gray-700 mt-0.5">
+                      <p className="text-[10px] text-gray-700 mt-0.5">
                         {t('seller.settlementApprovedEstimate', '입금 예정: 1~2 영업일 내')}
                       </p>
                     )}

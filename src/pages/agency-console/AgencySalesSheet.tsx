@@ -71,7 +71,7 @@ export default function AgencySalesSheet({ sellerId, storeName, onClose }: { sel
               ['환불', `${formatNumber(s?.refunded ?? 0)}장`],
             ].map(([k, v]) => (
               <div key={k} className="min-w-0">
-                <dt className="text-[12px] text-gray-500 dark:text-gray-500">{k}</dt>
+                <dt className="text-[12px] text-gray-400 dark:text-gray-500">{k}</dt>
                 <dd className="truncate text-[15px] font-bold tabular-nums text-gray-900 dark:text-white">{v}</dd>
               </div>
             ))}
@@ -95,7 +95,7 @@ export default function AgencySalesSheet({ sellerId, storeName, onClose }: { sel
                 <li key={it.id} className="flex items-center gap-3 px-4 py-3">
                   <span className="min-w-0 flex-1">
                     <span className="block truncate text-[15px] font-medium text-gray-900 dark:text-white">{it.productName}</span>
-                    <span className="block text-[12px] text-gray-500 dark:text-gray-500">{formatKSTShort(it.soldAt)}</span>
+                    <span className="block text-[12px] text-gray-400 dark:text-gray-500">{formatKSTShort(it.soldAt)}</span>
                   </span>
                   <span className="shrink-0 text-right">
                     <span className="block text-[13px] tabular-nums text-gray-900 dark:text-white">{formatNumber(it.price)}원</span>

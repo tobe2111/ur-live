@@ -97,7 +97,7 @@ export default function FoodPermitUpload() {
           <div className="rounded-lg border border-gray-200 p-3 bg-gray-50">
             <a href={url} target="_blank" rel="noopener noreferrer" className="block">
               <img src={url} alt="영업신고증" className="max-h-64 mx-auto rounded shadow-sm hover:opacity-90 transition-opacity" />
-              <p className="text-xs text-brand-text mt-2 text-center hover:underline">원본 크기로 열기 →</p>
+              <p className="text-[11px] text-brand-text mt-2 text-center hover:underline">원본 크기로 열기 →</p>
             </a>
           </div>
         )}

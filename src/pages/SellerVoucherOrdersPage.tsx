@@ -67,12 +67,12 @@ export default function SellerVoucherOrdersPage() {
           <div className="bg-white rounded-xl p-4 border border-gray-100">
             <p className="text-xs text-gray-500 font-medium">발송 성공</p>
             <p className="dash-num text-[length:var(--dash-stat,24px)] font-extrabold leading-tight tracking-tight text-gray-900 mt-1">{totalSent}건</p>
-            <p className="text-xs text-gray-500">전체 {orders.length}건</p>
+            <p className="text-[10px] text-gray-400">전체 {orders.length}건</p>
           </div>
           <div className="bg-white rounded-xl p-4 border border-gray-100">
             <p className="text-xs text-gray-500 font-medium">누적 차감액</p>
             <p className="dash-num text-[length:var(--dash-stat,24px)] font-extrabold leading-tight tracking-tight text-gray-900 mt-1">₩{totalAmount.toLocaleString()}</p>
-            <p className="text-xs text-gray-500">발송 성공 건 기준</p>
+            <p className="text-[10px] text-gray-400">발송 성공 건 기준</p>
           </div>
         </div>
 
@@ -118,7 +118,7 @@ export default function SellerVoucherOrdersPage() {
                             )}
                             <div className="min-w-0">
                               <p className="font-medium text-gray-900 line-clamp-1">{o.goods_name}</p>
-                              <p className="text-xs text-gray-500 font-mono">{o.goods_code}</p>
+                              <p className="text-[10px] text-gray-400 font-mono">{o.goods_code}</p>
                             </div>
                           </div>
                         </td>
@@ -133,22 +133,22 @@ export default function SellerVoucherOrdersPage() {
                           ₩{o.total_amount.toLocaleString()}
                         </td>
                         <td className="px-3 py-3">
-                          <span className={`inline-flex items-center gap-1 px-2 py-0.5 text-xs font-semibold rounded-full ${st.color}`}>
+                          <span className={`inline-flex items-center gap-1 px-2 py-0.5 text-[10px] font-semibold rounded-full ${st.color}`}>
                             {st.icon} {st.label}
                           </span>
                           {o.status === 'failed' && o.failure_reason && (
-                            <p className="text-xs text-tone-bad mt-1 max-w-[200px] truncate" title={o.failure_reason}>
+                            <p className="text-[10px] text-tone-bad mt-1 max-w-[200px] truncate" title={o.failure_reason}>
                               {o.failure_reason}
                             </p>
                           )}
                         </td>
-                        <td className="px-3 py-3 text-gray-500 text-xs">
+                        <td className="px-3 py-3 text-gray-500 text-[11px]">
                           <span className="flex items-center gap-1">
                             <Calendar className="w-3 h-3" />
                             {o.sent_at ? formatKST(o.sent_at) : formatKST(o.created_at)}
                           </span>
                         </td>
-                        <td className="px-3 py-3 text-gray-500 text-xs font-mono">
+                        <td className="px-3 py-3 text-gray-400 text-[10px] font-mono">
                           {o.external_order_id || '-'}
                         </td>
                       </tr>
@@ -160,7 +160,7 @@ export default function SellerVoucherOrdersPage() {
           </div>
         )}
 
-        <div className="bg-white border border-rule rounded-xl p-3 text-xs text-gray-700">
+        <div className="bg-white border border-rule rounded-xl p-3 text-[11px] text-gray-700">
           ℹ️ 발송된 교환권은 MMS 로 받는 휴대폰에 도착합니다. 발송 후 환불 / 취소는 불가능합니다.
           매장에서 사용 시 코드 또는 바코드를 제시해주세요.
         </div>

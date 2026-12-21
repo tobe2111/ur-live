@@ -104,7 +104,7 @@ export default function PublicProfileSection() {
       />
 
       <label className="block text-[12px] font-medium text-gray-700 dark:text-gray-200 mb-1">
-        내 채널 <span className="text-gray-500">(공개하려면 1개 이상)</span>
+        내 채널 <span className="text-gray-400">(공개하려면 1개 이상)</span>
       </label>
       <div className="space-y-2 mb-3">
         {p.channels.map((c, i) => (
@@ -130,7 +130,7 @@ export default function PublicProfileSection() {
               className="w-20 px-2 py-2 rounded-lg border border-line bg-white dark:bg-[#131A24] text-[12px] text-gray-900 dark:text-white shrink-0"
             />
             <button type="button" onClick={() => patch({ channels: p.channels.filter((_, j) => j !== i) })}
-              className="p-2 text-gray-500 hover:text-red-500 shrink-0" aria-label="채널 삭제">
+              className="p-2 text-gray-400 hover:text-red-500 shrink-0" aria-label="채널 삭제">
               <X className="w-4 h-4" />
             </button>
           </div>

@@ -37,7 +37,7 @@ export default function IdleHoursCard() {
 
   return (
     <div className={`${CARD} p-4`}>
-      <p className="text-[12px] font-semibold text-gray-500">{t('seller.idleHours.title', { defaultValue: '빈 시간대' })}</p>
+      <p className="text-[12px] font-semibold text-gray-400">{t('seller.idleHours.title', { defaultValue: '빈 시간대' })}</p>
       {!data.enough || !data.quietest || !data.busiest ? (
         <p className="mt-1 text-[13px] text-gray-500">
           {t('seller.idleHours.notEnough', { min: IDLE_MIN_SAMPLES, n: data.total, defaultValue: '이용권 사용이 {{min}}건 쌓이면 가장 한가한 시간을 알려 드려요. (지금 {{n}}건)' })}
@@ -62,7 +62,7 @@ export default function IdleHoursCard() {
           </button>
         </>
       )}
-      <p className="mt-3 text-[12px] text-gray-500">{t('seller.idleHours.basis', { defaultValue: '최근 90일 이용권 사용 시각 기준' })}</p>
+      <p className="mt-3 text-[12px] text-gray-400">{t('seller.idleHours.basis', { defaultValue: '최근 90일 이용권 사용 시각 기준' })}</p>
     </div>
   )
 }

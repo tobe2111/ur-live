@@ -75,7 +75,7 @@ export default function SellerOnboardingWidget() {
             localStorage.setItem('seller_bootcamp_dismissed', 'true')
             setDismissed(true)
           }}
-          className="text-xs text-gray-500 hover:text-gray-600"
+          className="text-xs text-gray-400 hover:text-gray-600"
         >
           닫기
         </button>
@@ -113,7 +113,7 @@ export default function SellerOnboardingWidget() {
               )}
               <span className={`flex-1 ${s.completed ? 'text-gray-500 line-through' : 'text-gray-900'}`}>
                 <span className="font-medium">{meta.title}</span>
-                <span className="text-gray-500 ml-1">— {meta.desc}</span>
+                <span className="text-gray-400 ml-1">— {meta.desc}</span>
               </span>
               <ChevronRight className="w-3.5 h-3.5 text-gray-300 flex-shrink-0" />
             </button>

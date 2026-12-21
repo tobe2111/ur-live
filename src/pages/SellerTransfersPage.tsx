@@ -74,14 +74,14 @@ export default function SellerTransfersPage() {
         </div>
 
         {loading ? (
-          <div className="text-center text-sm text-gray-500 py-12">{t('seller.transfers.loading', { defaultValue: '불러오는 중...' })}</div>
+          <div className="text-center text-sm text-gray-400 py-12">{t('seller.transfers.loading', { defaultValue: '불러오는 중...' })}</div>
         ) : isError ? (
           <div className="text-center text-sm text-gray-500 py-12 bg-white rounded-xl border border-gray-100">
             {t('seller.transfers.loadError', { defaultValue: '이전 요청을 불러오지 못했습니다.' })}{' '}
             <button onClick={() => refetch()} className="underline text-gray-700">{t('common.retry', { defaultValue: '다시 시도' })}</button>
           </div>
         ) : items.length === 0 ? (
-          <div className="text-center text-sm text-gray-500 py-12 bg-white rounded-xl border border-gray-100">
+          <div className="text-center text-sm text-gray-400 py-12 bg-white rounded-xl border border-gray-100">
             {t('seller.transfers.noTransfers', { defaultValue: '아직 이전 요청이 없습니다.' })}
           </div>
         ) : (
@@ -100,7 +100,7 @@ export default function SellerTransfersPage() {
             )}
             <Section title={t('seller.transfers.allHistory', { defaultValue: '전체 내역' })}>
               {others.length === 0 ? (
-                <div className="text-xs text-gray-500 text-center py-4">{t('seller.transfers.none', { defaultValue: '없음' })}</div>
+                <div className="text-xs text-gray-400 text-center py-4">{t('seller.transfers.none', { defaultValue: '없음' })}</div>
               ) : others.map(t => (
                 <TransferCard key={t.id} t={t} />
               ))}
@@ -146,7 +146,7 @@ function TransferCard({
   return (
     <div className="p-4">
       <div className="flex items-center justify-between mb-2">
-        <span className={`text-xs px-2 py-0.5 rounded-full font-bold ${status.cls}`}>
+        <span className={`text-[10px] px-2 py-0.5 rounded-full font-bold ${status.cls}`}>
           {status.label}
         </span>
         <span className="text-xs text-gray-500">

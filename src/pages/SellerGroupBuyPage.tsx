@@ -80,12 +80,12 @@ export default function SellerGroupBuyPage() {
         <div className="flex items-end justify-between gap-4">
           {agencySeat ? (
             <div className="min-w-0">
-              <p className="text-[12.5px] font-semibold text-gray-500">{t('seller.vouchers.agencyMine', { defaultValue: '우리가 맡은 이용권' })}</p>
+              <p className="text-[12.5px] font-semibold text-gray-400">{t('seller.vouchers.agencyMine', { defaultValue: '우리가 맡은 이용권' })}</p>
               <p className="text-[28px] font-extrabold leading-tight tracking-tight text-gray-900 lg:text-[32px]">{t('seller.vouchers.soldTotal', { defaultValue: '판매 {{count}}건', count: totalSold })}</p>
             </div>
           ) : (
           <div className="min-w-0">
-            <p className="text-[12.5px] font-semibold text-gray-500">{t('seller.vouchers.thisMonth', { defaultValue: '이번 달' })}</p>
+            <p className="text-[12.5px] font-semibold text-gray-400">{t('seller.vouchers.thisMonth', { defaultValue: '이번 달' })}</p>
             <p className="text-[28px] font-extrabold leading-tight tracking-tight text-gray-900 lg:text-[32px]">{formatWon(month)}</p>
             <p className="mt-1 text-[12.5px] text-gray-500">
               {t('seller.vouchers.soldTotal', { defaultValue: '판매 {{count}}건', count: totalSold })} · {t('seller.home.settleAvail', { defaultValue: '정산 가능' })} <b className="text-gray-900">{formatWon(balanceQ.data ?? 0)}</b>
@@ -124,7 +124,7 @@ export default function SellerGroupBuyPage() {
         {/* ── 행 목록 ── */}
         <div className="overflow-hidden rounded-[var(--dash-radius,16px)] border border-rule bg-white">
           {/* 삭제분 행은 [사진 · 이름 · 복구] 한 줄이라 이 표 머리와 칸이 안 맞는다 — 그 세그먼트에선 안 그린다. */}
-          <div className={`${seg === 'deleted' ? 'hidden' : 'hidden md:grid'} grid-cols-[56px_minmax(0,1.6fr)_1fr_.7fr_1fr_60px_90px] gap-4 border-b border-rule px-5 py-2.5 text-[11.5px] font-bold text-gray-500`}>
+          <div className={`${seg === 'deleted' ? 'hidden' : 'hidden md:grid'} grid-cols-[56px_minmax(0,1.6fr)_1fr_.7fr_1fr_60px_90px] gap-4 border-b border-rule px-5 py-2.5 text-[11.5px] font-bold text-gray-400`}>
             <span /><span>{t('seller.tab.vouchers', { defaultValue: '이용권' })}</span><span>{t('seller.vouchers.price', { defaultValue: '가격' })}</span><span>{t('seller.vouchers.sold', { defaultValue: '판매' })}</span><span>{t('seller.sales')}</span><span>{t('seller.vouchers.onSaleShort', { defaultValue: '판매' })}</span><span />
           </div>
           {rows.length === 0 ? (

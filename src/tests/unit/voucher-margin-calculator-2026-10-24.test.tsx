@@ -72,7 +72,7 @@ describe('② ③ 화면', () => {
     expect(screen.getByText(/소개비 \(10% · 가장 큰 값\)/)).toBeTruthy()
     expect(screen.getByText('@big · 에이전시')).toBeTruthy()
     expect(screen.getByText(/30% · 승인 대기/)).toBeTruthy()
-    expect(screen.getByText(/직접 팔리면 19,200원/)).toBeTruthy()
+    expect(screen.getByText(/소개 없이 팔리면 19,200원/)).toBeTruthy() // 2026-12-21 문구 한 줄로 축약
   })
   it('저장된 소개비가 오면 그 값이 먼저다', async () => {
     feeCtx(5, 'brokered', [{ source: 'owner', name: 'x', pct: 3, status: 'active' }])

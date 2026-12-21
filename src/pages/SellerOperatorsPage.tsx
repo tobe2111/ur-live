@@ -169,13 +169,13 @@ export default function SellerOperatorsPage() {
           <div className="rounded-[var(--dash-radius,16px)] bg-white border border-gray-200 overflow-hidden">
             <div className="px-5 py-3 border-b border-gray-100">
               <h3 className="text-sm font-bold text-gray-900">지난 운영자 {past.length}명</h3>
-              <p className="text-xs text-gray-500 mt-0.5">기록은 남깁니다 — 누가 언제 운영했는지가 분쟁 시 근거가 됩니다.</p>
+              <p className="text-[11px] text-gray-500 mt-0.5">기록은 남깁니다 — 누가 언제 운영했는지가 분쟁 시 근거가 됩니다.</p>
             </div>
             <ul className="divide-y divide-gray-100">
               {past.map(r => (
                 <li key={r.user_id} className="px-5 py-3">
                   <p className="text-sm text-gray-600 truncate">{r.user_name || r.user_handle || `사용자 #${r.user_id}`}</p>
-                  <p className="text-xs text-gray-500">
+                  <p className="text-xs text-gray-400">
                     {r.granted_at && formatKSTDate(r.granted_at)} ~ {r.revoked_at && formatKSTDate(r.revoked_at)}
                   </p>
                 </li>

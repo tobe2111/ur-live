@@ -123,7 +123,7 @@ export default function DonationBoosterButton({ liveStreamId }: Props) {
       <div className="bg-white border border-rule rounded-xl p-3">
         <div className="flex items-center justify-between mb-3">
           <h4 className="text-sm font-bold text-gray-900">{t('seller.boosterOptions', { defaultValue: '후원 부스터 옵션' })}</h4>
-          <button onClick={() => setShowOptions(false)} className="text-gray-500 hover:text-gray-600">
+          <button onClick={() => setShowOptions(false)} className="text-gray-400 hover:text-gray-600">
             <X className="w-4 h-4" />
           </button>
         </div>
@@ -139,11 +139,11 @@ export default function DonationBoosterButton({ liveStreamId }: Props) {
               className="ur-btn ur-btn-md ur-btn-primary p-3 hover:from-gray-900 hover:to-gray-900 text-center"
             >
               <div className="text-lg font-bold">{opt.label}</div>
-              <div className="text-xs opacity-90">{opt.sub}</div>
+              <div className="text-[10px] opacity-90">{opt.sub}</div>
             </button>
           ))}
         </div>
-        <p className="text-xs text-gray-500 mt-2 italic">
+        <p className="text-[10px] text-gray-500 mt-2 italic">
           {t('seller.boosterNotice', { defaultValue: '라이브 1회당 1번만 사용 가능. 매칭 금액은 시청자 결제와 별개로 시스템이 즉시 가산 처리합니다.' })}
         </p>
       </div>

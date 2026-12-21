@@ -145,7 +145,7 @@ export default function PhotoGalleryEditor({ photos, onChange, max = PHOTO_MAX, 
             loading="lazy"
             onError={(e) => { (e.target as HTMLImageElement).style.opacity = '0.35' }}
           />
-          <span className="absolute top-2 left-2 px-2 py-0.5 rounded-md bg-black/60 text-white text-xs font-bold">
+          <span className="absolute top-2 left-2 px-2 py-0.5 rounded-md bg-black/60 text-white text-[10px] font-bold">
             {t('seller.photo.cover', { defaultValue: '대표' })}
           </span>
           <button
@@ -156,7 +156,7 @@ export default function PhotoGalleryEditor({ photos, onChange, max = PHOTO_MAX, 
           ><X className="w-3.5 h-3.5" /></button>
         </div>
       ) : (
-        <div className="w-full max-w-[240px] h-48 rounded-lg border border-dashed border-gray-300 bg-gray-50 flex items-center justify-center text-xs text-gray-500 text-center px-4">
+        <div className="w-full max-w-[240px] h-48 rounded-lg border border-dashed border-gray-300 bg-gray-50 flex items-center justify-center text-xs text-gray-400 text-center px-4">
           {emptyHint || t('seller.photo.empty', { defaultValue: '사진을 고르면 여기에 보입니다' })}
         </div>
       )}
@@ -177,9 +177,9 @@ export default function PhotoGalleryEditor({ photos, onChange, max = PHOTO_MAX, 
                 ><X className="w-3 h-3" /></button>
                 <div className="absolute bottom-1 left-1 right-1 flex justify-between">
                   <button type="button" onClick={() => move(i, -1)} aria-label={t('seller.photo.moveLeft', { defaultValue: '앞으로' })}
-                    className="w-5 h-5 rounded bg-black/55 text-white text-xs leading-none" /* dashboard-button-ok */>←</button>
+                    className="w-5 h-5 rounded bg-black/55 text-white text-[10px] leading-none" /* dashboard-button-ok */>←</button>
                   <button type="button" onClick={() => move(i, 1)} aria-label={t('seller.photo.moveRight', { defaultValue: '뒤로' })}
-                    className="w-5 h-5 rounded bg-black/55 text-white text-xs leading-none" /* dashboard-button-ok */
+                    className="w-5 h-5 rounded bg-black/55 text-white text-[10px] leading-none" /* dashboard-button-ok */
                     disabled={i === photos.length - 1}>→</button>
                 </div>
               </div>
@@ -213,7 +213,7 @@ export default function PhotoGalleryEditor({ photos, onChange, max = PHOTO_MAX, 
               ? t('seller.photo.pickFile', { defaultValue: '내 파일에서' })
               : t('seller.photo.addMore', { defaultValue: '+ 사진 추가' })}
         </button>
-        <span className="text-xs text-gray-500">
+        <span className="text-[11px] text-gray-500">
           {t('seller.photo.count', { defaultValue: `${photos.length} / ${max}장 · 첫 장이 대표 사진이에요` })}
         </span>
         <input ref={fileRef} type="file" accept="image/*" multiple className="hidden"

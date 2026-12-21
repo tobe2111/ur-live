@@ -48,14 +48,14 @@ export function OrderNumber({ value, copyable = false }: Props) {
             onClick={copy}
             title={copyLabel}
             aria-label={copyLabel}
-            className="text-gray-500 hover:text-gray-700 transition-colors"
+            className="text-gray-400 hover:text-gray-700 transition-colors"
           >
             {copied ? <Check className="ur-copyok w-3.5 h-3.5 text-tone-ok" /> : <Copy className="w-3.5 h-3.5" />}
           </button>
         )}
       </div>
       {short !== value && (
-        <p className="font-mono text-xs leading-tight text-gray-500 whitespace-nowrap">{value}</p>
+        <p className="font-mono text-[11px] leading-tight text-gray-400 whitespace-nowrap">{value}</p>
       )}
     </div>
   )

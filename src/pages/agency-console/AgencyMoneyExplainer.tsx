@@ -89,7 +89,7 @@ function Row({ label, note, a, b }: { label: string; note?: string; a: number; b
     <>
       <span className="border-t border-rule py-2 text-gray-600 dark:text-gray-300">
         {label}
-        {note && <span className="block text-[12px] text-gray-500 dark:text-gray-500">{note}</span>}
+        {note && <span className="block text-[12px] text-gray-400 dark:text-gray-500">{note}</span>}
       </span>
       <span className="border-t border-rule py-2 pl-4 text-right font-medium text-gray-900 dark:text-white tabular-nums">{formatWonKr(a)}</span>
       <span className="border-t border-rule py-2 pl-4 text-right font-medium text-gray-900 dark:text-white tabular-nums">{formatWonKr(b)}</span>

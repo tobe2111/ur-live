@@ -131,7 +131,7 @@ export default function SellerAnalyticsPage() {
                 )}
                 {/* Table header */}
                 {(data as ProductPerformanceItem[]).length > 0 && (
-         <div className="hidden md:grid grid-cols-7 gap-2 px-4 py-2 bg-gray-50 border-b border-gray-100 text-xs font-semibold text-gray-500">
+         <div className="hidden md:grid grid-cols-7 gap-2 px-4 py-2 bg-gray-50 border-b border-gray-100 text-[10px] font-semibold text-gray-500">
                     <span className="col-span-2">{t('seller.productName')}</span>
                     <span className="text-right">{t('seller.unitsSold')}</span>
                     <span className="text-right">{t('seller.orderCount')}</span>
@@ -146,23 +146,23 @@ export default function SellerAnalyticsPage() {
                       <p className="text-sm font-medium text-gray-900 truncate">{p.name}</p>
                     </div>
                     <div className="flex md:block md:text-right gap-3 text-xs text-gray-500">
-                      <span className="md:hidden font-medium text-gray-500">{t('seller.unitsSold')}:</span>
+                      <span className="md:hidden font-medium text-gray-400">{t('seller.unitsSold')}:</span>
                       <span>{p.sold_count}{t('common.count')}</span>
                     </div>
                     <div className="flex md:block md:text-right gap-3 text-xs text-gray-500">
-                      <span className="md:hidden font-medium text-gray-500">{t('seller.orderCount')}:</span>
+                      <span className="md:hidden font-medium text-gray-400">{t('seller.orderCount')}:</span>
                       <span>{p.order_count}{t('seller.ordersUnit')}</span>
                     </div>
                     <div className="flex md:block md:text-right gap-3 text-xs">
-                      <span className="md:hidden font-medium text-gray-500">{t('seller.revenueLabel')}:</span>
+                      <span className="md:hidden font-medium text-gray-400">{t('seller.revenueLabel')}:</span>
                       <span className="font-bold text-gray-900">{formatNumber(p.revenue)}{t('common.won')}</span>
                     </div>
                     <div className="flex md:block md:text-right gap-3 text-xs text-gray-500">
-                      <span className="md:hidden font-medium text-gray-500">{t('seller.avgRating')}:</span>
+                      <span className="md:hidden font-medium text-gray-400">{t('seller.avgRating')}:</span>
                       <span>{p.avg_rating > 0 ? `★${Number(p.avg_rating).toFixed(1)} (${p.review_count})` : '-'}</span>
                     </div>
                     <div className="flex md:block md:text-right gap-3 text-xs text-gray-500">
-                      <span className="md:hidden font-medium text-gray-500">{t('seller.stockLabel')}:</span>
+                      <span className="md:hidden font-medium text-gray-400">{t('seller.stockLabel')}:</span>
                       <span className={p.stock < 5 ? 'text-tone-bad font-medium' : ''}>{p.stock}{t('common.count')}</span>
                     </div>
                   </div>
@@ -250,22 +250,22 @@ export default function SellerAnalyticsPage() {
                     <div className="bg-white rounded-xl border border-gray-200 p-4">
                       <p className="text-xs text-gray-500">총 클릭</p>
                       <p className="dash-num text-[length:var(--dash-stat,24px)] font-extrabold leading-tight tracking-tight text-gray-900">{k.clicks_total.toLocaleString()}</p>
-                      <p className="text-xs text-gray-500 mt-1">최근 {k.days}일</p>
+                      <p className="text-[10px] text-gray-400 mt-1">최근 {k.days}일</p>
                     </div>
                     <div className="bg-white rounded-xl border border-gray-200 p-4">
                       <p className="text-xs text-gray-500">고유 방문자</p>
                       <p className="dash-num text-[length:var(--dash-stat,24px)] font-extrabold leading-tight tracking-tight text-gray-900">{k.unique_visitors.toLocaleString()}</p>
-                      <p className="text-xs text-gray-500 mt-1">IP + UA 기준</p>
+                      <p className="text-[10px] text-gray-400 mt-1">IP + UA 기준</p>
                     </div>
                     <div className="bg-white rounded-xl border border-gray-200 p-4">
                       <p className="text-xs text-gray-500">결제 발생</p>
                       <p className="dash-num text-[length:var(--dash-stat,24px)] font-extrabold leading-tight tracking-tight text-gray-900">{k.orders.toLocaleString()}</p>
-                      <p className="text-xs text-gray-500 mt-1">commission 기준</p>
+                      <p className="text-[10px] text-gray-400 mt-1">commission 기준</p>
                     </div>
                     <div className="bg-white rounded-xl border border-gray-200 p-4">
                       <p className="text-xs text-gray-500">전환율</p>
                       <p className="dash-num text-[length:var(--dash-stat,24px)] font-extrabold leading-tight tracking-tight text-gray-900">{k.conversion_rate}%</p>
-                      <p className="text-xs text-gray-500 mt-1">클릭 → 결제</p>
+                      <p className="text-[10px] text-gray-400 mt-1">클릭 → 결제</p>
                     </div>
                   </div>
                   <div className="bg-white border border-rule rounded-xl p-4">

@@ -67,7 +67,7 @@ export default function VoucherInfoStep({ form, update, setCategory, suggestedIm
             >
               <c.Icon className="w-6 h-6 mx-auto mb-1 text-gray-500" aria-hidden="true" />
               <div className={`text-xs font-bold ${form.category === c.key ? 'text-brand-text' : 'text-gray-900'}`}>{c.label}</div>
-              <div className="text-xs text-gray-500 mt-0.5">{c.desc}</div>
+              <div className="text-[10px] text-gray-500 mt-0.5">{c.desc}</div>
             </button>
           ))}
         </div>
@@ -118,7 +118,7 @@ export default function VoucherInfoStep({ form, update, setCategory, suggestedIm
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">
                   {t('seller.mealVoucher.promoLabel', { defaultValue: '추천 소개비 (%)' })}
-                  <span className="ml-2 text-xs font-normal text-gray-500">
+                  <span className="ml-2 text-[11px] font-normal text-gray-400">
                     {t('seller.mealVoucher.promoRecommend', {
                       defaultValue: `권장 ${promoGuideFor(form.category).min}~${promoGuideFor(form.category).max}%`,
                       min: promoGuideFor(form.category).min, max: promoGuideFor(form.category).max,
@@ -133,9 +133,9 @@ export default function VoucherInfoStep({ form, update, setCategory, suggestedIm
                     placeholder="0"
                     className="w-full px-3 py-2.5 pr-8 border border-gray-300 rounded-lg text-sm text-gray-900 focus:border-brand focus:outline-none"
                   />
-                  <span className="absolute right-3 top-1/2 -translate-y-1/2 text-sm text-gray-500">%</span>
+                  <span className="absolute right-3 top-1/2 -translate-y-1/2 text-sm text-gray-400">%</span>
                 </div>
-                <p className="text-xs text-gray-500 mt-1 leading-relaxed">
+                <p className="text-[11px] text-gray-500 mt-1 leading-relaxed">
                   {t('seller.mealVoucher.promoHint', { defaultValue: '누군가 내 이용권을 소개해 팔아 주면 이 비율만큼 소개비를 지급해요. 할인과 함께 하나의 마케팅 예산으로 설계하세요. 소개 판매가 없으면 발생하지 않아요.' })}
                 </p>
               </div>

@@ -99,18 +99,18 @@ export function AgencyRegisterStoreCard({ onRegistered }: { onRegistered: () => 
           <label className="block text-[13px] font-medium text-gray-700 dark:text-gray-200">매장명
             <input value={name} onChange={(e) => setName(e.target.value)} maxLength={100} placeholder="예: 유어딜 김밥 성수점" className={FIELD_CLS} />
           </label>
-          <label className="block text-[13px] font-medium text-gray-700 dark:text-gray-200">주소 <span className="font-normal text-gray-500 dark:text-gray-500">(선택)</span>
+          <label className="block text-[13px] font-medium text-gray-700 dark:text-gray-200">주소 <span className="font-normal text-gray-400 dark:text-gray-500">(선택)</span>
             <input value={address} onChange={(e) => setAddress(e.target.value)} maxLength={200} placeholder="도로명 주소" className={FIELD_CLS} />
           </label>
           <label className="block text-[13px] font-medium text-gray-700 dark:text-gray-200">사장님 휴대폰
             <input value={phone} onChange={(e) => setPhone(formatPhone(e.target.value))} inputMode="tel" maxLength={13} placeholder="010-0000-0000" className={FIELD_CLS} />
           </label>
-          <label className="block text-[13px] font-medium text-gray-700 dark:text-gray-200">사업자번호 <span className="font-normal text-gray-500 dark:text-gray-500">(선택 — 사장님 매장 것)</span>
+          <label className="block text-[13px] font-medium text-gray-700 dark:text-gray-200">사업자번호 <span className="font-normal text-gray-400 dark:text-gray-500">(선택 — 사장님 매장 것)</span>
             <input value={bno} onChange={(e) => setBno(formatBizNo(e.target.value))} inputMode="numeric" maxLength={12} placeholder="000-00-00000" className={FIELD_CLS} />
           </label>
           {operator && (
             <fieldset>
-              <legend className="text-[13px] font-medium text-gray-700 dark:text-gray-200">유어딜 수수료 <span className="font-normal text-gray-500 dark:text-gray-500">(유어팀 직영 계정만)</span></legend>
+              <legend className="text-[13px] font-medium text-gray-700 dark:text-gray-200">유어딜 수수료 <span className="font-normal text-gray-400 dark:text-gray-500">(유어팀 직영 계정만)</span></legend>
               <div className="mt-1 grid grid-cols-2 gap-2">
                 {([['direct', '10%', '기본'], ['brokered', '5%', '우대']] as const).map(([v, pct, sub]) => (
                   <button key={v} type="button" aria-pressed={feeChannel === v} onClick={() => setFeeChannel(v)}

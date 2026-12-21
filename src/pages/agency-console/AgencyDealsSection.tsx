@@ -96,7 +96,7 @@ export default function AgencyDealsSection({ sellerId, onChanged }: { sellerId: 
             className={`h-10 w-20 rounded-xl pl-3 pr-7 text-right text-[15px] tabular-nums outline-none ${needsOwner
               ? 'bg-gray-50 text-tone-warn ring-1 ring-tone-warn dark:bg-white/5'
               : 'bg-gray-50 text-gray-900 dark:bg-white/5 dark:text-white'}`} />
-          <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-[13px] text-gray-500 dark:text-gray-500">%</span>
+          <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-[13px] text-gray-400 dark:text-gray-500">%</span>
         </span>
         <button type="submit" disabled={busy || !handle.trim() || !pct} data-testid="agency-deals-submit"
           className="h-10 shrink-0 rounded-xl bg-brand px-4 text-[13px] font-medium text-white disabled:opacity-50">

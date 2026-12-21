@@ -97,9 +97,9 @@ export default function SellerAppointmentsPage({ embedded = false }: { embedded?
         {/* 목록 */}
         <div className="bg-white rounded-xl border border-gray-200 overflow-hidden">
           {loading ? (
-            <p className="p-12 text-center text-sm text-gray-500">불러오는 중...</p>
+            <p className="p-12 text-center text-sm text-gray-400">불러오는 중...</p>
           ) : items.length === 0 ? (
-            <p className="p-12 text-center text-sm text-gray-500">해당 상태의 예약이 없습니다.</p>
+            <p className="p-12 text-center text-sm text-gray-400">해당 상태의 예약이 없습니다.</p>
           ) : (
             <>
             {/* 📱 2026-09-27 폰: 표 대신 카드 한 장에 한 건.
@@ -116,7 +116,7 @@ export default function SellerAppointmentsPage({ embedded = false }: { embedded?
                         <p className="text-sm font-bold text-gray-900 truncate">{a.product_name}</p>
                         <p className="font-mono text-xs text-gray-600 mt-1">{a.booking_date} {a.start_time}~{a.end_time}</p>
                       </div>
-                      <span className={`shrink-0 inline-block px-2 py-0.5 rounded-full text-xs font-medium ${meta.cls}`}>{meta.label}</span>
+                      <span className={`shrink-0 inline-block px-2 py-0.5 rounded-full text-[10px] font-medium ${meta.cls}`}>{meta.label}</span>
                     </div>
                     <div className="mt-2 flex items-center gap-2 text-xs text-gray-700">
                       <span className="truncate">{a.user_name || a.user_id}</span>
@@ -169,12 +169,12 @@ export default function SellerAppointmentsPage({ embedded = false }: { embedded?
                         )}
                       </td>
                       <td className="px-4 py-3 text-center">
-                        <span className={`inline-block px-2 py-0.5 rounded-full text-xs font-medium ${meta.cls}`}>{meta.label}</span>
+                        <span className={`inline-block px-2 py-0.5 rounded-full text-[10px] font-medium ${meta.cls}`}>{meta.label}</span>
                       </td>
                       <td className="px-4 py-3 text-center">
                         {a.status === 'confirmed' && (
                           <div className="flex items-center justify-center gap-1">
-                            <button onClick={() => markComplete(a)} className="ur-btn ur-btn-sm ur-btn-primary rounded text-xs flex items-center gap-1">
+                            <button onClick={() => markComplete(a)} className="ur-btn ur-btn-sm ur-btn-primary rounded text-[10px] flex items-center gap-1">
                               <CheckCircle className="w-3 h-3" /> 완료
                             </button>
                             <button onClick={() => markNoShow(a)} className="ur-btn ur-btn-sm ur-btn-danger gap-1">

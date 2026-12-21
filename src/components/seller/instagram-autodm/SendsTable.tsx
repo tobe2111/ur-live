@@ -25,7 +25,7 @@ export default function SendsTable({ base, queryKey }: { base: string; queryKey:
       {sends.isError ? (
         <p className="text-sm text-tone-bad">기록을 불러오지 못했습니다. <button onClick={() => sends.refetch()} className="underline">다시 시도</button></p>
       ) : (sends.data || []).length === 0 ? (
-        <div className="rounded-xl border border-dashed border-gray-200 bg-white py-10 text-center text-sm text-gray-500">아직 기록이 없습니다.</div>
+        <div className="rounded-xl border border-dashed border-gray-200 bg-white py-10 text-center text-sm text-gray-400">아직 기록이 없습니다.</div>
       ) : (
         <div className="overflow-x-auto rounded-xl border border-gray-200 bg-white">
           <table className="w-full text-sm">
@@ -41,7 +41,7 @@ export default function SendsTable({ base, queryKey }: { base: string; queryKey:
                     <td className="px-3 py-2 text-gray-800">{s.from_username ? `@${s.from_username}` : '-'}</td>
                     <td className="max-w-xs truncate px-3 py-2 text-gray-600" title={s.comment_text || ''}>{s.comment_text}</td>
                     <td className="px-3 py-2"><span className={`rounded px-1.5 py-0.5 text-xs ${st.cls}`}>{st.label}</span></td>
-                    <td className="max-w-xs truncate px-3 py-2 text-xs text-gray-500" title={s.error || s.public_reply_status || ''}>
+                    <td className="max-w-xs truncate px-3 py-2 text-xs text-gray-400" title={s.error || s.public_reply_status || ''}>
                       {s.error || (s.public_reply_status ? `공개 답글 ${s.public_reply_status === 'sent' ? '보냄' : s.public_reply_status}` : '')}
                     </td>
                   </tr>

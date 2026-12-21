@@ -74,7 +74,7 @@ export default function AnalyticsOverview(p: Props) {
         <>
           {/* 주인공은 숫자 하나 */}
           <div>
-            <p className="text-[12.5px] font-semibold text-gray-500">
+            <p className="text-[12.5px] font-semibold text-gray-400">
               {t('seller.analyticsView.windowRevenue', { days: p.days, defaultValue: '최근 {{days}}일 매출' })}
             </p>
             <p className="dash-num text-[32px] font-extrabold leading-tight tracking-tight text-gray-900">{formatWon(p.revenue)}</p>
@@ -98,9 +98,9 @@ export default function AnalyticsOverview(p: Props) {
         {visible.map(r => (
           <button key={r.key} type="button" onClick={() => p.onOpen(r.key)}
             className="flex w-full items-center gap-3 border-b border-rule px-4 py-3 text-left last:border-b-0 hover:bg-gray-50">
-            <r.icon className="h-4 w-4 text-gray-500" />
+            <r.icon className="h-4 w-4 text-gray-400" />
             <span className="flex-1 text-[13px] font-bold text-gray-900">{r.label}</span>
-            {r.hint && <span className="text-[12px] text-gray-500">{r.hint}</span>}
+            {r.hint && <span className="text-[12px] text-gray-400">{r.hint}</span>}
             <ChevronRight className="h-4 w-4 text-gray-300" />
           </button>
         ))}

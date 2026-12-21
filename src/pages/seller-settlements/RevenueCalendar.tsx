@@ -19,7 +19,7 @@ export default function RevenueCalendar({ dailyData }: { dailyData: { date: stri
       </div>
       <div className="grid grid-cols-7 gap-1">
         {[t('seller.settlements.sun'), t('seller.settlements.mon'), t('seller.settlements.tue'), t('seller.settlements.wed'), t('seller.settlements.thu'), t('seller.settlements.fri'), t('seller.settlements.sat')].map(d => (
-          <div key={d} className="text-center text-xs text-gray-500 py-1 font-medium">{d}</div>
+          <div key={d} className="text-center text-[10px] text-gray-500 py-1 font-medium">{d}</div>
         ))}
         {Array.from({ length: startDay }).map((_, i) => <div key={`e-${i}`} />)}
         {Array.from({ length: daysInMonth }).map((_, i) => {
@@ -29,7 +29,7 @@ export default function RevenueCalendar({ dailyData }: { dailyData: { date: stri
           return (
             <div
               key={i}
-              className="aspect-square rounded-lg flex flex-col items-center justify-center text-xs"
+              className="aspect-square rounded-lg flex flex-col items-center justify-center text-[10px]"
               style={{ backgroundColor: intensity > 0 ? `rgba(236,72,153,${intensity})` : '#f3f4f6' }}
             >
               <span className={rev > 0 ? 'text-white font-bold' : 'text-gray-600'}>{i + 1}</span>

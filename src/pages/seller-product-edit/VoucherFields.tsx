@@ -71,7 +71,7 @@ export default function VoucherFields({
         {/* 문구는 서버가 실제로 하는 판정과 같아야 한다 — 서버는 이번 주문 수량이 아니라
             **이미 보유한 이용권(미사용+사용)까지 합쳐** 한도를 넘는지 본다
             (`group-buy.routes.ts /join`). "한 번에 N개"로 읽히면 셀러가 오해한다. */}
-        <p className="text-xs text-gray-500 mt-1">
+        <p className="text-[11px] text-gray-400 mt-1">
           한 사람이 <b>총 몇 개까지</b> 구매할 수 있는지 (0 = 제한 없음, 최대 99).
           이미 보유한 이용권까지 합산해 초과 구매를 막습니다.
         </p>

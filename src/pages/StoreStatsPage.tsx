@@ -201,7 +201,7 @@ export default function StoreStatsPage() {
           </div>
           <h1 className="text-[16px] font-semibold text-gray-900 dark:text-white mb-1">식당 통계</h1>
           <p className="text-[15px] text-gray-500 dark:text-gray-400 mb-2">사장님께 알림톡으로 발송된 링크로 접속하시면 비밀번호 없이 바로 확인할 수 있어요.</p>
-          <p className="text-[12px] text-gray-500 dark:text-gray-500 mb-8">또는 인플루언서에게 받은 비밀번호를 입력하세요</p>
+          <p className="text-[12px] text-gray-400 dark:text-gray-500 mb-8">또는 인플루언서에게 받은 비밀번호를 입력하세요</p>
 
           {error && <p className="text-[15px] text-red-500 bg-red-50 rounded-lg p-3 mb-5">{error}</p>}
 
@@ -294,7 +294,7 @@ export default function StoreStatsPage() {
           >
             <Camera className="w-5 h-5" /> QR 스캔하기
           </button>
-          <p className="text-center text-[12px] text-gray-500 mb-2">— 또는 코드 직접 입력 —</p>
+          <p className="text-center text-[12px] text-gray-400 mb-2">— 또는 코드 직접 입력 —</p>
           <div className="flex gap-2">
             <input
               type="text"
@@ -344,7 +344,7 @@ export default function StoreStatsPage() {
           </div>
         </div>
 
-        <p className="text-center text-[12px] text-gray-500 dark:text-gray-500 mt-8">유어딜 · 식당 공동구매 서비스</p>
+        <p className="text-center text-[12px] text-gray-400 dark:text-gray-500 mt-8">유어딜 · 식당 공동구매 서비스</p>
       </div>
 
       {/* QR 스캐너 모달 */}

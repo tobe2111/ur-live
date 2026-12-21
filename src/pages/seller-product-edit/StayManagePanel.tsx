@@ -235,7 +235,7 @@ function RoomsTab({ productId, rooms, onChanged }: { productId: number; rooms: S
                   <button
                     type="button"
                     onClick={() => { setEditing(r); setShowForm(true) }}
-                    className="p-1.5 rounded-lg text-gray-500 hover:bg-gray-100 hover:text-gray-700"
+                    className="p-1.5 rounded-lg text-gray-400 hover:bg-gray-100 hover:text-gray-700"
                   ><Edit className="w-4 h-4" /></button>
                   <RoomDeleteButton productId={productId} roomId={r.id} onDeleted={onChanged} />
                 </div>
@@ -251,7 +251,7 @@ function RoomsTab({ productId, rooms, onChanged }: { productId: number; rooms: S
                 </div>
               </div>
               {!r.is_active && (
-                <p className="text-xs text-tone-bad mt-2 font-semibold">⊘ 비활성</p>
+                <p className="text-[10px] text-tone-bad mt-2 font-semibold">⊘ 비활성</p>
               )}
             </div>
           ))}
@@ -289,7 +289,7 @@ function RoomDeleteButton({ productId, roomId, onDeleted }: { productId: number;
       type="button"
       onClick={del}
       disabled={busy}
-      className="p-1.5 rounded-lg text-gray-500 hover:bg-gray-100 hover:text-tone-bad disabled:opacity-50"
+      className="p-1.5 rounded-lg text-gray-400 hover:bg-gray-100 hover:text-tone-bad disabled:opacity-50"
     ><Trash2 className="w-4 h-4" /></button>
   )
 }

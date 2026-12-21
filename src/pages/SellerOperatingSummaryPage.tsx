@@ -107,7 +107,7 @@ export default function SellerOperatingSummaryPage() {
             { label: '내 가게', list: owned, icon: Store }].map(({ label, list, icon: Icon }) => list.length === 0 ? null : (
             <section key={label}>
               <h2 className="text-[13px] font-bold text-gray-900 mb-2 flex items-center gap-1.5">
-                <Icon className="w-4 h-4 text-gray-500" /> {label} <span className="text-gray-500">{list.length}</span>
+                <Icon className="w-4 h-4 text-gray-500" /> {label} <span className="text-gray-400">{list.length}</span>
               </h2>
               <div className="space-y-2">
                 {list.map(r => (
@@ -115,28 +115,28 @@ export default function SellerOperatingSummaryPage() {
                     <div className="flex items-start justify-between gap-3">
                       <div className="min-w-0">
                         <p className="text-[15px] font-bold text-gray-900 truncate">{r.business_name || `매장 #${r.seller_id}`}</p>
-                        <p className="text-xs text-gray-500 mt-0.5">
+                        <p className="text-[11px] text-gray-500 mt-0.5">
                           {r.source === 'grant' ? '관리 중' : '내 가게'}
                           {r.granted_at ? ` · 운영 시작 ${formatKSTDate(r.granted_at)}` : ''}
                           {` · 활성 상품 ${formatNumber(r.products_active)}`}
                         </p>
                       </div>
-                      <Link to="/seller/stores" className="shrink-0 text-xs text-gray-600 font-bold flex items-center gap-0.5 hover:text-gray-900">
+                      <Link to="/seller/stores" className="shrink-0 text-[11px] text-gray-600 font-bold flex items-center gap-0.5 hover:text-gray-900">
                         매장 전환 <ArrowRight className="w-3 h-3" />
                       </Link>
                     </div>
                     <div className="mt-3 grid grid-cols-2 gap-3">
                       <div>
-                        <p className="text-xs text-gray-500">매장 누적 매출</p>
+                        <p className="text-[11px] text-gray-500">매장 누적 매출</p>
                         <p className="text-[17px] font-bold text-gray-900">{formatWon(r.revenue_total)}</p>
-                        <p className="text-xs text-gray-500 mt-0.5">주문 {formatNumber(r.orders_total)}건</p>
+                        <p className="text-[11px] text-gray-500 mt-0.5">주문 {formatNumber(r.orders_total)}건</p>
                       </div>
                       <div>
-                        <p className="text-xs text-gray-500">{r.granted_at ? '운영 시작 이후' : '기간 구분 없음'}</p>
+                        <p className="text-[11px] text-gray-500">{r.granted_at ? '운영 시작 이후' : '기간 구분 없음'}</p>
                         <p className="text-[17px] font-bold text-gray-900">
                           {r.revenue_since_grant === null ? '—' : formatWon(r.revenue_since_grant)}
                         </p>
-                        <p className="text-xs text-gray-500 mt-0.5">
+                        <p className="text-[11px] text-gray-500 mt-0.5">
                           {r.orders_since_grant === null ? '내 가게는 전 기간이 내 것입니다' : `주문 ${formatNumber(r.orders_since_grant)}건`}
                         </p>
                       </div>
@@ -145,12 +145,12 @@ export default function SellerOperatingSummaryPage() {
                     {/* 💸 내 중개사 몫 — 요율이 있고 게이트가 켜졌을 때만 숫자가 쌓인다. 요율만 있고 0 이면 그 사실을 말한다. */}
                     {r.source === 'grant' && (r.broker_share_pct ?? 0) > 0 && (
                       <div className="mt-3 rounded-lg bg-gray-50 border border-gray-200 px-3 py-2">
-                        <p className="text-xs text-gray-500">내 중개사 몫 {r.broker_share_pct}%{r.influencer_pct_cap != null ? ` · 인플루언서 상한 ${r.influencer_pct_cap}%` : ''}</p>
+                        <p className="text-[11px] text-gray-500">내 중개사 몫 {r.broker_share_pct}%{r.influencer_pct_cap != null ? ` · 인플루언서 상한 ${r.influencer_pct_cap}%` : ''}</p>
                         <p className="text-[13px] font-bold text-gray-900 mt-0.5">
                           대기 {formatWon(r.my_broker_share?.pending_krw ?? 0)} · 확정 {formatWon(r.my_broker_share?.confirmed_krw ?? 0)}
                         </p>
                         {(r.my_broker_share?.pending_krw ?? 0) + (r.my_broker_share?.confirmed_krw ?? 0) === 0 && (
-                          <p className="text-xs text-gray-500 mt-0.5">아직 적립된 몫이 없어요. 유어딜 직접 송금이 켜진 뒤의 결제분부터 쌓입니다. 그 전엔 매장과 직접 정산하세요.</p>
+                          <p className="text-[11px] text-gray-500 mt-0.5">아직 적립된 몫이 없어요. 유어딜 직접 송금이 켜진 뒤의 결제분부터 쌓입니다. 그 전엔 매장과 직접 정산하세요.</p>
                         )}
                       </div>
                     )}
@@ -158,17 +158,17 @@ export default function SellerOperatingSummaryPage() {
                     {/* 🤝 인플루언서별 성과 — 이 매장에 코드·제안으로 붙은 사람들 */}
                     {(r.influencers?.length ?? 0) > 0 && (
                       <div className="mt-3">
-                        <p className="text-xs font-bold text-gray-700 flex items-center gap-1 mb-1.5"><Users className="w-3.5 h-3.5" /> 인플루언서 {r.influencers!.length}명</p>
+                        <p className="text-[11px] font-bold text-gray-700 flex items-center gap-1 mb-1.5"><Users className="w-3.5 h-3.5" /> 인플루언서 {r.influencers!.length}명</p>
                         <ul className="divide-y divide-gray-100 rounded-lg border border-gray-200">
                           {r.influencers!.map((i) => (
                             <li key={i.deal_id} className="flex items-center gap-2 px-3 py-2">
                               <div className="flex-1 min-w-0">
-                                <p className="text-[12.5px] font-bold text-gray-900 truncate">{i.name || (i.handle ? `@${i.handle}` : `유저 ${i.influencer_id}`)}{i.handle && i.name ? <span className="ml-1 font-normal text-gray-500">@{i.handle}</span> : null}</p>
-                                <p className="text-xs text-gray-500">{i.commission_pct}% · {i.status === 'active' ? '활성' : '대기'} · {i.proposed_by === 'code' ? '코드' : i.proposed_by === 'seller' ? '제안' : i.proposed_by === 'outreach' ? '수락' : '신청'}</p>
+                                <p className="text-[12.5px] font-bold text-gray-900 truncate">{i.name || (i.handle ? `@${i.handle}` : `유저 ${i.influencer_id}`)}{i.handle && i.name ? <span className="ml-1 font-normal text-gray-400">@{i.handle}</span> : null}</p>
+                                <p className="text-[11px] text-gray-500">{i.commission_pct}% · {i.status === 'active' ? '활성' : '대기'} · {i.proposed_by === 'code' ? '코드' : i.proposed_by === 'seller' ? '제안' : i.proposed_by === 'outreach' ? '수락' : '신청'}</p>
                               </div>
                               <div className="text-right shrink-0">
                                 <p className="text-[12.5px] font-bold text-gray-900">{formatWon(i.commission_total)}</p>
-                                <p className="text-xs text-gray-500">판매 {formatNumber(i.orders_count)}건</p>
+                                <p className="text-[11px] text-gray-500">판매 {formatNumber(i.orders_count)}건</p>
                               </div>
                             </li>
                           ))}
@@ -181,7 +181,7 @@ export default function SellerOperatingSummaryPage() {
             </section>
           ))}
 
-          <p className="text-xs text-gray-500 leading-relaxed">
+          <p className="text-[11px] text-gray-500 leading-relaxed">
             확정된 주문(결제 완료 이후)만 셉니다. 취소·환불된 주문은 빠집니다.
           </p>
         </div>
