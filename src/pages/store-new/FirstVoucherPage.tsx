@@ -167,7 +167,8 @@ export default function FirstVoucherPage() {
         ) : (
           <div className="flex-1 min-h-0 flex flex-col px-5 pb-[calc(16px+env(safe-area-inset-bottom,0px))]">
             <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain -mx-1 px-1">
-              <p className="text-[13px] font-medium text-brand-text truncate">{again ? (store?.name ? `${store.name} · 새 이용권` : '새 이용권') : (store?.name ? `${store.name} · 첫 이용권` : '첫 이용권')}</p>
+              <p className="text-[13px] font-medium text-brand-text truncate">{again ? (store?.name ? `${store.name} · 새 이용권` : '새 이용권')
+                  : (store?.name ? `${store.name} · 첫 이용권` : '첫 이용권')}</p>
               <h1 className="mt-2 text-[20px] font-semibold tracking-[-0.02em] leading-snug">무엇을 얼마에 팔까요?</h1>
               {!('full' in kindInfo) && <VoucherPhotos photos={photos} onChange={setPhotos} storeName={store?.name} storeAddress={store?.address} />}
 
