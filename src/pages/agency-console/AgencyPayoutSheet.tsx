@@ -6,7 +6,7 @@
  * 꺼져 있으면 이 시트를 여는 줄 자체가 안 뜬다(`AgencySection`) — 쓰지 않는 길을 보여 주지 않는다.
  * 금액은 전부 서버가 잰 값이다. 화면은 계산하지 않는다(정산 분기·원천징수는 서버 `planAgencyPayout`).
  */
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useState, type ReactNode } from 'react'
 import { confirmDialog } from '@/components/ui/confirm-dialog'
 import { toast } from '@/hooks/useToast'
 import { formatNumber } from '@/utils/format'
@@ -39,7 +39,10 @@ export function payoutRowHint(r: AgencyPayoutsResponse | null): string | undefin
   return undefined
 }
 
-export default function AgencyPayoutSheet({ canManage, initial, onClose, onChanged }: {
+export default function AgencyPayoutSheet({ canManage, initial, onClose, onChanged, title = '정산', footer }: {
+  /** 🧾 2026-12-21 '수익' 한 장 — 마이 에이전시 구역은 정산과 '돈은 이렇게 나뉘어요' 설명을 한 시트로 연다. */
+  title?: string
+  footer?: ReactNode
   canManage: boolean
   initial: AgencyPayoutsResponse | null
   onClose: () => void
@@ -86,7 +89,7 @@ export default function AgencyPayoutSheet({ canManage, initial, onClose, onChang
   }
 
   return (
-    <Sheet title="정산" onClose={onClose}>
+    <Sheet title={title} onClose={onClose}>
       <div className="min-h-full bg-[#F8F7FC] dark:bg-[#11141C] p-4" data-testid="agency-payout-sheet">
         {error ? (
           <div className="rounded-2xl bg-white dark:bg-[#1D1F29] p-5 shadow-lift">
@@ -163,6 +166,7 @@ export default function AgencyPayoutSheet({ canManage, initial, onClose, onChang
             )}
           </>
         )}
+        {footer}
       </div>
       {taxSheet && (
         <TaxIdSheet onClose={() => setTaxSheet(false)} onSaved={(m) => setTaxId(m)}

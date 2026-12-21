@@ -7,8 +7,9 @@ const S = 'src/pages/agency-console/AgencySection.tsx'
 const P = 'src/pages/agency-console/AgencyPayoutSheet.tsx'
 const A = 'src/pages/admin/agency-accounts/AgencyPayoutsCard.tsx'
 export default [
-  { name: '에이전시정산화면 — 꺼져 있어도 정산 줄이 뜬다', file: S,
-    find: '{payouts?.enabled && <FlatRow icon=', replace: '{payouts && <FlatRow icon=', test: T,
+  // 🔁 2026-12-21 재조준 — '수익' 한 줄로 합쳤다(정산 시트는 스위치가 켜졌을 때만 열린다). 불변식 그대로.
+  { name: '에이전시정산화면 — 꺼져 있어도 정산 시트가 열린다', file: S,
+    find: "onClick={() => setSheet(payouts?.enabled ? 'payout' : 'money')}", replace: "onClick={() => setSheet(payouts ? 'payout' : 'money')}", test: T,
     why: '쓰지 않는 지급 길을 보여 주고, 눌러도 "아직 안 써요" 만 나온다.' },
   { name: '에이전시정산화면 — 최소 금액 검사를 뺀다', file: P,
     find: '&& b.available >= min && !hasOpen', replace: '&& !hasOpen', test: T,
