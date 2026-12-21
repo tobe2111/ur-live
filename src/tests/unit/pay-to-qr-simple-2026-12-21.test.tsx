@@ -38,6 +38,6 @@ describe('결제 → QR 단순화 (2026-12-21)', () => {
     expect(w).toMatch(/searchParams\.get\('qr'\)/)
     expect(w).toMatch(/v\.code === qrParam && isUsableWalletItem\(v\)/)
     expect(w).toMatch(/next\.delete\('qr'\)/)
-    expect(w).toMatch(/!qrVoucher && <FirstVoucherSheet/)
+    expect(w).toMatch(/!qrVoucher && !loading && !isError && <FirstVoucherSheet/)
   })
 })

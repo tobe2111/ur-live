@@ -71,7 +71,7 @@ export default function DealUseCard({ goodsAmount, dealMax, value, onChange, dis
   if (!open) {
     return (
       <section className="rounded-2xl px-5 py-4 flex items-center justify-between gap-3">
-        <span className="text-[14px] text-ink">
+        <span className="text-[15px] text-ink">
           딜 사용{' '}
           {used > 0
             ? <b className="tabular-nums text-brand-text">{used.toLocaleString('ko-KR')}딜</b>

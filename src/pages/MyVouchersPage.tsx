@@ -339,7 +339,7 @@ export default function MyVouchersPage() {
       {qrVoucher && <QRModal voucher={qrVoucher} onClose={() => setQrVoucher(null)} />}
       {/* 🦦 2026-10-09 [UNLOCK_LOADING] 대표 확정 시안 ④: 첫 이용권 축하 — 지갑에 1장뿐일 때 기기당 한 번. */}
       {/* QR 창이 열려 있는 동안엔 축하 시트를 겹쳐 띄우지 않는다(닫은 뒤 뜬다). */}
-      {!loading && !isError && !qrVoucher && <FirstVoucherSheet items={shownVouchers} t={t} />}
+      {!qrVoucher && !loading && !isError && <FirstVoucherSheet items={shownVouchers} t={t} />}
     </WalletPageWrapper>
   )
 }

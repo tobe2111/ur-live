@@ -42,6 +42,7 @@ export default [
           value={dealUsed}
           onChange={setDealUsed}
           disabled={state !== 'ready'}
+          startCollapsed
         />
 `,
     replace: '',
