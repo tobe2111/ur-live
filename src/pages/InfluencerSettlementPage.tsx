@@ -220,7 +220,7 @@ export default function InfluencerSettlementPage() {
         </ListPlate>
 
         {/* 협업 코드 입력 · 매장별 링크 · 성과 · 제안 수락 — 일거리는 여기서 받는다 */}
-        <div className="mt-8 space-y-3"><DealsAndCodesSection ownerFunded={ownerFunded} /></div>
+        <div className="mt-8 space-y-3"><DealsAndCodesSection /></div>
         <ConditionalDealsSection />
 
         <div className="mt-8"><SectionTitle>최근 소개비</SectionTitle></div>

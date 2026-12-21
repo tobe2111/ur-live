@@ -44,3 +44,14 @@ export function canOpenInSheet(path: string): boolean {
  * 대시보드 주소로 보냈고, *"마이엔 전용 길이 있다"* 고 적힌 `VoucherNewSheet` 는 아무도 렌더하지 않았다.
  */
 export { OWN_PATH, STORE_SCAN_PATH, ownPathFor, type OwnPath } from '@/lib/seller-deep-link'
+
+/**
+ * ✂️ 시트 머리는 **화면 이름만** (2026-12-21 미리보기 — 대표 *"쓸데없는건 없애고"*).
+ *   색인(`useSellerNavModel` commandItems)은 탭 형제를 `묶음 · 탭` 으로 적는다 — 전체 도구 **검색**에선
+ *   그게 맞다("주문 리뷰" 로도 찾게). 그런데 그 이름이 그대로 머리에 올라 `주문 관리 · 리뷰 관리` ·
+ *   `매장 관리 · 운영자 관리` 가 됐고, 같은 줄의 `정산`·`주문` 과 모양도 갈렸다. 머리에선 마지막 칸만 쓴다.
+ */
+export function tabOnly(label: string): string {
+  const i = label.lastIndexOf(' · ')
+  return i === -1 ? label : label.slice(i + 3)
+}

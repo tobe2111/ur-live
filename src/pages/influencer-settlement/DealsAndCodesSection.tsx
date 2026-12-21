@@ -26,7 +26,7 @@ interface BrokerRow { seller_id: number; seller_name: string | null; orders_coun
 
 const won = (n: number) => `${Number(n || 0).toLocaleString()}원`
 
-export default function DealsAndCodesSection({ ownerFunded }: { ownerFunded: boolean }) {
+export default function DealsAndCodesSection() {
   const [referred, setReferred] = useState<Referred[]>([])
   const [deals, setDeals] = useState<Deal[]>([])
   const [broker, setBroker] = useState<BrokerRow[]>([])
@@ -107,9 +107,8 @@ export default function DealsAndCodesSection({ ownerFunded }: { ownerFunded: boo
       {/* 🤝 협업 매장 */}
       <div className="rounded-xl p-5">
         <h3 className="text-[15px] font-bold text-gray-900 dark:text-white mb-3">협업 매장 ({deals.length})</h3>
-        {ownerFunded && (
-          <p className="text-[12px] text-emerald-700 dark:text-emerald-400 mb-2">우대 커미션은 매장 promo(매장 몫) 재원에서 지급됩니다 — 유어딜 5%(인프라비)와 무관.</p>
-        )}
+        {/* ✂️ 2026-12-21 재원(매장 몫 · 우리 수수료와 무관) 줄을 뺐다. 소개하는 사람이 알 필요 없는 우리 쪽 회계이고,
+            그 원칙(2026-07-08)은 2026-09-07 결재로 폐기돼 사실도 아니었다. */}
         {deals.length === 0 ? (
           <p className="text-[12px] text-gray-400 text-center py-4">아직 협업 중인 매장이 없어요. 위에 코드를 넣거나, 매장의 제안을 기다려 보세요.</p>
         ) : (
