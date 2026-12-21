@@ -145,27 +145,9 @@ sellerAnalyticsRoutes.get('/reviews', requireAuth(), async (c) => {
       results = r.results || []
     }
 
-    // 🏡 2026-12-21 숙소 후기(`stay_booking_reviews`)도 같은 목록에 — 종전엔 숙소 KPI 의 평균 별점으로만 보였다(사장님이 내용을 볼 곳이 없었다).
-    //   id 는 'stay-<번호>' — 답글이 같은 엔드포인트로 와도 표를 가른다(숫자 id 는 상품 후기).
-    try {
-      const st = await c.env.DB.prepare(`
-        SELECT ('stay-' || r.id) AS id, 'stay' AS kind, r.product_id, r.rating_overall AS rating,
-          TRIM(COALESCE(r.title, '') || CASE WHEN r.title IS NOT NULL AND r.comment IS NOT NULL THEN ' — ' ELSE '' END || COALESCE(r.comment, '')) AS content,
-          r.photos AS images, r.created_at, r.seller_reply, r.seller_replied_at AS seller_reply_at,
-          p.name AS product_name, u.name AS user_name
-        FROM stay_booking_reviews r
-        JOIN products p ON r.product_id = p.id
-        LEFT JOIN users u ON r.user_id = u.id
-        WHERE p.seller_id = ?
-        ORDER BY r.created_at DESC LIMIT 50
-      `).bind(sellerId).all()
-      const stays = st.results || []
-      if (stays.length) {
-        results = [...results, ...stays]
-          .sort((a, b) => String((b as { created_at?: string }).created_at || '').localeCompare(String((a as { created_at?: string }).created_at || '')))
-          .slice(0, 50)
-      }
-    } catch { /* 숙소 후기 표가 없는 DB — 상품 후기만 */ }
+    // 🏡 2026-12-21 숙소 후기도 같은 목록에(id 'stay-<번호>') — 종전엔 숙소 KPI 평균 별점으로만 보였다(stay-reviews.ts).
+    const sr = await import('../../reviews/api/stay-reviews')
+    results = sr.mergeByCreatedDesc(results as Record<string, unknown>[], await sr.sellerStayReviews(c.env.DB, sellerId), 50)
 
     return c.json({ success: true, data: results })
   } catch (err) {
@@ -181,16 +163,10 @@ sellerAnalyticsRoutes.post('/reviews/:id/reply', requireAuth(), async (c) => {
   const { reply } = await c.req.json<{ reply: string }>()
   if (!reply?.trim()) return c.json({ success: false, error: '답글 내용을 입력해주세요' }, 400)
 
-  // 🏡 2026-12-21 숙소 후기 답글 — 손님 화면(숙소 상세 후기)이 이미 seller_reply 를 보여 준다.
+  // 🏡 2026-12-21 숙소 후기 답글('stay-<번호>') — 손님 화면(숙소 상세 후기)이 이미 seller_reply 를 보여 준다.
   if (reviewId.startsWith('stay-')) {
-    const sid = Number(reviewId.slice(5))
-    if (!Number.isInteger(sid) || sid <= 0) return c.json({ success: false, error: '잘못된 후기' }, 400)
-    const res = await c.env.DB.prepare(`
-      UPDATE stay_booking_reviews SET seller_reply = ?, seller_replied_at = datetime('now'), updated_at = datetime('now')
-      WHERE id = ? AND product_id IN (SELECT id FROM products WHERE seller_id = ?)
-    `).bind(reply.trim().slice(0, 1000), sid, sellerId).run()
-    if ((res.meta?.changes ?? 0) === 0) return c.json({ success: false, error: '후기를 찾을 수 없어요' }, 404)
-    return c.json({ success: true })
+    const r = await (await import('../../reviews/api/stay-reviews')).replyStayReview(c.env.DB, reviewId, sellerId, reply.trim())
+    return r === 'ok' ? c.json({ success: true }) : c.json({ success: false, error: '후기를 찾을 수 없어요' }, r === 'bad_id' ? 400 : 404)
   }
 
   // 🛡️ 2026-05-20: 테이블명 product_reviews (migration 0132). 'reviews' 는 존재 안 함.

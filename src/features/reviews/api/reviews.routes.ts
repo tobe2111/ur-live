@@ -570,23 +570,9 @@ reviewsRoutes.get('/my', requireUser(), async (c) => {
     ORDER BY r.created_at DESC
   `).bind(user.id).all();
 
-  // 🏡 2026-12-21 숙소 후기는 다른 표(`stay_booking_reviews`)에 적힌다 — 종전엔 '내 리뷰'에 안 떠서 쓴 후기가 사라진 것처럼 보였다.
-  //   kind='stay' 로 구분하고 별점은 종합 점수. 표가 없는 DB 면 조용히 상품 후기만.
-  let stayRows: Record<string, unknown>[] = [];
-  try {
-    const st = await DB.prepare(`
-      SELECT ('stay-' || r.id) AS id, 'stay' AS kind, r.product_id, r.rating_overall AS rating,
-             TRIM(COALESCE(r.title, '') || CASE WHEN r.title IS NOT NULL AND r.comment IS NOT NULL THEN ' — ' ELSE '' END || COALESCE(r.comment, '')) AS content,
-             r.photos AS images, r.created_at, p.name AS product_name, p.image_url AS product_image, p.category AS category
-      FROM stay_booking_reviews r
-      LEFT JOIN products p ON r.product_id = p.id
-      WHERE r.user_id = ?
-      ORDER BY r.created_at DESC
-    `).bind(user.id).all();
-    stayRows = (st.results ?? []) as Record<string, unknown>[];
-  } catch { /* 숙소 후기 표 없음 */ }
-  const merged = [...((results ?? []) as Record<string, unknown>[]), ...stayRows]
-    .sort((a, b) => String(b.created_at || '').localeCompare(String(a.created_at || '')));
+  // 🏡 2026-12-21 숙소 후기는 다른 표(`stay_booking_reviews`) — 종전엔 '내 리뷰'에 안 떠서 쓴 후기가 사라진 것처럼 보였다(stay-reviews.ts).
+  const sr = await import('./stay-reviews');
+  const merged = sr.mergeByCreatedDesc((results ?? []) as Record<string, unknown>[], await sr.myStayReviews(DB, user.id));
 
   return c.json({
     success: true,
