@@ -2357,7 +2357,6 @@
     "influencerDeals": {
       "title": "Colaboraciones con influencers",
       "subtitle": "Propón comisiones preferentes a influencers y responde a las solicitudes recibidas",
-      "pinNote": "La comisión preferente se aplica a ventas por recomendación de influencers (pines).",
       "propose": "Proponer comisión preferente",
       "openForm": "Nueva propuesta",
       "closeForm": "Cerrar formulario",

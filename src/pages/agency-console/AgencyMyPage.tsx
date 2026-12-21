@@ -70,7 +70,8 @@ export default function AgencyMyPage() {
           <AgencyInviteButton className="ml-auto" />
         </header>
 
-        <div className="mt-8">
+        {/* ✂️ 2026-12-21 미리보기 — 여기 mt-8 과 안쪽 매장 판의 mt-8 이 겹쳐 머리 밑이 한 화면의 1/6 비어 있었다. 안쪽 것 하나만 둔다. */}
+        <div>
           <AgencySection headless toss hideLogout onSessionEnd={onSessionEnd} />
         </div>
 

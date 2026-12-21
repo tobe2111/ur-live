@@ -89,8 +89,7 @@ export default function AgencyLinkCard() {
     <div className="rounded-[var(--dash-radius,16px)] bg-white shadow-lift p-5">
       <h2 className="text-[15px] font-bold text-gray-900">에이전시에 맡기기</h2>
       <p className="mt-1 text-[13px] leading-relaxed text-gray-600">
-        에이전시(대행사) 관리자 이메일로 맡길 수 있어요. 여러 에이전시와 함께 할 수 있고, 사장님도 지금처럼 직접 관리해요.
-        각 에이전시는 자기가 등록한 이용권만 보고 관리해요 — 매출도 이용권별로 나뉘어요. 주문·정산·사업자 정보는 사장님만 보고, 언제든 끊을 수 있어요.
+        에이전시는 자기가 올린 이용권만 관리해요. 정산은 사장님께 남고, 여러 곳에 맡길 수 있어요.
       </p>
 
       {loadError ? (

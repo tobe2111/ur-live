@@ -130,7 +130,7 @@ describe('② 페이지 크롬 클래스 = 소스', () => {
     expect(VOUCHERS_TOP_ROW.row).toMatch(/\bh-14\b/)
     // 🔴 서버 첫 화면은 **비로그인 화면**이라 잔액이 아니라 할 수 있는 일을 말한다(0 을 적지 않는다).
     const fs = code('src/worker/utils/vouchers-first-screen.ts')
-    expect(fs).toContain('딜 모으기')
+    expect(fs).toContain('VOUCHERS_TOP_GUEST_TEXT') // 2026-12-21: 글자는 shared 상수(React 머리와 같은 값)
     expect(fs).not.toMatch(/C\.topRow[\s\S]{0,400}내 딜/)
     // 🔴 배너는 더 이상 머리가 아니다 — 되살아나면 첫 상품이 다시 196px 아래로 내려간다.
     expect(fs).not.toContain('heroBannerHtml')

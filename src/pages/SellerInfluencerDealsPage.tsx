@@ -20,7 +20,7 @@ import { useApiQuery } from '@/hooks/queries/useApiQuery'
 import { toast } from '@/hooks/useToast'
 import { confirmDialog } from '@/components/ui/confirm-dialog'
 import { getSellerToken } from '@/lib/seller-auth'
-import { Handshake, RefreshCw, Send, Check, X, Info } from 'lucide-react'
+import { Handshake, RefreshCw, Send, Check, X } from 'lucide-react'
 import { formatNumber } from '@/utils/format'
 import { formatKSTDate } from '@/utils/date'
 import { DateInput } from '@/components/ui/date-input'
@@ -114,7 +114,7 @@ export default function SellerInfluencerDealsPage() {
     const ok = await confirmDialog({
       title: `${deal.influencer_id} · ${deal.commission_pct}%`,
       message: action === 'accept'
-        ? t('seller.influencerDeals.confirmAccept', { defaultValue: '이 협업 제안을 수락할까요? 수락 시 우대 커미션이 즉시 활성화됩니다.' })
+        ? t('seller.influencerDeals.confirmAccept', { defaultValue: '이 협업 제안을 수락할까요? 수락하면 바로 소개비가 적용돼요.' })
         : t('seller.influencerDeals.confirmReject', { defaultValue: '이 협업 제안을 거절할까요?' }),
       danger: action === 'reject',
     })
@@ -124,7 +124,7 @@ export default function SellerInfluencerDealsPage() {
       const r = await api.post(`/api/seller-marketing/deals/${deal.id}/respond`, { action }, { headers })
       if (r.data?.success) {
         toast.success(action === 'accept'
-          ? t('seller.influencerDeals.respondAccepted', { defaultValue: '수락했습니다 — 우대 커미션이 활성화되었습니다' })
+          ? t('seller.influencerDeals.respondAccepted', { defaultValue: '수락했어요. 이제 소개비가 적용돼요' })
           : t('seller.influencerDeals.respondRejected', { defaultValue: '거절했습니다' }))
         dealsQ.refetch()
       } else {
@@ -161,7 +161,7 @@ export default function SellerInfluencerDealsPage() {
     const ok = await confirmDialog({
       title: `${deal.influencer_id} · ${deal.commission_pct}%`,
       message: action === 'approve'
-        ? t('seller.influencerDeals.confirmApproveProof', { defaultValue: '콘텐츠 게시를 확인했나요? 승인하면 우대 커미션이 발효됩니다 (이후 판매분부터 적용, 소급 없음).' })
+        ? t('seller.influencerDeals.confirmApproveProof', { defaultValue: '콘텐츠 게시를 확인했나요? 승인하면 그 뒤 판매분부터 소개비가 적용돼요.' })
         : t('seller.influencerDeals.confirmRejectProof', { defaultValue: '이 콘텐츠 인증을 반려할까요? 상대가 다시 제출할 수 있습니다.' }),
       danger: action === 'reject',
     })
@@ -171,7 +171,7 @@ export default function SellerInfluencerDealsPage() {
       const r = await api.post(`/api/seller-marketing/deals/${deal.id}/approve-proof`, { action }, { headers })
       if (r.data?.success) {
         toast.success(action === 'approve'
-          ? t('seller.influencerDeals.proofApproved', { defaultValue: '승인했습니다 — 우대 커미션이 발효되었습니다' })
+          ? t('seller.influencerDeals.proofApproved', { defaultValue: '승인했어요. 이제 소개비가 적용돼요' })
           : t('seller.influencerDeals.proofRejected', { defaultValue: '반려했습니다' }))
         dealsQ.refetch()
       } else {
@@ -185,22 +185,15 @@ export default function SellerInfluencerDealsPage() {
   }
 
   return (
-    <SellerLayout title={t('seller.influencerDeals.title', { defaultValue: '인플 협업' })}>
+    <SellerLayout title={t('seller.influencerDeals.title', { defaultValue: '협업' })}>
       <div className="mx-auto max-w-5xl space-y-4">
         <DashboardPageHeader
-          title={t('seller.influencerDeals.title', { defaultValue: '인플 협업' })}
-          subtitle={t('seller.influencerDeals.subtitle', { defaultValue: '소개해 줄 사람에게 우대 커미션을 제안하고, 받은 신청에 응답합니다' })}
+          title={t('seller.influencerDeals.title', { defaultValue: '협업' })}
+          subtitle={t('seller.influencerDeals.subtitle', { defaultValue: '소개해 줄 사람에게 소개비를 제안하고, 받은 신청에 답해요' })}
           icon={<Handshake className="h-5 w-5" />}
         />
 
-        {/* 적용 범위 안내 — 재원 주장 없이 중립 카피만 */}
-        <div className="flex items-start gap-2.5 rounded-[var(--dash-radius,16px)] border border-rule bg-white px-4 py-3">
-          <Info className="mt-0.5 h-4 w-4 shrink-0 text-gray-700" />
-          <p className="text-[11px] leading-relaxed text-gray-700">
-            {t('seller.influencerDeals.pinNote', { defaultValue: '우대 커미션은 소개(핀)로 팔린 건에만 적용됩니다.' })}
-          </p>
-        </div>
-
+        {/* ✂️ 2026-12-21 '소개(핀)로 팔린 건에만' 안내 상자를 뺐다 — 바로 아래 협업 코드 설명이 같은 말(그 사람 링크로 팔린 이용권마다)을 한다. */}
         {/* 🔑 2026-09-19 협업 코드 — 인플루언서가 넣으면 딜이 시작된다(대표 확정 플로우). 검색 제안은 그 아래 그대로. */}
         <CollabCodesSection headers={headers} />
 
@@ -208,7 +201,7 @@ export default function SellerInfluencerDealsPage() {
         <div className="rounded-[var(--dash-radius,16px)] border border-gray-200 bg-white p-4">
           <div className="flex items-center justify-between">
             <h2 className="text-sm font-bold text-gray-900">
-              {t('seller.influencerDeals.propose', { defaultValue: '우대 커미션 제안' })}
+              {t('seller.influencerDeals.propose', { defaultValue: '소개비 제안' })}
             </h2>
             <button
               type="button"
@@ -237,7 +230,7 @@ export default function SellerInfluencerDealsPage() {
               )}
               <div>
                 <label className="mb-1 block text-xs font-medium text-gray-700">
-                  {t('seller.influencerDeals.commissionPct', { defaultValue: '우대 커미션 (%)' })}
+                  {t('seller.influencerDeals.commissionPct', { defaultValue: '소개비 (%)' })}
                 </label>
                 <input
                   type="number"
@@ -285,7 +278,7 @@ export default function SellerInfluencerDealsPage() {
                 <span className="text-[11px] leading-relaxed text-tone-warn">
                   <b className="font-bold">{t('seller.influencerDeals.proofGateLabel', { defaultValue: '콘텐츠 게시 인증 시 발효' })}</b>
                   {' — '}
-                  {t('seller.influencerDeals.proofGateDesc', { defaultValue: '상대가 콘텐츠(블로그/SNS)를 게시하고 링크를 제출한 뒤, 내가 확인·승인해야 우대 커미션이 발효됩니다. 승인 전 판매분은 기본 커미션이 적용됩니다.' })}
+                  {t('seller.influencerDeals.proofGateDesc', { defaultValue: '상대가 글을 올리고 링크를 내면, 내가 확인한 뒤부터 소개비가 적용돼요.' })}
                 </span>
               </label>
               <div className="flex gap-2 pt-1">
@@ -317,7 +310,7 @@ export default function SellerInfluencerDealsPage() {
         ) : dealsQ.isError ? (
           <div className="rounded-[var(--dash-radius,16px)] border border-rule bg-white p-6 text-center">
             <p className="text-sm font-bold text-tone-bad">
-              {t('seller.influencerDeals.loadFailed', { defaultValue: '협업 deal 을 불러오지 못했습니다' })}
+              {t('seller.influencerDeals.loadFailed', { defaultValue: '협업 목록을 불러오지 못했습니다' })}
             </p>
             <p className="mt-1 text-xs text-tone-bad">
               {t('seller.influencerDeals.loadFailedDesc', { defaultValue: '네트워크 상태를 확인한 뒤 다시 시도해주세요.' })}
@@ -335,22 +328,15 @@ export default function SellerInfluencerDealsPage() {
           <div className="overflow-hidden rounded-[var(--dash-radius,16px)] border border-gray-200 bg-white">
             <div className="flex items-center justify-between border-b border-gray-100 px-4 py-3">
               <h2 className="text-sm font-bold text-gray-900">
-                {t('seller.influencerDeals.listTitle', { defaultValue: '협업 deal' })} ({formatNumber(deals.length)})
+                {t('seller.influencerDeals.listTitle', { defaultValue: '협업' })} ({formatNumber(deals.length)})
               </h2>
-              <button
-                type="button"
-                onClick={() => dealsQ.refetch()}
-                className="inline-flex items-center gap-1 rounded-full border border-gray-200 bg-white px-2.5 py-1 text-[11px] font-bold text-gray-600 hover:bg-gray-50"
-              >
-                <RefreshCw className="h-3 w-3" />
-                {t('common.refresh', { defaultValue: '새로고침' })}
-              </button>
+              {/* ✂️ 2026-12-21 [새로고침] 뺌 — 시트를 열 때마다 새로 받고, 수락·거절 뒤에도 목록이 다시 온다. */}
             </div>
             {deals.length === 0 ? (
               <DashboardEmptyState
                 icon={<Handshake className="h-7 w-7" />}
-                title={t('seller.influencerDeals.empty', { defaultValue: '협업 deal 이 없습니다' })}
-                description={t('seller.influencerDeals.emptyDesc', { defaultValue: '소개해 줄 사람에게 우대 커미션을 제안하거나, 받은 신청에 응답해보세요.' })}
+                title={t('seller.influencerDeals.empty', { defaultValue: '아직 협업이 없습니다' })}
+                description={t('seller.influencerDeals.emptyDesc', { defaultValue: '소개해 줄 사람에게 소개비를 제안해 보세요.' })}
               />
             ) : (
               <div className="divide-y divide-gray-100">
@@ -372,7 +358,7 @@ export default function SellerInfluencerDealsPage() {
                               ? t('seller.influencerDeals.proposedByCode', { defaultValue: '협업 코드' })
                               : d.proposed_by === 'outreach'
                                 ? t('seller.influencerDeals.proposedByOutreach', { defaultValue: '제안 수락' })
-                                : t('seller.influencerDeals.proposedByInfluencer', { defaultValue: '인플이 신청' })}
+                                : t('seller.influencerDeals.proposedByInfluencer', { defaultValue: '상대가 신청' })}
                           {' · '}
                           {t('seller.influencerDeals.createdAt', { defaultValue: '제안일' })}{' '}
                           {formatKSTDate(d.created_at)}

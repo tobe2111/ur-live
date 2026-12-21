@@ -59,5 +59,13 @@ export const VOUCHERS_TOP_ROW = {
   icbtn: 'w-10 h-10 flex items-center justify-center rounded-full text-gray-900 dark:text-white active:opacity-60',
 } as const
 
+/**
+ * 🪙 2026-12-21 (대표 "화면 전체 더 쉽게" 1번) — 딜이 없는 사람(비로그인 · 잔액 0)에게 보이는 머리 글자.
+ *   종전 "딜 모으기" 는 **왜 모아야 하는지**를 말하지 않았다 — 교환권은 딜로만 사는데(충전은 2026-07-18 종료),
+ *   처음 온 손님은 가격표만 보고 결제 버튼에서야 그걸 알았다. 한 줄 안에서 그 사실과 할 일을 같이 말한다.
+ *   React 머리와 서버 첫 화면이 같은 글자를 쓴다(두 벌로 적으면 마운트 순간 글자가 바뀐다).
+ */
+export const VOUCHERS_TOP_GUEST_TEXT = '딜을 모아서 살 수 있어요'
+
 /** 잔액을 못 읽었을 때. **0 으로 위장하지 않는다**(2026-07-02 규칙). */
 export const VOUCHERS_TOP_UNKNOWN = '—'
