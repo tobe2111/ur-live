@@ -5177,6 +5177,7 @@
     "recoMore": "More",
     "gifticonUsableTotal": "Usable gift vouchers",
     "cancelConfirm": "Cancel this purchase and get a refund?\n(Only if unused and within 7 days of purchase)",
+    "cancelConfirmPass": "Cancel this pass and get a refund?\n(Only if unused and within 7 days of purchase)",
     "cancelDone": "Your purchase has been cancelled",
     "cancelFail": "This can't be cancelled",
     "cancelError": "Something went wrong while cancelling",
@@ -7169,6 +7170,9 @@
       "giftishowChip": "Giftishow"
     },
     "qr": {
+      "moreInfo": "Store info & notes",
+      "fold": "Hide",
+      "unfold": "Show",
       "stepScanOnly1": "At the store, show this QR screen to staff",
       "stepScanOnly2": "Staff scan the QR to redeem it",
       "stepCheckDone": "Check that the ‘Used’ screen appears",

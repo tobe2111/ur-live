@@ -62,6 +62,8 @@ export default function QRModal({ voucher: initialVoucher, onClose }: { voucher:
   const [cancelling, setCancelling] = useState(false)
   // 🎟️ 2026-06-20 현장 셀프 사용처리 모달
   const [showRedeem, setShowRedeem] = useState(false)
+  // 매장 정보·주의사항 펼침(2026-12-21 — 기본 접힘)
+  const [moreOpen, setMoreOpen] = useState(false)
   // 🎟️ 2026-07-06 (대표 "이용권 페이지에 사용방법을 사장님 설정과 동일하게"): 이 매장의 사용 방식을 미리 안내.
   const [redemptionMode, setRedemptionMode] = useState<'scan_only' | 'store_code' | 'self_free' | null>(null)
   // 🎟️ 2026-07-06 사장님이 선택한 매장별 사용조건(표준 문구 배열)
@@ -84,7 +86,11 @@ export default function QRModal({ voucher: initialVoucher, onClose }: { voucher:
     (Date.now() - createdMs) < 7 * 86400000
   async function handleSelfCancel() {
     if (cancelling) return
-    if (!(await confirmDialog({ message: t('voucher.cancelConfirm', { defaultValue: '이 교환권 구매를 취소하고 환불받으시겠어요?\n(미사용 + 구매 7일 이내만 가능)' }), danger: true }))) return
+    // 🪙 2026-12-21 (대표 "화면 전체 더 쉽게" 3번): 이 창은 이용권과 교환권(KT)이 같이 쓴다 — 이용권에 "교환권 구매를 취소"라고 묻던 것을 가른다.
+    const cancelMsg = voucher.source === 'kt_alpha'
+      ? t('voucher.cancelConfirm', { defaultValue: '이 교환권 구매를 취소하고 환불받으시겠어요?\n(미사용 + 구매 7일 이내만 가능)' })
+      : t('voucher.cancelConfirmPass', { defaultValue: '이 이용권 구매를 취소하고 환불받으시겠어요?\n(미사용 + 구매 7일 이내만 가능)' })
+    if (!(await confirmDialog({ message: cancelMsg, danger: true }))) return
     setCancelling(true)
     try {
       const res = await api.post(`/api/group-buy/voucher/${voucher.code}/cancel`)
@@ -436,6 +442,19 @@ export default function QRModal({ voucher: initialVoucher, onClose }: { voucher:
                   </div>
                 )}
 
+                {/* 🪙 2026-12-21 (대표 "화면 전체 더 쉽게" 3번): 매장에서 QR 을 내밀 때 필요한 건 위(사용 방법·매장 조건·유효기간)다.
+                    매장 정보(주소·전화·길찾기)와 주의사항은 접어 두고 한 번 누르면 펼친다 — 내용은 그대로. */}
+                <button
+                  type="button"
+                  onClick={() => setMoreOpen((o) => !o)}
+                  aria-expanded={moreOpen}
+                  className="w-full flex items-center justify-between text-[12px] font-medium text-gray-900 dark:text-white active:opacity-60"
+                >
+                  <span>{t('wallet.qr.moreInfo', { defaultValue: '매장 정보·주의사항' })}</span>
+                  <span className="text-gray-400 dark:text-gray-500">{moreOpen ? t('wallet.qr.fold', { defaultValue: '접기' }) : t('wallet.qr.unfold', { defaultValue: '보기' })}</span>
+                </button>
+                {moreOpen && (
+                  <>
                 {/* 매장 정보 */}
                 {(voucher.restaurant_address || voucher.restaurant_phone) && (
                   <div>
@@ -474,6 +493,8 @@ export default function QRModal({ voucher: initialVoucher, onClose }: { voucher:
                     ))}
                   </ul>
                 </div>
+                  </>
+                )}
               </div>
             </div>
           )}
