@@ -12,8 +12,8 @@ export default [
   {
     name: '🧾 토스 — 에이전시 탭이 토스 안을 안 쓴다',
     file: 'src/pages/user-profile/MyAgencyZone.tsx',
-    find: 'toss={inHead}',
-    replace: 'toss={false}',
+    find: 'headless={merged || inHead} toss ownSellerIds',
+    replace: 'headless={merged || inHead} toss={false} ownSellerIds',
     test: TEST,
     why: '대표가 정한 에이전시 화면 모양이 사라진다.',
   },
