@@ -36,7 +36,7 @@ import { priceDisplay } from '../../shared/price-display'
 import { formatNumber } from '../../utils/format'
 import { cardImageAlt } from '../../utils/deal-title'
 import { VOUCHERS_DEFAULT_CATEGORY } from '../../shared/seo/voucher-facet'
-import { VOUCHERS_TOP_ROW } from '../../shared/vouchers-top-row'
+import { VOUCHERS_TOP_ROW, VOUCHERS_TOP_GUEST_TEXT } from '../../shared/vouchers-top-row'
 import { VOUCHERS_PC_FS, VOUCHERS_PC_COPY, VOUCHERS_PC_IMG_W, VOUCHERS_PC_IMG_SIZES, VOUCHERS_PC_CARDS, VOUCHERS_PC_ABOVE_FOLD } from '../../shared/vouchers-pc-first-screen'
 import { PC_HOME_FS } from '../../shared/pc-home-first-screen'
 import {
@@ -176,7 +176,7 @@ export function buildVouchersFirstScreen(seedJson: string, loaderHtml: string, n
     // 🔴 아이콘(lucide·유어딜 세트)은 그리지 않는다 — path 를 문자열로 옮기면 두 벌이 갈린다.
     //    같은 치수의 빈 span 으로 **가로 자리만** 세운다(줄 높이는 `h-14` 가 정한다).
     `<div class="${C.topRow}">` +
-    `<span class="${C.topGuest}">딜 모으기<span class="w-4 h-4 inline-block"></span></span>` +
+    `<span class="${C.topGuest}">${VOUCHERS_TOP_GUEST_TEXT}<span class="w-4 h-4 inline-block"></span></span>` +
     `<div class="${C.topActions}">` +
     `<span class="${C.topIcBtn}"><span class="w-[22px] h-[22px] inline-block"></span></span>` +
     `<span class="${C.topIcBtn}"><span class="w-[22px] h-[22px] inline-block"></span></span>` +

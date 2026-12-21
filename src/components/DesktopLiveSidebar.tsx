@@ -43,7 +43,7 @@ const MENU_ITEMS: NavItem[] = [
 // 🎟️ 2026-06-18 (대표 결정 — 5탭 통일: 홈/동네딜/이용권/유어샵/마이): 주문/찜/이용권은 마이페이지 안 탭으로
 //   접근 → 사이드바는 핵심만. '내 이용권' → '이용권'(QR 매장사용)으로 명칭/아이콘 통일(모바일 하단바와 동일).
 const MY_ITEMS: NavItem[] = [
-  { labelKey: 'nav.myGbVouchers', labelDefault: '이용권', icon: TicketStubIcon, path: '/my-vouchers', active: (p) => p.startsWith('/my-vouchers') },
+  { labelKey: 'nav.myGbVouchers', labelDefault: '내 이용권', icon: TicketStubIcon, path: '/my-vouchers', active: (p) => p.startsWith('/my-vouchers') },
   { labelKey: 'my.profile',       labelDefault: '마이페이지', icon: User, path: '/user/profile', active: (p) => p.startsWith('/user/profile') || p === '/mypage' },
 ]
 
