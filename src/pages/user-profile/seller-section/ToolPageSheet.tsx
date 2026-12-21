@@ -45,6 +45,7 @@ import { SellerEmbedProvider } from '@/shared/seller-embed'
 import { SellerRoutes } from '@/routes/seller.routes'
 import Sheet from './Sheet'
 import { HOME_LIKE, STORE_SCAN_PATH } from '@/lib/seller-deep-link'
+import { tabOnly } from './tool-pages'
 import { ensureDashStrings } from '@/i18n'
 import { useSellerNavModel } from '@/components/seller-layout/useSellerNavModel'
 import { SELLER_TAB_GROUPS } from '@/components/seller/seller-tab-groups'
@@ -175,7 +176,7 @@ export default function ToolPageSheet({ path, title, onClose, onLeave }: {
   const back = useCallback(() => { backRef.current?.() }, [])
   const { commandItems } = useSellerNavModel()
   // 탭 묶음의 **첫 탭**(숙소 `/seller/stays` 등)은 ⌘K 색인에 안 들어간다(형제만 넣는다) — 머리 이름엔 필요하다.
-  const shownTitle = title || titleForPath([...commandItems, ...TAB_TITLES], path)
+  const shownTitle = tabOnly(title || titleForPath([...commandItems, ...TAB_TITLES], path))
 
   return (
     <Sheet title={shownTitle} onClose={onClose} onBack={deeper ? back : undefined} tall>
