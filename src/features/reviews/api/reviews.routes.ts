@@ -570,12 +570,16 @@ reviewsRoutes.get('/my', requireUser(), async (c) => {
     ORDER BY r.created_at DESC
   `).bind(user.id).all();
 
+  // 🏡 2026-12-21 숙소 후기는 다른 표(`stay_booking_reviews`) — 종전엔 '내 리뷰'에 안 떠서 쓴 후기가 사라진 것처럼 보였다(stay-reviews.ts).
+  const sr = await import('./stay-reviews');
+  const merged = sr.mergeByCreatedDesc((results ?? []) as Record<string, unknown>[], await sr.myStayReviews(DB, user.id));
+
   return c.json({
     success: true,
-    data: (results ?? []).map((r) => ({
+    data: merged.map((r) => ({
       ...r,
       images: (() => {
-        try { return JSON.parse((r as Record<string, unknown>).images as string || '[]'); }
+        try { return JSON.parse(r.images as string || '[]'); }
         catch { return []; }
       })(),
     })),

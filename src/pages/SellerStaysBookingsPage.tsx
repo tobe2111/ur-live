@@ -131,6 +131,23 @@ export default function SellerStaysBookingsPage({ embedded = false }: { embedded
     }
   }
 
+  // 🏡 2026-12-21 사장님 취소(매장 사정) — 손님에게 **전액 환불**. 체크인 전(확정·대기)만.
+  async function cancelBooking(b: Booking) {
+    const reason = (await promptDialog({ message: `이 예약을 취소하고 손님에게 전액(₩${formatNumber(b.total_amount)}) 환불할까요?\n게스트: ${b.guest_name}\n취소 사유를 적어 주세요 (손님에게 안내돼요)`, prompt: {} }))
+    if (!reason || reason.trim().length < 2) { if (reason !== null && reason !== undefined) toast.error('취소 사유를 두 글자 이상 적어 주세요'); return }
+    try {
+      const token = localStorage.getItem('seller_token')
+      const r = await api.patch(`/api/seller/stays/bookings/${b.id}/cancel`, { reason: reason.trim() }, { headers: { Authorization: `Bearer ${token}` } })
+      if (r.data?.success) {
+        toast.success(r.data?.data?.refund_done ? '취소하고 전액 환불했어요' : '취소했어요 · 환불은 운영팀이 확인해 처리해요')
+        loadBookings(); loadKpi()
+      }
+    } catch (err: unknown) {
+      const ax = err as { response?: { data?: { error?: string } } }
+      toast.error(ax.response?.data?.error || '취소 실패')
+    }
+  }
+
   return (
     <Frame title="숙소 예약 관리">
       <div className="mx-auto max-w-5xl space-y-6">
@@ -299,6 +316,11 @@ export default function SellerStaysBookingsPage({ embedded = false }: { embedded
                             )}
                             {b.sale_mode !== 'voucher' && b.status === 'checked_out' && (
                               <span className="text-[10px] text-gray-700 font-semibold">완료</span>
+                            )}
+                            {(b.status === 'confirmed' || b.status === 'pending') && !b.voucher_used_at && (
+                              <button onClick={() => cancelBooking(b)} data-stay-seller-cancel className="px-2 py-1 rounded text-[11px] text-tone-bad hover:bg-gray-100" title="매장 사정으로 취소 (손님 전액 환불)">
+                                취소
+                              </button>
                             )}
                           </div>
                         </td>

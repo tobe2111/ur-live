@@ -77,16 +77,18 @@ export interface StayBookingForVoucher {
  */
 export async function issueStayVouchers(
   DB: D1Database,
-  opts: { orderId: number; userId: number | string; bookingIds: number[] },
+  opts: { orderId: number; userId: number | string; bookingIds: number[]; allowStatuses?: readonly string[] },
 ): Promise<number> {
   if (!opts.bookingIds.length) return 0
+  // 🏡 2026-12-21 결제 확정 때는 'confirmed' 만. 놓친 것을 뒤에서 채울 때(수동 체크인·마감 cron)는 체크인 뒤 상태도.
+  const statuses = opts.allowStatuses?.length ? opts.allowStatuses : ['confirmed']
   try {
     await ensureStayVoucherColumn(DB)
     const marks = opts.bookingIds.map(() => '?').join(',')
     const rows = await DB.prepare(
       `SELECT id, product_id, user_id, total_amount, sale_mode, check_out_date, voucher_expires_at
-         FROM stay_bookings WHERE id IN (${marks}) AND status = 'confirmed'`,
-    ).bind(...opts.bookingIds).all<StayBookingForVoucher>()
+         FROM stay_bookings WHERE id IN (${marks}) AND status IN (${statuses.map(() => '?').join(',')})`, // d1-bind-ok: 한 결제의 객실 수(수 개) + 상태 3개 이하
+    ).bind(...opts.bookingIds, ...statuses).all<StayBookingForVoucher>()
     const list = (rows.results || []).filter((b) => b.product_id)
     if (!list.length) return 0
     const codes = await generateUniqueVoucherCodes(DB, list.length)
@@ -94,11 +96,62 @@ export async function issueStayVouchers(
       `INSERT OR IGNORE INTO vouchers (order_id, product_id, user_id, code, expires_at, applied_discount_pct, applied_price, stay_booking_id)
        VALUES (?, ?, ?, ?, ?, 0, ?, ?)`,
     ).bind(opts.orderId, b.product_id, String(opts.userId), codes[i], stayVoucherExpiresAt(b), Math.max(0, Number(b.total_amount) || 0), b.id)))
-    return res.reduce((n, r) => n + (r.meta?.changes ?? 0), 0)
+    const issued = res.reduce((n, r) => n + (r.meta?.changes ?? 0), 0)
+    if (issued < list.length) await alertMissingStayVouchers(DB, list.map((b) => b.id), opts.orderId, null)
+    return issued
   } catch (e) {
-    if (import.meta.env?.DEV) console.warn('[stay-voucher] issue failed', e)
+    // 🏡 2026-12-21 조용히 삼키지 않는다 — 이용권이 없으면 체크인·마감 때 매장 정산 원장이 안 남는다(정산 구멍).
+    //   결제 확정은 되돌리지 않고 어드민에게 알린다. 마감 cron 이 다시 채운다(backfillMissingStayVouchers).
+    console.error('[stay-voucher] issue failed', e)
+    await alertMissingStayVouchers(DB, opts.bookingIds, opts.orderId, String(e))
     return 0
   }
+}
+
+/** 이용권이 아직 없는 예약만 골라 어드민 벨 한 줄. 알림 실패는 삼킨다. */
+async function alertMissingStayVouchers(DB: D1Database, bookingIds: number[], orderId: number, error: string | null): Promise<void> {
+  try {
+    const marks = bookingIds.map(() => '?').join(',') // d1-bind-ok: 한 결제의 객실 수(수 개)
+    const have = await DB.prepare(`SELECT stay_booking_id FROM vouchers WHERE stay_booking_id IN (${marks})`)
+      .bind(...bookingIds).all<{ stay_booking_id: number }>().catch(() => ({ results: [] as Array<{ stay_booking_id: number }> }))
+    const got = new Set((have.results || []).map((r) => Number(r.stay_booking_id)))
+    const missing = bookingIds.filter((id) => !got.has(Number(id)))
+    if (!missing.length) return
+    const { notifyAdmin } = await import('../../../lib/notifications')
+    await notifyAdmin(DB, 'stay_voucher_issue_failed', '⚠️ 숙소 이용권 발급 실패',
+      `주문 #${orderId} · 예약 ${missing.join(', ')} — 이용권이 없어 체크인 정산이 안 남을 수 있어요. 매일 마감 때 자동으로 다시 발급해요.${error ? ` (${error.slice(0, 120)})` : ''}`,
+      '/admin/stays')
+  } catch { /* 알림은 best-effort */ }
+}
+
+/** 확정 뒤 상태 — 놓친 이용권을 채울 때 쓴다. */
+export const STAY_VOUCHER_BACKFILL_STATUSES = ['confirmed', 'checked_in', 'checked_out'] as const
+
+/** 결제는 확정됐는데 이용권이 없는 예약(발급 실패분). 결제 직후 1시간은 확정 경로에 맡긴다. 가드가 sqlite 에 돌린다. */
+export function stayMissingVoucherSelectSql(): string {
+  return `
+      SELECT sb.id, sb.order_id, sb.user_id
+        FROM stay_bookings sb
+       WHERE sb.status IN ('confirmed', 'checked_in', 'checked_out')
+         AND sb.order_id IS NOT NULL
+         AND sb.created_at < datetime('now', '-1 hour')
+         AND NOT EXISTS (SELECT 1 FROM vouchers v WHERE v.stay_booking_id = sb.id)
+       ORDER BY sb.id ASC
+       LIMIT 50
+    `
+}
+
+/** 마감 cron 맨 앞 — 놓친 이용권을 채운다. 그래야 같은 회차의 마감·정산이 그 예약을 본다. */
+export async function backfillMissingStayVouchers(DB: D1Database): Promise<number> {
+  try {
+    await ensureStayVoucherColumn(DB)
+    const rows = await DB.prepare(stayMissingVoucherSelectSql()).all<{ id: number; order_id: number; user_id: number | string }>()
+    let n = 0
+    for (const b of rows.results || []) {
+      n += await issueStayVouchers(DB, { orderId: Number(b.order_id), userId: b.user_id, bookingIds: [Number(b.id)], allowStatuses: STAY_VOUCHER_BACKFILL_STATUSES })
+    }
+    return n
+  } catch (e) { console.error('[stay-voucher] backfill failed', e); return 0 }
 }
 
 export interface StayVoucherLink {
@@ -207,6 +260,12 @@ export async function settleStayVoucherAfterManual(
   opts: { bookingId: number; sellerId: number; waitUntil: (p: Promise<unknown>) => void },
 ): Promise<void> {
   try {
+    // 🏡 2026-12-21 결제 때 발급이 실패해 이용권이 아예 없으면 여기서 만든다 — 안 그러면 손 체크인이 정산 원장을 못 남긴다.
+    const any = await DB.prepare('SELECT 1 AS x FROM vouchers WHERE stay_booking_id = ?').bind(opts.bookingId).first<{ x: number }>().catch(() => null)
+    if (!any) {
+      const b = await DB.prepare('SELECT order_id, user_id FROM stay_bookings WHERE id = ?').bind(opts.bookingId).first<{ order_id: number | null; user_id: number | string }>()
+      if (b?.order_id) await issueStayVouchers(DB, { orderId: Number(b.order_id), userId: b.user_id, bookingIds: [opts.bookingId], allowStatuses: STAY_VOUCHER_BACKFILL_STATUSES })
+    }
     const v = await DB.prepare("SELECT code FROM vouchers WHERE stay_booking_id = ? AND status = 'unused'")
       .bind(opts.bookingId).first<{ code: string }>()
     if (!v?.code) return

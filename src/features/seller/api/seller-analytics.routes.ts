@@ -145,6 +145,10 @@ sellerAnalyticsRoutes.get('/reviews', requireAuth(), async (c) => {
       results = r.results || []
     }
 
+    // 🏡 2026-12-21 숙소 후기도 같은 목록에(id 'stay-<번호>') — 종전엔 숙소 KPI 평균 별점으로만 보였다(stay-reviews.ts).
+    const sr = await import('../../reviews/api/stay-reviews')
+    results = sr.mergeByCreatedDesc(results as Record<string, unknown>[], await sr.sellerStayReviews(c.env.DB, sellerId), 50)
+
     return c.json({ success: true, data: results })
   } catch (err) {
     if (import.meta.env.DEV) console.error('[seller-analytics] /reviews error:', err)
@@ -155,9 +159,15 @@ sellerAnalyticsRoutes.get('/reviews', requireAuth(), async (c) => {
 sellerAnalyticsRoutes.post('/reviews/:id/reply', requireAuth(), async (c) => {
   const sellerId = await getSellerId(c)
   if (!sellerId) return c.json({ success: false, error: '셀러 정보 없음' }, 403)
-  const reviewId = c.req.param('id')
+  const reviewId = c.req.param('id') || ''
   const { reply } = await c.req.json<{ reply: string }>()
   if (!reply?.trim()) return c.json({ success: false, error: '답글 내용을 입력해주세요' }, 400)
+
+  // 🏡 2026-12-21 숙소 후기 답글('stay-<번호>') — 손님 화면(숙소 상세 후기)이 이미 seller_reply 를 보여 준다.
+  if (reviewId.startsWith('stay-')) {
+    const r = await (await import('../../reviews/api/stay-reviews')).replyStayReview(c.env.DB, reviewId, sellerId, reply.trim())
+    return r === 'ok' ? c.json({ success: true }) : c.json({ success: false, error: '후기를 찾을 수 없어요' }, r === 'bad_id' ? 400 : 404)
+  }
 
   // 🛡️ 2026-05-20: 테이블명 product_reviews (migration 0132). 'reviews' 는 존재 안 함.
   await ensureReviewReplyCols(c.env.DB)

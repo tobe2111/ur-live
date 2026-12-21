@@ -82,6 +82,8 @@ interface NoShowRow {
 
 export async function handleStayNoShows(env: Env): Promise<{ closed: number }> {
   const DB = env.DB
+  // 🏡 2026-12-21 결제 때 이용권 발급이 실패한 예약을 먼저 채운다 — 이용권이 없으면 아래 조회에 안 걸려 매장 정산이 영영 안 남았다.
+  await (await import('../../features/group-buy/api/stay-voucher-unify')).backfillMissingStayVouchers(DB)
   const rows = await DB.prepare(stayNoShowSelectSql()).all<NoShowRow>()
   let closed = 0
   for (const v of rows.results || []) {

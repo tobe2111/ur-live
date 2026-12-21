@@ -42,9 +42,14 @@ type VoucherRow = {
   product_image?: string | null
   restaurant_name?: string | null
   used_at?: string | null
+  /** 🏡 숙소 이용권 — 후기는 '내 숙소 예약'에서 쓴다(다른 표). */
+  stay_booking_id?: number | null
 }
 type WrittenReview = {
-  id: number
+  id: number | string
+  /** 'stay' = 숙소 후기(id 'stay-<번호>') */
+  kind?: string | null
+  category?: string | null
   product_id: number
   rating: number
   content?: string | null
@@ -179,7 +184,8 @@ export default function MyReviewsPage() {
                           )}
                         </div>
                         <Link
-                          to={`${FLOW_CONFIG.group_buy_toss.detailPath(Number(v.product_id))}#${PASS_REVIEW_ANCHOR}`}
+                          to={v.stay_booking_id ? '/my-stays' : `${FLOW_CONFIG.group_buy_toss.detailPath(Number(v.product_id))}#${PASS_REVIEW_ANCHOR}`}
+                          data-stay-review-link={v.stay_booking_id ? '' : undefined}
                           className="shrink-0 h-9 px-4 inline-flex items-center rounded-full bg-brand text-white text-[13px] font-medium"
                         >
                           {t('myReviews.writeReview')}
@@ -200,7 +206,7 @@ export default function MyReviewsPage() {
                   {written.map((r) => (
                     <Link
                       key={r.id}
-                      to={detailHref({ id: r.product_id })}
+                      to={detailHref({ id: r.product_id, category: r.kind === 'stay' ? 'stay_voucher' : r.category })}
                       className="flex items-start gap-3 px-4 py-3 border-b border-rule last:border-b-0"
                     >
                       <Thumb src={r.product_image} alt={r.product_name || ''} />

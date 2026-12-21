@@ -11,7 +11,7 @@ export default [
   },
   {
     name: '숙소이용권 — 미확정 예약에도 발급한다',
-    file: M, find: "WHERE id IN (${marks}) AND status = 'confirmed'`", replace: 'WHERE id IN (${marks})`', test: T,
+    file: M, find: "const statuses = opts.allowStatuses?.length ? opts.allowStatuses : ['confirmed']", replace: "const statuses = opts.allowStatuses?.length ? opts.allowStatuses : ['confirmed', 'pending']", test: T, // 2026-12-21 상태 목록이 인자로 바뀜
     why: '결제 안 된 예약에 쓸 수 있는 이용권이 생긴다.',
   },
   {

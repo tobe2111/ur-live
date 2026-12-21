@@ -49,7 +49,10 @@ export async function agencyStoreToday(DB: D1Database, sellerIds: number[] | Sto
   //   **그 이용권 줄의 금액**이다(한 주문에 남의 상품이 섞여도 자기 몫만).
   //   📊 귀속은 **맡은 기간**으로 판정한다(`channel-sales.ts` `periodMatchSql` — 사장님 성과표와 같은 문장).
   const mine = `JOIN agency_product_periods pr ON ${periodMatchSql('pr', 'oi.product_id', 'o.seller_id')} AND pr.agency_id = ?`
-  const [today, pending, active] = await Promise.all([
+  // 🏡 2026-12-21 숙소 주문은 `order_items` 가 없고 `stay_bookings` 에 방별로 적힌다 — 위 조인으로는 0 이었다(에이전시 오늘 숫자에서 숙소 판매가 빠짐).
+  //   같은 판정(PAID/DONE · KST 오늘 · 맡은 기간)에 예약 줄을 대신 붙인다. 취소·환불·결제 전 예약은 뺀다. 두 질의는 겹치지 않는다(숙소 주문엔 order_items 가 없다).
+  const mineStay = `JOIN agency_product_periods pr ON ${periodMatchSql('pr', 'sb.product_id', 'o.seller_id')} AND pr.agency_id = ?`
+  const [today, pending, active, stayToday] = await Promise.all([
     DB.prepare(
       `SELECT o.seller_id, COUNT(DISTINCT o.id) AS n,
               COALESCE(SUM(COALESCE(NULLIF(oi.subtotal, 0), oi.price * oi.quantity)), 0) AS rev
@@ -70,8 +73,19 @@ export async function agencyStoreToday(DB: D1Database, sellerIds: number[] | Sto
         WHERE p.seller_id IN (${marks}) AND p.is_active = 1 AND COALESCE(p.status, '') != 'DELETED'
         GROUP BY p.seller_id`,
     ).bind(agencyId, ...idBinds).all<N>().catch(() => empty),
+    DB.prepare(
+      `SELECT o.seller_id, COUNT(DISTINCT o.id) AS n, COALESCE(SUM(sb.total_amount), 0) AS rev
+         FROM orders o JOIN stay_bookings sb ON sb.order_id = o.id ${mineStay}
+        WHERE o.seller_id IN (${marks}) AND o.status IN ('PAID','DONE') AND DATE(o.created_at, '+9 hours') = ?
+          AND sb.status NOT IN ('pending', 'cancelled', 'refunded')
+        GROUP BY o.seller_id`,
+    ).bind(agencyId, ...idBinds, todayKst).all<N & { rev: number }>().catch(() => empty),
   ])
-  const t = new Map((today.results || []).map((r) => [Number(r.seller_id), r]))
+  const t = new Map((today.results || []).map((r) => [Number(r.seller_id), { n: Number(r.n) || 0, rev: Number(r.rev) || 0 }]))
+  for (const r of stayToday.results || []) {
+    const k = Number(r.seller_id); const prev = t.get(k) || { n: 0, rev: 0 }
+    t.set(k, { n: prev.n + (Number(r.n) || 0), rev: prev.rev + (Number(r.rev) || 0) })
+  }
   const p = new Map((pending.results || []).map((r) => [Number(r.seller_id), Number(r.n) || 0]))
   const a = new Map((active.results || []).map((r) => [Number(r.seller_id), Number(r.n) || 0]))
   const keys = scope ? [...new Set([...t.keys(), ...p.keys(), ...a.keys()])] : ids
