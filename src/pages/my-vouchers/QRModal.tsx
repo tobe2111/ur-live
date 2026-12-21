@@ -71,13 +71,16 @@ export default function QRModal({ voucher: initialVoucher, onClose }: { voucher:
   const createdMs = safeDate(voucher.created_at)?.getTime() ?? NaN
   // 🎁 2026-10-11 대표 결정 "받은 뒤엔 환불 막기": 선물로 받은 이용권은 셀프 취소·환불이 없다(서버도 막는다).
   const gifted = !!voucher.gift_from_user_id
-  const canGift = voucher.status === 'unused' && voucher.source !== 'kt_alpha' && !gifted
+  // 🏡 2026-12-21 숙소 점검: 숙소 이용권은 사장님 스캔으로만 쓰고(서버 403) 취소·환불은 '내 숙소 예약'에서만 된다(서버 409).
+  //   선물도 예약이 산 사람 이름으로 남아 꼬인다 — 세 버튼 다 숨기고 내 숙소 예약으로 안내한다.
+  const isStay = !!voucher.stay_booking_id
+  const canGift = voucher.status === 'unused' && voucher.source !== 'kt_alpha' && !gifted && !isStay
   const [showGift, setShowGift] = useState(false)
   // 🔒 2026-10-12 대표 "선물하면 해당 이용권은 쓸 수 없게" — 선물 링크가 살아 있는(친구가 받기 전) 동안 잠근다.
   //   서버도 모든 사용 경로에서 막는다(이 화면은 그걸 미리 보여 줄 뿐이다). 회수하면 풀린다.
   const [giftPending, setGiftPending] = useState(!!initialVoucher.gift_pending)
   const giftLocked = voucher.status === 'unused' && giftPending
-  const canSelfCancel = !gifted && voucher.status === 'unused' && Number.isFinite(createdMs) &&
+  const canSelfCancel = !gifted && !isStay && voucher.status === 'unused' && Number.isFinite(createdMs) &&
     (Date.now() - createdMs) < 7 * 86400000
   async function handleSelfCancel() {
     if (cancelling) return
@@ -103,7 +106,7 @@ export default function QRModal({ voucher: initialVoucher, onClose }: { voucher:
   // ↩️ 2026-10-01 (대표 "환불요청 버튼만 어디 따로"): 카드에 있던 '사용 전이라면 환불 요청' 을 이 화면으로.
   //   7일 안이면 위의 즉시 취소(돈이 바로 돌아간다), 그 뒤엔 **접수만** 한다 — 승인·환불 실행은 운영자(머니 경로 밖).
   const [refundRequested, setRefundRequested] = useState(false)
-  const canRequestRefund = !gifted && voucher.status === 'unused' && !canSelfCancel && !!voucher.order_id
+  const canRequestRefund = !gifted && !isStay && voucher.status === 'unused' && !canSelfCancel && !!voucher.order_id
   async function handleRefundRequest() {
     if (cancelling || refundRequested || !voucher.order_id) return
     const reason = (await promptDialog({
@@ -501,12 +504,19 @@ export default function QRModal({ voucher: initialVoucher, onClose }: { voucher:
           {voucher.status === 'unused' && !giftLocked && (
             <>
               {/* 🎟️ 2026-06-20 현장 사용 — 가장 강조(잉크 풀폭). 매장에서 이걸 눌러 사용처리. */}
+              {isStay ? (
+                <a href="/my-stays" data-stay-qr-note
+                  className="mt-5 block w-full py-4 rounded-2xl bg-brand text-white text-center text-[15px] font-bold active:scale-[0.98] transition-transform">
+                  {t('wallet.qr.stayManage', { defaultValue: '예약 확인·취소는 내 숙소 예약에서' })}
+                </a>
+              ) : (
               <button
                 onClick={() => setShowRedeem(true)}
                 className="mt-5 w-full py-4 rounded-2xl bg-brand text-white text-[15px] font-bold active:scale-[0.98] transition-transform"
               >
                 {t('voucher.useNow', { defaultValue: '현장에서 사용하기' })}
               </button>
+              )}
               <div className={`mt-2 grid gap-2 ${ACTION_COLS[(canGift ? 1 : 0) + (canSelfCancel || canRequestRefund ? 1 : 0)]}`}>
                 <button onClick={shareVoucher}
                   className="py-3 rounded-xl border border-rule-strong text-gray-900 dark:text-white text-[13px] font-medium flex items-center justify-center gap-2 active:scale-[0.98] transition-transform">

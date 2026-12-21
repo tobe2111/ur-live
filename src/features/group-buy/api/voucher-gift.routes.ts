@@ -27,7 +27,7 @@ const giftUrl = (token: string) => `https://urdeal.kr/gift/v/${token}`
 
 type VoucherForGift = {
   id: number; user_id: string; order_id: number | null; status: string; expires_at: string | null
-  gift_from_user_id: string | null; kt: string | null
+  gift_from_user_id: string | null; kt: string | null; category?: string | null
 }
 
 async function myUid(c: { env: Env }, user: { id: number | string; isDbId?: boolean }) {
@@ -51,13 +51,15 @@ voucherGiftRoutes.post('/', rateLimit({ action: 'voucher_gift_create', max: 20, 
     const { norm, raw } = await myUid(c, user)
     const v = await DB.prepare(`
       SELECT v.id, v.user_id, v.order_id, v.status, v.expires_at, v.gift_from_user_id,
-             p.kt_alpha_gift_code AS kt
+             p.kt_alpha_gift_code AS kt, p.category AS category
       FROM vouchers v LEFT JOIN products p ON p.id = v.product_id
       WHERE v.code = ? AND v.user_id IN (?, ?)
     `).bind(code, norm, raw).first<VoucherForGift>()
     if (!v) return c.json({ success: false, error: '이용권을 찾을 수 없어요' }, 404)
     if (v.status !== 'unused') return c.json({ success: false, error: '사용 가능한 이용권만 선물할 수 있어요' }, 400)
     if (v.kt) return c.json({ success: false, error: '교환권은 선물할 수 없어요' }, 400)
+    // 🏡 2026-12-21 숙소 점검: 숙소 예약은 산 사람 이름·'내 숙소 예약'에 남아 선물하면 소유·환불이 갈린다 — 막는다(화면도 버튼을 숨긴다).
+    if (v.category === 'stay_voucher') return c.json({ success: false, error: '숙소 이용권은 선물할 수 없어요', code: 'STAY_NO_GIFT' }, 400)
     if (v.gift_from_user_id) return c.json({ success: false, error: '선물 받은 이용권은 다시 선물할 수 없어요', code: 'ALREADY_GIFTED' }, 400)
     if (v.expires_at && Date.parse(String(v.expires_at).replace(' ', 'T') + (/[zZ]$/.test(v.expires_at) ? '' : 'Z')) <= Date.now()) {
       return c.json({ success: false, error: '만료된 이용권이에요' }, 400)

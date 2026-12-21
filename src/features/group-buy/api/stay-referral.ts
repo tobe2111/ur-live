@@ -58,6 +58,12 @@ export async function clawbackStayReferral(DB: D1Database, p: {
     if (!(Number(p.refundAmount) > 0) || !(total > 0)) return 0
     ratio = Math.min(1, Number(p.refundAmount) / total)
   }
+  // 🤝 2026-12-21 에이전시 몫도 같은 비율로 되돌린다(머니 룰 ② — 적립은 stay-sale-effects.ts `afterStayPaid`).
+  //   `clawbackAgencyShare` 는 몫 ÷ denom 을 되돌리므로 denom = 1/비율. 소개 적립이 없는 주문에서도 돌아야 해 조기 반환보다 먼저 둔다.
+  try {
+    const { clawbackAgencyShare } = await import('../../../worker/utils/agency-share-payout')
+    await clawbackAgencyShare(DB, { orderId: p.orderId, voucherId: p.bookingId, denom: 1 / Math.max(ratio, 0.0001), reason: p.reason })
+  } catch { /* 회수 실패가 소개비 회수를 막지 않는다 */ }
   const rows = await DB.prepare(
     `SELECT id, influencer_id, commission_amount, status, source FROM influencer_attributions
       WHERE order_id = ? AND order_id != 0 AND status IN ('pending', 'available') AND paid_at IS NULL`,

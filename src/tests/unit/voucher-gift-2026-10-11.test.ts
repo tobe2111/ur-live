@@ -24,7 +24,7 @@ function makeD1(): D1Database {
   for (const sql of [
     'CREATE TABLE rate_limit_attempts (key TEXT NOT NULL, action TEXT NOT NULL, window_start INTEGER NOT NULL, count INTEGER NOT NULL DEFAULT 0, UNIQUE(key, action, window_start))',
     'CREATE TABLE users (id INTEGER PRIMARY KEY, name TEXT, firebase_uid TEXT)',
-    'CREATE TABLE products (id INTEGER PRIMARY KEY, name TEXT, image_url TEXT, restaurant_name TEXT, restaurant_address TEXT, kt_alpha_gift_code TEXT)',
+    'CREATE TABLE products (id INTEGER PRIMARY KEY, name TEXT, image_url TEXT, restaurant_name TEXT, restaurant_address TEXT, kt_alpha_gift_code TEXT, category TEXT)',
     'CREATE TABLE vouchers (id INTEGER PRIMARY KEY, order_id INTEGER, product_id INTEGER, user_id TEXT, code TEXT, status TEXT, expires_at TEXT, created_at TEXT DEFAULT CURRENT_TIMESTAMP, gift_from_user_id TEXT)',
     'CREATE TABLE user_notifications (id INTEGER PRIMARY KEY AUTOINCREMENT, user_id TEXT, type TEXT, title TEXT, message TEXT, link TEXT)',
     "INSERT INTO users (id, name) VALUES (1, '보낸이'), (2, '친구'), (3, '제3자')",

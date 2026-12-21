@@ -92,8 +92,10 @@ export default function StayDetailPage() {
   const [rooms, setRooms] = useState<AvailRoom[]>([])
   const [roomsLoading, setRoomsLoading] = useState(false); const [roomsTried, setRoomsTried] = useState(false) // 📐 첫 객실 조회가 끝났나 — 머리의 가격 줄 자리 예약(StayHeadCard)
 
-  const [checkIn, setCheckIn] = useState(params.get('check_in') || todayIso())
-  const [checkOut, setCheckOut] = useState(params.get('check_out') || tomorrowIso())
+  // 🏡 2026-12-21 숙소 점검: 지난 날짜가 붙은 옛 링크는 오늘로 — 종전엔 지난 날짜에 가격을 보여 주고 '예약하기'에서야 거절됐다.
+  const pastLink = (params.get('check_in') || '9') < todayIso()
+  const [checkIn, setCheckIn] = useState((!pastLink && params.get('check_in')) || todayIso())
+  const [checkOut, setCheckOut] = useState((!pastLink && params.get('check_out')) || tomorrowIso())
   const [guests, setGuests] = useState(Number(params.get('guests')) || 2)
 
   const [bookingOpen, setBookingOpen] = useState(false)

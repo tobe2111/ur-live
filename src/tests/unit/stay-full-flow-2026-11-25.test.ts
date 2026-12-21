@@ -318,9 +318,11 @@ describe('숙박 전체 흐름 — 사장님 · 유저 · 에이전시 (로컬 �
     R.section('8. 정산 — 사장님이 받을 돈')
     const led = q<{ credit_account: string; total: number }>(raw, "SELECT credit_account, SUM(amount) total FROM ledger_entries WHERE event_type = 'voucher_used' GROUP BY credit_account ORDER BY credit_account")
     R.note(`원장 합계: ${led.map((l) => `${l.credit_account} ${Number(l.total).toLocaleString('ko-KR')}원`).join(' / ')}`)
-    const usedTotal = (a1?.total || 0) + (b1?.total || 0) + (b2?.total || 0) + (b3?.total || 0) + (a3?.total || 0)
+    // 🏡 2026-12-21 취소 수수료도 매장 정산이다 — 임박 취소 B5 에서 환불 규정상 남은 금액(stay-sale-effects.ts ④). 전액 환불(A2·B4)은 0.
+    const b5Kept = Math.max(0, (b5?.total || 0) - Number((b5 ? bookingOf(b5.bookingId) : null)?.refund_amount || 0))
+    const usedTotal = (a1?.total || 0) + (b1?.total || 0) + (b2?.total || 0) + (b3?.total || 0) + (a3?.total || 0) + b5Kept
     const ledSum = led.reduce((n, l) => n + Number(l.total), 0)
-    R.check(`원장 총액 = 이용 처리된 5건(사용 3 · 기간 경과 2)의 결제액 합(${usedTotal.toLocaleString('ko-KR')}원)`, ledSum === usedTotal, `원장 ${ledSum}`)
+    R.check(`원장 총액 = 이용 처리된 5건(사용 3 · 기간 경과 2)의 결제액 + 취소 수수료(${usedTotal.toLocaleString('ko-KR')}원)`, ledSum === usedTotal, `원장 ${ledSum}`)
     const merchant = Number(led.find((l) => l.credit_account === `merchant:${SELLER}`)?.total || 0)
     const platform = Number(led.find((l) => l.credit_account === 'platform:revenue')?.total || 0)
     R.note(`사장님 몫 ${merchant.toLocaleString('ko-KR')}원 · 유어딜 수수료 ${platform.toLocaleString('ko-KR')}원 (${usedTotal ? (platform / usedTotal * 100).toFixed(1) : '-'}%)`)
