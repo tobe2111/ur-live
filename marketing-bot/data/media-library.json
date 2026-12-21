@@ -597,6 +597,28 @@
       ]
     },
     {
+      "id": "pixabay-vid-209424",
+      "kind": "video",
+      "source": "pixabay",
+      "source_id": 209424,
+      "page_url": "https://pixabay.com/videos/id-209424/",
+      "author": "NGUYENTHONG7997",
+      "license": "Pixabay Content License (상업 이용 가능, 출처 표기 불요)",
+      "duration": 36,
+      "w": 3840,
+      "h": 2160,
+      "tags": "pour-over coffee, coffee, coffee brewing, gooseneck kettle, coffee dripper, paper filter, glass carafe, ground coffee, hot water, manual brewing, barista, caffeine, kitchen, countertop, slow pour, specialty coffee, coffee preparation, filter coffee, indoor, minimalism",
+      "preview": "https://cdn.pixabay.com/video/2024/04/25/209424_large.jpg",
+      "query": "cafe owner barista",
+      "tracks": [
+        "merchant"
+      ],
+      "score": 8,
+      "note": "핸드드립 장면이 선명하고 분위기가 좋으며 얼굴 노출·워터마크·로고가 없어 안전함. 한국 동네 카페 사장님 이미지와 잘 맞고 왼쪽 위 벽면 쪽에 글자를 얹을 여백도 있음. 다만 전체",
+      "added_at": "2026-12-21T19:54:40.566Z",
+      "used": []
+    },
+    {
       "id": "pixabay-vid-267249",
       "kind": "video",
       "source": "pixabay",
@@ -618,33 +640,6 @@
       "note": "뚝배기 미역국이 보글보글 끓는 모습이 선명하고 반찬·수저가 놓인 실제 한식당 식탁 장면이라 동네 가게 분위기와 잘 맞고, 워터마크·로고·얼굴 없이 가장자리 여백도 있어 글자 얹기 ",
       "added_at": "2026-12-17T16:49:50.812Z",
       "used": []
-    },
-    {
-      "id": "pixabay-vid-15484",
-      "kind": "video",
-      "source": "pixabay",
-      "source_id": 15484,
-      "page_url": "https://pixabay.com/videos/id-15484/",
-      "author": "ThorstenF",
-      "license": "Pixabay Content License (상업 이용 가능, 출처 표기 불요)",
-      "duration": 14,
-      "w": 1920,
-      "h": 1080,
-      "tags": "coffee, espresso, barista, portafilter, tamper, tamping, ground coffee, espresso machine, coffee preparation, cafe, beverage, hand, close-up, stainless steel, countertop, professional, cafe work, coffee equipment, manual preparation, barista tool",
-      "preview": "https://cdn.pixabay.com/video/2018/04/08/15484-264671701_large.jpg",
-      "query": "cafe owner barista",
-      "tracks": [
-        "merchant"
-      ],
-      "score": 8,
-      "note": "실제 카페 같은 자연스러운 에스프레소 템핑 장면으로 선명하고 얼굴·워터마크·로고 없이 깔끔하며, 배경이 흐려 글자 얹을 여백도 충분함",
-      "added_at": "2026-12-14T19:55:03.500Z",
-      "used": [
-        {
-          "at": "2026-12-21T11:06:01.835Z",
-          "post": "2026-12-21-merchant"
-        }
-      ]
     },
     {
       "id": "pixabay-vid-69546",
@@ -691,6 +686,33 @@
       "used": []
     },
     {
+      "id": "pixabay-vid-15484",
+      "kind": "video",
+      "source": "pixabay",
+      "source_id": 15484,
+      "page_url": "https://pixabay.com/videos/id-15484/",
+      "author": "ThorstenF",
+      "license": "Pixabay Content License (상업 이용 가능, 출처 표기 불요)",
+      "duration": 14,
+      "w": 1920,
+      "h": 1080,
+      "tags": "coffee, espresso, barista, portafilter, tamper, tamping, ground coffee, espresso machine, coffee preparation, cafe, beverage, hand, close-up, stainless steel, countertop, professional, cafe work, coffee equipment, manual preparation, barista tool",
+      "preview": "https://cdn.pixabay.com/video/2018/04/08/15484-264671701_large.jpg",
+      "query": "cafe owner barista",
+      "tracks": [
+        "merchant"
+      ],
+      "score": 8,
+      "note": "실제 카페 같은 자연스러운 에스프레소 템핑 장면으로 선명하고 얼굴·워터마크·로고 없이 깔끔하며, 배경이 흐려 글자 얹을 여백도 충분함",
+      "added_at": "2026-12-14T19:55:03.500Z",
+      "used": [
+        {
+          "at": "2026-12-21T11:06:01.835Z",
+          "post": "2026-12-21-merchant"
+        }
+      ]
+    },
+    {
       "id": "pixabay-vid-22728",
       "kind": "video",
       "source": "pixabay",
@@ -716,6 +738,28 @@
           "post": "2026-11-23-creator"
         }
       ]
+    },
+    {
+      "id": "pixabay-vid-9591",
+      "kind": "video",
+      "source": "pixabay",
+      "source_id": 9591,
+      "page_url": "https://pixabay.com/videos/id-9591/",
+      "author": "chayka1270",
+      "license": "Pixabay Content License (상업 이용 가능, 출처 표기 불요)",
+      "duration": 14,
+      "w": 1920,
+      "h": 1080,
+      "tags": "grilled meat, steak, grill, barbecue, cooking, meat, smoke, tongs, hand, searing, sizzling, food, savory, hot, close-up, cook, seasoning, brown, griddle, lunch, dinner",
+      "preview": "https://cdn.pixabay.com/video/2017/06/05/9591-220321607_large.jpg",
+      "query": "chef plating food",
+      "tracks": [
+        "merchant"
+      ],
+      "score": 7,
+      "note": "그릴 위 고기 클로즈업과 연기가 생생하고 얼굴 노출이나 워터마크도 없지만, 검색어(셰프 플레이팅)와는 달리 구이 장면이고 손 외에 여백이 적어 글자 얹기엔 다소 빡빡함",
+      "added_at": "2026-12-21T19:54:40.566Z",
+      "used": []
     },
     {
       "id": "pixabay-vid-383947",
@@ -821,9 +865,9 @@
   "topics_last": {
     "restaurant owner kitchen": "2026-12-20T15:46:17.097Z",
     "small restaurant counter": "2026-12-20T15:46:17.097Z",
-    "audio:upbeat acoustic": "2026-12-15T17:38:10.320Z",
-    "cafe owner barista": "2026-12-14T19:55:03.500Z",
-    "chef plating food": "2026-12-14T19:55:03.500Z",
+    "audio:upbeat acoustic": "2026-12-21T19:54:40.566Z",
+    "cafe owner barista": "2026-12-21T19:54:40.566Z",
+    "chef plating food": "2026-12-21T19:54:40.566Z",
     "audio:happy ukulele": "2026-12-16T16:03:43.356Z",
     "shop owner smartphone": "2026-12-15T17:38:10.320Z",
     "hair salon interior": "2026-12-15T17:38:10.320Z",
@@ -840,7 +884,7 @@
     "seoul street night": "2026-12-19T15:33:42.758Z",
     "qr code payment phone": "2026-12-19T15:33:42.758Z"
   },
-  "updated_at": "2026-12-20T15:46:17.097Z",
+  "updated_at": "2026-12-21T19:54:40.566Z",
   "rejected": [
     "pixabay-img-5753302",
     "pixabay-img-4807317",
@@ -973,6 +1017,7 @@
     "pixabay-vid-5364",
     "pixabay-vid-27678",
     "pixabay-vid-21723",
-    "pixabay-vid-159627"
+    "pixabay-vid-159627",
+    "pixabay-vid-1489"
   ]
 }
