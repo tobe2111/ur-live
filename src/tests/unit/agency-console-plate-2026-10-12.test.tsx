@@ -45,6 +45,10 @@ describe('① 오늘 숫자 — 마이와 같은 판정 문장 · 🤝 이 에�
     expect(agency).toContain(a)
     expect(mine).toContain(m)
   })
+  it('오늘 판정(KST)은 이용권 줄 질의와 숙소 예약 질의(2026-12-21) 둘 다 같다', () => {
+    // 숙소 질의가 같은 문장을 하나 더 가져서 toContain 만으로는 한쪽이 바뀌어도 통과한다 — 개수로 본다.
+    expect(agency.split("o.status IN ('PAID','DONE') AND DATE(o.created_at, '+9 hours') = ?").length - 1).toBe(2)
+  })
   it('🔴 세 숫자 모두 이 에이전시 이용권만 센다 — 판매는 맡은 기간(agency_product_periods), 판매 중은 지금 맡음', () => {
     const fn = agency.slice(agency.indexOf('export async function agencyStoreToday'))
     // 📊 2026-10-24 — 판매 귀속은 '판 순간 맡고 있던 에이전시'(사장님 성과표와 같은 문장 — channel-sales.periodMatchSql).
