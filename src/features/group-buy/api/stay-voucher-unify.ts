@@ -87,7 +87,7 @@ export async function issueStayVouchers(
     const marks = opts.bookingIds.map(() => '?').join(',')
     const rows = await DB.prepare(
       `SELECT id, product_id, user_id, total_amount, sale_mode, check_out_date, voucher_expires_at
-         FROM stay_bookings WHERE id IN (${marks}) AND status IN (${statuses.map(() => '?').join(',')})`,
+         FROM stay_bookings WHERE id IN (${marks}) AND status IN (${statuses.map(() => '?').join(',')})`, // d1-bind-ok: 한 결제의 객실 수(수 개) + 상태 3개 이하
     ).bind(...opts.bookingIds, ...statuses).all<StayBookingForVoucher>()
     const list = (rows.results || []).filter((b) => b.product_id)
     if (!list.length) return 0
@@ -111,7 +111,7 @@ export async function issueStayVouchers(
 /** 이용권이 아직 없는 예약만 골라 어드민 벨 한 줄. 알림 실패는 삼킨다. */
 async function alertMissingStayVouchers(DB: D1Database, bookingIds: number[], orderId: number, error: string | null): Promise<void> {
   try {
-    const marks = bookingIds.map(() => '?').join(',')
+    const marks = bookingIds.map(() => '?').join(',') // d1-bind-ok: 한 결제의 객실 수(수 개)
     const have = await DB.prepare(`SELECT stay_booking_id FROM vouchers WHERE stay_booking_id IN (${marks})`)
       .bind(...bookingIds).all<{ stay_booking_id: number }>().catch(() => ({ results: [] as Array<{ stay_booking_id: number }> }))
     const got = new Set((have.results || []).map((r) => Number(r.stay_booking_id)))
