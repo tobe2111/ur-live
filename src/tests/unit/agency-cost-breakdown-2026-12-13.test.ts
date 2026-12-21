@@ -45,7 +45,7 @@ describe('카드 문구 — 상한이 합계라는 것을 말한다', () => {
 
 describe('배선 — 서버가 유어딜 수수료를 주고 화면이 그린다', () => {
   const route = readCode('src/features/agency-console/api/agency-stores.routes.ts')
-  const card = readCode('src/pages/agency-console/AgencyInviteLinkCard.tsx')
+  const card = readCode('src/pages/agency-console/AgencyShareFields.tsx') // 2026-12-21 몫 칸이 에이전시 정보로 옮겨 갔다
   it('GET /store-invite 가 urdealFeePct 를 어드민 요율로 계산해 준다(하드코딩 아님)', () => {
     expect(route).toMatch(/const rates = await loadFeeRates\(c\.env\.DB\)/)
     expect(route).toMatch(/channelForAgencyLink\(me\.agencyId\) === 'brokered' \? rates\.platformPct : rates\.platformPctDirect/)

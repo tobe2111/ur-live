@@ -18,7 +18,8 @@ const FIELD_CLS = 'mt-1 w-full rounded-xl bg-gray-50 dark:bg-white/5 px-3 py-2 t
  *   이미 유어딜에 있는 매장은 이걸 쓰지 말고 위의 초대 링크로 [맡기기]를 받는다.
  */
 export function AgencyRegisterStoreCard({ onRegistered }: { onRegistered: () => void }) {
-  const [open, setOpen] = useState(false)
+  // 🚪 2026-12-21 시트로 열리는 카드라 [등록하기]를 한 번 더 누르지 않게 처음부터 펼친다.
+  const [open, setOpen] = useState(true)
   const [name, setName] = useState('')
   const [address, setAddress] = useState('')
   const [phone, setPhone] = useState('')
@@ -67,8 +68,8 @@ export function AgencyRegisterStoreCard({ onRegistered }: { onRegistered: () => 
     <div className="mt-3 rounded-2xl bg-white dark:bg-[#1D1F29] p-6 shadow-lift">
       <div className="flex items-center gap-3">
         <div className="min-w-0 flex-1">
-          <p className="text-[15px] font-medium text-gray-900 dark:text-white">매장 대신 등록</p>
-          <p className="mt-1 text-[13px] leading-relaxed text-gray-500 dark:text-gray-400">아직 유어딜에 없는 매장을 먼저 올리고, 사장님께 코드를 드려요.</p>
+          {/* 제목은 시트 머리('매장 대신 등록')가 말한다. */}
+          <p className="text-[13px] leading-relaxed text-gray-500 dark:text-gray-400">아직 유어딜에 없는 매장을 먼저 올리고, 사장님께 코드를 드려요.</p>
         </div>
         {!open && !done && (
           <button type="button" onClick={() => setOpen(true)} className="h-9 shrink-0 rounded-full bg-brand px-4 text-[13px] font-medium text-white">등록하기</button>
@@ -78,7 +79,7 @@ export function AgencyRegisterStoreCard({ onRegistered }: { onRegistered: () => 
       {done && (
         <div className="mt-5 rounded-xl bg-brand-tint p-4">
           <p className="text-[15px] font-medium text-gray-900 dark:text-white">매장(#{done.sellerId})이 접수됐어요</p>
-          <p className="mt-1 text-[13px] leading-relaxed text-gray-600 dark:text-gray-300">유어딜이 확인한 뒤 승인돼요. 지금부터 [운영하기]로 상품을 준비할 수 있어요.</p>
+          <p className="mt-1 text-[13px] leading-relaxed text-gray-600 dark:text-gray-300">유어딜이 확인한 뒤 승인돼요. 그동안 맡은 가게 목록에서 이 가게를 눌러 상품을 준비할 수 있어요.</p>
           {done.claimCode && (
             <>
               <p className="mt-3 text-[13px] text-gray-600 dark:text-gray-300">사장님께 이 링크를 보내 주세요 — 열면 사장님 코드가 채워져 소유권 신청이 돼요.</p>
