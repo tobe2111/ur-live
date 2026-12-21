@@ -24,6 +24,7 @@ import { useMemo, useState } from 'react'
 import { ChevronRight, ExternalLink, Search } from 'lucide-react'
 import { useSellerNavModel } from '@/components/seller-layout/useSellerNavModel'
 import { canOpenInSheet, ownPathFor, tabOnly, type OwnPath } from './tool-pages'
+import { ALL_TOOLS_GROUPS, ALL_TOOLS_NEVER, shortToolLabel } from './all-tools-groups'
 import Sheet from './Sheet'
 import SellerSupportContact from './SellerSupportContact'
 // 🎬 2026-11-02 시안 마이 "전체 도구 열기"(대표 "다 해주고") — 도구 묶음이 위에서부터 차례로 올라온다.
@@ -48,13 +49,23 @@ export default function AllToolsSheet({ onPick, onClose }: {
 
   const groups = useMemo(() => {
     const needle = q.trim().toLowerCase()
+    // 🧰 2026-12-21: 검색어가 없으면 다섯 묶음(`all-tools-groups`)만 — 색인에 있는(=이 좌석에 열린) 것만 남긴다.
+    if (!needle) {
+      const byPath = new Map(commandItems.map((it) => [it.path, it] as const))
+      return ALL_TOOLS_GROUPS
+        .map(({ title, paths }) => [title, paths.flatMap((p) => {
+          const it = byPath.get(p)
+          return it ? [{ path: it.path, label: shortToolLabel(it.label), icon: it.icon }] : []
+        })] as [string, { path: string; label: string; icon: typeof ChevronRight }[]])
+        .filter(([, items]) => items.length > 0)
+    }
     const seen = new Set<string>()
     const out = new Map<string, { path: string; label: string; icon: typeof ChevronRight }[]>()
     for (const it of commandItems) {
       // 같은 화면이 색인에 두 번 들어오는 경우가 있다(탭 형제 ∪ 그룹) — 먼저 온 것만 쓴다.
-      if (seen.has(it.path)) continue
+      if (seen.has(it.path) || ALL_TOOLS_NEVER.has(it.path)) continue
       seen.add(it.path)
-      if (needle && !it.label.toLowerCase().includes(needle)) continue
+      if (!it.label.toLowerCase().includes(needle)) continue
       const key = it.group || '기타'
       if (!out.has(key)) out.set(key, [])
       // 묶음 제목 아래라 `주문 관리 · 리뷰 관리` 의 앞 칸은 같은 말을 두 번 한다 — 탭 이름만(검색은 위에서 전체 이름으로 했다).
@@ -62,7 +73,6 @@ export default function AllToolsSheet({ onPick, onClose }: {
     }
     return [...out.entries()]
   }, [commandItems, q])
-
   const total = groups.reduce((n, [, items]) => n + items.length, 0)
 
   return (
@@ -116,6 +126,10 @@ export default function AllToolsSheet({ onPick, onClose }: {
             </div>
           </section>
         ))}
+        {/* 🔎 처음 목록에 없는 도구도 색인엔 그대로 있다 — 어디서 찾는지 한 줄로 말한다. */}
+        {!q.trim() && (
+          <p className="px-1 text-[12px] text-gray-500 dark:text-gray-400">다른 도구는 위 검색창에 이름을 치면 나와요.</p>
+        )}
         {/* ☎️ 운영자 문의 — 대시보드 홈에 있던 것을 막혔을 때 찾는 이 자리로(2026-10-12). 미설정이면 아무것도 안 그린다. */}
         <SellerSupportContact />
       </div>
