@@ -37,12 +37,13 @@ import { type StayDetail, type AvailRoom, todayIso, tomorrowIso } from './stay-d
 import { useSafeBack } from '@/hooks/useSafeBack'
 import { storeAffiliateRef } from '@/utils/affiliate-track'; import { readAffiliateRef } from '@/utils/affiliate-ref-store'
 import { useProductViewBeacon } from '@/hooks/useProductViewBeacon'
-import StayIntroTabs from './stay-detail/StayIntroTabs'; import { splitStayIntro } from './stay-detail/stay-intro-sections' // 🏡 2026-12-21 소개 탭
+import { splitStayIntro } from './stay-detail/stay-intro-sections' // 🏡 2026-12-21 소개 탭 — 부품은 아래 lazy(화면 아래쪽 · 첫 화면 무게 예산)
 import SellThisCard from '@/components/seeding/SellThisCard' // 🏨 ③ 이용권 상세와 같은 '팔아보기' 한 줄
 
 // 🗺️ 2026-07-21 (대표 "숙소 카카오맵 연결 무조건 되게"): 딜 상세와 동일한 잠금 lazy 패턴 —
 //   IntersectionObserver 게이트(RestaurantMiniMap 내부)라 스크롤 도달 전 Kakao SDK 0 fetch.
 const RestaurantMiniMap = lazy(() => import('@/components/RestaurantMiniMap'))
+const StayIntroTabs = lazy(() => import('./stay-detail/StayIntroTabs'))
 import CreatorContentLazy from './group-buy/creator-content/CreatorContentLazy' // 🎬 2026-11-04 '다녀온 사람들' — 이용권 상세와 같은 칸(lazy 경계는 그 파일)
 
 
@@ -376,7 +377,12 @@ export default function StayDetailPage() {
           <div id="stay-sec-intro" className={`${STAY_BAND} lg:mb-8`} style={{ scrollMarginTop: 96 }}>
             <SectionTitle>숙소 소개</SectionTitle>
             {/* 🏡 2026-12-21 현정 "각자 탭이 있으면" — 머리줄([위치] 등)이 둘 이상이면 탭, 아니면 종전 글 한 덩어리. */}
-            {introSections ? <StayIntroTabs sections={introSections} /> : <p className="mt-3 text-[15px] leading-[1.72] text-gray-600 dark:text-gray-300 whitespace-pre-line">{stay.description_full}</p>}
+            {/*   받는 동안은 탭 줄 자리(44px)를 비워 두고 첫 탭 글을 그대로 — 탭이 들어와도 글이 밀리지 않는다. */}
+            {introSections ? (
+              <Suspense fallback={<div className="mt-3"><div className="h-11" /><p className="mt-5 text-[15px] leading-[1.72] text-gray-600 dark:text-gray-300 whitespace-pre-line">{introSections[0].body}</p></div>}>
+                <StayIntroTabs sections={introSections} />
+              </Suspense>
+            ) : <p className="mt-3 text-[15px] leading-[1.72] text-gray-600 dark:text-gray-300 whitespace-pre-line">{stay.description_full}</p>}
           </div>
         )}
 

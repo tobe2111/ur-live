@@ -90,6 +90,11 @@ describe('상세 페이지 배선', () => {
   it('나뉘면 탭, 아니면 종전 글', () => {
     const page = readCode('src/pages/StayDetailPage.tsx')
     expect(page).toMatch(/const introSections = splitStayIntro\(stay\?\.description_full\)/)
-    expect(page).toMatch(/\{introSections \? <StayIntroTabs sections=\{introSections\} \/> : <p [^>]*>\{stay\.description_full\}<\/p>\}/)
+    expect(page).toMatch(/\{introSections \? \(\s*<Suspense fallback=[\s\S]*?<StayIntroTabs sections=\{introSections\} \/>\s*<\/Suspense>\s*\) : <p [^>]*>\{stay\.description_full\}<\/p>\}/)
+  })
+  it('부품은 lazy — 숙소 상세 첫 화면 무게에 안 들어간다(소개는 화면 아래쪽)', () => {
+    const page = readCode('src/pages/StayDetailPage.tsx')
+    expect(page).toMatch(/const StayIntroTabs = lazy\(\(\) => import\('\.\/stay-detail\/StayIntroTabs'\)\)/)
+    expect(page).not.toMatch(/import StayIntroTabs from/)
   })
 })
