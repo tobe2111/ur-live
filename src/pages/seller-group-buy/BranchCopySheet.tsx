@@ -72,7 +72,7 @@ export default function BranchCopySheet({ productId, productName, onClose }: { p
             <p className="text-[17px] font-bold text-gray-900">다른 지점에 복사</p>
             <p className="mt-1 truncate text-[13px] text-gray-500">{productName}</p>
           </div>
-          <button type="button" onClick={onClose} aria-label="닫기" className="p-2 text-gray-400"><X size={18} /></button>
+          <button type="button" onClick={onClose} aria-label="닫기" className="p-2 text-gray-500"><X size={18} /></button>
         </div>
 
         <div className="flex-1 min-h-0 overflow-y-auto px-5">

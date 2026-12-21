@@ -72,9 +72,9 @@ export default function StoreOwnerDashboardPage() {
           </div>
         }>
           {loading ? (
-            <p className="text-center text-[15px] text-gray-400 py-16">불러오는 중...</p>
+            <p className="text-center text-[15px] text-gray-500 py-16">불러오는 중...</p>
           ) : !stats ? (
-            <p className="text-center text-[15px] text-gray-400 py-16">데이터를 불러올 수 없습니다.</p>
+            <p className="text-center text-[15px] text-gray-500 py-16">데이터를 불러올 수 없습니다.</p>
           ) : (
             <>
               {/* 4 KPI 카드 */}
@@ -82,7 +82,7 @@ export default function StoreOwnerDashboardPage() {
                 <div className="bg-white rounded-xl p-4 shadow-lift">
                   <div className="flex items-center gap-1 text-[12px] text-gray-500"><BagIcon className="w-3.5 h-3.5" /> 총 매출</div>
                   <p className="text-[16px] font-bold text-gray-900 mt-1">{formatWon(stats.revenue_total)}</p>
-                  <p className="text-[12px] text-gray-400 mt-1">누적</p>
+                  <p className="text-[12px] text-gray-500 mt-1">누적</p>
                 </div>
                 <div className="bg-white rounded-xl p-4 shadow-lift">
                   <div className="flex items-center gap-1 text-[12px] text-gray-500">📅 이번 달 매출</div>

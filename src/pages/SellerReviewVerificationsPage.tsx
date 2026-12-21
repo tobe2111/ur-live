@@ -116,7 +116,7 @@ export default function SellerReviewVerificationsPage() {
       </div>
 
       {loading ? (
-        <div className="flex items-center justify-center py-16 text-gray-400"><Loader2 className="w-6 h-6 animate-spin" /></div>
+        <div className="flex items-center justify-center py-16 text-gray-500"><Loader2 className="w-6 h-6 animate-spin" /></div>
       ) : rows.length === 0 ? (
         <div className="bg-white rounded-[var(--dash-radius,16px)] border border-gray-200 p-10 text-center">
           <p className="text-sm text-gray-500">
@@ -132,15 +132,15 @@ export default function SellerReviewVerificationsPage() {
               <div className="flex items-start justify-between gap-3">
                 <div className="min-w-0">
                   <p className="text-sm font-bold text-gray-900 truncate">{r.restaurant_name || r.product_name || `#${r.voucher_id}`}</p>
-                  <p className="text-[11px] text-gray-500 mt-0.5">{r.product_name} · {formatKST(r.created_at)}</p>
+                  <p className="text-xs text-gray-500 mt-0.5">{r.product_name} · {formatKST(r.created_at)}</p>
                   {ocrPassed(r) && (
-                    <span className="inline-flex items-center gap-1 mt-1.5 px-2 py-0.5 rounded-full bg-tone-ok-bg text-tone-ok text-[10px] font-bold">
+                    <span className="inline-flex items-center gap-1 mt-1.5 px-2 py-0.5 rounded-full bg-tone-ok-bg text-tone-ok text-xs font-bold">
                       <Sparkles className="w-3 h-3" />{t('seller.reviewVerify.ocrPassed', { defaultValue: '자동검증 통과 (참고)' })}
                     </span>
                   )}
                 </div>
                 <a href={r.review_url} target="_blank" rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1 shrink-0 px-2.5 py-1.5 rounded-lg border border-gray-200 text-[11px] font-bold text-gray-700 hover:border-gray-400">
+                  className="inline-flex items-center gap-1 shrink-0 px-2.5 py-1.5 rounded-lg border border-gray-200 text-xs font-bold text-gray-700 hover:border-gray-400">
                   <ExternalLink className="w-3.5 h-3.5" />{t('seller.reviewVerify.openReview', { defaultValue: '인증 보기' })}
                 </a>
               </div>
@@ -180,14 +180,14 @@ export default function SellerReviewVerificationsPage() {
               )}
 
               {tab !== 'submitted' && r.admin_notes && !ocrPassed(r) && (
-                <p className="mt-2 text-[11px] text-gray-500">{r.admin_notes}</p>
+                <p className="mt-2 text-xs text-gray-500">{r.admin_notes}</p>
               )}
             </div>
           ))}
         </div>
       )}
 
-      <p className="mt-6 text-[11px] text-gray-400 leading-relaxed">
+      <p className="mt-6 text-xs text-gray-500 leading-relaxed">
         {t('seller.reviewVerify.footNote', { defaultValue: '보너스는 후기 별점·내용과 무관하게 방문 인증에 대해 지급됩니다. 운영팀이 승인 내역을 샘플링 감사할 수 있어요.' })}
       </p>
     </SellerLayout>

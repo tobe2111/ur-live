@@ -63,7 +63,7 @@ function DatePickList({ label, dates, saving, onAdd, onRemove, testId }: {
                 className="inline-flex items-center gap-1 px-3 py-1.5 rounded-full border border-gray-300 bg-white text-[13px] text-gray-900"
                 aria-label={t('seller.mealVoucher.unusableDatesRemove', { defaultValue: '{{date}} 빼기', date: unusableDateLabel(d) })}>
                 {unusableDateLabel(d, Date.now())}
-                <span aria-hidden className="text-gray-400">×</span>
+                <span aria-hidden className="text-gray-500">×</span>
               </button>
             </li>
           ))}

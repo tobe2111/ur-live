@@ -153,7 +153,7 @@ export default function InfluencerDashboardPage() {
 
       <div className="ur-content-wide px-5 lg:px-8 py-4 space-y-3">
         {loading ? (
-          <div className="text-center py-20 text-gray-400 text-[15px]">로딩 중...</div>
+          <div className="text-center py-20 text-gray-500 text-[15px]">로딩 중...</div>
         ) : (
           <>
             {/* 적립 누계 */}
@@ -186,7 +186,7 @@ export default function InfluencerDashboardPage() {
                     { label: '적립', value: `₩${formatNumber(funnel.earned)}`, color: 'text-amber-300' },
                   ].map((f) => (
                     <div key={f.label} className="p-2 bg-white/[0.04] rounded">
-                      <p className="text-[12px] text-gray-400">{f.label}</p>
+                      <p className="text-[12px] text-gray-500">{f.label}</p>
                       <p className={`text-[15px] font-bold ${f.color}`}>{f.value}</p>
                     </div>
                   ))}
@@ -217,7 +217,7 @@ export default function InfluencerDashboardPage() {
                       <div className="flex-1 min-w-0">
                         <p className="text-[12px] font-medium line-clamp-1">{item.name}</p>
                         <div className="flex gap-2 mt-1">
-                          <span className="text-[12px] text-gray-400">
+                          <span className="text-[12px] text-gray-500">
                             {item.type === 'stay' ? '🏨 숙소' :
                              item.type === 'live' ? '📺 라이브' :
                              item.type === 'group-buy' ? '🏪 공구' : '🛍️ 상품'}

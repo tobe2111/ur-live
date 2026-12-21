@@ -111,8 +111,8 @@ export default function AgencyPayoutSheet({ canManage, initial, onClose, onChang
                   ['받은 돈', b.paid],
                 ].map(([k, v]) => (
                   <div key={`${k as string}-${k === '처리 중' ? sent : 0}`} className={`min-w-0${sent && k === '처리 중' ? ' ur-po-flash -mx-1 px-1' : ''}`}>
-                    <dt className="text-[12px] text-gray-400 dark:text-gray-500">{k}</dt>
-                    <dd className={`truncate text-[15px] font-bold tabular-nums ${Number(v) > 0 ? 'text-gray-900 dark:text-white' : 'text-gray-400 dark:text-gray-500'}`}>
+                    <dt className="text-[12px] text-gray-500 dark:text-gray-500">{k}</dt>
+                    <dd className={`truncate text-[15px] font-bold tabular-nums ${Number(v) > 0 ? 'text-gray-900 dark:text-white' : 'text-gray-500 dark:text-gray-500'}`}>
                       {formatNumber(Number(v))}
                     </dd>
                   </div>
@@ -149,7 +149,7 @@ export default function AgencyPayoutSheet({ canManage, initial, onClose, onChang
                   <li key={p.id} className="flex items-center gap-3 px-4 py-3">
                     <span className="min-w-0 flex-1">
                       <span className="block text-[15px] font-medium tabular-nums text-gray-900 dark:text-white">{formatNumber(p.net_amount)}원</span>
-                      <span className="block text-[12px] text-gray-400 dark:text-gray-500">
+                      <span className="block text-[12px] text-gray-500 dark:text-gray-500">
                         {formatKSTDate(p.created_at)} 신청
                         {p.withholding_amount > 0 ? ` · 원천징수 ${formatNumber(p.withholding_amount)}원` : ''}
                       </span>

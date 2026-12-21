@@ -81,7 +81,7 @@ export default function DiscountPriceFields({ price, originalPrice, update }: Pr
               placeholder={hasList ? (mode === 'pct' ? '20' : '3000') : t('seller.mealVoucher.discountNeedsList', { defaultValue: '정가 먼저' })}
               className={`${INPUT} pr-9`}
             />
-            <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-sm text-gray-400">
+            <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-sm text-gray-500">
               {mode === 'pct' ? '%' : t('seller.mealVoucher.discountWon', { defaultValue: '원' })}
             </span>
           </div>

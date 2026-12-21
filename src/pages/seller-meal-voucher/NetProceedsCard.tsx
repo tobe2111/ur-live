@@ -76,7 +76,7 @@ export default function NetProceedsCard({ price, originalPrice, promoPct, produc
     <div className="mt-3 rounded-xl border border-rule bg-white p-4">
       <div className="mb-3 flex items-baseline justify-between gap-2">
         <p className="text-[15px] font-bold text-gray-900">마진 계산기</p>
-        <span className="text-[12px] text-gray-400">1장 팔면</span>
+        <span className="text-[12px] text-gray-500">1장 팔면</span>
       </div>
       <div className="space-y-2 text-[13px]">
         <div className="flex justify-between text-gray-700"><span>{m.discount > 0 ? '정가' : '판매가'}</span><span className="tabular-nums">{formatNumber(m.list)}원</span></div>

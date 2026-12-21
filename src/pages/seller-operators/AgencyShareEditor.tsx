@@ -55,7 +55,7 @@ export default function AgencyShareEditor({ agencyId, agencyName, current, curre
             placeholder="0"
             className="h-10 w-24 rounded-lg border border-gray-200 pl-3 pr-7 text-right text-[15px] text-gray-900 tabular-nums focus:outline-none focus:ring-2 focus:ring-gray-900/10"
           />
-          <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-[13px] text-gray-400">%</span>
+          <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-[13px] text-gray-500">%</span>
         </span>
         <button type="submit" disabled={busy || value === ''} className="ur-btn ur-btn-md ur-btn-primary disabled:opacity-50">저장</button>
       </div>
@@ -72,7 +72,7 @@ export default function AgencyShareEditor({ agencyId, agencyName, current, curre
             placeholder="정하지 않음"
             className="h-10 w-24 rounded-lg border border-gray-200 pl-3 pr-7 text-right text-[15px] text-gray-900 tabular-nums focus:outline-none focus:ring-2 focus:ring-gray-900/10"
           />
-          <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-[13px] text-gray-400">%</span>
+          <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-[13px] text-gray-500">%</span>
         </span>
       </div>
       {error && <p className="mt-2 text-[13px] text-tone-bad">{error}</p>}

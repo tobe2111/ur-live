@@ -74,19 +74,19 @@ export default function SellerRealtimeDashboardPage() {
             ⇒ 통화는 폭이 필요하다. PC(sm+)는 종전 3열 그대로. */}
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
           <div className="bg-brand-tint rounded-xl p-4 text-center">
-            <p className="text-[10px] text-brand-text font-medium">오늘</p>
+            <p className="text-xs text-brand-text font-medium">오늘</p>
             <p className="dash-num text-[length:var(--dash-stat,24px)] font-extrabold leading-tight tracking-tight text-gray-900 mt-1">{formatNumber(data.today?.amt)}원</p>
-            <p className="text-[10px] text-brand-text mt-1">{safeNum(data.today?.cnt)}건</p>
+            <p className="text-xs text-brand-text mt-1">{safeNum(data.today?.cnt)}건</p>
           </div>
           <div className="border border-rule bg-white rounded-xl p-4 text-center">
-            <p className="text-[10px] text-gray-700 font-medium">최근 7일</p>
+            <p className="text-xs text-gray-700 font-medium">최근 7일</p>
             <p className="dash-num text-[length:var(--dash-stat,24px)] font-extrabold leading-tight tracking-tight text-gray-900 mt-1">{formatNumber(data.week?.amt)}원</p>
-            <p className="text-[10px] text-gray-700 mt-1">{safeNum(data.week?.cnt)}건</p>
+            <p className="text-xs text-gray-700 mt-1">{safeNum(data.week?.cnt)}건</p>
           </div>
           <div className="border border-rule bg-white rounded-xl p-4 text-center">
-            <p className="text-[10px] text-tone-ok font-medium">최근 30일</p>
+            <p className="text-xs text-tone-ok font-medium">최근 30일</p>
             <p className="dash-num text-[length:var(--dash-stat,24px)] font-extrabold leading-tight tracking-tight text-gray-900 mt-1">{formatNumber(data.month?.amt)}원</p>
-            <p className="text-[10px] text-tone-ok mt-1">{safeNum(data.month?.cnt)}건</p>
+            <p className="text-xs text-tone-ok mt-1">{safeNum(data.month?.cnt)}건</p>
           </div>
         </div>
 
@@ -95,16 +95,16 @@ export default function SellerRealtimeDashboardPage() {
           <div className="bg-white border border-gray-200 rounded-xl p-4">
             <h3 className="text-sm font-bold text-gray-900 mb-2 flex items-center gap-1.5"><Ticket className="w-4 h-4 text-tone-warn" /> Voucher 사용률 (30일)</h3>
             <p className="text-3xl font-extrabold text-gray-900">{useRate}%</p>
-            <p className="text-[11px] text-gray-500 mt-1">{safeNum(data.voucher_stats?.used)} / {safeNum(data.voucher_stats?.total)}</p>
+            <p className="text-xs text-gray-500 mt-1">{safeNum(data.voucher_stats?.used)} / {safeNum(data.voucher_stats?.total)}</p>
             <div className="w-full bg-gray-100 rounded-full h-2 mt-2">
               <div className="bg-tone-warn h-full rounded-full" style={{ width: `${useRate}%` }} />
             </div>
-            <p className="text-[10px] text-gray-400 mt-2">미사용 {safeNum(data.voucher_stats?.unused)} · 만료 {safeNum(data.voucher_stats?.expired)}</p>
+            <p className="text-xs text-gray-500 mt-2">미사용 {safeNum(data.voucher_stats?.unused)} · 만료 {safeNum(data.voucher_stats?.expired)}</p>
           </div>
           <div className="bg-white border border-gray-200 rounded-xl p-4">
             <h3 className="text-sm font-bold text-gray-900 mb-2 flex items-center gap-1.5"><Users className="w-4 h-4 text-brand-text" /> 인플 Referral 매출 (30일)</h3>
             <p className="text-3xl font-extrabold text-gray-900">{safeNum(data.referral_stats?.cnt)}건</p>
-            <p className="text-[11px] text-gray-500 mt-1">인플에 지급된 commission: {formatNumber(data.referral_stats?.total_commission)}원</p>
+            <p className="text-xs text-gray-500 mt-1">인플에 지급된 commission: {formatNumber(data.referral_stats?.total_commission)}원</p>
           </div>
         </div>
 
@@ -112,16 +112,16 @@ export default function SellerRealtimeDashboardPage() {
         <div className="bg-white border border-gray-200 rounded-xl p-5">
           <h3 className="text-sm font-bold text-gray-900 mb-3">일별 매출 (지난 14일)</h3>
           {data.daily.length === 0 ? (
-            <p className="text-xs text-gray-400 text-center py-6">데이터 없음</p>
+            <p className="text-xs text-gray-500 text-center py-6">데이터 없음</p>
           ) : (
             <div className="space-y-1">
               {data.daily.map(d => (
                 <div key={d.d} className="flex items-center gap-2">
-                  <span className="text-[10px] text-gray-500 w-16 font-mono">{d.d.slice(5)}</span>
+                  <span className="text-xs text-gray-500 w-16 font-mono">{d.d.slice(5)}</span>
                   <div className="flex-1 bg-gray-100 rounded h-4 relative overflow-hidden">
                     <div className="bg-brand h-full" style={{ width: `${(safeNum(d.amt) / maxDaily) * 100}%` }} />
                   </div>
-                  <span className="text-[10px] text-gray-700 w-24 text-right font-bold">{formatNumber(d.amt)}원</span>
+                  <span className="text-xs text-gray-700 w-24 text-right font-bold">{formatNumber(d.amt)}원</span>
                 </div>
               ))}
             </div>
@@ -132,14 +132,14 @@ export default function SellerRealtimeDashboardPage() {
         <div className="bg-white border border-gray-200 rounded-xl p-5">
           <h3 className="text-sm font-bold text-gray-900 mb-3">최근 사용된 voucher (10건)</h3>
           {data.recent_uses.length === 0 ? (
-            <p className="text-xs text-gray-400 text-center py-6">아직 사용된 voucher 가 없습니다</p>
+            <p className="text-xs text-gray-500 text-center py-6">아직 사용된 voucher 가 없습니다</p>
           ) : (
             <ul className="space-y-1.5">
               {data.recent_uses.map(v => (
                 <li key={v.id} className="flex items-center justify-between text-xs border-b border-gray-100 pb-1.5 last:border-0 last:pb-0">
                   <span className="text-gray-900 truncate flex-1">{v.product_name}</span>
-                  <span className="text-gray-500 font-mono text-[10px] mx-2">{v.code}</span>
-                  <span className="text-gray-400 text-[10px]">{v.used_at ? parseUTCDate(v.used_at).toLocaleTimeString('ko-KR', { timeZone: 'Asia/Seoul', hour: '2-digit', minute: '2-digit' }) : ''}</span>
+                  <span className="text-gray-500 font-mono text-xs mx-2">{v.code}</span>
+                  <span className="text-gray-500 text-xs">{v.used_at ? parseUTCDate(v.used_at).toLocaleTimeString('ko-KR', { timeZone: 'Asia/Seoul', hour: '2-digit', minute: '2-digit' }) : ''}</span>
                 </li>
               ))}
             </ul>

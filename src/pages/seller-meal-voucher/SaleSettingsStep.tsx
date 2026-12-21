@@ -54,7 +54,7 @@ export default function SaleSettingsStep({ form, update, showAdvanced, setShowAd
                 max={99}
                 className="w-full px-3 py-2.5 border border-gray-300 rounded-lg text-sm text-gray-900 focus:border-brand focus:outline-none"
               />
-              <p className="text-[11px] text-gray-400 mt-1">0 = 제한 없음, 최대 99</p>
+              <p className="text-xs text-gray-500 mt-1">0 = 제한 없음, 최대 99</p>
             </div>
           </div>
 
@@ -110,7 +110,7 @@ export default function SaleSettingsStep({ form, update, showAdvanced, setShowAd
             className="w-full flex items-center justify-between py-2 px-3 bg-gray-50 hover:bg-gray-100 rounded-lg text-sm font-medium text-gray-700 transition"
           >
             <span>고급 설정</span>
-            <span className="text-xs text-gray-400">{showAdvanced ? '접기 ▲' : '펼치기 ▼'}</span>
+            <span className="text-xs text-gray-500">{showAdvanced ? '접기 ▲' : '펼치기 ▼'}</span>
           </button>
 
           {showAdvanced && (
@@ -120,7 +120,7 @@ export default function SaleSettingsStep({ form, update, showAdvanced, setShowAd
           <div className="border-t border-gray-200 pt-4">
             <div className="bg-brand-tint border border-rule rounded-lg p-3">
               <p className="text-sm font-bold text-gray-900">{t('seller.mealVoucher.singlePriceTitle', { defaultValue: '공구가는 단일 가격이에요' })}</p>
-              <p className="text-[11px] text-gray-600 mt-1 leading-relaxed">
+              <p className="text-xs text-gray-600 mt-1 leading-relaxed">
                 {t('seller.mealVoucher.singlePriceDesc', { defaultValue: '위에 입력한 판매가가 모든 참여자에게 동일하게 적용되는 공구가예요. 인원수에 따라 가격이 바뀌지 않으며, 결제 즉시 교환권이 발급됩니다. 정가(원가)를 함께 입력하면 할인율이 자동 표시돼요.' })}
               </p>
             </div>

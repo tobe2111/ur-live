@@ -67,8 +67,8 @@ export default function SellerWithdrawSection() {
   return (
     <>
       <div className="pt-4 mt-2 border-t border-gray-100 flex items-center justify-between">
-        <p className="text-[11px] text-gray-400">더 이상 유어딜에서 판매하지 않으시나요?</p>
-        <button onClick={openModal} className="text-[11px] font-semibold text-gray-400 hover:text-brand-text underline underline-offset-2">
+        <p className="text-xs text-gray-500">더 이상 유어딜에서 판매하지 않으시나요?</p>
+        <button onClick={openModal} className="text-xs font-semibold text-gray-500 hover:text-brand-text underline underline-offset-2">
           셀러 탈퇴
         </button>
       </div>
@@ -90,14 +90,14 @@ export default function SellerWithdrawSection() {
                     <p className="text-[13px] font-bold text-tone-warn flex items-center gap-1.5">
                       <AlertTriangle className="w-4 h-4" /> 아직 탈퇴할 수 없어요
                     </p>
-                    <p className="text-[11px] text-tone-warn mt-1">아래 항목을 먼저 정리해 주세요.</p>
+                    <p className="text-xs text-tone-warn mt-1">아래 항목을 먼저 정리해 주세요.</p>
                   </div>
                   {rows.map(r => (
                     <div key={r.label} className="rounded-xl border border-gray-200 p-3">
                       <p className="text-[13px] font-bold text-gray-900">
                         {r.label} <span className="text-tone-bad">{r.money ? `₩${r.n.toLocaleString()}` : `${r.n}건`}</span>
                       </p>
-                      <p className="text-[11px] text-gray-500 mt-0.5 leading-relaxed">{r.hint}</p>
+                      <p className="text-xs text-gray-500 mt-0.5 leading-relaxed">{r.hint}</p>
                     </div>
                   ))}
                 </>
@@ -105,7 +105,7 @@ export default function SellerWithdrawSection() {
                 <>
                   <div className="rounded-xl bg-white border border-rule p-3">
                     <p className="text-[13px] font-bold text-tone-bad">탈퇴하면 이렇게 됩니다</p>
-                    <ul className="text-[11px] text-tone-bad mt-1.5 space-y-1 list-disc list-inside leading-relaxed">
+                    <ul className="text-xs text-tone-bad mt-1.5 space-y-1 list-disc list-inside leading-relaxed">
                       <li>등록한 상품·이용권이 <b>모두 노출 중단</b>됩니다{blockers && blockers.active_products > 0 ? ` (현재 ${blockers.active_products}개)` : ''}</li>
                       <li>매장이 정지되고 셀러 대시보드에서 <b>로그아웃</b>됩니다</li>
                       <li>운영자에게 준 <b>매장 권한이 회수</b>됩니다</li>
@@ -114,7 +114,7 @@ export default function SellerWithdrawSection() {
                     </ul>
                   </div>
                   <div>
-                    <label className="block text-xs font-bold text-gray-700 mb-1">탈퇴 사유 <span className="font-normal text-gray-400">(선택)</span></label>
+                    <label className="block text-xs font-bold text-gray-700 mb-1">탈퇴 사유 <span className="font-normal text-gray-500">(선택)</span></label>
                     <input value={reason} onChange={e => setReason(e.target.value)} placeholder="서비스 개선에 참고합니다"
                       className="w-full px-3 py-2 rounded-lg border border-gray-200 text-sm text-gray-900 placeholder:text-gray-400" />
                   </div>
@@ -125,7 +125,7 @@ export default function SellerWithdrawSection() {
                     <input value={typed} onChange={e => setTyped(e.target.value)} placeholder="탈퇴합니다"
                       className="w-full px-3 py-2 rounded-lg border border-gray-200 text-sm text-gray-900 placeholder:text-gray-400" />
                   </div>
-                  {storeName && <p className="text-[11px] text-gray-400">대상 매장: {storeName}</p>}
+                  {storeName && <p className="text-xs text-gray-500">대상 매장: {storeName}</p>}
                 </>
               )}
             </div>

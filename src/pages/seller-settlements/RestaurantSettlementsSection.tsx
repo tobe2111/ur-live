@@ -64,16 +64,16 @@ export default function RestaurantSettlementsSection() {
       </p>
 
       {q.isLoading ? (
-        <div className="py-8 text-center text-sm text-gray-400">…</div>
+        <div className="py-8 text-center text-sm text-gray-500">…</div>
       ) : items.length === 0 ? (
-        <div className="py-8 text-center text-sm text-gray-400">
+        <div className="py-8 text-center text-sm text-gray-500">
           {t('seller.gbSettle.empty', { defaultValue: '아직 자동정산 내역이 없어요 — 교환권이 사용되면 다음 날 새벽에 집계됩니다' })}
         </div>
       ) : (
         <div className="overflow-x-auto">
           <table className="w-full text-[13px]">
             <thead>
-              <tr className="text-left text-gray-400 border-b border-gray-100">
+              <tr className="text-left text-gray-500 border-b border-gray-100">
                 <th className="py-2 pr-3 font-medium">{t('seller.gbSettle.colPeriod', { defaultValue: '기간' })}</th>
                 <th className="py-2 pr-3 font-medium">{t('seller.gbSettle.colStore', { defaultValue: '매장' })}</th>
                 <th className="py-2 pr-3 font-medium text-right">{t('seller.gbSettle.colUsed', { defaultValue: '사용 수' })}</th>
@@ -96,11 +96,11 @@ export default function RestaurantSettlementsSection() {
                   <td className="py-2.5 pr-3 text-right text-gray-600">{formatWon(r.total_revenue)}</td>
                   <td className="py-2.5 pr-3 text-right text-gray-500 whitespace-nowrap">
                     −{formatWon(r.commission_amount)}
-                    <span className="text-[11px] text-gray-400"> ({formatNumber(r.commission_rate)}%)</span>
+                    <span className="text-xs text-gray-500"> ({formatNumber(r.commission_rate)}%)</span>
                   </td>
                   <td className="py-2.5 pr-3 text-right font-bold text-gray-900">{formatWon(r.settlement_amount)}</td>
                   <td className="py-2.5">
-                    <span className={`inline-block px-2 py-0.5 rounded-full text-[11px] font-semibold ${STATUS_STYLE[r.status] || STATUS_STYLE.pending}`}>
+                    <span className={`inline-block px-2 py-0.5 rounded-full text-xs font-semibold ${STATUS_STYLE[r.status] || STATUS_STYLE.pending}`}>
                       {statusLabel(r.status)}
                     </span>
                   </td>

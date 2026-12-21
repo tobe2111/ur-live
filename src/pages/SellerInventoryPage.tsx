@@ -308,7 +308,7 @@ export default function SellerInventoryPage() {
               )}
               <div className="flex-1 min-w-0">
                 <p className="text-sm font-medium text-gray-900 truncate">{p.name}</p>
-                <p className="text-xs text-gray-400">
+                <p className="text-xs text-gray-500">
                   {p.barcode ? `${t('seller.barcodePrefix')}: ${p.barcode}` : t('seller.barcodeNotGenerated')}
                 </p>
               </div>
@@ -319,7 +319,7 @@ export default function SellerInventoryPage() {
                 {!p.barcode && (
                   <button
                     onClick={e => { e.stopPropagation(); generateBarcode(p.id) }}
-                    className="text-[10px] text-gray-700 font-medium mt-0.5"
+                    className="text-xs text-gray-700 font-medium mt-0.5"
                   >
                     <QrCode className="w-3 h-3 inline" /> {t('seller.generateButton')}
                   </button>
@@ -473,12 +473,12 @@ export default function SellerInventoryPage() {
                       return (
                         <div key={h.id} className="flex items-center justify-between text-xs p-2 bg-gray-50 rounded-lg">
                           <div className="flex items-center gap-2">
-                            <span className={`px-1.5 py-0.5 rounded text-[10px] font-medium ${style.color}`}>{t(`seller.${style.label}`)}</span>
+                            <span className={`px-1.5 py-0.5 rounded text-xs font-medium ${style.color}`}>{t(`seller.${style.label}`)}</span>
                             <span className="text-gray-500">{h.reason}</span>
                           </div>
                           <div className="text-right">
                             <span className="font-semibold text-gray-700">{h.stock_before} → {h.stock_after}</span>
-                            <span className="text-gray-400 ml-1">({h.quantity > 0 ? '+' : ''}{h.quantity})</span>
+                            <span className="text-gray-500 ml-1">({h.quantity > 0 ? '+' : ''}{h.quantity})</span>
                           </div>
                         </div>
                       )
@@ -500,7 +500,7 @@ export default function SellerInventoryPage() {
                 <Camera className="w-4 h-4 text-gray-700" />
                 {t('seller.barcodeScan')}
               </h3>
-              <button onClick={stopCamera} className="text-gray-400 hover:text-gray-600">
+              <button onClick={stopCamera} className="text-gray-500 hover:text-gray-600">
                 <X className="w-5 h-5" />
               </button>
             </div>

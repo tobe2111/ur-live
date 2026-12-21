@@ -21,7 +21,7 @@ export default function ProductPreviewRail({ formData, categoryLabel }: Props) {
   return (
     <div className="space-y-4">
       <div className="rounded-[var(--dash-radius,16px)] border border-gray-200 bg-white p-4">
-        <p className="mb-3 text-xs font-bold text-gray-400">
+        <p className="mb-3 text-xs font-bold text-gray-500">
           {t('seller.products.previewTitle', { defaultValue: '미리보기' })}
         </p>
 
@@ -41,7 +41,7 @@ export default function ProductPreviewRail({ formData, categoryLabel }: Props) {
                 </div>
               )}
               {categoryLabel && (
-                <span className="absolute left-2 top-2 rounded-full bg-black/60 px-2 py-0.5 text-[10px] font-semibold text-white">
+                <span className="absolute left-2 top-2 rounded-full bg-black/60 px-2 py-0.5 text-xs font-semibold text-white">
                   {categoryLabel}
                 </span>
               )}
@@ -53,7 +53,7 @@ export default function ProductPreviewRail({ formData, categoryLabel }: Props) {
               <div className="mt-1.5 flex items-baseline gap-1.5">
                 <span className="text-lg font-extrabold text-gray-900">{formatWon(price)}</span>
                 {formData.live_price_enabled && Number(formData.live_only_price) > 0 && (
-                  <span className="rounded bg-tone-warn-bg px-1.5 py-0.5 text-[10px] font-bold text-tone-warn">
+                  <span className="rounded bg-tone-warn-bg px-1.5 py-0.5 text-xs font-bold text-tone-warn">
                     {t('seller.liveOnly')} {formatWon(Number(formData.live_only_price))}
                   </span>
                 )}
@@ -63,7 +63,7 @@ export default function ProductPreviewRail({ formData, categoryLabel }: Props) {
         ) : (
           <div className="flex flex-col items-center justify-center gap-3 rounded-xl border border-dashed border-gray-200 py-10 text-center">
             <ImageIcon className="h-8 w-8 text-gray-300" />
-            <p className="px-4 text-xs text-gray-400">
+            <p className="px-4 text-xs text-gray-500">
               {t('seller.products.previewEmpty', { defaultValue: '상품 정보를 입력하면 실제 노출 모습이 여기에 표시됩니다' })}
             </p>
           </div>

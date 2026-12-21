@@ -178,7 +178,7 @@ export default function CalendarTab({ productId, rooms, calendar, onChanged }: {
       <div className="bg-white rounded-xl border border-gray-200 p-3">
         <div className="grid grid-cols-7 gap-1 mb-2">
           {['일', '월', '화', '수', '목', '금', '토'].map((d) => (
-            <div key={d} className="text-center text-[11px] font-bold text-gray-500">{d}</div>
+            <div key={d} className="text-center text-xs font-bold text-gray-500">{d}</div>
           ))}
         </div>
         <div className="grid grid-cols-7 gap-1">
@@ -207,7 +207,7 @@ export default function CalendarTab({ productId, rooms, calendar, onChanged }: {
                   'bg-white border-gray-200 hover:border-rule'
                 }`}
               >
-                <p className={`text-[10px] font-bold ${isWeekend && !past && !eff.is_blocked ? 'text-tone-warn' : ''}`}>{cell.getDate()}</p>
+                <p className={`text-xs font-bold ${isWeekend && !past && !eff.is_blocked ? 'text-tone-warn' : ''}`}>{cell.getDate()}</p>
                 {!past && (
                   <>
                     {eff.is_blocked ? (
@@ -215,7 +215,7 @@ export default function CalendarTab({ productId, rooms, calendar, onChanged }: {
                     ) : (
                       <>
                         <p className="text-[8px] text-gray-600 mt-0.5">잔 {eff.available_count}</p>
-                        <p className="text-[9px] font-bold text-gray-900">₩{(price / 1000).toFixed(0)}K</p>
+                        <p className="text-xs font-bold text-gray-900">₩{(price / 1000).toFixed(0)}K</p>
                       </>
                     )}
                   </>

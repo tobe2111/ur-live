@@ -380,7 +380,7 @@ export default function SellerProfileEditPage() {
                   placeholder="3000"
                   className="w-full px-4 py-3 bg-white border border-[#e5e5ea] rounded-lg text-[15px] text-[#1d1d1f] placeholder-[#6e6e73]/50 focus:outline-none focus:ring-2 focus:ring-brand focus:border-transparent"
                 />
-                <p className="mt-2 text-[11px] text-[#6e6e73]">{t('seller.baseShippingFeeHint', { defaultValue: '비워두면 무료배송(0원)' })}</p>
+                <p className="mt-2 text-xs text-[#6e6e73]">{t('seller.baseShippingFeeHint', { defaultValue: '비워두면 무료배송(0원)' })}</p>
               </div>
               <div>
                 <label className="block text-[13px] font-medium text-[#1d1d1f] mb-2">
@@ -394,11 +394,11 @@ export default function SellerProfileEditPage() {
                   placeholder="50000"
                   className="w-full px-4 py-3 bg-white border border-[#e5e5ea] rounded-lg text-[15px] text-[#1d1d1f] placeholder-[#6e6e73]/50 focus:outline-none focus:ring-2 focus:ring-brand focus:border-transparent"
                 />
-                <p className="mt-2 text-[11px] text-[#6e6e73]">{t('seller.freeShippingThresholdHint', { defaultValue: '이 금액 이상 주문 시 무료배송. 비우면 미적용' })}</p>
+                <p className="mt-2 text-xs text-[#6e6e73]">{t('seller.freeShippingThresholdHint', { defaultValue: '이 금액 이상 주문 시 무료배송. 비우면 미적용' })}</p>
               </div>
             </div>
 
-            <div className="mt-3 p-3 bg-white border border-rule rounded-lg flex gap-2 text-[11px] text-gray-700">
+            <div className="mt-3 p-3 bg-white border border-rule rounded-lg flex gap-2 text-xs text-gray-700">
               <AlertCircle className="h-4 w-4 flex-shrink-0" />
               <p>{t('seller.shippingServerNote', { defaultValue: '교환권(딜 결제)은 배송비가 부과되지 않으며, 실제 결제 배송비는 주문 시 서버에서 이 설정으로 계산됩니다.' })}</p>
             </div>

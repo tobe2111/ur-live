@@ -278,13 +278,13 @@ export default function SellerPromoCodesPage() {
                 <div className="flex items-start justify-between mb-2">
                   <div className="flex-1 min-w-0">
                     <div className="flex items-baseline gap-2">
-                      <code className={`font-mono text-base font-extrabold ${c.is_active ? 'text-brand-text' : 'text-gray-400'}`}>{c.code}</code>
-                      <span className="px-1.5 py-0.5 bg-brand-tint text-brand-text rounded text-[10px] font-bold">{c.discount_pct}%</span>
-                      <span className="text-[10px] text-gray-500">{AUDIENCE_LABEL[c.audience] || c.audience}</span>
-                      {!c.is_active && <span className="text-[10px] text-gray-400">비활성</span>}
+                      <code className={`font-mono text-base font-extrabold ${c.is_active ? 'text-brand-text' : 'text-gray-500'}`}>{c.code}</code>
+                      <span className="px-1.5 py-0.5 bg-brand-tint text-brand-text rounded text-xs font-bold">{c.discount_pct}%</span>
+                      <span className="text-xs text-gray-500">{AUDIENCE_LABEL[c.audience] || c.audience}</span>
+                      {!c.is_active && <span className="text-xs text-gray-500">비활성</span>}
                     </div>
                     {c.description && <p className="text-xs text-gray-600 mt-0.5">{c.description}</p>}
-                    <div className="flex items-center gap-3 mt-1.5 text-[11px] text-gray-500">
+                    <div className="flex items-center gap-3 mt-1.5 text-xs text-gray-500">
                       <span className="flex items-center gap-1"><Users className="w-3 h-3" /> 사용 {c.redemption_count}{c.max_uses > 0 && `/${c.max_uses}`}</span>
                       <span>1인당 {c.per_user_limit}회</span>
                       {c.expires_at && <span>~{formatKSTDate(c.expires_at)}</span>}

@@ -56,7 +56,7 @@ export default function StayRoomsFields({ form, update }: {
               <BedDouble className="w-4 h-4 text-gray-500" aria-hidden />
               <input value={r.name} onChange={(e) => patch(i, { name: e.target.value })} placeholder={`객실 이름 (예: 오션뷰 더블)`} className={INPUT} />
               {rooms.length > 1 && (
-                <button type="button" aria-label="객실 빼기" onClick={() => setRooms(rooms.filter((_, j) => j !== i))} className="p-2 text-gray-400 hover:text-tone-bad"><Trash2 className="w-4 h-4" /></button>
+                <button type="button" aria-label="객실 빼기" onClick={() => setRooms(rooms.filter((_, j) => j !== i))} className="p-2 text-gray-500 hover:text-tone-bad"><Trash2 className="w-4 h-4" /></button>
               )}
             </div>
             <div className="grid grid-cols-2 gap-2">

@@ -87,7 +87,7 @@ export function PasswordRules({ rules }: { rules: Array<{ label: string; ok: boo
   return (
     <ul className="mt-2 flex flex-wrap gap-x-3 gap-y-1">
       {rules.map((r) => (
-        <li key={r.label} className={`text-[12px] ${r.ok ? 'text-brand-text font-medium' : 'text-gray-400'}`}>
+        <li key={r.label} className={`text-[12px] ${r.ok ? 'text-brand-text font-medium' : 'text-gray-500'}`}>
           {r.ok ? '✓' : '·'} {r.label}
         </li>
       ))}

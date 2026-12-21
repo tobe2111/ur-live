@@ -65,7 +65,7 @@ export default function VoucherPhotoSection({ form, update, suggestedImages, loa
         <Camera className="h-4 w-4 text-gray-500" />
         <h2 className="text-base font-bold text-gray-900">{t('seller.mealVoucher.mainImage')}</h2>
       </div>
-      <p className="text-[11px] text-gray-500 mb-3">
+      <p className="text-xs text-gray-500 mb-3">
         {t('seller.mealVoucher.photoLead', { defaultValue: '매장 사진을 가져오거나, 직접 찍은 사진을 올려 주세요. 첫 장이 대표 사진이에요.' })}
       </p>
 
@@ -98,14 +98,14 @@ export default function VoucherPhotoSection({ form, update, suggestedImages, loa
               { key: 'interior', label: t('seller.mealVoucher.mapPhotoInterior', { defaultValue: '매장 내부' }), suffix: '내부' },
             ].map(preset => (
               <button key={preset.key} type="button" onClick={() => runSearch(preset.suffix)}
-                className="px-2.5 py-1.5 rounded-lg border border-gray-200 bg-white text-[11px] font-semibold text-gray-700 hover:border-gray-400">
+                className="px-2.5 py-1.5 rounded-lg border border-gray-200 bg-white text-xs font-semibold text-gray-700 hover:border-gray-400">
                 {preset.label}
               </button>
             ))}
             {form.kakao_place_url && (
               <a href={form.kakao_place_url} target="_blank" rel="noopener noreferrer"
                 onClick={() => setPasteOpen(true)}
-                className="px-2.5 py-1.5 rounded-lg border border-gray-200 bg-white text-[11px] font-semibold text-gray-700 hover:border-gray-400">
+                className="px-2.5 py-1.5 rounded-lg border border-gray-200 bg-white text-xs font-semibold text-gray-700 hover:border-gray-400">
                 {t('seller.mealVoucher.openKakaoPlace', { defaultValue: '카카오맵에서 보기 ↗' })}
               </a>
             )}
@@ -114,7 +114,7 @@ export default function VoucherPhotoSection({ form, update, suggestedImages, loa
           {/* 🔑 카카오맵을 연 사람에게만 붙여넣기 칸 — 그 사진은 자동으로 못 가져온다(공개 API 부재). */}
           {pasteOpen && (
             <div className="rounded-lg border border-gray-200 bg-white p-2.5">
-              <p className="text-[11px] font-bold text-gray-700 mb-1.5">
+              <p className="text-xs font-bold text-gray-700 mb-1.5">
                 {t('seller.mealVoucher.pasteTitle', { defaultValue: '카카오맵 사진 주소 붙여넣기' })}
               </p>
               <div className="flex gap-1.5">

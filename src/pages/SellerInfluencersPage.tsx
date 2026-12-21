@@ -80,9 +80,9 @@ export default function SellerInfluencersPage() {
       <SEO title="소개 파트너 찾기 - 유어딜 셀러" description="협업 인플루언서 탐색·제안" noindex />
       <div className="mx-auto max-w-5xl space-y-3">
         <div className="rounded-xl bg-white border border-rule px-4 py-3">
-          <p className="text-[11px] font-bold text-brand">인플루언서 협업</p>
+          <p className="text-xs font-bold text-brand">인플루언서 협업</p>
           <p className="text-sm font-extrabold text-gray-900">내 이용권을 팔아 줄 크리에이터를 찾아 제안해 보세요</p>
-          <p className="text-[11px] text-gray-600 mt-0.5">제안을 접수하면 유어딜이 검토 후 인플루언서에게 직접 전달해 드려요{contactFee > 0 ? ` · 발송 1명당 ${formatNumber(contactFee)}원` : ''}</p>
+          <p className="text-xs text-gray-600 mt-0.5">제안을 접수하면 유어딜이 검토 후 인플루언서에게 직접 전달해 드려요{contactFee > 0 ? ` · 발송 1명당 ${formatNumber(contactFee)}원` : ''}</p>
         </div>
 
         {/* 📣 보낸 제안 현황 (없으면 미렌더) */}
@@ -104,12 +104,12 @@ export default function SellerInfluencersPage() {
             <option value="followers">팔로워순</option><option value="avg_views">평균 조회순</option>
             <option value="posts">게시물순</option><option value="comments">댓글순</option><option value="score">추천순</option>
           </Select>
-          <span className="text-[11px] text-gray-400 ml-auto">{formatNumber(total)}명</span>
+          <span className="text-xs text-gray-500 ml-auto">{formatNumber(total)}명</span>
         </div>
 
         {/* 리스트 (참고 UI: 프로필 · 팔로워 · 게시물 · 평균 조회 · 평균 댓글) */}
         <div className="rounded-[var(--dash-radius,16px)] bg-white border border-gray-200 overflow-hidden">
-          <div className="hidden sm:grid grid-cols-[1fr_90px_80px_100px_90px] px-4 py-2 bg-gray-50 text-[10px] font-bold text-gray-400 border-b border-gray-100">
+          <div className="hidden sm:grid grid-cols-[1fr_90px_80px_100px_90px] px-4 py-2 bg-gray-50 text-xs font-bold text-gray-500 border-b border-gray-100">
             <span>프로필</span><span className="text-right">팔로워</span><span className="text-right">게시물</span><span className="text-right">평균 조회</span><span className="text-right">평균 댓글</span>
           </div>
           {blocked ? (
@@ -144,7 +144,7 @@ export default function SellerInfluencersPage() {
                         : <span className="w-8 h-8 rounded-full bg-gray-100 shrink-0" />}
                       <span className="min-w-0">
                         <span className="block text-sm font-bold text-gray-900 truncate">{r.handle || r.name}</span>
-                        <span className="block text-[10px] text-gray-400 truncate">{r.category || r.platform}{r.region ? ` · ${r.region}` : ''}</span>
+                        <span className="block text-xs text-gray-500 truncate">{r.category || r.platform}{r.region ? ` · ${r.region}` : ''}</span>
                       </span>
                     </span>
                     <span className="text-right text-xs font-semibold text-gray-800 sm:font-normal">{formatNumber(r.subscriber_count)}</span>
@@ -171,7 +171,7 @@ export default function SellerInfluencersPage() {
       {selected.size > 0 && (
         <div className="fixed bottom-0 inset-x-0 z-[10500] bg-white border-t border-gray-200 p-3 flex items-center gap-3 sm:pl-64">
           <span className="text-sm font-bold text-gray-900 flex items-center gap-1.5"><Users className="w-4 h-4" /> {selected.size}명 선택</span>
-          {contactFee > 0 && <span className="text-[11px] text-gray-500">예상 {formatNumber(contactFee * selected.size)}원</span>}
+          {contactFee > 0 && <span className="text-xs text-gray-500">예상 {formatNumber(contactFee * selected.size)}원</span>}
           <button onClick={() => setProposing(true)}
             className="ur-btn ur-btn-md ur-btn-primary ml-auto flex items-center gap-1.5 transition">
             <Send className="w-4 h-4" /> 협업 제안하기
@@ -251,7 +251,7 @@ function ProposalModal({ count, leadIds, contactFee, onClose, onDone }: {
               <span className="text-xs font-bold text-gray-700">소개비 (%)</span>
               <input value={pct} onChange={e => setPct(e.target.value)} inputMode="decimal"
                 className="mt-1 w-full px-3 py-2 rounded-lg border border-gray-200 text-sm text-gray-900" />
-              <span className="text-[10px] text-gray-400">이용권이 팔릴 때마다 지급 (사장님 몫에서)</span>
+              <span className="text-xs text-gray-500">이용권이 팔릴 때마다 지급 (사장님 몫에서)</span>
             </label>
             <label className="block">
               <span className="text-xs font-bold text-gray-700">진행 기간 (일)</span>
@@ -267,24 +267,24 @@ function ProposalModal({ count, leadIds, contactFee, onClose, onDone }: {
             </div>
           </div>
           <div>
-            <span className="text-xs font-bold text-gray-700">진행 매체 <span className="font-normal text-gray-400">(복수 선택)</span></span>
+            <span className="text-xs font-bold text-gray-700">진행 매체 <span className="font-normal text-gray-500">(복수 선택)</span></span>
             <div className="flex flex-wrap gap-1.5 mt-1">
               {CHANNELS.map(ch => (
                 <button key={ch.key} onClick={() => setChannels(prev => { const n = new Set(prev); n.has(ch.key) ? n.delete(ch.key) : n.add(ch.key); return n })}
-                  className={`px-2.5 py-1.5 rounded-full border text-[11px] font-bold ${channels.has(ch.key) ? 'border-gray-900 bg-brand-tint text-brand-text' : 'border-gray-200 text-gray-500'}`}>
+                  className={`px-2.5 py-1.5 rounded-full border text-xs font-bold ${channels.has(ch.key) ? 'border-gray-900 bg-brand-tint text-brand-text' : 'border-gray-200 text-gray-500'}`}>
                   {ch.label}
                 </button>
               ))}
             </div>
           </div>
           <label className="block">
-            <span className="text-xs font-bold text-gray-700">제안 내용 <span className="font-normal text-gray-400">(20자 이상 — 유어딜이 소개 문구를 덧붙여 전달해요)</span></span>
+            <span className="text-xs font-bold text-gray-700">제안 내용 <span className="font-normal text-gray-500">(20자 이상 — 유어딜이 소개 문구를 덧붙여 전달해요)</span></span>
             <textarea value={message} onChange={e => setMessage(e.target.value)} rows={5} maxLength={3000}
               placeholder={'예) 안녕하세요, 방배동 ○○식당입니다. 저희 대표 메뉴 이용권을 소개해 주실 분을 찾아요.\n판매 1건당 커미션을 드리고, 방문 시 식사는 무상 제공합니다.'}
               className="mt-1 w-full px-3 py-2 rounded-lg border border-gray-200 text-sm text-gray-900 placeholder:text-gray-400" />
           </label>
           {contactFee > 0 && (
-            <p className="text-[11px] text-tone-warn bg-white border border-rule rounded-lg px-3 py-2">
+            <p className="text-xs text-tone-warn bg-white border border-rule rounded-lg px-3 py-2">
               발송 확정 시 {count}명 × {formatNumber(contactFee)}원 = <b>{formatNumber(contactFee * count)}원</b>이 청구됩니다.
             </p>
           )}

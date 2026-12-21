@@ -63,25 +63,25 @@ function DealsSection() {
         <h3 className="text-sm font-bold text-gray-900 flex items-center gap-2">
           <Handshake className="w-4 h-4 text-gray-700" /> 인플 협업 deal ({deals.length})
         </h3>
-        <button onClick={() => setShowProposeModal(true)} disabled={proposing} className="ur-btn ur-btn-sm ur-btn-primary text-[11px] disabled:opacity-40">
+        <button onClick={() => setShowProposeModal(true)} disabled={proposing} className="ur-btn ur-btn-sm ur-btn-primary text-xs disabled:opacity-40">
           + 우대 commission 제안
         </button>
       </div>
       {deals.length === 0 ? (
-        <p className="text-xs text-gray-400 text-center py-4">인플과 우대 협업 제안/수락 가능. 영입 보너스와 합산되지 않고 max() 적용 (어드민 cap 까지).</p>
+        <p className="text-xs text-gray-500 text-center py-4">인플과 우대 협업 제안/수락 가능. 영입 보너스와 합산되지 않고 max() 적용 (어드민 cap 까지).</p>
       ) : (
         <ul className="space-y-2">
           {deals.map(d => (
             <li key={d.id} className="flex items-center justify-between gap-2 border-b border-gray-100 pb-2 last:border-0 last:pb-0">
               <div className="flex-1 min-w-0">
                 <p className="text-sm font-medium text-gray-900 truncate">{d.influencer_id}</p>
-                <p className="text-[10px] text-gray-500">우대 {d.commission_pct}% · {d.proposed_by === 'seller' ? '내가 제안' : '인플이 신청'} · {d.status}</p>
-                {d.message && <p className="text-[10px] text-gray-600 mt-0.5 italic">"{d.message}"</p>}
+                <p className="text-xs text-gray-500">우대 {d.commission_pct}% · {d.proposed_by === 'seller' ? '내가 제안' : '인플이 신청'} · {d.status}</p>
+                {d.message && <p className="text-xs text-gray-600 mt-0.5 italic">"{d.message}"</p>}
               </div>
               {d.status === 'proposed' && d.proposed_by === 'influencer' && (
                 <div className="flex gap-1 shrink-0">
-                  <button onClick={() => respond(d.id, 'accept')} className="px-2 py-1 text-[10px] font-bold text-tone-ok border border-transparent rounded">수락</button>
-                  <button onClick={() => respond(d.id, 'reject')} className="px-2 py-1 text-[10px] font-bold text-tone-bad border border-transparent rounded">거절</button>
+                  <button onClick={() => respond(d.id, 'accept')} className="px-2 py-1 text-xs font-bold text-tone-ok border border-transparent rounded">수락</button>
+                  <button onClick={() => respond(d.id, 'reject')} className="px-2 py-1 text-xs font-bold text-tone-bad border border-transparent rounded">거절</button>
                 </div>
               )}
             </li>
@@ -206,7 +206,7 @@ export default function SellerMarketingPage() {
         <div className="bg-white border border-gray-200 rounded-xl p-5 flex items-center justify-between">
           <div className="flex-1 min-w-0">
             <p className="text-sm font-bold text-gray-900">전체 referral 마케팅</p>
-            <p className="text-[11px] text-gray-500 mt-0.5">OFF 시 신규 ?ref= 진입 commission 종료</p>
+            <p className="text-xs text-gray-500 mt-0.5">OFF 시 신규 ?ref= 진입 commission 종료</p>
           </div>
           <button
             onClick={toggleMarketing}
@@ -221,7 +221,7 @@ export default function SellerMarketingPage() {
         <div className="bg-white border border-gray-200 rounded-xl p-5">
           <h3 className="text-sm font-bold text-gray-900 mb-3">최근 30일 referral 매출 ({recent.length}명)</h3>
           {recent.length === 0 ? (
-            <p className="text-xs text-gray-400 text-center py-6">아직 활성 인플루언서가 없습니다</p>
+            <p className="text-xs text-gray-500 text-center py-6">아직 활성 인플루언서가 없습니다</p>
           ) : (
             <ul className="space-y-2">
               {recent.map(r => {
@@ -230,15 +230,15 @@ export default function SellerMarketingPage() {
                   <li key={r.influencer_id} className="flex items-center justify-between gap-3 border-b border-gray-100 pb-2 last:border-0 last:pb-0">
                     <div className="flex-1 min-w-0">
                       <p className="text-sm font-medium text-gray-900 truncate">{r.influencer_id}</p>
-                      <p className="text-[11px] text-gray-500">{r.count}건 · commission {r.total_commission.toLocaleString()}원</p>
+                      <p className="text-xs text-gray-500">{r.count}건 · commission {r.total_commission.toLocaleString()}원</p>
                     </div>
                     {isBlocked ? (
-                      <span className="text-[10px] text-tone-bad font-bold">차단됨</span>
+                      <span className="text-xs text-tone-bad font-bold">차단됨</span>
                     ) : (
                       <button
                         onClick={() => blockInfluencer(r.influencer_id)}
                         disabled={blockingId === r.influencer_id}
-                        className="px-3 py-1.5 text-[11px] font-bold text-tone-bad border border-transparent rounded-lg hover:bg-gray-100 disabled:opacity-40"
+                        className="px-3 py-1.5 text-xs font-bold text-tone-bad border border-transparent rounded-lg hover:bg-gray-100 disabled:opacity-40"
                       >
                         <Ban className="w-3 h-3 inline mr-1" /> 차단
                       </button>
@@ -257,19 +257,19 @@ export default function SellerMarketingPage() {
         <div className="bg-white border border-gray-200 rounded-xl p-5">
           <h3 className="text-sm font-bold text-gray-900 mb-3">차단된 인플루언서 ({blocked.length}명)</h3>
           {blocked.length === 0 ? (
-            <p className="text-xs text-gray-400 text-center py-6">차단된 인플루언서가 없습니다</p>
+            <p className="text-xs text-gray-500 text-center py-6">차단된 인플루언서가 없습니다</p>
           ) : (
             <ul className="space-y-2">
               {blocked.map(b => (
                 <li key={b.influencer_id} className="flex items-center justify-between gap-3 border-b border-gray-100 pb-2 last:border-0 last:pb-0">
                   <div className="flex-1 min-w-0">
                     <p className="text-sm font-medium text-gray-900 truncate">{b.influencer_id}</p>
-                    <p className="text-[11px] text-gray-500 truncate">{b.reason}</p>
-                    <p className="text-[10px] text-gray-400">{new Date(b.blocked_at).toLocaleDateString('ko-KR')}</p>
+                    <p className="text-xs text-gray-500 truncate">{b.reason}</p>
+                    <p className="text-xs text-gray-500">{new Date(b.blocked_at).toLocaleDateString('ko-KR')}</p>
                   </div>
                   <button
                     onClick={() => unblock(b.influencer_id)}
-                    className="px-3 py-1.5 text-[11px] font-bold text-tone-ok border border-transparent rounded-lg hover:bg-gray-100"
+                    className="px-3 py-1.5 text-xs font-bold text-tone-ok border border-transparent rounded-lg hover:bg-gray-100"
                   >
                     <RotateCcw className="w-3 h-3 inline mr-1" /> 해제
                   </button>

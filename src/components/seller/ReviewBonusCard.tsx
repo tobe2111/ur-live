@@ -72,7 +72,7 @@ function ReviewBonusCardInner() {
         <MessageSquareHeart className="w-4 h-4 text-gray-500" />
         <h2 className="text-sm font-bold text-gray-900">후기 보너스</h2>
       </div>
-      <p className="text-[11px] text-gray-500 leading-relaxed mb-3">
+      <p className="text-xs text-gray-500 leading-relaxed mb-3">
         손님이 카카오 지도에 후기를 남기고 매장이 확인해 주면 지급되는 딜입니다.
         별점과 후기 수는 매장의 자산이라, 금액을 매장이 직접 정합니다.
       </p>
@@ -89,7 +89,7 @@ function ReviewBonusCardInner() {
                 placeholder={policy ? `기본값 ${policy.amount.toLocaleString()}` : '기본값'}
                 className="w-full rounded-lg border border-gray-200 bg-white px-3 py-2 pr-10 text-sm text-gray-900 focus:outline-none focus:ring-2 focus:ring-gray-900/10"
               />
-              <span className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-gray-400">딜</span>
+              <span className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-gray-500">딜</span>
             </div>
             <button onClick={onSave} disabled={saving}
               className="ur-btn ur-btn-md ur-btn-primary disabled:opacity-50">
@@ -97,13 +97,13 @@ function ReviewBonusCardInner() {
             </button>
             {policy?.store_set && (
               <button onClick={() => save(null)} disabled={saving}
-                className="px-2.5 py-1.5 rounded-lg border border-gray-200 text-gray-500 text-[11px] font-semibold hover:bg-gray-50 disabled:opacity-50">
+                className="px-2.5 py-1.5 rounded-lg border border-gray-200 text-gray-500 text-xs font-semibold hover:bg-gray-50 disabled:opacity-50">
                 기본값으로
               </button>
             )}
           </div>
 
-          <p className="mt-2 text-[11px] text-gray-500">
+          <p className="mt-2 text-xs text-gray-500">
             비워 두면 유어딜 기본값을 씁니다. 지금 적용값{' '}
             <b className="text-gray-900">{(policy?.amount ?? 0).toLocaleString()}딜</b>
             {policy?.store_set ? ' (매장이 정한 값)' : ' (유어딜 기본값)'}
@@ -113,16 +113,16 @@ function ReviewBonusCardInner() {
               "매장 부담"이라고 쓰면 사장님이 없는 청구를 믿게 된다. */}
           {policy && (
             policy.funded_by === 'owner' ? (
-              <p className="mt-1 text-[11px] text-tone-warn">이 금액은 매장 정산에서 차감됩니다.</p>
+              <p className="mt-1 text-xs text-tone-warn">이 금액은 매장 정산에서 차감됩니다.</p>
             ) : (
-              <p className="mt-1 text-[11px] text-gray-400">
+              <p className="mt-1 text-xs text-gray-500">
                 지금은 유어딜이 부담합니다. 매장 정산 차감은 준비가 끝난 뒤 안내드리고 시작합니다.
               </p>
             )
           )}
 
-          {error && <p className="mt-2 text-[11px] text-tone-bad">{error}</p>}
-          {saved && !error && <p className="mt-2 text-[11px] text-tone-ok">저장했어요.</p>}
+          {error && <p className="mt-2 text-xs text-tone-bad">{error}</p>}
+          {saved && !error && <p className="mt-2 text-xs text-tone-ok">저장했어요.</p>}
         </>
       )}
     </div>

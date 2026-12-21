@@ -45,7 +45,7 @@ export function OrdererCell({ order }: {
       <OrderKindBadge kind={kind} />
       <div className="min-w-0">
         <div className="truncate">{name}</div>
-        {sub ? <div className="text-xs text-gray-400 truncate">{sub}</div> : null}
+        {sub ? <div className="text-xs text-gray-500 truncate">{sub}</div> : null}
       </div>
     </div>
   )

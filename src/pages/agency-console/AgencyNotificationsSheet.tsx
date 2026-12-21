@@ -47,7 +47,7 @@ export default function AgencyNotificationsSheet({ items, unread, onPick, onRead
                   <span className="min-w-0 flex-1">
                     <span className={`block truncate text-[15px] ${n.isRead ? 'font-medium text-gray-700 dark:text-gray-200' : 'font-bold text-gray-900 dark:text-white'}`}>{n.title}</span>
                     {n.message && <span className="mt-1 block line-clamp-2 text-[13px] text-gray-500 dark:text-gray-400">{n.message}</span>}
-                    <span className="mt-1 block text-[12px] text-gray-400 dark:text-gray-500">{n.storeName ? `${n.storeName} · ` : ''}{formatKSTShort(n.createdAt)}</span>
+                    <span className="mt-1 block text-[12px] text-gray-500 dark:text-gray-500">{n.storeName ? `${n.storeName} · ` : ''}{formatKSTShort(n.createdAt)}</span>
                   </span>
                 </button>
               </li>

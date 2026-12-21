@@ -113,7 +113,7 @@ export default function SellerCouponsPage() {
                     </p>
                   </div>
                 </div>
-                <button onClick={() => handleDelete(c.id)} className="p-2 text-gray-400 hover:bg-gray-100 rounded-lg">
+                <button onClick={() => handleDelete(c.id)} className="p-2 text-gray-500 hover:bg-gray-100 rounded-lg">
                   <Trash2 className="w-4 h-4" />
                 </button>
               </div>

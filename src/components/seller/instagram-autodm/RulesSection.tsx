@@ -58,7 +58,7 @@ export default function RulesSection({ base, queryKey, connected, onChanged }: {
       {rules.isError ? (
         <p className="text-sm text-tone-bad">규칙을 불러오지 못했습니다. <button onClick={() => rules.refetch()} className="underline">다시 시도</button></p>
       ) : (rules.data || []).length === 0 ? (
-        <div className="rounded-xl border border-dashed border-gray-200 bg-white py-10 text-center text-sm text-gray-400">
+        <div className="rounded-xl border border-dashed border-gray-200 bg-white py-10 text-center text-sm text-gray-500">
           아직 규칙이 없습니다. "규칙 추가"로 키워드와 보낼 DM 을 정해 주세요.
         </div>
       ) : (
@@ -71,7 +71,7 @@ export default function RulesSection({ base, queryKey, connected, onChanged }: {
                     {r.is_active ? '사용' : '꺼짐'}
                   </span>
                   {r.name && <span className="text-sm font-medium text-gray-900">{r.name}</span>}
-                  <span className="text-xs text-gray-400">{r.media_id ? `게시물 ${r.media_id}` : '모든 게시물'} · {r.match_mode === 'exact' ? '정확히 일치' : '포함'}</span>
+                  <span className="text-xs text-gray-500">{r.media_id ? `게시물 ${r.media_id}` : '모든 게시물'} · {r.match_mode === 'exact' ? '정확히 일치' : '포함'}</span>
                 </div>
                 <p className="text-sm text-gray-800">키워드: <b>{r.keywords}</b></p>
                 <p className="mt-1 line-clamp-2 whitespace-pre-line text-sm text-gray-500">{r.dm_text}{r.link_url ? ` → ${r.link_url}` : ''}</p>

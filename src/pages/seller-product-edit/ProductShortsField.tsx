@@ -105,7 +105,7 @@ function ProductShortsFieldInner({ productId }: { productId?: number }) {
                 {r.title || r.video_id}
               </span>
               {!r.is_active && (
-                <span className="shrink-0 rounded bg-gray-200 px-2 py-0.5 text-[11px] text-gray-600">
+                <span className="shrink-0 rounded bg-gray-200 px-2 py-0.5 text-xs text-gray-600">
                   숨김
                 </span>
               )}

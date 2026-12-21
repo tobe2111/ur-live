@@ -404,7 +404,7 @@ export default function SellerMealVoucherNewPage({ embedded = false, onClose, on
               type="button"
               onClick={() => { if (i < step || (validateStep(0) && (i < 2 || validateStep(1)))) setStep(i) }}
               className={`flex-1 py-2 rounded-lg text-xs font-bold transition-colors ${
-                i === step ? 'bg-brand-tint text-brand-text' : i < step ? 'bg-brand-tint text-brand-text' : 'bg-gray-100 text-gray-400'
+                i === step ? 'bg-brand-tint text-brand-text' : i < step ? 'bg-brand-tint text-brand-text' : 'bg-gray-100 text-gray-500'
               }`}
             >
               {i + 1}. {label}

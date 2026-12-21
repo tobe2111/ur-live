@@ -118,7 +118,7 @@ export default function SellerPromoSpendPage() {
             <p className="text-xs font-bold text-tone-ok">
               {t('seller.promoSpend.ownerBanner', { defaultValue: '이 지출은 매장 promo 재원(매장 95% 안)에서 나갑니다 — 유어딜 5% 와 무관합니다.' })}
             </p>
-            <p className="mt-1 text-[11px] text-tone-ok">
+            <p className="mt-1 text-xs text-tone-ok">
               {t('seller.promoSpend.ledgerDebit', { defaultValue: '원장 promo 차감 합계' })}:{' '}
               <strong>{formatWon(data?.funding?.ledger_debit_sum)}</strong>
             </p>
@@ -134,7 +134,7 @@ export default function SellerPromoSpendPage() {
         {/* 🔒 불변원칙 #1 리마인더 */}
         <div className="flex items-start gap-2.5 rounded-[var(--dash-radius,16px)] border border-rule bg-white px-4 py-3">
           <Eye className="mt-0.5 h-4 w-4 shrink-0 text-gray-700" />
-          <p className="text-[11px] leading-relaxed text-gray-700">
+          <p className="text-xs leading-relaxed text-gray-700">
             {t('seller.promoSpend.transparencyNote', { defaultValue: '이 내역은 위임 모드와 무관하게 항상 조회할 수 있습니다 (투명성 원칙 — 완전위임형이어도).' })}
           </p>
         </div>
@@ -162,7 +162,7 @@ export default function SellerPromoSpendPage() {
             <button
               type="button"
               onClick={() => q.refetch()}
-              className="ml-auto inline-flex items-center gap-1 rounded-full border border-gray-200 bg-white px-2.5 py-1 text-[11px] font-bold text-gray-600 hover:bg-gray-50"
+              className="ml-auto inline-flex items-center gap-1 rounded-full border border-gray-200 bg-white px-2.5 py-1 text-xs font-bold text-gray-600 hover:bg-gray-50"
             >
               <RefreshCw className="h-3 w-3" />
               {t('common.refresh', { defaultValue: '새로고침' })}
@@ -206,21 +206,21 @@ export default function SellerPromoSpendPage() {
               </h2>
               <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
                 <div className="rounded-xl border border-gray-200 bg-gray-50 p-3">
-                  <p className="text-[10px] font-bold text-gray-500">
+                  <p className="text-xs font-bold text-gray-500">
                     {t('seller.promoSpend.grandTotal', { defaultValue: '전체 합계' })}
                   </p>
                   <p className="mt-1 text-lg font-extrabold text-gray-900">{formatWon(grandTotal)}</p>
-                  <p className="text-[10px] text-gray-400">
+                  <p className="text-xs text-gray-500">
                     {t('seller.promoSpend.itemsCount', { defaultValue: '{{n}}건', n: formatNumber(grandCount) })}
                   </p>
                 </div>
                 {totalsByStatus.map((s) => (
                   <div key={s.status} className="rounded-xl border border-gray-200 bg-white p-3">
-                    <span className={`inline-block rounded-full border px-2 py-0.5 text-[10px] font-bold ${statusCls(s.status)}`}>
+                    <span className={`inline-block rounded-full border px-2 py-0.5 text-xs font-bold ${statusCls(s.status)}`}>
                       {statusLabel(s.status)}
                     </span>
                     <p className="mt-1.5 text-lg font-extrabold text-gray-900">{formatWon(s.total)}</p>
-                    <p className="text-[10px] text-gray-400">
+                    <p className="text-xs text-gray-500">
                       {t('seller.promoSpend.itemsCount', { defaultValue: '{{n}}건', n: formatNumber(s.cnt) })}
                     </p>
                   </div>
@@ -239,7 +239,7 @@ export default function SellerPromoSpendPage() {
               <div className="overflow-x-auto">
                 <table className="w-full text-left">
                   <thead>
-                    <tr className="border-b border-gray-100 text-[10px] font-bold text-gray-400">
+                    <tr className="border-b border-gray-100 text-xs font-bold text-gray-500">
                       <th className="px-4 py-2">{t('seller.promoSpend.recipient', { defaultValue: '수령인' })}</th>
                       <th className="px-4 py-2 text-right">{t('seller.promoSpend.total', { defaultValue: '합계' })}</th>
                       <th className="px-4 py-2 text-right">{t('seller.promoSpend.count', { defaultValue: '건수' })}</th>
@@ -268,7 +268,7 @@ export default function SellerPromoSpendPage() {
                 </h2>
               </div>
               {rows.length === 0 ? (
-                <p className="px-4 py-6 text-center text-xs text-gray-400">
+                <p className="px-4 py-6 text-center text-xs text-gray-500">
                   {t('seller.promoSpend.empty', { defaultValue: '기간 내 promo 지출이 없습니다' })}
                 </p>
               ) : (
@@ -279,13 +279,13 @@ export default function SellerPromoSpendPage() {
                         <p className="truncate text-sm font-medium text-gray-900">
                           {row.product_name || `${t('seller.promoSpend.product', { defaultValue: '딜/상품' })} #${row.product_id ?? '-'}`}
                         </p>
-                        <p className="mt-0.5 text-[11px] text-gray-500">
+                        <p className="mt-0.5 text-xs text-gray-500">
                           {recipientLabel(row.referrer_name, row.referrer_handle, row.referrer_id)}
                           {' · '}
                           {formatKSTDate(row.created_at)}
                         </p>
                       </div>
-                      <span className={`rounded-full border px-2 py-0.5 text-[10px] font-bold ${statusCls(row.status)}`}>
+                      <span className={`rounded-full border px-2 py-0.5 text-xs font-bold ${statusCls(row.status)}`}>
                         {statusLabel(row.status)}
                       </span>
                       <p className="w-24 text-right text-sm font-bold text-gray-900">{formatWon(row.commission)}</p>

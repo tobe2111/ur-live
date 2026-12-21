@@ -135,7 +135,7 @@ export default function SellerNotifyFollowersPage() {
                 }`}
               >
                 <p className="text-sm font-bold text-gray-900">{p.label}</p>
-                <p className="text-[10px] text-gray-500 mt-0.5">{p.desc}</p>
+                <p className="text-xs text-gray-500 mt-0.5">{p.desc}</p>
               </button>
             ))}
           </div>
@@ -150,7 +150,7 @@ export default function SellerNotifyFollowersPage() {
               placeholder="2-100자"
               className="w-full px-3 py-2.5 border border-gray-300 rounded-lg text-sm text-gray-900 focus:border-brand focus:outline-none"
             />
-            <p className="text-[10px] text-gray-400 mt-1">{title.length}/100</p>
+            <p className="text-xs text-gray-500 mt-1">{title.length}/100</p>
           </div>
           <div>
             <label className="block text-xs font-bold text-gray-700 mb-1">내용</label>
@@ -160,7 +160,7 @@ export default function SellerNotifyFollowersPage() {
               rows={3}
               className="w-full px-3 py-2.5 border border-gray-300 rounded-lg text-sm text-gray-900 focus:border-brand focus:outline-none resize-none"
             />
-            <p className="text-[10px] text-gray-400 mt-1">{message.length}/500</p>
+            <p className="text-xs text-gray-500 mt-1">{message.length}/500</p>
           </div>
           <div>
             <label className="block text-xs font-bold text-gray-700 mb-1">클릭 시 이동 URL</label>
@@ -174,13 +174,13 @@ export default function SellerNotifyFollowersPage() {
 
         {/* 미리보기 */}
         <div className="bg-gray-50 border border-rule rounded-[var(--dash-radius,16px)] p-4">
-          <p className="text-[11px] font-bold text-brand-text mb-2 flex items-center gap-1">
+          <p className="text-xs font-bold text-brand-text mb-2 flex items-center gap-1">
             <Bell className="w-3 h-3" /> Push Notification 미리보기
           </p>
           <div className="bg-white rounded-xl p-3">
             <p className="text-sm font-bold text-gray-900">{title || '제목'}</p>
             <p className="text-xs text-gray-600 mt-0.5">{message || '내용'}</p>
-            <p className="text-[10px] text-gray-400 mt-1">유어딜 · 방금 전</p>
+            <p className="text-xs text-gray-500 mt-1">유어딜 · 방금 전</p>
           </div>
         </div>
 

@@ -71,7 +71,7 @@ export default function RuleEditor({ base, rule, connected, onClose, onSaved }: 
               <input type="radio" checked={form.match_mode === 'exact'} onChange={() => set('match_mode', 'exact')} /> 댓글이 키워드와 똑같을 때만
             </label>
           </div>
-          <p className="mt-1 text-xs text-gray-400">쉼표로 여러 개. 띄어쓰기·기호·이모지는 무시합니다("링크!!" = "링크").</p>
+          <p className="mt-1 text-xs text-gray-500">쉼표로 여러 개. 띄어쓰기·기호·이모지는 무시합니다("링크!!" = "링크").</p>
         </div>
 
         <div>
@@ -91,10 +91,10 @@ export default function RuleEditor({ base, rule, connected, onClose, onSaved }: 
                 >
                   {(m.thumbnail_url || m.media_url) /* raw-img-ok — 어드민·셀러 대시보드 전용(인스타 DM 규칙) · 인스타 CDN 서명 URL 이라 리사이즈 대상 아님 */
                     ? <img src={m.thumbnail_url || m.media_url} alt="" className="h-full w-full object-cover" loading="lazy" />
-                    : <span className="text-xs text-gray-400">{m.media_type}</span>}
+                    : <span className="text-xs text-gray-500">{m.media_type}</span>}
                 </button>
               ))}
-              {media.length === 0 && <p className="col-span-full text-sm text-gray-400">게시물이 없습니다.</p>}
+              {media.length === 0 && <p className="col-span-full text-sm text-gray-500">게시물이 없습니다.</p>}
             </div>
           )}
         </div>
@@ -102,7 +102,7 @@ export default function RuleEditor({ base, rule, connected, onClose, onSaved }: 
         <label className="block">
           <span className="mb-1 block text-sm font-medium text-gray-700">DM 내용</span>
           <textarea className={`${field} h-28`} value={form.dm_text} onChange={(e) => set('dm_text', e.target.value)} maxLength={900} />
-          <span className="text-xs text-gray-400">{'{username}'} 은 댓글 단 사람의 아이디로 바뀝니다.</span>
+          <span className="text-xs text-gray-500">{'{username}'} 은 댓글 단 사람의 아이디로 바뀝니다.</span>
         </label>
 
         <label className="block">
@@ -113,7 +113,7 @@ export default function RuleEditor({ base, rule, connected, onClose, onSaved }: 
         <label className="block">
           <span className="mb-1 block text-sm font-medium text-gray-700">댓글 공개 답글 (선택)</span>
           <textarea className={`${field} h-20`} value={form.public_reply} onChange={(e) => set('public_reply', e.target.value)} maxLength={1000} />
-          <span className="text-xs text-gray-400">한 줄에 하나씩. 여러 줄이면 무작위로 골라 답합니다 — 같은 답글 반복은 인스타가 스팸으로 봅니다. 비우면 답글 안 함.</span>
+          <span className="text-xs text-gray-500">한 줄에 하나씩. 여러 줄이면 무작위로 골라 답합니다 — 같은 답글 반복은 인스타가 스팸으로 봅니다. 비우면 답글 안 함.</span>
         </label>
 
         <label className="flex items-center gap-2 text-sm text-gray-700">

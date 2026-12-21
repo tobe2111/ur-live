@@ -46,7 +46,7 @@ export default function StoreChannelPerformance() {
   return (
     <div className={`${CARD} p-4`}>
       <div className="flex items-center justify-between gap-2">
-        <p className="text-[12px] font-semibold text-gray-400">{t('seller.channelPerf.title', { defaultValue: '누가 팔았나' })}</p>
+        <p className="text-[12px] font-semibold text-gray-500">{t('seller.channelPerf.title', { defaultValue: '누가 팔았나' })}</p>
         <div className="flex gap-1" role="tablist">
           {periods.map((p) => (
             <button key={p.key} type="button" role="tab" aria-selected={period === p.key} onClick={() => setPeriod(p.key)}
@@ -68,7 +68,7 @@ export default function StoreChannelPerformance() {
           <div className="mt-3 overflow-x-auto">
             <table className="w-full min-w-[420px] text-[13px]">
               <thead>
-                <tr className="text-left text-gray-400">
+                <tr className="text-left text-gray-500">
                   <th className="py-2 font-semibold">{t('seller.channelPerf.who', { defaultValue: '누가' })}</th>
                   <th className="py-2 text-right font-semibold">{t('seller.channelPerf.sold', { defaultValue: '판매' })}</th>
                   <th className="py-2 text-right font-semibold">{t('seller.channelPerf.revenue', { defaultValue: '매출' })}</th>
@@ -81,7 +81,7 @@ export default function StoreChannelPerformance() {
                   <tr key={r.agencyId ?? 'owner'}>
                     <td className="py-3 pr-2">
                       <span className="block font-semibold text-gray-900 truncate max-w-[180px]">{r.name}</span>
-                      <span className="block text-[12px] text-gray-400">
+                      <span className="block text-[12px] text-gray-500">
                         {t('seller.channelPerf.products', { n: r.products, defaultValue: '맡은 이용권 {{n}}개' })}
                         {r.linkStatus === 'ended' && ` · ${t('seller.channelPerf.ended', { defaultValue: '운영 끝남' })}`}
                         {r.linkStatus === 'pending' && ` · ${t('seller.channelPerf.pending', { defaultValue: '수락 기다리는 중' })}`}
@@ -95,9 +95,9 @@ export default function StoreChannelPerformance() {
                       )}
                     </td>
                     <td className="py-3 text-right tabular-nums text-gray-900">{formatNumber(r.sold)}</td>
-                    <td className="py-3 text-right tabular-nums text-gray-900">{formatNumber(r.revenue)}<span className="text-gray-400">원</span></td>
+                    <td className="py-3 text-right tabular-nums text-gray-900">{formatNumber(r.revenue)}<span className="text-gray-500">원</span></td>
                     <td className="py-3 text-right tabular-nums text-gray-700">{formatNumber(r.used)}</td>
-                    <td className={`py-3 text-right tabular-nums ${r.refunded > 0 ? 'text-tone-bad' : 'text-gray-400'}`}>{formatNumber(r.refunded)}</td>
+                    <td className={`py-3 text-right tabular-nums ${r.refunded > 0 ? 'text-tone-bad' : 'text-gray-500'}`}>{formatNumber(r.refunded)}</td>
                   </tr>
                 ))}
               </tbody>
@@ -114,7 +114,7 @@ export default function StoreChannelPerformance() {
             </p>
           )}
 
-          <p className="mt-5 text-[12px] font-semibold text-gray-400">{t('seller.channelPerf.referralTitle', { defaultValue: '소개 링크로 판매' })}</p>
+          <p className="mt-5 text-[12px] font-semibold text-gray-500">{t('seller.channelPerf.referralTitle', { defaultValue: '소개 링크로 판매' })}</p>
           {referrals.length === 0 ? (
             <p className="mt-1 text-[13px] text-gray-500">{t('seller.channelPerf.noReferral', { defaultValue: '이 기간에 소개 링크로 팔린 이용권이 없어요.' })}</p>
           ) : (
@@ -123,11 +123,11 @@ export default function StoreChannelPerformance() {
                 <li key={r.userId} className="flex items-center gap-3 py-3 text-[13px]">
                   <span className="min-w-0 flex-1">
                     <span className="block truncate font-semibold text-gray-900">{r.name || (r.handle ? `@${r.handle}` : t('seller.channelPerf.unknownUser', { defaultValue: '알 수 없는 유저' }))}</span>
-                    {r.handle && <span className="block text-[12px] text-gray-400">@{r.handle}</span>}
+                    {r.handle && <span className="block text-[12px] text-gray-500">@{r.handle}</span>}
                   </span>
                   <span className="shrink-0 text-right tabular-nums">
                     <span className="block text-gray-900">{t('seller.channelPerf.soldN', { n: formatNumber(r.sold), defaultValue: '{{n}}장' })} · {formatNumber(r.revenue)}원</span>
-                    <span className="block text-[12px] text-gray-400">{t('seller.channelPerf.commission', { n: formatNumber(r.commission), defaultValue: '소개비 {{n}}원' })}</span>
+                    <span className="block text-[12px] text-gray-500">{t('seller.channelPerf.commission', { n: formatNumber(r.commission), defaultValue: '소개비 {{n}}원' })}</span>
                   </span>
                 </li>
               ))}

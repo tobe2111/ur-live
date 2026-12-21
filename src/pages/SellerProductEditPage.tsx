@@ -518,7 +518,7 @@ export default function SellerProductEditPage() {
               <div className="p-6 bg-gray-50 rounded-lg border border-dashed border-gray-300 text-center">
                 <ImageIcon className="w-12 h-12 text-gray-400 mx-auto mb-2" />
                 <p className="text-sm text-gray-500">{t('seller.noDetailImages')}</p>
-                <p className="text-xs text-gray-400 mt-1">{t('seller.addDetailImageGuide')}</p>
+                <p className="text-xs text-gray-500 mt-1">{t('seller.addDetailImageGuide')}</p>
               </div>
             )}
             <p className="text-xs text-gray-500 mt-2">

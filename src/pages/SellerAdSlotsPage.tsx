@@ -124,20 +124,20 @@ function SlotCard({ slot, labels, onBid }: { slot: AdSlot; labels: SlotLabels; o
       <div className="px-4 py-3 border-b border-gray-100 flex items-start justify-between gap-2">
         <div>
           <p className="text-[13px] font-bold text-gray-900">{slot.display_name}</p>
-          <p className="text-[11px] text-gray-500 mt-0.5">{slot.description}</p>
+          <p className="text-xs text-gray-500 mt-0.5">{slot.description}</p>
         </div>
         {wonByMe && (
-          <span className="shrink-0 flex items-center gap-1 px-2 py-0.5 rounded-full bg-tone-warn-bg text-tone-warn text-[10px] font-semibold">
+          <span className="shrink-0 flex items-center gap-1 px-2 py-0.5 rounded-full bg-tone-warn-bg text-tone-warn text-xs font-semibold">
             <Trophy className="w-3 h-3" />{labels.won}
           </span>
         )}
         {isLeading && !wonByMe && (
-          <span className="shrink-0 flex items-center gap-1 px-2 py-0.5 rounded-full bg-tone-ok-bg text-tone-ok text-[10px] font-semibold">
+          <span className="shrink-0 flex items-center gap-1 px-2 py-0.5 rounded-full bg-tone-ok-bg text-tone-ok text-xs font-semibold">
             <TrendingUp className="w-3 h-3" />{labels.leading}
           </span>
         )}
         {bidding && !isLeading && (
-          <span className="shrink-0 flex items-center gap-1 px-2 py-0.5 rounded-full bg-tone-info-bg text-tone-info text-[10px] font-semibold">
+          <span className="shrink-0 flex items-center gap-1 px-2 py-0.5 rounded-full bg-tone-info-bg text-tone-info text-xs font-semibold">
             <Gavel className="w-3 h-3" />{labels.bidding}
           </span>
         )}
@@ -145,28 +145,28 @@ function SlotCard({ slot, labels, onBid }: { slot: AdSlot; labels: SlotLabels; o
 
       <div className="px-4 py-3 grid grid-cols-3 gap-2 text-center">
         <div>
-          <p className="text-[10px] text-gray-400">{labels.basePrice}</p>
+          <p className="text-xs text-gray-500">{labels.basePrice}</p>
           <p className="text-[12px] font-semibold text-gray-900">{slot.base_price.toLocaleString('ko-KR')}{labels.priceUnit}</p>
         </div>
         <div>
-          <p className="text-[10px] text-gray-400">{labels.currentTop}</p>
+          <p className="text-xs text-gray-500">{labels.currentTop}</p>
           <p className="text-[12px] font-semibold text-gray-900">
             {slot.top_bid ? slot.top_bid.toLocaleString('ko-KR') + labels.priceUnit : labels.noBid}
           </p>
         </div>
         <div>
-          <p className="text-[10px] text-gray-400">{labels.bidCount}</p>
+          <p className="text-xs text-gray-500">{labels.bidCount}</p>
           <p className="text-[12px] font-semibold text-gray-900">{slot.bid_count}{labels.bidUnit}</p>
         </div>
       </div>
 
       <div className="px-4 pb-3 flex items-center justify-between gap-2">
-        <div className="flex items-center gap-1 text-[11px] text-gray-500">
+        <div className="flex items-center gap-1 text-xs text-gray-500">
           <Clock className="w-3.5 h-3.5" />
           <span>{timeLeft(slot.expires_at, tlabels)}</span>
         </div>
         {wonByMe ? (
-          <span className="text-[11px] text-tone-warn font-medium">{labels.exposing} — {timeLeft(slot.my_bid?.end_period ?? null, tlabels)}</span>
+          <span className="text-xs text-tone-warn font-medium">{labels.exposing} — {timeLeft(slot.my_bid?.end_period ?? null, tlabels)}</span>
         ) : (
           <button
             type="button"
@@ -181,7 +181,7 @@ function SlotCard({ slot, labels, onBid }: { slot: AdSlot; labels: SlotLabels; o
 
       {slot.my_bid && (
         <div className="px-4 pb-3">
-          <div className={`rounded-xl px-3 py-2 text-[11px] ${
+          <div className={`rounded-xl px-3 py-2 text-xs ${
             wonByMe ? 'bg-tone-warn-bg text-tone-warn' :
             isLeading ? 'bg-tone-ok-bg text-tone-ok' :
             'bg-gray-50 text-gray-600'
@@ -249,11 +249,11 @@ function BidModal({
 
         <div className="grid grid-cols-2 gap-3 mb-4 text-center">
           <div className="bg-gray-50 rounded-xl p-3">
-            <p className="text-[10px] text-gray-500">{labels.basePriceLabel}</p>
+            <p className="text-xs text-gray-500">{labels.basePriceLabel}</p>
             <p className="text-[13px] font-bold text-gray-900">{slot.base_price.toLocaleString('ko-KR')}{labels.priceUnit}</p>
           </div>
           <div className="bg-gray-50 rounded-xl p-3">
-            <p className="text-[10px] text-gray-500">{labels.minBidLabel}</p>
+            <p className="text-xs text-gray-500">{labels.minBidLabel}</p>
             <p className="text-[13px] font-bold text-brand-text">{slot.min_bid.toLocaleString('ko-KR')}{labels.priceUnit}</p>
           </div>
         </div>
@@ -268,11 +268,11 @@ function BidModal({
           className="w-full px-4 py-3 border border-gray-200 rounded-xl text-[14px] text-gray-900 focus:outline-none focus:ring-2 focus:ring-brand/30 focus:border-brand"
           placeholder={`${labels.minBidLabel} ${slot.min_bid.toLocaleString('ko-KR')}${labels.priceUnit}`}
         />
-        {error && <p className="text-[11px] text-tone-bad mt-1.5">{error}</p>}
+        {error && <p className="text-xs text-tone-bad mt-1.5">{error}</p>}
 
         <div className="flex items-start gap-2 mt-3 p-3 border border-rule bg-white rounded-xl">
           <Info className="w-3.5 h-3.5 text-gray-700 mt-0.5 shrink-0" />
-          <p className="text-[11px] text-gray-700">
+          <p className="text-xs text-gray-700">
             {labels.auctionNotice}
           </p>
         </div>
@@ -364,7 +364,7 @@ export default function SellerAdSlotsPage() {
           </div>
           <ul className="space-y-1">
             {bullets.map(bullet => (
-              <li key={bullet} className="flex items-start gap-1.5 text-[11px] text-gray-600">
+              <li key={bullet} className="flex items-start gap-1.5 text-xs text-gray-600">
                 <span className="mt-0.5 text-brand-text">•</span>
                 {bullet}
               </li>
@@ -380,7 +380,7 @@ export default function SellerAdSlotsPage() {
             ))}
           </div>
         ) : slots.length === 0 ? (
-          <div className="text-center py-16 text-gray-400 text-[13px]">{t('seller.adSlots.noSlots', { defaultValue: '슬롯 정보를 불러올 수 없습니다.' })}</div>
+          <div className="text-center py-16 text-gray-500 text-[13px]">{t('seller.adSlots.noSlots', { defaultValue: '슬롯 정보를 불러올 수 없습니다.' })}</div>
         ) : (
           <div className="space-y-3">
             {slots.map(slot => (

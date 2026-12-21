@@ -247,7 +247,7 @@ export default function SellerProductNewPage() {
                     rows={5}
                     className="w-full rounded-lg border border-gray-300 px-4 py-2.5 text-gray-900 focus:border-brand focus:ring-2 focus:ring-blue-500"
                   />
-                  <p className="mt-1 text-xs text-gray-400">{t('seller.products.longDescHint')}</p>
+                  <p className="mt-1 text-xs text-gray-500">{t('seller.products.longDescHint')}</p>
                 </div>
               </FormSection>
 
@@ -262,7 +262,7 @@ export default function SellerProductNewPage() {
                       {t('seller.originalPrice')} <span className="text-tone-bad">*</span>
                     </label>
                     <div className="relative">
-                      <span className="absolute left-3 top-1/2 -translate-y-1/2 text-sm font-semibold text-gray-400">₩</span>
+                      <span className="absolute left-3 top-1/2 -translate-y-1/2 text-sm font-semibold text-gray-500">₩</span>
                       <input
                         type="number"
                         inputMode="numeric"
@@ -331,7 +331,7 @@ export default function SellerProductNewPage() {
               <FormSection
                 title={t('seller.products.secImage', { defaultValue: '대표 이미지' })}
                 icon={<ImageIcon className="h-5 w-5" />}
-                aside={<span className="text-xs text-gray-400">{t('common.optional')}</span>}
+                aside={<span className="text-xs text-gray-500">{t('common.optional')}</span>}
               >
                 <ImageUpload
                   value={formData.image_url}
@@ -343,7 +343,7 @@ export default function SellerProductNewPage() {
                   <Camera className="h-3.5 w-3.5" />
                   {t('seller.products.cameraHint', { defaultValue: '휴대폰에서는 촬영하거나 갤러리에서 선택할 수 있어요' })}
                 </p>
-                <p className="text-xs text-gray-400">{t('seller.productImageOptionalDesc')}</p>
+                <p className="text-xs text-gray-500">{t('seller.productImageOptionalDesc')}</p>
               </FormSection>
 
               {/* 카테고리 · 상세 */}

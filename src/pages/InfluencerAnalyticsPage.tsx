@@ -80,7 +80,7 @@ export default function InfluencerAnalyticsPage() {
             <ClockIcon className="w-4 h-4 text-blue-500" /> 일별 추세 (지난 30일)
           </h3>
           {data.daily.length === 0 ? (
-            <p className="text-[12px] text-gray-400 text-center py-6">데이터 없음</p>
+            <p className="text-[12px] text-gray-500 text-center py-6">데이터 없음</p>
           ) : (
             <div className="space-y-1">
               {data.daily.slice(0, 14).map(d => (
@@ -102,7 +102,7 @@ export default function InfluencerAnalyticsPage() {
             <Award className="w-4 h-4 text-amber-500" /> 매장별 Top 10
           </h3>
           {data.top_sellers.length === 0 ? (
-            <p className="text-[12px] text-gray-400 text-center py-6">아직 commission 없음</p>
+            <p className="text-[12px] text-gray-500 text-center py-6">아직 commission 없음</p>
           ) : (
             <ol className="space-y-2">
               {data.top_sellers.map((s, i) => (
@@ -121,7 +121,7 @@ export default function InfluencerAnalyticsPage() {
         <div className="rounded-xl p-5">
           <h3 className="text-[15px] font-bold text-gray-900 dark:text-white mb-3">상품별 Top 10</h3>
           {data.top_products.length === 0 ? (
-            <p className="text-[12px] text-gray-400 text-center py-6">데이터 없음</p>
+            <p className="text-[12px] text-gray-500 text-center py-6">데이터 없음</p>
           ) : (
             <ol className="space-y-2">
               {data.top_products.map((p, i) => (
@@ -129,7 +129,7 @@ export default function InfluencerAnalyticsPage() {
                   <span className="w-5 text-center font-bold text-gray-500 dark:text-gray-400">{i + 1}</span>
                   <div className="flex-1 min-w-0">
                     <p className="truncate text-gray-900 dark:text-white">{p.product_name || '-'}</p>
-                    {p.restaurant_name && <p className="truncate text-gray-400 text-[12px]">{p.restaurant_name}</p>}
+                    {p.restaurant_name && <p className="truncate text-gray-500 text-[12px]">{p.restaurant_name}</p>}
                   </div>
                   <span className="text-gray-500 dark:text-gray-400 tabular-nums text-[12px]">{p.attribution_count}건</span>
                   <span className="font-bold text-brand-text w-20 text-right">{p.total_commission.toLocaleString()}원</span>

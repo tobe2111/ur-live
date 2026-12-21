@@ -93,7 +93,7 @@ export default function SellerExperienceCampaignsPage() {
       closed: { t: t('seller.expCampaigns.statusClosed', { defaultValue: '종료' }), c: 'bg-gray-100 text-gray-600' },
     }
     const x = m[s] || { t: s, c: 'bg-gray-100 text-gray-600' }
-    return <span className={`text-[11px] font-semibold px-2 py-0.5 rounded-full ${x.c}`}>{x.t}</span>
+    return <span className={`text-xs font-semibold px-2 py-0.5 rounded-full ${x.c}`}>{x.t}</span>
   }
 
   return (
@@ -145,16 +145,16 @@ export default function SellerExperienceCampaignsPage() {
 
         {/* 캠페인 목록 */}
         <div className="bg-white rounded-[var(--dash-radius,16px)] border border-gray-200 overflow-hidden">
-          {loading ? <div className="p-8 text-center text-gray-400 text-[13px]">{t('seller.expCampaigns.loading', { defaultValue: '로딩 중…' })}</div>
-          : campaigns.length === 0 ? <div className="p-8 text-center text-gray-400 text-[13px]">{t('seller.expCampaigns.empty', { defaultValue: '개설된 캠페인이 없습니다.' })}</div>
+          {loading ? <div className="p-8 text-center text-gray-500 text-[13px]">{t('seller.expCampaigns.loading', { defaultValue: '로딩 중…' })}</div>
+          : campaigns.length === 0 ? <div className="p-8 text-center text-gray-500 text-[13px]">{t('seller.expCampaigns.empty', { defaultValue: '개설된 캠페인이 없습니다.' })}</div>
           : campaigns.map(c => (
             <div key={c.id} className="border-t border-gray-100 first:border-t-0">
               <button type="button" onClick={() => void openDetail(c.id)} className="w-full text-left px-4 py-3 hover:bg-gray-50 flex items-center gap-3">
                 <div className="flex-1 min-w-0">
                   <p className="text-[13px] font-semibold text-gray-900 truncate">{c.title}</p>
-                  <p className="text-[11px] text-gray-500">#{c.id} · {c.restaurant_name || c.product_name || t('seller.expCampaigns.productN', { defaultValue: '상품 {{id}}', id: c.product_id })}</p>
+                  <p className="text-xs text-gray-500">#{c.id} · {c.restaurant_name || c.product_name || t('seller.expCampaigns.productN', { defaultValue: '상품 {{id}}', id: c.product_id })}</p>
                 </div>
-                <div className="text-right text-[11px] text-gray-500">{t('seller.expCampaigns.counts', { defaultValue: '응모 {{e}} / 선정 {{s}} · 모집 {{n}}', e: formatNumber(c.entry_count), s: formatNumber(c.selected_count), n: c.slots })}</div>
+                <div className="text-right text-xs text-gray-500">{t('seller.expCampaigns.counts', { defaultValue: '응모 {{e}} / 선정 {{s}} · 모집 {{n}}', e: formatNumber(c.entry_count), s: formatNumber(c.selected_count), n: c.slots })}</div>
                 {statusBadge(c.status)}
               </button>
               {expanded === c.id && (
@@ -165,17 +165,17 @@ export default function SellerExperienceCampaignsPage() {
                   {report?.metrics && (
                     <div className="grid grid-cols-4 gap-2 mb-3">
                       {[[t('seller.expCampaigns.mApplied', { defaultValue: '응모' }), report.metrics.applied], [t('seller.expCampaigns.mSelected', { defaultValue: '선정' }), report.metrics.selected], [t('seller.expCampaigns.mVisited', { defaultValue: '방문(사용)' }), report.metrics.visited], [t('seller.expCampaigns.mConv', { defaultValue: '링크전환' }), report.metrics.conversion_orders]].map(([l, v]) => (
-                        <div key={String(l)} className="bg-white rounded-xl border border-gray-200 p-3 text-center"><p className="text-[18px] font-black text-gray-900">{formatNumber(v as number)}</p><p className="text-[10px] text-gray-500">{l}</p></div>
+                        <div key={String(l)} className="bg-white rounded-xl border border-gray-200 p-3 text-center"><p className="text-[18px] font-black text-gray-900">{formatNumber(v as number)}</p><p className="text-xs text-gray-500">{l}</p></div>
                       ))}
                     </div>
                   )}
                   <div className="bg-white rounded-xl border border-gray-200 overflow-hidden">
                     <p className="text-[12px] font-bold text-gray-900 px-3 py-2 border-b border-gray-100 flex items-center gap-1"><ShieldCheck className="w-3.5 h-3.5 text-gray-700" />{t('seller.expCampaigns.entrants', { defaultValue: '응모자' })} ({entries.length})</p>
                     <div className="max-h-64 overflow-auto">
-                      {entries.length === 0 ? <p className="p-3 text-[12px] text-gray-400">{t('seller.expCampaigns.noEntrants', { defaultValue: '응모자 없음' })}</p> : entries.map(e => (
-                        <div key={e.id} className="flex items-center justify-between px-3 py-1.5 text-[11px] border-t border-gray-50">
+                      {entries.length === 0 ? <p className="p-3 text-[12px] text-gray-500">{t('seller.expCampaigns.noEntrants', { defaultValue: '응모자 없음' })}</p> : entries.map(e => (
+                        <div key={e.id} className="flex items-center justify-between px-3 py-1.5 text-xs border-t border-gray-50">
                           <span className="text-gray-700">{e.user_name || `user ${e.user_id}`}</span>
-                          <span className={e.status === 'selected' ? 'text-gray-700 font-semibold' : 'text-gray-400'}>{e.status === 'selected' ? t('seller.expCampaigns.selectedWith', { defaultValue: '선정 (체험권 #{{id}})', id: e.voucher_id }) : e.status === 'applied' ? t('seller.expCampaigns.mApplied', { defaultValue: '응모' }) : e.status}</span>
+                          <span className={e.status === 'selected' ? 'text-gray-700 font-semibold' : 'text-gray-500'}>{e.status === 'selected' ? t('seller.expCampaigns.selectedWith', { defaultValue: '선정 (체험권 #{{id}})', id: e.voucher_id }) : e.status === 'applied' ? t('seller.expCampaigns.mApplied', { defaultValue: '응모' }) : e.status}</span>
                         </div>
                       ))}
                     </div>

@@ -70,7 +70,7 @@ export default function BrandManageSheet({ stores, onClose }: { stores: StoreLit
             <p className="text-[17px] font-bold text-gray-900">브랜드로 묶기</p>
             <p className="mt-1 text-[13px] text-gray-500">손님에게 한 브랜드로 보이고, 가까운 지점부터 나와요.</p>
           </div>
-          <button type="button" onClick={onClose} aria-label="닫기" className="p-2 text-gray-400"><X size={18} /></button>
+          <button type="button" onClick={onClose} aria-label="닫기" className="p-2 text-gray-500"><X size={18} /></button>
         </div>
 
         <div className="flex-1 min-h-0 overflow-y-auto px-5 pb-5">
@@ -86,7 +86,7 @@ export default function BrandManageSheet({ stores, onClose }: { stores: StoreLit
               <label className="block">
                 <span className="text-[13px] font-semibold text-gray-700">주소 (선택)</span>
                 <div className="mt-1 flex items-center rounded-xl border border-rule-strong px-3 focus-within:border-brand">
-                  <span className="text-[13px] text-gray-400">urdeal.kr/brand/</span>
+                  <span className="text-[13px] text-gray-500">urdeal.kr/brand/</span>
                   <input value={slug} onChange={(e) => setSlug(e.target.value.replace(/[^a-zA-Z0-9-]/g, '').slice(0, 30))} placeholder="kyochon"
                     className="min-w-0 flex-1 py-3 text-[15px] text-gray-900 outline-none" />
                 </div>

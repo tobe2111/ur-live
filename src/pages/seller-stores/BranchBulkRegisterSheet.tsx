@@ -105,7 +105,7 @@ export default function BranchBulkRegisterSheet({ onClose, onDone }: { onClose: 
               {step === 0 ? '브랜드 이름으로 찾아서 내 지점을 고르세요' : step === 1 ? `${picked.size}곳 · 공통 정보는 한 번만` : '한 곳씩 등록하고 있어요'}
             </p>
           </div>
-          {!running && <button type="button" onClick={onClose} aria-label="닫기" className="p-2 text-gray-400"><X size={18} /></button>}
+          {!running && <button type="button" onClick={onClose} aria-label="닫기" className="p-2 text-gray-500"><X size={18} /></button>}
         </div>
 
         <div className="flex-1 min-h-0 overflow-y-auto px-5">

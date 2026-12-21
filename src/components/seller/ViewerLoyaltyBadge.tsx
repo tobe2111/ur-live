@@ -81,7 +81,7 @@ export default function ViewerLoyaltyBadge({ userId, sellerId, compact = true }:
   if (compact) {
     return (
       <span
-        className={`inline-flex items-center text-[10px] px-1.5 rounded font-medium ${meta.bg} ${meta.text}`}
+        className={`inline-flex items-center text-xs px-1.5 rounded font-medium ${meta.bg} ${meta.text}`}
         title={`시청자 등급: ${VIEWER_LOYALTY_LABEL[loyalty]}`}
       >
         {meta.emoji}
@@ -91,7 +91,7 @@ export default function ViewerLoyaltyBadge({ userId, sellerId, compact = true }:
 
   return (
     <span
-      className={`inline-flex items-center gap-0.5 text-[10px] px-2 py-0.5 rounded-full font-bold ${meta.bg} ${meta.text}`}
+      className={`inline-flex items-center gap-0.5 text-xs px-2 py-0.5 rounded-full font-bold ${meta.bg} ${meta.text}`}
     >
       {meta.emoji} {VIEWER_LOYALTY_LABEL[loyalty]}
     </span>

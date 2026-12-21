@@ -107,8 +107,8 @@ export default function AgencyStorePlate({ store, staffId, initialPath, onOpenSa
         {/* 🤝 오늘 숫자 = **이 에이전시가 맡은 이용권** 몫. 매장 전체 매출이 아니라서 매출 분석(매장 전체)으로 보내지 않는다. */}
         <div className="border-b border-rule px-4 pt-4 pb-4 lg:px-5 lg:py-5">
           <div className="flex items-baseline justify-between gap-2">
-            <span className="text-[12px] font-medium text-gray-400 dark:text-gray-500">오늘 · 우리 이용권</span>
-            <span className="text-[12px] text-gray-400 dark:text-gray-500 tabular-nums">{todayLabelKST()}</span>
+            <span className="text-[12px] font-medium text-gray-500 dark:text-gray-500">오늘 · 우리 이용권</span>
+            <span className="text-[12px] text-gray-500 dark:text-gray-500 tabular-nums">{todayLabelKST()}</span>
           </div>
           <p className="mt-2 text-[28px] font-bold tabular-nums leading-none whitespace-nowrap text-gray-900 dark:text-white">
             {today ? formatNumber(today.todayRevenue) : '—'}

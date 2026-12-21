@@ -82,7 +82,7 @@ function UsageConditionsCard() {
   if (!loaded) return null
   return (
     <div className="bg-white rounded-[var(--dash-radius,16px)] border border-gray-200 p-4 space-y-2">
-      <p className="text-sm font-bold text-gray-900">매장 사용 조건 <span className="text-[11px] font-normal text-gray-400">(손님 이용권 ‘이용 안내’에 표시)</span></p>
+      <p className="text-sm font-bold text-gray-900">매장 사용 조건 <span className="text-xs font-normal text-gray-500">(손님 이용권 ‘이용 안내’에 표시)</span></p>
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
         {VOUCHER_USAGE_PRESETS.map((p) => (
           <label key={p.key} className={`flex items-center gap-2.5 p-2.5 rounded-xl border cursor-pointer ${selected.includes(p.key) ? 'border-gray-900 bg-gray-50' : 'border-gray-200'}`}>
@@ -155,7 +155,7 @@ function RedemptionModeCard() {
               onChange={() => save(o.value)} className="mt-0.5" />
             <span className="min-w-0">
               <span className="block text-[13px] font-bold text-gray-900">{o.label}</span>
-              <span className="block text-[11px] text-gray-500">{o.desc}</span>
+              <span className="block text-xs text-gray-500">{o.desc}</span>
             </span>
           </label>
         ))}
@@ -163,10 +163,10 @@ function RedemptionModeCard() {
       {mode === 'store_code' && storeCode && (
         <div className="flex items-center justify-between gap-2 bg-gray-50 rounded-xl px-3 py-2.5">
           <div>
-            <p className="text-[11px] text-gray-500">매장 확인코드 — 카운터에 붙여두세요</p>
+            <p className="text-xs text-gray-500">매장 확인코드 — 카운터에 붙여두세요</p>
             <p className="text-[22px] font-black tracking-[0.4em] text-gray-900">{storeCode}</p>
           </div>
-          <button onClick={() => save(mode, true)} disabled={saving} className="text-[11px] font-bold text-gray-500 hover:text-gray-900 disabled:opacity-50">
+          <button onClick={() => save(mode, true)} disabled={saving} className="text-xs font-bold text-gray-500 hover:text-gray-900 disabled:opacity-50">
             재발급
           </button>
         </div>

@@ -126,7 +126,7 @@ export default function AutoPayoutSection() {
           { label: t('seller.autoPayout.sentShort', { defaultValue: '지급 완료' }), value: sentShown, tone: 'text-gray-900' },
         ].map((c) => (
           <div key={c.label} className="min-w-0 rounded-[var(--dash-radius,16px)] border border-rule bg-white px-3 py-2.5">
-            <p className="truncate text-[11px] font-semibold text-gray-500">{c.label}</p>
+            <p className="truncate text-xs font-semibold text-gray-500">{c.label}</p>
             <p className={`dash-num mt-0.5 truncate text-[15px] font-extrabold leading-tight ${c.tone}`}>{formatNumber(c.value)}</p>
           </div>
         ))}
@@ -167,9 +167,9 @@ export default function AutoPayoutSection() {
           {t('seller.autoPayout.history', { defaultValue: '자동 정산 지급 내역' })}
         </p>
         {loading ? (
-          <p className="py-6 text-center text-sm text-gray-400">{t('common.loading', { defaultValue: '불러오는 중…' })}</p>
+          <p className="py-6 text-center text-sm text-gray-500">{t('common.loading', { defaultValue: '불러오는 중…' })}</p>
         ) : payouts.length === 0 ? (
-          <p className="py-6 text-center text-sm text-gray-400">
+          <p className="py-6 text-center text-sm text-gray-500">
             {t('seller.autoPayout.empty', { defaultValue: '아직 자동 정산 내역이 없습니다. 매출이 발생하면 매주 집계됩니다.' })}
           </p>
         ) : (

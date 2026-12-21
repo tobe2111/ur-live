@@ -122,12 +122,12 @@ export default function ConnectCard({ base, status, returnPath, fromMy = false, 
                 type="number" min={1} max={status.cap_max} value={cap} onChange={(e) => setCap(e.target.value)}
                 className="w-24 rounded-lg border border-gray-200 px-2 py-1 text-sm text-gray-900"
               />
-              <span className="text-sm text-gray-400">건 (최대 {status.cap_max} · 넘으면 그날은 건너뜀)</span>
+              <span className="text-sm text-gray-500">건 (최대 {status.cap_max} · 넘으면 그날은 건너뜀)</span>
               <Button variant="outline" size="sm" onClick={saveCap} disabled={busy !== null}>저장</Button>
             </div>
             <div className="mt-3 flex flex-wrap items-center gap-2 text-xs text-gray-500">
               연결 만료 예정 {status.token_expires_at ? formatKST(status.token_expires_at) : '알 수 없음'}
-              <span className="text-gray-400">(쓰는 동안 자동 연장)</span>
+              <span className="text-gray-500">(쓰는 동안 자동 연장)</span>
               {status.token_refresh_error && <span className="text-tone-bad">연장 실패: {status.token_refresh_error}</span>}
               <button onClick={refresh} disabled={busy !== null} className="inline-flex items-center gap-1 underline">
                 <RefreshCw className="h-3 w-3" /> 지금 연장

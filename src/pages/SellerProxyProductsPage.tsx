@@ -67,9 +67,9 @@ export default function SellerProxyProductsPage() {
 
         <div className="max-w-3xl mx-auto px-4 space-y-2">
           {loading ? (
-            <div className="text-center py-12 text-gray-400 text-sm">로딩 중...</div>
+            <div className="text-center py-12 text-gray-500 text-sm">로딩 중...</div>
           ) : items.length === 0 ? (
-            <div className="text-center py-16 text-gray-400 text-sm">대기 중인 대행 등록이 없습니다.</div>
+            <div className="text-center py-16 text-gray-500 text-sm">대기 중인 대행 등록이 없습니다.</div>
           ) : (
             items.map((p) => (
               <div key={p.id} className="bg-white rounded-xl border border-gray-200 p-4">
@@ -79,8 +79,8 @@ export default function SellerProxyProductsPage() {
                   )}
                   <div className="flex-1 min-w-0">
                     <p className="font-bold text-gray-900 truncate">{p.name}</p>
-                    <p className="text-sm text-gray-700">{formatWon(p.price)}{p.stock != null && <span className="text-gray-400"> · 재고 {p.stock}</span>}</p>
-                    <p className="text-xs text-gray-400 mt-0.5">
+                    <p className="text-sm text-gray-700">{formatWon(p.price)}{p.stock != null && <span className="text-gray-500"> · 재고 {p.stock}</span>}</p>
+                    <p className="text-xs text-gray-500 mt-0.5">
                       {p.category || '카테고리 없음'} · 등록자 {p.registrar_handle ? '@' + p.registrar_handle : `#${p.registered_by_user_id}`}
                     </p>
                   </div>

@@ -141,7 +141,7 @@ export function AgencyInviteLinkCard({ canManage = true }: { canManage?: boolean
                   <input id={f.id} type="number" inputMode="decimal" min={0} max={90} step={0.5} value={f.value}
                     onChange={(e) => f.set(e.target.value)} placeholder="0"
                     className="h-10 w-20 rounded-xl bg-gray-50 dark:bg-white/5 pl-3 pr-7 text-right text-[15px] text-gray-900 dark:text-white tabular-nums outline-none" />
-                  <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-[13px] text-gray-400 dark:text-gray-500">%</span>
+                  <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-[13px] text-gray-500 dark:text-gray-500">%</span>
                 </span>
               ) : (
                 <span className="text-[15px] font-medium text-gray-900 dark:text-white tabular-nums">{f.saved ? `${f.saved}%` : '정하지 않음'}</span>
@@ -206,7 +206,7 @@ function CostBreakdown({ urdealPct, feePct, budgetPct }: { urdealPct: number | n
   const b = agencyCostBreakdown(urdealPct ?? 0, feePct, budgetPct)
   const row = (label: string, value: string, note?: string) => (
     <div className="flex items-baseline gap-3 py-2">
-      <span className="min-w-0 flex-1 text-[13px] text-gray-600 dark:text-gray-300">{label}{note ? <span className="block text-[12px] text-gray-400 dark:text-gray-500">{note}</span> : null}</span>
+      <span className="min-w-0 flex-1 text-[13px] text-gray-600 dark:text-gray-300">{label}{note ? <span className="block text-[12px] text-gray-500 dark:text-gray-500">{note}</span> : null}</span>
       <span className="text-[13px] font-medium text-gray-900 dark:text-white tabular-nums">{value}</span>
     </div>
   )

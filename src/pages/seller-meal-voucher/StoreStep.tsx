@@ -170,19 +170,19 @@ export default function StoreStep({ form, update, onApplyContext, onPlaceSelect,
                     active ? 'border-brand bg-brand-tint text-brand-text'
                       : seatable(s) ? 'border-gray-200 bg-white text-gray-700 hover:border-gray-300'
                       /* 정지 — 눌러도 서버가 거부한다. 숨기지 않고 '왜 못 고르는지'를 보여준다. */
-                      : 'border-gray-200 bg-gray-50 text-gray-400'
+                      : 'border-gray-200 bg-gray-50 text-gray-500'
                   }`}
                 >
                   {switching === s.seller_id ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : active && <CheckCircle className="w-3.5 h-3.5" />}
                   <span className="max-w-[160px] truncate">{storeLabel(s)}</span>
                   {!seatable(s) && (
-                    <span className="text-[10px] font-bold text-gray-600 bg-gray-200 px-1 py-0.5 rounded">정지</span>
+                    <span className="text-xs font-bold text-gray-600 bg-gray-200 px-1 py-0.5 rounded">정지</span>
                   )}
                   {seatable(s) && s.status === 'pending' && (
-                    <span className="text-[10px] font-bold text-gray-500 bg-gray-100 px-1 py-0.5 rounded">심사 중</span>
+                    <span className="text-xs font-bold text-gray-500 bg-gray-100 px-1 py-0.5 rounded">심사 중</span>
                   )}
                   {seatable(s) && s.role === 'operator' && (
-                    <span className="text-[10px] font-bold text-tone-warn bg-tone-warn-bg px-1 py-0.5 rounded">위임</span>
+                    <span className="text-xs font-bold text-tone-warn bg-tone-warn-bg px-1 py-0.5 rounded">위임</span>
                   )}
                 </button>
               )
@@ -207,8 +207,8 @@ export default function StoreStep({ form, update, onApplyContext, onPlaceSelect,
                   <span className="truncate">{form.restaurant_name}</span>
                 </p>
                 {form.restaurant_address && <p className="text-xs text-gray-600 mt-1 truncate">{form.restaurant_address}</p>}
-                {form.restaurant_phone && <p className="text-[11px] text-gray-500 mt-0.5">{form.restaurant_phone}</p>}
-                <p className="text-[10px] text-tone-ok mt-1">{t('seller.mealVoucher.storeAutoFilled', { defaultValue: '등록된 매장 정보를 자동으로 불러왔어요' })}</p>
+                {form.restaurant_phone && <p className="text-xs text-gray-500 mt-0.5">{form.restaurant_phone}</p>}
+                <p className="text-xs text-tone-ok mt-1">{t('seller.mealVoucher.storeAutoFilled', { defaultValue: '등록된 매장 정보를 자동으로 불러왔어요' })}</p>
               </div>
               <button
                 type="button"
@@ -227,7 +227,7 @@ export default function StoreStep({ form, update, onApplyContext, onPlaceSelect,
               <div className="flex items-center justify-between mb-3">
                 <div>
                   <label className="block text-sm font-bold text-gray-900">{t('seller.mealVoucher.findOnMap')}</label>
-                  <p className="text-[11px] text-gray-500 mt-0.5">{t('seller.mealVoucher.findOnMapDesc')}</p>
+                  <p className="text-xs text-gray-500 mt-0.5">{t('seller.mealVoucher.findOnMapDesc')}</p>
                 </div>
                 {placeSelected && (
                   <div className="flex items-center gap-1 text-xs text-tone-ok shrink-0">
@@ -256,7 +256,7 @@ export default function StoreStep({ form, update, onApplyContext, onPlaceSelect,
             <div className={`flex items-center justify-between rounded-lg px-3 py-2.5 border ${
               storeRequired ? 'bg-white border-rule' : 'bg-white border-rule'
             }`}>
-              <p className="text-[11px] text-gray-700 leading-snug">
+              <p className="text-xs text-gray-700 leading-snug">
                 {storeRequired
                   ? (placeSelected
                     ? t('seller.mealVoucher.registerStoreRequired', { defaultValue: '매장 등록이 필수예요 — [매장 등록]을 완료해야 다음 단계로 갈 수 있어요' })
@@ -271,7 +271,7 @@ export default function StoreStep({ form, update, onApplyContext, onPlaceSelect,
                 type="button"
                 onClick={() => setRegistering(true)}
                 disabled={!form.restaurant_name}
-                className="shrink-0 ml-2 px-3 py-1.5 rounded-lg bg-brand-tint text-brand-text text-[11px] font-bold disabled:opacity-40"
+                className="shrink-0 ml-2 px-3 py-1.5 rounded-lg bg-brand-tint text-brand-text text-xs font-bold disabled:opacity-40"
               >
                 {t('seller.mealVoucher.registerStore', { defaultValue: '매장 등록' })}
               </button>
@@ -308,7 +308,7 @@ export default function StoreStep({ form, update, onApplyContext, onPlaceSelect,
               </button>
             </div>
             {form.restaurant_lat && form.restaurant_lng && (
-              <p className="text-[10px] text-tone-ok mt-1">
+              <p className="text-xs text-tone-ok mt-1">
                 {t('seller.mealVoucher.coordinates')}: {Number(form.restaurant_lat).toFixed(6)}, {Number(form.restaurant_lng).toFixed(6)} ({t('seller.mealVoucher.shownOnMap')})
               </p>
             )}
@@ -326,7 +326,7 @@ export default function StoreStep({ form, update, onApplyContext, onPlaceSelect,
             </div>
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-1">
-                {t('seller.mealVoucher.storeVerifyPin')} <span className="text-xs text-gray-400">(선택)</span>
+                {t('seller.mealVoucher.storeVerifyPin')} <span className="text-xs text-gray-500">(선택)</span>
               </label>
               <input
                 value={form.store_verify_pin}
@@ -334,7 +334,7 @@ export default function StoreStep({ form, update, onApplyContext, onPlaceSelect,
                 placeholder={t('seller.mealVoucher.pinPlaceholder')}
                 className="w-full px-3 py-2.5 border border-gray-300 rounded-lg text-sm text-gray-900 focus:border-brand focus:outline-none"
               />
-              <p className="text-[10px] text-gray-400 mt-1">
+              <p className="text-xs text-gray-500 mt-1">
                 {t('seller.mealVoucher.pinHint', { defaultValue: '식당 전화번호를 입력하시면 사장님께 통계 페이지 링크가 알림톡으로 자동 발송됩니다 (PIN 불필요).' })}
               </p>
             </div>

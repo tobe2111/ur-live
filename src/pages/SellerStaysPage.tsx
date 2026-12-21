@@ -99,12 +99,12 @@ export default function SellerStaysPage() {
                     </div>
                   )}
                   {!s.is_active && (
-                    <div className="absolute top-2 left-2 px-2 py-0.5 bg-gray-900/80 text-white text-[10px] font-bold rounded">
+                    <div className="absolute top-2 left-2 px-2 py-0.5 bg-gray-900/80 text-white text-xs font-bold rounded">
                       비활성
                     </div>
                   )}
                   {s.property_type && (
-                    <div className="absolute top-2 right-2 px-2 py-0.5 bg-white/90 text-gray-900 text-[10px] font-semibold rounded">
+                    <div className="absolute top-2 right-2 px-2 py-0.5 bg-white/90 text-gray-900 text-xs font-semibold rounded">
                       {PROPERTY_TYPE_LABELS[s.property_type] || s.property_type}
                     </div>
                   )}

@@ -44,7 +44,7 @@ export default function StoreChannelRequired({ onDone }: { onDone: (channel: Cha
     <button type="button" onClick={() => setPicked(key)} aria-pressed={picked === key}
       className={`p-3 rounded-xl border text-left transition ${picked === key ? 'border-brand bg-[#EAF1FE]' : 'border-gray-200 hover:bg-gray-50'}`}>
       <p className="text-sm font-bold text-gray-900">{title}</p>
-      <p className="text-[11px] text-gray-500 mt-0.5">{hint}</p>
+      <p className="text-xs text-gray-500 mt-0.5">{hint}</p>
     </button>
   )
 
@@ -53,7 +53,7 @@ export default function StoreChannelRequired({ onDone }: { onDone: (channel: Cha
       <p className="text-sm font-bold text-gray-900">
         {t('seller.mealVoucher.channelRequiredTitle', { defaultValue: '이 매장, 누가 운영하나요?' })}
       </p>
-      <p className="text-[11px] text-gray-500 mt-0.5 mb-2.5">
+      <p className="text-xs text-gray-500 mt-0.5 mb-2.5">
         {t('seller.mealVoucher.channelRequiredHint', { defaultValue: '이용권을 등록하려면 한 번만 골라주세요. 정산 방식이 여기에 따라 정해져요.' })}
       </p>
       <div className="grid grid-cols-2 gap-2">

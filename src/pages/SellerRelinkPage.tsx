@@ -70,7 +70,7 @@ export default function SellerRelinkPage() {
         <div className="flex items-center gap-2.5 mb-4">
           {hasConsumer
             ? <CheckCircle2 className="w-5 h-5 text-tone-ok shrink-0" />
-            : <span className="w-5 h-5 rounded-full bg-brand text-white text-[11px] font-extrabold flex items-center justify-center shrink-0">1</span>}
+            : <span className="w-5 h-5 rounded-full bg-brand text-white text-xs font-extrabold flex items-center justify-center shrink-0">1</span>}
           <p className="text-[14px] font-bold text-[#16181C] flex-1">{t('seller.relink.step1', { defaultValue: '새 카카오 계정으로 로그인' })}</p>
           {!hasConsumer && (
             <button onClick={() => navigate('/login?returnUrl=' + encodeURIComponent('/seller/relink'))}
@@ -83,7 +83,7 @@ export default function SellerRelinkPage() {
         {/* STEP 2 — 기존 셀러 자격 확인 */}
         <form onSubmit={submit} className={hasConsumer ? '' : 'opacity-40 pointer-events-none'}>
           <div className="flex items-center gap-2.5 mb-3">
-            <span className="w-5 h-5 rounded-full bg-brand text-white text-[11px] font-extrabold flex items-center justify-center shrink-0">2</span>
+            <span className="w-5 h-5 rounded-full bg-brand text-white text-xs font-extrabold flex items-center justify-center shrink-0">2</span>
             <p className="text-[14px] font-bold text-[#16181C]">{t('seller.relink.step2', { defaultValue: '기존 셀러 계정 확인' })}</p>
           </div>
           <div className="space-y-2.5">

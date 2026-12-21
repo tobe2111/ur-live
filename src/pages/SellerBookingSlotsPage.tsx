@@ -105,9 +105,9 @@ export default function SellerBookingSlotsPage() {
         <div className="bg-white rounded-xl border border-gray-200 p-4">
           <h2 className="text-sm font-bold text-gray-900 mb-3">등록된 슬롯 ({slots.length}개)</h2>
           {loading ? (
-            <p className="text-xs text-gray-400 py-6 text-center">불러오는 중...</p>
+            <p className="text-xs text-gray-500 py-6 text-center">불러오는 중...</p>
           ) : slots.length === 0 ? (
-            <p className="text-xs text-gray-400 py-6 text-center">아직 등록된 슬롯이 없습니다.</p>
+            <p className="text-xs text-gray-500 py-6 text-center">아직 등록된 슬롯이 없습니다.</p>
           ) : (
             <div className="space-y-2">
               {slots.map(s => (
@@ -119,7 +119,7 @@ export default function SellerBookingSlotsPage() {
                     <span className="font-mono text-gray-900">{s.start_time} ~ {s.end_time}</span>
                     <span className="text-xs text-gray-500">동시 {s.capacity}명</span>
                   </div>
-                  <button onClick={() => remove(s.id)} className="text-gray-400 hover:text-tone-bad">
+                  <button onClick={() => remove(s.id)} className="text-gray-500 hover:text-tone-bad">
                     <Trash2 className="w-4 h-4" />
                   </button>
                 </div>
@@ -147,7 +147,7 @@ export default function SellerBookingSlotsPage() {
                   onChange={e => setNewSlots(arr => arr.map((x, j) => j === i ? { ...x, start_time: e.target.value } : x))}
                   className="px-2 py-1.5 border border-gray-200 rounded text-sm text-gray-900 bg-white w-28"
                 />
-                <span className="text-gray-400">~</span>
+                <span className="text-gray-500">~</span>
                 <DateInput
                   type="time"
                   value={s.end_time}
@@ -165,7 +165,7 @@ export default function SellerBookingSlotsPage() {
                 />
                 <span className="text-xs text-gray-500">명</span>
                 {newSlots.length > 1 && (
-                  <button onClick={() => setNewSlots(arr => arr.filter((_, j) => j !== i))} className="text-gray-400 hover:text-tone-bad ml-auto">
+                  <button onClick={() => setNewSlots(arr => arr.filter((_, j) => j !== i))} className="text-gray-500 hover:text-tone-bad ml-auto">
                     <Trash2 className="w-4 h-4" />
                   </button>
                 )}

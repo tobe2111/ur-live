@@ -264,25 +264,25 @@ export default function SellerStaysBookingsPage({ embedded = false }: { embedded
                         <td className="px-3 py-3 text-gray-700">
                           {/* 먼저 판매 숙박권은 날짜가 없다(빈 값) — 사용 처리할 때 사장님이 날짜를 적는다 */}
                           {b.check_in_date ? `${b.check_in_date} ~ ${b.check_out_date}` : '날짜 미정 · 숙박권'}
-                          <span className="text-gray-400 ml-1">({b.nights}박)</span>
+                          <span className="text-gray-500 ml-1">({b.nights}박)</span>
                         </td>
                         <td className="px-3 py-3">
                           <p className="font-medium text-gray-900">{b.guest_name}</p>
-                          <p className="text-[10px] text-gray-500 flex items-center gap-1 mt-0.5">
+                          <p className="text-xs text-gray-500 flex items-center gap-1 mt-0.5">
                             <Phone className="w-2.5 h-2.5" />{b.guest_phone}
                           </p>
                           {b.check_in_code && (
-                            <p className="text-[10px] text-gray-700 font-mono mt-0.5">{b.check_in_code}</p>
+                            <p className="text-xs text-gray-700 font-mono mt-0.5">{b.check_in_code}</p>
                           )}
                         </td>
                         <td className="px-3 py-3 text-gray-700 text-center">{b.guest_count}명</td>
                         <td className="px-3 py-3 font-bold text-gray-900">₩{formatNumber(b.total_amount)}</td>
                         <td className="px-3 py-3">
-                          <span className={`inline-flex px-2 py-0.5 text-[10px] font-semibold rounded-full ${status.color}`}>
+                          <span className={`inline-flex px-2 py-0.5 text-xs font-semibold rounded-full ${status.color}`}>
                             {status.label}
                           </span>
                           {b.special_request && (
-                            <p className="text-[10px] text-tone-warn mt-1 max-w-[200px] truncate" title={b.special_request}>
+                            <p className="text-xs text-tone-warn mt-1 max-w-[200px] truncate" title={b.special_request}>
                               {b.special_request}
                             </p>
                           )}
@@ -296,7 +296,7 @@ export default function SellerStaysBookingsPage({ embedded = false }: { embedded
                               </button>
                             )}
                             {b.sale_mode === 'voucher' && b.voucher_used_at && (
-                              <span className="text-[10px] text-gray-700 font-semibold">사용 완료</span>
+                              <span className="text-xs text-gray-700 font-semibold">사용 완료</span>
                             )}
                             {/* date 모드 또는 voucher 사용 전 — 일반 체크인/체크아웃/노쇼 */}
                             {b.sale_mode !== 'voucher' && b.status === 'confirmed' && (
@@ -315,10 +315,10 @@ export default function SellerStaysBookingsPage({ embedded = false }: { embedded
                               </button>
                             )}
                             {b.sale_mode !== 'voucher' && b.status === 'checked_out' && (
-                              <span className="text-[10px] text-gray-700 font-semibold">완료</span>
+                              <span className="text-xs text-gray-700 font-semibold">완료</span>
                             )}
                             {(b.status === 'confirmed' || b.status === 'pending') && !b.voucher_used_at && (
-                              <button onClick={() => cancelBooking(b)} data-stay-seller-cancel className="px-2 py-1 rounded text-[11px] text-tone-bad hover:bg-gray-100" title="매장 사정으로 취소 (손님 전액 환불)">
+                              <button onClick={() => cancelBooking(b)} data-stay-seller-cancel className="px-2 py-1 rounded text-xs text-tone-bad hover:bg-gray-100" title="매장 사정으로 취소 (손님 전액 환불)">
                                 취소
                               </button>
                             )}
@@ -339,7 +339,7 @@ export default function SellerStaysBookingsPage({ embedded = false }: { embedded
             <CheckCircle className="w-5 h-5 text-tone-ok" />
             <div className="flex-1">
               <p className="text-xs font-bold text-gray-900">평균 평점</p>
-              <p className="text-[11px] text-gray-500">{kpi.review_count}개 리뷰</p>
+              <p className="text-xs text-gray-500">{kpi.review_count}개 리뷰</p>
             </div>
             <p className="text-xl font-extrabold text-tone-warn">{kpi.avg_rating.toFixed(1)}<span className="text-xs">/5.0</span></p>
           </div>
@@ -353,11 +353,11 @@ function KpiCard({ label, value, sub, color, icon }: { label: string; value: str
   return (
     <div className="bg-white rounded-xl p-3 sm:p-4 border border-gray-100">
       <div className="flex items-center justify-between mb-2">
-        <span className="text-[10px] sm:text-xs font-medium text-gray-500">{label}</span>
+        <span className="text-xs sm:text-xs font-medium text-gray-500">{label}</span>
         <div className={`w-7 h-7 sm:w-8 sm:h-8 rounded-lg ${color} flex items-center justify-center`}>{icon}</div>
       </div>
       <p className="text-lg sm:text-xl font-extrabold text-gray-900">{value}</p>
-      {sub && <p className="text-[10px] text-gray-400 mt-0.5">{sub}</p>}
+      {sub && <p className="text-xs text-gray-500 mt-0.5">{sub}</p>}
     </div>
   )
 }

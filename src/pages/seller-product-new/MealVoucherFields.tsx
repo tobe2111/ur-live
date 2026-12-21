@@ -49,7 +49,7 @@ export default function MealVoucherFields({ onChange }: Props) {
         <label className="block text-sm font-medium text-gray-700 mb-1">{t('seller.products.storeVerifyPin')} *</label>
         <input name="store_verify_pin" onChange={onChange} placeholder={t('seller.products.storeVerifyPinPlaceholder')}
           className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm text-gray-900" />
-        <p className="text-xs text-gray-400 mt-1">{t('seller.products.storeVerifyPinDesc')}</p>
+        <p className="text-xs text-gray-500 mt-1">{t('seller.products.storeVerifyPinDesc')}</p>
       </div>
     </div>
   )

@@ -167,7 +167,7 @@ export default function SellerProspectsPage() {
         {/* 목록 */}
         <div className="max-w-3xl mx-auto px-4 space-y-2">
           {loading ? (
-            <div className="text-center py-12 text-gray-400 text-sm">로딩 중...</div>
+            <div className="text-center py-12 text-gray-500 text-sm">로딩 중...</div>
           ) : prospects.length === 0 ? (
             <div className="text-center py-16">
               <Handshake className="mx-auto mb-3 h-10 w-10 text-gray-300" />
@@ -183,18 +183,18 @@ export default function SellerProspectsPage() {
                       <h3 className="text-sm font-bold text-gray-900 truncate">
                         {p.store_name || '(매장명 없음)'}
                       </h3>
-                      <p className="text-[11px] text-gray-500 mt-0.5">
+                      <p className="text-xs text-gray-500 mt-0.5">
                         {p.contact_name && <span>{p.contact_name} · </span>}
                         {p.contact_phone || p.contact_email}
                       </p>
                     </div>
-                    <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${meta.color}`}>{meta.label}</span>
+                    <span className={`text-xs font-bold px-2 py-0.5 rounded-full ${meta.color}`}>{meta.label}</span>
                   </div>
                   {p.business_address && (
-                    <p className="text-[11px] text-gray-500 mt-1">{p.business_address}</p>
+                    <p className="text-xs text-gray-500 mt-1">{p.business_address}</p>
                   )}
                   {p.status === 'converted' && (
-                    <div className="mt-2 pt-2 border-t border-gray-100 text-[11px] text-gray-600">
+                    <div className="mt-2 pt-2 border-t border-gray-100 text-xs text-gray-600">
                       {p.first_sale_at ? (
                         <span className="text-tone-ok font-bold">첫 매출 발생. 커미션 활성</span>
                       ) : (
@@ -204,20 +204,20 @@ export default function SellerProspectsPage() {
                   )}
                   {p.status === 'visiting' && (
                     <div className="mt-2 flex items-center justify-between gap-2">
-                      <span className="text-[10px] text-gray-400">
+                      <span className="text-xs text-gray-500">
                         만료: {p.expires_at ? formatKSTDate(p.expires_at) : '없음'}
                       </span>
                       <div className="flex items-center gap-3">
                         {/* 🏁 2026-07-02 대리 등록: 사장님은 이 링크로 카카오 로그인+확인만 — 정보 재입력 0 */}
                         <button
                           onClick={() => copyInviteLink(p.id)}
-                          className="text-[10px] font-bold text-brand-text hover:underline"
+                          className="text-xs font-bold text-brand-text hover:underline"
                         >
                           가입 링크 복사
                         </button>
                         <button
                           onClick={() => remove(p.id)}
-                          className="text-[10px] text-brand-text hover:underline"
+                          className="text-xs text-brand-text hover:underline"
                         >
                           회수
                         </button>
@@ -299,8 +299,8 @@ export default function SellerProspectsPage() {
                 {form.proof_image_url && (
                   <img src={form.proof_image_url} alt="증빙" className="mt-2 w-full h-32 object-cover rounded-lg" />
                 )}
-                {uploadingProof && <p className="text-[11px] text-gray-400 mt-1">업로드 중...</p>}
-                <p className="text-[11px] text-gray-500 mt-1">매장 간판 또는 명함 사진 — admin 검증 시 commission lock-in 가속</p>
+                {uploadingProof && <p className="text-xs text-gray-500 mt-1">업로드 중...</p>}
+                <p className="text-xs text-gray-500 mt-1">매장 간판 또는 명함 사진 — admin 검증 시 commission lock-in 가속</p>
               </div>
               <div className="flex gap-2 pt-2">
                 <button

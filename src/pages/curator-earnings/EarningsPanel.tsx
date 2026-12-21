@@ -151,7 +151,7 @@ export default function EarningsPanel({ stats, info, onWithdraw }: {
             />
           ))}
         </div>
-        <div className="flex justify-between text-[12px] text-gray-400 dark:text-gray-500 mt-2">
+        <div className="flex justify-between text-[12px] text-gray-500 dark:text-gray-500 mt-2">
           <span>{startLabel(slots[0]?.date)}</span>
           <span>{today && today.amount > 0 ? `오늘 ${formatWon(today.amount)}` : '오늘'}</span>
         </div>
@@ -168,7 +168,7 @@ export default function EarningsPanel({ stats, info, onWithdraw }: {
             {info.history.slice(0, 3).map((h) => (
               <div key={h.id} className="flex items-center justify-between text-[12px]">
                 <span className="text-gray-500 dark:text-gray-400 truncate">
-                  {formatWon(h.amount)} <span className="text-gray-400 dark:text-gray-500">{h.bank_name}</span>
+                  {formatWon(h.amount)} <span className="text-gray-500 dark:text-gray-500">{h.bank_name}</span>
                 </span>
                 <span className="shrink-0 font-bold text-gray-500 dark:text-gray-400">{WITHDRAW_LABEL[h.status] ?? h.status}</span>
               </div>

@@ -57,7 +57,7 @@ export default function ImageField({ label, hint, value, onChange, aspect = 'wid
   return (
     <div>
       <label className="mb-1 block text-xs font-bold text-gray-700">{label}</label>
-      {hint && <p className="mb-1.5 text-[11px] text-gray-500">{hint}</p>}
+      {hint && <p className="mb-1.5 text-xs text-gray-500">{hint}</p>}
       <div className="flex items-center gap-3">
         {value ? (
           <div className="relative shrink-0">

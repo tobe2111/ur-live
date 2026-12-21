@@ -26,7 +26,7 @@ export default function ManualPlaceForm({ onDone, onCancel }: {
         <input value={name} onChange={(e) => setName(e.target.value)} maxLength={100} autoFocus placeholder="예: 달빛한스푼" className={input} />
       </label>
       <label className="block">
-        <span className="block text-[12px] font-bold text-gray-700 mb-1">주소 <span className="font-normal text-gray-400">(선택)</span></span>
+        <span className="block text-[12px] font-bold text-gray-700 mb-1">주소 <span className="font-normal text-gray-500">(선택)</span></span>
         <input value={address} onChange={(e) => setAddress(e.target.value)} maxLength={200} placeholder="도로명 주소" className={input} />
       </label>
       <p className="text-[12px] text-gray-500 leading-relaxed">지도에 없는 가게는 핀이 바로 뜨지 않아요. 카카오맵에 등록되면 업체 정보에서 다시 고를 수 있어요.</p>

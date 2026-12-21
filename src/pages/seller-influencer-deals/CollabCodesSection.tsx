@@ -80,12 +80,12 @@ export default function CollabCodesSection({ headers }: { headers: Record<string
   return (
     <div className="rounded-[var(--dash-radius,16px)] border border-gray-200 bg-white">
       <div className="flex items-center justify-between border-b border-gray-100 px-4 py-3">
-        <h2 className="flex items-center gap-1.5 text-sm font-bold text-gray-900"><KeyRound className="h-4 w-4 text-gray-500" /> 협업 코드 <span className="text-gray-400">{live.length}</span></h2>
+        <h2 className="flex items-center gap-1.5 text-sm font-bold text-gray-900"><KeyRound className="h-4 w-4 text-gray-500" /> 협업 코드 <span className="text-gray-500">{live.length}</span></h2>
         <button type="button" onClick={() => setOpen((v) => !v)} className="ur-btn ur-btn-sm ur-btn-primary inline-flex items-center gap-1">
           <Plus className="h-3 w-3" /> {open ? '닫기' : '코드 만들기'}
         </button>
       </div>
-      <p className="px-4 pt-3 text-[11px] leading-relaxed text-gray-600">
+      <p className="px-4 pt-3 text-xs leading-relaxed text-gray-600">
         인플루언서에게 코드나 링크를 보내세요. 넣는 순간 이 매장과의 협업이 시작되고, 그 사람 링크로 팔린 이용권마다 정한 % 가 적립돼요.
         {cap != null && <> 이 매장의 커미션 상한은 <b className="text-gray-900">{cap}%</b> 예요.</>}
       </p>
@@ -94,26 +94,26 @@ export default function CollabCodesSection({ headers }: { headers: Record<string
         <div className="mx-4 mt-3 space-y-3 rounded-xl border border-gray-200 bg-gray-50 p-3">
           <div className="grid grid-cols-2 gap-2">
             <label className="block">
-              <span className="mb-1 block text-[11px] font-bold text-gray-700">커미션 %</span>
+              <span className="mb-1 block text-xs font-bold text-gray-700">커미션 %</span>
               <input type="number" step="0.5" min="0.5" max={cap ?? 90} value={form.commission_pct}
                 onChange={(e) => setForm((f) => ({ ...f, commission_pct: e.target.value }))}
                 className="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900" />
             </label>
             <label className="block">
-              <span className="mb-1 block text-[11px] font-bold text-gray-700">라벨 <span className="font-normal text-gray-400">(선택)</span></span>
+              <span className="mb-1 block text-xs font-bold text-gray-700">라벨 <span className="font-normal text-gray-500">(선택)</span></span>
               <input value={form.label} maxLength={40} placeholder="예: 유튜버용 · 9월 캠페인"
                 onChange={(e) => setForm((f) => ({ ...f, label: e.target.value }))}
                 className="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 placeholder:text-gray-400" />
             </label>
             <label className="block">
-              <span className="mb-1 block text-[11px] font-bold text-gray-700">사용 횟수 상한 <span className="font-normal text-gray-400">(선택)</span></span>
+              <span className="mb-1 block text-xs font-bold text-gray-700">사용 횟수 상한 <span className="font-normal text-gray-500">(선택)</span></span>
               <input type="number" min="1" value={form.max_uses} placeholder="비우면 무제한"
                 onChange={(e) => setForm((f) => ({ ...f, max_uses: e.target.value }))}
                 className="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 placeholder:text-gray-400" />
             </label>
             <label className="flex items-start gap-2 pt-5">
               <input type="checkbox" checked={form.requires_approval} onChange={(e) => setForm((f) => ({ ...f, requires_approval: e.target.checked }))} className="mt-0.5 h-4 w-4" />
-              <span className="text-[11px] leading-snug text-gray-700"><b>내가 승인해야 시작</b><br />체크하면 넣은 사람이 '대기'로 들어오고, 아래 딜 목록에서 수락해야 활성돼요.</span>
+              <span className="text-xs leading-snug text-gray-700"><b>내가 승인해야 시작</b><br />체크하면 넣은 사람이 '대기'로 들어오고, 아래 딜 목록에서 수락해야 활성돼요.</span>
             </label>
           </div>
           <button type="button" onClick={create} disabled={busy} className="ur-btn ur-btn-md ur-btn-primary w-full disabled:opacity-50">
@@ -125,21 +125,21 @@ export default function CollabCodesSection({ headers }: { headers: Record<string
       {loading ? (
         <div className="flex justify-center p-6"><Loader2 className="h-5 w-5 animate-spin text-gray-400" /></div>
       ) : live.length === 0 ? (
-        <p className="px-4 py-6 text-center text-xs text-gray-400">아직 코드가 없어요. 위에서 하나 만들어 보내 보세요.</p>
+        <p className="px-4 py-6 text-center text-xs text-gray-500">아직 코드가 없어요. 위에서 하나 만들어 보내 보세요.</p>
       ) : (
         <ul className="mt-3 divide-y divide-gray-100">
           {live.map((c) => (
             <li key={c.code} className="flex flex-wrap items-center gap-2 px-4 py-3">
               <div className="min-w-[160px] flex-1">
                 <p className="font-mono text-[15px] font-bold tracking-wider text-gray-900">{c.display}</p>
-                <p className="mt-0.5 text-[11px] text-gray-500">
+                <p className="mt-0.5 text-xs text-gray-500">
                   {c.commission_pct}%{c.requires_approval ? ' · 승인 필요' : ' · 즉시 활성'}{c.label ? ` · ${c.label}` : ''}
                   {' · '}사용 {c.use_count}{c.max_uses ? `/${c.max_uses}` : ''}회 · {formatKSTDate(c.created_at)}
                 </p>
               </div>
-              <button type="button" onClick={() => copy(c.display, '코드')} className="inline-flex items-center gap-1 rounded-full border border-gray-200 px-2.5 py-1 text-[11px] font-bold text-gray-700 hover:bg-gray-50"><Copy className="h-3 w-3" /> 코드</button>
-              <button type="button" onClick={() => copy(c.join_url, '링크')} className="inline-flex items-center gap-1 rounded-full border border-gray-200 px-2.5 py-1 text-[11px] font-bold text-gray-700 hover:bg-gray-50"><Copy className="h-3 w-3" /> 링크</button>
-              <button type="button" onClick={() => revoke(c)} className="inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-bold text-tone-bad hover:bg-gray-100"><Ban className="h-3 w-3" /> 회수</button>
+              <button type="button" onClick={() => copy(c.display, '코드')} className="inline-flex items-center gap-1 rounded-full border border-gray-200 px-2.5 py-1 text-xs font-bold text-gray-700 hover:bg-gray-50"><Copy className="h-3 w-3" /> 코드</button>
+              <button type="button" onClick={() => copy(c.join_url, '링크')} className="inline-flex items-center gap-1 rounded-full border border-gray-200 px-2.5 py-1 text-xs font-bold text-gray-700 hover:bg-gray-50"><Copy className="h-3 w-3" /> 링크</button>
+              <button type="button" onClick={() => revoke(c)} className="inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-bold text-tone-bad hover:bg-gray-100"><Ban className="h-3 w-3" /> 회수</button>
             </li>
           ))}
         </ul>

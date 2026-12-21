@@ -61,7 +61,7 @@ export default function BookingModeSection({ form, update }: {
               <DateInput type="time" value={s.start_time} onChange={(e) => patch(i, { start_time: e.target.value })} className={INPUT} aria-label="시작" />
               <DateInput type="time" value={s.end_time} onChange={(e) => patch(i, { end_time: e.target.value })} className={INPUT} aria-label="끝" />
               <input inputMode="numeric" value={s.capacity || ''} onChange={(e) => patch(i, { capacity: Math.max(0, Math.floor(Number(e.target.value) || 0)) })} className="w-16 px-2 py-2.5 border border-gray-300 rounded-lg text-sm text-gray-900" aria-label="받는 인원" />
-              <button type="button" aria-label="시간 빼기" onClick={() => update('time_slots', slots.filter((_, j) => j !== i))} className="p-2 text-gray-400 hover:text-tone-bad"><Trash2 className="w-4 h-4" /></button>
+              <button type="button" aria-label="시간 빼기" onClick={() => update('time_slots', slots.filter((_, j) => j !== i))} className="p-2 text-gray-500 hover:text-tone-bad"><Trash2 className="w-4 h-4" /></button>
             </div>
           ))}
           <button type="button" onClick={() => update('time_slots', [...slots, { day_of_week: 6, start_time: '10:00', end_time: '11:00', capacity: 1 }])}

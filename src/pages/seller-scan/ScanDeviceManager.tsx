@@ -94,13 +94,13 @@ export default function ScanDeviceManager() {
             <li key={d.id} className="flex items-center justify-between gap-2 py-2.5">
               <div className="min-w-0">
                 <p className="text-[13px] font-bold text-gray-900 truncate">{d.name}</p>
-                <p className="text-[11px] text-gray-400">
+                <p className="text-xs text-gray-500">
                   {d.last_used_at
                     ? t('seller.scanDevices.lastUsed', { defaultValue: '마지막 사용' }) + ' ' + d.last_used_at.slice(0, 16)
                     : t('seller.scanDevices.neverUsed', { defaultValue: '아직 사용 전' })}
                 </p>
               </div>
-              <button onClick={() => revoke(d.id)} className="flex items-center gap-1 text-[12px] font-bold text-gray-400 hover:text-brand shrink-0">
+              <button onClick={() => revoke(d.id)} className="flex items-center gap-1 text-[12px] font-bold text-gray-500 hover:text-brand shrink-0">
                 <XCircle className="w-3.5 h-3.5" /> {t('seller.scanDevices.revoke', { defaultValue: '회수' })}
               </button>
             </li>

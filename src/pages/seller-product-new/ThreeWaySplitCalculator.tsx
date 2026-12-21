@@ -47,7 +47,7 @@ export default function ThreeWaySplitCalculator({
     <div className="rounded-xl border border-gray-200 bg-gray-50 p-4 space-y-4">
       <div className="flex items-center justify-between">
         <p className="text-sm font-bold text-gray-900">공구 3분할 계산기</p>
-        <span className="text-[11px] text-gray-400">정가 {formatNumber(orig)}원 기준 · 건당</span>
+        <span className="text-xs text-gray-500">정가 {formatNumber(orig)}원 기준 · 건당</span>
       </div>
 
       {/* 할인율 슬라이더 */}
@@ -70,14 +70,14 @@ export default function ThreeWaySplitCalculator({
         <input type="range" min={0} max={50} step={1} value={promoPct}
           onChange={e => onPromoChange(Number(e.target.value))}
           className="w-full accent-emerald-600" />
-        <p className="text-[11px] text-gray-500 mt-1">{guide.label} 권장 {guide.min}~{guide.max}% · {guide.note}</p>
+        <p className="text-xs text-gray-500 mt-1">{guide.label} 권장 {guide.min}~{guide.max}% · {guide.note}</p>
         {belowGuide && (
-          <p className="text-[11px] text-tone-warn bg-tone-warn-bg rounded-lg px-2.5 py-1.5 mt-1.5">
+          <p className="text-xs text-tone-warn bg-tone-warn-bg rounded-lg px-2.5 py-1.5 mt-1.5">
             이 소개비 수준({promoPct}%)에서는 인플루언서 참여가 저조할 수 있습니다. (권장 {guide.min}% 이상)
           </p>
         )}
         {capacityVertical && (
-          <p className="text-[11px] text-tone-ok mt-1">
+          <p className="text-xs text-tone-ok mt-1">
             {guide.label}는 빈 자리를 채우는 것이라 높은 소개비도 남습니다(한계비용 낮음).
           </p>
         )}
@@ -96,7 +96,7 @@ export default function ThreeWaySplitCalculator({
             <SplitRow color="bg-gray-400" label="유어딜 수수료 (5%)" value={b.platform} />
             <SplitRow color="bg-gray-900" label="매장 실수령" value={b.ownerNet} strong />
           </div>
-          <p className="text-[11px] text-gray-500 mt-2.5 leading-relaxed">
+          <p className="text-xs text-gray-500 mt-2.5 leading-relaxed">
             소비자 <strong className="text-gray-700">{formatNumber(consumer)}원</strong> 결제 시:
             추천 판매 1건당 인플루언서에게 <strong className="text-tone-ok">{formatNumber(b.promo)}원</strong> 지급 ·
             소개비는 소비자 결제액에 추가되지 않고 매장 몫에서 나갑니다.

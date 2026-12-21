@@ -96,7 +96,7 @@ export default function InfluencerPicker({
           <p className="text-xs font-medium text-gray-700">
             {q || cat ? '조건에 맞는 소개 파트너가 없습니다' : '아직 공개된 소개 파트너가 없습니다'}
           </p>
-          <p className="mt-1 text-[11px] leading-relaxed text-gray-500">
+          <p className="mt-1 text-xs leading-relaxed text-gray-500">
             소개 파트너가 본인 프로필을 공개해야 여기에 나타납니다.<br />
             아는 분이 있다면 유어딜 가입 후 <b>마이 → 소개자 프로필 공개</b>를 안내해 주세요.
           </p>
@@ -119,13 +119,13 @@ export default function InfluencerPicker({
                   <div className="min-w-0 flex-1">
                     <div className="flex items-center gap-1.5">
                       <span className="truncate text-sm font-bold text-gray-900">{r.name || r.handle || '소개 파트너'}</span>
-                      {r.handle && <span className="shrink-0 text-[11px] text-gray-400">@{r.handle}</span>}
+                      {r.handle && <span className="shrink-0 text-xs text-gray-500">@{r.handle}</span>}
                       {r.has_deal && (
-                        <span className="shrink-0 rounded bg-tone-ok-bg px-1.5 py-0.5 text-[10px] font-bold text-tone-ok">진행 중</span>
+                        <span className="shrink-0 rounded bg-tone-ok-bg px-1.5 py-0.5 text-xs font-bold text-tone-ok">진행 중</span>
                       )}
                     </div>
-                    {r.intro && <p className="truncate text-[11px] text-gray-600">{r.intro}</p>}
-                    <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[10px] text-gray-500">
+                    {r.intro && <p className="truncate text-xs text-gray-600">{r.intro}</p>}
+                    <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-gray-500">
                       {r.followers > 0 && <span className="font-medium">팔로워 {formatNumber(r.followers)}</span>}
                       {r.categories.slice(0, 3).map((k) => <span key={k}>{CAT_LABEL[k] || k}</span>)}
                       {r.regions.slice(0, 2).map((v) => <span key={v}>{v}</span>)}
@@ -136,7 +136,7 @@ export default function InfluencerPicker({
                           <a
                             key={i} href={c.url} target="_blank" rel="noopener noreferrer nofollow"
                             onClick={(e) => e.stopPropagation()}
-                            className="inline-flex items-center gap-0.5 text-[10px] font-medium text-brand-text hover:underline"
+                            className="inline-flex items-center gap-0.5 text-xs font-medium text-brand-text hover:underline"
                           >
                             {KIND_LABEL[c.kind] || c.kind}<ExternalLink className="h-2.5 w-2.5" />
                           </a>

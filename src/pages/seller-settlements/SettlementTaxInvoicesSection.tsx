@@ -110,7 +110,7 @@ export default function SettlementTaxInvoicesSection() {
                   <td className="px-4 py-3 text-right text-gray-500 hidden sm:table-cell">{formatWon(inv.vat_amount)}</td>
                   <td className="px-4 py-3 text-right font-semibold text-gray-900">{formatWon(inv.total_amount)}</td>
                   <td className="px-4 py-3 text-center">
-                    <span className={`inline-block px-2 py-0.5 rounded-full text-[11px] font-medium ${st.cls}`}>{st.label}</span>
+                    <span className={`inline-block px-2 py-0.5 rounded-full text-xs font-medium ${st.cls}`}>{st.label}</span>
                   </td>
                   <td className="px-4 py-3 text-right">
                     {APPROVABLE.has(inv.status) ? (
@@ -123,7 +123,7 @@ export default function SettlementTaxInvoicesSection() {
                         {approving === inv.id ? t('common.processing', { defaultValue: '처리 중…' }) : t('seller.taxinv.approve', { defaultValue: '승인' })}
                       </button>
                     ) : (
-                      <span className="text-xs text-gray-400">{inv.nts_confirm_num ? `#${inv.nts_confirm_num}` : '—'}</span>
+                      <span className="text-xs text-gray-500">{inv.nts_confirm_num ? `#${inv.nts_confirm_num}` : '—'}</span>
                     )}
                   </td>
                 </tr>

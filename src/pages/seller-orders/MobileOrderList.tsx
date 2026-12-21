@@ -130,7 +130,7 @@ export default function MobileOrderList({ orders, onSelect, onConfirm, confirmin
       {groups.map(([key, g]) => (
         <section key={key} className="mt-5">
           <h3 className="mb-2 flex items-baseline justify-between px-1 text-[13px] font-extrabold text-gray-900">
-            {g.label}<span className="text-[12px] font-bold text-gray-400">{t('seller.home.soldCount', { defaultValue: '{{count}}건', count: g.rows.length })}</span>
+            {g.label}<span className="text-[12px] font-bold text-gray-500">{t('seller.home.soldCount', { defaultValue: '{{count}}건', count: g.rows.length })}</span>
           </h3>
           {/* 타임라인 — 왼쪽 세로 선 + 행마다 점. 점이 브랜드색이면 "지금 사람이 움직여야 하는" 주문이다. */}
           <ol className="relative rounded-[var(--dash-radius,16px)] border border-rule bg-white px-4 py-1 before:absolute before:bottom-4 before:left-[19px] before:top-4 before:w-px before:bg-rule">
@@ -145,7 +145,7 @@ export default function MobileOrderList({ orders, onSelect, onConfirm, confirmin
                 <li key={`${o.order_number}-${stage}`} className={`relative py-3 pl-6 [&+&]:border-t [&+&]:border-rule ${isNewOrder(o.order_number) ? 'ur-order-new -mx-2 px-2 pl-8 rounded-lg' : prevStage.current?.has(o.order_number) && prevStage.current.get(o.order_number) !== stage ? 'ur-flash -mx-2 px-2 pl-8 rounded-lg' : ''}`}>
                   <span aria-hidden className={`absolute left-[-1px] top-[18px] h-[9px] w-[9px] rounded-full border-2 border-white ${hot ? 'bg-brand' : 'bg-gray-300'}`} />
                   <button type="button" onClick={() => onSelect(o)} className="block w-full text-left">
-                    <p className="text-[11.5px] font-semibold text-gray-400">{k ? `${k.hh}:${k.mm}` : '-'}{o.order_number ? ` · ${shortOrderNo(o.order_number)}` : ''}</p>
+                    <p className="text-[11.5px] font-semibold text-gray-500">{k ? `${k.hh}:${k.mm}` : '-'}{o.order_number ? ` · ${shortOrderNo(o.order_number)}` : ''}</p>
                     <p className={`mt-0.5 text-[15px] font-extrabold ${done ? 'text-gray-500' : 'text-gray-900'}`}>
                       {o.items && o.items.length > 0
                         ? o.items.map((it) => `${it.product_name}${it.quantity > 1 ? ` ×${it.quantity}` : ''}`).join(', ')
