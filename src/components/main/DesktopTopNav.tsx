@@ -18,8 +18,9 @@ import { hasConsumerSession } from '@/utils/auth'
 import { sellerEntryPath } from '@/utils/seller-entry'
 import { isWholesaleSurface } from '@/utils/domain'
 import { hasOwnHeaderPc, isFullBleedPcPath } from '@/shared/pc-fullbleed'
-import { LIVE_COMMERCE_SUSPENDED, SHOPPING_TAB_HIDDEN, SHIPPING_DEALS_OPEN } from '@/shared/feature-flags'
-import { CART_ENTRY_VISIBLE } from '@/shared/consumer-entry-visibility'
+import { LIVE_COMMERCE_SUSPENDED, SHOPPING_TAB_HIDDEN, SHIPPING_DEALS_OPEN, VOUCHER_CART_UI_ENABLED } from '@/shared/feature-flags'
+// 🧹 2026-12-21: 홈(PC)도 그리는 머리라 `consumer-entry-visibility` 를 import 하지 않고 같은 판정을 바로 계산한다(시험이 대조).
+const CART_ENTRY_VISIBLE = !SHOPPING_TAB_HIDDEN || VOUCHER_CART_UI_ENABLED || SHIPPING_DEALS_OPEN
 import { useLinkshopPath } from '@/hooks/useLinkshopPath'
 import UrDealLogo from '@/components/brand/UrDealLogo'
 import { ShortsIcon } from '@/components/icons/urdeal-icons'

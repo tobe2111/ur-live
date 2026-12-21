@@ -17,6 +17,14 @@ describe('꺼진 기능의 입구 (2026-12-21)', () => {
     expect(COUPON_ENTRY_VISIBLE).toBe(!SHOPPING_TAB_HIDDEN)
     expect(LIFE_REQUESTS_ENTRY_VISIBLE).toBe(!LIFE_PUBLIC_CLOSED)
   })
+  it('홈 머리 둘은 같은 판정식을 바로 계산한다(홈 청크 규칙 — 모듈 import 금지)', () => {
+    const expr = 'const CART_ENTRY_VISIBLE = !SHOPPING_TAB_HIDDEN || VOUCHER_CART_UI_ENABLED || SHIPPING_DEALS_OPEN'
+    for (const f of ['pages/mobile-home/MobileHomePage.tsx', 'components/main/DesktopTopNav.tsx']) {
+      const src = R(f)
+      expect(src).toContain(expr)
+      expect(src).not.toContain('consumer-entry-visibility\'')
+    }
+  })
   it('네 화면이 판정을 쓴다', () => {
     expect(R('pages/mobile-home/MobileHomePage.tsx')).toMatch(/\{CART_ENTRY_VISIBLE && \(\s*\n\s*<button onClick=\{\(\) => navigate\('\/cart'\)\}/)
     expect(R('components/main/DesktopTopNav.tsx')).toMatch(/\(CART_ENTRY_VISIBLE \|\| cartCount > 0\) && \(\s*\n\s*<button\s*\n\s*data-cart-icon/)
