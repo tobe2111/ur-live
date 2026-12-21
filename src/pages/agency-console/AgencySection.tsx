@@ -146,7 +146,7 @@ export default function AgencySection({ stacked = false, headless = false, ownSe
       )}
       {sheet === 'payout' && payouts?.enabled && (
         <AgencyPayoutSheet title="수익" canManage={canManage} initial={payouts} onChanged={setPayouts} onClose={() => setSheet(null)}
-          footer={<div className="mt-4 rounded-2xl bg-white dark:bg-[#1D1F29] p-5 shadow-lift" data-testid="agency-money-in-payout"><AgencyMoneyExplainer /></div>} />
+          footer={<div className="mt-5 rounded-2xl bg-white dark:bg-[#1D1F29] p-5 shadow-lift" data-testid="agency-money-in-payout"><AgencyMoneyExplainer /></div>} />
       )}
       {sheet === 'money' && (
         <Sheet title="수익" onClose={() => setSheet(null)}>
