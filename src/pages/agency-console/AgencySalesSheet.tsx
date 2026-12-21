@@ -108,7 +108,7 @@ export default function AgencySalesSheet({ sellerId, storeName, onClose }: { sel
             </ul>
           )}
           <p className="px-4 py-3 text-[12px] leading-[1.55] text-gray-500 dark:text-gray-400">
-            우리가 맡은 기간에 팔린 우리 이용권만 보여요. 최근 100건까지. 손님 정보는 사장님 화면에만 있어요.
+            최근 100건까지 보여요.
           </p>
         </>
       )}
