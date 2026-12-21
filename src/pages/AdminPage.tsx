@@ -4,11 +4,12 @@ import { useTranslation } from '@/lib/i18n-lite'
 import { useQuery } from '@tanstack/react-query'
 import api from '@/lib/api'
 import { parseUTCDate } from '@/utils/date'
-import { LIVE_COMMERCE_SUSPENDED } from '@/shared/feature-flags'
+import { LIVE_COMMERCE_SUSPENDED, SHIPPING_DEALS_OPEN, SHOPPING_TAB_HIDDEN } from '@/shared/feature-flags'
+const SHIPPING_ADMIN_TASKS = !SHOPPING_TAB_HIDDEN || SHIPPING_DEALS_OPEN // ✂️ 2026-12-21 택배를 안 받으면 미발송·반품 칸은 0건일 때 숨김 · 제조사 승인(404) 칸 삭제
 import { toast } from '@/hooks/useToast'
 import {
   Users, Package, TrendingUp, CheckCircle,
-  DollarSign, Eye, Ticket, Truck, RotateCcw, Banknote, Boxes, AlertTriangle
+  DollarSign, Eye, Ticket, Truck, RotateCcw, Banknote, AlertTriangle
 } from 'lucide-react'
 import AdminLayout from '@/components/AdminLayout'
 import { DashboardPageHeader } from '@/components/dashboard'
@@ -464,15 +465,14 @@ export default function AdminPage() {
           <h2 className="text-sm font-semibold text-gray-900">처리 대기 작업</h2>
           <span className="text-xs text-gray-400">지금 확인이 필요한 운영 업무</span>
         </div>
-        <div className="grid grid-cols-2 lg:grid-cols-6 gap-2 sm:gap-3">
+        <div className="grid grid-cols-2 lg:grid-cols-5 gap-2 sm:gap-3">
           {[
             { label: '승인 대기 셀러', value: dashboardStats.pendingSellers ?? pendingSellers.length, icon: <Users className="w-4 h-4" />, link: '/admin/seller-approval', color: 'text-tone-info', bg: 'bg-tone-info-bg' },
-            { label: '미발송 주문', value: dashboardStats.unshippedOrders ?? 0, icon: <Truck className="w-4 h-4" />, link: '/admin/orders?status=PAID', color: 'text-tone-info', bg: 'bg-tone-info-bg' },
-            { label: '반품 신청', value: dashboardStats.pendingReturns ?? 0, icon: <RotateCcw className="w-4 h-4" />, link: '/admin/returns', color: 'text-tone-bad', bg: 'bg-tone-bad-bg' },
+            { label: '미발송 주문', value: dashboardStats.unshippedOrders ?? 0, icon: <Truck className="w-4 h-4" />, link: '/admin/orders?status=PAID', color: 'text-tone-info', bg: 'bg-tone-info-bg', quietWhenZero: !SHIPPING_ADMIN_TASKS },
+            { label: '반품 신청', value: dashboardStats.pendingReturns ?? 0, icon: <RotateCcw className="w-4 h-4" />, link: '/admin/returns', color: 'text-tone-bad', bg: 'bg-tone-bad-bg', quietWhenZero: !SHIPPING_ADMIN_TASKS },
             { label: '정산 대기', value: dashboardStats.pendingPayouts ?? 0, icon: <Banknote className="w-4 h-4" />, link: '/admin/payout-center', color: 'text-tone-ok', bg: 'bg-tone-ok-bg' },
-            { label: '제조사 승인', value: dashboardStats.pendingSuppliers ?? 0, icon: <Boxes className="w-4 h-4" />, link: '/admin/suppliers', color: 'text-tone-info', bg: 'bg-tone-info-bg' },
             { label: '교환권 발송실패', value: dashboardStats.failedVouchers ?? 0, icon: <Ticket className="w-4 h-4" />, link: '/admin/voucher-orders', color: 'text-tone-warn', bg: 'bg-tone-warn-bg' },
-          ].map(task => (
+          ].filter((task: { value: number; quietWhenZero?: boolean }) => !task.quietWhenZero || task.value > 0).map(task => (
             <button
               key={task.label}
               onClick={() => navigate(task.link)}
