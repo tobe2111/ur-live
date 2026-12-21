@@ -36,7 +36,8 @@ export default function SellerProductsPage() {
   const [deleting, setDeleting] = useState<number | null>(null)
   const [showBulkUpload, setShowBulkUpload] = useState(false)
   // 🔗 2026-07-02 (대표 #2 — 온라인 상품 판매 ↔ 이용권 철저 분리): '내 상품' 안에서 종류 구분.
-  const [myKind, setMyKind] = useState<'product' | 'voucher'>('product')
+  // 🎟️ 2026-12-21 — 고르기 전엔 **가진 쪽**을 보여 준다. 이용권만 있는 매장이 '등록된 상품이 없습니다' 부터 보던 것을 고쳤다(미리보기 실측).
+  const [myKind, setMyKind] = useState<'product' | 'voucher' | null>(null)
   // 🛡️ 2026-06-03 Tier2(대시보드): 수동 Promise.allSettled → useApiQuery 2개(transform 은 select 에서).
   const productsQ = useApiQuery<Product[]>(['seller', 'products-mine'], '/api/seller/products', {
     select: (r: any) => (r?.success ? (r.data || []).filter((p: Product & { is_supply_product?: boolean }) => !p.is_supply_product) : []),
@@ -46,7 +47,8 @@ export default function SellerProductsPage() {
   // 🔗 2026-07-02 (#2): 온라인 상품(쇼핑몰) vs 이용권(오프라인 카테고리) 분리 — SSOT isVoucherCategory.
   const myOnline = products.filter(p => !isVoucherCategory(p.category || ''))
   const myVouchers = products.filter(p => isVoucherCategory(p.category || ''))
-  const displayList = myKind === 'voucher' ? myVouchers : myOnline
+  const kind: 'product' | 'voucher' = myKind ?? (myOnline.length === 0 && myVouchers.length > 0 ? 'voucher' : 'product')
+  const displayList = kind === 'voucher' ? myVouchers : myOnline
   const loading = productsQ.isLoading
   const error = productsQ.isError ? t('seller.productListLoadFailed') : ''
   const loadProducts = () => { productsQ.refetch() }
@@ -180,13 +182,14 @@ export default function SellerProductsPage() {
         )}
 
         {/* 🔗 2026-07-02 (대표 #2 — 온라인 상품 ↔ 이용권 철저 분리): '내 상품' 종류 서브탭.
-            온라인 상품(쇼핑몰)이 주인공, 이용권은 부가 채널로 명확히 구분. */}
-        {(
+            온라인 상품(쇼핑몰)이 주인공, 이용권은 부가 채널로 명확히 구분.
+            2026-12-21: 한쪽이 0개면 고를 것이 없으니 구분 칸을 안 그린다(가진 쪽이 바로 보인다). */}
+        {myOnline.length > 0 && myVouchers.length > 0 && (
           <div className="mb-4 inline-flex gap-1 rounded-xl border border-gray-200 bg-white p-1">
             <button
               onClick={() => setMyKind('product')}
               className={`px-4 py-1.5 text-xs font-semibold rounded-lg transition-colors ${
-                myKind === 'product' ? 'bg-brand-tint text-brand-text' : 'text-gray-500 hover:text-gray-900'
+                kind === 'product' ? 'bg-brand-tint text-brand-text' : 'text-gray-500 hover:text-gray-900'
               }`}
             >
               <ShoppingBag className="w-4 h-4 inline-block align-[-3px] mr-1" aria-hidden="true" />{t('seller.onlineProductsTab', { defaultValue: '온라인 상품' })} <span className="ml-1 opacity-70">{myOnline.length}</span>
@@ -194,7 +197,7 @@ export default function SellerProductsPage() {
             <button
               onClick={() => setMyKind('voucher')}
               className={`px-4 py-1.5 text-xs font-semibold rounded-lg transition-colors ${
-                myKind === 'voucher' ? 'bg-brand-tint text-brand-text' : 'text-gray-500 hover:text-gray-900'
+                kind === 'voucher' ? 'bg-brand-tint text-brand-text' : 'text-gray-500 hover:text-gray-900'
               }`}
             >
               <Ticket className="w-4 h-4 inline-block align-[-3px] mr-1" aria-hidden="true" />{t('seller.vouchersTab', { defaultValue: '이용권' })} <span className="ml-1 opacity-70">{myVouchers.length}</span>
