@@ -51,3 +51,13 @@
   - 상품 관리 — 이용권 매장인데 [번들 상품 · 재고 관리 · 빠른 공구 · 온라인 상품] 쇼핑 칸이 앞에 있고 '등록된 상품이 없습니다' 가 먼저 뜬다(이용권 2개가 있는데도).
     이용권 매장이면 이용권 칸을 기본으로, 쇼핑 칸은 숨기는 것이 맞아 보인다.
 
+
+## 3차 — 배포 후 실측이 찾은 것: 3123 사진이 글자로 박혀 있었다
+- `/group-buy/3123` 라이브 실측 FCP **1.8~2.7초**(다른 이용권 3120·3118 은 0.5~1.0초). 원인: 대표 사진이 82KB `data:image/webp;base64` 로
+  `products.image_url`·`images` 에 들어 있어 HTML 320KB(다른 이용권 73KB). 같은 상태의 상품은 **3123 하나**(D1 실측).
+- 2026-12-12 에 사진 칸(`PhotoGalleryEditor`)의 data URL 폴백은 이미 뺐다 — **이미 들어간 행**과 다른 저장 경로(20곳+)는 그대로였다.
+- 처방: 정비 레인 `cron/inline-image-rehost.ts`(매시 :05, 교환권 사진 이관 뒤에 이어서) — data: 사진을 R2 로 옮기고 주소만 남긴다(CAS · 비파괴).
+  가드 `inline-image-rehost-2026-12-21`(진짜 SQLite) + 주입 2.
+- **이어받는 세션의 첫 액션(이 작업을 이어서 하라고 했을 때)**: 머지·배포 뒤 다음 :05 회차 이후
+  `SELECT length(image_url) FROM products WHERE id=3123` 이 100 미만인지(D1) → `curl -sL urdeal.kr/group-buy/3123 | wc -c` 가 ~75KB 인지 →
+  `node scripts/measure-live-vitals.mjs /group-buy/3123` FCP 가 1초 안쪽인지. 엣지 캐시 때문에 최대 15분 늦을 수 있다.

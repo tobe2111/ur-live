@@ -261,7 +261,12 @@ export async function handleCronScheduled(
     }));
     if (slotOpen({ minute: 5 })) ctx.waitUntil(slotCron('5 * * * *')('voucher-image-rehost', async () => {
       const { handleVoucherImageRehost } = await import('./cron/voucher-image-rehost')
-      return handleVoucherImageRehost(env)
+      const voucher = await handleVoucherImageRehost(env)
+      // 🧹 2026-12-21 행에 글자로 박힌 사진(data:image) → R2 주소 — 같은 슬롯에서 이어서(분마다 그룹 하나 — `cron-slot-gate`).
+      //   대상 없으면 SELECT 1회. 상세: `cron/inline-image-rehost.ts`.
+      const { handleInlineImageRehost } = await import('./cron/inline-image-rehost')
+      const inline = await handleInlineImageRehost(env).catch((e) => `error=${String((e as Error)?.message || e).slice(0, 80)}`)
+      return `${voucher} | inline-image-rehost ${inline}`
     }));
     // 🎯 [urads-split Phase E 2026-07-18] ads-autobid 는 ur-ads 로 이관(이중실행 방지). 재도입은 `autobid` 의 `runAutobidAll` 을 `ADS_AUTOBID_ENABLED` 게이트 뒤 safeCron 으로.
   }
