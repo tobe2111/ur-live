@@ -1,7 +1,7 @@
 /**
  * 🛡️ 2026-05-18: 셀러 숙소 예약 관리 + KPI 대시보드 (PR 4/6).
  *
- * - 상단: KPI 카드 (OCC / ADR / RevPAR / 매출)
+ * - 상단: 예약 · 매출 · 방이 찬 비율 한 줄 (2026-12-21 — 영어 지표 카드 4칸에서 줄임)
  * - 예약 목록 (필터: 상태/기간) + 체크인/체크아웃/노쇼 처리
  */
 import { useEffect, useState } from 'react'
@@ -13,7 +13,7 @@ import { useApiQuery } from '@/hooks/queries/useApiQuery'
 import SellerLayout from '@/components/SellerLayout'
 import { EmbeddedFrame } from './seller-bookings/EmbeddedFrame'
 import { DashboardPageHeader, DashboardLoading } from '@/components/dashboard'
-import { Building2, TrendingUp, Calendar, Users, AlertTriangle, CheckCircle, XCircle, LogIn, LogOut as LogOutIcon, Phone } from 'lucide-react'
+import { Building2, Calendar, AlertTriangle, CheckCircle, XCircle, LogIn, LogOut as LogOutIcon, Phone } from 'lucide-react'
 import { formatNumber } from '@/utils/format'
 import { Select } from '@/components/ui/select'
 
@@ -153,7 +153,6 @@ export default function SellerStaysBookingsPage({ embedded = false }: { embedded
       <div className="mx-auto max-w-5xl space-y-6">
         <DashboardPageHeader
           title="숙소 예약 관리"
-          subtitle="KPI 분석 + 예약 처리 (체크인 / 체크아웃 / 노쇼)"
           icon={<Building2 className="h-5 w-5" />}
           actions={
             <Select value={days} onChange={(e) => setDays(Number(e.target.value))} className="text-xs px-2 py-1.5 border border-gray-200 rounded-lg">
@@ -164,41 +163,21 @@ export default function SellerStaysBookingsPage({ embedded = false }: { embedded
           }
         />
 
-        {/* KPI Cards */}
-        {kpi && (
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-            <KpiCard
-              label="예약률 (OCC)"
-              value={`${kpi.occupancy_rate}%`}
-              sub={`${kpi.room_nights}/${kpi.available_room_nights} 객실-일`}
-              color="text-tone-ok border border-rule bg-white"
-              icon={<TrendingUp className="w-5 h-5" />}
-            />
-            <KpiCard
-              label="평균 객단가 (ADR)"
-              value={`₩${formatNumber(kpi.adr)}`}
-              sub="예약된 객실당"
-              color="text-gray-700 border border-rule bg-white"
-              icon={<Users className="w-5 h-5" />}
-            />
-            <KpiCard
-              label="RevPAR"
-              value={`₩${formatNumber(kpi.revpar)}`}
-              sub="전체 객실당 매출"
-              color="text-gray-700 border border-rule bg-white"
-              icon={<Building2 className="w-5 h-5" />}
-            />
-            <KpiCard
-              label={`매출 (최근 ${kpi.period_days}일)`}
-              value={`₩${formatNumber(kpi.revenue)}`}
-              sub={`${kpi.bookings}건 예약`}
-              color="text-brand-text bg-brand-tint"
-              icon={<Calendar className="w-5 h-5" />}
-            />
+        {/* 📊 2026-12-21 — 영어 지표 카드 4칸(OCC·ADR·RevPAR·매출)을 **쉬운 말 한 줄**로 줄였다.
+            펜션 사장님에게 필요한 건 "몇 건 · 얼마 · 방이 얼마나 찼나" 셋이다(대표 *"쓸데없는 건 없애고"*).
+            숫자가 아닌 값(응답 누락)은 그 칸을 그리지 않는다 — 'undefined%' 를 보이지 않는다(미리보기 실측). */}
+        {kpi && Number.isFinite(kpi.bookings) && (
+          <div className="flex items-baseline gap-x-5 gap-y-1 flex-wrap rounded-xl bg-white border border-rule px-4 py-3" data-testid="stay-kpi-summary">
+            <span className="text-[13px] text-gray-500">예약 <b className="text-[16px] font-bold text-gray-900 tabular-nums">{formatNumber(kpi.bookings)}</b>건</span>
+            {Number.isFinite(kpi.revenue) && (
+              <span className="text-[13px] text-gray-500">매출 <b className="text-[16px] font-bold text-gray-900 tabular-nums">{formatNumber(kpi.revenue)}</b>원</span>
+            )}
+            {Number.isFinite(kpi.occupancy_rate) && (
+              <span className="text-[13px] text-gray-500">방이 찬 비율 <b className="text-[16px] font-bold text-gray-900 tabular-nums">{kpi.occupancy_rate}</b>%</span>
+            )}
           </div>
         )}
 
-        {/* 경고 카드 (노쇼/분쟁 발생 시) */}
         {kpi && (kpi.no_show_count > 0 || kpi.dispute_count > 0) && (
           <div className="bg-white border border-rule rounded-xl p-4 flex items-start gap-3">
             <AlertTriangle className="w-5 h-5 text-tone-warn shrink-0 mt-0.5" />
@@ -349,18 +328,6 @@ export default function SellerStaysBookingsPage({ embedded = false }: { embedded
   )
 }
 
-function KpiCard({ label, value, sub, color, icon }: { label: string; value: string; sub?: string; color: string; icon: React.ReactNode }) {
-  return (
-    <div className="bg-white rounded-xl p-3 sm:p-4 border border-gray-100">
-      <div className="flex items-center justify-between mb-2">
-        <span className="text-[10px] sm:text-xs font-medium text-gray-500">{label}</span>
-        <div className={`w-7 h-7 sm:w-8 sm:h-8 rounded-lg ${color} flex items-center justify-center`}>{icon}</div>
-      </div>
-      <p className="text-lg sm:text-xl font-extrabold text-gray-900">{value}</p>
-      {sub && <p className="text-[10px] text-gray-400 mt-0.5">{sub}</p>}
-    </div>
-  )
-}
 
 function addDays(yyyymmdd: string, n: number): string {
   const d = new Date(yyyymmdd)

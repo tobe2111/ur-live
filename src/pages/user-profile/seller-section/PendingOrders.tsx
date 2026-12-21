@@ -17,13 +17,15 @@ export default function PendingOrders({ work, onDone }: { work: SellerWorkState;
 
   const shown = orders.slice(0, 5)
   return (
-    <div className="mt-3 rounded-2xl bg-surface shadow-lift overflow-hidden">
-      <div className="flex items-center justify-between px-4 h-11 border-b border-rule">
+    // 🧾 2026-12-21 — 흐름 속 판이라 평면(그림자 없음)이고, 옆 목록과 같은 좌우 여백 안에 있다.
+    //   종전엔 그림자 카드가 화면 끝에 붙어 그려졌다(미리보기 실측 — 글자가 화면 왼쪽 끝에 닿았다).
+    <div className="mt-3 mx-4 overflow-hidden">
+      <div className="flex items-center justify-between h-11 border-b border-rule">
         <span className="text-[15px] font-bold text-gray-900 dark:text-white">주문 확인</span>
         <span className="text-[13px] font-medium text-brand-text tabular-nums">{formatNumber(orders.length)}건</span>
       </div>
       {shown.map((o: WorkOrder) => (
-        <div key={o.orderNumber} className="flex items-start gap-3 px-4 py-3 border-b border-rule last:border-b-0">
+        <div key={o.orderNumber} className="flex items-start gap-3 py-3 border-b border-rule last:border-b-0">
           <span className="flex-1 min-w-0">
             <span className="block text-[15px] font-medium text-gray-900 dark:text-white truncate">{o.title}</span>
             <span className="block text-[12px] text-gray-500 dark:text-gray-400 mt-1 truncate">
@@ -45,7 +47,7 @@ export default function PendingOrders({ work, onDone }: { work: SellerWorkState;
         </div>
       ))}
       {orders.length > shown.length && (
-        <p className="px-4 py-2 text-[12px] text-gray-500 dark:text-gray-400">
+        <p className="py-2 text-[12px] text-gray-500 dark:text-gray-400">
           그 밖에 {formatNumber(orders.length - shown.length)}건은 전체 도구에서 볼 수 있어요
         </p>
       )}

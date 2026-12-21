@@ -47,6 +47,16 @@ import Sheet from './Sheet'
 import { HOME_LIKE, STORE_SCAN_PATH } from '@/lib/seller-deep-link'
 import { ensureDashStrings } from '@/i18n'
 import { useSellerNavModel } from '@/components/seller-layout/useSellerNavModel'
+import { SELLER_TAB_GROUPS } from '@/components/seller/seller-tab-groups'
+
+const TAB_TITLES = [
+  ...SELLER_TAB_GROUPS.flatMap((g) => g.tabs.map((tab) => ({ path: tab.path, label: tab.fallback }))),
+  // 메뉴에서 내려갔지만(휴면 숨김) 알림·마이 행으로 여전히 열리는 화면 — 묶음째 빠져 '판매 도구' 로 떨어졌다(2026-12-21 미리보기).
+  //   이름은 탭 묶음의 fallback 과 같은 말이다(seller-tab-groups.ts 숙소·예약 · seller-nav 상품).
+  { path: '/seller/stays', label: '숙소' },
+  { path: '/seller/stays/bookings', label: '숙소 예약' },
+  { path: '/seller/products', label: '상품' },
+]
 
 /**
  * 🚪 머리 이름을 못 받았을 때(대시보드 깊은 링크로 열린 경우 — 2026-10-12) 나브 색인에서 찾는다.
@@ -57,8 +67,10 @@ export function titleForPath(items: { path: string; label: string }[], path: str
   const base = path.split(/[?#]/)[0]
   const exact = items.find((it) => it.path === base)
   if (exact) return exact.label
+  // 🏠 2026-12-21 — 대시보드 홈(`/seller`)은 접두로 쓰지 않는다. 쓰면 색인에 없는 **모든** 셀러 화면
+  //   (숙소·숙소 예약·상품…)의 머리가 '대시보드' 가 됐다(미리보기 실측 — 대시보드는 2026-10-12 에 없어졌다).
   const prefix = items
-    .filter((it) => base.startsWith(`${it.path}/`))
+    .filter((it) => !HOME_LIKE.has(it.path) && base.startsWith(`${it.path}/`))
     .sort((a, b) => b.path.length - a.path.length)[0]
   return prefix ? prefix.label : '판매 도구'
 }
@@ -162,7 +174,8 @@ export default function ToolPageSheet({ path, title, onClose, onLeave }: {
   useEffect(() => { void ensureDashStrings() }, [])
   const back = useCallback(() => { backRef.current?.() }, [])
   const { commandItems } = useSellerNavModel()
-  const shownTitle = title || titleForPath(commandItems, path)
+  // 탭 묶음의 **첫 탭**(숙소 `/seller/stays` 등)은 ⌘K 색인에 안 들어간다(형제만 넣는다) — 머리 이름엔 필요하다.
+  const shownTitle = title || titleForPath([...commandItems, ...TAB_TITLES], path)
 
   return (
     <Sheet title={shownTitle} onClose={onClose} onBack={deeper ? back : undefined} tall>
