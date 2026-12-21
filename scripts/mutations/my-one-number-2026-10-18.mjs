@@ -8,8 +8,9 @@ export default [
   {
     name: '🔢 한 곳: 숫자 줄에 교환권 칸이 돌아온다',
     file: 'src/pages/user-profile/MyStats.tsx',
-    find: '      <Cell compact={inline} label="쿠폰" to="/my-coupons" value={coupon} />',
-    replace: '      <Cell compact={inline} label="교환권" to="/my-gifticons" value={coupon} />\n      <Cell compact={inline} label="쿠폰" to="/my-coupons" value={coupon} />',
+    // 🔁 2026-12-21 재조준 — 쿠폰 칸이 COUPON_ENTRY_VISIBLE 조건 안으로 들어갔다(쇼핑 숨김 동안 감춤).
+    find: '      {COUPON_ENTRY_VISIBLE && <Cell compact={inline} label="쿠폰" to="/my-coupons" value={coupon} />}',
+    replace: '      <Cell compact={inline} label="교환권" to="/my-gifticons" value={coupon} />\n      {COUPON_ENTRY_VISIBLE && <Cell compact={inline} label="쿠폰" to="/my-coupons" value={coupon} />}',
     test: TEST,
     why: '교환권 장수가 숫자 줄과 목록에서 두 번 서고, 폰·PC 칸 수가 다시 갈린다.',
   },

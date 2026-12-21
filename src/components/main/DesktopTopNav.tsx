@@ -19,6 +19,7 @@ import { sellerEntryPath } from '@/utils/seller-entry'
 import { isWholesaleSurface } from '@/utils/domain'
 import { hasOwnHeaderPc, isFullBleedPcPath } from '@/shared/pc-fullbleed'
 import { LIVE_COMMERCE_SUSPENDED, SHOPPING_TAB_HIDDEN, SHIPPING_DEALS_OPEN } from '@/shared/feature-flags'
+import { CART_ENTRY_VISIBLE } from '@/shared/consumer-entry-visibility'
 import { useLinkshopPath } from '@/hooks/useLinkshopPath'
 import UrDealLogo from '@/components/brand/UrDealLogo'
 import { ShortsIcon } from '@/components/icons/urdeal-icons'
@@ -389,7 +390,8 @@ export default function DesktopTopNav() {
             </button>
           )}
 
-          {/* 장바구니 */}
+          {/* 장바구니 — 🧹 2026-12-21: 담을 것이 없는 동안은 감춘다(이미 담긴 게 있으면 그대로 보인다). */}
+          {(CART_ENTRY_VISIBLE || cartCount > 0) && (
           <button
             data-cart-icon
             onClick={() => navigate('/cart')}
@@ -403,6 +405,7 @@ export default function DesktopTopNav() {
               </span>
             )}
           </button>
+          )}
 
           {/* 👤 계정 — 🖥️ 2026-08-19 (대표 확정, 그루폰): '로그인' 버튼/아이콘 → **아바타 + 캐럿 드롭다운**.
               로그인이면 마이·주문·이용권·로그아웃, 비로그인이면 로그인·회원가입이 그 자리에서 펼쳐진다.

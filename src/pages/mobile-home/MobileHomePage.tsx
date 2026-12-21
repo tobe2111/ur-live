@@ -23,6 +23,7 @@ import { DEAL_CATS, HOME_TAB_LINKS, HOME_EXTRA_TABS, type DealCategory } from '@
 import { ShortsIcon, BellIcon, BagIcon } from '@/components/icons/urdeal-icons'
 import { URSHORTS_BROWSE_PATH } from '@/shared/urshorts'
 import { HOME_SHOWCASE_ENABLED, SHIPPING_DEALS_OPEN } from '@/shared/feature-flags'
+import { CART_ENTRY_VISIBLE } from '@/shared/consumer-entry-visibility'
 import { homeLocationLabel } from '@/pages/pc-home/home-location-label'
 import { homeLocLabelCookie } from '@/shared/home-loc-label-cookie'
 import { regionHeroFor, REGION_HERO_FADE_LIGHT, REGION_HERO_FADE_DARK, HOME_HERO_COOKIE, homeHeroCookieValue } from '@/shared/home-region-hero'
@@ -158,9 +159,12 @@ export default function MobileHomePage() {
             <button onClick={bell.open} aria-label="알림" className="p-2 shrink-0" {...pressProps('bell')}>
               <BellIcon className="h-[21px] w-[21px]" filled={pressed === 'bell' || bell.isOpen} />
             </button>
+            {/* 🧹 2026-12-21: 담을 수 있는 물건이 없는 동안(쇼핑 숨김·이용권 담기 꺼짐) 장바구니는 늘 비어 있었다 — 입구를 감춘다. */}
+            {CART_ENTRY_VISIBLE && (
             <button onClick={() => navigate('/cart')} aria-label="장바구니" className="p-2 shrink-0" {...pressProps('cart')}>
               <BagIcon className="h-[21px] w-[21px]" filled={pressed === 'cart'} />
             </button>
+            )}
           </div>
         </div>
   )
