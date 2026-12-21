@@ -173,7 +173,9 @@ export default function PaymentCompleteTicket({ productId, qty, amount, dealUsed
             <div className="ur-pc-step ur-pc-step-4">
               {stay
                 ? <TicketOutlineButton onClick={() => navigate('/my-stays')}>체크인 QR 보기</TicketOutlineButton>
-                : <TicketOutlineButton onClick={() => navigate('/my-vouchers')}>{t('passBuy.viewVouchers', { defaultValue: '이용권 확인' })}</TicketOutlineButton>}
+                // 🪙 2026-12-21 (대표 "화면 전체 더 쉽게" 2번): 방금 산 이용권을 알면 지갑에서 그 장의 QR 을 바로 연다(지갑 → 줄 누르기 두 단계 생략).
+                //   발급 행을 아직 못 읽었으면 종전대로 지갑 목록. 결제·발급 로직 무접촉 — 이동 주소만.
+                : <TicketOutlineButton onClick={() => navigate(issued?.code ? `/my-vouchers?qr=${encodeURIComponent(issued.code)}` : '/my-vouchers')}>{issued?.code ? t('passBuy.viewQr', { defaultValue: 'QR 바로 보기' }) : t('passBuy.viewVouchers', { defaultValue: '이용권 확인' })}</TicketOutlineButton>}
             </div>
           </div>
           </div>

@@ -1,7 +1,7 @@
 import { lazy, Suspense, useState, useEffect, useLayoutEffect, useMemo, useCallback, useRef } from 'react'
 import { TicketStubIcon, OkIcon, BadIcon, PinIcon } from '@/components/icons/urdeal-icons'
 import { safeTime } from '@/utils/safe-date'
-import { useNavigate } from 'react-router-dom'
+import { useNavigate, useSearchParams } from 'react-router-dom'
 
 // 🛡️ 2026-05-27 (loading P1): VoucherMap (Kakao Maps SDK ~150KB) 별도 chunk lazy.
 //   사용자가 '지도 보기' 토글 시만 로드 → 초기 paint 영향 0.
@@ -62,6 +62,18 @@ export default function MyVouchersPage() {
   //   리렌더마다 VoucherMap effect 재실행(지도 재초기화·깜빡임)되던 것 방지.
   const vouchers = useMemo(() => (vouchersRaw ?? []) as unknown as Voucher[], [vouchersRaw])
   const [qrVoucher, setQrVoucher] = useState<Voucher | null>(null)
+  // 🪙 2026-12-21 (대표 "화면 전체 더 쉽게" 2번): 결제 완료 화면의 [QR 바로 보기]가 `?qr=<코드>` 로 온다 —
+  //   목록이 오면 그 장(쓸 수 있는 것만)의 QR 을 바로 열고, 주소에서 표시를 지운다(뒤로 가기·새로고침에 다시 안 열리게).
+  const [searchParams, setSearchParams] = useSearchParams()
+  const qrParam = searchParams.get('qr')
+  useEffect(() => {
+    if (!qrParam || !vouchers.length) return
+    const hit = vouchers.find((v) => v.code === qrParam && isUsableWalletItem(v))
+    if (hit) setQrVoucher(hit)
+    const next = new URLSearchParams(searchParams)
+    next.delete('qr')
+    setSearchParams(next, { replace: true })
+  }, [qrParam, vouchers, searchParams, setSearchParams])
   const [viewMode, setViewMode] = useState<ViewMode>('list')
   // 🎫 2026-09-02 (대표 시안 — 코레일톡 화이트 지갑): [사용 가능 | 사용 완료] 밑줄 탭 + outline 칩 필터.
   //   접기 박스(WalletArchive)는 이 지갑에서 탭으로 대체(교환권 지갑 /my-gifticons 는 그대로 그 박스를 쓴다).
@@ -326,7 +338,8 @@ export default function MyVouchersPage() {
       {/* QR Code Modal */}
       {qrVoucher && <QRModal voucher={qrVoucher} onClose={() => setQrVoucher(null)} />}
       {/* 🦦 2026-10-09 [UNLOCK_LOADING] 대표 확정 시안 ④: 첫 이용권 축하 — 지갑에 1장뿐일 때 기기당 한 번. */}
-      {!loading && !isError && <FirstVoucherSheet items={shownVouchers} t={t} />}
+      {/* QR 창이 열려 있는 동안엔 축하 시트를 겹쳐 띄우지 않는다(닫은 뒤 뜬다). */}
+      {!loading && !isError && !qrVoucher && <FirstVoucherSheet items={shownVouchers} t={t} />}
     </WalletPageWrapper>
   )
 }
