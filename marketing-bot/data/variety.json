@@ -995,5 +995,42 @@
     "topic_tag": "자영업",
     "tformat": "list",
     "cta": "merchant:draft"
+  },
+  {
+    "id": "18506266234097834",
+    "platform": "instagram",
+    "track": "merchant",
+    "topic": "노쇼·미사용 걱정: 정산은 실제 사용된 이용권만, 유효기간은 사장님이 정하고 지나면 미사용분은 자동 환불, 환불 응대는 유어딜이",
+    "hook": "why",
+    "media_set": "gen-2026-12-21-merchant",
+    "series": "by-numbers",
+    "date_kst": "2026-12-21",
+    "photo": "https://media.ur-team.com/uploads/sized/seller/34/2026-12/IFsYh9CaGGD7bkHJ/w1280.webp",
+    "format": "1",
+    "slot": "12:30",
+    "media": "reel",
+    "cta": "merchant:guide"
+  },
+  {
+    "id": "17930366187449145",
+    "platform": "instagram_story",
+    "track": "merchant",
+    "series": "by-numbers",
+    "date_kst": "2026-12-21"
+  },
+  {
+    "id": "17971264955984001",
+    "platform": "threads",
+    "track": "merchant",
+    "topic": "노쇼·미사용 걱정: 정산은 실제 사용된 이용권만, 유효기간은 사장님이 정하고 지나면 미사용분은 자동 환불, 환불 응대는 유어딜이",
+    "hook": "why",
+    "series": "by-numbers",
+    "date_kst": "2026-12-21",
+    "len": "0",
+    "slot": "19:30",
+    "media": "image",
+    "topic_tag": "자영업",
+    "tformat": "operator",
+    "cta": "merchant:guide"
   }
 ]

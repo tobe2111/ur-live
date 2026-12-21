@@ -1769,5 +1769,63 @@
     "slot_kst": "09:00",
     "link": "https://urdeal.kr/store/new?utm_source=threads&utm_medium=social&utm_campaign=merchant-recruit&utm_content=th-20261218",
     "text": "금요일 오후에 홀이 비면 마음이 급해지죠.\n한가한 시간대에만 쓰는 이용권을 걸어 두세요.\n할인율, 수량, 유효기간은 사장님이 정해요."
+  },
+  {
+    "platform": "instagram",
+    "id": "18506266234097834",
+    "media_type": "REELS",
+    "media": "reel",
+    "format": "1",
+    "media_set": "gen-2026-12-21-merchant",
+    "series": "by-numbers",
+    "generated": {
+      "source": "store",
+      "credit": "입점 매장 · 플레이가비",
+      "broll": "Pixabay · ThorstenF · Pixabay Content License (상업 이용 가능, 출처 표기 불요) · https://pixabay.com/videos/id-15484/",
+      "title": "안 쓴 이용권은 정산도 0원",
+      "photo_url": "https://media.ur-team.com/uploads/sized/seller/34/2026-12/IFsYh9CaGGD7bkHJ/w1280.webp",
+      "reel": true
+    },
+    "hook": "why",
+    "cta": "merchant:guide",
+    "topic": "노쇼·미사용 걱정: 정산은 실제 사용된 이용권만, 유효기간은 사장님이 정하고 지나면 미사용분은 자동 환불, 환불 응대는 유어딜이",
+    "content_id": "ig",
+    "track": "merchant",
+    "promo": false,
+    "posted_at": "2026-12-21T11:03:53.361Z",
+    "date_kst": "2026-12-21",
+    "slot_kst": "12:30",
+    "bio_link": "https://urdeal.kr/partners?utm_source=instagram&utm_medium=social&utm_campaign=merchant-recruit&utm_content=ig-20261221",
+    "text": "정산은 손님이 실제로 쓴 이용권만 해요.\n유효기간은 사장님이 정하고, 지나면 안 쓴 이용권은 자동 환불돼요. 환불 응대는 유어딜이 맡아요.\n노쇼 걱정도, 정산 걱정도 없는 구조예요.\n조건은 프로필 링크에서 확인해 주세요.\n\n#유어딜 #소상공인 #입점안내"
+  },
+  {
+    "platform": "instagram_story",
+    "id": "17930366187449145",
+    "track": "merchant",
+    "series": "by-numbers",
+    "posted_at": "2026-12-21T11:03:53.361Z",
+    "date_kst": "2026-12-21"
+  },
+  {
+    "platform": "threads",
+    "id": "17971264955984001",
+    "reply_id": "17913255114403091",
+    "topic_tag": "자영업",
+    "hook": "why",
+    "len": "0",
+    "tformat": "operator",
+    "cta": "merchant:guide",
+    "topic": "노쇼·미사용 걱정: 정산은 실제 사용된 이용권만, 유효기간은 사장님이 정하고 지나면 미사용분은 자동 환불, 환불 응대는 유어딜이",
+    "media": "image",
+    "content_id": "th",
+    "image": "https://raw.githubusercontent.com/tobe2111/ur-live/marketing-data/marketing-bot/data/cards/2026-12-21-merchant/slide-1.jpg",
+    "track": "merchant",
+    "series": "by-numbers",
+    "promo": false,
+    "posted_at": "2026-12-21T11:03:53.361Z",
+    "date_kst": "2026-12-21",
+    "slot_kst": "19:30",
+    "link": "https://urdeal.kr/partners?utm_source=threads&utm_medium=social&utm_campaign=merchant-recruit&utm_content=th-20261221",
+    "text": "예약만 받고 안 오는 일이 걱정돼서, 정산은 손님이 실제로 쓴 이용권만 하도록 정했어요."
   }
 ]
