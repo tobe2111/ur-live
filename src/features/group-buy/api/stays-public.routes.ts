@@ -142,15 +142,22 @@ staysPublicRoutes.get('/stays/my-bookings', cors(), async (c) => {
 
     // 🛡️ 2026-05-18: voucher 모드는 check_in_date 가 NULL — created_at 으로 fallback.
     const rows = await c.env.DB.prepare(
-      `SELECT b.*, p.name as product_name, r.name as room_name, p.image_url, p.restaurant_phone as store_phone, (SELECT s.kakao_chat_url FROM sellers s WHERE s.id = p.seller_id) as store_kakao_chat
+      `SELECT b.*, p.name as product_name, r.name as room_name, p.image_url, p.restaurant_phone as store_phone, (SELECT s.kakao_chat_url FROM sellers s WHERE s.id = p.seller_id) as store_kakao_chat,
+              psi.cancellation_policy
          FROM stay_bookings b
          LEFT JOIN products p ON p.id = b.product_id
          LEFT JOIN product_stay_rooms r ON r.id = b.room_id
+         LEFT JOIN product_stay_info psi ON psi.product_id = b.product_id
         WHERE b.user_id = ?
         ORDER BY COALESCE(NULLIF(b.check_in_date, ''), b.created_at) DESC LIMIT 100`
     ).bind(userId).all<Record<string, unknown>>().catch(() => ({ results: [] }))
     const list = rows.results || []
     await (await import('./stay-voucher-unify')).attachStayVoucherCodes(c.env.DB, list) // 🏡 지갑 QR 코드·상태
+    // 💬 2026-12-21 취소 확인창용 — 지금 취소하면 돌아갈 금액(취소 라우트와 같은 계산). 취소할 수 있는 예약에만.
+    const { stayCancelQuote } = await import('./stay-cancel-amount')
+    for (const b of list) {
+      if (['confirmed', 'pending'].includes(String(b.status))) b.cancel_quote = stayCancelQuote(b as unknown as Parameters<typeof stayCancelQuote>[0], b.cancellation_policy as string | null)
+    }
     return c.json({ success: true, data: list })
   } catch (err) {
     return safeError(c, err, '요청 처리 중 오류가 발생했습니다', '[stays-public]')
@@ -1180,10 +1187,8 @@ staysPublicRoutes.patch('/stays/bookings/:id/cancel', cors(), rateLimit({ action
     if (sca.stayVoucherExpiredUnused(booking)) return c.json({ success: false, code: 'STAY_VOUCHER_EXPIRED', error: sca.STAY_VOUCHER_EXPIRED_CANCEL }, 400)
 
     // 취소 환불율 — 계산은 stay-cancel-amount.ts(숙박권: 미사용·미만료 100% / 날짜 예약: 정책별 시간 기준).
-    const hoursUntil = (new Date(booking.check_in_date).getTime() - Date.now()) / 3600000
-    const policy = booking.cancellation_policy || 'standard'
-    const refundRate = sca.stayCancelRefundRate(booking, policy, hoursUntil)
-    const refundAmount = Math.floor(booking.total_amount * refundRate)
+    //   💬 2026-12-21 '내 숙소' 취소 확인창이 같은 함수(stayCancelQuote)로 미리 보여 준다 — 화면 금액 = 실제 환불 금액.
+    const { hoursUntil, policy, rate: refundRate, amount: refundAmount } = sca.stayCancelQuote(booking, booking.cancellation_policy)
 
     // 🏡 2026-12-21 나머지는 어드민 환불·사장님 취소와 같은 뼈대(stay-refund-core.ts) — 이용권 선점 → 예약 CAS → 토스(다객실은 이 방 값만 ·
     //   멱등 키 stay-cancel-<id> 그대로) → 주문 장부 → 소개 적립 되돌리기·회수(환불액이 정해지면) → 취소 수수료 정산·판매 수·사장님 벨 → 재고 → 기록 → 손님 알림.

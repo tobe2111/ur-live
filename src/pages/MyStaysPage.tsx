@@ -18,6 +18,7 @@ import { safeDate } from '@/utils/safe-date'
 import { cfImage, cfImageOnError } from '@/utils/cf-image'
 import { useMyStays, type MyBooking } from '@/hooks/queries/useMyStays'
 import BrandLoader from '@/components/brand/BrandLoader'
+import { cancelQuoteLine } from './my-stays/cancel-quote'
 import StayVoucherContact, { stayVoucherExpired, StayBookingContact, stayBookingContactOpen } from './my-stays/StayVoucherContact'
 const injectMotionCss = (id: string, css: string) => { if (typeof document !== 'undefined' && !document.getElementById(id)) document.head.appendChild(Object.assign(document.createElement('style'), { id, textContent: css })) } // 움직임 CSS 를 이 부품이 불러올 때 한 번 꽂는다 — 공유 모듈로 빼면 묶음기가 화면마다 청크를 하나 더 만든다(2026-11-02 실측)
 // 🎬 2026-11-02 10차 ⑧ — 별을 고르면 그 별까지 하나씩 통통 튀며 채워진다(별 안쪽만 다시 그려 버튼 포커스는 그대로).
@@ -47,9 +48,13 @@ export default function MyStaysPage() {
 
   async function cancel(b: MyBooking) {
     // 🛡️ 2026-07-02: native prompt → 통일 디자인 promptDialog (사유는 선택 — 빈값 허용, 취소 시 null).
+    // 💬 2026-12-21 누르는 순간의 금액 — 목록을 다시 받아 서버가 계산한 환불액을 보여 준다(페이지를 오래 열어 둬도 지금 기준).
+    const fresh = (await refetch().catch(() => null))?.data?.find((x) => x.id === b.id) ?? b
+    if (fresh.cancel_quote?.expired) { toast.error('유효기간이 지난 숙박권은 취소·환불할 수 없어요. 이용한 것으로 처리돼요.'); return }
+    const quoteLine = cancelQuoteLine(fresh.cancel_quote)
     const reason = await promptDialog({
       title: '예약 취소',
-      message: '취소 사유를 입력해주세요. (선택)',
+      message: [quoteLine, '취소 사유를 입력해주세요. (선택)'].filter(Boolean).join('\n\n'),
       prompt: { multiline: true, placeholder: '예: 일정 변경' },
       confirmText: '예약 취소',
       danger: true,

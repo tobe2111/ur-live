@@ -35,6 +35,8 @@ export interface MyBooking {
   store_phone?: string | null
   /** 💬 2026-12-20 매장 카카오톡 채널·오픈채팅 링크(sellers.kakao_chat_url) — 손님 연락 버튼. */
   store_kakao_chat?: string | null
+  /** 💬 2026-12-21 지금 취소하면 돌아갈 금액(서버 계산 — 취소 라우트와 같은 함수). 취소 가능한 예약에만. */
+  cancel_quote?: { rate: number; amount: number; expired: boolean } | null
 }
 
 const CACHE_KEY = 'my-stays'

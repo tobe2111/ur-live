@@ -72,3 +72,19 @@ export function stayCancelRefundRate(b: CancelBooking, policy: string, hoursUnti
   }
   return 0
 }
+
+/**
+ * 💬 2026-12-21 — 지금 취소하면 얼마가 돌아가나. 손님 취소 라우트와 '내 숙소' 목록(취소 버튼 확인창)이 **같은 계산**을 쓴다.
+ *   전엔 손님이 금액을 모른 채 취소를 눌렀다 — 환불 0원 구간(체크인 임박)에서도 확인창은 사유만 물었고, 취소는 되돌릴 수 없다.
+ *   `expired` 면 취소 자체를 받지 않는다(위 `stayVoucherExpiredUnused`).
+ */
+export interface StayCancelQuote { policy: string; hoursUntil: number; rate: number; amount: number; expired: boolean }
+export function stayCancelQuote(
+  b: CancelBooking & { total_amount: number; check_in_date: string | null },
+  policyRaw: string | null | undefined, now: number = Date.now(),
+): StayCancelQuote {
+  const policy = policyRaw || 'standard'
+  const hoursUntil = (new Date(b.check_in_date as string).getTime() - now) / 3600000
+  const rate = stayCancelRefundRate(b, policy, hoursUntil, now)
+  return { policy, hoursUntil, rate, amount: Math.floor(Number(b.total_amount) * rate), expired: stayVoucherExpiredUnused(b, now) }
+}
