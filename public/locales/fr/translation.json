@@ -5177,6 +5177,7 @@
     "recoMore": "Voir plus",
     "gifticonUsableTotal": "Bons utilisables",
     "cancelConfirm": "[TODO:fr] 이 교환권 구매를 취소하고 환불받으시겠어요?\n(미사용 + 구매 7일 이내만 가능)",
+    "cancelConfirmPass": "Annuler ce pass et être remboursé ?\n(Uniquement s'il n'est pas utilisé et dans les 7 jours suivant l'achat)",
     "cancelDone": "[TODO:fr] 구매가 취소되었습니다",
     "cancelFail": "[TODO:fr] 취소할 수 없습니다",
     "cancelError": "[TODO:fr] 취소 중 오류가 발생했습니다",
@@ -7169,6 +7170,9 @@
       "giftishowChip": "[TODO:fr] 기프티쇼"
     },
     "qr": {
+      "moreInfo": "Infos du magasin et remarques",
+      "fold": "Masquer",
+      "unfold": "Voir",
       "stepScanOnly1": "[TODO:fr] 매장 방문 후 이 QR 화면을 직원에게 보여주세요",
       "stepScanOnly2": "[TODO:fr] 직원이 QR을 스캔해 사용 처리해요",
       "stepCheckDone": "[TODO:fr] ‘사용 완료’ 화면을 확인하세요",
