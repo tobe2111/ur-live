@@ -19,6 +19,7 @@ import {
 import { SectionTitle, ListRow, rowIcon } from './list-grammar'
 import type { MyCounts } from './types'
 import { SHOPPING_TAB_HIDDEN } from '@/shared/feature-flags'
+import { LIFE_REQUESTS_ENTRY_VISIBLE } from '@/shared/consumer-entry-visibility'
 
 /** 🖊️ 2026-08-30: `icon` 이모지 문자열 → lucide 컴포넌트.
  *  이 목록은 마이페이지의 주 메뉴다 — 11칸이 전부 이모지라 같은 행 오른쪽의
@@ -62,7 +63,8 @@ export default function ShoppingGroup({ counts }: { counts: MyCounts }) {
     { Icon: GiftBoxIcon, label: t('shopping.gifticon', { defaultValue: '내 교환권' }), count: counts.gifticon || undefined, path: '/my-gifticons' },
     { Icon: StayLineIcon, label: t('shopping.myStays', { defaultValue: '내 숙소 예약' }), path: '/my-stays' },
     // 🏠 2026-10-31 대표 *"견적을 낸 걸 마이페이지나 어디서 봐야하지 않을까?"* — 생활 견적 요청·받은 견적·공유 링크.
-    { Icon: HomeServiceLineIcon, label: t('shopping.lifeRequests', { defaultValue: '내 견적 요청' }), path: '/life/requests' },
+    // 🧹 2026-12-21: 생활 서비스가 닫혀 있는 동안(LIFE_PUBLIC_CLOSED)은 들어가도 빈 화면이라 줄을 감춘다.
+    ...(LIFE_REQUESTS_ENTRY_VISIBLE ? [{ Icon: HomeServiceLineIcon, label: t('shopping.lifeRequests', { defaultValue: '내 견적 요청' }), path: '/life/requests' }] : []),
     // 🧹 2026-09-02 (대표 "디지털 보관함도 필요없고"): 전자책·강의는 지금 파는 물건이 아니다.
     //   라우트(/my/digital)와 페이지는 남긴다 — 되살릴 때 이 줄만 되돌리면 된다.
     { Icon: HeartIcon, label: t('shopping.wishlist', { defaultValue: '찜한 상품' }), count: counts.wish || undefined, path: '/wishlist' },

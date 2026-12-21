@@ -16,7 +16,7 @@ import { useTranslation } from '@/lib/i18n-lite'
 import { formatNumber } from '@/utils/format'
 import {
   VOUCHERS_TOP_ROW, VOUCHERS_TOP_UNKNOWN,
-  VOUCHERS_TOP_EARN_PATH, VOUCHERS_TOP_BOX_PATH, VOUCHERS_TOP_SEARCH_PATH,
+  VOUCHERS_TOP_EARN_PATH, VOUCHERS_TOP_BOX_PATH, VOUCHERS_TOP_SEARCH_PATH, VOUCHERS_TOP_GUEST_TEXT,
 } from '@/shared/vouchers-top-row'
 
 export interface VouchersTopRowProps {
@@ -36,7 +36,9 @@ export default function VouchersTopRow({ balance, loggedIn, failed }: VouchersTo
   return (
     <>
       <div className={C.row}>
-        {loggedIn ? (
+        {/* 🪙 2026-12-21: 잔액이 **0 으로 확인된** 로그인 손님도 비로그인과 같은 안내를 본다 — "내 딜 0 딜" 은
+            교환권이 딜로만 산다는 걸 말하지 않는다. 줄 높이는 `h-14` 가 정하므로 숫자가 늦게 와 글자가 바뀌어도 안 밀린다. */}
+        {loggedIn && balance !== 0 ? (
           <button type="button" onClick={() => navigate(VOUCHERS_TOP_EARN_PATH)} className={C.deal}>
             <span className={C.dealLabel}>{t('voucher.myDeal', { defaultValue: '내 딜' })}</span>
             {/* 🔴 아직 모르면 숫자를 비운다(0 을 적지 않는다). 줄 높이는 `h-14` 가 정하므로 안 밀린다. */}
@@ -45,7 +47,7 @@ export default function VouchersTopRow({ balance, loggedIn, failed }: VouchersTo
           </button>
         ) : (
           <button type="button" onClick={() => navigate(VOUCHERS_TOP_EARN_PATH)} className={C.guest}>
-            {t('voucher.earnDeal', { defaultValue: '딜 모으기' })}
+            {t('voucher.earnDealHint', { defaultValue: VOUCHERS_TOP_GUEST_TEXT })}
             <ArrowRight className="w-4 h-4" strokeWidth={1.6} />
           </button>
         )}

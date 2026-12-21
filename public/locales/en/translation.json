@@ -3078,7 +3078,6 @@
     "influencerDeals": {
       "title": "Influencer Deals",
       "subtitle": "Propose preferred commission deals to influencers and respond to incoming requests",
-      "pinNote": "Preferred commission applies to sales via influencer referrals (pins).",
       "propose": "Propose preferred commission",
       "openForm": "New proposal",
       "closeForm": "Close form",

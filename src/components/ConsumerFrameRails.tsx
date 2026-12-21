@@ -124,7 +124,7 @@ export default function ConsumerFrameRails() {
             {/* 🏷️ 2026-08-17 (UX 전수검사 P2): 라벨 "쇼핑"은 잠정 숨김된 쇼핑탭 잔재 — 목적지(/vouchers)에
                 맞는 정본 라벨 "교환권"(하단 네비 탭2와 동일 Gift 아이콘)으로 정정. */}
             <QuickLink icon={GiftBoxIcon} label={t('nav.vouchers', { defaultValue: '교환권' })} onClick={() => navigate('/vouchers')} />
-            <QuickLink icon={TicketStubIcon} label={t('nav.myGbVouchers', { defaultValue: '이용권' })} onClick={() => navigate('/my-vouchers')} />
+            <QuickLink icon={TicketStubIcon} label={t('nav.myGbVouchers', { defaultValue: '내 이용권' })} onClick={() => navigate('/my-vouchers')} />
             <QuickLink icon={UrShopIcon} label={t('nav.linkshop', { defaultValue: '유어샵' })} onClick={() => navigate('/u/me')} />
             <QuickLink icon={User} label={t('nav.my', { defaultValue: '마이' })} onClick={() => navigate('/user/profile')} />
           </div>

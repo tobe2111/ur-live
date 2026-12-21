@@ -23,7 +23,7 @@
 import { useMemo, useState } from 'react'
 import { ChevronRight, ExternalLink, Search } from 'lucide-react'
 import { useSellerNavModel } from '@/components/seller-layout/useSellerNavModel'
-import { canOpenInSheet, ownPathFor, type OwnPath } from './tool-pages'
+import { canOpenInSheet, ownPathFor, tabOnly, type OwnPath } from './tool-pages'
 import { ALL_TOOLS_GROUPS, ALL_TOOLS_NEVER, shortToolLabel } from './all-tools-groups'
 import Sheet from './Sheet'
 import SellerSupportContact from './SellerSupportContact'
@@ -31,7 +31,7 @@ import SellerSupportContact from './SellerSupportContact'
 const injectMotionCss = (id: string, css: string) => { if (typeof document !== 'undefined' && !document.getElementById(id)) document.head.appendChild(Object.assign(document.createElement('style'), { id, textContent: css })) } // 움직임 CSS 를 이 부품이 불러올 때 한 번 꽂는다 — 공유 모듈로 빼면 묶음기가 화면마다 청크를 하나 더 만든다(2026-11-02 실측)
 injectMotionCss('ur-m-tools', `@keyframes ur-tools-in { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }.ur-tools-in { animation: ur-tools-in .35s cubic-bezier(.2,1,.3,1) backwards; animation-delay: calc(80ms + var(--i, 0) * 60ms); }@media (prefers-reduced-motion: reduce){.ur-tools-in{animation:none!important}}`)
 
-export default function AllToolsSheet({ storeName, onPick, onClose }: {
+export default function AllToolsSheet({ onPick, onClose }: {
   storeName: string
   /**
    * 고른 도구 — 시트로 열지(대부분) 전체화면으로 보낼지(다섯)를 **여기서 판정해 넘긴다.**
@@ -68,7 +68,8 @@ export default function AllToolsSheet({ storeName, onPick, onClose }: {
       if (!it.label.toLowerCase().includes(needle)) continue
       const key = it.group || '기타'
       if (!out.has(key)) out.set(key, [])
-      out.get(key)!.push({ path: it.path, label: it.label, icon: it.icon })
+      // 묶음 제목 아래라 `주문 관리 · 리뷰 관리` 의 앞 칸은 같은 말을 두 번 한다 — 탭 이름만(검색은 위에서 전체 이름으로 했다).
+      out.get(key)!.push({ path: it.path, label: tabOnly(it.label), icon: it.icon })
     }
     return [...out.entries()]
   }, [commandItems, q])
@@ -77,10 +78,8 @@ export default function AllToolsSheet({ storeName, onPick, onClose }: {
   return (
     <Sheet title="전체 도구" onClose={onClose}>
       <div className="px-4 pt-3 pb-2">
-        <p className="text-[13px] text-gray-500 dark:text-gray-400 mb-2">
-          <span className="font-medium text-gray-900 dark:text-white">{storeName}</span> 의 판매 도구예요.
-          <ExternalLink size={11} className="inline -mt-0.5" aria-hidden="true" /> 표시만 전체 화면으로 열려요.
-        </p>
+        {/* ✂️ 2026-12-21 맨 위 설명 세 줄(가게 이름 + 여기서 열린다는 말)을 뺐다 — 열어 보면 아는 것이고,
+            전체 화면으로 나가는 도구는 줄 끝 표시가 이미 말한다. */}
         <div className="relative">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" aria-hidden="true" />
           <input

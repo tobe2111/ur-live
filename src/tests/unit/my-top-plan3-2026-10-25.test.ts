@@ -47,7 +47,8 @@ describe('마이 위쪽 안 3', () => {
   // 🔁 2026-11-02 재조준 — 대표 *"충전 딜 환급 … 아예 없애달라는 뜻이야"*: 위쪽 판은 세 줄(내 딜·이용권·쿠폰)뿐이다.
   it('④ 위쪽 판에 환급 줄이 없다 (대표 2026-11-02)', () => {
     expect(phone, '환급 줄이 다시 생겼다').not.toMatch(/충전 딜|setRefundOpen/)
-    expect((phone.match(/\{row\('/g) ?? []).length, '위쪽 판의 줄이 세 개가 아니다').toBe(3)
+    // 2026-12-21: 쿠폰 줄은 쇼핑이 숨겨진 동안 감춘다(`COUPON_ENTRY_VISIBLE &&`) — 줄 자체는 셋 그대로다.
+    expect((phone.match(/\{(?:COUPON_ENTRY_VISIBLE && )?row\('/g) ?? []).length, '위쪽 판의 줄이 세 개가 아니다').toBe(3)
   })
 
   it('⑤ 손님 쪽 판은 이 하나뿐이다 (예외가 번지지 않는다)', () => {

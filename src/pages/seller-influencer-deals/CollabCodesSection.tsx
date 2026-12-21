@@ -86,8 +86,7 @@ export default function CollabCodesSection({ headers }: { headers: Record<string
         </button>
       </div>
       <p className="px-4 pt-3 text-[11px] leading-relaxed text-gray-600">
-        인플루언서에게 코드나 링크를 보내세요. 넣는 순간 이 매장과의 협업이 시작되고, 그 사람 링크로 팔린 이용권마다 정한 % 가 적립돼요.
-        {cap != null && <> 이 매장의 커미션 상한은 <b className="text-gray-900">{cap}%</b> 예요.</>}
+        코드나 링크를 보내면 협업이 시작돼요. 그 사람 링크로 팔릴 때마다 정한 % 를 소개비로 줘요{cap != null && <> (최대 <b className="text-gray-900">{cap}%</b>)</>}.
       </p>
 
       {open && (

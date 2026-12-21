@@ -60,7 +60,7 @@ export default function ConditionalDealsSection() {
     try {
       const r = await api.post(`/api/influencer-settlement/deals/${deal.id}/submit-proof`, { proof_url: url })
       if (r.data?.success) {
-        toast.success('콘텐츠 링크를 제출했습니다 — 매장 승인 시 우대 커미션이 발효됩니다')
+        toast.success('링크를 냈어요. 매장이 확인하면 소개비가 적용돼요')
         setUrlById((m) => ({ ...m, [deal.id]: '' }))
         load()
       } else {
@@ -81,11 +81,10 @@ export default function ConditionalDealsSection() {
     <div className="rounded-xl p-4 space-y-3">
       <div className="flex items-center gap-2">
         <Sparkles className="w-4 h-4 text-gray-400" />
-        <h3 className="text-[15px] font-bold text-gray-900 dark:text-white">조건부 우대 커미션 제안</h3>
+        <h3 className="text-[15px] font-bold text-gray-900 dark:text-white">글을 올리면 시작되는 협업</h3>
       </div>
       <p className="text-[12px] leading-relaxed text-gray-500 dark:text-gray-400">
-        매장이 <b>콘텐츠 게시 인증 시 발효</b> 조건으로 우대 커미션을 제안했습니다. 블로그/SNS에 콘텐츠를
-        게시한 뒤 링크를 제출하면, 매장 확인 후 우대율이 발효됩니다 (발효 이후 판매분부터 적용).
+        블로그나 SNS에 글을 올리고 링크를 내면, 매장이 확인한 뒤부터 소개비가 적용돼요.
       </p>
       <div className="space-y-2">
         {deals.map((d) => {

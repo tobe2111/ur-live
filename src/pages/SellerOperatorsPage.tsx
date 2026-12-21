@@ -89,11 +89,9 @@ export default function SellerOperatorsPage() {
           <div className="flex items-start gap-3 mb-4">
             <ShieldCheck className="w-5 h-5 text-gray-500 mt-0.5 shrink-0" />
             <div>
-              <h2 className="text-sm font-bold text-gray-900">매장 운영을 맡길 수 있어요</h2>
+              <h2 className="text-sm font-bold text-gray-900">사람에게 맡기기</h2>
               <p className="text-xs text-gray-600 mt-1 leading-relaxed">
-                운영자는 이 매장의 상품·주문·공구를 관리할 수 있습니다.
-                <b className="text-gray-900"> 사업자 정보와 정산 계좌는 사장님께 그대로 남고</b>,
-                권한은 언제든 회수할 수 있습니다.
+                상품·주문을 함께 관리해요. 정산 계좌는 사장님께 남고, 언제든 끊을 수 있어요.
               </p>
             </div>
           </div>

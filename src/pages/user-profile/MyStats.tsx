@@ -41,6 +41,7 @@ import { formatNumber } from '@/utils/format'
 import { readCache, writeCache } from '@/hooks/queries/localCache'
 import { getUserIdSync } from '@/utils/auth'
 import { TOPUP_DISABLED } from '@/shared/feature-flags'
+import { COUPON_ENTRY_VISIBLE } from '@/shared/consumer-entry-visibility'
 // 🎬 2026-11-02 시안 7차 "내 딜 늘어남"(대표 "7차도 다 해주고") — 화면을 보는 동안 잔액이 늘면(적립·선물) 숫자 위로 "+N딜" 이 떠올랐다 사라진다.
 //   처음 읽은 값·줄어든 값에는 안 뜬다. 숫자 자체는 그대로 바뀐다(지어내지 않는다).
 const injectMotionCss = (id: string, css: string) => { if (typeof document !== 'undefined' && !document.getElementById(id)) document.head.appendChild(Object.assign(document.createElement('style'), { id, textContent: css })) } // 움직임 CSS 를 이 부품이 불러올 때 한 번 꽂는다 — 공유 모듈로 빼면 묶음기가 화면마다 청크를 하나 더 만든다(2026-11-02 실측)
@@ -175,7 +176,8 @@ export default function MyStats({ voucher, coupon, inline = false }: {
           장수를 이 줄과 아래 '내 교환권' 줄에서 **두 번** 말했고, 폰과 PC 가 다른 칸 수를 보였다.
           ⇒ 교환권 숫자는 **'내 교환권' 줄 한 곳**이다. 이 줄의 셋(딜·이용권·쿠폰)은 반대로 여기가 그 한 곳이라
              아래 목록의 '내 이용권'·'쿠폰함' 줄은 숫자를 안 단다(`ShoppingGroup`). */}
-      <Cell compact={inline} label="쿠폰" to="/my-coupons" value={coupon} />
+      {/* 🧹 2026-12-21: 쿠폰은 쇼핑 결제에서만 쓴다 — 쇼핑이 숨겨진 동안 칸을 감춘다(`consumer-entry-visibility`). */}
+      {COUPON_ENTRY_VISIBLE && <Cell compact={inline} label="쿠폰" to="/my-coupons" value={coupon} />}
     </div>
   )
 
@@ -224,7 +226,7 @@ export default function MyStats({ voucher, coupon, inline = false }: {
       <div className="rounded-2xl bg-surface shadow-lift overflow-hidden">
         {row('내 딜', DEAL_PATH, balance, '딜')}
         {row('이용권', '/my-vouchers', voucher, '장')}
-        {row('쿠폰', '/my-coupons', coupon, '장')}
+        {COUPON_ENTRY_VISIBLE && row('쿠폰', '/my-coupons', coupon, '장')}
         {/* 🗑️ 2026-11-02 대표 *"충전 딜 환급 … 아예 없애달라는 뜻이야"* — 마이에서 환급 줄·버튼을 없앴다(폰·PC).
             환급 신청 화면(`RefundSheet`)은 탈퇴 화면에 그대로 있다. */}
         {showNote && freeBalance > 0 ? (
