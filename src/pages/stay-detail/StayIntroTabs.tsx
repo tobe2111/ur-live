@@ -98,7 +98,7 @@ export default function StayIntroTabs({ sections }: { sections: StayIntroSection
   }, [active, sections])
 
   return (
-    <div className="mt-4" data-stay-intro-tabs>
+    <div className="mt-3" data-stay-intro-tabs>
       <div ref={rowRef} className="-mx-4 px-4 overflow-x-auto scrollbar-hide">
         <div role="tablist" aria-label="숙소 소개" className="relative inline-flex gap-1 p-1 rounded-full bg-gray-100 dark:bg-white/[0.06]">
           {pill && (
@@ -110,7 +110,8 @@ export default function StayIntroTabs({ sections }: { sections: StayIntroSection
             return (
               <button key={`${i}-${s.title}`} ref={(el) => { tabRefs.current[i] = el }} type="button" role="tab"
                 id={`stay-intro-tab-${i}`} aria-selected={on} aria-controls={`stay-intro-panel-${i}`} onClick={() => go(i)}
-                className={`ur-intro-tab relative z-[1] shrink-0 inline-flex items-center gap-1.5 h-9 px-3.5 rounded-full text-[13px] font-medium whitespace-nowrap ${on ? 'text-white' : 'text-gray-600 dark:text-gray-300'} ${on && !pill ? 'bg-brand' : ''}`}>
+                className={`ur-intro-tab relative z-[1] shrink-0 inline-flex items-center gap-1 h-9 px-4 rounded-full text-[13px] font-medium whitespace-nowrap ${on && !pill ? 'bg-brand text-white' : on ? 'text-white' : 'text-gray-600 dark:text-gray-300'}`}>
+                {/* 선택 면 = 브랜드 — 재기 전엔 버튼 자신이, 잰 뒤엔 미끄러지는 알약(bg-brand)이 칠한다. */}
                 {tabIcon(s.title, on)}
                 {s.title}
               </button>
