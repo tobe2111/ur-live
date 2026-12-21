@@ -238,7 +238,7 @@ export default function SellerBusinessInfoPage() {
     if ((window as { daum?: { Postcode?: unknown } }).daum?.Postcode) return
     const script = document.createElement('script')
     script.id = SCRIPT_ID
-    script.src = 'https://t1.daumcdn.net/mapjsapi/bundle/postcode/prod/postcode.v2.js'
+    script.src = 'https://t1.kakaocdn.net/mapjsapi/bundle/postcode/prod/postcode.v2.js'
     script.async = true
     document.head.appendChild(script)
   }

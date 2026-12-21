@@ -11,7 +11,7 @@ import { Sheet } from './Sheet'
 import { eulReul } from './FieldSheets'
 
 const INPUT = 'w-full rounded-xl border border-rule bg-surface px-4 py-3 text-[15px] text-ink outline-none focus:border-brand'
-const DAUM_SRC = 'https://t1.daumcdn.net/mapjsapi/bundle/postcode/prod/postcode.v2.js'
+const DAUM_SRC = 'https://t1.kakaocdn.net/mapjsapi/bundle/postcode/prod/postcode.v2.js'
 
 interface PostcodeData { sido: string; sigungu: string; bname: string; roadAddress: string; jibunAddress: string; buildingName?: string }
 type DaumWindow = Window & { daum?: { Postcode: new (o: { oncomplete: (d: PostcodeData) => void; width?: string; height?: string }) => { embed: (el: HTMLElement) => void } } }
