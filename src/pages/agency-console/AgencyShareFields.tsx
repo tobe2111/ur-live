@@ -54,7 +54,7 @@ export function AgencyShareFields() {
   if (sharePct === null) return null
   return (
     <div className="mt-5 rounded-2xl bg-white dark:bg-[#1D1F29] p-6 shadow-lift" data-testid="agency-share-fields">
-      <p className="text-[15px] font-medium text-gray-900 dark:text-white">우리 몫</p>
+      <p className="text-[15px] font-medium text-gray-900 dark:text-white">영입 링크에 붙는 수수료</p>
       <p className="mt-1 text-[13px] text-gray-500 dark:text-gray-400">영입 링크를 받은 사장님이 이 %를 보고 맡겨요.</p>
       <div className="mt-3">
         {([

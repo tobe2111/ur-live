@@ -110,7 +110,7 @@ export function AgencyInviteLinkCard({ canManage = true }: { canManage?: boolean
       {sharePct !== null && (
         <p className="mt-3 text-[13px] text-gray-600 dark:text-gray-300" data-testid="agency-invite-share">
           {sharePct || budgetPct
-            ? <>사장님께 보이는 몫: 우리 수수료 {sharePct}%{budgetPct ? `, 마케팅 비용 상한 ${budgetPct}%` : ''}</>
+            ? <>사장님께 보이는 우리 수수료 {sharePct}%{budgetPct ? `, 마케팅 비용 상한 ${budgetPct}%` : ''}</>
             : <>우리 수수료를 아직 정하지 않았어요.</>}
           {canManage && <span className="block text-[12px] text-gray-500 dark:text-gray-400">바꾸려면 마이의 '에이전시 정보'에서 해요.</span>}
         </p>
