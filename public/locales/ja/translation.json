@@ -7194,6 +7194,7 @@
       "caution3": "[TODO:ja] 현금 교환·잔액 환급은 불가해요",
       "caution4": "[TODO:ja] 유효기간이 지나면 결제 수단으로 자동 환불돼요",
       "caution4Stay": "宿泊券は、予約した期間または有効期限が過ぎると利用済みとして処理されます（返金なし）",
+      "stayManage": "予約の確認・キャンセルは「宿泊予約」で",
       "giftPendingTitle": "[TODO:ja] 친구에게 선물 중이에요",
       "giftPendingDesc1": "[TODO:ja] 친구가 받기 전까지는 이 이용권을 쓸 수 없어요.",
       "giftPendingDesc2": "[TODO:ja] 선물 보내기를 취소하면 다시 쓸 수 있어요.",
