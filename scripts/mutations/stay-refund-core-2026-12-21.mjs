@@ -77,4 +77,20 @@ export default [
     test: TEST,
     why: '에이전시가 맡은 숙소가 팔려도 오늘 매출이 0 으로 보인다.',
   },
+  {
+    name: '[숙소 환불] 손님이 남의 예약을 취소할 수 있다',
+    file: 'src/features/group-buy/api/stay-refund-core.ts',
+    find: "if (p.actor === 'user' && Number(b.user_id) !== Number(p.userId)) return",
+    replace: "if (p.actor === 'user' && Number(b.user_id) === -1) return",
+    test: TEST,
+    why: 'IDOR — 다른 손님의 숙소 예약을 취소·환불시킨다.',
+  },
+  {
+    name: '[숙소 환불] 손님 취소의 토스 멱등 키가 바뀐다',
+    file: 'src/features/group-buy/api/stay-refund-core.ts',
+    find: 'user: (id) => `stay-cancel-${id}`,',
+    replace: 'user: (id) => `user-stay-cancel-${id}`,',
+    test: TEST,
+    why: '배포 직전에 들어간 취소 재시도가 새 키로 한 번 더 환불된다.',
+  },
 ]

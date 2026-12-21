@@ -165,13 +165,15 @@ describe('배선 — 모든 입구가 이 모듈을 지난다', () => {
     expect(read('src/features/group-buy/api/stays-public.routes.ts')).toMatch(/issueStayVouchers\(c\.env\.DB, \{ orderId, userId, bookingIds: claimed\.map/)
   })
   it('숙소 취소가 예약 CAS 보다 먼저 이용권을 잡고, 실패하면 held 일 때만 되돌린다', () => {
-    const s = read('src/features/group-buy/api/stays-public.routes.ts')
-    const hold = s.indexOf('holdStayVoucherForCancel(c.env.DB, id)')
-    const claim = s.indexOf("const cancelClaim = await c.env.DB.prepare(")
+    // 2026-12-21 손님·사장님·어드민 취소가 한 뼈대(stay-refund-core)로 — 손님 길은 그 뼈대를 부른다.
+    expect(read('src/features/group-buy/api/stays-public.routes.ts')).toMatch(/runStayRefund\(c\.env\.DB, \{\s*bookingId: id, actor: 'user'/)
+    const s = read('src/features/group-buy/api/stay-refund-core.ts')
+    const hold = s.indexOf('holdStayVoucherForCancel(DB, b.id)')
+    const claim = s.indexOf('const claim = await DB.prepare(')
     expect(hold).toBeGreaterThan(0)
     expect(hold).toBeLessThan(claim)
-    expect(s).toMatch(/if \(voucherHold === 'used'\)/)
-    expect(s).toMatch(/if \(voucherHold === 'held'\) await releaseStayVoucherHold/)
+    expect(s).toMatch(/if \(hold === 'used' && p\.actor !== 'admin'\) \{\s*return \{ ok: false, httpStatus: 409/)
+    expect(s).toMatch(/if \(hold === 'held'\) await unify\.releaseStayVoucherHold/)
   })
   it('사장님 스캔이 숙소 판정을 하고 사용 뒤 예약을 옮긴다', () => {
     const s = read('src/worker/utils/voucher-seller-redeem.ts')

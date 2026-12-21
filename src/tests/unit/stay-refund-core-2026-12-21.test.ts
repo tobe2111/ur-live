@@ -10,7 +10,7 @@ import { describe, it, expect } from 'vitest'
 import { createRequire } from 'module'
 import { readCode } from '../helpers/source-text'
 import {
-  runStayRefund, stayRefundAmountFor, stayWasCounted, stayRefundUserMessage, STAY_REFUND_ALLOWED_FROM,
+  runStayRefund, stayRefundAmountFor, stayWasCounted, stayRefundUserMessage, STAY_REFUND_ALLOWED_FROM, STAY_REFUND_IDEMPOTENCY,
 } from '@/features/group-buy/api/stay-refund-core'
 import { stayMissingVoucherSelectSql } from '@/features/group-buy/api/stay-voucher-unify'
 
@@ -106,6 +106,36 @@ describe('사장님 취소', () => {
     expect(r.ok).toBe(false)
     if (!r.ok) expect(r.httpStatus).toBe(409)
     expect(db.prepare('SELECT status FROM stay_bookings WHERE id = 1').get()).toEqual({ status: 'confirmed' })
+  })
+})
+
+describe('손님 취소 (같은 뼈대, 2026-12-21)', () => {
+  const u = { tossEnv: {}, actorId: 3, reason: '일정 변경' }
+  it('남의 예약은 못 취소한다(403) — 이용권 그대로', async () => {
+    const db = fresh()
+    const r = await runStayRefund(d1(db), { ...u, bookingId: 3, actor: 'user', userId: 3, refundAmount: 90000 })
+    expect(r.ok).toBe(false)
+    if (!r.ok) expect(r.httpStatus).toBe(403)
+    expect(db.prepare('SELECT status FROM vouchers WHERE id = 13').get()).toEqual({ status: 'unused' })
+  })
+  it('취소 규정으로 계산한 금액을 그대로 쓴다(사장님처럼 전액으로 올리지 않는다)', async () => {
+    const db = fresh()
+    const r = await runStayRefund(d1(db), { ...u, bookingId: 1, actor: 'user', userId: 3, refundAmount: 100000 })
+    expect(r.ok).toBe(true)
+    if (r.ok) expect(r.refundAmount).toBe(100000)
+    expect(db.prepare("SELECT changed_by_role AS r FROM stay_booking_status_log WHERE booking_id = 1").get()).toEqual({ r: 'user' })
+  })
+  it('체크인(이용권 사용) 뒤에는 손님이 못 취소한다', async () => {
+    const db = fresh()
+    db.exec("UPDATE stay_bookings SET status = 'confirmed' WHERE id = 2")
+    const r = await runStayRefund(d1(db), { ...u, bookingId: 2, actor: 'user', userId: 3, refundAmount: 150000 })
+    expect(r.ok).toBe(false)
+    if (!r.ok) expect(r.code).toBe('STAY_VOUCHER_USED')
+  })
+  it('토스 멱등 키는 종전 그대로(stay-cancel-<id>) — 배포 전후 재시도가 같은 키로 막힌다', () => {
+    expect(STAY_REFUND_IDEMPOTENCY.user(7)).toBe('stay-cancel-7')
+    expect(STAY_REFUND_IDEMPOTENCY.admin(7)).toBe('admin-stay-refund-7')
+    expect(stayRefundUserMessage('user', 0, false)).toContain('환불 정책상')
   })
 })
 

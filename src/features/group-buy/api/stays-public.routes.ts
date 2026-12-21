@@ -13,7 +13,6 @@ import { cors } from 'hono/cors'
 import { safeError } from '../../../worker/utils/safe-error'
 import { rateLimit } from '../../../worker/middleware/rate-limit'
 import { publicCache } from '../../../worker/middleware/edge-cache'
-import { releaseStayInventory } from '../../../worker/utils/stay-inventory'
 import { parseSessionCookie } from '../../../worker/utils/session'; import { stayRoomPhotosJson } from '../../../shared/detail-hero-image'
 import { stayOrderNumber, kstToday } from './stay-order-number'; import { unifiedStayReferrer, clawbackStayReferral } from './stay-referral' // 🏨 ③
 
@@ -1179,20 +1178,6 @@ staysPublicRoutes.patch('/stays/bookings/:id/cancel', cors(), rateLimit({ action
     // ⏳ 2026-11-25 유효기간이 지난 미사용 숙박권은 취소를 받지 않는다 — 환불 없이 이용한 것으로 닫힌다(여기서 취소로 닫으면 사장님 정산에서 빠진다).
     const sca = await import('./stay-cancel-amount')
     if (sca.stayVoucherExpiredUnused(booking)) return c.json({ success: false, code: 'STAY_VOUCHER_EXPIRED', error: sca.STAY_VOUCHER_EXPIRED_CANCEL }, 400)
-    // 🛡️ 2026-06-11 동시요청 race 가드: 취소 가능 상태를 원자 claim — 진 thread(changes==0)는 409,
-    //   재고 이중 복원(팬텀 재고) 차단. Toss 환불은 idempotency-key 로도 막히지만 재고 복원은 키가 없다.
-    // 🏡 숙소=이용권 통일 — 묶인 이용권을 **먼저** 잡는다(스캔과 겹치면 CAS 먼저 이긴 쪽). 이미 썼으면 거절.
-    const { holdStayVoucherForCancel, releaseStayVoucherHold } = await import('./stay-voucher-unify')
-    const voucherHold = await holdStayVoucherForCancel(c.env.DB, id)
-    if (voucherHold === 'used') return c.json({ success: false, code: 'STAY_VOUCHER_USED', error: '이미 체크인 처리된 예약은 취소할 수 없어요' }, 409)
-    const cancelClaim = await c.env.DB.prepare(
-      `UPDATE stay_bookings SET status = 'cancelled', updated_at = datetime('now')
-        WHERE id = ? AND status IN ('confirmed', 'pending')`
-    ).bind(id).run().catch(() => null)
-    if (!cancelClaim || (cancelClaim.meta?.changes ?? 0) === 0) {
-      if (voucherHold === 'held') await releaseStayVoucherHold(c.env.DB, id)
-      return c.json({ success: false, error: '이미 취소 처리된 예약입니다' }, 409)
-    }
 
     // 취소 환불율 — 계산은 stay-cancel-amount.ts(숙박권: 미사용·미만료 100% / 날짜 예약: 정책별 시간 기준).
     const hoursUntil = (new Date(booking.check_in_date).getTime() - Date.now()) / 3600000
@@ -1200,87 +1185,19 @@ staysPublicRoutes.patch('/stays/bookings/:id/cancel', cors(), rateLimit({ action
     const refundRate = sca.stayCancelRefundRate(booking, policy, hoursUntil)
     const refundAmount = Math.floor(booking.total_amount * refundRate)
 
-    // 🛡️ 2026-05-18: 토스 카드 환불 자동 트리거 — refund_amount > 0 인 경우.
-    let refundActuallyDone = false
-    let refundError: string | null = null
-    if (refundAmount > 0) {
-      // orders.payment_key 조회.
-      const orderRow = await c.env.DB.prepare(
-        'SELECT payment_key FROM orders WHERE id = ?'
-      ).bind(booking.order_id).first<{ payment_key: string | null }>().catch(() => null)
-
-      if (orderRow?.payment_key) {
-        const { tossCancelPayment } = await import('../../../worker/utils/toss-refund')
-        const result = await tossCancelPayment(c.env as unknown as { TOSS_SECRET_KEY?: string }, orderRow.payment_key, {
-          reason: `예약 취소 (정책 ${policy}, ${(refundRate * 100).toFixed(0)}% 환불) — ${reason || '사용자 요청'}`.slice(0, 200),
-          amount: await sca.stayCancelAmountFor(c.env.DB, booking.order_id, refundRate, refundAmount),  // 🔐 2026-11-18 단독 예약의 100% 환불만 전체 취소 — 다객실은 이 방 값만
-          idempotencyKey: `stay-cancel-${id}`,
-        })
-        refundActuallyDone = result.ok
-        refundError = result.ok ? null : `${result.error_code}: ${result.error_message}`
-      } else {
-        refundError = 'payment_key 없음 (수동 환불 필요)'
-      }
-    }
-
-    // 🧾 2026-11-25 환불한 금액을 주문 장부에도 적는다(상한 CAS · 전부 환불이면 REFUNDED) — 다른 환불 경로와 같은 규칙.
-    if (refundActuallyDone) await (await import('../../../worker/utils/order-refund-guards')).bookVoucherRefundOnOrder(c.env.DB, Number(booking.order_id), refundAmount).catch(() => false)
-    // 🛡️ 2026-05-18/31: bind 인자 계산을 명시적 변수로 분리 (audit script 가 JS ternary `?`
-    //   를 placeholder 로 오인하지 않도록). 환불 성공 시 status='refunded' (어드민 경로와 정합).
-    const nextStatus = refundActuallyDone ? 'refunded' : 'cancelled'
-
-    await c.env.DB.prepare(
-      `UPDATE stay_bookings
-          SET status = ?,
-              cancelled_at = datetime('now'),
-              cancellation_reason = ?,
-              refund_amount = ?,
-              refunded_at = ${refundActuallyDone ? "datetime('now')" : 'NULL'},
-              updated_at = datetime('now')
-        WHERE id = ?`
-    ).bind(nextStatus, reason || '사용자 취소', refundAmount, id).run()
-
-    // 🛡️ 2026-05-31: 환불 성공 시 인플 affiliate 커미션 reverse — 환불 매출 출금 누수 차단.
-    //   stays 인플 커미션은 affiliate_earnings(payment.routes 결제 confirm 시 적립, default status='pending').
-    //   환불 발생 건만 'refunded' → curator 출금 잔액 SUM 에서 제외됨.
-    if (refundActuallyDone) {
-      await c.env.DB.prepare(
-        "UPDATE affiliate_earnings SET status = 'refunded' WHERE order_id = ? AND COALESCE(status, 'pending') IN ('granted', 'pending', 'holding')"
-      ).bind(booking.order_id).run().catch(() => null)
-    }
-    // 🏡 2026-12-21: 회수는 환불액이 정해진 순간 한다 — 토스가 잠시 실패해 재시도 cron 이 나중에 돌려줘도 소개비·에이전시 몫은 이미 회수돼 있어야 한다(종전엔 즉시 성공 때만).
-    if (refundAmount > 0) await clawbackStayReferral(c.env.DB, { orderId: Number(booking.order_id), bookingId: Number(id), refundAmount, reason: 'stay_cancel' }).catch(() => 0) // 🏨 ③ 이용권 장부도 비례 회수
-    await (await import('./stay-sale-effects')).afterStayCancelled(c.env.DB, { bookingId: Number(id), bookingTotal: Number(booking.total_amount) || 0, refundAmount, periodText: booking.check_in_date ? `${booking.check_in_date} ~ ${booking.check_out_date}` : '숙박권', wasConfirmed: booking.status === 'confirmed' }).catch(() => null) // 🏡 취소 수수료 → 매장 정산 · 사장님 벨
-
-    // 🛡️ 2026-05-31: confirmed 였던 예약은 차감된 객실 야간 재고 복원 (취소 시 영구 unavailable 방지).
-    //   pending 은 미차감이므로 복원 안 함 (과다 증가 방지).
-    if (booking.status === 'confirmed') {
-      await releaseStayInventory(c.env.DB, booking.room_id, booking.check_in_date, booking.check_out_date)
-    }
-    const logReason = refundError
-      ? `정책 ${policy}, 환불율 ${(refundRate * 100).toFixed(0)}%, 환불실패: ${refundError}`
-      : `정책 ${policy}, 환불율 ${(refundRate * 100).toFixed(0)}%`
-    await c.env.DB.prepare(
-      `INSERT INTO stay_booking_status_log (booking_id, prev_status, new_status, changed_by_role, changed_by_id, reason)
-       VALUES (?, ?, ?, 'user', ?, ?)`
-    ).bind(id, booking.status, nextStatus, userId, logReason)
-      .run().catch(() => { /* noop */ })
-
-    // 🔔 2026-06-26 (소비자 감사 B): 숙소 취소/환불 완료 시 예약자 무통보이던 누락 보강 — 인앱 알림.
-    //   물리상품 취소/환불(order.routes/returns)은 알림 가는데 숙소만 빠져있던 비대칭. 응답 후 실행(fail-soft).
-    try {
-      c.executionCtx?.waitUntil?.((async () => {
-        try {
-          const { notifyUser } = await import('../../../lib/notifications')
-          const msg = refundActuallyDone && refundAmount > 0
-            ? `예약이 취소되고 ₩${Number(refundAmount).toLocaleString('ko-KR')}이 환불됐어요`
-            : refundAmount > 0
-              ? '예약이 취소됐어요 · 환불은 확인 후 처리됩니다'
-              : '예약이 취소됐어요 (환불 정책상 환불금은 없습니다)'
-          await notifyUser(c.env.DB, String(booking.user_id), 'stay_booking_cancelled', '🏡 숙소 예약이 취소됐어요', msg, '/my-stays').catch(swallow('stays-public'))
-        } catch { /* fail-soft */ }
-      })())
-    } catch { /* no ctx */ }
+    // 🏡 2026-12-21 나머지는 어드민 환불·사장님 취소와 같은 뼈대(stay-refund-core.ts) — 이용권 선점 → 예약 CAS → 토스(다객실은 이 방 값만 ·
+    //   멱등 키 stay-cancel-<id> 그대로) → 주문 장부 → 소개 적립 되돌리기·회수(환불액이 정해지면) → 취소 수수료 정산·판매 수·사장님 벨 → 재고 → 기록 → 손님 알림.
+    const ctx = c.executionCtx as { waitUntil?: (p: Promise<unknown>) => void } | undefined
+    const r = await (await import('./stay-refund-core')).runStayRefund(c.env.DB, {
+      bookingId: id, actor: 'user', actorId: userId, userId, reason: reason || '사용자 취소', refundAmount,
+      tossReason: `예약 취소 (정책 ${policy}, ${(refundRate * 100).toFixed(0)}% 환불) — ${reason || '사용자 요청'}`,
+      logReason: `정책 ${policy}, 환불율 ${(refundRate * 100).toFixed(0)}%`,
+      tossEnv: c.env as unknown as { TOSS_SECRET_KEY?: string },
+      waitUntil: (p) => { try { ctx?.waitUntil?.(p) } catch { /* no ctx */ } },
+    })
+    if (!r.ok) return c.json({ success: false, ...(r.code === 'STAY_VOUCHER_USED' ? { code: r.code } : {}), error: r.error }, r.httpStatus)
+    const refundActuallyDone = r.refundDone
+    const refundError = r.refundError
 
     return c.json({
       success: true,

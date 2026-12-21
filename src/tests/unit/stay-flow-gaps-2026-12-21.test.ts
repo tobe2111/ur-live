@@ -32,7 +32,8 @@ describe('결제 확정 뒤 — 이용권과 같은 처리', () => {
 
 describe('취소 뒤', () => {
   it('취소 수수료가 매장 정산 원장으로 간다', () => {
-    expect(routes).toMatch(/afterStayCancelled\(/)
+    expect(routes).toMatch(/runStayRefund\(c\.env\.DB, \{\s*bookingId: id, actor: 'user'/) // 2026-12-21 손님 취소도 공용 뼈대
+    expect(readCode('src/features/group-buy/api/stay-refund-core.ts')).toMatch(/afterStayCancelled\(DB, \{/)
     expect(effects).toMatch(/recordVoucherUsedLedger\(DB, \{ voucher_id: v\.id, order_amount: kept/)
   })
   it('남는 금액 계산', () => {
@@ -46,7 +47,7 @@ describe('취소 뒤', () => {
     expect(effects).toMatch(/createDashboardNotification\(DB, 'seller'/)
   })
   it('회수는 환불 즉시 성공 여부와 상관없이 환불액이 있으면 한다', () => {
-    expect(routes).toMatch(/if \(refundAmount > 0\) await clawbackStayReferral\(/)
+    expect(readCode('src/features/group-buy/api/stay-refund-core.ts')).toMatch(/if \(refundAmount > 0 && orderId\) \{\s*await \(await import\('\.\/stay-referral'\)\)\.clawbackStayReferral/)
   })
   it('에이전시 몫도 같은 비율로 회수(머니 룰 ②)', () => {
     expect(referral).toMatch(/clawbackAgencyShare\(DB,/)

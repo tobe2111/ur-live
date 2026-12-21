@@ -31,7 +31,7 @@ export default [
   },
   {
     name: '숙소이용권 — 이미 쓴 이용권도 취소를 허용',
-    file: 'src/features/group-buy/api/stays-public.routes.ts', find: "    if (voucherHold === 'used') return", replace: "    if (false) return", test: T,
+    file: 'src/features/group-buy/api/stay-refund-core.ts', find: "if (hold === 'used' && p.actor !== 'admin') {", replace: "if (false) {", test: T, // 2026-12-21 손님 취소가 공용 뼈대로
     why: '체크인한 예약이 환불된다.',
   },
   {
