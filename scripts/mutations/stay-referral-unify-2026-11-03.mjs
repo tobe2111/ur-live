@@ -1,8 +1,8 @@
 /** 🧬 주입 — 숙소 소개 적립 통일 ③(2026-11-03). 가드: src/tests/unit/stay-referral-unify-2026-11-03.test.ts */
 const T = 'src/tests/unit/stay-referral-unify-2026-11-03.test.ts'
 export default [
-  { name: 'stay-referral — 손님 취소에서 이용권 장부 회수가 빠진다', file: 'src/features/group-buy/api/stays-public.routes.ts',
-    find: "reason: 'stay_cancel' })", replace: "reason: 'stay_cancel_x' })", test: T, why: '환불된 숙소의 소개비가 남는다(매장 영구 부담).' },
+  { name: 'stay-referral — 손님 취소에서 이용권 장부 회수가 빠진다', file: 'src/features/group-buy/api/stay-refund-core.ts', // 2026-12-21 손님 취소가 공용 뼈대로
+    find: "if (refundAmount > 0 && orderId) {\n    await (await import('./stay-referral')).clawbackStayReferral", replace: "if (refundAmount > 0 && orderId && p.actor !== 'user') {\n    await (await import('./stay-referral')).clawbackStayReferral", test: T, why: '환불된 숙소의 소개비가 남는다(매장 영구 부담).' },
   { name: 'stay-referral — 결제 확정이 옛 금액이 있어도 새 장부에 적립(이중 적립)', file: 'src/worker/routes/payment.routes.ts',
     find: 'if (booking.referrer_id && !(booking.influencer_commission_amount > 0)) {', replace: 'if (booking.referrer_id) {', test: T, why: '옛 affiliate_earnings 와 새 attribution 이 둘 다 쌓인다.' },
   { name: 'stay-referral — /pass ↔ /stays 루프', file: 'src/pages/GroupBuyDetailPage.tsx',

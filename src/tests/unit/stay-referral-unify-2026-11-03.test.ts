@@ -35,10 +35,13 @@ describe('숙소 소개 적립 통일', () => {
   it('② 역전 세 곳', () => {
     const pub = read('src/features/group-buy/api/stays-public.routes.ts')
     expect(pub).toContain("clawbackStayReferral(c.env.DB, { orderId: Number(orderId), bookingId: 0, full: true, reason: 'stay_overbooked' })")
-    expect(pub).toContain("clawbackStayReferral(c.env.DB, { orderId: Number(booking.order_id), bookingId: Number(id), refundAmount, reason: 'stay_cancel' })")
+    // 2026-12-21 손님 취소도 공용 뼈대(stay-refund-core) — 회수는 누가 취소하든 환불액이 있으면 돈다.
+    expect(pub).toMatch(/runStayRefund\(c\.env\.DB, \{\s*bookingId: id, actor: 'user'/)
     // 2026-12-21 어드민 환불은 공용 뼈대(stay-refund-core)로 — 사장님 취소와 같은 회수를 탄다.
     expect(read('src/features/admin/api/admin-stays.routes.ts')).toContain("runStayRefund(c.env.DB, {")
-    expect(read('src/features/group-buy/api/stay-refund-core.ts')).toContain("reason: p.actor === 'seller' ? 'stay_seller_cancel' : 'stay_admin_refund'")
+    const core = read('src/features/group-buy/api/stay-refund-core.ts')
+    expect(core).toMatch(/if \(refundAmount > 0 && orderId\) \{\s*await \(await import\('\.\/stay-referral'\)\)\.clawbackStayReferral\(DB, \{\s*orderId, bookingId: b\.id, refundAmount, reason: STAY_REFUND_CLAWBACK_REASON\[p\.actor\]/)
+    expect(core).toContain("user: 'stay_cancel', seller: 'stay_seller_cancel', admin: 'stay_admin_refund'")
     expect(mod).toContain('await reverseAttributionLedgerShares(DB,') // 원장도
     expect(mod).toContain('AND paid_at IS NULL') // 지급된 줄은 안 건드린다
   })
