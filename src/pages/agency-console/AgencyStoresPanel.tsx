@@ -254,7 +254,8 @@ export function AgencyStoresPanel({ onExpired, staffId, agencyRows, trailingRows
                   onRequests={() => setSheet('requests')}
                 /></Suspense>
               ) : (<>
-                <AgencyTodayCard rows={rows === null ? null : active} />
+                {/* ✂️ 2026-12-21 미리보기 — 매장이 하나면 위 매장 판(오늘 · 우리 이용권)과 같은 숫자를 한 번 더 말한다. 합계는 둘 이상일 때만. */}
+                {rows !== null && active.length > 1 && <AgencyTodayCard rows={active} />}
                 <TossCard title="할 일" testId="agency-todo-card">
                   {todoRows}
                 </TossCard>

@@ -42,7 +42,7 @@ export function isAgencyScreen(path: string): boolean {
 
 /** 판 아래 한 줄 — 에이전시가 왜 주문·정산을 못 보는지 화면이 직접 말한다(안 말하면 고장으로 읽힌다). */
 export const AGENCY_PLATE_SCOPE_NOTE =
-  '우리가 맡은 이용권만 보여요. 이 매장의 다른 이용권과 주문·정산·사용처리는 사장님 화면에서 해요.'
+  '주문·정산·사용처리는 사장님 화면에서 해요.'
 
 /** 기억한 매장이 목록에 있으면 그것, 아니면 운영 중인 첫 매장. 운영 중이 없으면 null. */
 export function pickStore(active: StoreRow[], remembered: number | null): StoreRow | null {
