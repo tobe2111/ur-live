@@ -1032,5 +1032,20 @@
     "topic_tag": "자영업",
     "tformat": "operator",
     "cta": "merchant:guide"
+  },
+  {
+    "id": "17980237389179071",
+    "platform": "threads",
+    "track": "creator",
+    "topic": "시작에 드는 돈 0원: 카카오 로그인 1분이면 내 유어샵이 자동으로 생긴다",
+    "hook": "oneliner",
+    "series": "udal-qna",
+    "date_kst": "2026-12-22",
+    "len": "2",
+    "slot": "19:30",
+    "media": "text",
+    "topic_tag": "블로그체험단",
+    "tformat": "scene",
+    "cta": "creator:try"
   }
 ]
