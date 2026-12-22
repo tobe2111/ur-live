@@ -61,6 +61,8 @@ export default function FirstVoucherPage() {
   const again = new URLSearchParams(location.search).get('again') === '1'
   const [kind, setKind] = useState<KindKey>('meal_voucher')
   const [name, setName] = useState('')
+  // 🧾 2026-12-22 (대표 "서비스 흐름도 개선"): 무엇이 들어 있는지 한 줄은 필수. 손님 화면 '상품 구성' 에 그대로 나온다(종전엔 "가게 이용권" 만 저장됐다).
+  const [contents, setContents] = useState('')
   const [orig, setOrig] = useState('')
   const [price, setPrice] = useState('')
   const [tried, setTried] = useState(false)
@@ -91,6 +93,7 @@ export default function FirstVoucherPage() {
   const origN = num(orig)
   const kindInfo = KINDS.find((k) => k.key === kind)!
   const nameBad = tried && !name.trim()
+  const contentsBad = tried && !contents.trim()
   const priceErr = tried ? (!priceN ? '손님 결제가를 적어 주세요' : voucherMinPriceError(kind, priceN)) : null
   const origErr = tried && origN > 0 && origN < priceN ? '원래 가격은 결제가보다 같거나 커야 해요' : null
   const pct = origN > priceN && priceN > 0 ? Math.round((1 - priceN / origN) * 100) : 0
@@ -100,7 +103,7 @@ export default function FirstVoucherPage() {
   async function submit() {
     setTried(true)
     if (blockReason) return
-    if (!name.trim() || !priceN || voucherMinPriceError(kind, priceN) || (origN > 0 && origN < priceN) || submitting) return
+    if (!name.trim() || !contents.trim() || !priceN || voucherMinPriceError(kind, priceN) || (origN > 0 && origN < priceN) || submitting) return
     if (!store?.name) { toast.error('가게 정보를 불러오지 못했어요. 잠시 뒤 다시 눌러 주세요'); return }
     setSubmitting(true)
     try {
@@ -108,7 +111,7 @@ export default function FirstVoucherPage() {
       const parts = addr.split(/\s+/)
       const res = await api.post('/api/seller/products', {
         name: name.trim(),
-        description: `${store.name} 이용권`,
+        description: contents.trim(),
         price: priceN,
         original_price: origN || priceN,
         image_url: photos[0].url, // 대표 = 첫 장(카드·검색·공유가 읽는 컬럼)
@@ -194,6 +197,12 @@ export default function FirstVoucherPage() {
                       <input value={name} onChange={(e) => setName(e.target.value)} maxLength={60} placeholder="예: 김밥 2줄 + 라면 세트" className={inputCls} />
                     </span>
                   </label>
+                  <label className="mt-5 block">
+                    <span className="block text-[13px] text-ink-soft mb-2">무엇이 들어 있나요?</span>
+                    <span className={fieldCls(contentsBad)} aria-invalid={contentsBad}>
+                      <input value={contents} onChange={(e) => setContents(e.target.value)} maxLength={120} placeholder="예: 닭도리탕 2인분, 공깃밥 2개" className={inputCls} data-testid="first-voucher-contents" />
+                    </span>
+                  </label>
                   <div className="mt-5 grid grid-cols-2 gap-3">
                     <label className="block">
                       <span className="block text-[13px] text-ink-soft mb-2">원래 가격</span>
@@ -210,7 +219,7 @@ export default function FirstVoucherPage() {
                       </span>
                     </label>
                   </div>
-                  {(nameBad || priceErr || origErr) && <p className="mt-2 text-[13px] text-tone-bad">{nameBad ? '이용권 이름을 적어 주세요' : priceErr || origErr}</p>}
+                  {(nameBad || contentsBad || priceErr || origErr) && <p className="mt-2 text-[13px] text-tone-bad">{nameBad ? '이용권 이름을 적어 주세요' : contentsBad ? '몇 인분인지, 무엇이 나오는지 적어 주세요' : priceErr || origErr}</p>}
 
                   <div className="mt-5 rounded-xl bg-wash px-4">
                     <div className="flex items-baseline gap-2 py-3 border-b border-rule">

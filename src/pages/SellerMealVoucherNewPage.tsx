@@ -250,6 +250,7 @@ export default function SellerMealVoucherNewPage({ embedded = false, onClose, on
       toast.error(t('seller.mealVoucher.requiredFields'))
       return false
     }
+    if (s === 1 && form.category !== 'stay_voucher' && !form.description.trim()) { toast.error(t('seller.mealVoucher.contentsRequired', { defaultValue: '무엇이 들어 있는지 적어 주세요. 예: 닭도리탕 2인분, 공깃밥 2개' })); return false } // 🧾 2026-12-22 손님 화면 '상품 구성'
     if (s === 1 && lifeSubcatMissing(form)) { toast.error('어떤 일인지(업종) 골라 주세요'); return false } // 🏠 생활 업종 필수
     const minErr = s === 1 ? voucherMinPriceError(form.category, form.price) : null // 💸 서버와 같은 SSOT
     if (minErr) { toast.error(minErr); return false }

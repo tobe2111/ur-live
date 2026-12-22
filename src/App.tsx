@@ -61,7 +61,7 @@ const CampaignApplyPage = lazy(() => import('./pages/CampaignApplyPage')); const
 const AboutPage = lazy(() => import('./pages/AboutPage')); const AboutServicePage = lazyPage(() => import('./pages/AboutServicePage')); registerBootPage('about', AboutServicePage.load); const PartnersPage = lazyPage(() => import('./pages/PartnersPage')); registerBootPage('partners', PartnersPage.load); const CreatorsPage = lazyPage(() => import('./pages/CreatorsPage')); registerBootPage('influencer', CreatorsPage.load) // 🚀 2026-11-08 소개·제휴·인플루언서 = sitemap 착지 — 부팅 준비 + 미리받기(PRELOAD_ONLY_ROUTES) · 🧭 2026-07-19 웹페이지 3종 (구 소개서 = /about/print)
 
 const LoginPage = lazyPage(() => import('./pages/LoginPage')); registerBootPage('login', LoginPage.load) // 🔑 2026-11-08 하드로드 진입점(로그인 유도 링크·외부 링크) — 부팅 준비 + 미리받기(generate-route-chunk-map PRELOAD_ONLY_ROUTES)
-const RegisterPage = lazy(() => import('./pages/RegisterPage'))
+const RegisterPage = lazy(() => import('./pages/RegisterPage')); const ResetPasswordPage = lazy(() => import('./pages/ResetPasswordPage'))
 const JoinChoicePage = lazy(() => import('./pages/JoinChoicePage'))
 const KakaoCallbackPage = lazy(() => import('./pages/KakaoCallbackPage'))
 const KakaoConsentCallbackPage = lazy(() => import('./pages/KakaoConsentCallbackPage'))
@@ -714,7 +714,7 @@ function AppContent() {
                 <RegisterPage />
               </PublicRoute>
             } />
-            <Route path="/join" element={<JoinChoicePage />} />
+            <Route path="/join" element={<JoinChoicePage />} /><Route path="/reset-password" element={<ResetPasswordPage />} />
             <Route path="/auth/kakao/callback" element={<KakaoCallbackPage />} />
             <Route path="/auth/kakao/sync/callback" element={<KakaoCallbackPage />} />
             <Route path="/auth/kakao/consent/callback" element={<KakaoConsentCallbackPage />} />
