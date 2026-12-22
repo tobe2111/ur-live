@@ -37,6 +37,7 @@ import { readBrokerTerms } from '@/worker/utils/broker-share'
 import { isSeatableStoreStatus } from '@/shared/seller-status'
 import { shippingOrderSql } from '@/shared/db/shipping-order-sql'
 import { allInChunks } from '@/worker/utils/d1-in-chunks'
+import { loadStartSteps, type StartStep } from './store-start-step'
 import {
   MAX_OPERABLE_STORES,
   listOperableStores,
@@ -146,7 +147,7 @@ app.get('/my-stores/summary', async (c) => {
     if (scope.agencyId) return c.json({ success: true, data: await agencySummary(c.env.DB, stores, scope.agencyId, currentSellerId ?? null) }) // 🤝 자기 이용권 숫자만
     const ids = stores.map(s => s.seller_id)
     const todayKst = new Date(Date.now() + 9 * 3600_000).toISOString().slice(0, 10)
-    const [todayRows, pendingRows, activeRows, certRows, lifeRows, imgRows] = await Promise.all([
+    const [todayRows, pendingRows, activeRows, certRows, lifeRows, imgRows, startSteps] = await Promise.all([
       allInChunks(ids, (chunk, marks) => c.env.DB.prepare(
         `SELECT seller_id, COUNT(*) AS n, COALESCE(SUM(total_amount), 0) AS rev
            FROM orders
@@ -203,6 +204,8 @@ app.get('/my-stores/summary', async (c) => {
                   ORDER BY p.id LIMIT 1) AS pimg
            FROM sellers s WHERE s.id IN (${marks})`
       ).bind(...chunk).all<{ seller_id: number; img: string | null; pimg: string | null }>().then(r => r.results || [])).catch(() => [] as { seller_id: number; img: string | null; pimg: string | null }[]),
+      // 🚀 처음 들어온 사장님의 '시작하기' 단계(2026-12-23) — 못 구하면 빈 표 = 원래 화면.
+      loadStartSteps(c.env.DB, ids).catch(() => new Map<number, StartStep | null>()),
     ])
     const today = { results: todayRows }, pending = { results: pendingRows }, active = { results: activeRows }, cert = { results: certRows }
     const tMap = new Map((today.results || []).map(r => [Number(r.seller_id), r]))
@@ -231,6 +234,7 @@ app.get('/my-stores/summary', async (c) => {
         // 🖼️ B안 머리줄 — 가게 사진과 손님이 보는 가게 주소(`/s/:username`)
         image: iMap.get(s.seller_id) ?? null,
         username: s.username ?? null,
+        start_step: startSteps.get(s.seller_id) ?? null, // 🚀 '시작하기' 단계 — null 이면 원래 화면
       }
     })
     const totals = rows.reduce((a, r) => ({ today_revenue: a.today_revenue + r.today_revenue, today_orders: a.today_orders + r.today_orders, pending: a.pending + r.pending }), { today_revenue: 0, today_orders: 0, pending: 0 })

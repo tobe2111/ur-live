@@ -14,7 +14,7 @@ describe('② 판매 알림은 글자다', () => {
   const src = readCode('src/pages/user-profile/seller-section/StoreNotifications.tsx')
   it('종 아이콘을 안 쓰고 시트 제목과 같은 글자를 쓴다', () => {
     expect(src).not.toMatch(/BellIcon/)
-    expect(src).toMatch(/<span>판매 알림<\/span>/)
+    expect(src).toMatch(/<span className=\{ROW_LABEL_CLS\}>판매 알림<\/span>/)
     expect(src).toMatch(/aria-label=\{unread > 0 \? `판매 알림 \$\{unread\}건` : '판매 알림'\}/)
   })
 })

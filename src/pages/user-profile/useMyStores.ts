@@ -41,6 +41,8 @@ export interface StoreSummaryRow {
   image?: string | null
   /** 손님이 보는 가게 주소 `/s/:username` — 없으면 '가게 보기' 를 안 그린다 */
   username?: string | null
+  /** 🚀 '시작하기' 단계(1 올리기 · 2 보내기 · 3 QR) — null·없음이면 원래 화면(2026-12-23) */
+  start_step?: 1 | 2 | 3 | null
 }
 
 export interface MyStoresState {

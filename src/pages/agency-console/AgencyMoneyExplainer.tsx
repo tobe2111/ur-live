@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
-import { AGENCY_MONEY_EXAMPLE, agencyMoneyExample, formatWonKr, type AgencyMoneySplit } from '@/shared/agency-money-explainer'
+import { AGENCY_MONEY_EXAMPLE, agencyMoneyExample } from '@/shared/agency-money-explainer'
+import MoneySplit from './MoneySplit'
 import { agencyRequest } from './agency-api'
 
 /**
@@ -39,18 +40,13 @@ export function AgencyMoneyExplainer({ className = '' }: { className?: string })
 
       {ex && facts && (
         <div className="mt-5" data-testid="agency-money-example">
-          <p className="text-[13px] text-gray-500 dark:text-gray-400">
-            예시: {formatWonKr(price)} 이용권 하나가 팔렸을 때. 에이전시 수수료 {feePct}%, 마케팅 비용 상한 {budgetPct}%로 정한 경우예요.
+          <MoneySplit
+            price={price} cases={[{ label: '인플루언서 링크로', split: ex.withLink }, { label: '링크 없이', split: ex.withoutLink }]}
+            labels={{ store: '사장님이 받는 돈', influencer: `인플루언서 소개비 ${ex.dealPct}%`, agency: `에이전시 수수료 ${feePct}%`, urdeal: `유어딜 수수료 ${facts.urdealFeePct}%` }}
+          />
+          <p className="mt-3 text-[12px] leading-relaxed text-gray-500 dark:text-gray-400">
+            예시예요. 에이전시 수수료 {feePct}%, 소개비까지 합쳐 최대 {budgetPct}%로 정한 매장이에요. 유어딜 수수료의 부가세는 별도예요.
           </p>
-          <div className="mt-2 grid grid-cols-[minmax(0,1fr)_auto_auto] text-[13px]">
-            <span />
-            <span className="py-2 pl-4 text-right text-[12px] text-gray-500 dark:text-gray-400">인플루언서 링크로</span>
-            <span className="py-2 pl-4 text-right text-[12px] text-gray-500 dark:text-gray-400">링크 없이</span>
-            <Row label={`유어딜 수수료 ${facts.urdealFeePct}%`} note="카드 수수료 포함, 부가세 별도" a={ex.withLink.urdeal} b={ex.withoutLink.urdeal} />
-            <Row label={`에이전시 수수료 ${feePct}%`} a={ex.withLink.agency} b={ex.withoutLink.agency} />
-            <Row label={`인플루언서 소개비 ${ex.dealPct}%`} note="상한에서 에이전시 수수료를 뺀 만큼까지" a={ex.withLink.influencer} b={ex.withoutLink.influencer} />
-            <StoreRow a={ex.withLink} b={ex.withoutLink} />
-          </div>
         </div>
       )}
 
@@ -81,29 +77,6 @@ export function AgencyMoneyExplainer({ className = '' }: { className?: string })
         </div>
       )}
     </section>
-  )
-}
-
-function Row({ label, note, a, b }: { label: string; note?: string; a: number; b: number }) {
-  return (
-    <>
-      <span className="border-t border-rule py-2 text-gray-600 dark:text-gray-300">
-        {label}
-        {note && <span className="block text-[12px] text-gray-400 dark:text-gray-500">{note}</span>}
-      </span>
-      <span className="border-t border-rule py-2 pl-4 text-right font-medium text-gray-900 dark:text-white tabular-nums">{formatWonKr(a)}</span>
-      <span className="border-t border-rule py-2 pl-4 text-right font-medium text-gray-900 dark:text-white tabular-nums">{formatWonKr(b)}</span>
-    </>
-  )
-}
-
-function StoreRow({ a, b }: { a: AgencyMoneySplit; b: AgencyMoneySplit }) {
-  return (
-    <>
-      <span className="border-t border-rule py-2 font-medium text-gray-900 dark:text-white">사장님이 받는 돈</span>
-      <span className="border-t border-rule py-2 pl-4 text-right text-[15px] font-bold text-gray-900 dark:text-white tabular-nums">{formatWonKr(a.store)}</span>
-      <span className="border-t border-rule py-2 pl-4 text-right text-[15px] font-bold text-gray-900 dark:text-white tabular-nums">{formatWonKr(b.store)}</span>
-    </>
   )
 }
 
