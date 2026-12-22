@@ -13,6 +13,7 @@
  *
  * ⚠️ `seller_handle` 은 여기 없다 — 그건 meta 가 아니라 JOIN 쿼리 결과라 라우트에 남는다.
  */
+import { isDemoSlug } from '../../../shared/constants/demo-products'
 import { normalizeKakaoPlaceUrl } from '@/shared/kakao-place-url'
 import { getPlatformQtyCap, resolveQtyCap } from '../../../worker/utils/purchase-cap'
 import { normalizeUnusableDates, normalizeUnusableWeekdays, UNUSABLE_DATES_META_KEY, UNUSABLE_WEEKDAYS_META_KEY, OPEN_DATES_META_KEY } from '@/shared/voucher-unusable-dates'
@@ -45,6 +46,8 @@ export type DetailMeta = {
    */
   fcfs_enabled: boolean
   fcfs_deadline: string | null
+  /** 🔔 시범 상품 = 추첨이 아니라 오픈 알림 칸. 자리 예약 글자를 맞추는 데 쓴다(마감 없음). */
+  fcfs_alert: boolean
   /**
    * 📰 2026-11-13 '다녀온 사람들' 공개 글·영상 제목 최대 5개 — 검색 크롤러 본문(`buildDetailNoscript`)의 재료.
    * 실측: `/pass/2919` 크롤러 본문이 173자였다(설명 = 상품명이라 반복 제거됨). 가게마다 이미 모아 둔 실제 후기 제목이
@@ -101,6 +104,14 @@ export async function buildDetailMeta(
     }
   } catch { /* fail-soft */ }
 
+  // 🔔 추첨 설정이 있는 상품만 한 번 더 본다: 시범 상품이면 응모 칸이 아니라 오픈 알림 칸이다(`toOpenAlertFcfs`).
+  const fcfs_enabled = meta?.fcfs_enabled === '1'
+  let fcfs_alert = false
+  if (fcfs_enabled) {
+    const row = await DB.prepare('SELECT slug FROM products WHERE id = ?').bind(Number(id)).first<{ slug: string | null }>().catch(() => null)
+    fcfs_alert = isDemoSlug(row?.slug)
+  }
+
   return {
     creator_titles,
     menu,
@@ -115,7 +126,8 @@ export async function buildDetailMeta(
     unusable_dates: normalizeUnusableDates(meta?.[UNUSABLE_DATES_META_KEY] ?? ''),
     unusable_weekdays: normalizeUnusableWeekdays(meta?.[UNUSABLE_WEEKDAYS_META_KEY] ?? ''),
     open_dates: normalizeUnusableDates(meta?.[OPEN_DATES_META_KEY] ?? ''),
-    fcfs_enabled: meta?.fcfs_enabled === '1',
-    fcfs_deadline: meta?.fcfs_enabled === '1' && meta?.fcfs_deadline ? String(meta.fcfs_deadline) : null,
+    fcfs_enabled,
+    fcfs_deadline: fcfs_enabled && !fcfs_alert && meta?.fcfs_deadline ? String(meta.fcfs_deadline) : null,
+    fcfs_alert,
   }
 }

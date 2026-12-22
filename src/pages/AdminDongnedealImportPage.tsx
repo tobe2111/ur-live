@@ -40,8 +40,8 @@ export default function AdminDongnedealImportPage() {
   const [cleaning, setCleaning] = useState(false)
   // 🖼️ 2026-07-21 (대표 "임시 버튼 많고 UI 복잡 — 정리 필요"): 사진 문제를 **한 버튼**으로 통합.
   //   기존 3버튼(재적용/R2이관/복구)을 순차 오케스트레이션 — ① 외부 커버를 R2(우리 서버)로 영구 이관해
-  //   원본 삭제·핫링크 차단에도 안 깨지게 → ② 그래도 안 뜨는(이관 불가·죽은) 커버는 매장 대표사진으로
-  //   재획득. 정상 사진 무접촉. (데모를 "현재 컨디션"으로 맞추는 재조정은 cron 이 버전게이트로 자동 수렴.)
+  //   원본 삭제·핫링크 차단에도 안 깨지게 → ② 우리 사진이 아닌 데모는 이름에 맞는 우리 기본 사진으로
+  //   바꾼다(`applyDemoOwnPhotos`, 2026-12-22 — 실제 가게 사진은 더 받아 오지 않는다).
   const [fixing, setFixing] = useState<{ running: boolean; phase: string; rehosted: number; healed: number; remaining: number | null }>(
     { running: false, phase: '', rehosted: 0, healed: 0, remaining: null })
   // 🔍 진단 결과(서버가 외부 커버를 실제로 못 가져올 때 그 이유를 화면에 표시).
@@ -49,7 +49,7 @@ export default function AdminDongnedealImportPage() {
   const [diag, setDiag] = useState<{ okCount: number; total: number; samples: DiagSample[] } | null>(null)
   const fixImages = async () => {
     if (fixing.running) return
-    if (!(await confirmDialog('데모 사진을 정리할까요?\n① 외부(네이버/카카오) 커버 → 우리 서버(R2) 영구 이관: 원본이 삭제·차단돼도 안 깨짐\n② 그래도 안 뜨는 커버는 매장 대표사진으로 새로 받아옴\n· 정상 사진은 건드리지 않습니다 (수 분 소요).'))) return
+    if (!(await confirmDialog('데모 사진을 정리할까요?\n① 외부(네이버/카카오) 커버 → 우리 서버(R2) 영구 이관: 원본이 삭제·차단돼도 안 깨짐\n② 데모 상품은 이름에 맞는 우리 기본 사진으로 바꿈\n· 이미 기본 사진인 상품은 건드리지 않습니다 (수 분 소요).'))) return
     setDiag(null)
     setFixing({ running: true, phase: '진단', rehosted: 0, healed: 0, remaining: null })
     let rehosted = 0, healed = 0
@@ -88,8 +88,8 @@ export default function AdminDongnedealImportPage() {
           await new Promise((res) => setTimeout(res, 1500))  // 백오프 후 다음 라운드 재시도
         }
       }
-      // ② 남은 깨진 커버 재획득 (대표사진으로) — 동일하게 라운드별 내구성 + 작은 배치(2).
-      setFixing((s) => ({ ...s, phase: '깨진 사진 복구', remaining: null }))
+      // ② 우리 기본 사진으로 바꾸기 — 동일하게 라운드별 내구성 + 작은 배치(2).
+      setFixing((s) => ({ ...s, phase: '기본 사진 넣기', remaining: null }))
       let errs2 = 0
       for (let i = 0; i < 800; i++) {
         try {
@@ -98,7 +98,7 @@ export default function AdminDongnedealImportPage() {
           errs2 = 0
           healed += Number(r.data.healed ?? 0)
           const remaining = Number(r.data.remaining ?? 0)
-          setFixing({ running: true, phase: '깨진 사진 복구', rehosted, healed, remaining })
+          setFixing({ running: true, phase: '기본 사진 넣기', rehosted, healed, remaining })
           if (remaining <= 0 || Number(r.data.checked ?? 0) === 0) break
         } catch {
           if (++errs2 >= 6) break
@@ -193,7 +193,7 @@ export default function AdminDongnedealImportPage() {
           (u, b, c) => api.post(u, b, c as never) as never, seedCount, regionParam, { ...h, timeout: 300000 })
         const healNote = staySeedHealNote(t)
         const skipNote = t.skipped ? ` · ${t.skipped}개 건너뜀` : ''
-        if (t.created > 0) toast.success(`데모 숙소 ${t.created}개 생성 · 실사진 ${t.photos}${healNote}${skipNote}`)
+        if (t.created > 0) toast.success(`데모 숙소 ${t.created}개 생성 · 사진 ${t.photos}${healNote}${skipNote}`)
         else if (staySeedHealedAny(t)) toast.success(`신규 생성 0 — 기존 데모 정비 완료${healNote}${skipNote}`)
         else toast.error(t.skipped ? `생성 0 — ${t.skipped}개 모두 실숙소 미매칭/중복. 지역을 바꿔보세요` : '생성된 숙소가 없습니다')
         loadStats()
@@ -220,7 +220,7 @@ export default function AdminDongnedealImportPage() {
         skippedSum += Number(r.data?.skipped ?? 0)
       }
       if (seededSum > 0) {
-        const parts = [`데모 상품 ${seededSum}개 생성`, `실사진 ${photoSum}`, `매장매칭 ${placedSum}`]
+        const parts = [`데모 상품 ${seededSum}개 생성`, `사진 ${photoSum}`, `매장매칭 ${placedSum}`]
         if (skippedSum > 0) parts.push(`${skippedSum}개 건너뜀(실매장 미매칭)`)
         toast.success(parts.join(' · '))
       } else if (skippedSum > 0) {
@@ -310,7 +310,7 @@ export default function AdminDongnedealImportPage() {
               사진 가져오기 실측 — 샘플 {diag.total}개 중 성공 <b>{diag.okCount}</b> / 실패 <b>{diag.total - diag.okCount}</b>
             </p>
             {diag.okCount === 0 && (
-              <p className="text-[12px] text-tone-bad mt-1">서버(Cloudflare)에서 이 CDN들이 사진 요청을 차단하고 있어요 → R2 이관 불가. 아래 사유 참고. (대표사진 재획득/다른 소스로 우회 필요)</p>
+              <p className="text-[12px] text-tone-bad mt-1">서버(Cloudflare)에서 이 CDN들이 사진 요청을 차단하고 있어요 → R2 이관 불가. 아래 사유 참고. (기본 사진으로 바꾸는 버튼을 누르세요)</p>
             )}
             <div className="mt-2 space-y-1">
               {diag.samples.map((s) => (
@@ -336,9 +336,9 @@ export default function AdminDongnedealImportPage() {
                 {stats.demo > 0 && (
                   <button onClick={clearDemo} disabled={cleaning} className="px-3 py-2 rounded-lg text-sm font-semibold border border-rule bg-white text-tone-bad hover:bg-gray-100 disabled:opacity-50">데모 {stats.demo}개 정리</button>
                 )}
-                {/* 🖼️ 사진 정리 — 한 버튼(외부 커버 R2 영구 이관 → 남은 깨진 커버 대표사진 재획득) */}
+                {/* 🖼️ 사진 정리 — 한 버튼(외부 커버 R2 영구 이관 → 외부 사진이 남은 상품에 우리 기본 사진) */}
                 {stats.demo > 0 && (
-                  <button onClick={fixImages} disabled={fixing.running || cleaning} className="px-3 py-2 rounded-lg text-sm font-semibold border border-rule bg-white text-gray-700 hover:bg-gray-100 disabled:opacity-50" title="데모 사진을 정리합니다 — ① 외부(네이버/카카오) 커버를 우리 서버(R2)로 영구 이관해 안 깨지게 → ② 그래도 안 뜨는 커버는 매장 대표사진으로 재획득. 정상 사진 무접촉.">
+                  <button onClick={fixImages} disabled={fixing.running || cleaning} className="px-3 py-2 rounded-lg text-sm font-semibold border border-rule bg-white text-gray-700 hover:bg-gray-100 disabled:opacity-50" title="데모 사진을 정리합니다. ① 외부 커버를 우리 서버(R2)로 옮기고 ② 데모 상품은 이름에 맞는 우리 기본 사진으로 바꿉니다.">
                     {fixing.running ? `사진 정리 중… ${fixing.phase} · 이관 ${fixing.rehosted}·복구 ${fixing.healed}${fixing.remaining != null ? ` · 남은 ${fixing.remaining}` : ''}` : '사진 정리'}
                   </button>
                 )}

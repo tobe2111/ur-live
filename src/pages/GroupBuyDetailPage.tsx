@@ -360,7 +360,9 @@ export default function GroupBuyDetailPage() {
     : (detail?.max_per_person && detail.max_per_person > 0 ? detail.max_per_person : DEFAULT_QTY_CAP)
   const isJoinable = detail?.group_buy_status === 'active' || detail?.group_buy_status === 'achieved'
   // 🏷️ 2026-07-05 (대표 "옵션으로 선택"): 오픈 예정형은 구매 불가 — 사전 응모(FcfsApplyBlock)로 유도.
-  const isPrelaunch = !!detail?.prelaunch
+  // 🔔 오픈 알림 상품은 결제·사전 응모가 아니라 알림 신청 한 길이다(하단 버튼은 `useFcfsDetail` 의 gate 가 맡는다).
+  const openAlert = !!(detail as { fcfs_alert?: boolean } | null)?.fcfs_alert
+  const isPrelaunch = !!detail?.prelaunch && !openAlert
   // 🎭 2026-10-12 (대표 "데모인 것을 티내지마"): 데모 판정 제거 — 라벨이 통일됐고, 이 화면이
   //   데모 여부를 몰라야 응답에서 `slug`(= `demo-deal-NNN`, 유일한 데모 식별자)도 뺄 수 있다.
   const buyable = isJoinable && !isPrelaunch
@@ -669,7 +671,7 @@ export default function GroupBuyDetailPage() {
       {/* 🔁 2026-10-31 (대표 "이용권 이름을 사진 밑으로"): PC 제목은 사진 **아래**(폰과 같은 순서). */}
       <DetailTitleHeader name={detail.name} storeName={detail.restaurant_name} address={detail.restaurant_address}
         phone={detail.restaurant_phone} rating={detail.avg_rating} reviewCount={detail.review_count}
-        onnuri={(detail as { onnuri_merchant?: boolean }).onnuri_merchant} />
+        openAlert={openAlert} onnuri={(detail as { onnuri_merchant?: boolean }).onnuri_merchant} />
       <main id="gb-main" role="main">
         {/* 🖥️ 2026-07-19 그루폰식 섹션 탭 — PC 전용(클릭 → 해당 섹션 스크롤). 모바일은 세로 스택이라 불필요. */}
         <nav className="hidden lg:flex items-center gap-1 mt-5 mb-5 px-2 py-1 rounded-2xl bg-[var(--gbd-card)] shadow-lift" aria-label={t('pass.tabs.pcAriaLabel', { defaultValue: '상세 섹션' })}>
@@ -709,7 +711,7 @@ export default function GroupBuyDetailPage() {
         {/* 🛍️ 2026-10-24 (대표 승인 "그루폰식") → 🔤 2026-10-25 D안: [가게 · 종류 · 지역] → 제목 → 별점 → 주소 → 가격.
             옵션 카드는 고른 옵션과 구매만. 서버 첫 화면(`detail-ssr-body.ts`)과 같은 클래스(`PASS_HEAD`)를 쓴다. */}
         <PassHeadCard merchant={detail.restaurant_name} category={detail.category} address={detail.restaurant_address}
-          onnuri={(detail as { onnuri_merchant?: boolean }).onnuri_merchant} isPrelaunch={isPrelaunch} name={detail.name} distKm={distKm}
+          onnuri={(detail as { onnuri_merchant?: boolean }).onnuri_merchant} isPrelaunch={isPrelaunch} openAlert={openAlert} name={detail.name} distKm={distKm}
           buyers={Number((detail as { sold_count?: number }).sold_count ?? detail.group_buy_current) || 0} rating={detail.avg_rating} reviewCount={detail.review_count}
           unitPrice={unitPrice} refPrice={refPrice} discountPct={displayDiscountPct} />
         {/* 🛍️ 2026-10-25 대표 확정 **E안**(*"구매하기 버튼이 2개가 동시에 있어"*): 본문 '옵션 선택' 카드를 걷었다 —
@@ -721,7 +723,7 @@ export default function GroupBuyDetailPage() {
             남겨 두면 없는 마감을 소비자에게 알리는 거짓말이 된다. 구매 후 사용 기간은 별개 축이다. */}
 
         {/* 🎯 추첨 응모 — 이 상품이 추첨 대상일 때만(결제 없음). 아니면 렌더 0. */}
-        <div id="fcfs-apply-block"><FcfsApplyBlock productId={Number(id)} reserve={!!(detail as { fcfs_enabled?: boolean }).fcfs_enabled} reserveDeadline={(detail as { fcfs_deadline?: string | null }).fcfs_deadline} /></div>{/* 📏 2026-12-12 응모 칸 자리 예약(밀림 0) — FcfsApplyBlock 머리말 */}
+        <div id="fcfs-apply-block"><FcfsApplyBlock productId={Number(id)} reserve={!!(detail as { fcfs_enabled?: boolean }).fcfs_enabled} reserveDeadline={(detail as { fcfs_deadline?: string | null }).fcfs_deadline} reserveAlert={openAlert} /></div>{/* 📏 2026-12-12 응모 칸 자리 예약(밀림 0) — FcfsApplyBlock 머리말 */}
 
         {/* 📑 2026-11-02 대표 확정 상세 **C안**: 폰도 구역 탭(PC 탭과 같은 구역 id). 머리줄 밑에 붙어 따라온다. */}
         <DetailSectionTabs tabs={mobileTabs} />

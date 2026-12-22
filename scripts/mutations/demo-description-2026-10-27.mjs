@@ -4,7 +4,7 @@ export default [
   {
     name: 'demo-description — 금지어 검사를 끈다',
     file: 'src/worker/cron/demo-description.ts',
-    find: '  if (BANNED.test(items.join(\'\\n\')) || BANNED.test(intro)) return null\n',
+    find: '  if (BANNED.test(items.join(\'\\n\'))) return null\n',
     replace: '',
     test: T,
     why: 'AI 가 실제 가게의 영업시간·가격을 지어내 그대로 실린다.',

@@ -10,7 +10,7 @@
  * 라우트:
  *   공개:  GET  /api/fcfs/active                  — 활성 선착순 상품(+config) 목록 (상위노출/배지용)
  *          GET  /api/fcfs/:productId              — 단일 config + 표시 지원수
- *   유저:  POST /api/fcfs/:productId/apply        — 지원(1인 1회, 결제 X)  [requireAuth]
+ *   유저:  POST /api/fcfs/:productId/apply        — 지원(1인 1회, 결제 X). 시범 상품이면 오픈 알림 신청  [requireAuth]
  *          GET  /api/fcfs/:productId/me           — 내 지원 상태           [requireAuth]
  *   어드민: PUT  /api/admin/fcfs/:productId        — 선착순 설정(enabled/spots/deadline)
  *          GET  /api/admin/fcfs/:productId/applicants — 지원자 목록
@@ -18,7 +18,7 @@
  */
 import { notShippingProductSql } from '../../../shared/shipping-deals-sql'
 import { Hono } from 'hono'; import { swallow } from '../../../worker/utils/swallow'
-import { toPublicProductRows } from '@/shared/constants/demo-products'
+import { toOpenAlertFcfs, toPublicProductRows } from '@/shared/constants/demo-products'
 import type { Env } from '@/worker/types/env'
 import { requireAdmin, requireUser } from '@/worker/middleware/auth'
 import { rateLimit } from '@/worker/middleware/rate-limit'
@@ -103,10 +103,9 @@ async function isDemoProduct(DB: D1Database, productId: number): Promise<boolean
   return (row?.slug || '').startsWith('demo-')
 }
 
-// 표시 카운트에는 'demo'(데모 상품에 실 유저가 응모한 행 — 추첨 풀 제외 전용 상태)도 포함 —
-// 응모하면 숫자는 올라가되(체감 유지) 추첨 풀(status='applied')에는 구조적으로 못 들어간다.
+// 추첨 응모자 수. 'demo'(시범 상품의 오픈 알림 신청)는 추첨이 아니라 세지 않는다 — 시범 상품은 이 수를 화면에 싣지도 않는다.
 async function realAppliedCount(DB: D1Database, productId: number): Promise<number> {
-  const r = await DB.prepare("SELECT COUNT(*) as n FROM fcfs_applications WHERE product_id=? AND status IN ('applied','selected','demo')")
+  const r = await DB.prepare("SELECT COUNT(*) as n FROM fcfs_applications WHERE product_id=? AND status IN ('applied','selected')")
     .bind(productId).first<{ n: number }>().catch(() => null)
   return r?.n || 0
 }
@@ -159,14 +158,14 @@ publicApp.get('/active', async (c) => {
     const countRows = await DB.prepare(
       `SELECT a.product_id AS product_id, COUNT(*) as n FROM fcfs_applications a
          JOIN product_supply_meta mf ON mf.product_id = a.product_id AND mf.key = 'fcfs_enabled' AND mf.value = '1'
-        WHERE a.status IN ('applied','selected','demo') GROUP BY a.product_id`
+        WHERE a.status IN ('applied','selected') GROUP BY a.product_id`
     ).all<{ product_id: number; n: number }>().catch(() => ({ results: [] as { product_id: number; n: number }[] }))
     const countById = new Map((countRows.results || []).map(r => [r.product_id, r.n]))
     const out = []
     for (const p of prods || []) {
       const cfg = parseConfig(byId.get(p.id as number))
       const real = countById.get(p.id as number) || 0
-      out.push({ ...p, fcfs: { ...cfg, prelaunch: (byId.get(p.id as number)?.prelaunch === '1'), appliedDisplay: real, realApplied: real } })
+      out.push({ ...p, fcfs: { ...cfg, prelaunch: (byId.get(p.id as number)?.prelaunch === '1'), appliedDisplay: real, realApplied: real, demo: p.is_demo === 1 } })
     }
     // 🙈 2026-10-12 (대표 "데모인 것을 티내지마"): `is_demo` alias 는 **정렬에만** 쓰고
     //   응답에서는 지운다(`toPublicProductRows` — 데모 SSOT 와 같은 파일).
@@ -185,6 +184,8 @@ publicApp.get('/:productId', publicCache(30), async (c) => {
     await ensureFcfsTable(DB)
     const meta = await getSupplyMeta(DB, [productId])
     const cfg = parseConfig(meta.get(productId))
+    // 🔔 시범 상품은 추첨이 아니라 "오픈 알림 받기" 다(정원·응모 수·마감 없음) — `toOpenAlertFcfs` 머리말.
+    if (cfg.enabled && await isDemoProduct(DB, productId)) return c.json({ success: true, data: toOpenAlertFcfs({ ...cfg }) })
     const real = await realAppliedCount(DB, productId)
     return c.json({ success: true, data: { ...cfg, appliedDisplay: real, realApplied: real } })
   } catch (err) { return safeError(c, err, '선착순 조회 실패', '[fcfs]') }
@@ -202,6 +203,19 @@ userApp.post('/:productId/apply', rateLimit({ action: 'fcfs_apply', max: 10, win
     const productId = parseInt(c.req.param('productId') || '', 10)
     const userId = String(c.get('user')?.id || '')
     if (!Number.isFinite(productId) || !userId) return c.json({ success: false, error: 'bad request' }, 400)
+    // 🔔 2026-12-22 시범 상품은 추첨이 아니라 **오픈 알림 신청**이다. 봇이 노릴 당첨이 없으니 가입 24시간 제한도,
+    //   마감도 없다. 알림을 이미 보낸 신청('notified')을 다시 누르면 새로 받는다(cron `open-alert-notify`).
+    if (await isDemoProduct(DB, productId)) {
+      await ensureFcfsTable(DB)
+      const on = parseConfig((await getSupplyMeta(DB, [productId])).get(productId)).enabled
+      if (!on) return c.json({ success: false, error: '알림을 받을 수 없는 상품이에요' }, 400)
+      const r = await DB.prepare(
+        `INSERT INTO fcfs_applications (product_id, user_id, status) VALUES (?, ?, 'demo')
+           ON CONFLICT(product_id, user_id) DO UPDATE SET status = 'demo', created_at = datetime('now')
+           WHERE fcfs_applications.status = 'notified'`,
+      ).bind(productId, userId).run()
+      return c.json({ success: true, data: { applied: true, alert: true, already: (r.meta?.changes || 0) === 0 } })
+    }
     // 🛡️ 2026-07-02 (감사 26 — 봇 응모 방어): 가입 24시간 미만 신규 계정 응모 제한.
     //   무료 응모 특성상 계정 양산 봇의 1순위 표적 — 최소 숙성 기간 요구(조회 실패 시 fail-open).
     try {
@@ -217,13 +231,9 @@ userApp.post('/:productId/apply', rateLimit({ action: 'fcfs_apply', max: 10, win
     const cfg = parseConfig(meta.get(productId))
     if (!cfg.enabled) return c.json({ success: false, error: '선착순 응모 대상이 아닙니다' }, 400)
     if (cfg.deadline && new Date(cfg.deadline).getTime() < Date.now()) return c.json({ success: false, error: '응모가 마감되었습니다' }, 400)
-    // 🧯 2026-07-05: 데모 상품 응모는 status='demo' 로 저장 — 추첨 풀(status='applied')에
-    //   **존재 자체가 불가능**해 실 유저가 당첨될 수 없는 구조(선정 게이트와 이중 방어).
-    //   표시 카운트에는 포함(체감 유지), UX 는 일반 응모와 동일("응모 완료 · 당첨 시 안내").
-    const applyStatus = (await isDemoProduct(DB, productId)) ? 'demo' : 'applied'
-    // 1인 1회 (UNIQUE) — INSERT OR IGNORE 멱등
-    const res = await DB.prepare("INSERT OR IGNORE INTO fcfs_applications (product_id, user_id, status) VALUES (?, ?, ?)")
-      .bind(productId, userId, applyStatus).run()
+    // 1인 1회 (UNIQUE) — INSERT OR IGNORE 멱등. 시범 상품은 위에서 이미 갈라졌다(status 'demo' = 오픈 알림 신청, 추첨 풀에 못 들어온다).
+    const res = await DB.prepare("INSERT OR IGNORE INTO fcfs_applications (product_id, user_id, status) VALUES (?, ?, 'applied')")
+      .bind(productId, userId).run()
     const already = (res.meta?.changes || 0) === 0
     const real = await realAppliedCount(DB, productId)
     return c.json({ success: true, data: { applied: true, already, appliedDisplay: real } })

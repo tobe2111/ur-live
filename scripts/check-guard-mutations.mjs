@@ -1372,14 +1372,6 @@ const MUTATIONS = [
     why: '2026-09-02 실측: onerror=redirect 는 이 존에서 302 가 아니라 403(err=9408) 이라 폴백이 안 돈다. 미실측 호스트를 태우면 원본이면 보였을 사진이 깨진다.',
   },
   {
-    name: '🔎 정비 큐가 다시 id 순서로 — 언론사 사진이 순번을 기다린다',
-    file: 'src/worker/cron/demo-image-rehost.ts',
-    find: "      ORDER BY CASE WHEN ${blockedPhotoSql('p.image_url')} THEN 0 ELSE 1 END, p.id\n",
-    replace: '      ORDER BY p.id\n',
-    test: 'src/tests/unit/qa-image-host-coverage.test.ts',
-    why: '2026-09-02 QA: 동아일보 사진이 만화카페 카드에 라이브. 백로그 40건·시간당 3건이라 13시간이 남아 있었다.',
-  },
-  {
     name: '🔎 실측 승격 호스트가 cdn-cgi 검증 목록에서 빠져 원본 직행으로 되돌아간다',
     file: 'src/utils/cf-image.ts',
     // 🔁 2026-10-12 재조준: 앵커가 배열 **끝**(`]`)에 붙어 있어서, 2026-10-12 에 유튜브 썸네일 호스트

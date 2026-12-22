@@ -49,7 +49,7 @@ export default function StayBookingPanel({
   saleMode?: 'date' | 'voucher'
   onBook: () => void
   /** 🎯 2026-10-27: 추첨 상품(당첨 전)이면 예약 대신 응모 — 폰 하단 바·이용권 상자와 같은 `useFcfsDetail` 값. */
-  raffle?: { label: string; disabled: boolean; onApply: () => void } | null
+  raffle?: { label: string; caption?: string; disabled: boolean; onApply: () => void } | null
 }) {
   const items = rooms.filter((r) => (cartQty[r.room_id] || 0) > 0)
   const totalQty = items.reduce((s, r) => s + (cartQty[r.room_id] || 0), 0)

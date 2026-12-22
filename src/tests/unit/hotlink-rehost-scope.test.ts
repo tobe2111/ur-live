@@ -49,11 +49,10 @@ describe('③ 실상품은 좁게·비파괴', () => {
   it('실상품 externals 는 차단 호스트만', () => {
     expect(CRON).toMatch(/isExternalImageUrl\(u\) && \(isDemo \|\| isHotlinkBlockedUrl\(u\)\)/)
   })
-  it('삭제(lastTry)·재획득(heal)은 데모 전용, 실상품은 giveUp 종결만', () => {
+  it('삭제(lastTry)는 데모 전용, 실상품은 giveUp 종결만', () => {
     expect(CRON).toMatch(/const lastTry = isDemo && tries \+ 1 >= MAX_TRIES/)
     expect(CRON).toMatch(/const giveUp = !isDemo && tries \+ 1 >= MAX_TRIES/)
-    expect(CRON).toMatch(/if \(isDemo && rebuilt\.length === 0 && lastTry\)/)
-    expect(CRON).toMatch(/\(lastTry && !healRefetched\) \|\| giveUp/)
+    expect(CRON).toMatch(/else if \(lastTry \|\| giveUp\)/)
   })
   it('실상품 R2 키는 uploads/rehost (데모 키와 분리)', () => {
     expect(CRON).toMatch(/isDemo \? 'uploads\/demo' : 'uploads\/rehost'/)

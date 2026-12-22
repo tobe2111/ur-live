@@ -466,7 +466,7 @@ export default function GroupBuyFeed({
           {/* 🎯 2026-07-02 (대표 "첫 페인트에 응모/추첨 배지 늦게 등장"): 피드 응답에 서버 enrich 된
               p.fcfs 를 첫 페인트 시드로 사용, 클라 훅(fcfsMap — 신선 카운트)이 도착하면 그 값 우선. */}
           {sorted.slice(0, renderCap).map((p, idx) => {
-            const emb = (p as { fcfs?: { enabled?: boolean; prelaunch?: boolean; spots?: number; appliedDisplay?: number; deadline?: string | null } }).fcfs
+            const emb = (p as { fcfs?: { enabled?: boolean; prelaunch?: boolean; alert?: boolean; spots?: number; appliedDisplay?: number; deadline?: string | null } }).fcfs
             const seed = emb?.enabled ? { spots: emb.spots || 0, appliedDisplay: emb.appliedDisplay || 0, deadline: emb.deadline ?? null, prelaunch: !!emb.prelaunch } : undefined
             return <GroupBuyFeedCard key={p.id} p={p} row={!pc} aboveFold={firstScreen && idx < 4} fcfs={fcfsMap.get(p.id) ?? seed} imgWidth={cardImgWidth} userLoc={userLoc} />
           })}
