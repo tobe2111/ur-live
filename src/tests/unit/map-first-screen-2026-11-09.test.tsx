@@ -11,8 +11,9 @@ import { MemoryRouter } from 'react-router-dom'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { readFileSync } from 'node:fs'
 import MapTopBar from '@/pages/restaurant-map/MapTopBar'
+import RestaurantRow from '@/pages/restaurant-map/RestaurantRow'
 import SheetFilterBar from '@/pages/restaurant-map/SheetFilterBar'
-import { buildMapFirstScreen, MAP_FS_CLASS as C, MAP_FS_TEXT, MAP_FS_CHIP_LABELS } from '@/worker/utils/map-first-screen'
+import { buildMapFirstScreen, MAP_FS_CLASS as C, MAP_FS_TEXT, MAP_FS_CHIP_LABELS, mapFirstRows } from '@/worker/utils/map-first-screen'
 import { MAP_VOUCHER_DEFS } from '@/pages/restaurant-map/voucher-types'
 import { SHEET_BASE_TOP, SHEET_SNAP_TRANSLATE } from '@/pages/restaurant-map/useSheetDrag'
 import { cssFirstApplies, criticalSurfaceOf, firstScreenApplies } from '@/worker/utils/css-first-boot'
@@ -89,9 +90,37 @@ describe('② 시트 머리 — SheetFilterBar(hideChips) 와 같은 클래스·
   })
 })
 
+describe('⑦ 시트 첫 줄 — 시드로 서버가 그린다 (2026-12-22 지도 속도)', () => {
+  const R = (id: number, price: number, original_price: number, extra = {}) => ({ id, name: `상품${id}`, restaurant_name: `가게${id}`, restaurant_address: '서울 종로구', image_url: `https://media.ur-team.com/uploads/${id}.jpg`, price, original_price, ...extra })
+  const seed = JSON.stringify({ data: [R(1, 90, 100), R(2, 50, 100, { fcfs: { enabled: true, boost: false } }), R(3, 70, 100, { fcfs: { enabled: true } }), R(4, 60, 100)] })
+  it('화면과 같은 순서 — 상위 노출 추첨 먼저, 그다음 할인율. 시범 추첨(boost:false)은 위로 안 올린다', () => {
+    expect(mapFirstRows(seed).map((r) => r.id)).toEqual([3, 2])
+    expect(mapFirstRows(null)).toEqual([]); expect(mapFirstRows('{깨짐')).toEqual([])
+  })
+  it('진짜 줄과 같은 클래스 · 같은 사진 주소, 사진은 미루지 않는다', () => {
+    const row = mapFirstRows(seed)[0]
+    const real = render(<RestaurantRow r={row as never} isSelected={false} userLoc={null} onSelect={noop} />).container
+    const d = document.createElement('div'); d.innerHTML = buildMapFirstScreen(undefined, mapFirstRows(seed))
+    const shot = (root: Element) => Array.from(root.querySelectorAll('*')).filter((e) => !e.closest('svg')).map((e) => e.className)
+    const mine = d.querySelector(`[class="${C.rows}"]`)!.firstElementChild!
+    expect([mine.className, ...shot(mine)]).toEqual(shot(real))
+    expect(mine.querySelector('img')!.getAttribute('src')).toBe(real.querySelector('img')!.getAttribute('src'))
+    expect(mine.querySelector('img')!.getAttribute('loading')).toBe('eager')
+  })
+  it('칸 여백이 화면과 같고, 시드가 없으면 종전 껍데기다', () => {
+    expect(readRaw('src/pages/RestaurantMapPage.tsx')).toContain('className="px-3 pt-3 pb-24"')
+    expect(readRaw('src/components/ui/scroll-area.tsx')).toContain('flex-1 min-h-0 overflow-y-auto')
+    expect(readRaw('src/pages/restaurant-map/RestaurantList.tsx')).toContain(C.rows)
+    expect(buildMapFirstScreen()).not.toContain('<img')
+  })
+  it('위치를 아는 손님(ur_loc 쿠키)에게는 안 그린다 — 가까운 순이라 첫 줄이 다르다', () => {
+    expect(readRaw('src/worker/index.ts')).toContain("!nearKeyFromCookieHeader(c.req.header('cookie')) ? mapFirstRows(ssrPayload) : []")
+  })
+})
+
 describe('④⑤ 배선', () => {
   it('워커: 쿼리 없음 → 껍데기 + 크롤러 noscript (폰 = 종전 · PC = 패널 판 — 2026-11-12)', () => {
-    expect(readRaw('src/worker/index.ts')).toContain("else if (url.pathname === '/map' && !url.search) { const mapFirst = buildMapFirstScreen(shouldRenderMobileFirstScreen(c.req.header('user-agent')) ? undefined : '/map');")
+    expect(readRaw('src/worker/index.ts')).toContain("else if (url.pathname === '/map' && !url.search) { const mapFirst = buildMapFirstScreen(shouldRenderMobileFirstScreen(c.req.header('user-agent')) ? undefined : '/map', ssrTarget?.slot === 'MAP'")
     expect(readRaw('src/worker/index.ts')).toMatch(/const mapNs = buildStaticSurfaceNoscript\(url\.pathname, crawlerPayload\);/)
   })
   it('CSS-first 표면 · critical CSS 표면 map', () => {
@@ -111,7 +140,7 @@ describe('④⑤ 배선', () => {
     })
     it('PC 판엔 lg:hidden 감싸기가 없고 네비 · 패널 · 지도 자리가 있다', () => {
       expect(pc).not.toContain('<div class="lg:hidden">')
-      expect(pc).toContain('동네딜, 교환권, 상품 검색')
+      expect(pc).toContain('가게, 동네, 이용권 검색')
       expect(pc).toContain(C.panelGrid)
       expect(pc).toContain('style="top:0"')
       expect(pc).toContain(MAP_FS_TEXT.mapLoading)
