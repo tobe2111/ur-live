@@ -30,6 +30,7 @@ import {
 import { redeemInfluencerCode, resolveCodeCommissionPct } from '@/worker/utils/influencer-code-redeem'
 import { readBrokerTerms, validateInfluencerDealPct, influencerPctCeiling } from '@/worker/utils/broker-share'
 import { notifyUser, notifySeller } from '@/lib/notifications'
+import { notifyDeal } from './deal-notify'
 
 type MarketingVars = {
   user?: { id: string | number; email?: string }
@@ -137,8 +138,8 @@ export function registerCollabCodeRoutes(sellerApp: MarketingApp, influencerApp:
     if (!r?.meta?.changes) return c.json({ success: false, error: '조정에 실패했어요' }, 409)
     // 협의된 값이 바뀌었으면 상대가 알아야 한다 — 이후 판매분부터 적용된다는 사실까지.
     if (Number(before.commission_pct) !== v.pct) {
-      await notifyUser(c.env.DB, before.influencer_id, 'deal_pct_changed', '협업 커미션이 조정됐어요',
-        `매장이 커미션을 ${before.commission_pct}% → ${v.pct}% 로 바꿨어요. 지금부터 팔리는 건부터 적용돼요.`, '/influencer/settlement')
+      await notifyUser(c.env.DB, before.influencer_id, 'deal_pct_changed', '소개비가 바뀌었어요',
+        `매장이 소개비를 ${before.commission_pct}% → ${v.pct}% 로 바꿨어요. 지금부터 팔리는 건부터 적용돼요.`, '/influencer/settlement')
         .catch(() => {})
     }
     return c.json({ success: true, data: { id: dealId, commission_pct: v.pct, ends_at: endsAt === undefined ? undefined : endsAt } })
@@ -153,8 +154,10 @@ export function registerCollabCodeRoutes(sellerApp: MarketingApp, influencerApp:
     if (!r.existed && r.status === 'proposed') {
       // 승인 필요 코드 — 매장이 알아야 수락한다(셀러 알림함).
       await notifySeller(c.env.DB, r.sellerId!, 'deal_code_pending', '협업 코드로 신청이 들어왔어요',
-        `인플루언서가 코드로 협업을 신청했어요 (${r.commissionPct}%). 협업 제안 화면에서 수락해주세요.`, '/seller/influencer-deals')
+        `소개자가 코드로 협업을 신청했어요 (${r.commissionPct}%). 협업 제안 화면에서 수락해주세요.`, '/seller/influencer-deals')
         .catch(() => {})
+    } else if (!r.existed && r.dealId) {
+      await notifyDeal(c.env.DB, 'code_joined', r.dealId)
     }
     return c.json({ success: true, data: {
       deal_id: r.dealId, status: r.status, seller_id: r.sellerId, seller_name: r.sellerName,
@@ -176,6 +179,7 @@ export function registerCollabCodeRoutes(sellerApp: MarketingApp, influencerApp:
           AND COALESCE(requires_content_proof, 0) = 0`,
     ).bind(newStatus, dealId, userId).run().catch(() => null)
     if (!r?.meta?.changes) return c.json({ success: false, error: '수락할 수 있는 제안이 아니에요(이미 처리됐거나 조건부 제안)' }, 404)
+    await notifyDeal(c.env.DB, newStatus === 'active' ? 'influencer_accepted' : 'influencer_rejected', dealId)
     return c.json({ success: true, status: newStatus })
   })
 

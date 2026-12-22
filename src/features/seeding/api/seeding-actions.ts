@@ -65,7 +65,7 @@ function deadlineFrom(visitAt: string, days: number): string {
 /** 사장님(또는 대행)이 희망 일정 하나를 확정 → 0원 체험 이용권 발급. */
 export async function pickSlot(env: unknown, DB: D1Database, a: AppRow, slot: string): Promise<Ok> {
   const slots: string[] = (() => { try { return JSON.parse(a.visit_slots || '[]') } catch { return [] } })()
-  if (!slots.includes(slot)) return { ok: false, error: '인플루언서가 낸 일정 중에서 골라 주세요', status: 400 }
+  if (!slots.includes(slot)) return { ok: false, error: '소개자가 낸 일정 중에서 골라 주세요', status: 400 }
   const offer = await loadOffer(DB, a.product_id)
   const deadline = deadlineFrom(slot, offer?.post_deadline_days ?? 7)
   if (!(await transition(DB, a.id, ['scheduling'], 'scheduled', { visit_at: slot, post_deadline: deadline }))) return stale

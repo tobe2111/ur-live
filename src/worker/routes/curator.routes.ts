@@ -181,7 +181,7 @@ curatorRoutes.get('/:handle', optionalAuth(), async (c) => {
     const handle = c.req.param('handle')?.toLowerCase().trim()
     // 🧭 2026-10-12 형식 위반도 **404** — 400 은 `shouldNoindexMissingEntity` 그물을 빠져나가 soft-404 가 된다(`/u/my-shop` 라이브 200·index 실측). 술어를 넓히지 않고 여기서 404 를 준다. 쓰기 검증은 400 그대로. 사유·양방향 불변식: `ushop-malformed-handle-404-2026-10-12.test.ts`
     if (!handle || !isValidHandleFormat(handle)) {
-      return c.json({ success: false, error: '큐레이터를 찾을 수 없습니다' }, 404)
+      return c.json({ success: false, error: '유어샵을 찾을 수 없습니다' }, 404)
     }
     const DB = getAuthUserId(c) == null ? publicReadDb(c.env.DB) : userReadDb(c.env.DB, c.req.header('cookie')) // 🌏 2026-10-15 익명=사본 · 👤 2026-11-03 로그인도 사본, 단 방금 고친 브라우저(주인 편집 직후)는 원본
     // 🏭 2026-06-04 (perf 전수조사): DDL 6종을 응답 경로에서 분리 — 테이블은 0278 + repair cron 이 보장.
@@ -222,7 +222,7 @@ curatorRoutes.get('/:handle', optionalAuth(), async (c) => {
           }
         }
       } catch { /* alias 테이블 없거나 조회 실패 — 일반 404 로 */ }
-      return c.json({ success: false, error: '큐레이터를 찾을 수 없습니다' }, 404)
+      return c.json({ success: false, error: '유어샵을 찾을 수 없습니다' }, 404)
     }
 
     // 🛡️ 2026-05-25 linked seller + pins 병렬 1 RTT · 🛍️ 2026-10-10 내 가게 = 연결 계정 **또는 주인 좌석**(`OWNED_STORE_WHERE_SQL`)
@@ -335,7 +335,7 @@ curatorRoutes.get('/:handle', optionalAuth(), async (c) => {
       linked_seller_public: linkedSellerPublic, linked_seller_products: linkedSellerProducts, // 🚀 2026-09-02 셀러 상품 100개 동봉(없으면 null → 클라 폴백) · 한 줄: 래칫 1397
     })
   } catch (err) {
-    return safeError(c, err, '큐레이터 정보 조회 중 오류가 발생했습니다', '[curator:get]')
+    return safeError(c, err, '유어샵을 불러오지 못했습니다', '[curator:get]')
   }
 })
 
