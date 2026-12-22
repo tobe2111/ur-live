@@ -3,34 +3,29 @@
  *   공공 인허가 데이터의 개업 감지분을 소비자에게 — 동네에 뭐가 새로 생겼는지 한눈에.
  *   화이트 테마(+dark variant) · 지역 칩 필터 · 연락처 미노출(상호·업종·주소·개업일만).
  */
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import api from '@/lib/api'
 import SEO from '@/components/SEO'
 import { CONSUMER_SURFACE_SEO } from '@/shared/seo/consumer-surfaces'
 import BrandLoader from '@/components/brand/BrandLoader'
+import { OPENINGS_CLS as C, OPENINGS_COPY as T, OPENINGS_SEED_PATH, openingDay, openingMeta, parseOpenings, type OpeningsResp } from '@/shared/new-openings-page'
 
-interface Opening { biz_name: string; category: string | null; uptae: string | null; region: string | null; addr_road: string | null; apv_perm_ymd: string | null }
-interface Resp { success: boolean; days: number; openings: Opening[]; regions: Array<{ k: string; n: number }> }
-
-const fmtYmd = (y: string | null) => y && y.length === 8 ? `${y.slice(4, 6)}.${y.slice(6, 8)}` : ''
-const dDay = (ymd: string | null): string => {
-  if (!ymd || ymd.length !== 8) return ''
-  const t = Date.UTC(+ymd.slice(0, 4), +ymd.slice(4, 6) - 1, +ymd.slice(6, 8))
-  const n = Math.max(0, Math.floor((Date.now() - t) / 86400_000))
-  return n <= 1 ? 'NEW' : `D+${n}`
+/** 서버가 문서에 실은 첫 응답(전체 지역). 없으면 null 이고 종전처럼 요청한다. */
+function readSeed(): OpeningsResp | null {
+  return typeof document === 'undefined' ? null : parseOpenings(document.getElementById('__SSR_INITIAL_OPENINGS__')?.textContent)
 }
 
 export default function NewOpeningsPage() {
-  const [data, setData] = useState<Resp | null>(null)
+  const [data, setData] = useState<OpeningsResp | null>(readSeed)
   const [region, setRegion] = useState('')
-  const [loading, setLoading] = useState(true)
+  const [loading, setLoading] = useState(data === null)
+  const seeded = useRef(data !== null)
 
   useEffect(() => {
+    if (seeded.current) { seeded.current = false; return } // 서버가 준 첫 목록을 그대로 쓴다
     let alive = true
     setLoading(true)
-    const p = new URLSearchParams({ days: '30', limit: '90' })
-    if (region) p.set('region', region)
-    api.get(`/api/public/new-openings?${p.toString()}`)
+    api.get(`${OPENINGS_SEED_PATH}${region ? `&region=${encodeURIComponent(region)}` : ''}`)
       .then(r => { if (alive && r.data?.success) setData(r.data) })
       .catch(() => { /* 빈 상태로 폴백 */ })
       .finally(() => { if (alive) setLoading(false) })
@@ -40,22 +35,22 @@ export default function NewOpeningsPage() {
   const regions = useMemo(() => data?.regions || [], [data])
 
   return (
-    <div className="min-h-[100dvh] bg-white dark:bg-[#0A0A0A]">
+    <div className={C.page}>
       <SEO title={CONSUMER_SURFACE_SEO['/new-openings'].title} description={CONSUMER_SURFACE_SEO['/new-openings'].description} url="/new-openings" />
-      <div className="ur-content-wide px-5 lg:px-8 py-6">
-        <h1 className="text-[16px] lg:text-[20px] font-semibold text-gray-900 dark:text-white">우리 동네 새 가게</h1>
-        <p className="mt-1 text-[15px] text-gray-500 dark:text-gray-400">최근 30일 신규 개업입니다. 공공 인허가 데이터 기반이라 매일 자동 갱신됩니다.</p>
-        <p className="mt-2 text-[13px] text-gray-500 dark:text-gray-400 max-w-[42em] leading-relaxed">우리 동네에 새로 문을 연 식당·카페·뷰티숍을 지역별로 모았습니다. 지역 칩을 눌러 내 동네만 골라 볼 수 있어요.</p>
+      <div className={C.wrap}>
+        <h1 className={C.h1}>{T.h1}</h1>
+        <p className={C.sub}>{T.sub}</p>
+        <p className={C.intro}>{T.intro}</p>
 
         {/* 지역 칩 */}
         {/* 📐 2026-11-10 로딩 밀림(라이브 CLS 0.75) — 응답 전에도 칩 줄 자리(40px)를 잡아 둔다. 칩이 뒤늦게 끼어들며 목록을 80px 밀었다. */}
-        {loading && regions.length === 0 && <div className="mt-5 h-10" aria-hidden="true" />}
+        {loading && regions.length === 0 && <div className={C.chipsHold} aria-hidden="true" />}
         {regions.length > 0 && (
-          <div className="mt-5 flex gap-2 overflow-x-auto pb-1">
-            <button onClick={() => setRegion('')} className={`shrink-0 px-3 py-2 rounded-full text-[12px] font-medium border ${!region ? 'bg-brand text-white border-brand dark:border-white' : 'bg-white text-gray-600 border-gray-200 dark:bg-[#121212] dark:text-gray-300 dark:border-[#2A2A2A]'}`}>전체</button>
+          <div className={C.chips}>
+            <button onClick={() => setRegion('')} className={`${C.chip} ${!region ? C.chipOn : C.chipOff}`}>{T.all}</button>
             {regions.map(r => (
               <button key={r.k} onClick={() => setRegion(prev => prev === r.k ? '' : r.k)}
-                className={`shrink-0 px-3 py-2 rounded-full text-[12px] font-medium border ${region === r.k ? 'bg-brand text-white border-brand dark:border-white' : 'bg-white text-gray-600 border-gray-200 dark:bg-[#121212] dark:text-gray-300 dark:border-[#2A2A2A]'}`}>
+                className={`${C.chip} ${region === r.k ? C.chipOn : C.chipOff}`}>
                 {r.k} {r.n}
               </button>
             ))}
@@ -70,20 +65,18 @@ export default function NewOpeningsPage() {
         ) : !data || data.openings.length === 0 ? (
           <div className="py-16 text-center text-gray-400 dark:text-gray-500 text-[15px]">이 지역의 최근 개업 소식이 아직 없어요.</div>
         ) : (
-          <div key="list" className="mt-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+          <div key="list" className={C.list}>
             {data.openings.map((o, i) => (
-              <div key={i} className="rounded-xl border border-gray-100 dark:border-[#1A1A1A] bg-white dark:bg-[#121212] p-4">
-                <div className="flex items-start justify-between gap-2">
+              <div key={i} className={C.card}>
+                <div className={C.row}>
                   <div className="min-w-0">
-                    <div className="text-[15px] font-medium text-gray-900 dark:text-white truncate">
-                      {o.biz_name}
-                    </div>
-                    <div className="mt-1 text-[12px] text-gray-500 dark:text-gray-400 truncate">{[o.region, o.uptae || o.category].filter(Boolean).join(' · ')}</div>
-                    {o.addr_road && <div className="mt-1 text-[12px] text-gray-400 dark:text-gray-500 truncate">{o.addr_road}</div>}
+                    <div className={C.name}>{o.biz_name}</div>
+                    <div className={C.meta}>{openingMeta(o)}</div>
+                    {o.addr_road && <div className={C.addr}>{o.addr_road}</div>}
                   </div>
-                  <span className={`shrink-0 text-[12px] px-2 py-1 rounded font-medium ${dDay(o.apv_perm_ymd) === 'NEW' ? 'bg-rose-100 text-rose-600 dark:bg-rose-900/40 dark:text-rose-300' : 'bg-gray-100 text-gray-500 dark:bg-[#1A1A1A] dark:text-gray-400'}`}
-                    title={`인허가일 기준${o.apv_perm_ymd ? ` (${fmtYmd(o.apv_perm_ymd)})` : ''}`}>
-                    {dDay(o.apv_perm_ymd) || '개업'}
+                  <span className={`${C.day} ${openingDay(o.apv_perm_ymd) === 'NEW' ? C.dayNew : C.dayOld}`}
+                    title={`인허가일 기준${o.apv_perm_ymd ? ` (${o.apv_perm_ymd.slice(4, 6)}.${o.apv_perm_ymd.slice(6, 8)})` : ''}`}>
+                    {openingDay(o.apv_perm_ymd)}
                   </span>
                 </div>
               </div>
