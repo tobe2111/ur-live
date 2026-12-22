@@ -103,10 +103,10 @@ describe('이미 올라간 시범 상품 바꾸기', () => {
 })
 
 describe('배선', () => {
-  it('⑨ 매시 회차가 상호를 가린 뒤 사진을 바꾸고, 만드는 길도 같은 함수를 쓴다', () => {
+  it('⑨ 매시 회차가 상호를 되돌린 뒤 사진을 바꾸고, 만드는 길도 같은 함수를 쓴다', () => {
     const cron = code('src/worker/cron/demo-image-rehost.ts')
-    expect(cron.indexOf('hideDemoStores(')).toBeGreaterThan(-1)
-    expect(cron.indexOf('applyDemoOwnPhotos(')).toBeGreaterThan(cron.indexOf('hideDemoStores('))
+    expect(cron.indexOf('restoreDemoStores(')).toBeGreaterThan(-1)
+    expect(cron.indexOf('applyDemoOwnPhotos(')).toBeGreaterThan(cron.indexOf('restoreDemoStores('))
     expect(code('src/features/admin/api/admin-products.routes.ts')).toMatch(/demoOwnPhotos\(offer\.name, t\.cat/)
     expect(code('src/features/admin/api/admin-stays.routes.ts')).toContain('applyDemoOwnPhotos(')
   })

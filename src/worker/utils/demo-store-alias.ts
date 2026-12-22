@@ -1,98 +1,69 @@
 /**
- * 🙈 시범 상품에 실제 가게의 상호, 번지, 전화를 쓰지 않는다 (2026-12-22 대표 "모두 고쳐줘").
+ * 🏪 시범 상품은 바탕이 된 실제 가게의 상호, 주소, 위치를 쓴다. 전화만 숨긴다 (2026-12-22 대표 "2").
  *
- * 시범 상품(slug `demo-*`, 판매자 없음)은 카카오에서 찾은 실제 가게를 바탕으로 만들어졌고 상호, 도로명 주소,
- * 전화(개인 휴대전화 포함)가 그대로 나갔다. 우리와 계약하지 않은 가게다. 그래서 화면에 나가는 칸은
- * "연제구 베이커리" · "부산 연제구" 로 바꾸고, 중복 검사와 수요 집계가 쓰는 원본은 어드민 메타(`demo_src_*`)로 옮긴다.
+ * 같은 날 아침 상호를 "동래구 샤브샤브 전문점" 같은 이름으로 가렸는데(#2674), 대표가 *"~~전문점 같은 가짜 매장 왜 만든거야?"*
+ * 라고 물었고 세 안(이름 없앰 / 실제 상호로 되돌림 / 모두 내림) 중 **실제 상호로 되돌림**을 골랐다.
+ * 2026-07-03 "데모는 실제 있는 매장이어야" 와도 같다. ⛔ 지어낸 가게 이름을 다시 만들지 말 것.
  *
- * - 화면마다 가리지 않고 **저장된 값을 바꾼다**. 목록, 지도, 상세, 검색, 사이트맵, 구글용 본문이 같은 칸을 읽는다.
- * - 멱등: 지금 상호가 우리가 붙인 이름(`demo_alias`)과 같으면 건너뛴다. 다른 코드가 실제 상호를 다시 쓰면 다음 회차에 또 가린다.
- * - 원본이 필요한 SQL 은 `demoSrcSql('restaurant_name')` 으로 읽는다.
- * - 사진 속 간판은 여기서 안 다룬다. 사진 자체를 우리 것으로 바꾼다(`demo-own-photos.ts`).
+ * - 되돌리기: 보관해 둔 원본(`demo_src_*`)을 상품 칸으로 옮기고 가림 표시(`demo_alias`)와 원본 메타를 지운다. 되돌린 뒤엔 할 일이 없다.
+ * - 전화: 개인 휴대전화가 섞여 있고 손님이 걸어도 이용권을 모르는 가게라 계속 비운다. 원본은 `demo_src_phone` 에만 둔다.
+ * - 기록: `docs/decisions/archive/2026-12-22-demo-real-store-names.md`
  */
 import { ensureSupplyMetaTable } from './product-supply-meta'
 
 type SrcCol = 'restaurant_name' | 'restaurant_address'
 const SRC_KEY: Record<SrcCol, string> = { restaurant_name: 'demo_src_name', restaurant_address: 'demo_src_addr' }
 
-/** 시범 상품의 원래 상호·주소를 읽는 SQL 식. 아직 안 가린 상품은 상품 칸 그대로다. */
+/** 시범 상품의 원래 상호·주소를 읽는 SQL 식. 아직 안 되돌린 상품은 보관본, 되돌린 상품은 상품 칸이다. */
 export function demoSrcSql(col: SrcCol, alias = 'p'): string {
   return `COALESCE((SELECT sm.value FROM product_supply_meta sm WHERE sm.product_id = ${alias}.id AND sm.key = '${SRC_KEY[col]}'), ${alias}.${col})`
 }
 
-/** "부산 연제구 중앙천로39번길 13" → { area: "부산 연제구", gu: "연제구" } */
-export function areaOf(address: string | null | undefined): { area: string; gu: string } {
-  const tok = String(address || '').trim().split(/\s+/).filter(Boolean)
-  let last = 0
-  for (let i = 1; i < Math.min(tok.length, 3); i++) if (/[시군구]$/.test(tok[i])) last = i
-  return { area: tok.slice(0, last + 1).join(' '), gu: tok[last] || '' }
-}
+/** 진짜 매장은 절대 건드리지 않는다. */
+const DEMO = `p.slug LIKE 'demo-%' AND p.seller_id IS NULL`
 
-const SUFFIX: Record<string, string> = { meal_voucher: ' 전문점', beauty_voucher: '샵', home_voucher: ' 업체', etc_voucher: ' 센터' }
-const PLAIN: Record<string, string> = { meal_voucher: '식당', beauty_voucher: '뷰티샵', stay_voucher: '숙소', home_voucher: '방문 서비스', etc_voucher: '매장' }
+interface Masked { id: number; category: string | null; name: string | null; addr: string | null; lat: string | null; lng: string | null }
 
-/** 화면에 쓸 이름. 업종을 알면 "연제구 베이커리", 모르면 "연제구 식당". */
-export function demoAliasName(address: string | null | undefined, category: string | null | undefined, biz: string | null | undefined): string {
-  const cat = String(category || '')
-  const b = String(biz || '').trim()
-  const kind = cat === 'stay_voucher' || !b ? (PLAIN[cat] || '매장') : /(카페|베이커리|샵|실|원|장|관|방)$/.test(b) ? b : b + (SUFFIX[cat] || ' 매장')
-  return `${areaOf(address).gu} ${kind}`.trim()
-}
-
-/** 글 속의 실제 상호를 "이 가게" 로 바꾼다. 뒤에 붙은 조사도 받침에 맞춘다. */
-export function maskStoreName(text: string | null, store: string): string | null {
-  const s = store.trim()
-  if (!text || s.length < 2 || !text.includes(s)) return text
-  const josa: Record<string, string> = { 은: '는', 는: '는', 이: '가', 가: '가', 을: '를', 를: '를', 과: '와', 와: '와', 으로: '로', 로: '로', 이에요: '예요', 예요: '예요' }
-  const esc = s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
-  return text.replace(new RegExp(`${esc}(으로|이에요|예요|[은는이가을를과와로](?=[\\s,.]|$))?`, 'g'), (_m, j?: string) => '이 가게' + (j ? josa[j] : ''))
-}
-
-interface Row {
-  id: number; category: string | null; restaurant_name: string; restaurant_address: string | null; restaurant_phone: string | null
-  restaurant_lat: number | null; restaurant_lng: number | null; description: string | null; long_description: string | null; biz: string | null
-}
-
-const round3 = (n: number | null) => (n == null ? null : Math.round(Number(n) * 1000) / 1000)
-
-/** 아직 실제 상호가 남은 시범 상품을 가린다. `onlyId` 를 주면 그 상품만(만들거나 바꾼 직후). 가린 수를 돌려준다. */
-export async function hideDemoStores(DB: D1Database, opts: { limit?: number; onlyId?: number } = {}): Promise<number> {
+/** 가려 둔 시범 상품을 실제 상호로 되돌리고, 전화가 나와 있으면 숨긴다. 되돌린 수를 돌려준다. */
+export async function restoreDemoStores(DB: D1Database, limit = 400): Promise<number> {
   await ensureSupplyMetaTable(DB)
+  const src = (k: string) => `(SELECT value FROM product_supply_meta s WHERE s.product_id = p.id AND s.key = '${k}')`
+  // 화면 이름이 아직 우리가 붙인 이름일 때만 되돌린다. 그 사이 다른 코드가 새 상호를 썼으면 그쪽이 맞다.
   const { results } = await DB.prepare(
-    `SELECT p.id, p.category, p.restaurant_name, p.restaurant_address, p.restaurant_phone, p.restaurant_lat, p.restaurant_lng,
-            p.description, p.long_description,
-            (SELECT value FROM product_supply_meta b WHERE b.product_id = p.id AND b.key = 'demo_biz') AS biz
+    `SELECT p.id, p.category, ${src('demo_src_name')} AS name, ${src('demo_src_addr')} AS addr, ${src('demo_src_lat')} AS lat, ${src('demo_src_lng')} AS lng
        FROM products p
-      WHERE p.slug LIKE 'demo-%' AND p.seller_id IS NULL AND TRIM(COALESCE(p.restaurant_name,'')) <> ''
-        AND NOT EXISTS (SELECT 1 FROM product_supply_meta m WHERE m.product_id = p.id AND m.key = 'demo_alias' AND m.value = p.restaurant_name)
-        ${opts.onlyId ? 'AND p.id = ?' : ''}
-      ORDER BY COALESCE(p.is_active,1) DESC, p.id LIMIT ?`,
-  ).bind(...(opts.onlyId ? [opts.onlyId] : []), Math.max(1, opts.limit ?? 400)).all<Row>()
-  const rows = results || []
-  const area = (r: Row) => areaOf(r.restaurant_address).area || null
-  // 한 상품의 원본 보관과 가리기를 같은 batch(트랜잭션)에 둔다. 하나가 실패하면 둘 다 안 되고 다음 회차에 다시 한다(원본을 잃지 않는다).
+       JOIN product_supply_meta m ON m.product_id = p.id AND m.key = 'demo_alias' AND m.value = p.restaurant_name
+      WHERE ${DEMO} ORDER BY p.id LIMIT ?`,
+  ).bind(limit).all<Masked>()
+  const rows = (results || []).filter((r) => (r.name || '').trim())
+  const num = (v: string | null) => (v == null || !Number.isFinite(Number(v)) ? null : Number(v))
+  // 되돌리기와 메타 지우기를 같은 batch(트랜잭션)에 둔다. 하나가 실패하면 둘 다 안 되고 다음 회차에 다시 한다(원본을 잃지 않는다).
   for (let i = 0; i < rows.length; i += 10) {
-    await DB.batch(rows.slice(i, i + 10).flatMap((r) => {
-      const alias = demoAliasName(r.restaurant_address, r.category, r.biz)
-      const keep: Array<[string, unknown]> = [
-        ['demo_src_name', r.restaurant_name], ['demo_src_addr', r.restaurant_address], ['demo_src_phone', r.restaurant_phone],
-        ['demo_src_lat', r.restaurant_lat], ['demo_src_lng', r.restaurant_lng], ['demo_alias', alias],
-      ]
-      return [
-        ...keep.map(([k, v]) => DB.prepare(
-          `INSERT INTO product_supply_meta (product_id, key, value, updated_at) VALUES (?, ?, ?, datetime('now'))
-           ON CONFLICT(product_id, key) DO UPDATE SET value = excluded.value, updated_at = datetime('now')`,
-        ).bind(r.id, k, v == null ? null : String(v))),
-        DB.prepare(
-          `UPDATE products SET restaurant_name = ?, restaurant_address = ?, restaurant_phone = NULL, restaurant_lat = ?, restaurant_lng = ?,
-             description = ?, long_description = ?, updated_at = datetime('now') WHERE id = ?`,
-        ).bind(alias, area(r), round3(r.restaurant_lat), round3(r.restaurant_lng),
-          maskStoreName(r.description, r.restaurant_name), maskStoreName(r.long_description, r.restaurant_name), r.id),
-        ...(r.category === 'stay_voucher' ? [DB.prepare(
-          `UPDATE product_stay_info SET address = ?, address_detail = NULL, latitude = ?, longitude = ? WHERE product_id = ?`,
-        ).bind(area(r), round3(r.restaurant_lat), round3(r.restaurant_lng), r.id)] : []),
-      ]
-    }))
+    await DB.batch(rows.slice(i, i + 10).flatMap((r) => [
+      DB.prepare(
+        `UPDATE products SET restaurant_name = ?, restaurant_address = ?, restaurant_lat = ?, restaurant_lng = ?, updated_at = datetime('now') WHERE id = ?`,
+      ).bind(r.name, r.addr, num(r.lat), num(r.lng), r.id),
+      ...(r.category === 'stay_voucher' ? [DB.prepare(
+        `UPDATE product_stay_info SET address = ?, latitude = ?, longitude = ? WHERE product_id = ?`,
+      ).bind(r.addr, num(r.lat), num(r.lng), r.id)] : []),
+      DB.prepare(
+        `DELETE FROM product_supply_meta WHERE product_id = ? AND key IN ('demo_alias','demo_src_name','demo_src_addr','demo_src_lat','demo_src_lng')`,
+      ).bind(r.id),
+    ]))
   }
+  await hideDemoPhones(DB)
   return rows.length
+}
+
+/** 시범 상품의 전화를 어드민 메타로 옮기고 화면 칸을 비운다. 없으면 아무 일도 안 한다. */
+async function hideDemoPhones(DB: D1Database): Promise<void> {
+  const has = `${DEMO} AND TRIM(COALESCE(p.restaurant_phone,'')) <> ''`
+  await DB.batch([
+    DB.prepare(
+      `INSERT INTO product_supply_meta (product_id, key, value, updated_at)
+       SELECT p.id, 'demo_src_phone', p.restaurant_phone, datetime('now') FROM products p WHERE ${has}
+       ON CONFLICT(product_id, key) DO UPDATE SET value = excluded.value, updated_at = datetime('now')`,
+    ),
+    DB.prepare(`UPDATE products AS p SET restaurant_phone = NULL WHERE ${has}`),
+  ])
 }
