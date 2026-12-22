@@ -30,7 +30,7 @@ export default function MobileFooter() {
         <span style={{ fontSize: '8px' }} className="text-gray-500 dark:text-gray-400">|</span>
         <a href="/privacy" style={{ fontSize: '8px', lineHeight: '1.2' }} className="text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-200">개인정보처리방침</a>
         <span style={{ fontSize: '8px' }} className="text-gray-500 dark:text-gray-400">|</span>
-        <a href="/refund" style={{ fontSize: '8px', lineHeight: '1.2' }} className="text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-200">배송 및 환불 정책</a>
+        <a href="/refund" style={{ fontSize: '8px', lineHeight: '1.2' }} className="text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-200">환불 정책</a>
       </div>
 
       {/* Company Info */}
@@ -39,7 +39,7 @@ export default function MobileFooter() {
         <p style={{ fontSize: '7px', lineHeight: '1.3' }} className="text-gray-600 dark:text-gray-300">사업자등록번호: 479-09-02930 | 통신판매업신고: 2025-부산금정-0540</p>
         <p style={{ fontSize: '7px', lineHeight: '1.3' }} className="text-gray-600 dark:text-gray-300">사업장주소: 부산광역시 금정구 놀이마당로 26, 1402호(청룡동, 금정산롯데인벤스84)</p>
         <p style={{ fontSize: '7px', lineHeight: '1.3' }} className="text-gray-600 dark:text-gray-300">대표이메일: jiwon@ur-team.com</p>
-        <p style={{ fontSize: '7px', lineHeight: '1.3' }} className="text-gray-600 dark:text-gray-300">서비스 제공 기간: 상품 구매 후 평균 7일 이내 배송 완료</p>
+        <p style={{ fontSize: '7px', lineHeight: '1.3' }} className="text-gray-600 dark:text-gray-300">서비스 제공 기간: 결제 즉시 이용권 발급, 유효기간은 이용권마다 표시</p>
       </div>
 
       {/* Copyright */}

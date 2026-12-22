@@ -62,7 +62,7 @@ function passBody(): string {
   const c = GUEST_COPY.pass
   return `<h1 class="${GUEST_CLS.title}">${esc(c.title)}</h1>` +
     `<section class="${GUEST_CLS.hero}" data-guest="pass"><h2 class="${GUEST_CLS.headline}">${esc(c.headline1)}<br>${markHtml(c.headline2, c.headline2Mark)}</h2>` +
-    `<p class="${GUEST_CLS.sub}">${esc(c.sub)}</p>${ticket()}${steps(c.steps)}</section>` + dock()
+    `<p class="${GUEST_CLS.sub}">${esc(c.sub)}</p>${ticket()}${steps(c.steps)}<p class="${GUEST_CLS.stepsNote}">${esc(c.refundNote)}</p></section>` + dock()
 }
 
 /** 헤드라인의 한 구절을 형광펜 칸(`data-motion="mark"`)으로 감싼다 — 앱 `MarkedLine` 과 같은 모양. 구절이 없으면 그대로. */

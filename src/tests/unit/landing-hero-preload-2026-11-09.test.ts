@@ -5,21 +5,22 @@
 import { describe, it, expect } from 'vitest'
 import fs from 'node:fs'
 import path from 'node:path'
-import { landingHeroFor, LANDING_HERO_SRC } from '@/shared/landing-photo'
+import { landingHeroFor, landingPhotoKeyOf, LANDING_PHOTOS } from '@/shared/landing-photo'
 
 const read = (p: string) => fs.readFileSync(path.join(__dirname, '../../..', p), 'utf8')
 
 describe('landingHeroFor', () => {
   it('세 페이지만', () => {
-    for (const p of ['/about', '/partners', '/influencer', '/about/']) expect(landingHeroFor(p)).toBe(LANDING_HERO_SRC)
+    for (const p of ['/about', '/partners', '/influencer', '/about/']) expect(landingHeroFor(p)).toBe(LANDING_PHOTOS[landingPhotoKeyOf(p)!].src)
     for (const p of ['/', '/about/print', '/new-openings', '/pass/1']) expect(landingHeroFor(p)).toBe('')
   })
   it('화면 사진 주소가 같은 상수다', () => {
     // 🧭 2026-11-10 사진 셋(`LANDING_PHOTOS`)이 shared/landing-photo.ts 로 옮겨갔다(서버 첫 화면과 공유) — 화면은 그걸 import 한다.
     const shared = read('src/shared/landing-photo.ts'), s = read('src/pages/landing/premium.tsx')
-    expect((shared.match(/src: LANDING_HERO_SRC,/g) || []).length).toBe(3)
+    // 🖼️ 2026-12-22 세 페이지가 서로 다른 사진을 쓴다(종전엔 셋 다 같은 사진).
+    expect(new Set(Object.values(LANDING_PHOTOS).map(p => p.src)).size).toBe(3)
     expect(s).toContain("import { LANDING_PHOTOS } from '@/shared/landing-photo'")
-    expect(s).not.toContain("src: '/static/partners/deal-photo.jpg'"); expect(shared).not.toContain("src: '/static/partners/deal-photo.jpg'")
+    expect(s).not.toContain("src: '/static/partners/deal-photo.jpg'"); expect((shared.match(/deal-photo\.jpg/g) || []).length).toBe(1)
   })
   it('워커가 응답 헤더에 싣는다', () => {
     expect(read('src/worker/index.ts')).toContain('appendLcpLink(c.res.headers, landingHeroFor(url.pathname));')

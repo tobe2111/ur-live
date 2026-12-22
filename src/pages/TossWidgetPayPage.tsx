@@ -350,7 +350,7 @@ export default function TossWidgetPayPage() {
             </span>
           </div>
           <p className="mt-2 pt-2 border-t border-rule text-[12px] text-gray-500 dark:text-gray-400">
-            토스로 안전결제 · 미사용 시 100% 자동환불
+            토스로 안전결제 · 미사용 시 100% 자동환불(숙소·교환권 제외)
           </p>
         </section>
 
