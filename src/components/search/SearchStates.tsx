@@ -186,7 +186,7 @@ export default function SearchStates({ loading, error, query, hasResults, sugges
                   key={q}
                   type="button"
                   onClick={() => navigate(`/search?q=${encodeURIComponent(q)}`)}
-                  className="px-3 py-2 rounded-full border border-line text-[13px] text-gray-700 dark:text-gray-200 font-medium hover:bg-gray-50 dark:hover:bg-[#1D1F29] transition-colors"
+                  className="px-3 py-2 rounded-full border border-line text-[13px] text-ink-soft font-medium hover:bg-surface transition-colors"
                 >
                   {q}
                 </button>
@@ -235,7 +235,7 @@ export default function SearchStates({ loading, error, query, hasResults, sugges
                   key={q}
                   type="button"
                   onClick={() => navigate(`/search?q=${encodeURIComponent(q)}`)}
-                  className="px-3 py-2 rounded-full border border-line text-[13px] text-gray-700 dark:text-gray-200 font-medium hover:bg-gray-50 dark:hover:bg-[#1D1F29] transition-colors"
+                  className="px-3 py-2 rounded-full border border-line text-[13px] text-ink-soft font-medium hover:bg-surface transition-colors"
                 >
                   {q}
                 </button>
