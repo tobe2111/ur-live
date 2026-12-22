@@ -43,7 +43,6 @@ export default function DetailTitleHeader({
       {storeName && (
         <div className="text-[12px] font-medium tracking-[.01em] text-brand">
           {storeName}
-          {openAlert && <> · {t('pass.head.openSoon', { defaultValue: '오픈 예정' })}</>}
           {!openAlert && t('pass.title.registeredStore', { defaultValue: ' · 정식 등록 매장' })}
           {onnuri && (
             <span className="ml-2 px-2 py-[1px] rounded bg-blue-50 dark:bg-blue-500/10 text-blue-600 dark:text-blue-400 text-[12px] font-medium align-middle">{t('pass.head.onnuri', { defaultValue: '온누리 사용 가능' })}</span>
