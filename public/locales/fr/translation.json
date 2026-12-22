@@ -2709,7 +2709,8 @@
       "share": "Commission {{pct}}% · {{n}} KRW",
       "shareUnset": "Commission non définie",
       "shareNote": "UrDeal calcule seulement le montant dû. La boutique paie l'agence directement et l'agence émet la facture à la boutique.",
-      "note": "Les ventes par parrainage sont déjà incluses ci-dessus. Une même vente est vue de deux façons : qui l'a gérée et de quel lien elle vient."
+      "note": "Les ventes par parrainage sont déjà incluses ci-dessus. Une même vente est vue de deux façons : qui l'a gérée et de quel lien elle vient.",
+      "shareNotePaid": "UrDeal prélève la commission sur votre versement et l'envoie à l'agence. Vous n'avez rien à payer à part."
     },
     "creatorContent": {
       "entry": "Contenus des visiteurs (vidéos · blogs)",

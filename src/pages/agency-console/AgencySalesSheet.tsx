@@ -10,6 +10,8 @@ import { formatNumber } from '@/utils/format'
 import { formatKSTShort } from '@/utils/date'
 import Sheet from '@/pages/user-profile/seller-section/Sheet'
 import { agencyRequest } from './agency-api'
+import { useAgencyPayoutOn } from '@/hooks/useAgencyPayoutOn'
+import { agencySalesNote } from '@/shared/agency-share-note'
 
 type Period = 'month' | '30d' | 'all'
 interface Summary { sold: number; revenue: number; used: number; refunded: number }
@@ -25,6 +27,7 @@ const STATUS_LABEL: Record<string, string> = { unused: '사용 전', used: '사�
 
 export default function AgencySalesSheet({ sellerId, storeName, onClose }: { sellerId: number; storeName: string; onClose: () => void }) {
   const [period, setPeriod] = useState<Period>('month')
+  const payoutOn = useAgencyPayoutOn()
   const [data, setData] = useState<{ summary: Summary; items: SaleItem[]; share?: Share } | null>(null)
   const [error, setError] = useState('')
   const [nonce, setNonce] = useState(0)
@@ -83,7 +86,7 @@ export default function AgencySalesSheet({ sellerId, storeName, onClose }: { sel
                 : `우리 수수료 ${formatNumber(data.share.amount)}원 (${data.share.pct}%)`}
             </p>
             <p className="mt-1 text-[12px] leading-[1.55] text-gray-500 dark:text-gray-400">
-              환불 안 된 판매에만 붙어요. 돈은 매장이 직접 보내고, 세금계산서는 우리가 매장에 발행해요.
+              {agencySalesNote(payoutOn)}
             </p>
           </div>
           {/* 🤝💰 인플루언서 소개비는 2026-12-14 매장 판의 자기 줄(AgencyDealsRow)로 옮겼다 — 여기 묻혀 있어서 못 찾았다. */}

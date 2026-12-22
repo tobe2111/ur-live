@@ -38,4 +38,7 @@ describe('로그인 화면 점검기', () => {
     expect(script).toContain("['GET', 'HEAD', 'OPTIONS'].includes(r.request().method()) ? r.continue() : r.abort()")
     expect(script).not.toMatch(/ignoreHTTPSErrors|ignore-certificate-errors|NODE_TLS_REJECT/)
   })
+  it('이 컴퓨터에만 있는 경로를 import 에 바로 적지 않는다(CI 에서 파일째 못 읽는다)', () => {
+    expect(script).not.toMatch(/import\((?!meta)/)
+  })
 })

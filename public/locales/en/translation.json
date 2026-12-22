@@ -3430,7 +3430,8 @@
       "share": "Fee {{pct}}% · {{n}} KRW",
       "shareUnset": "Fee not set",
       "shareNote": "UrDeal only calculates the amount owed. The store pays the agency directly, and the agency issues the tax invoice to the store.",
-      "note": "Referral sales are already included in the rows above. The same sale is shown two ways: who managed it, and whose link it came from."
+      "note": "Referral sales are already included in the rows above. The same sale is shown two ways: who managed it, and whose link it came from.",
+      "shareNotePaid": "UrDeal takes the fee out of your payout and sends it to the agency. You do not need to pay separately."
     },
     "creatorContent": {
       "entry": "Visitor content (videos · blogs)",

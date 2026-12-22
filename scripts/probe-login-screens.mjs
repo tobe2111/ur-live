@@ -19,7 +19,7 @@
  * ⚠️ 못 보는 것: 실제 주문이 있어야 채워지는 부분(사용 처리·환불 처리·정산 내역) · 버튼을 눌러야 열리는 창 · 저장이 되는지.
  */
 import { createHmac } from 'node:crypto'
-import { readFileSync, mkdirSync } from 'node:fs'
+import { existsSync, readFileSync, mkdirSync } from 'node:fs'
 import { createRequire } from 'node:module'
 import { join, dirname } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -30,6 +30,9 @@ const UA = 'Mozilla/5.0 (Linux; Android 14; Pixel 7) AppleWebKit/537.36 (KHTML, 
 const ROBOT = { email: 'page-check-robot@store.invalid', store: 35, product: 3127 }
 
 /** 로그인해야 뜻이 있는 손님 화면. 새 화면을 만들면 한 줄 더한다. */
+// import 가 아니라 require 로 읽는다 — import 면 시험(vite)이 CI 에 없는 이 파일을 미리 찾다가 멎는다.
+const GLOBAL_PLAYWRIGHT = '/opt/node22/lib/node_modules/playwright/index.js'
+
 export const USER_PAGES = [
   '/user/profile', '/my-orders', '/my-vouchers', '/my-returns', '/my-gifticons', '/my-coupons', '/my-reviews', '/my-commissions',
   '/my-deal-history', '/my-seeding', '/my/follows', '/my/digital', '/mypage/addresses', '/mypage/wishlist', '/mypage/group-buys',
@@ -169,7 +172,8 @@ async function main() {
 
   const auth = await login(seed)
   // 원격 세션의 크로미움은 전역 playwright 와 짝이다(레포 안 것은 판이 달라 브라우저를 못 찾는다).
-  const { chromium } = await import('/opt/node22/lib/node_modules/playwright/index.mjs').catch(() => createRequire(import.meta.url)('playwright'))
+  const require = createRequire(import.meta.url)
+  const { chromium } = require(existsSync(GLOBAL_PLAYWRIGHT) ? GLOBAL_PLAYWRIGHT : 'playwright')
   const proxy = process.env.HTTPS_PROXY
   const browser = await chromium.launch(proxy
     ? { proxy: { server: proxy }, args: ['--ssl-version-max=tls1.2', '--disable-features=PostQuantumKyber,EncryptedClientHello'] } : {})
