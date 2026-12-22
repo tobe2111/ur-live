@@ -49,22 +49,24 @@ export default function ResetPasswordPage() {
       <SEO title="비밀번호 재설정 - 유어딜" description="새 비밀번호를 정해 주세요." url="/reset-password" noindex />
       <div className="w-full max-w-[400px]">
         <UrDealLogo size={28} />
-        <h1 className="mt-5 text-[20px] font-semibold text-gray-900 dark:text-white">{done ? '비밀번호를 바꿨어요' : '새 비밀번호를 정해 주세요'}</h1>
-        {done ? (
-          // login-return-ok: 메일 링크로 들어온 화면이라 돌아갈 맥락이 없다.
-          <Link to="/login" className="ur-btn ur-btn-lg ur-btn-primary w-full mt-5">로그인하기</Link>
+        <h1 className="mt-5 text-[20px] font-semibold text-gray-900 dark:text-white">{done ? '비밀번호를 바꿨어요' : token ? '새 비밀번호를 정해 주세요' : '링크를 다시 받아 주세요'}</h1>
+        {done || !token ? (
+          <>
+            {!done && <p role="alert" className="mt-3 text-[13px] text-tone-bad">{error}</p>}
+            {/* login-return-ok: 메일 링크로 들어온 화면이라 돌아갈 맥락이 없다. */}
+            <Link to="/login" className="ur-btn ur-btn-lg ur-btn-primary w-full mt-5">로그인 화면으로</Link>
+          </>
         ) : (
           <form onSubmit={submit} className="mt-5 space-y-3">
-            <input type="password" autoComplete="new-password" value={password} onChange={(e) => setPassword(e.target.value)} placeholder="새 비밀번호" aria-label="새 비밀번호" className={inputCls} disabled={!token} />
+            <input type="password" autoComplete="new-password" value={password} onChange={(e) => setPassword(e.target.value)} placeholder="새 비밀번호" aria-label="새 비밀번호" className={inputCls} />
             <ul className="flex flex-wrap gap-x-3 gap-y-1">
               {passwordRuleChecklist(password).map(({ label, ok }) => (
                 <li key={label} className={`text-[12px] ${ok ? 'text-brand-text' : 'text-gray-500 dark:text-gray-400'}`}>{ok ? '✓ ' : ''}{label}</li>
               ))}
             </ul>
-            <input type="password" autoComplete="new-password" value={confirm} onChange={(e) => setConfirm(e.target.value)} placeholder="한 번 더 입력" aria-label="새 비밀번호 확인" className={inputCls} disabled={!token} />
+            <input type="password" autoComplete="new-password" value={confirm} onChange={(e) => setConfirm(e.target.value)} placeholder="한 번 더 입력" aria-label="새 비밀번호 확인" className={inputCls} />
             {error && <p role="alert" className="text-[13px] text-tone-bad">{error}</p>}
-            <button type="submit" disabled={busy || !token} className="ur-btn ur-btn-lg ur-btn-primary w-full disabled:opacity-40">{busy ? '저장하는 중…' : '비밀번호 바꾸기'}</button>
-            {!token && <Link to="/login" className="block text-center text-[13px] font-medium text-brand-text">로그인 화면으로</Link>}
+            <button type="submit" disabled={busy} className="ur-btn ur-btn-lg ur-btn-primary w-full disabled:opacity-40">{busy ? '저장하는 중…' : '비밀번호 바꾸기'}</button>
           </form>
         )}
       </div>
