@@ -168,14 +168,14 @@ export default function BusinessInfoForm({
               className="min-w-0 flex-1 px-4 py-2 border border-gray-300 rounded-lg text-gray-900 focus:ring-2 focus:ring-blue-500 focus:border-brand disabled:bg-gray-100 disabled:cursor-not-allowed"
             />
             {(!businessInfo?.is_verified || editMode) && (
-              <Button
+              <button
                 type="button"
                 onClick={onAddressSearch}
-                className="shrink-0 whitespace-nowrap px-4 py-2 bg-brand text-white rounded-lg flex items-center gap-2"
+                className="ur-btn ur-btn-md ur-btn-primary shrink-0 whitespace-nowrap"
               >
                 <Search className="w-4 h-4" />
                 {t('seller.addressSearch')}
-              </Button>
+              </button>
             )}
           </div>
           <input

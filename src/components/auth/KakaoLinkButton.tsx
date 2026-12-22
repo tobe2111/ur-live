@@ -105,7 +105,7 @@ export function KakaoLinkButton({ role }: Props) {
         {status.user.profile_image ? (
           <img src={status.user.profile_image} alt="" className="w-10 h-10 rounded-full" loading="lazy" />
         ) : (
-          <div className="w-10 h-10 rounded-full bg-yellow-300 flex items-center justify-center text-[16px] font-semibold text-gray-900" aria-hidden="true">{(status.user.name || 'K').slice(0, 1)}</div>
+          <div className="w-10 h-10 rounded-full bg-yellow-300 flex items-center justify-center text-[16px] font-semibold text-gray-900 dark:text-gray-900" aria-hidden="true">{(status.user.name || 'K').slice(0, 1)}</div>
         )}
         <div className="flex-1 min-w-0">
           <p className="text-[12px] text-tone-ok font-medium">{t('kakaoLink.linkedStatus', { defaultValue: '✓ 카카오 계정 연동됨' })}</p>
