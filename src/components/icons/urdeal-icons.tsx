@@ -146,11 +146,11 @@ export const PersonIcon = forwardRef<SVGSVGElement, IconProps>(function PersonIc
  * 동네딜 — **접힌 종이 지도**.
  * 핀은 한 지점을 뜻하지만 동네딜은 *지역*이다. 접힌 면이 셋인 지도로 "동네"를 그린다.
  */
-export const DongneDealIcon = forwardRef<SVGSVGElement, IconProps>(function DongneDealIcon({ size = 24, ...props }, ref) {
+export const DongneDealIcon = forwardRef<SVGSVGElement, IconProps>(function DongneDealIcon({ size = 24, filled, ...props }, ref) {
   return (
     <svg ref={ref} {...base} width={size} height={size} {...props}>
-      <path d="M5 6.5 10 5l4 1.6L19 5v12.5L14 19l-4-1.6L5 19z" />
-      <path d="M10 5v12.4M14 6.6V19" />
+      <path d="M5 6.5 10 5l4 1.6L19 5v12.5L14 19l-4-1.6L5 19z" fill={filled ? 'currentColor' : 'none'} />
+      <path d="M10 5v12.4M14 6.6V19" stroke={filled ? KNOCKOUT : 'currentColor'} />
     </svg>
   )
 })

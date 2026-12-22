@@ -23,7 +23,7 @@ describe('교환권 상세 PC 상단 네비', () => {
   })
   it('② 폰은 네비 없음', () => expect(buildVoucherDetailFirstScreen(SEED, '<i>l</i>')).not.toContain(PC_TOPNAV_FRAME.outer))
   it('③ 켜짐 표시', () => {
-    expect(on(pcTopNavBlockHtml('/vouchers/2285'))).toEqual(['교환권'])
+    expect(on(pcTopNavBlockHtml('/vouchers/2285'))).toEqual([]) // 2026-12-22 교환권 메뉴를 뺐다(`EXCHANGE_VOUCHER_TAB_HIDDEN`). 되돌리면 ['교환권']
     expect(on(pcTopNavBlockHtml('/'))).toEqual(['홈', '전체'])
     expect(on(pcTopNavBlockHtml('/vouchersX'))).toEqual([])
   })

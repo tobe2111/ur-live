@@ -1611,6 +1611,8 @@
       "loadingText": "Loading..."
     },
     "mealVoucher": {
+      "contentsLabel": "Que comprend l'offre ?",
+      "contentsRequired": "Indiquez ce qui est inclus. Ex. : ragoût de poulet pour 2, deux bols de riz",
       "singlePriceTitle": "Le prix groupé est un prix unique",
       "singlePriceDesc": "Le prix de vente que vous avez saisi s'applique également à tous les participants. Le prix ne change pas selon le nombre d'acheteurs et le bon est émis immédiatement après le paiement. Saisissez aussi le prix d'origine et le taux de remise s'affichera automatiquement.",
       "title": "Enregistrer un bon repas",
@@ -4080,6 +4082,7 @@
     "sellerCommissionAsideOwner": "Part de coordination estimée sur les ventes des vendeurs : {{c}} KRW ({{rate}}% · financée par le promo boutique)"
   },
   "nav": {
+    "map": "Carte",
     "home": "Accueil",
     "shop": "Boutique",
     "shopping": "Achats",
@@ -4347,6 +4350,7 @@
     "resetPassword": "Reset Password",
     "resetPasswordButton": "Send Reset Link",
     "resetPasswordDesc": "Enter your registered email and\nwe'll send you a password reset link.",
+    "resetPasswordSent": "Si cet e-mail est enregistré, un lien a été envoyé. Vérifiez aussi vos spams. Si vous vous êtes inscrit avec Kakao, connectez-vous avec Kakao.",
     "resetPasswordSuccess": "Password reset email sent",
     "showPassword": "Show password",
     "signupSuccess": "Account created successfully",
@@ -4368,8 +4372,7 @@
       "linked": "Compte Kakao lié !",
       "unlinked": "Lien Kakao supprimé",
       "passwordRequired": "Configuration du mot de passe requise. Veuillez en définir un depuis votre profil."
-    },
-    "forgotPasswordUseKakao": "Mot de passe oublié ? Connectez-vous avec Kakao"
+    }
   },
   "notifications": {
     "title": "Notifications",

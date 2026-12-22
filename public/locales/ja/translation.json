@@ -225,6 +225,7 @@
     "resetPassword": "Reset Password",
     "resetPasswordButton": "Send Reset Link",
     "resetPasswordDesc": "Enter your registered email and\nwe'll send you a password reset link.",
+    "resetPasswordSent": "登録済みのメールであれば再設定リンクを送信しました。迷惑メールもご確認ください。カカオで登録した方はカカオでログインしてください。",
     "resetPasswordSuccess": "Password reset email sent",
     "showPassword": "パスワードを表示",
     "signupSuccess": "会員登録成功",
@@ -245,8 +246,7 @@
       "linked": "Kakaoアカウントを連携しました!",
       "unlinked": "Kakao連携を解除しました",
       "passwordRequired": "パスワード設定が必要です。先にプロフィールでパスワードを設定してください。"
-    },
-    "forgotPasswordUseKakao": "パスワードをお忘れですか？カカオでログインしてください"
+    }
   },
   "notifications": {
     "title": "お知らせ",
@@ -2332,6 +2332,8 @@
       "loadingText": "Loading..."
     },
     "mealVoucher": {
+      "contentsLabel": "内容",
+      "contentsRequired": "内容を入力してください。例: タッカンマリ2人前、ご飯2杯",
       "singlePriceTitle": "共同購入価格は単一価格です",
       "singlePriceDesc": "上で入力した販売価格がすべての参加者に同じく適用される共同購入価格です。人数によって価格は変わらず、決済後すぐに引換券が発行されます。定価も入力すると割引率が自動表示されます。",
       "title": "食事券登録",
@@ -4801,6 +4803,7 @@
     "sellerCommissionAsideOwner": "所属セラー売上の推定調整取り分 {{c}}ウォン（{{rate}}% · 店舗promo財源）"
   },
   "nav": {
+    "map": "地図",
     "home": "ホーム",
     "shop": "ショップ",
     "shopping": "ショッピング",

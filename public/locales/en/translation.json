@@ -206,6 +206,7 @@
     "forgotPassword": "Forgot password?",
     "resetPassword": "Reset Password",
     "resetPasswordButton": "Send Reset Link",
+    "resetPasswordSent": "If this email is registered, we've sent a reset link. Please check your spam folder too. If you signed up with Kakao, log in with Kakao.",
     "resetPasswordSuccess": "Password reset email sent",
     "noAccount": "Don't have an account?",
     "alreadyHaveAccount": "Already have an account?",
@@ -245,8 +246,7 @@
       "linked": "Kakao account linked!",
       "unlinked": "Kakao link removed",
       "passwordRequired": "Password setup required. Please set a password from your profile first."
-    },
-    "forgotPasswordUseKakao": "Forgot your password? Please sign in with Kakao"
+    }
   },
   "notifications": {
     "title": "Notifications",
@@ -2333,6 +2333,8 @@
       "loadingText": "Loading..."
     },
     "mealVoucher": {
+      "contentsLabel": "What's included?",
+      "contentsRequired": "Please write what's included. e.g. Chicken stew for 2, two bowls of rice",
       "singlePriceTitle": "The group price is a single price",
       "singlePriceDesc": "The selling price you entered applies equally to all participants. The price does not change with the number of buyers, and a voucher is issued immediately upon payment. Enter the original price too and the discount rate is shown automatically.",
       "title": "Register Meal Voucher",
@@ -4801,6 +4803,7 @@
     "sellerCommissionAsideOwner": "Estimated coordination share from managed sellers: {{c}} KRW ({{rate}}% · funded by store promo)"
   },
   "nav": {
+    "map": "Map",
     "home": "Home",
     "shop": "Shop",
     "shopping": "Shopping",
