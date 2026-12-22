@@ -162,15 +162,16 @@ describe('④ 화면', () => {
     const btns = await screen.findAllByRole('button', { name: '오픈 알림 받기' })
     expect(btns).toHaveLength(2)
     expect(container.textContent).not.toMatch(RAFFLE)
+    expect(container.textContent).not.toContain('오픈 예정')
     fireEvent.click(btns[1])
     await screen.findByRole('button', { name: '알림 신청 완료' })
     expect(container.textContent).not.toMatch(RAFFLE)
     await waitFor(() => expect(toastOk).toHaveBeenCalledWith(expect.stringContaining('이용권이 열리면 알려드릴게요')))
   })
-  it('배지는 오픈 예정만 말한다. 진짜 추첨 배지는 그대로다', () => {
+  it('오픈 알림 상품은 목록에 아무 표시도 없다(대표 "오픈 예정 이거 빼줘"). 진짜 추첨 배지는 그대로다', () => {
     const t = (info: object) => { const { container } = render(<FcfsBadge info={info as never} />); return container.textContent }
-    expect(t({ alert: true, spots: 5, appliedDisplay: 3 })).toBe('오픈 예정')
-    expect(t({ alert: true, prelaunch: true, spots: 0, appliedDisplay: 0 })).toBe('오픈 예정')
+    expect(t({ alert: true, spots: 5, appliedDisplay: 3 })).toBe('')
+    expect(t({ alert: true, prelaunch: true, spots: 0, appliedDisplay: 0 })).toBe('')
     expect(t({ spots: 5, appliedDisplay: 3 })).toContain('뽑는데')
   })
   it('동네 상권 화면의 체험단 모집에 오픈 알림 상품을 섞지 않는다', () => {
@@ -181,10 +182,11 @@ describe('④ 화면', () => {
 describe('④-2 PC 머리', () => {
   it('입점하지 않은 가게를 정식 등록 매장이라고 적지 않는다', () => {
     const t = (openAlert: boolean) => render(<DetailTitleHeader name="소금빵" storeName="연제구 베이커리" openAlert={openAlert} />).container.textContent
-    expect(t(true)).toContain('연제구 베이커리 · 오픈 예정')
+    expect(t(true)).toContain('연제구 베이커리')
+    expect(t(true)).not.toContain('오픈 예정')
     expect(t(true)).not.toContain('정식 등록')
     expect(t(false)).toContain('정식 등록 매장')
-    expect(readFileSync('src/worker/utils/detail-ssr-body.ts', 'utf8')).toContain("d.fcfs_alert ? ' · 오픈 예정' : DETAIL_PC_COPY.registeredStore")
+    expect(readFileSync('src/worker/utils/detail-ssr-body.ts', 'utf8')).toContain("d.fcfs_alert ? '' : DETAIL_PC_COPY.registeredStore")
   })
 })
 

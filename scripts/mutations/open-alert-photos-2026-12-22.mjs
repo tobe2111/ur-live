@@ -12,7 +12,7 @@ export default [
   { name: '오픈알림 — 승인 안 된 매장도 알린다', file: CRON, find: "AND ${approvedSellerProductSql('p')} AND", replace: 'AND', test: A, why: '심사 전 매장으로 손님을 보낸다.' },
   { name: '오픈알림 — 같은 이용권을 두 번 알린다', file: CRON, find: '.find((l) => !seen.has(`/pass/${l.id}`))', replace: '.find(() => true)', test: A, why: '다시 신청할 때마다 같은 알림이 온다.' },
   { name: '오픈알림 — 버튼이 다시 응모하기가 된다', file: 'src/features/group-buy/useFcfsDetail.ts', find: "  if (s.alert) return s.applied ? '알림 신청 완료' : '오픈 알림 받기'\n", replace: '', test: A, why: '서버는 알림 신청인데 화면은 추첨을 말한다.' },
-  { name: '오픈알림 — 배지가 다시 뽑는다고 말한다', file: 'src/features/group-buy/FcfsBadge.tsx', find: '  if (info.alert) {', replace: '  if (false) {', test: A, why: '목록 전체가 추첨 중인 것처럼 보인다.' },
+  { name: '오픈알림 — 배지가 다시 뽑는다고 말한다', file: 'src/features/group-buy/FcfsBadge.tsx', find: '  if (info.alert) return null', replace: '', test: A, why: '목록 전체가 추첨 중인 것처럼 보인다.' },
   { name: '지도순서 — 시범 상품이 입점 매장과 같은 칸', file: 'src/shared/fcfs-rank.ts', find: 'f.boost === false ? -1 : 1', replace: 'f.boost === false ? 0 : 1', test: A, why: '할인율 큰 시범 상품이 실제로 살 수 있는 가게보다 위에 뜬다.' },
   { name: '우리사진 — 맞는 사진이 없어도 올려 둔다', file: OWN, find: 'SET is_active = 0, updated_at', replace: 'SET updated_at', test: P, why: '실제 가게 사진이 그대로 남는다.' },
   { name: '우리사진 — 원래 사진 주소를 잃는다', file: OWN, find: "keepMeta(DB, r.id, 'demo_src_image', r.image_url), ", replace: '', test: P, why: '되돌릴 근거가 사라진다.' },

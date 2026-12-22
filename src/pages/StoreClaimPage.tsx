@@ -265,8 +265,9 @@ export default function StoreClaimPage() {
                     <>
                       <div className="ur-kb-hide">
                         <p className="text-[13px] font-medium text-brand-text lg:hidden">매장 이용권 판매 등록 · 무료</p>
-                        <h1 className="mt-2 lg:mt-0 text-[20px] font-semibold tracking-[-0.02em] leading-snug">가게 이름을 검색해 주세요</h1>
                       </div>
+                      {/* 🏷️ 2026-12-22 들어오자마자 입력칸이 켜져 제목이 늘 접혀 있었다. 글자를 치기 시작할 때만 접는다. */}
+                      <h1 className="ur-kb-hide-typed mt-2 lg:mt-0 text-[20px] font-semibold tracking-[-0.02em] leading-snug">어떤 가게인가요? 이름으로 찾아보세요</h1>
                       <StoreFindStep onPick={pick} hasAgency={!!inviteAgency} />
                     </>
                   )}

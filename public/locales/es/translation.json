@@ -6205,6 +6205,7 @@
     "sendPlaceholder": "Enviar mensaje"
   },
   "search": {
+    "pickedKeywords": "Búsquedas sugeridas",
     "inputPlaceholder": "Buscar productos, marcas, vendedores",
     "related": {},
     "endOfList": "Has llegado al final",
@@ -7259,7 +7260,6 @@
     },
     "head": {
       "onnuri": "[TODO:es] 온누리 사용 가능",
-      "openSoon": "Próximamente",
       "prelaunch": "[TODO:es] 오픈 예정 · 사전 응모 받는 중",
       "buyers": "[TODO:es] {{count}}명 구매"
     },
@@ -7320,8 +7320,8 @@
       "retryLater": "[TODO:es] 잠시 후 다시 시도해주세요.",
       "joinFailed": "[TODO:es] 참여 실패"
     },
-    "notFound": "[TODO:es] 상품을 찾을 수 없습니다",
-    "backToList": "[TODO:es] 공구 목록으로",
+    "notFound": "No encontramos este producto",
+    "backToList": "Ver bonos",
     "skipToContent": "[TODO:es] 본문으로 건너뛰기",
     "badge": {
       "closed": "[TODO:es] 마감",
