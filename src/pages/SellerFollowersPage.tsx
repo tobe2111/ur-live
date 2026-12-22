@@ -49,7 +49,7 @@ export default function SellerFollowersPage() {
     return <SellerLayout title="단골 손님"><BrandLoader /></SellerLayout>
   }
   if (!data) {
-    return <SellerLayout title="단골 손님"><div className="p-8 text-center text-gray-500">데이터 로드 실패</div></SellerLayout>
+    return <SellerLayout title="단골 손님"><div className="p-8 text-center text-[15px] text-gray-600">불러오지 못했어요.{' '}<button type="button" onClick={() => { void analyticsQ.refetch() }} className="font-medium text-brand-text underline">다시 불러오기</button></div></SellerLayout>
   }
 
   const maxDaily = Math.max(1, ...data.daily.map(d => d.new_count))
@@ -65,6 +65,13 @@ export default function SellerFollowersPage() {
           icon={<Users className="h-5 w-5" />}
         />
 
+        {/* 🧹 2026-12-22 — 단골이 없을 때 '없어요' 판이 세 번 서고 보낼 사람 없는 알림 버튼까지 있었다. 한 번만 말한다. */}
+        {data.total === 0 ? (
+          <div className="rounded-[var(--dash-radius,16px)] border border-gray-200 bg-white px-5 py-10 text-center">
+            <p className="text-[15px] font-medium text-gray-900">아직 단골이 없어요</p>
+            <p className="mt-2 text-[13px] leading-relaxed text-gray-600">손님이 가게 페이지에서 단골로 등록하면 여기에 보여요.<br />단골에게는 새 이용권 소식을 보낼 수 있어요.</p>
+          </div>
+        ) : (<>
         {/* 총합 카드 */}
         <div className="bg-white border border-gray-200 rounded-[var(--dash-radius,16px)] p-5 text-gray-900">
           <div className="flex items-center justify-between mb-3">
@@ -84,9 +91,6 @@ export default function SellerFollowersPage() {
           <p className="text-sm font-bold text-gray-900 mb-3 flex items-center gap-1">
             <Bell className="w-4 h-4 text-brand-text" /> 알림을 받는 손님
           </p>
-          {data.total === 0 ? (
-            <p className="text-xs text-gray-400 py-4 text-center">아직 단골이 없어요</p>
-          ) : (
             <div className="space-y-3">
               {([
                 // 🏭 라이브커머스 영구중단: '라이브 시작' 알림 종류 숨김.
@@ -105,7 +109,6 @@ export default function SellerFollowersPage() {
                 </div>
               ))}
             </div>
-          )}
         </div>
 
         {/* 일별 신규 단골 (30일) */}
@@ -153,7 +156,7 @@ export default function SellerFollowersPage() {
                   {f.avatar ? (
                     <img src={f.avatar} alt="" width={32} height={32} className="w-8 h-8 rounded-full object-cover" loading="lazy" />
                   ) : (
-                    <div className="w-8 h-8 rounded-full bg-gradient-to-br from-gray-300 to-gray-700" />
+                    <div className="w-8 h-8 rounded-full bg-gray-200" />
                   )}
                   <div className="flex-1 min-w-0">
                     <p className="text-xs font-bold text-gray-900">{f.masked_name}</p>
@@ -174,6 +177,7 @@ export default function SellerFollowersPage() {
             <Megaphone className="w-4 h-4" /> 단골에게 알림
           </button>
         </div>
+        </>)}
       </div>
     </SellerLayout>
   )
