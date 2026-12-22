@@ -25,7 +25,7 @@ describe('교환권 상세 PC 상단 네비', () => {
   it('③ 켜짐 표시', () => {
     expect(on(pcTopNavBlockHtml('/vouchers/2285'))).toEqual([]) // 2026-12-22 교환권 메뉴를 뺐다(`EXCHANGE_VOUCHER_TAB_HIDDEN`). 되돌리면 ['교환권']
     expect(on(pcTopNavBlockHtml('/'))).toEqual(['홈', '전체'])
-    expect(on(pcTopNavBlockHtml('/vouchersX'))).toEqual([])
+    expect(on(pcTopNavBlockHtml('/blog/a'))).toEqual(['블로그']); expect(on(pcTopNavBlockHtml('/blogX'))).toEqual([]) // 2026-12-22 교환권 메뉴가 빠져 블로그로 다시 겨눔
   })
   it('④ 틀이 PC 홈과 같다', () => {
     expect(PC_HOME_FS.topnav).toBe(PC_TOPNAV_FRAME.outer); expect(PC_HOME_FS.topnavRow1).toBe(PC_TOPNAV_FRAME.row1); expect(PC_HOME_FS.topnavRow2).toBe(PC_TOPNAV_FRAME.row2)
