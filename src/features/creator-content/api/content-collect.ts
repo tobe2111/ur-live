@@ -69,6 +69,7 @@ async function syncStores(DB: D1Database, now: number): Promise<number> {
       FROM products
      WHERE group_buy_status = 'active' AND is_active = 1 AND COALESCE(deal_only, 0) = 0
        AND restaurant_name IS NOT NULL AND TRIM(restaurant_name) != ''
+       AND COALESCE(slug, '') NOT LIKE 'demo-%' -- 🙈 2026-12-22 시범 상품은 상호를 가려 찾을 가게가 없다
      GROUP BY restaurant_name, restaurant_address LIMIT 3000`).all<{ seller_id: number | null; name: string; address: string | null }>()
   const byKey = new Map<string, { seller_id: number | null; name: string; address: string | null }>()
   for (const r of results ?? []) { const k = storeKeyFor(r.name, r.address); if (!byKey.has(k)) byKey.set(k, r) }

@@ -16,6 +16,7 @@
  *   - 완전 fail-soft: 개별 실패는 다음 시간 재시도, cron 자체는 절대 throw 안 함(safeCron 래핑).
  *   - 규모가 크면 시간당 소량이라 며칠에 걸쳐 수렴(어드민 무개입) — 즉시 전체는 별도 수동 트리거 가능.
  */
+import { demoSrcSql, hideDemoStores } from '../utils/demo-store-alias'
 import type { Env } from '../types/env'
 import { replaceGalleryUrl, repairGalleryCover } from '../utils/gallery-cover-sync'
 import { rehostImageToR2, isExternalImageUrl } from '../utils/rehost-image'
@@ -201,7 +202,7 @@ export async function reconditionDemos(env: Env, perRun = RECONDITION_PER_RUN): 
   const judgeOn = demoPhotoJudgeOn(env)
   const COND_V = demoCondV(env)
   const { results } = await DB.prepare(
-    `SELECT p.id, p.slug, p.name, p.price, p.is_active, p.category, p.image_url, p.images, p.restaurant_name, p.restaurant_address, p.restaurant_phone, p.restaurant_lat, p.restaurant_lng
+    `SELECT p.id, p.slug, p.name, p.price, p.is_active, p.category, p.image_url, p.images, ${demoSrcSql('restaurant_name')} AS restaurant_name, ${demoSrcSql('restaurant_address')} AS restaurant_address, p.restaurant_phone, p.restaurant_lat, p.restaurant_lng
        FROM products p
       WHERE p.slug LIKE 'demo-%'
         AND (COALESCE(p.is_active, 1) = 1 OR EXISTS (
@@ -377,17 +378,14 @@ export async function reconditionDemos(env: Env, perRun = RECONDITION_PER_RUN): 
         order++
       }
     }
-    // 📞 전화·실업종 백필(기존 데모도 "모두 다") — 전화 없고 placeUrl 있을 때만, 카카오 키워드로 재조회.
+    // 🏷️ 실업종 백필. 업종이 비었고 placeUrl 이 있을 때만, 카카오 키워드로 재조회(전화는 안 가져온다, 2026-12-22 demo-store-alias.ts).
     //   같은 매장 보장: 반환 placeId 가 저장된 place URL 의 id 와 일치할 때만 신뢰(오매칭 방지).
-    if (kakaoPlaceLookup && placeUrl && !row.restaurant_phone) {
+    if (kakaoPlaceLookup && placeUrl && !meta.kakao_category) {
       const storedId = (placeUrl.match(/(\d{6,})/) || [])[1] || null
       const center = row.restaurant_lat != null && row.restaurant_lng != null
         ? { x: String(row.restaurant_lng), y: String(row.restaurant_lat) } : null
       const look = await kakaoPlaceLookup(env as unknown as { KAKAO_REST_API_KEY?: string }, row.restaurant_name, 0, center).catch(() => null)
       if (look && (!storedId || look.placeId === storedId)) {
-        if (look.phone) {
-          await DB.prepare(`UPDATE products SET restaurant_phone = ? WHERE id = ?`).bind(look.phone, row.id).run().catch(() => {})
-        }
         if (look.categoryName) {
           await setSupplyMeta(DB, row.id, { kakao_category: look.categoryName }).catch(() => {})
         }
@@ -423,13 +421,16 @@ export async function countDemoPhotoShort(env: Env): Promise<number> {
   return Number(r?.n ?? 0)
 }
 
-export async function handleDemoImageRehost(env: Env): Promise<{ reconditioned: number; migrated: number; images: number; done: number; swapped?: number; galleryFixed?: number; galleryDeduped?: number; photoShort?: number; descWritten?: number; skipped?: string }> {
+export async function handleDemoImageRehost(env: Env): Promise<{ reconditioned: number; migrated: number; images: number; done: number; swapped?: number; galleryFixed?: number; galleryDeduped?: number; photoShort?: number; descWritten?: number; storesHidden?: number; skipped?: string }> {
   const DB = env.DB
   const bucketEnv = env as unknown as { MEDIA_BUCKET?: R2Bucket }
+  // 🙈 시범 상품의 실제 상호·번지·전화 가리기(2026-12-22). 다 가리면 SELECT 1회 no-op.
+  const storesHidden = await hideDemoStores(DB).catch(() => 0)
   // ① 재조정 — R2 버킷 유무와 무관(외부 URL 저장도 표시엔 유효, ②가 이후 영구화). fail-soft.
   const rc = await reconditionDemos(env).catch(() => ({ reconditioned: 0, skipped: 0, hiddenNoPhoto: 0, revived: 0, swapped: 0 }))
-  const result: { reconditioned: number; migrated: number; images: number; done: number; swapped?: number; galleryFixed?: number; galleryDeduped?: number; photoShort?: number; descWritten?: number; skipped?: string } =
+  const result: { reconditioned: number; migrated: number; images: number; done: number; swapped?: number; galleryFixed?: number; galleryDeduped?: number; photoShort?: number; descWritten?: number; storesHidden?: number; skipped?: string } =
     { reconditioned: rc.reconditioned, migrated: 0, images: 0, done: 0 }
+  if (storesHidden) result.storesHidden = storesHidden
   if (rc.swapped) result.swapped = rc.swapped  // 🔁 다른 매장으로 옮긴 데모 수(2026-10-27)
   // 🩹 갤러리 첫 칸 정합 — R2 무관(DB 작업)이라 조기반환보다 앞에(아래 두면 바인딩 없는 배포에서 영영 안 돈다).
   const gal = await repairGalleryCoverDrift(env).catch(() => ({ scanned: 0, fixed: 0, remaining: -1 }))
@@ -451,7 +452,7 @@ export async function handleDemoImageRehost(env: Env): Promise<{ reconditioned: 
 
   // ② 이관 + 깨진 사진 자가치유 — 외부 CDN URL → R2, 3회 시도해도 못 옮기는 URL 은 깨진 것으로 판정해 제거.
   const { results } = await DB.prepare(
-    `SELECT p.id, p.slug, p.image_url, p.images, p.restaurant_name, p.restaurant_address
+    `SELECT p.id, p.slug, p.image_url, p.images, ${demoSrcSql('restaurant_name')} AS restaurant_name, ${demoSrcSql('restaurant_address')} AS restaurant_address
        FROM products p
       WHERE (p.slug LIKE 'demo-%' OR ${hotlinkBlockedSql('p.image_url')} OR ${hotlinkBlockedSql('p.images')})
         AND COALESCE(p.is_active, 1) = 1

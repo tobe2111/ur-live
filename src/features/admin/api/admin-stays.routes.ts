@@ -11,6 +11,7 @@
  *
  * 인증: adminApp.use('*', requireAdmin()) 으로 자동 보호.
  */
+import { demoSrcSql, hideDemoStores } from '@/worker/utils/demo-store-alias'
 import { Hono } from 'hono'
 import { cors } from 'hono/cors'
 import type { Env } from '@/worker/types/env'
@@ -341,7 +342,7 @@ adminStaysRoutes.post('/stays/seed-demo', cors(), async (c) => {
     let photoHealed = 0
     try {
       const needPhoto = await DB.prepare(
-        `SELECT p.id, p.restaurant_name, p.image_url, p.restaurant_address AS addr,
+        `SELECT p.id, ${demoSrcSql('restaurant_name')} AS restaurant_name, p.image_url, ${demoSrcSql('restaurant_address')} AS addr,
                 psi.latitude AS lat, psi.longitude AS lng
            FROM products p JOIN product_stay_info psi ON psi.product_id = p.id
           WHERE p.slug LIKE 'demo-stay-%'
@@ -552,6 +553,7 @@ adminStaysRoutes.post('/stays/seed-demo', cors(), async (c) => {
         if (c.executionCtx?.waitUntil) c.executionCtx.waitUntil(run); else await run
       }
     } catch { /* best-effort — 리뷰 실패가 시드를 막지 않음 */ }
+    await hideDemoStores(DB).catch(() => 0) // 🙈 실제 숙소 상호·번지·전화 가리기(demo-store-alias.ts)
     return c.json({ success: true, data: { created, skipped, realPhotos, skippedNoPhoto, healed, amenityHealed, merged, descHealed, photoHealed, varied, discountHealed, reviewed, requested: count, region: regionQ || null } })
   } catch (err) {
     return c.json({ success: false, error: safeAdminError(err, c.env) }, 500)

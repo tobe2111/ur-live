@@ -11,6 +11,7 @@
  *
  * 서브리퀘스트: 후보 ≤2 × (카카오 검색 1~2 + 사진 수집 ≤7) + 리뷰 1. 호출부가 회차당 1건으로 제한한다.
  */
+import { demoSrcSql, hideDemoStores } from '../utils/demo-store-alias'
 import type { Env } from '../types/env'
 import { fetchDemoPhotos, DEMO_MIN_PHOTOS } from '../utils/demo-photo-set'
 import { extractKakaoPlaceId } from '../utils/kakao-place-photos'
@@ -41,7 +42,7 @@ export async function swapDemoStore(env: Env, row: SwapRow, meta: Record<string,
     if (!place?.name || !place.address || place.lat == null || place.lng == null) continue
     if (curId && place.placeId === curId) continue
     const dup = await DB.prepare(
-      `SELECT 1 AS x FROM products WHERE slug LIKE 'demo-deal-%' AND restaurant_name = ? AND restaurant_address = ? LIMIT 1`
+      `SELECT 1 AS x FROM products p WHERE p.slug LIKE 'demo-deal-%' AND ${demoSrcSql('restaurant_name')} = ? AND ${demoSrcSql('restaurant_address')} = ? LIMIT 1`
     ).bind(place.name, place.address).first<{ x: number }>().catch(() => ({ x: 1 }))
     if (dup) continue
     const imgs = await fetchDemoPhotos(env, {
@@ -61,6 +62,7 @@ export async function swapDemoStore(env: Env, row: SwapRow, meta: Record<string,
       demo_photo_retry_after: '', demo_hidden_no_photo: '0',
       demo_swapped_from: row.restaurant_name.slice(0, 60),
     }).catch(() => {})
+    await hideDemoStores(DB, { onlyId: row.id }).catch(() => 0) // 🙈 새 매장의 상호·전화도 바로 가린다
     // 옛 가게 이름으로 만든 리뷰를 걷고 새 매장 기준으로 다시 만든다(fail-soft — 실패하면 시간당 리뷰 cron 이 채운다).
     await DB.prepare(`DELETE FROM product_reviews WHERE product_id = ?`).bind(row.id).run().catch(() => {})
     await import('../utils/demo-review-generator').then((m) => m.seedDemoReviews(env, {

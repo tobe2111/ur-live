@@ -107,7 +107,7 @@ export async function buildDetailMeta(
     max_per_person,
     qty_cap,
     // 🎯 2026-07-01 등록 시 캡처한 place_url (있으면 상세 지도가 직접 연결).
-    kakao_place_url: normalizeKakaoPlaceUrl(meta?.kakao_place_url),
+    kakao_place_url: meta?.demo_alias ? null : normalizeKakaoPlaceUrl(meta?.kakao_place_url), // 🙈 상호를 가린 시범 상품은 실제 가게 페이지로 잇지 않는다
     min_review_level,
     prelaunch: meta?.prelaunch === '1',  // 🏷️ 오픈 예정형(상세 배지·구매 CTA 분기)
     onnuri_merchant,

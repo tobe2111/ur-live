@@ -10,6 +10,7 @@
  * - PATCH  /products/:id               — 상품 부분 수정 (is_active, sold_count, stock)
  * - DELETE /products/:id               — 상품 삭제 (soft/hard)
  */
+import { demoSrcSql, hideDemoStores } from '@/worker/utils/demo-store-alias'
 import { Hono } from 'hono';
 import { cors } from 'hono/cors';
 import type { Env } from '@/worker/types/env';
@@ -1051,7 +1052,7 @@ adminProductsRoutes.put('/dongnedeal/price-bands', cors(), async (c) => {
 adminProductsRoutes.get('/dongnedeal/demand-insights', cors(), async (c) => {
   try {
     const { results } = await c.env.DB.prepare(`
-      SELECT p.id, p.name, p.price, p.restaurant_name, p.restaurant_address,
+      SELECT p.id, p.name, p.price, ${demoSrcSql('restaurant_name')} AS restaurant_name, ${demoSrcSql('restaurant_address')} AS restaurant_address,
              bm.value AS biz, COALESCE(a.cnt, 0) AS applies
         FROM products p
         LEFT JOIN product_supply_meta bm ON bm.product_id = p.id AND bm.key = 'demo_biz'
@@ -1315,7 +1316,7 @@ adminProductsRoutes.post('/dongnedeal/seed-demo', cors(), async (c) => {
     const usedOffers = new Set<string>();  // 🎯 2026-07-06: 배치 내 오퍼 문구 반복 억제(패턴 소진 전까지)
     try {
       const prev = await DB.prepare(
-        `SELECT restaurant_name, restaurant_address FROM products WHERE slug LIKE ?`
+        `SELECT ${demoSrcSql('restaurant_name')} AS restaurant_name, ${demoSrcSql('restaurant_address')} AS restaurant_address FROM products p WHERE p.slug LIKE ?`
       ).bind(DEAL_DEMO_SLUG + '%').all<{ restaurant_name: string | null; restaurant_address: string | null }>();
       for (const r of (prev.results || [])) usedStores.add(`${r.restaurant_name || ''}|${r.restaurant_address || ''}`);
     } catch { /* best-effort */ }
@@ -1451,6 +1452,7 @@ adminProductsRoutes.post('/dongnedeal/seed-demo', cors(), async (c) => {
         if (pid > 0 && !isPrelaunch) seededForReviews.push({ id: pid, name: dispName, category: t.cat, storeName: restName, price: offer.price });  // 🏷️ 오픈 예정형 = 리뷰 미부착
       }
     }
+    await hideDemoStores(DB).catch(() => 0) // 🙈 만들자마자 실제 상호·번지·전화를 가린다(demo-store-alias.ts)
     await writeAuditLog(c, { action: 'dongnedeal_seed_demo', targetType: 'product', after: { seeded, realPhotos, placed, skipped, skippedNoPhoto, healed, region: region || null, category: catFilter || null } }).catch(() => {});
     await invalidateGroupBuyProductsCache((c.env as Env).SESSION_KV as unknown as Parameters<typeof invalidateGroupBuyProductsCache>[0]).catch(() => {}); // 홈/동네딜 즉시 반영
     await import('../../../worker/utils/group-buy-feed-invalidate').then((m) => m.invalidateGroupBuyFeed(c.env, new URL(c.req.url).origin, (p) => c.executionCtx?.waitUntil?.(p))).catch(() => {});
@@ -1870,8 +1872,8 @@ adminProductsRoutes.get('/dongnedeal/list', cors(), async (c) => {
 //   멱등(프리픽스 없으면 skip). 엔드포인트(수동) + 시드 heal 블록(자동) + 데모 유지 cron 재사용.
 export async function healDemoNamesInPlace(DB: D1Database): Promise<{ healed: number; skipped: number; samples: Array<{ id: number; from: string; to: string }> }> {
   const { results } = await DB.prepare(
-    `SELECT id, name, restaurant_name FROM products
-       WHERE slug LIKE ? AND COALESCE(slug,'') NOT LIKE 'retired-%'`
+    `SELECT p.id, p.name, ${demoSrcSql('restaurant_name')} AS restaurant_name FROM products p
+       WHERE p.slug LIKE ? AND COALESCE(p.slug,'') NOT LIKE 'retired-%'`
   ).bind(DEAL_DEMO_SLUG + '%').all<{ id: number; name: string | null; restaurant_name: string | null }>()
     .catch(() => ({ results: [] as { id: number; name: string | null; restaurant_name: string | null }[] }));
   let healed = 0, skipped = 0;
@@ -1961,7 +1963,7 @@ adminProductsRoutes.post('/dongnedeal/heal-broken-images', cors(), async (c) => 
     const { fetchDemoPhotos } = await import('../../../worker/utils/demo-photo-set');
     const HEAL_CK = '1';  // 검증 완료 마커 버전(재검증 필요 시 bump)
     const rows = (await DB.prepare(
-      `SELECT p.id, p.slug, p.category, p.image_url, p.images, p.restaurant_name, p.restaurant_address
+      `SELECT p.id, p.slug, p.category, p.image_url, p.images, ${demoSrcSql('restaurant_name')} AS restaurant_name, ${demoSrcSql('restaurant_address')} AS restaurant_address
          FROM products p
         WHERE (p.slug LIKE 'demo-deal-%' OR p.slug LIKE 'demo-stay-%')
           AND COALESCE(p.is_active,1) = 1 AND p.restaurant_name IS NOT NULL
