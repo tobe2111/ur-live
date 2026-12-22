@@ -1955,4 +1955,6 @@ html[data-nocopy] [data-allow-copy] * {
    폰만(lg 미만) — PC 키보드는 화면을 줄이지 않는다. 터치 기기에서 입력 포커스 = 키보드가 열린 상태다. */
 @media (max-width: 1023.98px) {
   .ur-kb-scope:has(input:focus, textarea:focus) .ur-kb-hide { display: none; }
+  /* 입력칸이 비어 있는 동안은 남기고, 치기 시작하면(결과가 필요하면) 접는다 */
+  .ur-kb-scope:has(input:focus:not(:placeholder-shown)) .ur-kb-hide-typed { display: none; }
 }

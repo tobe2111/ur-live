@@ -6204,6 +6204,7 @@
     "sendPlaceholder": "メッセージを送る"
   },
   "search": {
+    "pickedKeywords": "おすすめ検索",
     "inputPlaceholder": "商品名・ブランド・セラーを検索",
     "related": {},
     "endOfList": "ここまでですべてです",
@@ -7319,8 +7320,8 @@
       "retryLater": "[TODO:ja] 잠시 후 다시 시도해주세요.",
       "joinFailed": "[TODO:ja] 참여 실패"
     },
-    "notFound": "[TODO:ja] 상품을 찾을 수 없습니다",
-    "backToList": "[TODO:ja] 공구 목록으로",
+    "notFound": "商品が見つかりません",
+    "backToList": "利用券を見る",
     "skipToContent": "[TODO:ja] 본문으로 건너뛰기",
     "badge": {
       "closed": "[TODO:ja] 마감",

@@ -6456,6 +6456,7 @@
     "sendPlaceholder": "메시지 보내기"
   },
   "search": {
+    "pickedKeywords": "추천 검색어",
     "inputPlaceholder": "상품명, 브랜드, 셀러 검색",
     "endOfList": "여기까지 다 봤어요",
     "closeTyping": "검색 닫기"
@@ -7316,7 +7317,7 @@
       "joinFailed": "참여 실패"
     },
     "notFound": "상품을 찾을 수 없습니다",
-    "backToList": "공구 목록으로",
+    "backToList": "이용권 보러 가기",
     "skipToContent": "본문으로 건너뛰기",
     "badge": {
       "closed": "마감",

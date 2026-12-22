@@ -261,7 +261,7 @@ export default function GroupBuyDetailPage() {
           })
         } catch { /* silent */ }
       }
-    }).catch((e) => toast.error((e as Error)?.message || t('pass.toast.networkError', { defaultValue: '네트워크 오류' })))
+    }).catch((e) => { if (e?.response?.status !== 404) toast.error(e?.response?.data?.error || t('pass.toast.networkError', { defaultValue: '네트워크 오류' })) }) // 404 는 아래 화면이 말한다. 영어 원문(e.message)은 안 띄운다
       .finally(() => !cancelled && setLoading(false))
     return () => { cancelled = true }
   }, [productId, navigate, qc])
@@ -504,7 +504,7 @@ export default function GroupBuyDetailPage() {
         toast.error(t('pass.toast.retryLater', { defaultValue: '잠시 후 다시 시도해주세요.' }))
         return
       }
-      const msg = e?.response?.data?.error || e?.message || t('pass.toast.joinFailed', { defaultValue: '참여 실패' })
+      const msg = e?.response?.data?.error || t('pass.toast.joinFailed', { defaultValue: '참여 실패' })
       toast.error(msg)
     } finally {
       setJoining(false)
@@ -518,9 +518,9 @@ export default function GroupBuyDetailPage() {
   }
   if (!detail) {
     return (
-      <div className="min-h-screen flex flex-col items-center justify-center bg-white dark:bg-[#11141C] text-gray-900 dark:text-white">
+      <div className="min-h-[100dvh] flex flex-col items-center justify-center bg-white dark:bg-[#11141C] text-gray-900 dark:text-white">
         <p className="font-bold mb-3">{t('pass.notFound', { defaultValue: '상품을 찾을 수 없습니다' })}</p>
-        <button onClick={() => navigate('/map')} className="px-4 py-2 bg-brand text-white rounded-lg text-[15px] font-bold">{t('pass.backToList', { defaultValue: '공구 목록으로' })}</button>
+        <button onClick={() => navigate('/map')} className="px-4 py-2 bg-brand text-white rounded-lg text-[15px] font-bold">{t('pass.backToList', { defaultValue: '이용권 보러 가기' })}</button>
       </div>
     )
   }

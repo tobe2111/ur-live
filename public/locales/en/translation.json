@@ -6257,6 +6257,7 @@
     "sendPlaceholder": "Send message"
   },
   "search": {
+    "pickedKeywords": "Suggested searches",
     "inputPlaceholder": "Search products, brands, sellers",
     "related": {},
     "endOfList": "You've reached the end",
@@ -7320,7 +7321,7 @@
       "joinFailed": "Purchase failed"
     },
     "notFound": "Item not found",
-    "backToList": "Back to deals",
+    "backToList": "Browse vouchers",
     "skipToContent": "Skip to main content",
     "badge": {
       "closed": "Closed",

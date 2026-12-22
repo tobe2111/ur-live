@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
-import { ChartIcon, ClockIcon } from '@/components/icons/urdeal-icons'
+import { ClockIcon } from '@/components/icons/urdeal-icons'
 import { useNavigate } from 'react-router-dom'
 import { X } from 'lucide-react'
 import BrandLoader from '@/components/brand/BrandLoader'
@@ -49,7 +49,7 @@ export default function SearchStates({ loading, error, query, hasResults, sugges
   const navigate = useNavigate()
   const [recent, setRecent] = useState<string[]>([])
   /**
-   * 🛡️ 2026-05-19: 인기 검색어 — `popular_searches` 테이블 기반. 빈 쿼리 + 0건 결과 둘 다 표시.
+   * 🛡️ 2026-05-19: 추천 검색어. 빈 쿼리 + 0건 결과 둘 다 표시.
    * 🔀 2026-09-04: 자체 fetch → **공유 훅**(`usePopularSearches`). 검색 결과 화면이 같은 자리에
    *   하드코딩 6개를 띄우고 있었어서, 값을 한 곳으로 모았다 — 두 벌이면 결국 갈린다.
    *   (RQ 캐시라 두 화면이 오가도 요청은 한 번이다.)
@@ -174,22 +174,20 @@ export default function SearchStates({ loading, error, query, hasResults, sugges
           </div>
         )}
 
-        {/* 🛡️ 2026-05-19: 인기 검색어 (popular_searches 기반). 사용자 발견성 ↑. */}
+        {/* 🛡️ 2026-05-19: 추천 검색어 (`search-picks.ts`). */}
         {popular.length > 0 && (
           <div>
             <div className="flex items-center gap-2 mb-3">
-              <ChartIcon className="w-4 h-4 text-rose-500" />
-              <h3 className="text-[13px] font-medium text-gray-900 dark:text-white">인기 검색어</h3>
+              <h3 className="text-[13px] font-medium text-gray-900 dark:text-white">추천 검색어</h3>
             </div>
             <div className="flex flex-wrap gap-2">
-              {popular.map((q, i) => (
+              {popular.map((q) => (
                 <button
                   key={q}
                   type="button"
                   onClick={() => navigate(`/search?q=${encodeURIComponent(q)}`)}
-                  className="inline-flex items-center gap-2 px-3 py-2 rounded-full bg-rose-50 dark:bg-rose-500/10 text-rose-700 dark:text-rose-300 text-[12px] font-medium hover:bg-rose-100 dark:hover:bg-rose-500/20 transition-colors"
+                  className="px-3 py-2 rounded-full border border-line text-[13px] text-gray-700 dark:text-gray-200 font-medium hover:bg-gray-50 dark:hover:bg-[#1D1F29] transition-colors"
                 >
-                  <span className="text-rose-400 dark:text-rose-500 font-medium text-[12px]">#{i + 1}</span>
                   {q}
                 </button>
               ))}
@@ -200,7 +198,7 @@ export default function SearchStates({ loading, error, query, hasResults, sugges
     )
   }
 
-  // No Results State — 🛡️ 2026-05-19: 오타 보정 제안 + 인기 검색어 폴백.
+  // No Results State — 🛡️ 2026-05-19: 오타 보정 제안 + 추천 검색어.
   if (query && !hasResults) {
     return (
       <div className="py-10">
@@ -225,22 +223,20 @@ export default function SearchStates({ loading, error, query, hasResults, sugges
           </div>
         )}
 
-        {/* 인기 검색어 폴백 */}
+        {/* 추천 검색어 */}
         {popular.length > 0 && (
           <div className="mx-auto max-w-md">
             <div className="flex items-center gap-2 mb-3 justify-center">
-              <ChartIcon className="w-4 h-4 text-rose-500" />
-              <h3 className="text-[13px] font-medium text-gray-900 dark:text-white">지금 인기 검색어</h3>
+              <h3 className="text-[13px] font-medium text-gray-900 dark:text-white">이런 검색어는 어때요</h3>
             </div>
             <div className="flex flex-wrap gap-2 justify-center">
-              {popular.slice(0, 8).map((q, i) => (
+              {popular.slice(0, 8).map((q) => (
                 <button
                   key={q}
                   type="button"
                   onClick={() => navigate(`/search?q=${encodeURIComponent(q)}`)}
-                  className="inline-flex items-center gap-2 px-3 py-2 rounded-full bg-rose-50 dark:bg-rose-500/10 text-rose-700 dark:text-rose-300 text-[12px] font-medium hover:bg-rose-100 dark:hover:bg-rose-500/20 transition-colors"
+                  className="px-3 py-2 rounded-full border border-line text-[13px] text-gray-700 dark:text-gray-200 font-medium hover:bg-gray-50 dark:hover:bg-[#1D1F29] transition-colors"
                 >
-                  <span className="text-rose-400 dark:text-rose-500 font-medium text-[12px]">#{i + 1}</span>
                   {q}
                 </button>
               ))}
