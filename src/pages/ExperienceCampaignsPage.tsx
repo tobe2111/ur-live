@@ -78,7 +78,7 @@ export default function ExperienceCampaignsPage() {
             {campaigns.map(c => {
               const applied = appliedIds.has(c.id)
               return (
-                <div key={c.id} className="bg-surface rounded-2xl border border-line overflow-hidden">
+                <div key={c.id} className="rounded-2xl overflow-hidden">
                   {c.image_url && <img src={cfImage(c.image_url, { width: 480 })} alt="" className="w-full aspect-[16/10] object-cover" loading="lazy" onError={(e) => cfImageOnError(e.currentTarget, c.image_url)} />}
                   <div className="p-4">
                     <p className="text-[15px] font-medium text-ink line-clamp-1">{c.title}</p>
@@ -104,7 +104,7 @@ export default function ExperienceCampaignsPage() {
           : mine.length === 0 ? <div className="py-16 text-center text-ink-soft text-[13px]">응모한 체험단이 없어요.</div>
           : <div className="space-y-2">
             {mine.map(m => (
-              <div key={m.campaign_id} className="bg-surface rounded-2xl border border-line p-4 flex items-center gap-3">
+              <div key={m.campaign_id} className="rounded-2xl p-4 flex items-center gap-3">
                 {m.image_url && <img src={cfImage(m.image_url, { width: 120 })} alt="" className="w-14 h-14 rounded-xl object-cover" loading="lazy" onError={(e) => cfImageOnError(e.currentTarget, m.image_url)} />}
                 <div className="flex-1 min-w-0">
                   <p className="text-[13px] font-medium text-ink line-clamp-1">{m.title}</p>
