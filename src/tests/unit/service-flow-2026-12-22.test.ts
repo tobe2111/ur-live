@@ -133,6 +133,9 @@ describe('③ 막다른 길을 없앤다', () => {
       expect(R(f), f).toContain('EXCHANGE_VOUCHER_TAB_HIDDEN')
     expect(R('src/pages/MyDealHistoryPage.tsx')).toContain("navigate('/vouchers')")
   })
+  it('하단 탭에 지도가 있으면 떠 있는 지도 버튼은 안 그린다(같은 버튼 둘)', () => {
+    expect(R('src/pages/mobile-home/MapPill.tsx')).toContain('if (EXCHANGE_VOUCHER_TAB_HIDDEN) return null')
+  })
   it('딜 없는 지역에서 살 수 없는 교환권을 권하지 않는다', () => {
     const s = R('src/pages/main-home/GroupBuyFeed.tsx')
     expect(s).not.toContain('교환권은 지역과 상관없이 바로 살 수 있어요')
