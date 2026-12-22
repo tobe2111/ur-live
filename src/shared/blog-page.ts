@@ -260,7 +260,16 @@ export function blogPageNums(totalPages: number, curPage: number): number[] {
   s = Math.max(1, e - 6)
   return Array.from({ length: e - s + 1 }, (_, i) => s + i)
 }
-/** 전체 태그 — 글 순서대로 처음 나온 순(화면의 `new Set(flatMap)` 과 같다). */
+/**
+ * 위쪽 태그 버튼 — 글이 둘 이상인 태그만, 많은 순으로 최대 여덟(2026-12-22).
+ *   종전엔 모든 태그를 늘어놓아 라이브에 43개가 떴고 대부분 눌러도 글이 하나였다. 나머지 태그는 검색으로 찾는다.
+ *   글이 적어 둘 이상인 태그가 하나도 없으면 많은 순 그대로.
+ */
+export const BLOG_TAG_MAX = 8
 export function blogAllTags(posts: Array<{ tags?: unknown }>): string[] {
-  return [...new Set(posts.flatMap(p => parseBlogTags(p.tags)))]
+  const n = new Map<string, number>()
+  for (const p of posts) for (const t of new Set(parseBlogTags(p.tags))) n.set(t, (n.get(t) || 0) + 1)
+  const all = [...n].sort((a, b) => b[1] - a[1])
+  const many = all.filter(([, c]) => c >= 2)
+  return (many.length ? many : all).slice(0, BLOG_TAG_MAX).map(([t]) => t)
 }

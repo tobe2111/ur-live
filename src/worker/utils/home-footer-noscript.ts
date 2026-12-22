@@ -51,7 +51,6 @@ export function homeFooterGroups(): FooterGroup[] {
         { href: '/region', label: '지역별 동네딜' },
         { href: '/new-openings', label: '우리 동네 새 가게' },
         { href: '/stays', label: '숙소' },
-        { href: '/experience', label: '체험단 모집' },
         { href: '/blog', label: '블로그' },
         { href: '/faq', label: '자주 묻는 질문' },
       ],
@@ -73,7 +72,7 @@ export function homeFooterGroups(): FooterGroup[] {
         { href: '/terms', label: '서비스 이용약관' },
         { href: '/terms/seller', label: '판매자 약관' },
         { href: '/privacy', label: '개인정보처리방침' },
-        { href: '/refund', label: '배송 및 환불 정책' },
+        { href: '/refund', label: '환불 정책' },
       ],
     },
   ]
@@ -83,7 +82,7 @@ export function homeFooterGroups(): FooterGroup[] {
 export const HOME_FOOTER_LEGAL = [
   '상호명: 유어팀 · 대표자: 정지원 · 사업자등록번호: 479-09-02930 · 통신판매업신고: 2025-부산금정-0540',
   '사업장주소: 부산광역시 금정구 놀이마당로 26, 1402호(청룡동, 금정산롯데인벤스84) · 대표이메일: jiwon@ur-team.com',
-  '서비스 제공 기간: 상품 구매 후 평균 7일 이내 배송 완료',
+  '서비스 제공 기간: 결제 즉시 이용권 발급, 유효기간은 이용권마다 표시',
   '© 2026 유어팀. All rights reserved.',
 ] as const
 

@@ -12,7 +12,7 @@ import { describe, it, expect } from 'vitest'
 import { readFileSync } from 'node:fs'
 import { stripComments } from '../helpers/source-text'
 import { buildLandingFirstScreen } from '@/worker/utils/landing-first-screen'
-import { LANDING_FS, LANDING_HEAD, LANDING_HERO_CSS, LANDING_LOGO_SIZE, LANDING_PHOTOS, LANDING_HERO_SRC, landingPhotoKeyOf, landingHeroFor } from '@/shared/landing-photo'
+import { LANDING_FS, LANDING_HEAD, LANDING_HERO_CSS, LANDING_LOGO_SIZE, LANDING_PHOTOS, landingPhotoKeyOf, landingHeroFor } from '@/shared/landing-photo'
 import { logoHtml } from '@/worker/utils/logo-html'
 import { firstScreenApplies, criticalSurfaceOf, criticalCssFor } from '@/worker/utils/css-first-boot'
 // @ts-expect-error — .mjs 생성기(타입 없음)
@@ -37,7 +37,7 @@ describe('① 서버 HTML', () => {
     expect(html).toContain(head.label); for (const l of head.links) expect(html).toContain(l)
     if (head.cta) { expect(html).toContain(head.cta); expect(html).toContain(LANDING_FS.cta) } else expect(html).not.toContain(LANDING_FS.cta)
     const img = dom(html).querySelector('img.ur-photo-hero-img')!
-    expect(img.getAttribute('src')).toBe(LANDING_HERO_SRC); expect(img.getAttribute('alt')).toBe(LANDING_PHOTOS[k].alt)
+    expect(img.getAttribute('src')).toBe(LANDING_PHOTOS[k].src); expect(img.getAttribute('alt')).toBe(LANDING_PHOTOS[k].alt)
     expect(img.getAttribute('style')).toBe(`object-position:${LANDING_PHOTOS[k].position}`); expect(img.getAttribute('fetchpriority')).toBe('high'); expect(img.getAttribute('width')).toBe('1080')
     expect(dom(html).querySelector('section')!.getAttribute('data-photo-hero')).toBe(k)
     expect(html).toContain(`<style>${LANDING_HERO_CSS}</style>`)
@@ -85,7 +85,7 @@ describe('④ 배선', () => {
     expect(w).toContain("} else if (landingHeroFor(url.pathname)) { const landingFirst = buildLandingFirstScreen(url.pathname, urdealLoaderHtml); const landingNs = buildStaticSurfaceNoscript(url.pathname, crawlerPayload); rb = rb.on('#root', { element(el) { el.setInnerContent(joinFirstScreenNoscript(landingFirst, landingNs), { html: true }); } });")
     for (const p of Object.values(PATHS)) {
       expect(firstScreenApplies(p, PHONE)).toBe(true); expect(firstScreenApplies(p, PC)).toBe(true); expect(firstScreenApplies(p + '/', PHONE)).toBe(true)
-      expect(criticalSurfaceOf(p)).toBe('landing'); expect(landingHeroFor(p)).toBe(LANDING_HERO_SRC)
+      expect(criticalSurfaceOf(p)).toBe('landing'); expect(landingHeroFor(p)).toBe(LANDING_PHOTOS[landingPhotoKeyOf(p)!].src)
     }
     expect(firstScreenApplies('/about/print', PHONE)).toBe(false); expect(landingPhotoKeyOf('/about/print')).toBeNull(); expect(landingPhotoKeyOf('/influencer/dashboard')).toBeNull()
     expect(criticalCssFor('/about', 'FULL', 'HOME', { landing: 'L' })).toBe('L')

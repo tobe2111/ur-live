@@ -65,6 +65,6 @@ export const COMPANY_LINKS: readonly { label: string; href: string; strong?: boo
   { label: '개인정보처리방침', href: '/privacy', strong: true },
   { label: '서비스 이용약관', href: '/terms' },
   { label: '판매자 약관', href: '/terms/seller' },
-  { label: '배송 및 환불 정책', href: '/refund' },
+  { label: '환불 정책', href: '/refund' },
   { label: '사업자 정보확인', href: BIZ_INFO_CHECK_URL, external: true },
 ]

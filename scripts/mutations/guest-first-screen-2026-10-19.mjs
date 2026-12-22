@@ -2,7 +2,7 @@
 const T = 'src/tests/unit/guest-first-screen-2026-10-19.test.tsx'
 const B = 'src/worker/utils/guest-first-screen.ts'
 export default [
-  { name: '게스트첫화면 — 이용권 단계 줄을 안 그린다', file: B, find: '<p class="${GUEST_CLS.sub}">${esc(c.sub)}</p>${ticket()}${steps(c.steps)}</section>`', replace: '<p class="${GUEST_CLS.sub}">${esc(c.sub)}</p>${ticket()}</section>`', test: T, why: '단계 줄 높이만큼 마운트 때 아래가 밀린다.' },
+  { name: '게스트첫화면 — 이용권 단계 줄을 안 그린다', file: B, find: '<p class="${GUEST_CLS.sub}">${esc(c.sub)}</p>${ticket()}${steps(c.steps)}<p', replace: '<p class="${GUEST_CLS.sub}">${esc(c.sub)}</p>${ticket()}<p', test: T, why: '단계 줄 높이만큼 마운트 때 아래가 밀린다.' },
   { name: '게스트첫화면 — 고정 버튼을 안 그린다', file: B, find: "`<div class=\"${GUEST_CLS.myHeadText}\"><p class=\"${GUEST_CLS.myHello}\">${esc(c.hello)}</p><p class=\"${GUEST_CLS.myHelloSub}\">${esc(c.helloSub)}</p></div></div></section>` + dock()", replace: "`<div class=\"${GUEST_CLS.myHeadText}\"><p class=\"${GUEST_CLS.myHello}\">${esc(c.hello)}</p><p class=\"${GUEST_CLS.myHelloSub}\">${esc(c.helloSub)}</p></div></div></section>`", test: T, why: '느린 폰에서 앱 코드가 올 때까지 카카오 버튼이 없다.' },
   { name: '게스트첫화면 — 페이지가 문구를 손으로 바꾼다', file: 'src/pages/guest/GuestPassPage.tsx', find: "defaultValue: c.headline2 })", replace: "defaultValue: '미리 사면 훨씬 싸요' })", test: T, why: '서버와 앱 문구가 갈려 마운트 때 제목이 바뀐다.' },
   { name: '게스트첫화면 — 예시 지갑 사진을 두 벌로', file: B, find: '<img src="${esc(w.img)}"', replace: '<img src="/assets/guest/x.webp"', test: T, why: '서버 첫 화면의 사진과 앱의 사진이 달라 마운트 때 그림이 바뀐다.' },

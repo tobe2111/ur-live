@@ -1,23 +1,23 @@
 /**
  * 📸 대외 안내 페이지(/about · /partners · /influencer) 맨 위 사진 — 화면(`pages/landing/premium.tsx` `PhotoHero`)과
  * 워커(응답 헤더 preload)가 **같은 주소**를 쓴다(2026-11-09 — 갈리면 같은 사진을 두 번 받는다).
+ * 🖼️ 2026-12-22 세 페이지가 서로 다른 사진을 쓴다(종전엔 셋 다 같은 돈가스 사진이라 화면이 구분되지 않았다).
  * 실측(폰 흉내): 이 사진(222KB)이 가장 큰 그림인데 앱 코드가 다 돈 뒤(1.7s)에야 출발해 LCP 3.1s.
  */
-export const LANDING_HERO_SRC = '/static/partners/deal-photo.jpg'
 
 /** 그 사진을 맨 위에 그리는 경로. */
 export function landingHeroFor(pathname: string): string {
-  const p = pathname.replace(/\/+$/, '') || '/'
-  return p === '/about' || p === '/partners' || p === '/influencer' ? LANDING_HERO_SRC : ''
+  const k = landingPhotoKeyOf(pathname)
+  return k ? LANDING_PHOTOS[k].src : ''
 }
 
 /**
  * 📸 세 랜딩의 첫 사진 — 위치·대체문구 SSOT (2026-11-10 — `pages/landing/premium.tsx` `PhotoHero` 와 워커 첫 화면이 같이 읽는다).
  */
 export const LANDING_PHOTOS = {
-  partners: { src: LANDING_HERO_SRC, position: '50% 50%', alt: '유어딜 입점 매장의 돈가스 한 상' },
-  influencer: { src: LANDING_HERO_SRC, position: '20% 30%', alt: '동네 맛집 메뉴 사진' },
-  about: { src: LANDING_HERO_SRC, position: '75% 60%', alt: '유어딜에서 파는 동네 가게 메뉴' },
+  partners: { src: '/static/partners/deal-photo.jpg', position: '50% 50%', alt: '유어딜 입점 매장의 돈가스 한 상' },
+  influencer: { src: '/static/partners/hero-influencer.webp', position: '50% 60%', alt: '카페 창가의 브런치 두 접시와 커피' },
+  about: { src: '/static/partners/hero-about.webp', position: '50% 50%', alt: '피자와 파스타가 놓인 동네 식당 테이블' },
 } as const
 export type LandingPhotoKey = keyof typeof LANDING_PHOTOS
 
