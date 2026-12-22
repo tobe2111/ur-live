@@ -77,7 +77,7 @@ export default function AreaReportPage() {
         ) : (
           <>
             {/* 요약: 말할 수 있는 숫자 하나(새로 연 곳). 영업 중·폐업 수는 수집이 일부라 뺐다(2026-12-23). */}
-            <p className="mt-6 text-[20px] font-bold text-ink">최근 90일, 새로 연 가게 <span className="text-brand-text tabular-nums">{formatNumber(data.totals?.opened_90d || 0)}곳</span></p>
+            <p className="mt-8 text-[20px] font-bold text-ink">최근 90일, 새로 연 가게 <span className="text-brand-text tabular-nums">{formatNumber(data.totals?.opened_90d || 0)}곳</span></p>
             <dl className="mt-3 divide-y divide-rule">
               {data.byCategory.map(r => (
                 <div key={r.k} className="flex items-center justify-between py-3 text-[15px]">
