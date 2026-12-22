@@ -38,7 +38,7 @@ export const RESERVED_SLUGS: readonly string[] = [
   //   몰을 만드는 순간 `urdeal.kr/pass` 가 그 가게를 가리키고 **이용권 상세가 통째로 사라진다.**
   'partners', 'partnership', 'pass', 'pay', 'payment', 'points', 'privacy',
   'privacy-policy', 'product', 'products', 'profile', 'referral', 'refund',
-  'refund-policy', 'region', 'register', 'restaurant-map', 's', 'search', 'seller',
+  'refund-policy', 'region', 'register', 'reset-password', 'restaurant-map', 's', 'search', 'seller',
   // 🌱 2026-09-24: `soon` 은 오픈 예정 목록(`/soon`). `pass`·`urshorts` 와 같은 사고 —
   //   예약 안 하면 그 슬러그로 몰을 만드는 순간 `urdeal.kr/soon` 이 그 가게를 가리키고 목록이 사라진다.
   'shipping-deals', 'shipping-policy', 'soon', 'stays', 'store', 'success', 'supplier', 'terms',

@@ -1,4 +1,4 @@
-import { SHIPPING_DEALS_OPEN } from './feature-flags'
+import { EXCHANGE_VOUCHER_TAB_HIDDEN, SHIPPING_DEALS_OPEN } from './feature-flags'
 import { SHIPPING_DEALS_LABEL, SHIPPING_DEALS_PATH } from './shipping-deals-entry'
 /**
  * 🖥️ PC 상단 네비 서버 첫 화면 클래스 — `pc-home-first-screen` 에서 **따로 뗐다**: 상품 상세 첫 화면(`detail-ssr-body`)이
@@ -28,7 +28,7 @@ export const PC_TOPNAV_CLS = {
 } as const
 /** 둘째 줄 서비스 축 — `DesktopTopNav` 의 categoryItems 와 같은 순서·라벨(쇼핑 탭은 숨김 상태). */
 export const PC_TOPNAV_SERVICES = [
-  { label: '홈', path: '/' }, { label: '교환권', path: '/vouchers' }, { label: '동네딜', path: '/map' },
+  { label: '홈', path: '/' }, ...(EXCHANGE_VOUCHER_TAB_HIDDEN ? [] : [{ label: '교환권', path: '/vouchers' }]), { label: '동네딜', path: '/map' },
   // 📦 2026-12-12 배송 공구 — 입구 스위치 `SHIPPING_DEALS_OPEN`(꺼져 있으면 이 칸이 없다). `DesktopTopNav` 와 같은 자리.
   ...(SHIPPING_DEALS_OPEN ? [{ label: SHIPPING_DEALS_LABEL, path: SHIPPING_DEALS_PATH }] : []),
   { label: '유어샵', path: '/u/me' }, { label: '블로그', path: '/blog' },

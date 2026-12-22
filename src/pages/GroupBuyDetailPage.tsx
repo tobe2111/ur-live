@@ -35,6 +35,7 @@ import { dealCategoryMeta } from '@/shared/deal-category-icon'
 // 🛡️ 2026-06-12 (감사 1단계 — 핀 표면): 공유 버튼 옆 핀 버튼 (additive — 잠금 항목 무변경).
 import PinButton from '@/components/curator/PinButton'
 import DetailSectionTabs from './group-buy/DetailSectionTabs' // 📑 2026-11-02 상세 C안 — 폰 구역 탭
+import { trackFunnel } from '@/lib/funnel'
 import SellThisCard from '@/components/seeding/SellThisCard' // 🎁 2026-10-31 팔아보기 → 2026-11-02 B안 한 줄(딜 % · 체험단)
 import { toast } from '@/hooks/useToast'
 import { safeDate, safeTime } from '@/utils/safe-date'
@@ -203,6 +204,7 @@ export default function GroupBuyDetailPage() {
   const productId = Number(id)
   // 👁️ 홈 인기순의 클릭 신호 — 세션당 1회(훅이 가드).
   useProductViewBeacon(productId)
+  useEffect(() => { if (productId > 0) trackFunnel('product_viewed', { p: productId }) }, [productId])
   const isLoggedIn = !!localStorage.getItem('user_id') || !!localStorage.getItem('uid')
   // 👤 2026-10-18: 주인 판정은 서버(구매 차단과 같은 함수) — 종전 `localStorage.seller_id` 는 대시보드를 연 기기에만 있었다.
   //   2026-10-19 안 A: [관리하기] 는 셀러 목록이 아니라 **이 이용권의 관리 시트**를 연다(숙소·쇼핑과 같은 훅).
@@ -381,6 +383,7 @@ export default function GroupBuyDetailPage() {
 
   async function handleJoin(payWithDeal = false) {
     if (!detail) return
+    trackFunnel('buy_clicked', { p: productId })
     if (!isLoggedIn) {
       localStorage.setItem('loginReturnUrl', `${window.location.pathname}?via=login&qty=${quantity}`) // 🔐 2026-11-13 돌아오면 이 수량으로 구매 창이 다시 열린다(useAgentHandoff)
       navigate('/login')
@@ -719,7 +722,6 @@ export default function GroupBuyDetailPage() {
 
         {/* 🎯 추첨 응모 — 이 상품이 추첨 대상일 때만(결제 없음). 아니면 렌더 0. */}
         <div id="fcfs-apply-block"><FcfsApplyBlock productId={Number(id)} reserve={!!(detail as { fcfs_enabled?: boolean }).fcfs_enabled} reserveDeadline={(detail as { fcfs_deadline?: string | null }).fcfs_deadline} /></div>{/* 📏 2026-12-12 응모 칸 자리 예약(밀림 0) — FcfsApplyBlock 머리말 */}
-        <div className={`${PASS_CARD} empty:hidden`}><SellThisCard productId={detail.id} price={detail.price} sellerId={detail.seller_id as number | null} hideForOwner={isOwnProduct} /></div>
 
         {/* 📑 2026-11-02 대표 확정 상세 **C안**: 폰도 구역 탭(PC 탭과 같은 구역 id). 머리줄 밑에 붙어 따라온다. */}
         <DetailSectionTabs tabs={mobileTabs} />
@@ -775,6 +777,9 @@ export default function GroupBuyDetailPage() {
 
         {/* 대표 메뉴 — 백엔드 menu 데이터 있을 때만 (data-gate; docs/design/group-buy-detail.md). 추출: DealMenuList */}
         <div className={`${PASS_CARD} empty:hidden`}><DealMenuList menuItems={((detail as { menu?: DealMenuItem[] }).menu) || []} /></div>
+
+        {/* 🎁 2026-12-22: '이 이용권 팔기' 를 구성·위치·이용 안내 **아래**로. 사러 온 손님에게 파는 안내가 먼저 나오지 않게(B안 모양은 그대로). */}
+        <div className={`${PASS_CARD} empty:hidden`}><SellThisCard productId={detail.id} price={detail.price} sellerId={detail.seller_id as number | null} hideForOwner={isOwnProduct} /></div>
 
         {/* 👤 주인용 '관리하기' 는 구매 자리(PC 상자·모바일 바)로 옮겼다 — 2026-10-18 */}
 

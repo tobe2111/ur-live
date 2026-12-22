@@ -539,29 +539,18 @@ function EmptyStateWithFallback({ category, onReset }: { category: CategoryKey; 
           {category === 'all' ? '이 지역엔 아직 진행 중인 딜이 없어요' : '이 카테고리엔 진행 중인 딜이 없어요'}
         </p>
         <p className="text-[13px] text-gray-500 dark:text-gray-400 mb-5">
-          {category === 'all' ? '교환권은 지역과 상관없이 바로 살 수 있어요' : '대신 다른 인기 딜을 추천드려요'}
+          {category === 'all' ? '지도에서 다른 동네 이용권을 볼 수 있어요' : '대신 다른 인기 딜을 추천드려요'}
         </p>
         {/* 🚪 2026-08-31 (대표 "더 대기업 수준의 완성도"): 여기는 **막다른 길**이었다.
             `category === 'all'` 이면 문구 한 줄만 있고 다음 행동이 아무것도 없었다 —
             그리고 그게 데이터가 적은 지금 **신규 사용자가 가장 많이 보는 화면**이다.
             빈 화면의 값어치는 "없다"고 말하는 데 있지 않고 **갈 곳을 주는 데** 있다.
-            교환권은 지역과 무관하게 항상 재고가 있으므로 실제로 살 수 있는 출구다. */}
+            2026-12-22: 교환권 출구는 뺐다. 딜 충전이 끝나 딜 없는 손님은 살 수 없는 목록이다. */}
         <div className="flex items-center justify-center gap-2">
           {category === 'all' ? (
-            <>
-              <Link
-                to="/vouchers"
-                className="ur-btn ur-btn-md ur-btn-primary px-4"
-              >
-                교환권 보러가기
-              </Link>
-              <Link
-                to="/map"
-                className="ur-btn ur-btn-md border border-line text-gray-700 dark:text-gray-200 px-4"
-              >
-                지도에서 찾기
-              </Link>
-            </>
+            <Link to="/map" className="ur-btn ur-btn-md ur-btn-primary px-4">
+              지도에서 찾기
+            </Link>
           ) : (
             <button
               type="button"

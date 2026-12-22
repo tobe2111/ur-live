@@ -1611,6 +1611,8 @@
       "loadingText": "Loading..."
     },
     "mealVoucher": {
+      "contentsLabel": "¿Qué incluye?",
+      "contentsRequired": "Escribe qué incluye. Ej.: guiso de pollo para 2 y dos arroces",
       "singlePriceTitle": "El precio grupal es un precio único",
       "singlePriceDesc": "El precio de venta que ingresó se aplica por igual a todos los participantes. El precio no cambia según el número de compradores y el cupón se emite inmediatamente tras el pago. Ingrese también el precio original y la tasa de descuento se mostrará automáticamente.",
       "title": "Registrar vale de comida",
@@ -4080,6 +4082,7 @@
     "sellerCommissionAsideOwner": "Parte de coordinación estimada de ventas de vendedores: {{c}} KRW ({{rate}}% · financiada por el promo de la tienda)"
   },
   "nav": {
+    "map": "Mapa",
     "home": "Inicio",
     "shop": "Tienda",
     "shopping": "Compras",
@@ -4347,6 +4350,7 @@
     "resetPassword": "Reset Password",
     "resetPasswordButton": "Send Reset Link",
     "resetPasswordDesc": "Enter your registered email and\nwe'll send you a password reset link.",
+    "resetPasswordSent": "Si el correo está registrado, enviamos un enlace. Revisa también el spam. Si te registraste con Kakao, inicia sesión con Kakao.",
     "resetPasswordSuccess": "Password reset email sent",
     "showPassword": "Show password",
     "signupSuccess": "Account created successfully",
@@ -4368,8 +4372,7 @@
       "linked": "¡Cuenta de Kakao vinculada!",
       "unlinked": "Vinculación de Kakao eliminada",
       "passwordRequired": "Configuración de contraseña requerida. Por favor, configura una contraseña desde tu perfil primero."
-    },
-    "forgotPasswordUseKakao": "¿Olvidó su contraseña? Inicie sesión con Kakao"
+    }
   },
   "notifications": {
     "title": "Notificaciones",

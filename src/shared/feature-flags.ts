@@ -17,6 +17,15 @@ export const LIVE_COMMERCE_SUSPENDED = true
 export const SHOPPING_TAB_HIDDEN = true
 
 /**
+ * EXCHANGE_VOUCHER_TAB_HIDDEN: 교환권(기프티콘) 메뉴 숨김 (2026-12-22 대표 "비즈니스모델 개선").
+ *   교환권은 딜로만 사는데 딜 충전은 2026-07-18 에 끝났다. 딜이 없는 손님에게는 살 수 없는 목록이라
+ *   하단 탭·PC 메뉴 자리를 지금 실제로 살 수 있는 '지도'(내 주변 이용권)에 준다.
+ *   true: 메뉴에서만 뺀다. `/vouchers`·상세·보관함·결제는 그대로이고 마이 → 내 딜 → [교환권 쓰기] 로 간다.
+ *   false 로 바꾸면 종전 탭이 그대로 돌아온다.
+ */
+export const EXCHANGE_VOUCHER_TAB_HIDDEN = true
+
+/**
  * REFERRAL_GROUP_DISCOUNT_DISABLED — 친구초대 '동적 가격 할인'(referral_groups 티어) 종료
  *   (2026-06-17 사용자 결정 — 즉시판매 단일가로 통일).
  *   true: "친구 모을수록 더 싸진다"는 동적 티어 할인을 비활성 — 서버 재계산 0%(결제가 불변),

@@ -37,7 +37,8 @@ export const PARTNER_FACTS = {
   minPayoutRule: '1만원보다 적게 모인 주는 다음 주로 넘기고, 그달 마지막 목요일에는 금액과 상관없이 보냅니다',
   /** 📅 매장 정산일 — `worker/utils/settlement-schedule.ts`(월~일 사용분 → 차주 목요일). 2026-11-03 대표 *"매장들은 주 정산"* */
   storePayoutDay: '매주 목요일',
-  storePayoutRange: '월~일 사용분',
+  /** 🧾 2026-12-22 실제 규칙대로(`payout-hold.ts` 결제 7일) — `STORE_PAYOUT_WHEN` 과 같은 사실. 종전 '월~일 사용분' 은 방금 산 이용권엔 거짓이었다 */
+  storePayoutRange: '사용한 다음 주, 늦어도 그다음 주',
   /** 📅 소개·에이전시 커미션 정산일 — `shared/commission-payout-day.ts` 기본값. 2026-11-03 대표 *"10일로 할까? 에이전시도 같은 날로"* */
   commissionPayoutDay: '매월 10일',
   /** 등록 소요 — 기획 §7-3 확정값(1분·3분·5분 혼용을 이것 하나로 통일) */

@@ -225,6 +225,7 @@
     "resetPassword": "Reset Password",
     "resetPasswordButton": "Send Reset Link",
     "resetPasswordDesc": "Enter your registered email and\nwe'll send you a password reset link.",
+    "resetPasswordSent": "如果该邮箱已注册，我们已发送重置链接。请同时查看垃圾邮件。如使用Kakao注册，请用Kakao登录。",
     "resetPasswordSuccess": "Password reset email sent",
     "showPassword": "显示密码",
     "signupSuccess": "注册成功",
@@ -245,8 +246,7 @@
       "linked": "Kakao账号已绑定!",
       "unlinked": "Kakao绑定已解除",
       "passwordRequired": "需要设置密码。请先在个人资料中设置密码。"
-    },
-    "forgotPasswordUseKakao": "忘记密码？请使用 Kakao 登录"
+    }
   },
   "notifications": {
     "title": "通知",
@@ -2332,6 +2332,8 @@
       "loadingText": "Loading..."
     },
     "mealVoucher": {
+      "contentsLabel": "包含内容",
+      "contentsRequired": "请填写包含内容。例：炖鸡2人份、米饭2碗",
       "singlePriceTitle": "团购价为统一价格",
       "singlePriceDesc": "您在上方输入的销售价将对所有参与者统一适用。价格不会因人数变化，付款后立即发放兑换券。同时填写原价可自动显示折扣率。",
       "title": "注册餐券",
@@ -4801,6 +4803,7 @@
     "sellerCommissionAsideOwner": "旗下卖家销售额估算协调份额 {{c}}韩元（{{rate}}% · 店铺promo资金）"
   },
   "nav": {
+    "map": "地图",
     "home": "首页",
     "shop": "商城",
     "shopping": "购物",

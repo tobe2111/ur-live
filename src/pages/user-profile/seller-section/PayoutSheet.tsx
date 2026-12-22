@@ -24,7 +24,7 @@ import { formatNumber } from '@/utils/format'
 import { formatKSTDate } from '@/utils/date'
 import { currentSeatId } from '@/lib/seller-seat'
 import Sheet from './Sheet'
-import { nextWeeklySettlementDateKst } from '@/shared/store-payout-day'
+import { nextUnbatchedPayoutDateKst, nextWeeklySettlementDateKst, STORE_PAYOUT_WHEN } from '@/shared/store-payout-day'
 import { useCountUp } from '../useCountUp' // 🎬 2026-11-02 시안 3차: 정산 예정 금액이 0원부터 올라간다
 
 /** 'YYYY-MM-DD' → '11월 6일(목)' */
@@ -46,6 +46,8 @@ interface PayoutData {
   payable: number
   held?: number
   hold_days?: number
+  /** 이용권은 결제 뒤 이만큼 지나야 정산에 들어간다(서버 규칙값) */
+  voucher_paid_days?: number
   scheduled_total: number
   sent_total: number
   payouts: PayoutRow[]
@@ -98,7 +100,7 @@ export default function PayoutSheet({ sellerId, onClose, onFixBank }: {
   const nextRunShown = useCountUp(data ? nextRun : undefined, { durationMs: 800 }) ?? nextRun
   const scheduled = data?.scheduled_total ?? 0
   const sent = data?.sent_total ?? 0
-  const holdDays = data?.hold_days ?? 0
+  const holdDays = data?.voucher_paid_days ?? data?.hold_days ?? 0
 
   return (
     <Sheet
@@ -133,10 +135,10 @@ export default function PayoutSheet({ sellerId, onClose, onFixBank }: {
             <span className="ml-1 text-[15px] font-bold text-gray-500 dark:text-gray-400">원</span>
           </p>
           <p className="mt-2 text-[13px] leading-[1.6] text-gray-500 dark:text-gray-400">
-            {/* 📅 2026-11-03 대표 확정 — 매주 목요일, 지난주(월~일) 사용분. 요일은 settlement-schedule 상수 SSOT. */}
-            지난주 사용분을 매주 목요일 자동으로 보내요. 1만 원보다 적으면 다음 주로 넘기고, 그달 마지막 목요일에는 금액과 상관없이 보내요.
+            {/* 📅 매주 목요일(2026-11-03 대표 확정) · 언제 들어오는지는 실제 규칙대로(2026-12-22) — 문구 SSOT `STORE_PAYOUT_WHEN`. */}
+            {STORE_PAYOUT_WHEN}에 자동으로 보내요. 1만 원보다 적으면 다음 주로 넘기고, 그달 마지막 목요일에는 금액과 상관없이 보내요.
             <span className="block mt-1 font-medium text-gray-900 dark:text-white" data-testid="payout-next-date">
-              다음 정산일 {formatPayDate(nextWeeklySettlementDateKst(Date.now()))}
+              입금 예정일 {formatPayDate(nextUnbatchedPayoutDateKst(Date.now()))}
             </span>
           </p>
           {data.scope === 'operator' && (
@@ -150,13 +152,16 @@ export default function PayoutSheet({ sellerId, onClose, onFixBank }: {
               <div className="flex items-baseline justify-between gap-3">
                 <dt className="text-[13px] text-gray-500 dark:text-gray-400">
                   기다리는 돈
-                  {holdDays > 0 && <span className="block text-[12px]">카드 대금이 들어오는 데 {holdDays}일 걸려요</span>}
+                  {holdDays > 0 && <span className="block text-[12px]">결제하고 {holdDays}일이 지나면 정산에 들어가요</span>}
                 </dt>
                 <dd className="text-[15px] font-bold tabular-nums text-gray-900 dark:text-white">{formatNumber(held)}원</dd>
               </div>
             )}
             <div className="flex items-baseline justify-between gap-3">
-              <dt className="text-[13px] text-gray-500 dark:text-gray-400">송금 대기</dt>
+              <dt className="text-[13px] text-gray-500 dark:text-gray-400">
+                송금 대기
+                {scheduled > 0 && <span className="block text-[12px]">{formatPayDate(nextWeeklySettlementDateKst(Date.now()))} 입금 예정</span>}
+              </dt>
               <dd className={`text-[15px] font-bold tabular-nums ${scheduled > 0 ? 'text-gray-900 dark:text-white' : 'text-gray-400 dark:text-gray-500'}`}>{formatNumber(scheduled)}원</dd>
             </div>
             <div className="flex items-baseline justify-between gap-3">

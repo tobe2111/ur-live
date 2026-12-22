@@ -1456,7 +1456,7 @@ app.use('/api/auth/register', exactPostBot('/api/auth/register'));
 app.use('/api/auth/login', exactPostBot('/api/auth/login'));
 app.use('/api/seller/login', exactPostBot('/api/seller/login'));
 app.use('/api/admin/login', exactPostBot('/api/admin/login'));
-app.use('/api/auth/forgot-password', exactPostBot('/api/auth/forgot-password'));
+app.use('/api/auth/forgot-password', exactPostBot('/api/auth/forgot-password')); app.use('/api/auth/reset-password', exactPostBot('/api/auth/reset-password'));
 app.use('/api/seller/forgot-password', exactPostBot('/api/seller/forgot-password'));
 
 // Feature: Admin auth — rate limited: 5 attempts per 5 min per IP

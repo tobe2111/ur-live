@@ -15,11 +15,12 @@
  *   C. 누르면 알약 자리에서 지도 화면이 원으로 퍼진다(View Transitions). 지원 안 하는 브라우저·동작 줄이기·
  *      새 탭 열기(⌘/Ctrl/가운데 클릭)는 종전 링크 이동 그대로다. 이동 자체는 늘 일어난다.
  *
- * ⚠️ 하단 탭에 지도가 없으므로 이 알약이 **유일한 통로**다 — 지우지 말 것.
+ * ⚠️ 하단 탭에 지도가 있는 동안(`EXCHANGE_VOUCHER_TAB_HIDDEN`)은 안 그린다. 탭을 되돌리면 이 알약이 **유일한 통로**다 — 지우지 말 것.
  */
 import { useEffect, useRef, useState } from 'react'
 import { flushSync } from 'react-dom'
 import { quietVt } from '@/lib/vt-quiet'
+import { EXCHANGE_VOUCHER_TAB_HIDDEN } from '@/shared/feature-flags'
 import { Link, useNavigate } from 'react-router-dom'
 import { MapFoldIcon } from '@/components/icons/urdeal-icons'
 import { warmKakaoMapsAfterLoad, preconnectMapTiles } from './map-warmup'
@@ -67,6 +68,9 @@ export default function MapPill() {
       navigate('/map')
     }
   }
+
+  // 🗺️ 2026-12-22 하단 탭에 '지도' 가 생겼다. 같은 곳으로 가는 버튼 둘이 나란히 떠 있지 않게 알약은 쉰다(미리 받기는 그대로).
+  if (EXCHANGE_VOUCHER_TAB_HIDDEN) return null
 
   return (
     <div
