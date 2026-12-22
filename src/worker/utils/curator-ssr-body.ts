@@ -99,7 +99,7 @@ export const CURATOR_FS_CLASS = {
   nameLine: 'flex items-center gap-2 min-w-0',
   h1: 'min-w-0 font-bold text-gray-900 dark:text-white leading-tight tracking-[-0.03em] truncate',
   bio: 'mt-1 text-[13px] text-gray-500 dark:text-gray-400 leading-snug line-clamp-1',
-  statsRow: 'mt-3 px-5 flex items-center justify-between gap-2',
+  statsRow: 'mt-3 px-5 flex flex-wrap items-center justify-between gap-2',
   stats: 'min-w-0 truncate text-[13px] text-gray-500 dark:text-gray-400 tabular-nums',
   statNum: 'font-medium text-gray-900 dark:text-white',
   snsGroup: 'flex items-center gap-1 shrink-0',

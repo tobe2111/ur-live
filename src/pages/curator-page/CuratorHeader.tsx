@@ -251,7 +251,7 @@ export default function CuratorHeader({ curator, canEdit, counts, soldTotal, acc
 
         {/* 📊 이름 아래 한 줄 — 왼쪽 숫자(이용권 · 누적 구매), 오른쪽 SNS 이름표. 둘 다 없으면 줄 자체가 없다. */}
         {(showStats || hasSns) && (
-          <div className="mt-3 px-5 flex items-center justify-between gap-2">
+          <div className="mt-3 px-5 flex flex-wrap items-center justify-between gap-2">
             <p className="min-w-0 truncate text-[13px] text-gray-500 dark:text-gray-400 tabular-nums">
               {pinsN > 0 && <span>{t('curator.countVouchers', { defaultValue: '이용권' })} <b className="font-medium text-gray-900 dark:text-white">{pinsN}</b></span>}
               {pinsN > 0 && productsN > 0 && <span> · </span>}

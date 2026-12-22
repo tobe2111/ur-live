@@ -29,8 +29,8 @@ export default [
   {
     name: '🔎 SSOT 가 두 묶음을 다시 한 배열로 합쳐 돌려준다',
     file: SSOT,
-    find: 'return { where: whereParts.join(\' AND \'), rank, whereParams, rankParams }',
-    replace: 'return { where: whereParts.join(\' AND \'), rank, whereParams: [...whereParams, ...rankParams], rankParams: [] }',
+    find: 'return { where: whereParts.join(\' AND \'), rank, whereParams, rankParams, strong:',
+    replace: 'return { where: whereParts.join(\' AND \'), rank, whereParams: [...whereParams, ...rankParams], rankParams: [], strong:',
     test: TEST,
     why: '합쳐서 주면 어느 자리에 넣어야 하는지 아무도 모른다 — 그게 이 결함의 원인이었다.',
   },

@@ -134,7 +134,7 @@ export default function DesktopTopNav() {
   const categoryItems = [
     { icon: HomeIcon, label: t('nav.home', { defaultValue: '홈' }), path: '/' },
     ...(EXCHANGE_VOUCHER_TAB_HIDDEN ? [] : [{ icon: GiftBoxIcon, label: t('nav.vouchers', { defaultValue: '교환권' }), path: '/vouchers' }]),
-    { icon: DongneDealIcon, label: t('nav.dongnedeal', { defaultValue: '동네딜' }), path: '/map' },
+    // 🗺️ 2026-12-22 '동네딜' 뺌: 같은 줄 오른쪽 '내 주변 지도'(`MapViewChip`)와 둘 다 /map 이었다. 서버 첫 화면 `PC_TOPNAV_SERVICES` 와 짝.
     // 📦 2026-12-12 배송 공구(택배 기간 한정 특가) — 서버 첫 화면 `PC_TOPNAV_SERVICES` 와 같은 자리·같은 라벨.
     ...(SHIPPING_DEALS_OPEN ? [{ icon: BagIcon, label: t('nav.shippingDeals', { defaultValue: '배송 공구' }), path: '/shipping-deals' }] : []),
     ...(SHOPPING_TAB_HIDDEN ? [] : [{ icon: BagIcon, label: t('nav.shop', { defaultValue: '쇼핑' }), path: '/browse' }]),

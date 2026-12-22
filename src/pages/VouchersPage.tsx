@@ -428,7 +428,7 @@ export default function VouchersPage({ embedded = false }: { embedded?: boolean 
         {/* 🔎 2026-07-29 (소비자 SEO 실측): 이 페이지엔 h1 이 **하나도 없었다** — 서빙 HTML 의 유일한 h1 은
             index.html 의 숨겨진 인앱 차단 화면이었다. 탭바의 "교환권"은 <button>(탭)이라 제목이 될 수 없어,
             문서 제목용 h1 을 시각적으로 숨겨 둔다(스크린리더·크롤러엔 노출). */}
-        <h1 className="sr-only">{brand ? `${brand} 교환권` : '교환권'} — 인기 브랜드 기프티콘을 딜로 즉시 구매</h1>
+        <h1 className="sr-only">{brand ? `${brand} 교환권` : '교환권'} - 인기 브랜드 기프티콘을 딜로 즉시 구매</h1>
         {/* 🖥️ 2026-07-19 (대표 — "상단은 공통"): 자체 PC 헤더 삭제 — 전역 DesktopTopNav(로고+검색+카테고리 바)가 담당. */}
         <div className="ur-content-wide px-8 py-6 grid grid-cols-[248px_minmax(0,1fr)] gap-8 items-start">
           {/* ── 좌측 필터 레일 (sticky — 전역 네비 2행(~101px) 아래) ── */}
@@ -560,7 +560,7 @@ export default function VouchersPage({ embedded = false }: { embedded?: boolean 
         <SEO {...vouchersSeo} />
       )}
       {/* 🔎 2026-07-29: 문서 제목용 h1 — 화면엔 제목 줄이 없어(안 C) 시각적으로 숨긴다(스크린리더·크롤러엔 노출). */}
-      <h1 className="sr-only">{brand ? `${brand} 교환권` : '교환권'} — 인기 브랜드 기프티콘을 딜로 즉시 구매</h1>
+      <h1 className="sr-only">{brand ? `${brand} 교환권` : '교환권'} - 인기 브랜드 기프티콘을 딜로 즉시 구매</h1>
 
       {/* 🎟️ 2026-11-01 대표 확정 A안 — 머리는 **한 줄**(잔액 + 검색·보관함, 56px). 2026-10-14 안 C 의
           배너 히어로(196px)를 대체한다(대표 *"배너 없는게 낫겠고"*). 쇼핑 탭이 살아나면 교환권↔쇼핑 탭
@@ -786,7 +786,7 @@ export default function VouchersPage({ embedded = false }: { embedded?: boolean 
             <div ref={loadMoreRef} className="h-10 flex items-center justify-center mt-5">
               {loadingMore && <div className="text-[12px] text-gray-400 dark:text-gray-500">로드 중...</div>}
               {embedded && !hasMore && products.length > 0 && (
-                <div className="text-[12px] text-gray-400 dark:text-gray-500">— 마지막 —</div>
+                <div className="text-[12px] text-gray-400 dark:text-gray-500">마지막이에요</div>
               )}
             </div>
           </>

@@ -15,7 +15,7 @@ import { Utensils, Scissors, BedDouble, Ticket, House, Dumbbell, PawPrint, Party
 
 export const CATEGORY_META: Record<string, { Icon: LucideIcon; label: string }> = {
   meal_voucher:     { Icon: Utensils,     label: '식사' },
-  beauty_voucher:   { Icon: Scissors,     label: '뷰티' },
+  beauty_voucher:   { Icon: Scissors,     label: '미용' },
   stay_voucher:     { Icon: BedDouble,    label: '숙소' },
   home_voucher:     { Icon: House,        label: '생활' },
   etc_voucher:      { Icon: Ticket,       label: '기타' },

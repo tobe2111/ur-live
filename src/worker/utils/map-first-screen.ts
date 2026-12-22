@@ -8,7 +8,7 @@
  *
  * 그리는 것(폰만 — PC 는 좌측 패널 분할이라 모양이 다르다):
  *   1. 회색 지도 자리 + "지도를 불러오는 중..." (`RestaurantMapPage` 의 SDK 대기 블록과 같은 클래스·글자)
- *   2. 상단 플로팅 바(`MapTopBar variant='overlay'`): 뒤로 칸 · 검색 상자 · 칩 줄(필터·내 주변·전체(선택)·식사·뷰티·헬스·숙소·생활·기타)
+ *   2. 상단 플로팅 바(`MapTopBar variant='overlay'`): 뒤로 칸 · 검색 상자 · 칩 줄(필터·내 주변·전체(선택)·식사·미용·숙소·생활·기타)
  *   3. 하단 시트(peek): 손잡이 + 개수·정렬 줄(`SheetFilterBar hideChips`) + 첫 두 줄(`mapFirstRows`, 2026-12-22).
  *      목록을 앱이 그리던 동안에는 가장 큰 그림(첫 줄 사진)이 앱 코드가 다 온 뒤 2.4초에야 떴다. 줄은 시드에 이미 와 있다.
  * 아이콘(뒤로·검색·필터·나침반·카테고리·정렬 화살표)은 같은 크기의 빈 칸. 글자는 ko 사전의 값 그대로(시험이 대조).
@@ -62,7 +62,7 @@ export const MAP_FS_CLASS = {
   panelInner: 'space-y-2',
   panelSearchIcon: 'absolute left-3.5 top-1/2 -translate-y-1/2 w-[18px] h-[18px] text-gray-400 dark:text-gray-500',
   panelInput: 'bg-white dark:bg-[#11141C] border border-gray-200 dark:border-[#2C2F35] shadow-sm text-gray-900 dark:text-white placeholder:text-gray-400 dark:placeholder:text-gray-500',
-  panelGrid: 'grid grid-cols-7 gap-1',
+  panelGrid: 'grid grid-cols-8 gap-1',
   panelBtnOff: 'text-gray-600 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-white/[0.05]',
   panelBtnOn: 'text-brand-text bg-brand-tint font-bold',
   panelBtn: 'flex flex-col items-center justify-center gap-1 py-2 rounded-lg transition-colors',
@@ -72,7 +72,7 @@ export const MAP_FS_CLASS = {
 const C = MAP_FS_CLASS
 /** ko 사전 값 그대로(`public/locales/ko/translation.json`) — 시험이 대조한다. */
 export const MAP_FS_TEXT = { mapLoading: '지도를 불러오는 중...', sdkLoading: '카카오맵 SDK 로딩 중', searchPlaceholder: '맛집 이름·지역 검색', searchAria: '검색', nearMe: '내 주변', count: '곳', sortDefault: '할인율순', filterAria: '지역·카테고리 필터 열기', sortAria: '정렬' } as const
-export const MAP_FS_CHIP_LABELS: Record<string, string> = { all: '전체', meal_voucher: '식사', beauty_voucher: '뷰티·헬스', stay_voucher: '숙소', home_voucher: '생활', etc_voucher: '기타' }
+export const MAP_FS_CHIP_LABELS: Record<string, string> = { all: '전체', meal_voucher: '식사', beauty_voucher: '미용', stay_voucher: '숙소', home_voucher: '생활', etc_voucher: '기타' }
 
 const blank = (cls: string) => `<span class="${cls}" aria-hidden="true"></span>`
 
