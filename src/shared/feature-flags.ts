@@ -41,7 +41,7 @@ export const REFERRAL_GROUP_DISCOUNT_DISABLED = true
  *         어드민 큐레이션 이용권 호스팅)는 별개 시스템이고, 유어샵 버튼 폴백으로 떠서 혼란 + 동네공구
  *         (community-group-buy)와 중복.
  *   true: 큐레이터 콘솔의 '공구 호스팅' 카드 + 셀러 대시보드 '호스팅' nav + UMeRedirect 폴백을 숨김/우회.
- *         라우트(/host·/host/new)와 hosting API/코드는 보존 — false 로 바꾸면 즉시 복원. 직접 URL 진입은 가능.
+ *         ⚠️ 2026-12-22 화면 파일은 지웠다(옛 주소는 /influencer/settlement 로). false 로 바꿔도 화면은 안 살아난다 — 서버 API 만 남아 있다.
  */
 export const HOSTING_HIDDEN = true
 
@@ -51,7 +51,8 @@ export const HOSTING_HIDDEN = true
  *         (2) 보증금 = 고객에게 진 부채, (3) 거의 미사용 + 유저 0 단계. 수요 발굴은 카카오/네이버
  *         공개데이터 + 에이전시 영입(어드민 동별 밀도 보드)이 더 싸고 확실 → 잠정 셸브.
  *   true: 소비자 진입(하단바 ➕ · PC 사이드바 '공구 제안' · 홈 동네딜 섹션 · 동네딜 '동네 공구' 탭/배너 ·
- *         마이 RoleCta)을 숨김. 라우트(/community-group-buy/*) · API · DB · 에이전시 뷰는 보존 — false 로 즉시 복원.
+ *         마이 RoleCta)을 숨김. 라우트(/community-group-buy/*) · API · DB · 에이전시 뷰는 보존.
+ *         ⚠️ 2026-12-22 제안 만들기 화면(/community-group-buy/new)은 지웠다 — 옛 주소는 /group-buy 로 간다.
  */
 export const COMMUNITY_PROPOSAL_HIDDEN = true
 

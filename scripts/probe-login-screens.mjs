@@ -35,7 +35,7 @@ export const USER_PAGES = [
   '/my-deal-history', '/my-seeding', '/my/follows', '/my/digital', '/mypage/addresses', '/mypage/wishlist', '/mypage/group-buys',
   '/wishlist', '/interest-list', '/following', '/notifications', '/referral', '/checkout', '/account/settings', '/account/api-keys',
   '/u/me/add', '/u/me/manage', '/u/me/earnings', '/influencer/dashboard', '/influencer/settlement', '/influencer/analytics', '/influencer/discover',
-  '/store/new', '/store/find', '/store/scan', '/store/seeding', '/store/first-voucher', '/community-group-buy/new',
+  '/store/new', '/store/find', '/store/scan', '/store/seeding', '/store/first-voucher',
 ]
 export const AGENCY_PAGES = ['/agency', '/user/profile']
 /** 라우트 파일이 달라 저절로 안 뽑히는 사장님 화면. */
