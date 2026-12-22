@@ -50,8 +50,9 @@ describe('고르는 화면이 그 차이를 말해 준다', () => {
 
   it('소개자 화면: 현금엔 문턱, 딜엔 제한 없음이 적혀 있다', () => {
     // 안 적히면 딜을 골라 바로 받을 수 있는 사람도 10만원을 기다리는 줄 안다.
-    expect(PAGE).toContain('10만원 이상부터')
-    expect(PAGE).toContain('금액 제한 없음')
+    // 🧹 2026-12-22 금액은 서버 설정(influencer_payout_min)을 그대로 — '10만원'을 손으로 적으면 설정을 바꿨을 때 거짓이 된다.
+    expect(PAGE).toContain('${formatPrice(payoutMin)}부터')
+    expect(PAGE).toContain('1원부터')
   })
 
   it('어드민 화면 부제가 "최소 N원 이상"으로 뭉뚱그리지 않는다', () => {

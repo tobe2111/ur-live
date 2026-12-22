@@ -63,8 +63,8 @@ export default [
   {
     name: '[ref05] 🗑️ 인플 카탈로그 공유 문구에 보너스 약속을 되살린다',
     file: DISCOVER,
-    find: '      text: `${product.restaurant_name || \'\'} ${product.name}`,',
-    replace: '      text: `${product.restaurant_name || \'\'} ${product.name} 공동구매 — 친구 추천 시 양쪽 보너스`,',
+    find: 'title: name, text: name, url',
+    replace: 'title: name, text: `${name} 공동구매 — 친구 추천 시 양쪽 보너스`, url',
     test: TEST,
     why: 'navigator.share 로 나가는 글이라 카톡방에 박힌다 — 회수할 방법이 우리에게 없다.',
   },

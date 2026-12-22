@@ -22,7 +22,6 @@ const DEALS = read('src/pages/SellerInfluencerDealsPage.tsx')
 const CODES = read('src/pages/seller-influencer-deals/CollabCodesSection.tsx')
 const INF = read('src/pages/influencer-settlement/DealsAndCodesSection.tsx')
 // 머리 주석(경위 기록)은 빼고 본다 — 화면에 나가는 글자만 대상이다.
-const COND = read('src/pages/influencer-settlement/ConditionalDealsSection.tsx').replace(/\/\*\*[\s\S]*?\*\//, '')
 const OPS = read('src/pages/SellerOperatorsPage.tsx')
 const AGENCY = read('src/pages/seller-operators/AgencyLinkCard.tsx')
 const KO = JSON.parse(read('public/locales/ko/translation.json')).seller.influencerDeals as Record<string, string>
@@ -60,7 +59,7 @@ describe('③ 인플루언서 정산 — 우리 쪽 회계를 보이지 않는�
   it('재원·5% 줄이 없다', () => {
     expect(INF).not.toContain('인프라비')
     expect(INF).not.toContain('매장 promo')
-    expect(COND).not.toContain('우대 커미션')
+    expect(INF).not.toContain('우대 커미션')
   })
 })
 

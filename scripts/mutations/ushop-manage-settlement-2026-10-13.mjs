@@ -14,8 +14,8 @@ export default [
   {
     name: '🧭 관리 — 수익 화면 링크를 줄로 또 둔다',
     file: 'src/pages/UShopManagePage.tsx',
-    find: "        <ListPlate className=\"mt-3\">\n          <ListRow icon={rowIco(ReceiptIcon)}",
-    replace: "        <ListPlate className=\"mt-3\">\n          <ListRow icon={rowIco(ReceiptIcon)} label=\"대시보드\" to=\"/u/me/earnings\" />\n          <ListRow icon={rowIco(ReceiptIcon)}",
+    find: "        <ListPlate className=\"mt-3\">\n          <ListRow icon={rowIco(TicketStubIcon)} label={t('ushop.manageFindStores'",
+    replace: "        <ListPlate className=\"mt-3\">\n          <ListRow icon={rowIco(ReceiptIcon)} label=\"정산\" to=\"/influencer/settlement\" />\n          <ListRow icon={rowIco(TicketStubIcon)} label={t('ushop.manageFindStores'",
     test: T,
     why: '같은 화면이 두 이름으로 두 번 링크된다(종전 "콘솔"·"대시보드").',
   },
@@ -30,8 +30,8 @@ export default [
   {
     name: '🧾 정산 — 제목을 옛 이름으로',
     file: 'src/pages/InfluencerSettlementPage.tsx',
-    find: '<h1 className="text-[15px] font-medium text-gray-900 dark:text-white">매장 소개 정산</h1>',
-    replace: '<h1 className="text-[15px] font-medium text-gray-900 dark:text-white">인플루언서 정산</h1>',
+    find: '<SubPageHeader title="매장 소개 정산"',
+    replace: '<SubPageHeader title="인플루언서 정산"',
     test: T,
     why: '쓰지 않기로 한 이름이 화면 제목에 박힌다.',
   },

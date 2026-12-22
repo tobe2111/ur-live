@@ -49,7 +49,7 @@ export default function TaxIdSheet({ onClose, onSaved, save: saveFn = saveInflue
         </button>
       }
     >
-      <div className="space-y-5 pb-2">
+      <div className="space-y-5 px-5 pb-5">
         <p className="text-[13px] leading-[1.6] text-gray-500 dark:text-gray-400">
           개인으로 받으면 3.3%를 떼어 대신 신고할 때 국세청에 내는 서류(간이지급명세서)에 필요해요. 암호화해서 보관하고, 신고 외에는 쓰지 않아요.
         </p>

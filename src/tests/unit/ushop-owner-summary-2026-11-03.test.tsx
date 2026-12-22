@@ -29,6 +29,6 @@ describe('유어샵 주인 요약 판', () => {
   })
   it('③ 누르면 수익 화면으로', () => {
     render(<MemoryRouter><OwnerSummaryCard /></MemoryRouter>)
-    expect(screen.getByTestId('ushop-owner-summary').getAttribute('href')).toBe('/u/me/earnings')
+    expect(screen.getByTestId('ushop-owner-summary').getAttribute('href')).toBe('/influencer/settlement')
   })
 })

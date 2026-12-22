@@ -43,7 +43,7 @@ export default function SellThisSheet({ productId, price, sellerId, deal, offer,
     setRequesting(true)
     try {
       const r = await api.post(`/api/seeding/deal-request/${productId}`)
-      if (r.data?.success) { setRequested(true); toast.success('사장님께 수수료 요청을 보냈어요') }
+      if (r.data?.success) { setRequested(true); toast.success('사장님께 소개비 요청을 보냈어요') }
       else toast.error(r.data?.error || '요청을 보내지 못했어요')
     } catch (e) {
       const msg = (e as { response?: { data?: { error?: string } } })?.response?.data?.error
@@ -62,14 +62,14 @@ export default function SellThisSheet({ productId, price, sellerId, deal, offer,
         <div className="mt-5 border-t border-rule pt-4">
           <div className="flex items-baseline justify-between gap-3">
             <p className="text-[15px] font-medium text-gray-900 dark:text-white">내 링크로 팔기</p>
-            {pct != null && <span className="text-[13px] font-medium text-brand-text">딜 {pct}%</span>}
+            {pct != null && <span className="text-[13px] font-medium text-brand-text">소개비 {pct}%</span>}
           </div>
           <p data-sell-terms className="mt-1 text-[13px] leading-[1.5] text-gray-500 dark:text-gray-400">
             {pct != null
               ? `내 링크로 들어온 손님이 24시간 안에 사면 결제액의 ${pct}%를 받아요. 손님이 이용권을 쓰면 확정되고, 딜로 받거나 현금으로 정산할 수 있어요.`
               : deal === null
                 ? '로그인하면 내 유어샵에 담아 링크로 팔 수 있어요.'
-                : '이 매장은 아직 나에게 수수료를 정하지 않았어요. 사장님께 요청하면 나에게 맞는 수수료를 제안받을 수 있어요.'}
+                : '이 매장은 아직 소개비를 정하지 않았어요. 요청하면 사장님이 비율을 정해 제안해요.'}
           </p>
           <button type="button" disabled={isPinning} onClick={() => togglePin(productId, price)}
             className="ur-btn ur-btn-lg ur-btn-primary mt-3 w-full disabled:opacity-60">
@@ -79,7 +79,7 @@ export default function SellThisSheet({ productId, price, sellerId, deal, offer,
           {deal === 0 && sellerId != null && (
             <button type="button" disabled={requesting || requested} onClick={requestDeal}
               className="mt-2 h-11 w-full rounded-xl bg-wash text-[15px] font-medium text-gray-900 disabled:text-gray-500 dark:text-white">
-              {requested ? '요청을 보냈어요' : '사장님께 수수료 요청'}
+              {requested ? '요청을 보냈어요' : '사장님께 소개비 요청'}
             </button>
           )}
         </div>

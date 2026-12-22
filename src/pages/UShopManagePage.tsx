@@ -21,7 +21,7 @@ import OwnerSummaryCard from './curator-page/OwnerSummaryCard'
 import PinManageList from './curator-page/PinManageList'
 import { openEmbedCode } from '@/shared/embed-code-link'
 import { SectionTitle, ListPlate, ListRow } from './user-profile/list-grammar'
-import { EditIcon, TicketStubIcon, ReceiptIcon, GridIcon, PeopleIcon } from '@/components/icons/urdeal-icons'
+import { EditIcon, TicketStubIcon, GridIcon, PeopleIcon } from '@/components/icons/urdeal-icons'
 
 const SellOwnProductsCTA = lazy(() => import('./curator-page/SellOwnProductsCTA'))
 // 👤 프로필 편집은 **마이와 같은 시트**를 그 자리에서 띄운다(2026-10-13 대표 — 아래에서 올라오게, 이름은 "편집").
@@ -53,7 +53,7 @@ export default function UShopManagePage() {
     let alive = true
     curatorApi.getDashboard()
       .then((res) => { if (alive) setHandle((res as unknown as { handle?: string })?.handle ?? null) })
-      .catch(() => { if (alive) navigate('/creator', { replace: true }) })
+      .catch(() => { if (alive) navigate('/user/profile', { replace: true }) })
     return () => { alive = false }
   }, [handle, navigate])
 
@@ -124,12 +124,12 @@ export default function UShopManagePage() {
           </ListPlate>
         )}
 
-        {/* 💰 돈은 한 묶음 — 두 화면이 각각 무엇인지 이름으로 말한다(장부가 둘이라 화면도 둘이다). */}
+        {/* 💰 돈은 한 묶음, 화면도 하나(매장 소개 정산). 담기만 해도 쌓이던 적립은 2026-08-22 에 끝났다. */}
         <div className="mt-8"><SectionTitle>{t('ushop.manageMoney', { defaultValue: '수익과 정산' })}</SectionTitle></div>
-        {/* 최근 30일 판(2026-11-04 유어샵에서 옮겨 옴)이 담은 이용권 수익 화면의 입구다 — 같은 화면으로 가는 줄을 따로 두지 않는다. */}
+        {/* 최근 30일 판이 **매장 소개 정산**의 입구다(2026-12-22) — 같은 화면으로 가는 줄을 따로 두지 않는다. */}
         <div className="mt-3"><OwnerSummaryCard /></div>
         <ListPlate className="mt-3">
-          <ListRow icon={rowIco(ReceiptIcon)} label={t('ushop.manageSettleRow', { defaultValue: '매장 소개 정산' })} hint={t('ushop.manageSettleHint', { defaultValue: '계좌·세금' })} to="/influencer/settlement" />
+          <ListRow icon={rowIco(TicketStubIcon)} label={t('ushop.manageFindStores', { defaultValue: '소개할 매장 찾기' })} to="/influencer/discover" />
         </ListPlate>
 
         {/* 🤝 2026-11-04 대표 *"내 유어샵으로 버는 법 보단 에이전시 등록 이런거 하는게 좋지 않을까?"* — 버는 법 사다리(EarnLadder)를 걷고
@@ -143,7 +143,7 @@ export default function UShopManagePage() {
         <div className="mt-3"><Suspense fallback={null}><SellOwnProductsCTA /></Suspense></div>
 
         <p className="pt-8 text-[12px] text-gray-400 dark:text-gray-500 leading-[1.7]">
-          {t('ushop.manageFoot', { defaultValue: '담은 이용권이 팔리면 소개비가 자동으로 쌓입니다.' })}
+          {t('ushop.manageFootDeal', { defaultValue: '소개비는 협업을 맺은 매장의 이용권에만 붙어요.' })}
         </p>
       </div>
 

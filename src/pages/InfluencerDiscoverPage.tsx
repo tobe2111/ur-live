@@ -1,5 +1,5 @@
 /**
- * 🛡️ 2026-05-16: 인플루언서 카탈로그 페이지 — 활성 공구 둘러보고 ?ref= 링크 생성.
+ * 🔎 소개할 매장 찾기 (`/influencer/discover`) — 협업한 매장은 내 링크, 아직인 매장은 소개비 요청.
  *
  * 🚨 2026-08-27 정정 — **"카탈로그 모델(마찰 0)"은 폐기됐다.**
  *   이 페이지는 어필리에이트(누구나 공유 2%) 시절에 만들어져 *아무 상품이나* 링크를 뽑아 줬고,
@@ -14,17 +14,27 @@
  *     - 딜이 있는 상품만 링크 버튼을 준다. 없으면 "먼저 딜을 맺어야 합니다"로 안내
  *     - 링크를 만들 때 **몇 %인지 함께 보여 준다** — 무엇을 받는지 모르고 뿌리게 두지 않는다
  *
+ * 🧹 2026-12-22 (대표 *"인플루언서 화면도 정리해줘 … 개선해야할 것들"*): "딜을 맺어야 붙습니다" 라고 말만 하고 **맺을 방법이 없었다**
+ *   (상품마다 회색 상자 하나). 이제 그 자리에 [소개비 요청] 이 있다 — 이용권 상세의 요청과 같은 길(`/api/seeding/deal-request/:id`)로
+ *   사장님께 알림이 가고, 사장님이 비율을 정해 제안하면 정산 화면에서 수락한다.
+ *   모집 인원 막대(n/목표명)·인기순은 공동구매 시절 잔재라 뺐다.
+ *
  * 매장은 referral_disabled 또는 marketing_enabled=0 으로 노출 거부 가능(기존).
  */
 
-import { useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useMemo, useState } from 'react'
 import DealRow from '@/components/deal/DealRow'
 import { toast } from '@/hooks/useToast'
 import SEO from '@/components/SEO'
-import { Link2, Copy, Share2, Search } from 'lucide-react'
+import { Search } from 'lucide-react'
+import { Link } from 'react-router-dom'
+import api from '@/lib/api'
 import { useApiQuery } from '@/hooks/queries/useApiQuery'
-import { Select } from '@/components/ui/select'
+import { getUserIdSync } from '@/utils/auth'
+import SubPageHeader, { SUB_PAGE_CLS } from '@/components/ui/sub-page-header'
+import { ListLoadError } from '@/components/ui/list-load-error'
+import { copyTextToClipboard } from '@/components/ui/copy-text-button'
+import BrandLoader from '@/components/brand/BrandLoader'
 
 interface Product {
   id: number
@@ -33,17 +43,14 @@ interface Product {
   original_price: number | null
   image_url: string | null
   category: string
+  seller_id: number
   restaurant_name: string | null
   seller_name: string | null
-  group_buy_target: number
-  group_buy_current: number
-  group_buy_deadline: string | null
   /** 🤝 2026-08-27: 내가 이 매장과 맺은 활성 딜의 %. null = 보상 없음(딜 미체결 또는 비로그인). */
   my_deal_pct: number | null
 }
 
 const CAT_LABELS: Record<string, string> = {
-  all: '전체',
   meal_voucher: '식사',
   beauty_voucher: '뷰티',
   health_voucher: '헬스',
@@ -52,189 +59,133 @@ const CAT_LABELS: Record<string, string> = {
   activity_voucher: '액티비티',
 }
 
-function getUserId(): string | null {
-  // 일반 user 토큰에서 user id 추출 — useAuthKR 또는 localStorage 등에서
-  try {
-    const raw = localStorage.getItem('user_id') || localStorage.getItem('userId')
-    return raw || null
-  } catch { return null }
-}
+const wideBtn = 'h-11 rounded-xl text-[13px] font-medium'
 
 export default function InfluencerDiscoverPage() {
-  const navigate = useNavigate()
   const [cat, setCat] = useState('all')
   const [filter, setFilter] = useState('')
-  const [sortBy, setSortBy] = useState<'latest' | 'popular'>('latest')
+  /** 요청은 **매장 단위**다(서버도 하루 한 번으로 묶는다) — 같은 매장의 다른 이용권에도 '요청함' 으로 보인다. */
+  const [requested, setRequested] = useState<Record<number, 'busy' | 'done'>>({})
+  const myId = getUserIdSync()
 
-  const myId = getUserId() || 'me'
-
-  // 🛡️ 2026-05-31: 수동 fetch → useApiQuery (RQ). category(cat) 변경 시 재조회.
-  // 🤝 2026-08-27: 응답에서 `authed` 도 함께 받는다 — 딜이 없을 때 "딜을 맺으세요"(로그인됨)와
-  // "로그인하세요"(비로그인)를 구분해야 한다. 둘을 같은 문구로 두면 로그인 안 한 사람이
-  //   자기에게 딜이 없다고 오해한다.
-  const { data: resp, isLoading: loading } = useApiQuery<{ items: Product[]; authed: boolean }>(
-    ['influencer-discover', 'products', cat],
+  const { data: resp, isLoading: loading, isError, refetch } = useApiQuery<{ items: Product[]; authed: boolean }>(
+    ['influencer-discover', 'products', 'all'],
     '/api/influencer-discover/products',
     {
-      params: { category: cat },
+      params: { category: 'all' },
       select: (raw) => {
         const r = raw as { success?: boolean; data?: Product[]; authed?: boolean }
         return { items: r?.success ? (r.data || []) : [], authed: !!r?.authed }
       },
     },
   )
-  const products = resp?.items ?? []
-  const authed = resp?.authed ?? false
+  const products = useMemo(() => resp?.items ?? [], [resp])
+  const authed = (resp?.authed ?? false) && !!myId
 
-  function genRefLink(productId: number): string {
-    return `https://urdeal.kr/pass/${productId}?ref=${encodeURIComponent(myId)}`
-  }
+  const refLink = (productId: number) => `https://urdeal.kr/pass/${productId}?ref=${encodeURIComponent(myId || '')}`
 
   async function copyLink(productId: number) {
-    const url = genRefLink(productId)
-    try {
-      await navigator.clipboard.writeText(url)
-      toast.success('내 추천 링크 복사됨')
-    } catch { toast.error('복사 실패') }
+    if (await copyTextToClipboard(refLink(productId))) toast.success('내 링크를 복사했어요')
+    else toast.error('복사하지 못했어요')
   }
 
   async function shareLink(product: Product) {
-    const url = genRefLink(product.id)
-    const shareData = {
-      title: `${product.restaurant_name ? product.restaurant_name + ' · ' : ''}${product.name}`,
-      // 🗑️ 2026-10-15 (대표 결재 "0.5% 레퍼럴은 아예 없어"): 종전 `친구 추천 시 양쪽 보너스` 제거.
-      // 숫자는 없었지만 `/pass` 배너와 같은 거짓 약속이고, 이 문구는 `navigator.share` 로 **카톡방에 박힌다**
-      // (구매자에게 가는 보너스는 라이브에 없다 — 원장 `referral_bonus` 0행). 소개한 쪽이 받는 길은
-      // 매장이 그 딜에 걸어 둔 소개비이고, 그 비율은 이 카탈로그 카드가 이미 따로 보여 준다.
-      text: `${product.restaurant_name || ''} ${product.name}`,
-      url,
+    const url = refLink(product.id)
+    const name = `${product.restaurant_name ? product.restaurant_name + ' · ' : ''}${product.name}`
+    if (typeof navigator !== 'undefined' && navigator.share) {
+      // 🗑️ 2026-10-15 (대표 결재 "0.5% 레퍼럴은 아예 없어"): 공유 글에 보너스 약속을 넣지 않는다 — 이 문구는 카톡방에 박힌다.
+      try { await navigator.share({ title: name, text: name, url }); return } catch { return /* 취소 */ }
     }
-    const nav = typeof navigator !== 'undefined' ? navigator : null
-    if (nav && 'share' in nav) {
-      try { await (nav as Navigator).share(shareData); return } catch { /* cancelled */ }
-    }
-    copyLink(product.id)
+    await copyLink(product.id)
   }
 
+  async function requestDeal(p: Product) {
+    if (requested[p.seller_id]) return
+    setRequested((m) => ({ ...m, [p.seller_id]: 'busy' }))
+    try {
+      const r = await api.post(`/api/seeding/deal-request/${p.id}`)
+      if (!r.data?.success) throw new Error(r.data?.error)
+      setRequested((m) => ({ ...m, [p.seller_id]: 'done' }))
+      toast.success('요청을 보냈어요. 사장님이 소개비를 정하면 알려 드릴게요')
+    } catch (e) {
+      setRequested((m) => { const n = { ...m }; delete n[p.seller_id]; return n })
+      toast.error((e as { response?: { data?: { error?: string } } })?.response?.data?.error || (e as Error)?.message || '요청을 보내지 못했어요')
+    }
+  }
+
+  // 분류 칩은 **지금 이용권이 있는 분류만** — 눌러도 빈 화면인 칩을 늘어놓지 않는다.
+  const cats = useMemo(() => Object.keys(CAT_LABELS).filter((k) => products.some((p) => p.category === k)), [products])
+  const q = filter.trim().toLowerCase()
   const filtered = products
-    .filter(p =>
-      !filter || p.name.toLowerCase().includes(filter.toLowerCase()) || (p.restaurant_name || '').toLowerCase().includes(filter.toLowerCase())
-    )
-    .sort((a, b) => {
-      if (sortBy === 'popular') return b.group_buy_current - a.group_buy_current
-      return 0  // latest = 서버 ORDER BY created_at DESC 기본
-    })
+    .filter((p) => cat === 'all' || p.category === cat)
+    .filter((p) => !q || `${p.name} ${p.restaurant_name || ''} ${p.seller_name || ''}`.toLowerCase().includes(q))
+    // 이미 협업한 매장이 먼저 — 바로 링크를 쓸 수 있는 것부터.
+    .sort((a, b) => Number(b.my_deal_pct != null) - Number(a.my_deal_pct != null))
 
   return (
-    <div className="min-h-screen bg-gray-50 dark:bg-[#1D1F29] pb-20">
-      <SEO title="추천 공구 카탈로그 - 유어딜" description="매장과 딜을 맺은 이용권을 골라 내 링크로 소개하세요. 소개비는 매장이 정한 비율로 정산됩니다." url="/influencer/discover" />
-      <header className="sticky top-0 z-30 bg-white dark:bg-[#11141C] border-b border-gray-100 dark:border-[#2C2F35] px-4 py-3 flex items-center gap-2">
-        <Link2 className="w-5 h-5 text-brand-text" />
-        <h1 className="text-[15px] font-bold text-gray-900 dark:text-white flex-1">추천 공구 카탈로그</h1>
-        <button onClick={() => navigate('/influencer/settlement')} className="text-[12px] text-brand-text font-medium">내 정산 →</button>
-      </header>
+    <div className={`${SUB_PAGE_CLS} pb-20`}>
+      <SEO title="소개할 매장 찾기 - 유어딜" description="소개하고 싶은 매장에 소개비를 요청하고, 협업한 매장은 내 링크로 소개하세요." url="/influencer/discover" />
+      <SubPageHeader title="소개할 매장 찾기" fallback="/influencer/settlement" />
 
-      <main className="ur-content-wide mx-auto px-5 py-4 space-y-3">
-        {/* 카테고리 필터 */}
-        <div className="flex gap-2 overflow-x-auto pb-1">
-          {Object.entries(CAT_LABELS).map(([k, v]) => (
-            <button
-              key={k}
-              onClick={() => setCat(k)}
-              className={`shrink-0 px-3 py-2 rounded-full text-[12px] font-medium border ${cat === k ? 'bg-brand text-white border-brand' : 'bg-white dark:bg-[#11141C] text-gray-700 dark:text-gray-200 border-gray-200'}`}
-            >
-              {v}
-            </button>
-          ))}
+      <main className="ur-content-narrow mx-auto px-4 pt-2">
+        <p className="text-[13px] leading-[1.5] text-gray-500 dark:text-gray-400">매장에 소개비를 요청하면 사장님이 비율을 정해 제안해요. 수락하면 내 링크로 팔릴 때마다 받아요.</p>
+
+        <div className="relative mt-5">
+          <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400" aria-hidden="true" />
+          <input value={filter} onChange={(e) => setFilter(e.target.value)} placeholder="매장, 이용권 이름" aria-label="매장, 이용권 검색"
+            className="h-11 w-full rounded-xl bg-wash pl-9 pr-3 text-[15px] text-gray-900 outline-none placeholder:text-gray-400 dark:text-white" />
         </div>
 
-        {/* 검색 + 정렬 */}
-        <div className="flex gap-2">
-          <div className="relative flex-1">
-            <Search className="w-4 h-4 text-gray-400 absolute left-3 top-1/2 -translate-y-1/2" />
-            <input
-              value={filter}
-              onChange={(e) => setFilter(e.target.value)}
-              placeholder="공구명/매장명 검색"
-              className="w-full pl-9 pr-3 py-2 border border-line rounded-full text-[15px] text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-brand/40"
-            />
+        {cats.length > 1 && (
+          <div className="mt-3 flex gap-2 overflow-x-auto scrollbar-hide">
+            {['all', ...cats].map((k) => (
+              <button key={k} type="button" onClick={() => setCat(k)} aria-pressed={cat === k}
+                className={`h-9 shrink-0 rounded-full px-4 text-[13px] font-medium ${cat === k ? 'bg-brand text-white' : 'bg-wash text-gray-700 dark:text-gray-200'}`}>
+                {k === 'all' ? '전체' : CAT_LABELS[k]}
+              </button>
+            ))}
           </div>
-          <Select
-            value={sortBy}
-            onChange={(e) => setSortBy(e.target.value as 'latest' | 'popular')}
-            className="px-3 py-2 border border-line rounded-full text-[12px] text-gray-900 dark:text-white font-medium bg-white dark:bg-[#11141C]"
-          >
-            <option value="latest">최신순</option>
-            <option value="popular">인기순</option>
-          </Select>
-        </div>
+        )}
 
         {loading ? (
-          <p className="text-center text-gray-500 dark:text-gray-400 py-10">로딩 중...</p>
+          <div className="py-20"><BrandLoader /></div>
+        ) : isError ? (
+          <ListLoadError className="py-20" onRetry={() => { void refetch() }} />
         ) : filtered.length === 0 ? (
-          <p className="text-center text-gray-500 dark:text-gray-400 py-10">해당 카테고리에 활성 공구가 없습니다.</p>
+          <p className="py-20 text-center text-[13px] text-gray-500 dark:text-gray-400">{q ? '찾는 매장이 없어요' : '지금 소개할 수 있는 매장이 없어요'}</p>
         ) : (
-          <ul className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            {filtered.map(p => {
-              const progress = p.group_buy_target > 0 ? Math.min(100, (p.group_buy_current / p.group_buy_target) * 100) : 0
+          <ul className="mt-5 divide-y divide-rule">
+            {filtered.map((p) => {
+              const req = requested[p.seller_id]
               return (
-                /* 🎫 2026-09-03: 자체 카드 → 줄 SSOT(`DealRow`) + 소개자 전용 액션.
-                   딜을 보여 주는 부분은 다른 화면과 같은 그림이고, 모집 진척·링크 복사는 이 화면 것이다. */
-                <li key={p.id} className="rounded-2xl overflow-hidden">
+                /* 🎫 2026-09-03: 줄 SSOT(`DealRow`) + 소개자 전용 동작. 눌러 들어가면 손님이 보는 상세다. */
+                <li key={p.id} className="py-3">
                   <DealRow
+                    to={`/pass/${p.id}`}
+                    surface="plain"
                     imageUrl={p.image_url}
-                    eyebrow={p.restaurant_name || p.seller_name || '-'}
+                    eyebrow={p.restaurant_name || p.seller_name || undefined}
                     title={p.name}
                     price={p.price}
-                    className="!shadow-none !rounded-none"
-                    meta={
-                      <>
-                        {p.my_deal_pct != null && (
-                          <span className="inline-block px-2 py-1 rounded bg-brand text-white text-[12px] font-medium mb-1">
-                            내 소개비 {p.my_deal_pct}%
-                          </span>
-                        )}
-                        <span className="block w-full bg-gray-100 dark:bg-[#262A2F] rounded-full h-1.5 overflow-hidden">
-                          <span className="block h-full bg-brand rounded-full" style={{ width: `${progress}%` }} />
-                        </span>
-                        <span className="block text-[12px] text-gray-500 dark:text-gray-400 mt-1">{p.group_buy_current}/{p.group_buy_target}명</span>
-                      </>
-                    }
+                    originalPrice={p.original_price}
+                    meta={p.my_deal_pct != null ? <span className="text-[13px] font-medium text-brand-text">내 소개비 {p.my_deal_pct}%</span> : undefined}
                   />
-                  {/* 🚨 딜이 없으면 링크를 주지 않는다 — 주면 0원을 약속하는 것이다.
-                      ⚠️ 2026-09-03: 카드를 줄 SSOT 로 바꾸면서 이 블록을 **통째로 지웠다가**
-                         `discover-deal-gate.test.ts` 가 CI 에서 잡았다. 이건 디자인이 아니라
-                         약속이다 — 딜 없는 사람이 링크를 뿌리면 첫 정산에서 0원을 본다. */}
+                  {/* 🚨 딜이 없으면 링크를 주지 않는다 — 주면 0원을 약속하는 것이다(`discover-deal-gate.test.ts`). */}
                   {p.my_deal_pct != null ? (
-                    <div className="grid grid-cols-2 gap-2 px-3 pb-3">
-                      <button onClick={() => copyLink(p.id)}
-                        className="py-2 rounded-lg border border-rule-strong text-[12px] font-medium text-gray-700 dark:text-gray-200 flex items-center justify-center gap-1">
-                        <Copy className="w-3 h-3" /> 링크 복사
-                      </button>
-                      <button onClick={() => shareLink(p)}
-                        className="py-2 rounded-lg bg-brand text-white text-[12px] font-medium flex items-center justify-center gap-1">
-                        <Share2 className="w-3 h-3" /> SNS 공유
-                      </button>
+                    <div className="mt-2 grid grid-cols-2 gap-2">
+                      <button type="button" onClick={() => copyLink(p.id)} className={`${wideBtn} bg-wash text-gray-900 dark:text-white`}>링크 복사</button>
+                      <button type="button" onClick={() => shareLink(p)} className={`${wideBtn} bg-brand text-white`}>공유</button>
                     </div>
                   ) : (
-                    <div className="px-3 pb-3">
-                      <p className="py-2 rounded-lg bg-gray-50 dark:bg-[#262A2F] text-[12px] text-gray-600 dark:text-gray-300 text-center leading-relaxed">
-                        {authed
-                          ? '이 매장과 딜을 맺어야 소개비가 붙습니다'
-                          : '로그인하면 내 딜을 확인할 수 있어요'}
-                      </p>
-                    </div>
+                    authed
+                      ? <button type="button" disabled={!!req} onClick={() => requestDeal(p)} className={`${wideBtn} mt-2 w-full bg-wash text-gray-900 disabled:text-gray-500 dark:text-white dark:disabled:text-gray-400`}>{req === 'done' ? '요청했어요' : req === 'busy' ? '보내는 중' : '소개비 요청'}</button>
+                      : <Link to={`/login?returnUrl=${encodeURIComponent('/influencer/discover')}`} className={`${wideBtn} mt-2 flex w-full items-center justify-center bg-wash text-gray-900 dark:text-white`}>로그인하고 소개비 요청</Link>
                   )}
                 </li>
               )
             })}
           </ul>
         )}
-
-        <p className="text-[12px] text-gray-500 dark:text-gray-400 text-center pt-2 leading-relaxed">
-          소개비는 <b className="text-gray-700 dark:text-gray-200">매장과 딜을 맺은 상품</b>에만 붙습니다. 비율은 매장이 정합니다.<br />
-          구매 7일 뒤 확정되고(환불 시 회수), 세금을 뗀 뒤 정산됩니다.
-        </p>
       </main>
     </div>
   )

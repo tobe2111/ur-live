@@ -151,7 +151,7 @@ export default function SellOwnProductsCTA() {
 function BenefitsSheet({ onClose, onStart }: { onClose: () => void; onStart: () => void }) {
   const benefits: { Icon?: LucideIcon; seal?: boolean; t: string; d: string }[] = [
     { Icon: TicketStubIcon, t: '내 이용권 직접 판매', d: '내 이용권이 내 유어샵 맨 앞에 진열돼요' },
-    { Icon: WalletIcon, t: '현금 정산', d: '판매 대금과 추천 수익을 현금으로 받아요' },
+    { Icon: WalletIcon, t: '현금 정산', d: '판매 대금을 계좌로 받아요' },
     { seal: true, t: '이름 옆 파란 인증 씰', d: '방문자에게 신뢰를, 다른 유어샵과 차별을' },
     { Icon: BagIcon, t: '상품도 함께', d: '이용권 외에 배송 상품·교환권도 같은 자리에서' },
   ]

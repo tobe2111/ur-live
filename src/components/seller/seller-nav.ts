@@ -129,7 +129,7 @@ export const NAV_GROUPS: {
       ...(SELLER_COUPONS_HIDDEN ? [] : [navFromGroup('/seller/coupons')]),
       navFromGroup('/seller/influencer-deals'),
       // 🏭 크리에이터 전용 — 매장 사장님에겐 숨긴다(hideFor 는 항목 단위로 유지).
-      { path: '/u/me/earnings', labelKey: 'seller.nav.curatorEarnings', icon: Sparkles, mode: 'common' as SellerMode, hideFor: ['store_owner'] as SellerType[] },
+      { path: '/influencer/settlement', labelKey: 'seller.nav.curatorEarnings', icon: Sparkles, mode: 'common' as SellerMode, hideFor: ['store_owner'] as SellerType[] },
       { path: '/seller/prospects', labelKey: 'seller.nav.prospects', icon: Sparkles, mode: 'common' as SellerMode, hideFor: ['store_owner'] as SellerType[] },
       // 🗑️ 2026-09-14 (대표 "삭제할 건 없어?"): `/seller/donations`·`/seller/castings` 항목 삭제 — **라우트가 이미 없다**
       //   (라이브 영구 중단 뒤 지워졌다). 라우트 없는 메뉴 정의는 "숨긴 것"이 아니라 낡은 지도다.
