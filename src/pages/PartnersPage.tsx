@@ -54,6 +54,7 @@ import PartnerTools from './partners/PartnerTools'
 import PartnerPaths from './partners/PartnerPaths'
 import PartnerFaq from './partners/PartnerFaq'
 import { Reveal, ScrollProgress } from './landing/motion'
+import { StickyCta } from './landing/StickyCta'
 
 export default function PartnersPage() {
   return (
@@ -98,7 +99,7 @@ export default function PartnersPage() {
             <p className="mt-8 lg:mt-8 text-[15px] lg:text-[16px] leading-relaxed text-white/70 max-w-[32em] mx-auto">
               첫 이용권 초안은 저희가 만들어 드립니다. 확인하고 승인만 하시면 됩니다.
             </p>
-            <div className="mt-12 lg:mt-12 flex flex-col sm:flex-row gap-3 justify-center max-w-[32rem] mx-auto">
+            <div data-landing-cta className="mt-12 lg:mt-12 flex flex-col sm:flex-row gap-3 justify-center max-w-[32rem] mx-auto">
               <Link to="/store/new"
                 className="sm:flex-1 h-[52px] lg:h-[60px] rounded-2xl bg-brand text-white flex items-center justify-center gap-2 text-[15px] lg:text-[16px] font-bold active:scale-[0.98] transition-transform">
                 내 가게 등록하기
@@ -117,8 +118,8 @@ export default function PartnersPage() {
         </section>
       </main>
 
-      {/* 📱 모바일 고정 CTA. PC 는 상단 헤더 버튼과 각 섹션 CTA 가 담당한다(lg 에서 숨김) */}
-      <div className="lg:hidden fixed bottom-0 left-0 right-0 z-30 bg-white/95 dark:bg-[#1D1F29]/95 backdrop-blur-md border-t border-rule px-4 pt-3 pb-[calc(12px+env(safe-area-inset-bottom))]">
+      {/* 📱 모바일 고정 CTA. PC 는 상단 헤더 버튼과 각 섹션 CTA 가 담당한다(lg 에서 숨김). 본문 버튼이 보이면 숨는다. */}
+      <StickyCta>
         <div className="max-w-xl mx-auto flex gap-2">
           <a href={F.kakaoChannel} target="_blank" rel="noopener noreferrer"
             className="flex-1 h-12 rounded-2xl border border-rule-strong flex items-center justify-center gap-2 text-[15px] font-bold text-ink">
@@ -129,7 +130,7 @@ export default function PartnersPage() {
             내 가게 등록하기
           </Link>
         </div>
-      </div>
+      </StickyCta>
     </div>
   )
 }
