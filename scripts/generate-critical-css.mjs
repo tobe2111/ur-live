@@ -57,6 +57,7 @@ export const ROOTS = [
   'src/worker/utils/cart-first-screen.ts', // 🧺 2026-11-10 장바구니 머리줄
   'src/worker/utils/landing-first-screen.ts', // 🧭 2026-11-10 안내 랜딩 셋 머리줄 + 사진 칸
   'src/worker/utils/legal-first-screen.ts', // ⚖️ 2026-11-18 환불·약관 화면 전체
+  'src/worker/utils/new-openings-first-screen.ts', // 🎉 2026-12-23 새 가게 목록
   'src/worker/utils/videos-first-screen.ts', // 🎬 2026-11-11 공유 링크 표지(인라인 스타일이라 규칙은 거의 안 늘어난다 — 목록에 있어야 가드가 본다)
 ]
 
@@ -188,6 +189,7 @@ export const SURFACE_ROOTS = {
   guest: ['src/worker/utils/guest-first-screen.ts'],
   life: ['src/worker/utils/life-first-screen.ts'],
   region: ['src/worker/utils/region-first-screen.ts'],
+  newOpenings: ['src/worker/utils/new-openings-first-screen.ts'], // 🎉 2026-12-23
   urshorts: ['src/worker/utils/urshorts-first-screen.ts'], // 🎬 2026-11-09
   map: ['src/worker/utils/map-first-screen.ts'], // 🗺️ 2026-11-09
   search: ['src/worker/utils/search-first-screen.ts'], // 🔎 2026-11-10
