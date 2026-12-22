@@ -10,7 +10,7 @@
  * - PATCH  /products/:id               — 상품 부분 수정 (is_active, sold_count, stock)
  * - DELETE /products/:id               — 상품 삭제 (soft/hard)
  */
-import { demoSrcSql, hideDemoStores } from '@/worker/utils/demo-store-alias'
+import { demoSrcSql, restoreDemoStores } from '@/worker/utils/demo-store-alias'
 import { Hono } from 'hono';
 import { cors } from 'hono/cors';
 import type { Env } from '@/worker/types/env';
@@ -1406,7 +1406,7 @@ adminProductsRoutes.post('/dongnedeal/seed-demo', cors(), async (c) => {
         if (pid > 0 && !isPrelaunch) seededForReviews.push({ id: pid, name: dispName, category: t.cat, storeName: restName, price: offer.price });  // 🏷️ 오픈 예정형 = 리뷰 미부착
       }
     }
-    await hideDemoStores(DB).catch(() => 0) // 🙈 만들자마자 실제 상호·번지·전화를 가린다(demo-store-alias.ts)
+    await restoreDemoStores(DB).catch(() => 0) // 🏪 상호는 실제 그대로, 전화만 숨긴다(demo-store-alias.ts)
     await writeAuditLog(c, { action: 'dongnedeal_seed_demo', targetType: 'product', after: { seeded, realPhotos, placed, skipped, skippedNoPhoto, healed, region: region || null, category: catFilter || null } }).catch(() => {});
     await invalidateGroupBuyProductsCache((c.env as Env).SESSION_KV as unknown as Parameters<typeof invalidateGroupBuyProductsCache>[0]).catch(() => {}); // 홈/동네딜 즉시 반영
     await import('../../../worker/utils/group-buy-feed-invalidate').then((m) => m.invalidateGroupBuyFeed(c.env, new URL(c.req.url).origin, (p) => c.executionCtx?.waitUntil?.(p))).catch(() => {});

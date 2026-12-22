@@ -1,13 +1,13 @@
 /**
  * 🖼️ 상품 사진 정비 cron (매시 25분).
  *
- *   ① 시범 상품: 실제 상호·번지·전화를 가리고(`demo-store-alias.ts`) 우리 사진으로 바꾼다(`demo-own-photos.ts`).
+ *   ① 시범 상품: 실제 상호로 되돌리고 전화만 숨긴다(`demo-store-alias.ts`), 그리고 우리 사진으로 바꾼다(`demo-own-photos.ts`).
  *      2026-12-22 부터 카카오·네이버에서 가게 사진을 받아 오지 않는다. 그 전의 수집·AI 판정·매장 교체는 걷어냈다.
  *   ② 이관: 화면에서 줄일 수 없는 외부 사진(핫링크 차단 호스트)을 우리 R2(/api/media/…)로 옮긴다. 실상품 포함.
  *
  * 멱등(이관=`img_rehost_done` 표시)이고, 개별 실패는 다음 시간에 다시 한다. cron 자체는 throw 하지 않는다.
  */
-import { demoSrcSql, hideDemoStores } from '../utils/demo-store-alias'
+import { demoSrcSql, restoreDemoStores } from '../utils/demo-store-alias'
 import type { Env } from '../types/env'
 import { replaceGalleryUrl, repairGalleryCover } from '../utils/gallery-cover-sync'
 import { rehostImageToR2, isExternalImageUrl } from '../utils/rehost-image'
@@ -131,15 +131,15 @@ export async function repairGalleryCoverDrift(env: Env, perRun = 40): Promise<{ 
   return { scanned: (results || []).length, fixed, remaining: Number(rem?.n ?? 0) }
 }
 
-export async function handleDemoImageRehost(env: Env): Promise<{ migrated: number; images: number; done: number; galleryFixed?: number; galleryDeduped?: number; storesHidden?: number; ownPhotos?: number; noPhotoHidden?: number; ownPhotosFailed?: true; descWritten?: number; skipped?: string }> {
+export async function handleDemoImageRehost(env: Env): Promise<{ migrated: number; images: number; done: number; galleryFixed?: number; galleryDeduped?: number; storesRestored?: number; ownPhotos?: number; noPhotoHidden?: number; ownPhotosFailed?: true; descWritten?: number; skipped?: string }> {
   const DB = env.DB
   const bucketEnv = env as unknown as { MEDIA_BUCKET?: R2Bucket }
-  // 🙈 시범 상품의 실제 상호·번지·전화 가리기(2026-12-22). 다 가리면 SELECT 1회 no-op.
-  const storesHidden = await hideDemoStores(DB).catch(() => 0)
+  // 🏪 시범 상품을 실제 상호로 되돌리고 전화만 숨긴다(2026-12-22 대표 "2"). 끝나면 할 일이 없다.
+  const storesRestored = await restoreDemoStores(DB).catch(() => 0)
   // 📷 우리 사진으로 바꾼다. R2 와 무관한 DB 작업이라 아래 조기반환보다 앞에 둔다.
   const own = await applyDemoOwnPhotos(DB).catch(() => null)
   const result: Awaited<ReturnType<typeof handleDemoImageRehost>> = { migrated: 0, images: 0, done: 0 }
-  if (storesHidden) result.storesHidden = storesHidden
+  if (storesRestored) result.storesRestored = storesRestored
   if (own?.applied) result.ownPhotos = own.applied
   if (own?.hidden) result.noPhotoHidden = own.hidden
   // ✍️ AI 상품 구성(`demo-description.ts` — 이용권 이름과 설명만 근거).

@@ -19,7 +19,7 @@ import { showKakaoLoadingOverlay, removeKakaoLoadingOverlay } from '@/utils/kaka
 import { canUseTalkLogin, prepareTalkLogin, scheduleTalkLoginPrepare, startTalkLogin } from '@/lib/kakao-talk-login'
 import { hasConsumerSession } from '@/utils/auth'
 import { canGoBackInApp } from '@/hooks/useSafeBack'
-import { LOGIN_CLS, LOGIN_COPY, LOGIN_UDAL_SIZE, LOGIN_LOGO_SIZE } from '@/shared/login-page' // 🔐 2026-11-09 서버 첫 화면(worker/utils/login-first-screen.ts)과 같은 클래스·문구
+import { LOGIN_CLS, LOGIN_COPY, LOGIN_UDAL_SIZE, LOGIN_LOGO_SIZE, isStoreLogin } from '@/shared/login-page' // 🔐 2026-11-09 서버 첫 화면(worker/utils/login-first-screen.ts)과 같은 클래스·문구
 import { hadBootFirstScreen } from '@/lib/boot-first-screen'
 import GoogleLoginButton from '@/pages/login/GoogleLoginButton' // 🌏 2026-11-18 외국어 기기 · 2026-12-16 해외 IP 손님에게도(한국 IP·한국어 기기면 안 보인다)
 const injectMotionCss = (id: string, css: string) => { if (typeof document !== 'undefined' && !document.getElementById(id)) document.head.appendChild(Object.assign(document.createElement('style'), { id, textContent: css })) } // 움직임 CSS 를 이 부품이 불러올 때 한 번 꽂는다 — 공유 모듈로 빼면 묶음기가 화면마다 청크를 하나 더 만든다(2026-11-02 실측)
@@ -299,7 +299,7 @@ export default function LoginPage() {
           <UrDealLogo size={LOGIN_LOGO_SIZE} />
           {/* "같이 사면 더 싸다" 는 없는 기제였다 — 이용권은 즉시판매 단일가(2026-05-30)라 인원이 가격을 안 움직인다. */}
           <h1 className={`${enterMotion ? 'ur-lg-h ' : ''}${LOGIN_CLS.h1}`}>
-            {t('login.heroTitle2', { defaultValue: LOGIN_COPY.heroTitle })}
+            {isStoreLogin(searchParams.get('returnUrl')) ? t('login.heroStore', { defaultValue: LOGIN_COPY.heroStore }) : t('login.heroTitle2', { defaultValue: LOGIN_COPY.heroTitle })}
           </h1>
         </div>
 

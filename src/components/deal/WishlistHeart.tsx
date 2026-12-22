@@ -90,6 +90,9 @@ function LiveHeart({ productId, className = '', variant }: HeartProps) {
 
 function HeartButton({ on, popping, className, onClick, variant = 'overlay' }: { on: boolean; popping: boolean; className: string; variant?: HeartVariant; onClick: (e: React.MouseEvent) => void }) {
   const plain = variant === 'plain'
+  // 💗 2026-12-22 부르는 쪽이 자리(`absolute`)를 정했으면 `relative` 를 붙이지 않는다. 둘이 같이 있으면 CSS 순서상 `relative` 가 이겨서
+  //   오른쪽 위에 있어야 할 하트가 카드 왼쪽 밖으로 8px 삐져나왔다(라이브 실측 left 12px). 터지는 점은 absolute 도 기준이 된다.
+  const pos = /(^|\s)absolute(\s|$)/.test(className) ? '' : 'relative '
   return (
     <button
       type="button"
@@ -98,8 +101,8 @@ function HeartButton({ on, popping, className, onClick, variant = 'overlay' }: {
       aria-pressed={on}
       /* 찜된 카드의 하트는 **항상 보인다**(is-on) — 안 그러면 내가 찜했는지 hover 해야 알 수 있다. */
       className={plain
-        ? `relative w-11 h-11 flex items-center justify-center ${className}`
-        : `relative ur-appear ${on ? 'is-on' : ''} w-8 h-8 rounded-full bg-white/85 dark:bg-black/55 backdrop-blur-sm shadow-sm flex items-center justify-center hover:bg-white dark:hover:bg-black/75 ${className}`}
+        ? `${pos}w-11 h-11 flex items-center justify-center ${className}`
+        : `${pos}ur-appear ${on ? 'is-on' : ''} w-8 h-8 rounded-full bg-white/85 dark:bg-black/55 backdrop-blur-sm shadow-sm flex items-center justify-center hover:bg-white dark:hover:bg-black/75 ${className}`}
     >
       <HeartIcon
         className={`${plain ? 'w-5 h-5' : 'w-[17px] h-[17px]'} ${popping ? 'ur-pop' : ''} ${on ? 'text-brand' : plain ? 'text-gray-400 dark:text-gray-500' : 'text-gray-500 dark:text-gray-300'}`} filled={on}

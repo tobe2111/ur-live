@@ -25,7 +25,7 @@ describe('유어샵 주인 보기 — 직렬 대기 수', () => {
     for (const s of ['findActiveDealPctsBySeller', 'countUShopSales', 'isAffiliateProgramEnabled', 'linkshop_headline', 'product_pins']) expect(wave).toContain(s)
   })
   it('셀러 페이로드와 셀러 상품은 나란히', () => {
-    const w = body.slice(body.indexOf('const [linkedSellerPublic, linkedSellerProducts]'))
+    const w = body.slice(body.indexOf('let [linkedSellerPublic, linkedSellerProducts]'))
     expect(w).toMatch(/await Promise\.all\(\[\s*import\('\.\.\/utils\/seller-public-payload'\)/)
   })
 })

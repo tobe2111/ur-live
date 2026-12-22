@@ -11,7 +11,7 @@
  *
  * 인증: adminApp.use('*', requireAdmin()) 으로 자동 보호.
  */
-import { hideDemoStores } from '@/worker/utils/demo-store-alias'
+import { restoreDemoStores } from '@/worker/utils/demo-store-alias'
 import { Hono } from 'hono'
 import { cors } from 'hono/cors'
 import type { Env } from '@/worker/types/env'
@@ -482,7 +482,7 @@ adminStaysRoutes.post('/stays/seed-demo', cors(), async (c) => {
         if (c.executionCtx?.waitUntil) c.executionCtx.waitUntil(run); else await run
       }
     } catch { /* best-effort — 리뷰 실패가 시드를 막지 않음 */ }
-    await hideDemoStores(DB).catch(() => 0) // 🙈 실제 숙소 상호·번지·전화 가리기(demo-store-alias.ts)
+    await restoreDemoStores(DB).catch(() => 0) // 🏪 상호는 실제 그대로, 전화만 숨긴다(demo-store-alias.ts)
     const photo = await applyDemoOwnPhotos(DB).catch(() => ({ applied: 0, hidden: 0 })) // 📷 이름에 맞는 우리 사진(demo-own-photos.ts)
     return c.json({ success: true, data: { created, skipped, realPhotos: created, healed, amenityHealed, merged, descHealed, photoHealed: Math.max(0, photo.applied - created), varied, discountHealed, reviewed, requested: count, region: regionQ || null } })
   } catch (err) {

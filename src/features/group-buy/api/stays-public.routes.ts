@@ -52,6 +52,9 @@ async function resolveStayUserId(
 }
 
 // 검색 — 지역 / 날짜 / 인원 / 가격대 필터
+/** 지금 실제로 예약되는 입점 숙소면 1, 견본(판매자 없는 `demo-` 상품)이면 0. */
+const STAY_BOOKABLE_SQL = `(CASE WHEN p.slug LIKE 'demo-%' AND p.seller_id IS NULL THEN 0 ELSE 1 END)`
+
 staysPublicRoutes.get('/stays/search', cors(), async (c) => {
   try {
     const region = c.req.query('region') || ''
@@ -64,7 +67,7 @@ staysPublicRoutes.get('/stays/search', cors(), async (c) => {
     const sort = c.req.query('sort') || 'recent' // recent / price_asc / price_desc / rating
 
     let sql = `
-      SELECT p.id, p.name, p.image_url, p.seller_id, p.dominant_color,
+      SELECT p.id, p.name, p.image_url, p.seller_id, p.dominant_color, ${STAY_BOOKABLE_SQL} AS bookable,
              psi.property_type, psi.star_rating, psi.region_sido, psi.region_sigungu,
              psi.address, psi.latitude, psi.longitude, psi.amenities,
              (SELECT MIN(base_price_weekday) FROM product_stay_rooms r WHERE r.product_id = p.id AND r.is_active = 1) as price_from,
@@ -120,7 +123,7 @@ staysPublicRoutes.get('/stays/search', cors(), async (c) => {
     if (sort === 'price_asc') sql += ' ORDER BY price_from ASC NULLS LAST'
     else if (sort === 'price_desc') sql += ' ORDER BY price_from DESC NULLS LAST'
     else if (sort === 'rating') sql += ' ORDER BY avg_rating DESC NULLS LAST, review_count DESC'
-    else sql += ' ORDER BY p.created_at DESC'
+    else sql += ' ORDER BY bookable DESC, p.created_at DESC' // 🏨 2026-12-22 기본 순서만 입점 숙소 먼저(가격·평점순은 고른 그대로)
 
     sql += ' LIMIT 50'
 

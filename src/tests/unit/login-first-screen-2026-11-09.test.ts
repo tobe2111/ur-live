@@ -44,7 +44,7 @@ describe('① /login 은 네 번째 게스트 탭', () => {
 describe('①-2 PC 도 그린다 — 로그인 화면은 PC 가 같은 한 열(max-w 400)이라 폰 전용 조건에서 예외', () => {
   it('워커 분기와 첫 화면 CSS 자격 둘 다 login 을 PC 에서 허용한다', () => {
     const worker = stripComments(readFileSync('src/worker/index.ts', 'utf8'))
-    expect(worker).toContain("buildGuestFirstScreen(guestTabOf(url.pathname)!, urdealLoaderHtml, nonce, shouldRenderMobileFirstScreen(c.req.header('user-agent')))") // 2026-11-09 PC 는 게스트 탭 전부(빌더 인자)
+    expect(worker).toContain("buildGuestFirstScreen(guestTabOf(url.pathname)!, urdealLoaderHtml, nonce, shouldRenderMobileFirstScreen(c.req.header('user-agent')), url.searchParams.get('returnUrl'))") // 2026-11-09 PC 는 게스트 탭 전부(빌더 인자)
     const pcUa = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36'
     expect(firstScreenApplies('/login', pcUa, false)).toBe(true)
     expect(firstScreenApplies('/login', pcUa, true), '세션 쿠키가 있으면 안 그린다').toBe(false)
@@ -60,7 +60,7 @@ describe('② 서버 HTML = 상수 전부', () => {
   it.each(Object.entries(LOGIN_CLS).filter(([k]) => k !== 'root'))('클래스 %s', (_k, v) => {
     expect(body).toContain(`class="${v}"`.replace(`class="${LOGIN_CLS.udal}"`, `${LOGIN_CLS.udal}"`))
   })
-  it.each(Object.entries(LOGIN_COPY))('문구 %s', (_k, v) => {
+  it.each(Object.entries(LOGIN_COPY).filter(([k]) => k !== 'heroStore'))('문구 %s', (_k, v) => {
     expect(body).toContain(v) // '및' 은 앞뒤 공백과 함께 선다(앱의 {' '}및{' '} 과 같다)
   })
   it('순서: 유달이 → 로고 → 한 줄 → 카카오 → 약관 → 링크 한 줄', () => {

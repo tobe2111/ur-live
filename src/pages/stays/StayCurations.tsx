@@ -126,7 +126,7 @@ export default function StayCurations({
           <StayCardRow items={row.items} checkIn={checkIn} checkOut={checkOut} guests={guests} firstAboveFold={ri === 0} />
         </RevealSection>
       ))}
-      <div className="flex items-center justify-between px-1 pt-2">
+      <div className="flex items-center justify-between pt-2">
         <h2 className="text-[16px] sm:text-[16px] font-semibold tracking-tight text-gray-900 dark:text-white">전체 숙소</h2>
         <Link to="/map" className="text-[12px] font-medium text-gray-500 dark:text-gray-400">지도에서 보기 →</Link>
       </div>

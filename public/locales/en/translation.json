@@ -6222,6 +6222,7 @@
     "agencyQuestion": "Are you an agency?",
     "googleContinue": "Continue with Google",
     "agencyLogin": "Agency login",
+    "heroStore": "Register your store: log in and pick up right here",
     "heroTitle2": "Local spots, cheaper when you buy ahead",
     "chipPass": "Local passes"
   },
@@ -6519,6 +6520,7 @@
     "clicks": "clicks",
     "emptyTitle": "No pins yet",
     "emptyOwner": "Browse products and add your first pin with the + button",
+    "emptyBrowse": "Browse passes",
     "emptyOther": "Waiting for @{{handle}}'s first recommendation",
     "startBrowse": "Browse products",
     "exploreShop": "Explore shop",
