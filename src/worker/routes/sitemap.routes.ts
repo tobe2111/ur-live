@@ -36,7 +36,7 @@ import { canonicalDetailPath } from '../../shared/product-flow';
 // 🎁 교환권 필터 카테고리 SSOT — canonical 이 믿는 집합과 **같은 목록**을 읽는다.
 import { VOUCHER_FILTER_CATEGORIES } from '../../shared/seo/consumer-surfaces';
 import { HOME_SERVICE_CATEGORIES } from '../../shared/home-service-categories';
-import { lifeCategoryPath } from '../../shared/life-seo'; import { LIFE_PUBLIC_CLOSED } from '../../shared/life-closed';
+import { lifeCategoryPath } from '../../shared/life-seo'; import { LIFE_PUBLIC_CLOSED, publicCategorySql } from '../../shared/life-closed';
 import { LIFE_BIZ_MIN_INTRO } from '../../shared/life-biz-seo';
 import { PRO_OPEN_STATUS_SQL } from '../../shared/home-service';
 // 🎁 facet 주소 조립 + 재고 문턱 SSOT — canonical·허브 내부 링크와 **같은 함수**를 지난다.
@@ -234,7 +234,7 @@ sitemapRoutes.get('/sitemap.xml', async (c) => {
       // 🏨 `category`·`deal_only` 는 `canonicalDetailPath` 가 정본 주소를 정하는 데 쓴다(아래).
       const groupBuys = await DB.prepare(
         `SELECT id, category, deal_only, image_url, updated_at FROM products
-         WHERE category IN (${VOUCHER_CATEGORY_SQL_IN})
+         WHERE category IN (${VOUCHER_CATEGORY_SQL_IN}) AND ${publicCategorySql('category')}
            AND is_active = 1
            AND group_buy_status IN ('active','achieved')
            AND ${consumerVisibleProductSql('products')}${productScope}

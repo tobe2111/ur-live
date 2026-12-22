@@ -23,10 +23,10 @@ const app = new Hono<{ Bindings: Env }>()
  *   편의점은 '휴게음식점' 인허가라 같이 오므로 뺀다. 업종 이름은 `LICENSE_UPJONG` 의 값과 글자가 같아야 한다.
  */
 export const OPENING_CATEGORIES = ['일반음식점', '휴게음식점', '미용업'] as const
-const KIND_SQL = `category IN (${OPENING_CATEGORIES.map(c => `'${c}'`).join(', ')}) AND COALESCE(uptae, '') != '편의점'`
+export const KIND_SQL = `category IN (${OPENING_CATEGORIES.map(c => `'${c}'`).join(', ')}) AND COALESCE(uptae, '') != '편의점'`
 const ADDR_SQL = `COALESCE(NULLIF(addr_road, ''), addr_lot, '')`
 /** 주소 첫 낱말(시·도 정식 이름). */
-const SIDO_SQL = `substr(${ADDR_SQL}, 1, instr(${ADDR_SQL} || ' ', ' ') - 1)`
+export const SIDO_SQL = `substr(${ADDR_SQL}, 1, instr(${ADDR_SQL} || ' ', ' ') - 1)`
 
 /** 광주와 전남은 2026 년에 한 특별시로 합쳐져 주소 첫 낱말이 같다. 옛 주소도 한 버튼으로 모은다. */
 const openingSido = (token: string): string | null => {

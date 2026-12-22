@@ -49,6 +49,9 @@ export default function RegionIndexPage() {
     },
   )
 
+  // 🧹 2026-12-23 시·군·구 목록이 없는 곳(딜이 몇 개뿐인 시·도)은 이름만 남고 아래가 비었다. 한 줄로 모은다.
+  const wide = regions.filter(r => r.sigungu.some(s => s.indexable))
+  const small = regions.filter(r => !r.sigungu.some(s => s.indexable))
   const total = regions.reduce((sum, r) => sum + r.count, 0)
   const shownTotal = useCountUp(total)
 
@@ -91,7 +94,7 @@ export default function RegionIndexPage() {
           </p>
         ) : (
           <div className="ur-ri-grid grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-8 gap-y-8 pb-12">
-            {regions.map(r => (
+            {wide.map(r => (
               <section key={r.sido} aria-labelledby={`sido-${r.sido}`}>
                 <h2 id={`sido-${r.sido}`} className="mb-2 pb-2 border-b border-gray-100 dark:border-[#2C2F35]">
                   <Link
@@ -116,6 +119,14 @@ export default function RegionIndexPage() {
                   ))}
                 </ul>
               </section>
+            ))}
+          </div>
+        )}
+        {!isLoading && small.length > 0 && (
+          <div className="flex flex-wrap items-center gap-x-5 gap-y-2 pb-12 text-[15px]">
+            <h2 className="text-[13px] text-ink-soft">그 밖의 지역</h2>
+            {small.map(r => (
+              <Link key={r.sido} to={regionPath({ sido: r.sido })} className="font-bold text-ink hover:underline">{r.sido} <span className="text-[12px] font-medium text-ink-faint">{r.count}</span></Link>
             ))}
           </div>
         )}

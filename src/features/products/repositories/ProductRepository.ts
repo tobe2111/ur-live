@@ -3,6 +3,7 @@
  * 데이터 접근 계층 - DB 쿼리만 담당
  */
 
+import { publicCategorySql } from '../../../shared/life-closed'
 import { productDetailColsHealed, withColumnPruning } from '@/shared/db/product-columns';
 import type { Product, ProductFilter, ProductCreateInput, ProductUpdateInput } from '../types';
 import { VOUCHER_CATEGORIES, VOUCHER_CATEGORY_SQL_IN } from '@/shared/constants/voucher-categories';
@@ -192,6 +193,7 @@ export class ProductRepository {
     if (filter.voucherOnly) {
       // 📍 2026-11-02: 검색 범위 '이용권만' — searchByText 와 같은 조건(폴백에서도 범위가 안 새게).
       query += ` AND COALESCE(deal_only, 0) = 0 AND category IN (${VOUCHER_CATEGORY_SQL_IN})`;
+      query += ` AND ${publicCategorySql('category')}`; // 🚧 생활 닫힘(`life-closed.ts`)
     } else if (filter.dealOnly) {
       query += ` AND deal_only = 1`;
     } else if (filter.excludeDealOnly) {
@@ -478,6 +480,7 @@ export class ProductRepository {
     if (filter.minPrice !== undefined) { sql += ` AND p.price >= ?`; params.push(filter.minPrice) }
     if (filter.maxPrice !== undefined) { sql += ` AND p.price <= ?`; params.push(filter.maxPrice) }
     // 📍 2026-11-02: 검색 범위를 서버가 거른다 — 이용권만 / 교환권만. (값은 상수 목록이라 사용자 입력 아님)
+    if (filter.voucherOnly) sql += ` AND ${publicCategorySql('p.category')}` // 🚧 생활 닫힘(`life-closed.ts`)
     if (filter.voucherOnly) sql += ` AND COALESCE(p.deal_only, 0) = 0 AND p.category IN (${VOUCHER_CATEGORY_SQL_IN})`
     else if (filter.dealOnly) sql += ` AND p.deal_only = 1`
 

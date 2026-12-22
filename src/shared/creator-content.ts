@@ -175,9 +175,14 @@ export function mentionsOtherRegion(text: string, address: string | null | undef
   return REGION_WORDS.some((r) => t.includes(r) && !addr.includes(r))
 }
 
+/** 📣 광고 대행사가 만든 영상·채널(2026-12-23 실측: "오만광고 - 오만원에 광고제작" 이 '다녀온 사람들' 에 떴다). '광고 아님'·'내돈내산' 후기는 걸리지 않는다. */
+export function isAdAgencyText(text: string | null | undefined): boolean {
+  return /광고\s*(제작|대행|영상\s*제작)|홍보\s*영상\s*제작|영상\s*제작\s*업체|마케팅\s*(대행|업체|회사)|^\s*[가-힣]{2,6}광고\s*([-|:]|$)/.test(String(text ?? ''))
+}
+
 /** 🎭 가게 방문이 아닌 맥락 — 공연·드라마·관광청 캠페인·부동산(실측: 뮤지컬 '달빛, 한스푼', 대만관광청 '대만족'). */
 export function isOffTopicVideo(text: string): boolean {
-  return /(뮤지컬|연극|배우|공연|드라마|예능|관광청|캠페인|부동산|중개|아트홀)/.test(String(text ?? ''))
+  return /(뮤지컬|연극|배우|공연|드라마|예능|관광청|캠페인|부동산|중개|아트홀)/.test(String(text ?? '')) || isAdAgencyText(text)
 }
 
 /** 가게에 다녀온 이야기임을 보여 주는 낱말(동네가 안 나오는 영상의 대신 증거). */

@@ -130,9 +130,9 @@ describe('/map — 지도 위 컨트롤이 왼쪽 리스트 상단으로 (PC)', 
    *   (잘림 방지), 대표가 카카오맵처럼 한 줄을 원했다. 알약으로는 400px 에 7개가 안 들어가므로
    *   모양 자체를 [아이콘 위 · 라벨 아래] 7칸 그리드로 바꿨다. ⇒ **줄바꿈으로 되돌아가면 실패**다.
    */
-  it('패널 칩은 한 줄 8칸 그리드다 (줄바꿈 금지 — 카카오맵식)', () => {
+  it('패널 칩은 한 줄 7칸 그리드다 (줄바꿈 금지 — 카카오맵식)', () => {
     const s = code(TOPBAR)
-    expect(s).toMatch(/panel \? 'grid grid-cols-8/)
+    expect(s).toMatch(/panel \? 'grid grid-cols-7/)
     expect(s).not.toMatch(/panel \? 'flex-wrap'/)
   })
 

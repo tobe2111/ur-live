@@ -62,7 +62,7 @@ export const MAP_FS_CLASS = {
   panelInner: 'space-y-2',
   panelSearchIcon: 'absolute left-3.5 top-1/2 -translate-y-1/2 w-[18px] h-[18px] text-gray-400 dark:text-gray-500',
   panelInput: 'bg-white dark:bg-[#11141C] border border-gray-200 dark:border-[#2C2F35] shadow-sm text-gray-900 dark:text-white placeholder:text-gray-400 dark:placeholder:text-gray-500',
-  panelGrid: 'grid grid-cols-8 gap-1',
+  panelGrid: 'grid grid-cols-7 gap-1',
   panelBtnOff: 'text-gray-600 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-white/[0.05]',
   panelBtnOn: 'text-brand-text bg-brand-tint font-bold',
   panelBtn: 'flex flex-col items-center justify-center gap-1 py-2 rounded-lg transition-colors',

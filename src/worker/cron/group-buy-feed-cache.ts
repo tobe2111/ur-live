@@ -15,6 +15,7 @@
  *   - 응답 분기는 future PR (현재 단계는 인프라만 준비).
  */
 
+import { publicCategorySql } from '../../shared/life-closed'
 import type { Env } from '../types/env'
 import { swallow } from '../utils/swallow'
 import { VOUCHER_CATEGORIES } from '../../shared/constants/voucher-categories'
@@ -143,7 +144,7 @@ export async function handleGroupBuyFeedCache(env: Env): Promise<{
           SELECT ${buildCols(_dominantColorCol !== false)}
           FROM products p
           LEFT JOIN sellers s ON p.seller_id = s.id
-          WHERE p.category IN (${placeholders}) AND p.is_active = 1
+          WHERE p.category IN (${placeholders}) AND ${publicCategorySql('p.category')} AND p.is_active = 1
             ${status === 'all' ? '' : 'AND p.group_buy_status = ?'}
             AND NOT (COALESCE(p.is_supply_product,0) = 1 AND COALESCE(p.supply_source_id,0) = 0)
             AND ${approvedSellerProductSql('p')}

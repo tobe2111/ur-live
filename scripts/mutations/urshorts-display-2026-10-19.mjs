@@ -26,7 +26,7 @@ export default [
   {
     name: '🎬 공개 API 가 떨어뜨린 순서를 안 쓴다',
     file: 'src/features/urshorts/api/urshorts.routes.ts',
-    find: 'data: spreadSameProduct((results ?? []) as Array<{ product_id?: number | null }>)',
+    find: 'data: titledFirst(spreadSameProduct((results ?? [])',
     replace: 'data: results ?? []',
     test: TEST,
     why: '함수가 있어도 응답이 안 지나가면 레일·전체 보기·뷰어 어디에도 효과가 없다(에러 0).',

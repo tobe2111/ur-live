@@ -398,8 +398,8 @@ const SURFACE_ENTRIES: Readonly<Record<string, () => ConsumerSurfaceSeo>> = {
   [LIFE_HUB_PATH]: () => LIFE_HUB_SEO, [LIFE_PRO_PATH]: () => LIFE_PRO_SEO, // 🏠 사장님 생활 서비스 허브(업종 페이지는 워커가 `registerDynamicSurfaceSeo` 로 — 2026-10-25)
   '/area-report': () => ({
     crumb: '상권 리포트',
-    title: '우리 동네 상권 리포트 - 개업·폐업 현황',
-    description: '공공 인허가 데이터로 보는 우리 동네 업종별 영업 현황과 최근 90일 개업·폐업 흐름. 지역별로 무료로 확인하고 창업 자리를 고를 때 참고하세요. 수치는 수집 범위 안의 집계라 실제 전수와 다를 수 있습니다.',
+    title: '우리 동네 상권 리포트 - 새로 연 가게',
+    description: '최근 90일 동안 우리 동네에 새로 문을 연 식당·카페·미용 가게를 지역별로 무료로 확인하세요. 공공 인허가 데이터 기반이라 창업 자리를 고를 때 참고하기 좋습니다. 모은 범위 안의 집계라 실제보다 적을 수 있습니다.',
   }),
 }
 

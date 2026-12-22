@@ -20,6 +20,7 @@
  * 그 플래그 주석에 적혀 있다.
  */
 
+import { publicCategorySql } from '../../../shared/life-closed'
 import { Hono } from 'hono'
 import type { Env } from '@/worker/types/env'
 import { cacheGet } from '@/worker/utils/cache'
@@ -58,6 +59,7 @@ export async function computeRegionStats(env: Env): Promise<SidoStat[]> {
     SELECT p.restaurant_address AS addr
     FROM products p
     WHERE p.category IN (${VOUCHER_CATEGORIES.map(() => '?').join(',')})
+      AND ${publicCategorySql('p.category')}
       AND p.is_active = 1
       AND p.group_buy_status = 'active'
       AND NOT (COALESCE(p.is_supply_product,0) = 1 AND COALESCE(p.supply_source_id,0) = 0)

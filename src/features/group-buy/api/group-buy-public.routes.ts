@@ -13,6 +13,7 @@
  *   - GET /verify/:code                voucher 정보 조회 (PIN 입력 전, 마스킹)
  */
 
+import { isPublicCategory, publicCategorySql } from '../../../shared/life-closed'
 import type { Hono } from 'hono'; import { isSearchHidden } from '../../../shared/search-visibility' // 🔎 2026-12-14 한 줄(파일 크기 래칫)
 import { requireAuth, requireUser, getCurrentUser, requireAdmin } from '@/worker/middleware/auth'
 import { resolveUserIdString } from '@/worker/utils/resolve-user-id'
@@ -201,7 +202,7 @@ export function registerPublicEndpoints(router: Hono<{ Bindings: Env }>): void {
             if (ageMs < FEED_CACHE_FRESH_MS) {
               try {
                 const parsed = JSON.parse(cached.product_json)
-                if (Array.isArray(parsed)) return parsed
+                if (Array.isArray(parsed)) return (parsed as Array<{ category?: string }>).filter((p) => isPublicCategory(p.category)) // 🚧 생활 닫힘
               } catch { /* JSON 깨짐 — 실시간 fallback */ }
             }
           }
@@ -244,7 +245,7 @@ export function registerPublicEndpoints(router: Hono<{ Bindings: Env }>): void {
                 LEFT JOIN sellers s ON p.seller_id = s.id
                 ${regionJoin}
                 LEFT JOIN gift_catalog gc ON gc.gift_code = p.kt_alpha_gift_code
-                WHERE p.category IN (${placeholders}) AND p.is_active = 1
+                WHERE p.category IN (${placeholders}) AND ${publicCategorySql('p.category')} AND p.is_active = 1
                   AND (p.group_buy_status = ? OR ? = 'all')
                   AND NOT (COALESCE(p.is_supply_product,0) = 1 AND COALESCE(p.supply_source_id,0) = 0)
                   AND ${approvedSellerProductSql('p')}
@@ -266,7 +267,7 @@ export function registerPublicEndpoints(router: Hono<{ Bindings: Env }>): void {
             FROM products p
             LEFT JOIN sellers s ON p.seller_id = s.id
             ${regionJoin}
-            WHERE p.category IN (${placeholders}) AND p.is_active = 1
+            WHERE p.category IN (${placeholders}) AND ${publicCategorySql('p.category')} AND p.is_active = 1
               AND (p.group_buy_status = ? OR ? = 'all')
               AND NOT (COALESCE(p.is_supply_product,0) = 1 AND COALESCE(p.supply_source_id,0) = 0)
               AND ${approvedSellerProductSql('p')}
@@ -428,7 +429,7 @@ export function registerPublicEndpoints(router: Hono<{ Bindings: Env }>): void {
                    AVG(p.restaurant_lng) AS lng,
                    MAX(p.image_url) AS image_url
             FROM products p
-            WHERE p.category IN (${placeholders}) AND p.is_active = 1
+            WHERE p.category IN (${placeholders}) AND ${publicCategorySql('p.category')} AND p.is_active = 1
               AND p.group_buy_status = 'active'
               AND NOT (COALESCE(p.is_supply_product,0) = 1 AND COALESCE(p.supply_source_id,0) = 0)
               AND ${approvedSellerProductSql('p')}
@@ -608,6 +609,8 @@ export function registerPublicEndpoints(router: Hono<{ Bindings: Env }>): void {
       success: true,
       data: {
         ...product,
+        // 🛑 2026-12-23 판매를 내린 상품(is_active=0)은 '마감' 으로 알린다. 구매 API 는 이미 막지만 화면이 몰라서 '구매하기' 를 그대로 보여 줬다.
+        ...(Number((product as { is_active?: number | null }).is_active ?? 1) === 0 ? { group_buy_status: 'expired', search_hidden: true } : {}),
         group_buy_tiers: parsedTiers,  // string → array (호환: 클라이언트 useMemo 가 둘 다 handle)
         current_discount_pct: fixedDiscountPct,  // 🛡️ 2026-05-30: 단일가 — 인원 무관 고정
         next_tier: null,                          // 🛡️ 2026-05-30: 동적 인하 제거 (즉시판매)

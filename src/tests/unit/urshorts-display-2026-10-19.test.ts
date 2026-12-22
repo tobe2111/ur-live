@@ -55,7 +55,7 @@ describe('② 같은 이용권 영상은 붙지 않는다', () => {
     expect(ids(spreadSameProduct([{ id: 1, product_id: null }, { id: 2, product_id: null }]))).toEqual([1, 2])
   })
   it('공개 API 가 그 순서로 내보낸다 — 레일·전체 보기·뷰어가 같은 순서를 받는다', () => {
-    expect(readCode('src/features/urshorts/api/urshorts.routes.ts')).toMatch(/data: spreadSameProduct\(/)
+    expect(readCode('src/features/urshorts/api/urshorts.routes.ts')).toMatch(/data: titledFirst\(spreadSameProduct\(/)
   })
 })
 

@@ -58,7 +58,7 @@ export default function DealPurchaseBox({
   const { t } = useTranslation()
   const raffle = fcfs.gate && !isPrelaunch && !isOwner
   // 🎭 2026-10-12 (대표 *"데모인 것을 티내지마"*): 데모만 다른 라벨을 쓰던 분기를 **없앴다**.
-  //   종전엔 데모 `결제하기`·`응모 불가` / 실상품 `구매하기`·`구매 불가` 라서 **라벨만 보고 데모를
+  //   종전엔 데모 `결제하기`·`응모 불가` / 실상품 `구매하기`·`판매가 끝났어요` 라서 **라벨만 보고 데모를
   //   판별할 수 있었다**(라이브 홈 시드 50건 중 48건이 데모다). 실상품 쪽 문구로 통일했으므로
   //   실상품 라벨은 byte-불변이고, 바뀐 것은 데모가 실상품과 같은 말을 한다는 것뿐이다.
   //
@@ -135,10 +135,10 @@ export default function DealPurchaseBox({
       <button
         onClick={isPrelaunch ? onPrelaunchApply : () => { if (!fcfs.pending) onBuy() }}
         disabled={(!isJoinable && !isPrelaunch) || joining}
-        aria-label={isPrelaunch ? t('passBuy.prelaunchApply', { defaultValue: '사전 응모하기' }) : isJoinable ? (allDeal ? `${formatNumber(total)}딜로 결제하기` : buyWithAmount) : t('passBuy.unavailable', { defaultValue: '구매 불가' })}
+        aria-label={isPrelaunch ? t('passBuy.prelaunchApply', { defaultValue: '사전 응모하기' }) : isJoinable ? (allDeal ? `${formatNumber(total)}딜로 결제하기` : buyWithAmount) : t('passBuy.unavailable', { defaultValue: '판매가 끝났어요' })}
         style={{ width: '100%', height: 50, border: 'none', borderRadius: 12, background: (buyable || isPrelaunch) ? 'var(--gbd-cta-bg)' : 'var(--gbd-sub2)', color: 'var(--gbd-cta-fg)', fontSize: 15, fontWeight: 700, letterSpacing: '-.01em', cursor: (buyable || isPrelaunch) ? 'pointer' : 'default', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 7 }}
       >
-        {joining ? <span className="ur-pay-busy"><span className="ur-pay-spin" aria-hidden="true" />{t('passBuy.processing', { defaultValue: '처리 중…' })}</span> : isPrelaunch ? <><BellIcon size={16} aria-hidden="true" />{t('passBuy.openingSoon', { defaultValue: '오픈 예정' })} — {t('passBuy.prelaunchApply', { defaultValue: '사전 응모하기' })}</> : !isJoinable ? (t('passBuy.unavailable', { defaultValue: '구매 불가' })) : <>{allDeal ? `${formatNumber(total)}딜로 결제하기` : buyWithAmount}<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12h14M13 6l6 6-6 6" /></svg></>}
+        {joining ? <span className="ur-pay-busy"><span className="ur-pay-spin" aria-hidden="true" />{t('passBuy.processing', { defaultValue: '처리 중…' })}</span> : isPrelaunch ? <><BellIcon size={16} aria-hidden="true" />{t('passBuy.openingSoon', { defaultValue: '오픈 예정' })} — {t('passBuy.prelaunchApply', { defaultValue: '사전 응모하기' })}</> : !isJoinable ? (t('passBuy.unavailable', { defaultValue: '판매가 끝났어요' })) : <>{allDeal ? `${formatNumber(total)}딜로 결제하기` : buyWithAmount}<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12h14M13 6l6 6-6 6" /></svg></>}
       </button>
       )}
 

@@ -18,6 +18,7 @@ import {
 } from '@/shared/constants/voucher-categories'
 import { ALL_DEAL_CAT_LABELS } from '@/shared/deal-cats'
 import { STAYS_CHIPS } from '@/shared/stays-list'
+import { LIFE_PUBLIC_CLOSED } from '@/shared/life-closed'
 import { MAP_ICON_INNER_FOR_TEST } from '@/shared/map-marker-icons'
 import { CATEGORY_META } from '@/shared/deal-category-icon'
 
@@ -59,7 +60,7 @@ describe('생활(home_voucher) 카테고리', () => {
   it('소비자 칩·지도 마커·카테고리 아이콘이 생활을 안다', () => {
     // 🚧 2026-11-12 생활 입구가 닫혀 있는 동안 탭 표(DEAL_CAT_LABELS)에선 빠진다 — 카테고리 자체는 전체 표에 있다.
     expect(ALL_DEAL_CAT_LABELS.find((c) => c.key === 'home_voucher')?.label).toBe('생활')
-    expect(STAYS_CHIPS.find((c) => c.key === 'home_voucher')?.label).toBe('생활')
+    expect(STAYS_CHIPS.find((c) => c.key === 'home_voucher')?.label).toBe(LIFE_PUBLIC_CLOSED ? undefined : '생활') // 2026-12-23 닫힌 동안 칩에서도 뺀다
     expect(MAP_ICON_INNER_FOR_TEST.home_voucher).toBeTruthy()
     expect(CATEGORY_META.home_voucher?.label).toBe('생활')
   })

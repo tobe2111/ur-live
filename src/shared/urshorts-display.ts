@@ -35,6 +35,11 @@ export function shortDisplayTitle(item: { title?: string | null; product_name?: 
   return cleanShortTitle(item.title) ?? (item.product_name?.trim() || null)
 }
 
+/** 보여 줄 제목이 없는 영상(해시태그뿐인 것)은 맨 뒤로. 카드에 동네 이름만 남아 무슨 영상인지 모른다(2026-12-23). 나머지 순서는 그대로다. */
+export function titledFirst<T extends { title?: string | null; product_name?: string | null }>(list: readonly T[]): T[] {
+  return [...list.filter((x) => shortDisplayTitle(x)), ...list.filter((x) => !shortDisplayTitle(x))]
+}
+
 /**
  * 같은 이용권 영상끼리 **붙어 나오지 않게** 순서를 고른다.
  *

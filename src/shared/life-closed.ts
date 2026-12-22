@@ -6,9 +6,11 @@
  *   - 워커: `/life` · `/life/*` 문서 요청 → 홈으로 302(임시 — 다시 열 수 있으니 301 아님)
  *   - sitemap: 생활 URL 제출 중단
  *   - 홈 탭·PC 상단 네비의 '생활' 버튼 숨김(`deal-cats.ts`)
+ *   - 🆕 2026-12-23 (대표 "생활 이용권도 숨겨줘"): 정찰가 생활 이용권(입주청소·에어컨청소)도 목록·지역·지도·검색·유어쇼츠·sitemap·공개 API 에서 뺀다.
+ *     이미 산 이용권과 상세 주소는 그대로 열린다(산 사람이 못 여는 일이 없게).
  * 운영팀 화면(`/admin/home-service`)과 API 는 손대지 않는다.
  *
- * 🔁 다시 열려면 이 값을 `false` 로 바꾸면 된다(위 세 곳이 이 값 하나만 본다).
+ * 🔁 다시 열려면 이 값을 `false` 로 바꾸면 된다(위 자리가 전부 이 값 하나만 본다).
  */
 export const LIFE_PUBLIC_CLOSED = true
 
@@ -17,3 +19,10 @@ export function isClosedLifePath(pathname: string): boolean {
   if (!LIFE_PUBLIC_CLOSED) return false
   return pathname === '/life' || pathname.startsWith('/life/')
 }
+
+/** 손님 화면에 보이는 분류인가. 생활이 닫힌 동안 `home_voucher` 는 거짓. */
+export function isPublicCategory(category: string | null | undefined): boolean {
+  return !(LIFE_PUBLIC_CLOSED && category === 'home_voucher')
+}
+/** 손님에게 보이는 상품만 남기는 SQL 조각(열 이름을 그대로 받는다). 열려 있으면 늘 참. */
+export const publicCategorySql = (col: string): string => (LIFE_PUBLIC_CLOSED ? `COALESCE(${col}, '') != 'home_voucher'` : '1 = 1')

@@ -20,6 +20,7 @@
  * 매장 id·셀러 정보·수수료·원가·재고·내부 메모. 응답 필드는 아래 `toOpenDeal` 이 **허용 목록으로** 만든다
  * (SELECT 를 넓혀도 응답이 넓어지지 않는다). 가드 `open-api-2026-12-14.test.ts`.
  */
+import { publicCategorySql } from '../../shared/life-closed'
 import { VOUCHER_CATEGORY_LABEL } from '@/shared/constants/voucher-categories'
 import { consumerVisibleProductSql, approvedSellerProductSql, activeSellerProductSql } from '@/shared/db/consumer-visible-product'
 import { demoSlugSql } from '@/shared/constants/demo-products'
@@ -59,6 +60,7 @@ export function openDealWhereSql(): string {
     'p.is_active = 1',
     "p.group_buy_status = 'active'",
     `p.category IN (${ALL_DB_CATS.map((c) => `'${c}'`).join(',')})`,
+    publicCategorySql('p.category'),
     'COALESCE(p.deal_only, 0) = 0',
     consumerVisibleProductSql('p'),
     approvedSellerProductSql('p'),

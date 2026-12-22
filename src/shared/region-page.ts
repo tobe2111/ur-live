@@ -3,9 +3,10 @@
  * (`worker/utils/region-first-screen.ts`)이 같은 칩·문구·클래스·숫자 계산을 쓴다(2026-11-08 대표 *"계속 최적화"*).
  * 두 벌이면 마운트 때 첫 화면이 튄다. React·아이콘을 import 하지 않는다(워커 번들).
  */
+import { isPublicCategory } from './life-closed'
 import type { RegionRef, SidoStat } from './constants/region-slugs'
 
-export const REGION_CATEGORY_CHIPS = [
+const ALL_REGION_CATEGORY_CHIPS = [
   { key: 'all', label: '전체' },
   { key: 'meal_voucher', label: '식사' },
   { key: 'beauty_voucher', label: '미용' },
@@ -13,7 +14,9 @@ export const REGION_CATEGORY_CHIPS = [
   { key: 'home_voucher', label: '생활' },
   { key: 'etc_voucher', label: '기타' },
 ] as const
-export type RegionCategoryKey = typeof REGION_CATEGORY_CHIPS[number]['key']
+export type RegionCategoryKey = typeof ALL_REGION_CATEGORY_CHIPS[number]['key']
+/** 🚧 생활이 닫힌 동안(`life-closed.ts`) 그 칩을 뺀다. */
+export const REGION_CATEGORY_CHIPS: ReadonlyArray<{ key: RegionCategoryKey; label: string }> = ALL_REGION_CATEGORY_CHIPS.filter((c) => isPublicCategory(c.key))
 
 /** 이 지역의 진행 중 딜 수 — 통계가 아직 없으면 0(화면과 같은 계산). */
 export function regionDealCount(regions: readonly SidoStat[], ref: RegionRef): number {

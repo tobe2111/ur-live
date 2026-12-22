@@ -20,6 +20,7 @@
  * 🏷️ **도시·카테고리**(2026-09-21 — 전체 보기 화면 `/urshorts` 의 두 축)는
  *    `@/shared/urshorts-tags` 가 저장 시점에 한 번 뽑아 컬럼에 넣는다. 화면은 컬럼만 읽는다.
  */
+import { publicCategorySql } from '../../../shared/life-closed'
 import { Hono } from 'hono'
 import { publicCache } from '@/worker/middleware/edge-cache'
 import { requireAdmin, requireSeller, getCurrentUser } from '@/worker/middleware/auth'
@@ -32,7 +33,7 @@ import {
 import { classifyShort, REGION_SI } from '@/shared/urshorts-tags'
 import { VOUCHER_CATEGORIES } from '@/shared/constants/voucher-categories'
 import type { Env } from '@/worker/types/env'
-import { spreadSameProduct } from '@/shared/urshorts-display'
+import { titledFirst, spreadSameProduct } from '@/shared/urshorts-display'
 
 const urshortsRoutes = new Hono<{ Bindings: Env }>()
 const adminUrshortsRoutes = new Hono<{ Bindings: Env }>()
@@ -123,6 +124,7 @@ const PUBLIC_SQL = `
     FROM home_shorts s
     LEFT JOIN products p ON p.id = s.product_id
    WHERE s.is_active = 1
+     AND ${publicCategorySql('COALESCE(p.category, s.category)')}
      AND (p.id IS NULL OR p.is_active = 1)
    ORDER BY s.sort_order ASC, s.id DESC
    LIMIT ?`
@@ -139,7 +141,7 @@ urshortsRoutes.get('/', publicCache(300), async (c) => { // 🗺️ 2026-11-17 �
       .bind(Math.max(1, Math.min(100, limit)))
       .all()
     // 🔀 같은 이용권 영상이 붙어 나오지 않게(레일·전체 보기·뷰어가 모두 이 순서를 받는다).
-    return c.json({ success: true, data: spreadSameProduct((results ?? []) as Array<{ product_id?: number | null }>) })
+    return c.json({ success: true, data: titledFirst(spreadSameProduct((results ?? []) as Array<{ product_id?: number | null; title?: string | null; product_name?: string | null }>)) })
   } catch (err) {
     // fail-soft: 유어쇼츠가 죽어도 홈은 열려야 한다. 레일은 빈 배열이면 스스로 숨는다.
     if (c.env.ENVIRONMENT === 'development') console.error('[urshorts]', err)

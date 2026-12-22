@@ -9,7 +9,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { buildRegionFirstScreen, regionFirstCards, REGION_FS_CARDS } from '@/worker/utils/region-first-screen'
 import { FEED_PC_GRID } from '@/shared/deal-card-grid'
-import { regionDealCount } from '@/shared/region-page'
+import { REGION_CATEGORY_CHIPS, regionDealCount } from '@/shared/region-page'
 import { cssFirstApplies, criticalSurfaceOf, firstScreenApplies } from '@/worker/utils/css-first-boot'
 import { PC_TOPNAV_CLS } from '@/shared/pc-topnav-first'
 
@@ -25,7 +25,7 @@ describe('① 그리는 것', () => {
     expect(html).toContain('<h1')
     expect(html).toContain('서울 성동구 이용권·동네딜')
     expect(html).toContain('8개</b>')
-    expect((html.match(/aria-pressed=/g) || []).length).toBe(6)
+    expect((html.match(/aria-pressed=/g) || []).length).toBe(REGION_CATEGORY_CHIPS.length)
     expect(html).toContain('min-height:34dvh')
     expect(html).not.toContain('<svg')
   })
