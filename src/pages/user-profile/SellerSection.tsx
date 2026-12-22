@@ -44,7 +44,7 @@ import { writeReservedHeight } from './seller-reserve'
 import { storeStatusNote, useRecordSellerStatus } from './seller-section/store-status-note'
 import { useSellerWork } from './seller-section/useSellerWork'
 import { useToolDeepLink } from './seller-section/useToolDeepLink' // 🚪 대시보드 깊은 링크 → 시트(2026-10-12)
-import { leaveAfterClose } from './seller-section/sheet-history'
+import PendingOrders from './seller-section/PendingOrders'; import { leaveAfterClose } from './seller-section/sheet-history'
 import StoreThumb from './seller-section/StoreThumb'
 import { StartStepsSlot, useStartStep } from './seller-section/start-step-slot' // 🚀 첫 손님 전 할 일 셋(2026-12-23)
 import StoreNotifButton from './seller-section/StoreNotifications'
@@ -66,7 +66,6 @@ import { LIST_PLATE_CLS, ROW_SHELL_CLS, ROW_LABEL_CLS, ListRow as ToolRow } from
  * 배경 스피너를 띄우지 않는다(누른 직후 화면이 깜빡이는 것보다 낫다).
  */
 const StoreSwitchSheet = lazy(() => import('./StoreSwitchSheet'))
-const PendingOrders = lazy(() => import('./seller-section/PendingOrders')) // 확인할 주문이 있을 때만
 const PayoutSheet = lazy(() => import('./seller-section/PayoutSheet'))
 const AllToolsSheet = lazy(() => import('./seller-section/AllToolsSheet'))
 const PinSheet = lazy(() => import('./seller-section/PinSheet'))
@@ -423,7 +422,7 @@ export default function SellerSection({ state }: { state: MyStoresState }) {
         {awaiting ? (
           <div className={`${ROW_SHELL_CLS} invisible`} aria-hidden="true"><span className={ROW_LABEL_CLS}>판매 알림</span></div>
         ) : (
-          <StoreNotifButton variant="row" currentSellerId={store.seller_id} onOpenPage={(p) => { void openPage(p, '') }} />
+          <StoreNotifButton currentSellerId={store.seller_id} onOpenPage={(p) => { void openPage(p, '') }} />
         )}
         {!early && (<>
         <ToolRow
@@ -477,9 +476,7 @@ export default function SellerSection({ state }: { state: MyStoresState }) {
       {(awaiting ? seatId != null : seated) ? (
         awaiting ? null : (
         <>
-          {work.orders.length > 0 && <Suspense fallback={null}>
           <PendingOrders work={work} onDone={onWorkDone} />
-          </Suspense>}
           {/* 🪑 2026-10-07 — "승인 대기" 와 "못 불러왔다" 는 다른 말이다. 종전엔 둘 다 후자로
               보였고(서버가 401 을 주던 시절엔 아예 셀러 로그인으로 튕겼다), 사장님은 자기가
               뭘 잘못한 줄 안다. 할 일이 **기다리는 것뿐**이라면 그렇게 말해야 한다. */}

@@ -102,7 +102,7 @@ describe('🧹 마이 판매 바로가기 — 넷 + 전체 도구 (2026-09-30)',
     const rows = [...mainPlate.matchAll(/^\s*label=(?:"([^"]+)"|\{agencyOn \? '[^']+' : '([^']+)'\})$/gm)].map((m) => m[1] ?? m[2])
     expect(rows.length, '도구 줄을 못 셌다 — 이 검사가 헛돌고 있다').toBeGreaterThan(0)
     const extra = ['오늘 매출'].filter((t) => code.includes(`>${t}</span>`))
-    if (code.includes('<StoreNotifButton variant="row"')) extra.push('판매 알림')
+    if (code.includes('<StoreNotifButton')) extra.push('판매 알림')
     expect(extra.length, 'ToolRow 밖의 두 줄(오늘 매출·판매 알림)을 못 찾았다 — 이 검사가 헛돌고 있다').toBe(2)
     expect(rows.length + extra.length, `판 안의 줄: ${[...extra, ...rows].join(' · ')}`).toBeLessThanOrEqual(5)
   })

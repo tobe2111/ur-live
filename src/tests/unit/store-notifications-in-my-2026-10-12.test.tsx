@@ -120,7 +120,7 @@ describe('③ 누르면', () => {
   it('지금 가게 알림은 시트로 열고 읽음 처리한다', async () => {
     const open = vi.fn()
     render(<StoreNotifButton currentSellerId={401} onOpenPage={open} />)
-    await waitFor(() => expect(screen.getByText('2')).toBeTruthy())
+    await waitFor(() => expect(screen.getByText('새 알림 2')).toBeTruthy())
     fireEvent.click(screen.getByRole('button', { name: '판매 알림 2건' }))
     fireEvent.click(await screen.findByText('결제 확정'))
     expect(open).toHaveBeenCalledWith('/seller/orders')
@@ -137,11 +137,11 @@ describe('③ 누르면', () => {
 })
 
 describe('④ 배선', () => {
-  // 🔁 2026-10-25 재조준(대표 확정 내 가게 안 G) — 머리의 알약 → 판 안의 **목록 줄**(`variant="row"`).
+  // 🔁 2026-10-25 재조준(대표 확정 내 가게 안 G) — 머리의 알약 → 판 안의 **목록 줄**.
   //   불변식 그대로: 가게를 **알 때만** 진짜 부품을 그린다(기다리는 동안은 같은 높이의 투명 줄).
   it("마이 '내 가게' 판에 판매 알림 줄이 있다 — 가게를 알 때만", () => {
     const src = stripComments(readFileSync('src/pages/user-profile/SellerSection.tsx', 'utf-8'))
-    expect(src).toMatch(/\{awaiting \? \([\s\S]{0,300}\) : \(\s*<StoreNotifButton variant="row" currentSellerId=\{store\.seller_id\} onOpenPage=\{\(p\) => \{ void openPage\(p, ''\) \}\} \/>/)
+    expect(src).toMatch(/\{awaiting \? \([\s\S]{0,300}\) : \(\s*<StoreNotifButton currentSellerId=\{store\.seller_id\} onOpenPage=\{\(p\) => \{ void openPage\(p, ''\) \}\} \/>/)
   })
   it('서버 라우트가 사람 기준 범위 함수로 등록된다', () => {
     const src = stripComments(readFileSync('src/features/seller/api/seller-operators.routes.ts', 'utf-8'))

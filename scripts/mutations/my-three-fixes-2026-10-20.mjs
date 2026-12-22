@@ -8,8 +8,8 @@ export default [
   {
     name: '🧹 판매 알림이 다시 종 아이콘이 된다 (한 화면에 종 둘)',
     file: 'src/pages/user-profile/seller-section/StoreNotifications.tsx',
-    find: '        <span>판매 알림</span>\n',
-    replace: '        <span aria-hidden="true">🔔</span>\n',
+    find: '          <span className={ROW_LABEL_CLS}>판매 알림</span>\n',
+    replace: '          <span aria-hidden="true">🔔</span>\n',
     test: TEST,
     why: '맨 위 종(내 알림)과 이 종(가게 알림)이 구분되지 않는다.',
   },
