@@ -78,4 +78,8 @@ describe('시험은 진짜 소스를 고치지 않는다 — 사본에서만', (
     const bad = files.filter((f) => /(?:writeFileSync\([^,\n]+,\s*(?:orig|original|before|saved|backup)\s*\)|copyFileSync\(\s*(?:bak|backup)\b)/.test(readFileSync(join(ROOT, 'src/tests', f), 'utf8')))
     expect(bad, `시험은 동시에 돈다 — 소스를 잠깐 고치면 남의 시험이 빨개진다. helpers/repo-copy 의 withRepoCopy 를 쓸 것: ${bad.join(' · ')}`).toEqual([])
   })
+  it('⏱️ 사본을 쓰는 시험은 기본 5초보다 넉넉한 제한을 저절로 받는다', ({ task }) => {
+    // 이 시험엔 숫자를 안 적었다 — 도우미를 import 한 것만으로 늘어야 한다(5초에 걸려 배포가 막힌 적이 있다).
+    expect(task.timeout).toBeGreaterThanOrEqual(60_000)
+  })
 })

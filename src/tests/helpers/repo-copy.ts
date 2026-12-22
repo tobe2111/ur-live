@@ -10,6 +10,11 @@ import { spawnSync } from 'node:child_process'
 import { copyFileSync, cpSync, existsSync, lstatSync, mkdirSync, mkdtempSync, readFileSync, rmSync, statSync, symlinkSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { dirname, extname, join, resolve } from 'node:path'
+import { vi } from 'vitest'
+
+// ⏱️ 사본을 뜨는 시험은 한가할 때 1~3초, 다른 시험과 겹친 CI 에서는 5초(기본 제한)를 넘는다 — 2026-12-22 에 그래서 배포가 또 막혔다.
+//   이 도우미를 쓰는 파일은 저절로 60초를 받는다(시험마다 숫자를 적으면 다음 시험이 빠뜨린다).
+vi.setConfig({ testTimeout: 60_000 })
 
 const ROOT = resolve(__dirname, '../../..')
 const TEXT = new Set(['.ts', '.tsx', '.mjs', '.cjs', '.js', '.json', '.sh', '.yml', '.css', '.html', '.toml', '.md'])
