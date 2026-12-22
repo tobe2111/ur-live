@@ -3,9 +3,10 @@ import { toast } from '@/hooks/useToast'
 import { Field, panelInputCls } from './AgencyAuthShell'
 import { agencyRequest, type AgencyInfo } from './agency-api'
 import { AgencyAvatarField } from './AgencyAvatarField'
+import { AgencyShareFields } from './AgencyShareFields' // 💰 2026-12-21 몫 % 는 여기서(영입 링크 카드에서 옮김)
 import { formatBizNo } from '@/utils/format-kr' // 🔢 사업자등록번호 000-00-00000 자동 하이픈(2026-11-03 대표 — 모든 입력란)
 
-/** 에이전시 정보(관리자만) — 이름·사업자등록번호. */
+/** 에이전시 정보(관리자만) — 이름·사업자등록번호 · 우리 몫 %(2026-12-21). */
 export function AgencyInfoPanel({ agency, onSaved, bare = false }: { agency: AgencyInfo; onSaved: () => void; bare?: boolean }) {
   const [name, setName] = useState(agency.name)
   const [bizNo, setBizNo] = useState(agency.businessNumber || '')
@@ -46,6 +47,7 @@ export function AgencyInfoPanel({ agency, onSaved, bare = false }: { agency: Age
           {busy ? '저장하는 중…' : '저장'}
         </button>
       </form>
+      <AgencyShareFields />
     </section>
   )
 }
