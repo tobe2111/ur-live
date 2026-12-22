@@ -41,7 +41,7 @@ export default function PartnerHero() {
           손님이 먼저 결제하고 가게로 옵니다. 팔린 만큼만 수수료 {F.feeDirect}.
         </p>
 
-        <div style={loadDelay(460)} className="ur-load mt-8 lg:mt-12 flex flex-col sm:flex-row gap-3 max-w-[32rem]">
+        <div data-landing-cta style={loadDelay(460)} className="ur-load mt-8 lg:mt-12 flex flex-col sm:flex-row gap-3 max-w-[32rem]">
           <Link to="/store/new"
             className="sm:flex-1 h-[52px] lg:h-[58px] rounded-2xl bg-brand text-white flex items-center justify-center gap-2 text-[15px] lg:text-[16px] font-bold active:scale-[0.98] transition-transform">
             내 가게 등록하기

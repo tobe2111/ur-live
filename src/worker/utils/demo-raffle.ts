@@ -8,13 +8,12 @@
 import { setSupplyMeta } from './product-supply-meta'
 import { demoRaffleDefaults } from '../../shared/constants/demo-products'
 
-/** 정원 3~8 · 표시 응모자 ×3~6 · 마감 5~10일 뒤. best-effort(실패해도 시드 흐름을 막지 않는다). */
+/** 정원 3~8 · 마감 5~10일 뒤. best-effort(실패해도 시드 흐름을 막지 않는다). */
 export async function seedDemoRaffle(DB: D1Database, productId: number): Promise<boolean> {
-  const { spots, appliedSeed, deadlineMs } = demoRaffleDefaults()
+  const { spots, deadlineMs } = demoRaffleDefaults()
   return setSupplyMeta(DB, productId, {
     fcfs_enabled: '1',
     fcfs_spots: spots,
-    fcfs_applied_seed: appliedSeed,
     fcfs_deadline: new Date(Date.now() + deadlineMs).toISOString(),
   }).then(() => true).catch(() => false)
 }

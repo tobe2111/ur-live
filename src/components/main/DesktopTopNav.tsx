@@ -307,7 +307,7 @@ export default function DesktopTopNav() {
                 type="search"
                 value={searchQuery}
                 onChange={e => setSearchQuery(e.target.value)}
-                placeholder={t('search.placeholder', { defaultValue: '동네딜, 교환권, 상품 검색' })}
+                placeholder={t('search.placeholder', { defaultValue: '가게, 동네, 이용권 검색' })}
                 className="w-full h-[46px] pl-11 pr-[52px] text-[15px] bg-white dark:bg-white/[0.06] text-gray-900 dark:text-white placeholder-gray-400 dark:placeholder-white/30 rounded-full border-2 border-brand dark:border-brand/70 outline-none focus:ring-2 focus:ring-brand/25"
               />
               <button

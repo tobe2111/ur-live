@@ -19,7 +19,7 @@ describe('교환권 상세 PC 상단 네비', () => {
   it('① PC 면 본문 앞에 네비', () => {
     const html = buildVoucherDetailFirstScreen(SEED, '<i>l</i>', '/vouchers/2285')
     expect(html).toContain(`<div class="${PC_TOPNAV_FRAME.outer}">`)
-    expect(html.indexOf('동네딜, 교환권, 상품 검색')).toBeLessThan(html.indexOf('연타발 30만원권'))
+    expect(html.indexOf('가게, 동네, 이용권 검색')).toBeLessThan(html.indexOf('연타발 30만원권'))
   })
   it('② 폰은 네비 없음', () => expect(buildVoucherDetailFirstScreen(SEED, '<i>l</i>')).not.toContain(PC_TOPNAV_FRAME.outer))
   it('③ 켜짐 표시', () => {

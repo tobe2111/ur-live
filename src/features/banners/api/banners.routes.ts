@@ -18,6 +18,7 @@
  *   SSOT: `shared/constants/home-showcase.ts`.
  */
 
+import { EXCHANGE_VOUCHER_TAB_HIDDEN } from '@/shared/feature-flags'
 import { Hono } from 'hono';
 import { safeError } from '../../../worker/utils/safe-error';
 import { isBannerSlot, type BannerSlot } from '../../../shared/constants/home-showcase';
@@ -77,7 +78,14 @@ export async function listActiveBanners(DB: D1Database, slot?: BannerSlot): Prom
       ${slotWhere}
     ORDER BY display_order ASC, created_at DESC
   `).bind(now, now, ...slotBind).all();
-  return (results ?? []) as Record<string, unknown>[];
+  const rows = (results ?? []) as Record<string, unknown>[];
+  // 🎟️ 2026-12-22 교환권 메뉴를 숨긴 동안에는 홈 배너도 교환권으로 보내지 않는다(딜 충전이 끝나 대부분 살 수 없다).
+  //   어드민 배너는 그대로 두고 내보낼 때만 뺀다. 스위치를 끄면 저절로 돌아온다.
+  return EXCHANGE_VOUCHER_TAB_HIDDEN ? rows.filter((b) => !(b.banner_slot === 'strip' && isVouchersLink(b.link_url))) : rows;
+}
+
+function isVouchersLink(link: unknown): boolean {
+  return /^(https?:\/\/[^/]+)?\/vouchers(?=[/?#]|$)/.test(String(link ?? ''));
 }
 
 // GET /api/banners — 활성 배너 목록 (공개)

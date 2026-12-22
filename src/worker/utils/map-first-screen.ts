@@ -9,12 +9,15 @@
  * 그리는 것(폰만 — PC 는 좌측 패널 분할이라 모양이 다르다):
  *   1. 회색 지도 자리 + "지도를 불러오는 중..." (`RestaurantMapPage` 의 SDK 대기 블록과 같은 클래스·글자)
  *   2. 상단 플로팅 바(`MapTopBar variant='overlay'`): 뒤로 칸 · 검색 상자 · 칩 줄(필터·내 주변·전체(선택)·식사·뷰티·헬스·숙소·생활·기타)
- *   3. 하단 시트(peek) 껍데기: 손잡이 + 개수·정렬 줄(`SheetFilterBar hideChips`) — 목록은 안 그린다(앱이 받는다).
+ *   3. 하단 시트(peek): 손잡이 + 개수·정렬 줄(`SheetFilterBar hideChips`) + 첫 두 줄(`mapFirstRows`, 2026-12-22).
+ *      목록을 앱이 그리던 동안에는 가장 큰 그림(첫 줄 사진)이 앱 코드가 다 온 뒤 2.4초에야 떴다. 줄은 시드에 이미 와 있다.
  * 아이콘(뒤로·검색·필터·나침반·카테고리·정렬 화살표)은 같은 크기의 빈 칸. 글자는 ko 사전의 값 그대로(시험이 대조).
  */
 import { MAP_VOUCHER_LABELS as MAP_VOUCHER_DEFS } from '../../pages/restaurant-map/voucher-labels'
 import { SHEET_BASE_TOP, SHEET_SNAP_TRANSLATE } from '../../pages/restaurant-map/sheet-geometry'
 import { pcTopNavBlockHtml } from './pc-topnav-first-screen'
+import { passRowHtml, type SeedRow } from './pass-row-html'
+import { priceDisplay } from '../../shared/price-display'
 
 /** 홈 첫 화면 모듈의 escText 와 같다 — 그 모듈을 import 하면 지도 표면 CSS 가 홈 카드 클래스까지 끌고 와 상한(40KB)을 넘는다(2026-11-12 실측 42.6KB). */
 function escText(s: string): string {
@@ -50,6 +53,9 @@ export const MAP_FS_CLASS = {
   countNum: 'ur-count-in font-bold text-gray-900 dark:text-white',
   sortBtn: 'flex items-center gap-1 text-[12px] font-medium text-gray-700 dark:text-gray-200 px-2 py-1 rounded-lg active:bg-gray-100 dark:active:bg-[#1D1F29]',
   sortIcon: 'w-3 h-3 text-gray-400 dark:text-gray-500',
+  /** 시트 안 스크롤 칸(`ScrollArea` 기본 클래스 + 페이지가 주는 여백)과 줄 묶음(`RestaurantList`). */
+  list: 'flex-1 min-h-0 overflow-y-auto px-3 pt-3 pb-24',
+  rows: 'divide-y divide-gray-100 dark:divide-[#2C2F35]',
   /** 🖥️ 2026-11-12 PC 패널 머리(`MapTopBar variant='panel'`) — 그 파일의 문자열과 글자 대조(시험). */
   panel: 'hidden lg:block px-3 pt-3 pb-2 space-y-2 border-b border-gray-100 dark:border-[#2C2F35]',
   panelInner: 'space-y-2',
@@ -69,11 +75,32 @@ export const MAP_FS_CHIP_LABELS: Record<string, string> = { all: '전체', meal_
 
 const blank = (cls: string) => `<span class="${cls}" aria-hidden="true"></span>`
 
+/** 폰 시트가 살짝 올라온 상태(peek)에서 보이는 줄 수. */
+const MAP_FS_ROWS = 2
+
 /**
+ * 시드에서 화면이 맨 위에 그릴 줄을 고른다. 화면(`RestaurantMapPage` displayList)과 같은 순서:
+ * 할인율 큰 순(`priceDisplay`) 다음, 상위 노출 대상 추첨을 위로. 시드가 없거나 깨졌으면 빈 배열(종전 껍데기).
+ */
+export function mapFirstRows(seed: string | null | undefined): SeedRow[] {
+  type Row = SeedRow & { fcfs?: { enabled?: boolean; boost?: boolean } | null }
+  try {
+    const data = (JSON.parse(seed || 'null') as { data?: Row[] } | null)?.data
+    if (!Array.isArray(data)) return []
+    const boost = (r: Row) => (r.fcfs?.enabled && r.fcfs.boost !== false ? 1 : 0)
+    return data.filter((r) => r && typeof r.id === 'number')
+      .sort((a, b) => boost(b) - boost(a) || priceDisplay(b).discount - priceDisplay(a).discount)
+      .slice(0, MAP_FS_ROWS)
+  } catch { return [] }
+}
+
+/**
+ * @param rows 폰 시트에 그릴 첫 줄들(`mapFirstRows`). 위치를 아는 손님은 가까운 순이라 순서가 달라 부르는 쪽이 빈 배열을 준다.
  * @param pcPath 데스크톱 요청이면 그 pathname. 🖥️ 2026-11-12 PC 는 첫 글자 2.8~4.3s(로더뿐)였다 — PC 는 [상단 네비(딜 카테고리 숨김)] +
  *   [왼쪽 400px 패널: 검색 · 칩 7칸 그리드 · 개수/정렬 줄] + [오른쪽 지도 자리] 를 그린다. 폰(`undefined`)은 종전 그대로.
  */
-export function buildMapFirstScreen(pcPath?: string): string {
+export function buildMapFirstScreen(pcPath?: string, rows: SeedRow[] = []): string {
+  const list = rows.length ? `<div class="${C.list}"><div class="${C.rows}">${rows.map((r) => passRowHtml(r, true)).join('')}</div></div>` : ''
   const mapWait = `<div class="${C.mapWait}">${blank(C.mapWaitIcon + ' block')}<p class="${C.mapWaitTitle}">${escText(MAP_FS_TEXT.mapLoading)}</p><p class="${C.mapWaitSub}">${escText(MAP_FS_TEXT.sdkLoading)}</p></div>`
   const chip = (cls: string, iconCls: string, label?: string) => `<span class="${C.chipBase} ${cls}">${blank(iconCls + ' block')}${label ? `<span>${escText(label)}</span>` : ''}</span>`
   const chips = `<div class="${C.chips}">` +
@@ -85,7 +112,7 @@ export function buildMapFirstScreen(pcPath?: string): string {
   const sheet = `<div class="${C.sheet}" role="dialog" aria-label="맛집 목록" style="top:${SHEET_BASE_TOP};transform:${SHEET_SNAP_TRANSLATE.peek};will-change:transform">` +
     `<div class="${C.handleWrap}"><div class="${C.handle}"></div></div>` +
     `<div class="${C.filterBar}"><div class="${C.countRow}"><div class="${C.countLeft}"><span class="${C.countText}"><span class="${C.countNum}">…</span>${MAP_FS_TEXT.count}</span></div>` +
-    `<span class="${C.sortBtn}">${blank(C.sortIcon + ' block')}<span>${escText(MAP_FS_TEXT.sortDefault)}</span>${blank(C.sortIcon + ' block')}</span></div></div></div>`
+    `<span class="${C.sortBtn}">${blank(C.sortIcon + ' block')}<span>${escText(MAP_FS_TEXT.sortDefault)}</span>${blank(C.sortIcon + ' block')}</span></div></div>${list}</div>`
   if (!pcPath) return `<div id="ur-first-screen"><div class="lg:hidden"><div class="${C.screen}">${mapWait}${bar}${sheet}</div></div></div>`
   const pBtn = (on: boolean, rel: string, iconCls: string, label: string, labelCls: string) =>
     `<span class="${rel}${C.panelBtn} ${on ? C.panelBtnOn : C.panelBtnOff}">${blank(iconCls + ' block')}<span class="${labelCls}">${escText(label)}</span></span>`

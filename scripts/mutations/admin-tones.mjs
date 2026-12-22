@@ -14,10 +14,10 @@ export default [
     why: '어드민 원시 버튼 175개를 체계로 옮긴 날, 가드가 어드민을 안 보면 다음 페이지부터 도로 회색 버튼이 자란다.',
   },
   {
-    name: '🎨 어드민 홈 별점 시드 카드가 노란 정보상자로 되돌아간다',
+    name: '🎨 어드민 홈 숫자 카드가 노란 정보상자로 되돌아간다',
     file: 'src/pages/AdminPage.tsx',
-    find: 'className="bg-white rounded-xl p-3 sm:p-4 border border-rule flex items-center gap-3"',
-    replace: 'className="bg-amber-50 rounded-xl p-3 sm:p-4 border border-amber-200 flex items-center gap-3"',
+    find: '<div key={card.label} className="bg-white rounded-xl p-3 sm:p-4 border border-rule">',
+    replace: '<div key={card.label} className="bg-amber-50 rounded-xl p-3 sm:p-4 border border-amber-200">',
     test: TEST,
     why: '🎫 규칙 ⑥ 색깔 정보상자 0 — 어드민 홈이 첫 화면이라 여기부터 새면 전부 샌다.',
   },

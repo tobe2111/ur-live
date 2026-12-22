@@ -204,7 +204,7 @@ staysPublicRoutes.get('/stays/:productId', cors(), publicCache(120), async (c) =
     try {
       const { getSupplyMeta } = await import('../../../worker/utils/product-supply-meta')
       const meta = await getSupplyMeta(c.env.DB, [productId])
-      const placeUrl = meta.get(productId)?.kakao_place_url
+      const placeUrl = meta.get(productId)?.demo_alias ? null : meta.get(productId)?.kakao_place_url // 🙈 상호를 가린 시범 숙소는 잇지 않는다
       if (placeUrl) (product as Record<string, unknown>).kakao_place_url = placeUrl
       if (isSearchHidden(meta.get(productId))) (product as Record<string, unknown>).search_hidden = true // 🔎 2026-12-14 외부 검색 미노출
     } catch { /* 메타 실패가 상세를 막지 않음 */ }

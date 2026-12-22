@@ -295,9 +295,8 @@ export function registerSellerEndpoints(router: Hono<{ Bindings: Env }>): void {
       for (const r of counts || []) realMap.set(r.product_id, r.n || 0)
       const out = enabled.map(([id, v]) => {
         const spots = Math.max(0, parseInt(v.rec.fcfs_spots || '0', 10) || 0)
-        const seed = Math.max(0, parseInt(v.rec.fcfs_applied_seed || '0', 10) || 0)
         const real = realMap.get(id) || 0
-        return { product_id: id, name: v.name, spots, realApplied: real, appliedDisplay: seed + real, deadline: v.rec.fcfs_deadline || null }
+        return { product_id: id, name: v.name, spots, realApplied: real, appliedDisplay: real, deadline: v.rec.fcfs_deadline || null }
       })
       return c.json({ success: true, data: out })
     } catch (err) {

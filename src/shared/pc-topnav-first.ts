@@ -33,4 +33,4 @@ export const PC_TOPNAV_SERVICES = [
   ...(SHIPPING_DEALS_OPEN ? [{ label: SHIPPING_DEALS_LABEL, path: SHIPPING_DEALS_PATH }] : []),
   { label: '유어샵', path: '/u/me' }, { label: '블로그', path: '/blog' },
 ] as ReadonlyArray<{ label: string; path: string }>
-export const PC_TOPNAV_SEARCH_PLACEHOLDER = '동네딜, 교환권, 상품 검색'
+export const PC_TOPNAV_SEARCH_PLACEHOLDER = '가게, 동네, 이용권 검색'

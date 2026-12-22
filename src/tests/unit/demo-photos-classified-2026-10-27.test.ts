@@ -135,7 +135,7 @@ describe('⑤ 3장이 안 되는 매장은 다른 실제 매장으로 교체 (�
   })
   it('교체 후보: 사진 3장 이상 · 다른 데모가 안 쓰는 매장 · 지금 매장 아님', () => {
     expect(swap).toMatch(/if \(imgs\.length < DEMO_MIN_PHOTOS\) continue/)
-    expect(swap).toMatch(/slug LIKE 'demo-deal-%' AND restaurant_name = \? AND restaurant_address = \?/)
+    expect(swap).toMatch(/slug LIKE 'demo-deal-%' AND \$\{demoSrcSql\('restaurant_name'\)\} = \? AND \$\{demoSrcSql\('restaurant_address'\)\} = \?/)
     expect(swap).toMatch(/place\.placeId === curId\) continue/)
   })
   it('교체 후 옛 가게 이름의 리뷰를 걷고 새 매장으로 다시 만든다', () => {

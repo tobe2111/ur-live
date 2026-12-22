@@ -37,8 +37,9 @@ describe('로그인 전 탭의 카카오 버튼은 PC 에서도 보인다', () =
 describe('/about 모바일 고정 CTA 는 히어로 버튼이 보이는 동안 숨는다', () => {
   const s = readFileSync('src/pages/AboutServicePage.tsx', 'utf-8')
   it('히어로 버튼 줄을 관찰하고, 보이는 동안 고정 바를 내린다', () => {
-    expect(s).toContain('ref={heroCtaRef}')
-    expect(s).toMatch(/style=\{heroCtaVisible \? \{ transform: 'translateY\(100%\)'/)
+    // 2026-12-22 세 소개 화면이 같은 부품을 쓴다. 숨고 나타나는 동작은 landing-sticky-cta-2026-12-22 가 본다.
+    expect(s).toContain('data-landing-cta')
+    expect(s).toContain('<StickyCta>')
   })
 })
 

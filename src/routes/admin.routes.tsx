@@ -76,7 +76,6 @@ const AdminSettlementsBulkPage = lazy(() => import('@/pages/AdminSettlementsBulk
 const AdminNoticesPage = lazy(() => import('@/pages/AdminNoticesPage'))
 const AdminPlatformSettingsPage = lazy(() => import('@/pages/AdminPlatformSettingsPage'))
 const AdminDealMonitorPage = lazy(() => import('@/pages/AdminDealMonitorPage'))
-const AdminReviewsPage = lazy(() => import('@/pages/AdminReviewsPage'))
 const AdminCouponsPage = lazy(() => import('@/pages/AdminCouponsPage'))
 const AdminAuditLogPage = lazy(() => import('@/pages/AdminAuditLogPage'))
 const AdminCommissionSettingsPage = lazy(() => import('@/pages/AdminCommissionSettingsPage'))
@@ -423,11 +422,8 @@ export function AdminRoutes() {
           <ErrorBoundary><AdminPinSetupPage /></ErrorBoundary>
         </ProtectedRoute>
       } />
-      <Route path="/admin/reviews" element={
-        <ProtectedRoute requireAdmin>
-          <ErrorBoundary><AdminReviewsPage /></ErrorBoundary>
-        </ProtectedRoute>
-      } />
+      {/* 2026-12-22 후기 자동 생성 화면 삭제. 옛 주소는 진짜 후기 관리로 보낸다. */}
+      <Route path="/admin/reviews" element={<Navigate to="/admin/review-moderation" replace />} />
       <Route path="/admin/seller-approval" element={
         <ProtectedRoute requireAdmin><AdminSellerApprovalPage /></ProtectedRoute>
       } /><Route path="/admin/store-owner" element={<ProtectedRoute requireAdmin><AdminStoreOwnerPage /></ProtectedRoute>} /><Route path="/admin/partner-keys" element={<ProtectedRoute requireAdmin><AdminPartnerKeysPage /></ProtectedRoute>} />

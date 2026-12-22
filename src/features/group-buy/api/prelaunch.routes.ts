@@ -95,7 +95,6 @@ app.get('/prelaunch', publicCache(300), async (c) => {
       const pid = Number(r.id)
       const rec = cfgById.get(pid) || {}
       if (rec.fcfs_enabled !== '1') return { ...r, prelaunch: true }
-      const seed = Math.max(0, parseInt(rec.fcfs_applied_seed || '0', 10) || 0)
       return {
         ...r,
         prelaunch: true,
@@ -103,7 +102,7 @@ app.get('/prelaunch', publicCache(300), async (c) => {
           enabled: true,
           prelaunch: true,
           spots: Math.max(0, parseInt(rec.fcfs_spots || '0', 10) || 0),
-          appliedDisplay: seed + (cntById.get(pid) || 0),
+          appliedDisplay: cntById.get(pid) || 0,
           deadline: rec.fcfs_deadline || null,
           demo: r.is_demo === 1,
         },

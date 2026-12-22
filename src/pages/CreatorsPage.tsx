@@ -29,6 +29,7 @@ import UrDealLogo from '@/components/brand/UrDealLogo'
 import { PARTNER_FACTS as F } from '@/shared/partners-facts'
 import PhoneShot, { SHOT } from './landing/PhoneShot'
 import { Line, Reveal, ScrollProgress, loadDelay } from './landing/motion'
+import { StickyCta } from './landing/StickyCta'
 import { DeviceStage, GiantNumber, PhotoHero, ToneScroll } from './landing/premium'
 import FaqItem from './landing/FaqItem'
 // ❓ 2026-10-31 — 질문은 `shared/landing-faq` SSOT. 워커가 같은 배열로 서버 본문과 `FAQPage` 를 만든다.
@@ -92,7 +93,7 @@ export default function CreatorsPage() {
               매장과 협업을 맺고 내 링크로 팔면 소개비를 받습니다. 팔로워 수는 상관없어요.
             </p>
 
-            <div style={loadDelay(460)} className="ur-load mt-8 lg:mt-12 flex flex-col sm:flex-row gap-3 max-w-[32rem]">
+            <div data-landing-cta style={loadDelay(460)} className="ur-load mt-8 lg:mt-12 flex flex-col sm:flex-row gap-3 max-w-[32rem]">
               <ApplyLink href={applyHref}
                 className="sm:flex-1 h-[52px] lg:h-[58px] rounded-2xl bg-brand text-white flex items-center justify-center gap-2 text-[15px] lg:text-[16px] font-bold active:scale-[0.98] transition-transform">
                 소개 파트너 지원
@@ -231,7 +232,7 @@ export default function CreatorsPage() {
                 <iframe src={GOOGLE_FORM_URL} title="1기 소개 파트너 지원 폼" className="w-full h-[640px] border-0" loading="lazy" />
               </div>
             ) : (
-              <div className="mt-12 lg:mt-12 flex flex-col sm:flex-row gap-3 justify-center max-w-[32rem] mx-auto">
+              <div data-landing-cta className="mt-12 lg:mt-12 flex flex-col sm:flex-row gap-3 justify-center max-w-[32rem] mx-auto">
                 <ApplyLink href={applyHref}
                   className="sm:flex-1 h-[52px] lg:h-[60px] rounded-2xl bg-brand text-white flex items-center justify-center gap-2 text-[15px] lg:text-[16px] font-bold active:scale-[0.98] transition-transform">
                   소개 파트너 지원
@@ -252,15 +253,15 @@ export default function CreatorsPage() {
         </section>
       </main>
 
-      {/* 📱 모바일 고정 CTA. PC 는 상단 헤더 버튼과 각 섹션 CTA 가 담당한다(lg 에서 숨김) */}
-      <div className="lg:hidden fixed bottom-0 left-0 right-0 z-30 bg-white/95 dark:bg-[#1D1F29]/95 backdrop-blur-md border-t border-rule px-4 pt-3 pb-[calc(12px+env(safe-area-inset-bottom))]">
+      {/* 📱 모바일 고정 CTA. PC 는 상단 헤더 버튼과 각 섹션 CTA 가 담당한다(lg 에서 숨김). 본문 버튼이 보이면 숨는다. */}
+      <StickyCta>
         <div className="max-w-xl mx-auto">
           <ApplyLink href={applyHref}
             className="flex h-12 rounded-2xl bg-brand text-white items-center justify-center gap-2 text-[15px] font-bold active:scale-[0.98] transition-transform">
             소개 파트너 지원
           </ApplyLink>
         </div>
-      </div>
+      </StickyCta>
     </div>
   )
 }

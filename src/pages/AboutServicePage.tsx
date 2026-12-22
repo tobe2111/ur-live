@@ -24,7 +24,6 @@
  *   2026-09-01 승인분을 그대로 옮겼다. 이번 변경은 **배치와 크기**이고 새 주장은 넣지 않는다.
  *   연락·사업자 정보는 `shared/partners-facts`(덱과 대조되는 SSOT) 한 곳에서만 읽는다.
  */
-import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { StoreIcon, PeopleIcon, PinIcon } from '@/components/icons/urdeal-icons'
 import { Megaphone, QrCode, BadgePercent, FileText } from 'lucide-react'
@@ -34,6 +33,7 @@ import { PARTNER_FACTS as F } from '@/shared/partners-facts'
 import { SHOT } from './landing/PhoneShot'
 import { CONSUMER_SURFACE_SEO } from '@/shared/seo/consumer-surfaces'
 import { Line, Reveal, ScrollProgress, loadDelay } from './landing/motion'
+import { StickyCta } from './landing/StickyCta'
 import StickyStory, { type StoryStep } from './landing/StickyStory'
 import { DeviceStage, GiantNumber, PhotoHero, ToneScroll } from './landing/premium'
 
@@ -60,16 +60,6 @@ const STEPS: StoryStep[] = [
 ]
 
 export default function AboutServicePage() {
-  // 📱 2026-11-18 (로그아웃 화면 재검토): 모바일 고정 CTA 가 첫 화면에서 히어로의 같은 버튼과 겹쳐 두 개로 보였고,
-  //   그 아래 '매장 입점 안내' 버튼을 덮었다. 히어로 버튼 줄이 화면에서 벗어난 뒤에만 고정 CTA 를 올린다.
-  const heroCtaRef = useRef<HTMLDivElement>(null)
-  const [heroCtaVisible, setHeroCtaVisible] = useState(true)
-  useEffect(() => {
-    const el = heroCtaRef.current
-    if (!el || typeof IntersectionObserver === 'undefined') { setHeroCtaVisible(false); return }
-    const io = new IntersectionObserver(([e]) => setHeroCtaVisible(e.isIntersecting))
-    io.observe(el); return () => io.disconnect()
-  }, [])
   return (
     <div className="min-h-[100dvh] bg-warm ur-landing-type overflow-x-clip">
       <SEO title={CONSUMER_SURFACE_SEO['/about'].title} description={CONSUMER_SURFACE_SEO['/about'].description} url="/about" />
@@ -104,7 +94,7 @@ export default function AboutServicePage() {
             <p style={loadDelay(320)} className="ur-load mt-5 lg:mt-8 text-[15px] lg:text-[16px] leading-[1.7] text-ink-soft max-w-[32em]">
               서울 서초구 상권 활성화 사업을 수행하고 있어요.
             </p>
-            <div ref={heroCtaRef} style={loadDelay(460)} className="ur-load mt-8 lg:mt-12 flex flex-col sm:flex-row gap-3 max-w-[32rem]">
+            <div data-landing-cta style={loadDelay(460)} className="ur-load mt-8 lg:mt-12 flex flex-col sm:flex-row gap-3 max-w-[32rem]">
               <Link to="/"
                 className="sm:flex-1 h-[52px] lg:h-[58px] rounded-2xl bg-brand text-white flex items-center justify-center gap-2 text-[15px] lg:text-[16px] font-bold active:scale-[0.98] transition-transform">
                 내 주변 딜 보러가기
@@ -237,7 +227,7 @@ export default function AboutServicePage() {
             <p className="mt-8 lg:mt-8 text-[15px] lg:text-[16px] leading-relaxed text-white/70 max-w-[32em] mx-auto">
               가입하면 내 유어샵이 함께 생깁니다. 좋았던 가게를 담아 두면 그대로 소개가 됩니다.
             </p>
-            <div className="mt-12 lg:mt-12 flex flex-col sm:flex-row gap-3 justify-center max-w-[32rem] mx-auto">
+            <div data-landing-cta className="mt-12 lg:mt-12 flex flex-col sm:flex-row gap-3 justify-center max-w-[32rem] mx-auto">
               <Link to="/"
                 className="sm:flex-1 h-[52px] lg:h-[60px] rounded-2xl bg-brand text-white flex items-center justify-center gap-2 text-[15px] lg:text-[16px] font-bold active:scale-[0.98] transition-transform">
                 내 주변 딜 보러가기
@@ -257,13 +247,13 @@ export default function AboutServicePage() {
       </main>
 
       {/* 📱 모바일 고정 CTA. PC 는 상단 헤더 버튼과 각 섹션 CTA 가 담당한다(lg 에서 숨김) */}
-      <div style={heroCtaVisible ? { transform: 'translateY(100%)', pointerEvents: 'none', visibility: 'hidden' } : undefined} className="lg:hidden fixed bottom-0 left-0 right-0 z-30 transition-[transform,visibility] duration-300 bg-white/95 dark:bg-[#1D1F29]/95 backdrop-blur-md border-t border-rule px-4 pt-3 pb-[calc(12px+env(safe-area-inset-bottom))]">
+      <StickyCta>
         <div className="max-w-xl mx-auto">
           <Link to="/" className="flex h-12 rounded-2xl bg-brand text-white items-center justify-center gap-2 text-[15px] font-bold active:scale-[0.98] transition-transform">
             내 주변 딜 보러가기
           </Link>
         </div>
-      </div>
+      </StickyCta>
     </div>
   )
 }
