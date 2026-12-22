@@ -1,8 +1,7 @@
 {
-  "_total": 165,
+  "_total": 163,
   "counts": {
     "src/features/admin/api/admin-influencer-outreach.routes.ts": 1,
-    "src/features/admin/api/admin-kt-alpha/catalog.ts": 1,
     "src/features/admin/api/admin-kt-alpha/categories.ts": 1,
     "src/features/admin/api/admin-kt-alpha/settings.ts": 1,
     "src/features/admin/api/admin-moderation.routes.ts": 2,

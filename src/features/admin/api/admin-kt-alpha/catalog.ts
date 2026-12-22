@@ -49,7 +49,6 @@ export function registerCatalog(r: Hono<{ Bindings: Env }>) {
     try {
       type Body = {
         dry_run?: boolean; limit?: number; offset?: number; brand_code?: string
-        // 🛡️ 2026-05-23: 신규 import 상품에 자동 허위리뷰 시드 (사용자 명령 옵션 B).
       }
       const body = await c.req.json<Body>().catch(() => ({} as Body))
       const dryRun = Boolean(body?.dry_run)

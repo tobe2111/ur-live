@@ -11,10 +11,14 @@
  * 기록 docs/decisions/archive/2026-11-26-platform-auto-reviews.md · 가드 real-social-proof-2026-12-22.test.ts
  */
 
-/** 실제 손님이 쓴, 보이는 후기인가. `alias` 는 `product_reviews` 의 별칭. */
+/**
+ * 실제 손님이 쓴, 보이는 후기인가. `alias` 는 `product_reviews` 의 별칭.
+ * `is_visible = 1` 을 함수로 감싸지 않는다. 감싸면 색인 idx_product_reviews_product(product_id, is_visible, created_at)의
+ * 정렬 몫을 못 써서, 후기 많은 상품은 열 때마다 그 상품 후기를 전부 읽는다.
+ */
 export function realReviewSql(alias = ''): string {
   const a = alias ? `${alias}.` : ''
-  return `COALESCE(${a}is_visible,1) = 1 AND COALESCE(${a}is_generated,0) = 0`
+  return `${a}is_visible = 1 AND COALESCE(${a}is_generated,0) = 0`
 }
 
 /** 상품 하나의 실제 후기 수와 별점. `idExpr` 는 상품 id 를 가리키는 SQL 식(예: `products.id`, `NEW.product_id`, `?`). */

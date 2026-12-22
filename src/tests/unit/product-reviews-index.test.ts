@@ -1,4 +1,5 @@
 import { describe, it, expect } from 'vitest'
+import { realReviewSql } from '@/worker/utils/real-social-proof'
 import { readFileSync } from 'node:fs'
 
 /**
@@ -42,7 +43,9 @@ describe('리뷰 조회 인덱스', () => {
 
   it('🩸 그 형태가 코드에 실재한다 — 인덱스만 있고 쿼리가 다르면 헛돈다', () => {
     const body = code(reviews)
-    expect(body, 'product_id + is_visible 조합').toMatch(/WHERE r?\.?product_id = \? AND r?\.?is_visible = 1/)
+    // 2026-12-22 보이는 후기 조건이 `real-social-proof` 로 모였다. 쿼리가 그 조건을 쓰는지와, 조건이 열을 맨몸으로 비교하는지를 본다.
+    expect(body, 'product_id + 보이는 후기 조합').toMatch(/WHERE r\.product_id = \? AND \$\{realReviewSql\('r'\)\}/)
+    expect(realReviewSql('r'), '색인 열을 함수로 감싸지 않는다').toMatch(/^r\.is_visible = 1 AND /)
     expect(body, '최신순 정렬').toMatch(/ORDER BY r\.created_at DESC/)
   })
 

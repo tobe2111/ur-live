@@ -75,7 +75,7 @@ export default function SectionForm({
           <div>
             <label className={label}>부제 (선택)</label>
             <input value={form.subtitle} onChange={e => setForm({ ...form, subtitle: e.target.value })}
-              className={input} placeholder="이번 주 많이 팔린 순" />
+              className={input} placeholder="동네 가게 이용권을 모았어요" />
           </div>
         </div>
 
