@@ -1,3 +1,4 @@
+import { isPublicCategory } from '../../shared/life-closed'
 /**
  * 🗺️ 2026-11-18 지도 카테고리 칩의 **아이콘 없는** 정의 — `voucher-types.ts` 에서 떼어 냈다.
  *   워커(`worker/utils/map-first-screen.ts`)가 서버 첫 화면 칩 글자를 같은 표로 그리는데, 아이콘 모듈(.tsx)을
@@ -23,7 +24,7 @@ export interface MapVoucherLabel {
 }
 
 /** 칩 정의 — 이름은 홈 탭(`deal-cats.ts`)과 같다(2026-12-22 '뷰티·헬스' → '미용'). 헬스는 미용(beauty)에, 반려·액티비티는 '기타'(etc)에 통합됨. */
-export const MAP_VOUCHER_LABELS: MapVoucherLabel[] = [
+const ALL_MAP_VOUCHER_LABELS: MapVoucherLabel[] = [
   { key: 'all', labelKey: 'map.voucher.all', defaultLabel: '전체' },
   { key: 'meal_voucher', labelKey: 'map.voucher.meal', defaultLabel: '식사' },
   { key: 'beauty_voucher', labelKey: 'map.voucher.beauty', defaultLabel: '미용' },
@@ -31,3 +32,5 @@ export const MAP_VOUCHER_LABELS: MapVoucherLabel[] = [
   { key: 'home_voucher', labelKey: 'map.voucher.home', defaultLabel: '생활' },
   { key: 'etc_voucher', labelKey: 'map.voucher.etc', defaultLabel: '기타' },
 ]
+/** 🚧 생활이 닫힌 동안(`life-closed.ts`) 그 칩을 뺀 목록. 화면과 서버 첫 화면이 이것을 그린다. */
+export const MAP_VOUCHER_LABELS: MapVoucherLabel[] = ALL_MAP_VOUCHER_LABELS.filter((c) => isPublicCategory(c.key))

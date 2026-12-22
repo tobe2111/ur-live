@@ -30,6 +30,8 @@ describe('워커 타입 검사 strict', () => {
     expect(s).toMatch(/from '\.\.\/\.\.\/pages\/restaurant-map\/voucher-labels'/)
     expect(s).toMatch(/from '\.\.\/\.\.\/pages\/restaurant-map\/sheet-geometry'/)
     expect(s).not.toMatch(/voucher-types'|useSheetDrag'/)
-    expect(fs.readFileSync('src/pages/restaurant-map/voucher-labels.ts', 'utf8')).not.toMatch(/^import /m)
+    // 2026-12-23 생활 닫힘 스위치 하나만 허용한다(그 파일도 import 가 없는 순수 모듈).
+    expect(fs.readFileSync('src/pages/restaurant-map/voucher-labels.ts', 'utf8').match(/^import .*/gm)).toEqual(["import { isPublicCategory } from '../../shared/life-closed'"])
+    expect(fs.readFileSync('src/shared/life-closed.ts', 'utf8')).not.toMatch(/^import /m)
   })
 })

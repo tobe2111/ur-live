@@ -5,6 +5,7 @@
  * - 수수료: 플랫폼 설정 (기본 2% — `shared/affiliate-rate.ts`)
  * - 24시간 쿠키 추적 + 부정 방지
  */
+import { publicCategorySql } from '../../../shared/life-closed'
 import { Hono } from 'hono'
 import { requireAuth, requireUser, getCurrentUser } from '@/worker/middleware/auth'
 import { creditAffiliateForOrder, resolveCommissionRate } from '../../../worker/utils/affiliate-credit'
@@ -268,6 +269,7 @@ affiliateRoutes.get('/top-groups', requireUser(), async (c) => {
       LEFT JOIN sellers s ON s.id = p.seller_id
       WHERE p.is_active = 1
         AND p.category IN (${VOUCHER_CATEGORY_SQL_IN})
+        AND ${publicCategorySql('p.category')}
         AND p.group_buy_status = 'active'
         AND p.group_buy_target > 0
       ORDER BY

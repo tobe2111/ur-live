@@ -1,3 +1,4 @@
+import { isPublicCategory } from './life-closed'
 /**
  * 🏨 숙소 목록(`/stays`) 첫 화면 SSOT (2026-10-19 대표 *"모두 개선해줘"*).
  *
@@ -72,7 +73,7 @@ export const STAYS_CHIPS: ReadonlyArray<{ key: string; label: string }> = [
   { key: 'stay_voucher', label: '숙소' },
   { key: 'home_voucher', label: '생활' },
   { key: 'etc_voucher', label: '기타' },
-]
+].filter((c) => isPublicCategory(c.key)) // 🚧 생활 닫힘
 
 /** 아이콘 자리 크기(px) — 서버는 아이콘(SVG)을 안 그리고 **같은 크기의 빈 칸**만 세운다(두 벌 금지). */
 export const STAYS_ICON = { title: 17, chip: 15, quick: 12, filter: 16 } as const

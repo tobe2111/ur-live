@@ -184,7 +184,7 @@ describe('⑤ 화면이 분류기(=상권 키워드 수백 개)를 끌고 오지
 })
 
 describe('⑥ 배선', () => {
-  const routes = stripComments(readCode('src/features/urshorts/api/urshorts.routes.ts'))
+  const routes = stripComments(readCode('src/features/urshorts/api/urshorts.routes.ts')) + readCode('src/features/urshorts/api/urshorts-table.ts')
 
   it('분류를 부르는 자리가 다섯 곳 그대로다', () => {
     // 🩸 처음엔 `>= 4` 로 썼는데 **하나를 지워도 통과했다**(주입 러너가 잡았다).

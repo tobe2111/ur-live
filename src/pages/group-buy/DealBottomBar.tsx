@@ -15,7 +15,7 @@
  * 바에는 금액과 버튼 하나만 둔다. 구매하기를 누르면 아래에서 창이 올라와 **수량 · 딜 사용 · 결제**를
  * 고른다(큰 쇼핑 앱들이 옵션을 다루는 방식). 수량 카드가 본문 한가운데를 차지하던 것을 여기로 옮겼다.
  * ⚠️ 결제 로직은 그대로다 — 창 안의 결제 버튼이 종전과 **같은** `onJoin` 을 같은 조건으로 부른다.
- *   사전 응모·구매 불가는 창을 열지 않는다(종전 동작 그대로).
+ *   사전 응모·판매가 끝났어요는 창을 열지 않는다(종전 동작 그대로).
  */
 import { useFcfsDetail } from '@/features/group-buy/useFcfsDetail'
 import { useEffect, useState } from 'react'
@@ -63,7 +63,7 @@ export default function DealBottomBar({
   setDealUse: (v: number) => void
   canPayWithDeal: boolean
   dealBalance: number
-  /** 장바구니 담기에 쓴다. 사전 응모(prelaunch)나 구매 불가 상태에선 버튼이 안 뜬다. */
+  /** 장바구니 담기에 쓴다. 사전 응모(prelaunch)나 판매가 끝났어요 상태에선 버튼이 안 뜬다. */
   productId: number
   onJoin: (withDeal?: boolean) => void
   /** 👤 2026-10-18: 주인이면 바가 [구매하기] 대신 [관리하기] 를 낸다 — 누르면 혼나는 버튼을 안 보인다. */
@@ -73,7 +73,7 @@ export default function DealBottomBar({
   summary?: { name?: string | null; store?: string | null; image?: string | null }
 }) {
   const [open, setOpen] = useState(false)
-  // 🧾 닫을 때 내려가는 길 — 배경을 눌러 닫을 때만. 구매 불가로 바뀌면(아래 effect) 종전처럼 바로 닫는다.
+  // 🧾 닫을 때 내려가는 길 — 배경을 눌러 닫을 때만. 판매가 끝났어요로 바뀌면(아래 effect) 종전처럼 바로 닫는다.
   const [closing, setClosing] = useState(false)
   const requestClose = () => {
     let reduce = false
@@ -119,7 +119,7 @@ export default function DealBottomBar({
             disabled={raffle ? !ctaOn || fcfs.busy : (!isJoinable && !isPrelaunch) || joining}
             aria-haspopup={raffle || isPrelaunch ? undefined : 'dialog'}
           >
-            {raffle ? fcfs.ctaLabel : joining ? <span className="ur-pay-busy"><span className="ur-pay-spin" aria-hidden="true" />처리 중…</span> : isPrelaunch ? '사전 응모하기' : !isJoinable ? '구매 불가' : verb}
+            {raffle ? fcfs.ctaLabel : joining ? <span className="ur-pay-busy"><span className="ur-pay-spin" aria-hidden="true" />처리 중…</span> : isPrelaunch ? '사전 응모하기' : !isJoinable ? '판매가 끝났어요' : verb}
           </BuyBarCta>
         </div>
         )}
@@ -183,7 +183,7 @@ export default function DealBottomBar({
           <button
             onClick={() => onJoin()}
             disabled={!isJoinable || joining}
-            aria-label={isJoinable ? payLabel : '구매 불가'}
+            aria-label={isJoinable ? payLabel : '판매가 끝났어요'}
             className="w-full h-[52px] border-0 rounded-xl text-[16px] font-semibold flex items-center justify-center gap-2"
             style={{ background: buyable ? 'var(--gbd-cta-bg)' : 'var(--gbd-sub2)', color: 'var(--gbd-cta-fg)', cursor: buyable ? 'pointer' : 'default' }}
           >

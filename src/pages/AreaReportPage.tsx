@@ -13,14 +13,16 @@ import { resolveConsumerSurfaceSeo } from '@/shared/seo/consumer-surfaces'
 import BrandLoader from '@/components/brand/BrandLoader'
 import { formatNumber } from '@/utils/format'
 
-interface CatRow { k: string; active_n: number; opened_90d: number; closed_90d: number }
+interface CatRow { k: string; opened_90d: number }
 interface Recent { biz_name: string; category: string | null; uptae: string | null; addr_road: string | null; apv_perm_ymd: string | null }
 interface Resp {
   success: boolean; region?: string
-  totals?: { active_n: number; opened_90d: number; closed_90d: number }
+  totals?: { opened_90d: number }
   byCategory?: CatRow[]; recent?: Recent[]; regions: Array<{ k: string; n: number }>
 }
 
+/** 인허가 업종 이름 → 손님이 쓰는 말. */
+const KIND_LABEL: Record<string, string> = { 일반음식점: '식당', 휴게음식점: '카페·간식', 미용업: '미용' }
 const fmtYmd = (y: string | null) => y && y.length === 8 ? `${y.slice(0, 4)}.${y.slice(4, 6)}.${y.slice(6, 8)}` : ''
 
 export default function AreaReportPage() {
@@ -52,7 +54,7 @@ export default function AreaReportPage() {
       <SEO title={seo?.title ?? '우리 동네 상권 리포트'} description={seo?.description ?? ''} url={path} noindex={seo?.noindex} />
       <div className="ur-content-medium px-5 lg:px-8 py-6">
         <h1 className="text-[16px] lg:text-[20px] font-semibold text-gray-900 dark:text-white">{region ? `${region} 상권 리포트` : '우리 동네 상권 리포트'}</h1>
-        <p className="mt-1 text-[15px] text-gray-500 dark:text-gray-400">공공 인허가 데이터 기반입니다. 업종별 영업 현황과 최근 90일 개업·폐업 흐름을 무료로 확인하세요.</p>
+        <p className="mt-1 text-[15px] text-gray-500 dark:text-gray-400">최근 90일 동안 새로 문을 연 식당·카페·미용 가게를 지역별로 보여 드립니다. 공공 인허가 데이터 기반이고 무료입니다.</p>
 
         {/* 지역 선택 칩 */}
         {(data?.regions?.length || 0) > 0 && (
@@ -69,48 +71,21 @@ export default function AreaReportPage() {
         {loading ? (
           <div className="py-16 flex justify-center"><BrandLoader /></div>
         ) : !region ? (
-          <p className="mt-8 text-[15px] text-gray-500 dark:text-gray-400">위에서 지역을 선택하면 업종별 리포트가 열립니다.</p>
+          <p className="mt-8 text-[15px] text-gray-500 dark:text-gray-400">위에서 지역을 고르면 새로 연 가게가 나옵니다.</p>
         ) : !data?.byCategory?.length ? (
-          <div className="py-16 text-center text-gray-400 dark:text-gray-500 text-[15px]">이 지역 데이터가 아직 준비 중입니다.</div>
+          <div className="py-16 text-center text-gray-400 dark:text-gray-500 text-[15px]">최근 90일 안에 새로 연 가게가 아직 없어요.</div>
         ) : (
           <>
-            {/* 요약 */}
-            <div className="mt-5 grid grid-cols-3 gap-3">
-              {[
-                { label: '영업 중', v: data.totals?.active_n || 0, cls: 'text-gray-900 dark:text-white' },
-                { label: '90일 개업', v: data.totals?.opened_90d || 0, cls: 'text-tone-bad' },
-                { label: '90일 폐업', v: data.totals?.closed_90d || 0, cls: 'text-gray-400 dark:text-gray-500' },
-              ].map(s => (
-                <div key={s.label} className="rounded-xl border border-gray-100 dark:border-[#1A1A1A] bg-white dark:bg-[#121212] p-4 text-center">
-                  <div className={`text-[24px] font-bold ${s.cls}`}>{formatNumber(s.v)}</div>
-                  <div className="text-[12px] text-gray-500 dark:text-gray-400 mt-1">{s.label}</div>
+            {/* 요약: 말할 수 있는 숫자 하나(새로 연 곳). 영업 중·폐업 수는 수집이 일부라 뺐다(2026-12-23). */}
+            <p className="mt-8 text-[20px] font-bold text-ink">최근 90일, 새로 연 가게 <span className="text-brand-text tabular-nums">{formatNumber(data.totals?.opened_90d || 0)}곳</span></p>
+            <dl className="mt-3 divide-y divide-rule">
+              {data.byCategory.map(r => (
+                <div key={r.k} className="flex items-center justify-between py-3 text-[15px]">
+                  <dt className="text-ink">{KIND_LABEL[r.k] ?? r.k}</dt>
+                  <dd className="font-medium text-ink tabular-nums">{formatNumber(r.opened_90d)}곳</dd>
                 </div>
               ))}
-            </div>
-
-            {/* 업종별 표 */}
-            <div className="mt-5 rounded-xl border border-gray-100 dark:border-[#1A1A1A] overflow-x-auto">
-              <table className="min-w-full text-[15px]">
-                <thead>
-                  <tr className="text-left text-gray-500 dark:text-gray-400 border-b border-gray-100 dark:border-[#1A1A1A]">
-                    <th className="px-4 py-2 font-medium">업종</th>
-                    <th className="px-4 py-2 font-medium text-right">영업 중</th>
-                    <th className="px-4 py-2 font-medium text-right">90일 개업</th>
-                    <th className="px-4 py-2 font-medium text-right">90일 폐업</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {data.byCategory.map(r => (
-                    <tr key={r.k} className="border-b border-gray-50 dark:border-[#151515]">
-                      <td className="px-4 py-2 text-gray-900 dark:text-white">{r.k}</td>
-                      <td className="px-4 py-2 text-right text-gray-700 dark:text-gray-200">{formatNumber(r.active_n)}</td>
-                      <td className="px-4 py-2 text-right text-rose-600 dark:text-rose-400">{r.opened_90d > 0 ? `+${formatNumber(r.opened_90d)}` : '—'}</td>
-                      <td className="px-4 py-2 text-right text-gray-400 dark:text-gray-500">{r.closed_90d > 0 ? `-${formatNumber(r.closed_90d)}` : '—'}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
+            </dl>
 
             {/* 최근 개업 */}
             {(data.recent?.length || 0) > 0 && (
@@ -129,7 +104,7 @@ export default function AreaReportPage() {
 
             {/* CTA */}
             <div className="mt-8 rounded-2xl border border-gray-100 dark:border-[#1A1A1A] bg-gray-50 dark:bg-[#121212] p-5 text-center">
-              <p className="text-[15px] font-medium text-gray-900 dark:text-white">경쟁이 이렇게 빠르게 움직입니다 — 우리 가게를 동네에 먼저 노출하세요.</p>
+              <p className="text-[15px] font-medium text-gray-900 dark:text-white">새 가게가 계속 생깁니다. 우리 가게를 동네에 먼저 알리세요.</p>
               <p className="mt-1 text-[12px] text-gray-500 dark:text-gray-400">유어딜 입점은 입점비·고정비 없이, 팔릴 때만 수수료.</p>
               {/* 🚪 2026-08-31: 상권 리포트를 다 본 직후는 전환이 제일 강한 순간이다. 그런데 `/partners`
                   직행이라 **이미 입점한 사장님**도 처음 오는 사람용 소개 페이지로 보내졌다.
@@ -139,7 +114,7 @@ export default function AreaReportPage() {
           </>
         )}
 
-        <p className="mt-8 text-[12px] text-gray-400 dark:text-gray-500">출처는 지방행정 인허가 공공데이터입니다. 수치는 수집 범위 내 집계이며 실제 전수와 다를 수 있습니다.</p>
+        <p className="mt-8 text-[12px] text-gray-400 dark:text-gray-500">출처는 지방행정 인허가 공공데이터입니다. 모은 범위 안의 집계라 실제보다 적을 수 있습니다.</p>
       </div>
     </div>
   )

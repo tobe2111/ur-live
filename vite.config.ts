@@ -400,6 +400,7 @@ export default defineConfig({
           if (id.includes('/src/shared/config/') || id.includes('/src/shared/utils/')) return 'app-shared'
           if (id.includes('/src/shared/feature-flags')) return 'app-shared'
           if (id.includes('/src/shared/category-palette')) return 'app-shared' // 🏠 2026-10-25 엔트리가 쓰는 색 표 — 생활 그림 봉투로 끌려가 첫 화면 청크가 하나 늘었다
+          if (id.includes('/src/shared/life-closed')) return 'app-shared' // 🚧 2026-12-23 생활 스위치(한 줄짜리) — 지도·지역·숙소도 읽게 되자 lz-common ↔ lz-home-homePc 순환이 났다
           // 공유 타입/상수: 런타임 코드 없이 타입 + 상수 → 별도 캐싱
           if (id.includes('/src/shared/constants/') || id.includes('/src/shared/types/')) return 'app-constants'
           // 레이아웃 컴포넌트: BottomNav, DesktopTopNav, DesktopLiveSidebar 등
