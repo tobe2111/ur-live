@@ -14,7 +14,7 @@
  */
 import { describe, it, expect } from 'vitest'
 import { readFileSync, readdirSync } from 'node:fs'
-import { isBlockedPhotoUrl } from '../../worker/utils/demo-photo-set'
+import { isBlockedPhotoUrl } from '../../worker/utils/blocked-photo-hosts'
 import { PRODUCT_DETAIL_FIELDS } from '../../shared/db/product-columns'
 import { stripComments } from '../helpers/source-text'
 
@@ -75,8 +75,6 @@ describe('② 카테고리를 고르면 그 카테고리만 보인다 (PC 홈)',
 })
 
 describe('③ 데모 사진 — 그 매장이라는 근거가 없으면 안 쓴다', () => {
-  const photo = code('src/worker/utils/demo-photo-set.ts')
-
   it('🔴 언론사·스톡 출처는 하드 배제된다 (저작권)', () => {
     // 실사고: "경포파도네 풀빌라" 커버가 연합뉴스 워터마크 파도 사진이었다.
     expect(isBlockedPhotoUrl('https://img.yna.co.kr/photo/ap/2026/01/02/x.jpg')).toBe(true)
@@ -91,29 +89,10 @@ describe('③ 데모 사진 — 그 매장이라는 근거가 없으면 안 쓴�
     expect(isBlockedPhotoUrl('')).toBe(true)
   })
 
-  it('🔴 업종·지역 일반검색 폴백이 제거돼 있다', () => {
-    // 그 매장과 아무 관계 없는 사진을 "그 매장 대표사진" 자리에 앉히던 경로.
-    expect(photo, 'fetchNaverImageUrl(일반검색) 이 되살아났다').not.toContain('fetchNaverImageUrl(')
-  })
-
-  it('지도 대표사진 경로(①②)는 유지된다 — 근거 있는 사진까지 없애면 안 된다', () => {
-    // 2026-10-26: 지도 경로는 "업체가 올린 사진" 둘로 좁혀졌다(네이버 업체사진 탭 → 카카오 업체 사진).
-    expect(photo).toContain('fetchKakaoPlacePhotos')
-    expect(photo).toContain('fetchNaverPlaceBusinessPhotos')
-  })
-
-  it('기존 데모에도 적용되도록 재조정 버전이 올라가 있다', () => {
-    // 버전을 안 올리면 새 규칙이 **앞으로 만들 데모에만** 걸린다(이미 박힌 332장은 그대로).
-    const rehost = code('src/worker/cron/demo-image-rehost.ts')
-    const m = rehost.match(/DEMO_COND_V\s*=\s*'(\d+)'/)
-    expect(m, 'DEMO_COND_V 를 못 읽었다').toBeTruthy()
-    expect(Number(m![1]), '사진 규칙을 바꿨으면 버전을 올려야 전량 재적용된다').toBeGreaterThanOrEqual(4)
-  })
-
-  it('정비 대상이 좁은 접두사로 되돌아가지 않는다', () => {
-    const rehost = code('src/worker/cron/demo-image-rehost.ts')
-    expect(rehost, "demo-deal-/demo-stay- 로 좁히면 새 데모 종류가 또 누락된다(2026-08-03 사고)")
-      .not.toContain('demo-deal-%')
+  // 2026-12-22 가게 사진 수집은 걷어냈다. 시범 상품 사진은 demo-own-photos-2026-12-22.test.ts 가 지킨다.
+  it('사진 교체 대상이 좁은 접두사로 되돌아가지 않는다', () => {
+    expect(code('src/worker/utils/demo-own-photos.ts'), "demo-deal-/demo-stay- 로 좁히면 새 데모 종류가 또 누락된다(2026-08-03 사고)")
+      .not.toMatch(/demo-(deal|stay)-%/)
   })
 })
 
@@ -122,35 +101,15 @@ describe('③-b 사진을 못 구한 데모는 **매대에 올리지 않는다**
   //   나쁜 사진을 안 쓰는 것만으로는 부족했다 — 사진 0장인 상품이 그대로 목록에 남으면
   //   89,000원짜리 숙박권이 회색 더미로 걸린다. 그것도 같은 종류의 거짓말이다.
 
-  it('🔴 숙소 시드: 사진 0장이면 생성을 건너뛴다 (picsum 폴백 금지)', () => {
+  it('🔴 숙소 시드: picsum 폴백 금지', () => {
     const stays = code('src/features/admin/api/admin-stays.routes.ts')
-    // 2026-10-27: 0장 → "3장 미만" 으로 강화(발행 때 사진 3장 보장). 0장도 당연히 건너뛴다.
-    expect(stays, '사진 없으면 continue 해야 한다').toMatch(/imgs\.length < DEMO_MIN_PHOTOS.*continue/)
     expect(stays, 'picsum 더미로 채워 올리던 폴백이 되살아났다')
       .not.toMatch(/picsum\.photos\/seed\/\$\{slug\}/)
   })
 
   it('🔴 동네딜 시드: 사진 0장이면 생성을 건너뛴다', () => {
     const prod = code('src/features/admin/api/admin-products.routes.ts')
-    // 2026-10-27: 0장 → "3장 미만" 으로 강화(발행 때 사진 3장 보장).
-    expect(prod).toMatch(/resolvedImgSets\[i\]\.length < DEMO_MIN_PHOTOS.*continue/)
-  })
-
-  it('정비 회차가 사진 없는 기존 데모를 내린다 — 삭제가 아니라 is_active=0(가역)', () => {
-    const rehost = code('src/worker/cron/demo-image-rehost.ts')
-    expect(rehost).toContain('demo_hidden_no_photo')
-    expect(rehost, '삭제가 아니라 비활성이어야 되돌릴 수 있다').toMatch(/UPDATE products SET is_active = 0/)
-  })
-
-  it('사진이 다시 잡히면 자동 복귀한다 (사람이 켜 주길 기다리지 않는다)', () => {
-    const rehost = code('src/worker/cron/demo-image-rehost.ts')
-    expect(rehost).toMatch(/demo_hidden_no_photo === '1'[\s\S]{0,200}is_active = 1/)
-  })
-
-  it('멀쩡한 커버를 가진 데모는 끌어내리지 않는다', () => {
-    // 이번 회차에 사진을 못 구했다고 예전에 확보한 실사진까지 버리면 과잉 대응이다.
-    const rehost = code('src/worker/cron/demo-image-rehost.ts')
-    expect(rehost).toContain('hasUsableCover')
+    expect(prod).toMatch(/if \(!photos\.length\) \{ skippedNoPhoto\+\+; continue; \}/)
   })
 })
 

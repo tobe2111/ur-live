@@ -28,6 +28,7 @@
  */
 import { describe, it, expect } from 'vitest'
 import { readCode, stripImports } from '../helpers/source-text'
+import { fcfsRank } from '@/shared/fcfs-rank'
 import { toPublicProductRows, isDemoSlug, DEMO_SLUG_PREFIX } from '@/shared/constants/demo-products'
 import { PRODUCT_DETAIL_FIELDS } from '@/shared/db/product-columns'
 
@@ -53,8 +54,8 @@ describe('① 지우는 함수를 실제로 돌려서 잰다 (문자열 검사 �
     expect('is_demo' in row).toBe(false)
     // 상위노출 제외는 **이름을 바꿔** 살아 있어야 한다 — 아예 사라지면 클라 boost 가 데모를 끌어올린다.
     expect((row.fcfs as { boost?: boolean }).boost, '상위노출 제외 신호가 사라졌다').toBe(false)
-    // 나머지 fcfs 값은 byte-불변
-    expect(row.fcfs).toMatchObject({ enabled: true, spots: 3, appliedDisplay: 15, prelaunch: false })
+    // 🔔 2026-12-22: 뽑지 않는 상품이라 정원·응모 수는 비운다. 결제로 열리지 않게 enabled 는 남는다.
+    expect(row.fcfs).toMatchObject({ enabled: true, spots: 0, appliedDisplay: 0, deadline: null, alert: true, prelaunch: false })
     expect(row.id).toBe(2914)
     expect(row.restaurant_name).toBe('자가만족')
   })
@@ -135,7 +136,8 @@ describe('④ 소비자 화면에 데모만 다른 문구가 없다', () => {
 describe('⑤ 지도 boost 가 중립 이름을 쓰고, 그 판정이 실제로 돈다', () => {
   it('demo 가 아니라 boost 로 제외한다', () => {
     expect(/\.demo\b|is_demo/.test(mapPage), '지도가 아직 데모 플래그를 읽는다').toBe(false)
-    expect(mapPage, '상위노출 제외 판정이 사라졌다').toMatch(/f\.boost !== false/)
+    expect(mapPage, '상위노출 제외 판정이 사라졌다').toMatch(/fcfsRank\(fcfsMap\.get\(id\)\)/)
+    expect([fcfsRank({ boost: true }), fcfsRank(undefined), fcfsRank({ boost: false })]).toEqual([1, 0, -1])
   })
 
   it('그 판정이 정렬에 쓰인다 — 계산만 하고 버리면 데모가 위로 올라온다', () => {

@@ -11,40 +11,21 @@ import { join } from 'node:path'
  *   ② recondition 의 keepOld(옛 커버 유지)가 차단 검사를 안 했다
  *   ③ 이관 경로가 차단 URL 을 그대로 R2 로 옮겨 세탁을 계속 만들 수 있었다
  *
- * ⚠️ 이 테스트가 못 막는 것: 이미 세탁돼 /api/media/… 가 된 과거분은 코드로 판정 불가 —
- *   그건 DEMO_COND_V=5 재조정(demo-stay 는 근거 사진 필수, 없으면 내림)이 데이터에서 수렴시킨다.
- *   여기서는 "구멍 세 개가 다시 열리지 않는가"만 소스로 고정한다.
+ * 2026-12-22 ①②는 원인째 사라졌다: 시범 상품은 우리 사진만 쓴다(demo-own-photos-2026-12-22.test.ts).
+ *   여기서는 ③ 이관 경로만 소스로 고정한다.
  */
 
 const cron = readFileSync(join(process.cwd(), 'src/worker/cron/demo-image-rehost.ts'), 'utf8')
 
 describe('데모 이미지 출처 불변식 (demo-image-rehost)', () => {
-  it('② 옛 커버 유지(keepOld) 경로가 없다 — 커버는 언제나 이번에 확보한 지도 등록 사진 (2026-10-25)', () => {
-    // 종전 keepOld 는 차단 검사·demo-stay 제외를 차례로 덧댔지만, R2 로 이관된 옛 커버는 출처를 알 수 없어
-    // 블로그 사진이 그 경로로 계속 살아남았다. 경로 자체를 없앴다 ⇒ 되살아나면 빨간불.
-    expect(cron).not.toMatch(/const keepOld\b/)
-    expect(cron).toMatch(/const cover = imgs\[0\]/)
-  })
-
   it('③ 이관(rehost)은 차단 출처 URL 을 R2 로 세탁하지 않는다 — 두 경로 모두', () => {
-    // rehostImageToR2 호출 앞에 isBlockedPhotoUrl 게이트가 있어야 한다. 호출은 3곳
-    // (bulk 1 + cron 스테이지② 1 + heal 재획득 경로는 fetchDemoPhotos 산출이라 이미 필터됨).
+    // rehostImageToR2 호출 앞에 isBlockedPhotoUrl 게이트가 있어야 한다. 호출은 2곳
+    // (bulk 1 + cron 스테이지② 1).
     const bulk = cron.match(/demo-bulk-rehost/g) ?? []
     expect(bulk.length).toBeGreaterThan(0)
     const bulkBlock = cron.match(/const fetched = await Promise\.all[\s\S]{0,600}?demo-bulk-rehost/)?.[0] ?? ''
     expect(bulkBlock).toMatch(/isBlockedPhotoUrl/)
     const stage2 = cron.match(/for \(const u of externals\) \{[\s\S]{0,600}?demo-image-rehost/)?.[0] ?? ''
     expect(stage2).toMatch(/isBlockedPhotoUrl\(u\)/)
-  })
-
-  it('시도 카운터는 버전별로 리셋된다 (버전 bump 가 문제 행에서 무효가 되지 않게)', () => {
-    expect(cron).toMatch(/demo_cond_try_v === COND_V \? Number\(meta\.demo_cond_tries/)
-    expect(cron).toMatch(/demo_cond_try_v: COND_V/)
-  })
-
-  it('시도 소진(포기) 시에도 차단 출처 커버는 내려간다', () => {
-    const giveUp = cron.match(/tries >= MAX_TRIES\) \{[\s\S]{0,1400}?continue\s*\}/)?.[0] ?? ''
-    expect(giveUp).toMatch(/isBlockedPhotoUrl\(row\.image_url/)
-    expect(giveUp).toMatch(/SET is_active = 0/)
   })
 })

@@ -86,8 +86,8 @@ describe('실제 가게 정보 가리기', () => {
 })
 
 describe('배선', () => {
-  it('매시간 회차, 새로 만들 때, 다른 가게로 바꿀 때 가린다', () => {
-    for (const p of ['src/worker/cron/demo-image-rehost.ts', 'src/worker/cron/demo-store-swap.ts', 'src/features/admin/api/admin-products.routes.ts', 'src/features/admin/api/admin-stays.routes.ts'])
+  it('매시간 회차와 새로 만들 때 가린다', () => {
+    for (const p of ['src/worker/cron/demo-image-rehost.ts', 'src/features/admin/api/admin-products.routes.ts', 'src/features/admin/api/admin-stays.routes.ts'])
       expect(code(p), p).toMatch(/await hideDemoStores\(DB/)
   })
   it('사진 수리가 전화번호를 다시 채워 넣지 않는다', () => {
