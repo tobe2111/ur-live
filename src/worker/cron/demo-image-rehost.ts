@@ -428,8 +428,7 @@ export async function handleDemoImageRehost(env: Env): Promise<{ reconditioned: 
   const storesHidden = await hideDemoStores(DB).catch(() => 0)
   // ① 재조정 — R2 버킷 유무와 무관(외부 URL 저장도 표시엔 유효, ②가 이후 영구화). fail-soft.
   const rc = await reconditionDemos(env).catch(() => ({ reconditioned: 0, skipped: 0, hiddenNoPhoto: 0, revived: 0, swapped: 0 }))
-  const result: { reconditioned: number; migrated: number; images: number; done: number; swapped?: number; galleryFixed?: number; galleryDeduped?: number; photoShort?: number; descWritten?: number; storesHidden?: number; skipped?: string } =
-    { reconditioned: rc.reconditioned, migrated: 0, images: 0, done: 0 }
+  const result: Awaited<ReturnType<typeof handleDemoImageRehost>> = { reconditioned: rc.reconditioned, migrated: 0, images: 0, done: 0 }
   if (storesHidden) result.storesHidden = storesHidden
   if (rc.swapped) result.swapped = rc.swapped  // 🔁 다른 매장으로 옮긴 데모 수(2026-10-27)
   // 🩹 갤러리 첫 칸 정합 — R2 무관(DB 작업)이라 조기반환보다 앞에(아래 두면 바인딩 없는 배포에서 영영 안 돈다).

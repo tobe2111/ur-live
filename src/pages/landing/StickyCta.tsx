@@ -20,7 +20,7 @@ export function StickyCta({ children }: { children: ReactNode }) {
     return () => io.disconnect()
   }, [])
   return (
-    <div data-shown={shown} className="lg:hidden fixed bottom-0 left-0 right-0 z-30 bg-white/95 dark:bg-[#1D1F29]/95 backdrop-blur-md border-t border-rule px-4 pt-3 pb-[calc(12px+env(safe-area-inset-bottom))] transition-[transform,visibility] duration-200 motion-reduce:transition-none data-[shown=false]:translate-y-full data-[shown=false]:invisible">
+    <div data-shown={shown} className="lg:hidden fixed bottom-0 left-0 right-0 z-30 bg-white/95 dark:bg-surface backdrop-blur-md border-t border-rule px-4 pt-3 pb-[calc(12px+env(safe-area-inset-bottom))] transition-[transform,visibility] duration-200 motion-reduce:transition-none data-[shown=false]:translate-y-full data-[shown=false]:invisible">
       {children}
     </div>
   )

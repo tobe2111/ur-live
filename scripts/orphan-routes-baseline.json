@@ -1,5 +1,6 @@
 {
   "orphans": [
+    "/admin/reviews",
     "/auth/kakao/callback",
     "/auth/kakao/consent/callback",
     "/fail",
@@ -7,7 +8,6 @@
     "/mypage/wishlist",
     "/seller/consignment",
     "/seller/forgot-password",
-    "/seller/reset-password",
     "/seller/signup",
     "/seller/tier",
     "/seller/tiktok-callback",
