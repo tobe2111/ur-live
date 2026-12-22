@@ -573,6 +573,10 @@ export default defineConfig({
           if (id.endsWith('vite/preload-helper.js')) return 'app-shared' // 라이브러리 아님(Vite 내부 도우미) — includes 로 쓰면 surface-chunks 시험이 라이브러리 봉투로 오인한다
           // 🚪 2026-10-15: 하단 탭 미리받기는 App 이 마운트 뒤 **동적으로** 부른다 — 부팅 봉투(app-utils)에 넣지 않는다.
           if (id.includes('/src/lib/tab-warm')) return 'app-tab-warm'
+          // 📮 2026-12-22 거절된 요청을 적는 본체 — 실패했을 때만 받는다. catch-all 로 가면 모든 첫 화면이 진다(예산 검사가 잡았다).
+          if (id.includes('/src/lib/api-failure-report')) return 'app-failure-report'
+          // 🎬 2026-12-22 main.tsx 가 load 뒤에만 `import()` 하는 효과 둘 — catch-all 때문에 첫 화면 봉투(app-utils)에 실려 있었다.
+          if (/\/src\/lib\/(?:press-ripple|hover-marquee)\./.test(id)) return 'app-late-motion'
           // 🎬 2026-11-02 [UNLOCK_LOADING] 목록 → 상세 화면 전환(대표 "셋 다 해줘" — 공용 묶음 줄이기): 카드가 보이거나 닿을 때 **동적으로** 받는다.
           //   `/src/lib/` catch-all 로 가면 app-utils/lz-common 에 실려 카드 없는 화면까지 받는다(빌드 실측 — 동적 import 만으로는 안 갈라졌다).
           if (id.includes('/src/lib/deal-view-transition')) return 'app-deal-vt'
