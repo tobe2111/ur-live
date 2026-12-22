@@ -132,7 +132,7 @@ export function AgencyStaffPanel({ staff, canManage, onChanged, bare = false, so
       ) : canManage ? (
         <form onSubmit={invite} className="mt-4 rounded-2xl bg-white dark:bg-[#1D1F29] p-6 shadow-lift">
           <p className="text-[15px] font-medium text-gray-900 dark:text-white">직원 초대</p>
-          <p className="mt-1 text-[13px] text-gray-500 dark:text-gray-400">초대 메일의 버튼을 누르면 이름과 비밀번호를 정하고 바로 합류해요. 링크는 7일 동안 쓸 수 있어요.</p>
+          <p className="mt-1 text-[13px] text-gray-500 dark:text-gray-400">초대 메일의 링크는 7일 동안 쓸 수 있어요.</p>
           <div className="mt-5 flex flex-col gap-3 sm:flex-row">
             <input type="email" required value={email} onChange={(e) => setEmail(e.target.value)} disabled={busy}
               placeholder="직원 업무용 이메일" aria-label="직원 이메일" className={`${panelInputCls} sm:flex-1`} />
@@ -146,7 +146,7 @@ export function AgencyStaffPanel({ staff, canManage, onChanged, bare = false, so
             </button>
           </div>
           {error && <p role="alert" className="mt-3 text-[13px] text-tone-bad">{error}</p>}
-          <p className="mt-3 text-[12px] text-gray-500 dark:text-gray-400">관리자는 정산·직원 관리까지, 직원은 매장 운영만 할 수 있어요. 직원이 들어갈 매장은 [매장 배정]에서 고를 수 있어요.</p>
+          <p className="mt-3 text-[12px] text-gray-500 dark:text-gray-400">관리자는 정산·직원 관리까지, 직원은 매장 운영만 할 수 있어요.</p>
         </form>
       ) : (
         <p className="mt-3 text-[13px] text-gray-500 dark:text-gray-400">직원 초대와 내보내기는 관리자만 할 수 있어요.</p>

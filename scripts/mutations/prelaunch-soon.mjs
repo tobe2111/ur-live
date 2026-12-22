@@ -45,14 +45,12 @@ export default [
       '레포 룰은 `intParam` 경유다.',
   },
   {
-    name: '푸터에서 오픈 예정 링크를 뺀다(있어도 아무도 못 찾는다)',
-    file: 'src/components/main/SiteFooter.tsx',
-    find: '<a href="/soon" className={colLink}>오픈 예정</a>',
-    replace: '',
+    name: '맨 아래 메뉴에 오픈 예정 링크를 되살린다',
+    file: 'src/worker/utils/home-footer-noscript.ts',
+    find: "{ href: '/faq'",
+    replace: "{ href: '/soon', label: '오픈 예정' }, { href: '/faq'",
     test: 'src/tests/unit/prelaunch-soon-2026-09-24.test.ts',
-    why:
-      '대표 요구는 "페이지가 있었으면" 이지만, 들어갈 길이 없으면 없는 것과 같다. ' +
-      '푸터는 프리렌더된 홈에 포함돼 검색엔진도 발견한다.',
+    why: '대표가 2026-12-22 빼라고 한 링크다.',
   },
   {
     name: '빈 목록을 막다른 골목으로 만든다',
@@ -76,13 +74,11 @@ export default [
   },
   {
     name: '보내지도 않는 오픈 알림을 화면이 약속한다',
-    file: 'src/pages/SoonPage.tsx',
-    find: '아직 문을 열지 않은 매장이에요. 사전 응모를 받는 곳은 카드를 눌러 지금 응모할 수 있어요.',
-    replace: '아직 열지 않은 매장이에요. 지금 응모해 두면 오픈할 때 알려드려요.',
+    file: 'src/worker/scheduled.ts',
+    find: "slotCron('25 * * * *')('open-alert-notify'",
+    replace: "slotCron('25 * * * *')('open-alert-off'",
     test: 'src/tests/unit/prelaunch-soon-2026-09-24.test.ts',
-    why:
-      '초판 문구가 실제로 이랬다. 오픈 시점 알림을 보내는 코드는 없다 — `prelaunch` 는 표시 플래그다. ' +
-      '못 지킬 약속은 빈 화면보다 나쁘다.',
+    why: '화면은 "이용권이 열릴 때 알려드려요" 라고 약속하는데 보내는 회차가 없다. 못 지킬 약속은 빈 화면보다 나쁘다.',
   },
   {
     name: '피드 필터에 prelaunch 를 얹어 별도 경로의 근거를 지운다',

@@ -41,18 +41,18 @@ export default [
     /* 🔧 2026-09-30 재조준: 디스플레이 7 rung 이행 + 사다리 정리로 `30/38/46/52` → `28/40/48`
        (xl 이 lg 와 같은 rung 이 되어 잉여였다). 지키려던 것은 그대로 — PC 에서 제목이 커지는가. */
     // 🔧 2026-11-01 재조준: 고급화 첫 화면 제목이 40/48/76 이 됐다 — PC 단계(lg)를 통째로 뺀다.
-    find: `text-[40px] sm:text-[48px] lg:text-[76px] leading-[1.14]`,
-    replace: `text-[40px] sm:text-[48px] leading-[1.14]`,
+    find: `text-[28px] sm:text-[40px] lg:text-[48px] leading-[1.22]`,
+    replace: `text-[28px] sm:text-[40px] leading-[1.22]`,
     test: T,
     why:
       '대표가 `/partners` 1차를 보고 지적한 것이 정확히 이것이다 — 1440 에서도 제목이 폰 크기라 ' +
       '"넓어진 모바일" 로 보였다. 단계가 통째로 빠져도 에러가 안 나고 레이아웃도 안 깨진다.',
   },
   {
-    name: '🧭 /creators 모바일 고정 바가 PC 본문 위에 남는다',
-    file: 'src/pages/CreatorsPage.tsx',
-    find: `      <div className="lg:hidden fixed bottom-0`,
-    replace: `      <div className="fixed bottom-0`,
+    name: '🧭 폰 하단 고정 바가 PC 본문 위에 남는다',
+    file: 'src/pages/landing/StickyCta.tsx',
+    find: `className="lg:hidden fixed bottom-0`,
+    replace: `className="fixed bottom-0`,
     test: T,
     why: 'PC 에서 화면 하단을 가로지르는 폰 바가 본문을 덮는다. 상단 헤더 CTA 와 중복이기도 하다.',
   },

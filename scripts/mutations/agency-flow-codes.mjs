@@ -60,7 +60,7 @@ export default [
   {
     name: '🔑협업코드 인플루언서 수락 경로가 다시 인플 제안만 받는다 (매장 제안이 영원히 대기)',
     file: 'src/features/group-buy/api/marketing/collab-codes.ts',
-    find: "        WHERE id = ? AND influencer_id = ? AND status = 'proposed' AND proposed_by IN ('seller','code')",
+    find: "        WHERE id = ? AND influencer_id = ? AND status = 'proposed' AND proposed_by = 'seller'",
     replace: "        WHERE id = ? AND influencer_id = ? AND status = 'proposed' AND proposed_by = 'influencer'",
     test: TEST,
     why: '이 PR 이 메운 구멍 그 자체 — 매장이 제안한 조건 없는 딜을 수락할 엔드포인트가 0 이었다.',

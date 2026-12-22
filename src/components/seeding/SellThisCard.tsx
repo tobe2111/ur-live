@@ -77,7 +77,7 @@ export default function SellThisCard({ productId, price, sellerId, hideForOwner:
         <span className="min-w-0 flex-1 text-[15px] font-medium text-gray-900 dark:text-white">이 이용권 팔기</span>
         {deal !== null && (
           <span data-sell-value className={`shrink-0 text-[13px] ${deal === 'loading' ? 'invisible' : ''} ${typeof deal === 'number' && deal > 0 ? 'font-medium text-brand-text ur-st-pop' : 'text-gray-500 dark:text-gray-400'}`}>
-            {typeof deal === 'number' && deal > 0 ? `딜 ${deal}%` : deal === 'loading' ? '딜 00%' : '수수료 없음'}
+            {typeof deal === 'number' && deal > 0 ? `소개비 ${deal}%` : deal === 'loading' ? '소개비 00%' : '소개비 없음'}
           </span>
         )}
         <ChevronRight className="h-4 w-4 shrink-0 text-gray-400" strokeWidth={1.6} aria-hidden="true" />

@@ -32,6 +32,8 @@ export const LOGIN_LOGO_SIZE = 34
 /** i18n 기본값 — 서버는 한국어 기본값을 그린다(첫 화면은 기기 언어를 모른다 · 로그인 전 탭과 같은 전제). */
 export const LOGIN_COPY = {
   heroTitle: '우리 동네 가게, 미리 사면 더 싸게',
+  /** 🏪 2026-12-22 사장님 입점(`/store/new`)에서 온 사람용. 손님 문구만 있으면 맞게 왔는지 알 수 없었다. */
+  heroStore: '사장님 입점 신청, 로그인하면 바로 이어져요',
   kakaoStart: '카카오로 시작하기',
   termsLink: '이용약관',
   termsAnd: '및',
@@ -39,3 +41,8 @@ export const LOGIN_COPY = {
   loginWithEmail: '이메일로 로그인',
   agencyLogin: '에이전시 로그인',
 } as const
+
+/** 로그인하면 입점 신청으로 돌아가는 길인가. 서버 첫 화면과 `LoginPage` 가 같은 함수로 정한다(다르면 문구가 바뀌어 보인다). */
+export function isStoreLogin(returnUrl: string | null | undefined): boolean {
+  return /^\/store\/new(?:[/?#]|$)/.test(returnUrl || '')
+}

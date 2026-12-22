@@ -28,6 +28,8 @@ const FUNNEL_EVENTS = new Set([
   'app_open',            // 세션 시작(세션당 1회) — DAU/리텐션
   'login_wall_shown',    // 로그인 벽 노출(결제/유어샵) — 이탈 1위 후보
   'login_succeeded',     // 로그인 성공
+  'product_viewed',      // 이용권 상세 조회(세션·상품당 1회, 2026-12-22)
+  'buy_clicked',         // 구매하기 누름
   'checkout_started',    // 결제 시작
   'payment_succeeded',   // 결제 완료
   'empty_region_shown',  // 동네딜 빈 지역 노출 — "우리 동네 없네" 이탈

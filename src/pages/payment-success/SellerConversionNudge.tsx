@@ -45,7 +45,6 @@ export default function SellerConversionNudge() {
   return (
     <div className="mt-4 sm:mt-5 rounded-xl border border-gray-200 dark:border-[#2A2A2A] bg-gradient-to-br from-gray-50 to-white dark:from-[#161616] dark:to-[#1D1F29] p-4 sm:p-5">
       <div className="flex items-start gap-3">
-        <span className="text-2xl leading-none">🏪</span>
         <div className="flex-1 min-w-0">
           <p className="text-sm sm:text-base font-bold text-gray-900 dark:text-white">
             이제 나도 팔아볼까요?

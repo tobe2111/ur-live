@@ -13,8 +13,9 @@ import { useCallback, useEffect, useState, useSyncExternalStore } from 'react'
 import api from '@/lib/api'
 import { toast } from '@/hooks/useToast'
 import { getUserIdSync } from '@/utils/auth'
+import { loginPathFromHere } from '@/utils/login-return'
 
-export interface FcfsDetailInfo { enabled: boolean; spots: number; appliedDisplay: number; deadline: string | null }
+export interface FcfsDetailInfo { enabled: boolean; spots: number; appliedDisplay: number; deadline: string | null; /** 🔔 추첨이 아니라 오픈 알림 신청(서버 `toOpenAlertFcfs`) */ alert?: boolean }
 type MyStatus = 'applied' | 'selected' | 'paid' | 'demo' | null
 
 /**
@@ -38,6 +39,28 @@ function once(key: string, run: () => Promise<void>) {
 /** 시험용 — 상품별 캐시를 비운다. */
 export function __resetFcfsDetailStore() { store.clear(); inflight.clear() }
 
+/**
+ * 🔐 2026-12-22 로그인 벽 복귀 표식. 비로그인 손님이 신청 버튼을 누르면 로그인으로 보내고, 돌아오면 신청을 이어서 한다
+ *   (종전엔 '로그인이 필요해요' 알림만 뜨고 끝나 어디서 로그인하는지 몰랐다. 구매 버튼의 `via=login` 과 같은 방식).
+ */
+export const APPLY_RESUME_VIA = 'apply'
+export function applyLoginPath(pathname: string, search: string): string {
+  const p = new URLSearchParams(search)
+  p.set('via', APPLY_RESUME_VIA)
+  return loginPathFromHere(`${pathname}?${p.toString()}`)
+}
+/** 표식이 있으면 주소에서 지우고 true. 여러 부품이 같은 훅을 써도 먼저 부른 하나만 true 를 받는다(두 번 신청 방지). */
+export function takeApplyResume(): boolean {
+  try {
+    const u = new URL(window.location.href)
+    if (u.searchParams.get('via') !== APPLY_RESUME_VIA) return false
+    u.searchParams.delete('via')
+    window.history.replaceState(window.history.state, '', u.pathname + u.search + u.hash)
+    return true
+  } catch { return false }
+}
+const goLogin = () => window.location.assign(applyLoginPath(window.location.pathname, window.location.search))
+
 export interface FcfsDetailState {
   info: FcfsDetailInfo | null
   enabled: boolean
@@ -50,13 +73,18 @@ export interface FcfsDetailState {
   gate: boolean
   /** 추첨 여부를 아직 모르는가 — 그동안 결제 버튼은 눌러도 아무 일도 안 한다(데모가 잠깐 '구매하기'로 보이는 틈). */
   pending: boolean
+  /** 🔔 추첨이 아니라 '오픈 알림 받기' 인가 — 정원·마감·당첨 문구를 쓰지 않는다 */
+  alert: boolean
+  /** 가격 위 한 줄 — gate 일 때만 의미가 있다 */
+  priceCaption: string
   /** 하단 버튼 글자 — gate 일 때만 의미가 있다 */
   ctaLabel: string
   apply: () => void
 }
 
-export function fcfsCtaLabel(s: { applied: boolean; closed: boolean; busy: boolean }): string {
+export function fcfsCtaLabel(s: { applied: boolean; closed: boolean; busy: boolean; alert?: boolean }): string {
   if (s.busy) return '처리 중…'
+  if (s.alert) return s.applied ? '알림 신청 완료' : '오픈 알림 받기'
   if (s.applied) return '응모 완료 · 당첨 시 안내'
   if (s.closed) return '응모 마감'
   return '응모하기 (무료)'
@@ -97,26 +125,37 @@ export function useFcfsDetail(productId: number): FcfsDetailState {
   const applied = my != null
   const isWinner = my === 'selected'
   const isPaid = my === 'paid'
-  const closed = info?.deadline ? new Date(info.deadline).getTime() < Date.now() : false
+  const alert = !!info?.alert
+  const closed = !alert && info?.deadline ? new Date(info.deadline).getTime() < Date.now() : false
 
-  const apply = useCallback(() => {
+  const submit = useCallback((resumed: boolean) => {
     if (busy || applied || closed || !ok) return
+    if (!getUserIdSync()) { goLogin(); return }
     setBusy(true)
     api.post(`/api/fcfs/${productId}/apply`)
       .then((res) => {
         const disp = res.data?.data?.appliedDisplay
         const cur = entry(productId).info
         set(productId, { my: 'applied', meLoaded: true, ...(typeof disp === 'number' && cur ? { info: { ...cur, appliedDisplay: disp } } : {}) })
-        toast.success(res.data?.data?.already ? '이미 응모했어요' : '🎉 응모 완료! 당첨 시 안내드려요')
+        toast.success(alert
+          ? (res.data?.data?.already ? '이미 신청했어요' : '신청했어요. 이 동네에 이용권이 열리면 알려드릴게요')
+          : res.data?.data?.already ? '이미 응모했어요' : '🎉 응모 완료! 당첨 시 안내드려요')
       })
       .catch((err) => {
-        if (err?.response?.status === 401) toast.error('응모하려면 로그인이 필요해요')
-        else toast.error(err?.response?.data?.error || '응모 처리 중 오류가 발생했어요')
+        // 세션이 끝난 손님도 로그인으로. 단 **돌아온 직후**의 401 은 다시 보내지 않는다(로그인 ↔ 상세 무한 왕복 방지).
+        if (err?.response?.status === 401 && !resumed) goLogin()
+        else if (err?.response?.status === 401) toast.error('로그인을 확인하지 못했어요. 다시 로그인한 뒤 눌러 주세요')
+        else toast.error(err?.response?.data?.error || (alert ? '알림을 신청하지 못했어요. 잠시 뒤 다시 눌러 주세요' : '응모 처리 중 오류가 발생했어요'))
       })
       .finally(() => setBusy(false))
-  }, [busy, applied, closed, ok, productId])
+  }, [busy, applied, closed, ok, productId, alert])
+  const apply = useCallback(() => submit(false), [submit])
+
+  // 🔐 로그인하고 돌아왔으면 이어서 신청한다. 내 상태를 확인한 뒤에(이미 신청했으면 아무 일도 안 한다).
+  const ready = enabled && !!e?.meLoaded && !!getUserIdSync()
+  useEffect(() => { if (ready && takeApplyResume()) submit(true) }, [ready, submit])
 
   const gate = enabled && !isWinner && !isPaid
   const pending = ok && !e?.loaded
-  return { info, enabled, applied, isWinner, isPaid, closed, busy, gate, pending, ctaLabel: fcfsCtaLabel({ applied, closed, busy }), apply }
+  return { info, enabled, applied, isWinner, isPaid, closed, busy, gate, pending, alert, priceCaption: alert ? '예상 가격' : '당첨되면 이 가격에', ctaLabel: fcfsCtaLabel({ applied, closed, busy, alert }), apply }
 }

@@ -333,7 +333,7 @@ export default function StayDetailPage() {
         </div>
 
         {/* 🔁 2026-10-31 (대표 "이름을 사진 밑으로"): PC 제목은 갤러리 **아래**(폰과 같은 순서). */}
-        <DetailTitleHeader
+        <DetailTitleHeader openAlert={fcfs.alert}
           name={stay.restaurant_name || stay.name}
           storeName={propertyTypeLabel(stay.property_type)}
           address={stayAddressLine(stay.region_sido, stay.region_sigungu, stay.address)}
@@ -346,7 +346,6 @@ export default function StayDetailPage() {
 
         {/* 🗑️ 2026-11-04: 옛 '추천 할인 N% 적용' 배너 제거 — 11-03 소개 적립 통일 뒤 예약 생성은 옛 객실 할인을
             언제나 건너뛴다(`unifiedStayReferrer` on 고정). 남겨 두면 주지 않는 할인을 약속한다(이용권 상세도 10-15 에 같은 배너를 걷었다). */}
-        {!own && <div className="-mx-4 empty:hidden"><SellThisCard productId={stay.id} sellerId={stay.seller_id} hideForOwner={own} /></div>}{/* 🏨 ③ 팔아보기 — 이용권 상세와 같은 한 줄(적립도 같은 장부) */}
         {/* 📑 2026-11-03 숙소·예약 통일 ②: 이용권 상세와 같은 폰 구역 탭(C안) — 같은 부품, 숙소 구역 id. */}
         <div className="-mx-4"><DetailSectionTabs tabs={stayTabs({ intro: !!stay.description_full, map: !!(stay.address || (stay.latitude != null && stay.longitude != null)) })} /></div>
         {/* 모드 탭 + 날짜/인원 선택 — 모바일 인라인 (PC 는 우측 아사이드가 동일 JSX 렌더) */}
@@ -396,6 +395,9 @@ export default function StayDetailPage() {
         <div id="stay-sec-policy" className={`gbd ${STAY_BAND} lg:mb-8`} style={{ scrollMarginTop: 96 }}><SectionTitle className="mb-3">이용 방법</SectionTitle><RedeemHowTo steps={STAY_STEPS} fallbackLabel={STAY_FALLBACK_LABEL} fallback={STAY_REDEEM_FALLBACK} /></div>
         <div><StayPolicyInfo policy={stay.cancellation_policy} customText={stay.custom_cancellation_text}
           houseRules={stay.house_rules} checkInInstructions={stay.check_in_instructions} /></div>
+
+        {/* 🎁 2026-12-22: 이용권 상세와 같은 자리(이용 안내 아래). 예약하러 온 손님에게 파는 안내가 객실보다 먼저 나오지 않게. */}
+        {!own && <div className="-mx-4 empty:hidden"><SellThisCard productId={stay.id} sellerId={stay.seller_id} hideForOwner={own} /></div>}{/* 🏨 ③ 팔아보기 — 이용권 상세와 같은 한 줄(적립도 같은 장부) */}
 
         {/* 🗺️ 위치 — 카카오맵 미니맵 + 매장(숙소) 페이지 연결 (딜 상세 RestaurantMiniMap 재사용).
             좌표(psi.latitude/longitude) 있으면 즉시 마커, 없어도 주소 지오코딩 폴백 → 항상 연결. */}
@@ -451,7 +453,7 @@ export default function StayDetailPage() {
             cancellation={cancellationLabel(stay.cancellation_policy)}
             saleMode={isVoucherMode ? 'voucher' : 'date'}
             onBook={() => setMultiBookingOpen(true)}
-            raffle={fcfs.gate ? { label: fcfs.ctaLabel, disabled: fcfs.applied || fcfs.closed || fcfs.busy, onApply: fcfs.apply } : null}
+            raffle={fcfs.gate ? { label: fcfs.ctaLabel, caption: fcfs.priceCaption, disabled: fcfs.applied || fcfs.closed || fcfs.busy, onApply: fcfs.apply } : null}
           />}
         </aside>
       </div>
@@ -483,7 +485,7 @@ export default function StayDetailPage() {
         onClear={() => setCartQty({})}
         onBook={() => { if (cartItems.length === 1 && cartTotalQty === 1) { setSelectedRoom(cartItems[0]); setBookingOpen(true) } else setMultiBookingOpen(true) }}
         onPickRoom={() => document.getElementById('stay-sec-rooms')?.scrollIntoView({ behavior: 'smooth', block: 'start' })}
-        raffle={fcfs.gate ? { label: fcfs.ctaLabel, disabled: fcfs.applied || fcfs.closed || fcfs.busy, onApply: fcfs.apply } : null}
+        raffle={fcfs.gate ? { label: fcfs.ctaLabel, caption: fcfs.priceCaption, disabled: fcfs.applied || fcfs.closed || fcfs.busy, onApply: fcfs.apply } : null}
       />}
 
       {multiBookingOpen && (

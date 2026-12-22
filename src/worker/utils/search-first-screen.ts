@@ -12,17 +12,12 @@
  * 🖥️ PC: `MobileAppLayout` 이 이 화면을 430 액자로 감싼다(`/search` 는 풀폭 목록에 없다) → 게스트 탭과 같은 [네비 높이 예약 + 액자].
  */
 import { SEARCH_CLS, SEARCH_COPY, SEARCH_LENS, SEARCH_HERO_MASCOT, RECENT_SEARCHES_KEY, searchQueryOf, SR_CLS, SR_COPY, SR_SERVER_ROWS, SR_LIST_MOTION_CSS, SR_LIST_MOTION_REDUCE_CSS, SR_PRICE_RANGE, SR_SERVER_ROWS_ATTR, type SearchScope } from '../../shared/search-page'
-import { ROW_CLS, ROW_THUMB_OPTS, ROW_NO_ADDRESS, ROW_PIN } from '../../shared/row-thumb'
+import { esc, escAttr, passRowHtml, type SeedRow } from './pass-row-html'
 import { priceDisplay } from '../../shared/price-display'
-import { stripStorePrefix } from '../../utils/deal-title'
-import { cfImage } from '../../utils/cf-image'
 import { searchRowVisible } from './search-thumb-preload'
 import { UDAL_HELLO_SRC, UDAL_HELLO_ART } from '../../shared/mascot-art'
 import { PC_HOME_FS } from '../../shared/pc-home-first-screen'
 import { GUEST_PC_FRAME } from './guest-first-screen'
-
-const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
-const escAttr = (s: string) => esc(s).replace(/"/g, '&quot;')
 
 export { searchQueryOf } // 2026-11-10 shared/search-page.ts 로 옮겼다(시드 경로도 같은 함수) — 워커·가드가 여기서도 읽는다
 
@@ -53,26 +48,6 @@ export function searchFirstScreenGuardScript(nonce: string): string {
   return `<script nonce="${escAttr(nonce)}">${js}</script>`
 }
 
-type SeedRow = { id: number; name?: string | null; restaurant_name?: string | null; restaurant_address?: string | null; price: number; original_price?: number | null; discount_rate?: number | null; image_url?: string | null; deal_only?: number | string | null; category?: string | null }
-const won = (n: number) => `${(Number(n) || 0).toLocaleString('ko-KR')}원`
-
-/** 결과 한 줄 — `RestaurantRow`(검색: 거리 없음 · 선택 없음 · 선착순 없음)와 같은 모양. 누를 수 없는 그림이라 `<div>` 다(마운트 때 버튼이 그 자리에 온다). */
-function row(p: SeedRow, eager: boolean): string {
-  const { discount } = priceDisplay(p)
-  const src = p.image_url ? (cfImage(p.image_url, ROW_THUMB_OPTS) || p.image_url) : ''
-  const thumb = src
-    ? `<img src="${escAttr(src)}" alt="" class="${ROW_CLS.thumb}" loading="${eager ? 'eager' : 'lazy'}">`
-    : `<div class="${ROW_CLS.thumbEmpty}"></div>`
-  const pin = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" width="24" height="24" class="${ROW_CLS.pin}"><path d="${ROW_PIN.path}" fill="none"></path><circle cx="${ROW_PIN.cx}" cy="${ROW_PIN.cy}" r="${ROW_PIN.r}" stroke="currentColor"></circle></svg>`
-  const original = Number(p.original_price) > Number(p.price) ? `<span class="${ROW_CLS.original}">${won(Number(p.original_price))}</span>` : ''
-  return `<div class="${ROW_CLS.btn} ${ROW_CLS.btnIdle}">${thumb}<div class="${ROW_CLS.body}">` +
-    `<p class="${ROW_CLS.title}">${esc(stripStorePrefix(p.name, p.restaurant_name))}</p>` +
-    `<p class="${ROW_CLS.store}">${esc(p.restaurant_name || '')}</p>` +
-    `<p class="${ROW_CLS.addr}">${pin}${esc(p.restaurant_address || ROW_NO_ADDRESS)}</p>` +
-    `<div class="${ROW_CLS.priceRow}">${discount > 0 ? `<span class="${ROW_CLS.discount}">${discount}%</span>` : ''}<span class="${ROW_CLS.price}">${won(p.price)}</span>${original}</div>` +
-    `</div></div>`
-}
-
 /**
  * 결과 구역 — [총 N개 · 관련도순] + 앞 `SR_SERVER_ROWS` 줄. 시드가 없거나(마감 초과) 보일 줄이 0이면 '' (그땐 종전대로 로더).
  * 고르는 줄은 `SearchPage` 의 첫 렌더와 같다: 범위 필터(`searchRowVisible`) + 가격 기본 범위, 정렬은 관련도(응답 순서).
@@ -88,7 +63,7 @@ export function searchResultsHtml(ssrPayload: string | null | undefined, scope: 
     const bar = `<div class="${SR_CLS.bar}"><div class="${SR_CLS.barRow}"><div class="${SR_CLS.countWrap}">` +
       `<span class="${SR_CLS.countText}">${SR_COPY.prefix}</span><span class="${SR_CLS.countNum}">${rows.length}</span><span class="${SR_CLS.countText}">${SR_COPY.suffix}</span></div>` +
       `<div class="${SR_CLS.sortWrap}"><span class="${SR_CLS.sortBtn} ${SR_CLS.sortBtnTail}"><span class="${SR_CLS.sortLabel}">${SR_COPY.sortRelevance}</span>${chevron}</span></div></div></div>`
-    const list = `<div class="${SR_CLS.list} ${SR_CLS.listMotion}" ${SR_SERVER_ROWS_ATTR}="">${rows.slice(0, SR_SERVER_ROWS).map((p, i) => row(p, i < 4)).join('')}</div>`
+    const list = `<div class="${SR_CLS.list} ${SR_CLS.listMotion}" ${SR_SERVER_ROWS_ATTR}="">${rows.slice(0, SR_SERVER_ROWS).map((p, i) => passRowHtml(p, i < 4)).join('')}</div>`
     return `<style>${SR_LIST_MOTION_CSS}${SR_LIST_MOTION_REDUCE_CSS}</style>${bar}${list}`
   } catch { return '' }
 }

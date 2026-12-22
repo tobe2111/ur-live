@@ -87,7 +87,10 @@ describe('② 전체 도구가 전용 길을 넘긴다 (실제로 눌러 본다)
 describe('③ 마이 — 큰 버튼과 같은 길', () => {
   it('scan → /store/scan, voucherNew → 등록 시트', () => {
     expect(SELLER).toContain("if (own === 'scan') { setTool(null); enterSeat('/store/scan'); return }")
-    expect(SELLER).toContain("if (own === 'voucherNew') { setPageFrom('tools'); setTool('voucherNew'); return }")
+    // 🎟️ 2026-12-21: 사장님 등록은 한 화면(/store/first-voucher?again=1), 에이전시로 들어온 경우만 위저드 시트(`openVoucherNew`).
+    expect(SELLER).toContain("if (own === 'voucherNew') { openVoucherNew('tools'); return }")
+    expect(SELLER).toContain("if (work.agencyScoped) { setPageFrom(from); setTool('voucherNew'); return }")
+    expect(SELLER).toContain('void enterSeat(SIMPLE_VOUCHER_NEW_PATH)')
     expect(SELLER).toMatch(/tool === 'voucherNew' && <VoucherNewSheet /)
   })
   it('전용 길 판정 뒤의 나머지는 전부 시트다 — 대시보드 폴백(enterSeat(path))은 없다(2026-10-12 삭제)', () => {
@@ -150,8 +153,8 @@ describe('⑥ 깊은 링크도 전용 길로', () => {
     expect(sellerEntryRedirect('/seller/meal-voucher/new', '')).toBe('/user/profile?tool=%2Fseller%2Fmeal-voucher%2Fnew')
     expect(ownPathFor('/seller/meal-voucher/new?copyFrom=3')).toBe('voucherNew')
   })
-  it('마이·콘솔이 ?tool= 의 등록을 VoucherNewSheet 로 받는다', () => {
-    expect(SELLER).toContain("open: (p, own) => { if (own === 'voucherNew') { setPageFrom(null); setTool('voucherNew'); return } void openPage(p, '') }")
+  it('마이·콘솔이 ?tool= 의 등록을 전용 길로 받는다(마이 사장님=한 화면 · 콘솔=VoucherNewSheet)', () => {
+    expect(SELLER).toContain("open: (p, own) => { if (own === 'voucherNew') { openVoucherNew(null); return } void openPage(p, '') }")
     expect(PLATE).toContain("initialOwn === 'voucherNew' ? 'voucherNew'")
     expect(code('src/pages/user-profile/seller-section/useToolDeepLink.ts')).toContain('open(path, ownPathFor(path))')
   })

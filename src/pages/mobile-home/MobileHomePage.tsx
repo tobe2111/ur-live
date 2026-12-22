@@ -22,7 +22,10 @@ import PcHomeLocationBar, { readHomeRegion, homeStartLoc, type HomeRegion } from
 import { DEAL_CATS, HOME_TAB_LINKS, HOME_EXTRA_TABS, type DealCategory } from '@/pages/pc-home/PcHomeRail'
 import { ShortsIcon, BellIcon, BagIcon } from '@/components/icons/urdeal-icons'
 import { URSHORTS_BROWSE_PATH } from '@/shared/urshorts'
-import { HOME_SHOWCASE_ENABLED, SHIPPING_DEALS_OPEN } from '@/shared/feature-flags'
+import { HOME_SHOWCASE_ENABLED, SHIPPING_DEALS_OPEN, SHOPPING_TAB_HIDDEN, VOUCHER_CART_UI_ENABLED } from '@/shared/feature-flags'
+// 🧹 2026-12-21: `consumer-entry-visibility` 와 같은 판정을 여기서 바로 계산한다 — 그 모듈은 생활 서비스 플래그까지 끌고 와
+//   홈 청크 규칙(`home-chunk-diet`)을 넘는다. 값이 갈리지 않게 시험이 둘을 대조한다.
+const CART_ENTRY_VISIBLE = !SHOPPING_TAB_HIDDEN || VOUCHER_CART_UI_ENABLED || SHIPPING_DEALS_OPEN
 import { homeLocationLabel } from '@/pages/pc-home/home-location-label'
 import { homeLocLabelCookie } from '@/shared/home-loc-label-cookie'
 import { regionHeroFor, REGION_HERO_FADE_LIGHT, REGION_HERO_FADE_DARK, HOME_HERO_COOKIE, homeHeroCookieValue } from '@/shared/home-region-hero'
@@ -158,9 +161,12 @@ export default function MobileHomePage() {
             <button onClick={bell.open} aria-label="알림" className="p-2 shrink-0" {...pressProps('bell')}>
               <BellIcon className="h-[21px] w-[21px]" filled={pressed === 'bell' || bell.isOpen} />
             </button>
+            {/* 🧹 2026-12-21: 담을 수 있는 물건이 없는 동안(쇼핑 숨김·이용권 담기 꺼짐) 장바구니는 늘 비어 있었다 — 입구를 감춘다. */}
+            {CART_ENTRY_VISIBLE && (
             <button onClick={() => navigate('/cart')} aria-label="장바구니" className="p-2 shrink-0" {...pressProps('cart')}>
               <BagIcon className="h-[21px] w-[21px]" filled={pressed === 'cart'} />
             </button>
+            )}
           </div>
         </div>
   )

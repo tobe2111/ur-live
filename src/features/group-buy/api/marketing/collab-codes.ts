@@ -29,7 +29,8 @@ import {
 } from '@/worker/utils/store-codes'
 import { redeemInfluencerCode, resolveCodeCommissionPct } from '@/worker/utils/influencer-code-redeem'
 import { readBrokerTerms, validateInfluencerDealPct, influencerPctCeiling } from '@/worker/utils/broker-share'
-import { notifyUser, notifySeller } from '@/lib/notifications'
+import { notifyUser } from '@/lib/notifications'
+import { notifyDeal } from './deal-notify'
 
 type MarketingVars = {
   user?: { id: string | number; email?: string }
@@ -137,8 +138,8 @@ export function registerCollabCodeRoutes(sellerApp: MarketingApp, influencerApp:
     if (!r?.meta?.changes) return c.json({ success: false, error: '조정에 실패했어요' }, 409)
     // 협의된 값이 바뀌었으면 상대가 알아야 한다 — 이후 판매분부터 적용된다는 사실까지.
     if (Number(before.commission_pct) !== v.pct) {
-      await notifyUser(c.env.DB, before.influencer_id, 'deal_pct_changed', '협업 커미션이 조정됐어요',
-        `매장이 커미션을 ${before.commission_pct}% → ${v.pct}% 로 바꿨어요. 지금부터 팔리는 건부터 적용돼요.`, '/influencer/settlement')
+      await notifyUser(c.env.DB, before.influencer_id, 'deal_pct_changed', '소개비가 바뀌었어요',
+        `매장이 소개비를 ${before.commission_pct}% → ${v.pct}% 로 바꿨어요. 지금부터 팔리는 건부터 적용돼요.`, '/influencer/settlement')
         .catch(() => {})
     }
     return c.json({ success: true, data: { id: dealId, commission_pct: v.pct, ends_at: endsAt === undefined ? undefined : endsAt } })
@@ -152,9 +153,9 @@ export function registerCollabCodeRoutes(sellerApp: MarketingApp, influencerApp:
     if (!r.ok) return c.json({ success: false, code: r.code, error: r.error }, r.code === 'NOT_FOUND' ? 404 : 400)
     if (!r.existed && r.status === 'proposed') {
       // 승인 필요 코드 — 매장이 알아야 수락한다(셀러 알림함).
-      await notifySeller(c.env.DB, r.sellerId!, 'deal_code_pending', '협업 코드로 신청이 들어왔어요',
-        `인플루언서가 코드로 협업을 신청했어요 (${r.commissionPct}%). 협업 제안 화면에서 수락해주세요.`, '/seller/influencer-deals')
-        .catch(() => {})
+      if (r.dealId) await notifyDeal(c, 'code_pending', r.dealId)
+    } else if (!r.existed && r.dealId) {
+      await notifyDeal(c, 'code_joined', r.dealId)
     }
     return c.json({ success: true, data: {
       deal_id: r.dealId, status: r.status, seller_id: r.sellerId, seller_name: r.sellerName,
@@ -169,13 +170,15 @@ export function registerCollabCodeRoutes(sellerApp: MarketingApp, influencerApp:
     const dealId = Number(c.req.param('id'))
     const body = await c.req.json<{ action?: string }>().catch(() => ({ action: 'reject' }))
     const newStatus = body.action === 'accept' ? 'active' : 'rejected'
+    // 🔐 2026-12-22 협업 코드 신청(`code`)은 여기서 못 받는다 — '승인 필요' 코드인데 신청한 본인이 스스로 수락해 소개비가 붙을 수 있었다.
     // ⚠️ 조건부(콘텐츠 인증) 제안은 이 길로 못 지나간다 — 그건 링크 제출 → 매장 승인이 발효 조건이다.
     const r = await c.env.DB.prepare(
       `UPDATE seller_influencer_deals SET status = ?, responded_at = datetime('now')
-        WHERE id = ? AND influencer_id = ? AND status = 'proposed' AND proposed_by IN ('seller','code')
+        WHERE id = ? AND influencer_id = ? AND status = 'proposed' AND proposed_by = 'seller'
           AND COALESCE(requires_content_proof, 0) = 0`,
     ).bind(newStatus, dealId, userId).run().catch(() => null)
     if (!r?.meta?.changes) return c.json({ success: false, error: '수락할 수 있는 제안이 아니에요(이미 처리됐거나 조건부 제안)' }, 404)
+    await notifyDeal(c, newStatus === 'active' ? 'influencer_accepted' : 'influencer_rejected', dealId)
     return c.json({ success: true, status: newStatus })
   })
 

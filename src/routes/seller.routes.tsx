@@ -65,7 +65,6 @@ const SellerProductEditPage = lazy(() => import('@/pages/SellerProductEditPage')
 const SellerBookingSlotsPage = lazy(() => import('@/pages/SellerBookingSlotsPage'))
 const SellerBookingsPage = lazy(() => import('@/pages/SellerBookingsPage')) // 🗓️ 예약 화면 하나(시간 + 숙소)
 const MyLedgerPage = lazy(() => import('@/pages/MyLedgerPage'))
-const StoreOwnerDashboardPage = lazy(() => import('@/pages/StoreOwnerDashboardPage'))
 const SellerProfileEditPage = lazy(() => import('@/pages/SellerProfileEditPage'))
 const SellerSettlementsPage = lazy(() => import('@/pages/SellerSettlementsPage'))
 // 🏪 2026-08-19 매장 운영자 관리 (store-operator-model.md 2단계) — 소유자 전용, 서버가 최종 게이트.
@@ -77,20 +76,16 @@ const SellerStoreInfoPage = lazy(() => import('@/pages/SellerStoreInfoPage'))
 // 🏪 2026-09-04 (대표 확정 '운영 매장 요약 대시보드'): 중개사가 매장에 청구할 근거를 보는 화면.
 const SellerOperatingSummaryPage = lazy(() => import('@/pages/SellerOperatingSummaryPage'))
 const SellerInfluencersPage = lazy(() => import('@/pages/SellerInfluencersPage'))
-const SellerAlimtalkPage = lazy(() => import('@/pages/SellerAlimtalkPage'))
 const SellerInstagramDmPage = lazy(() => import('@/pages/SellerInstagramDmPage'))
-const SellerTransfersPage = lazy(() => import('@/pages/SellerTransfersPage'))
 const SellerAnalyticsPage = lazy(() => import('@/pages/SellerAnalyticsPage'))
 const SellerReviewsPage = lazy(() => import('@/pages/SellerReviewsPage'))
 const SellerCouponsPage = lazy(() => import('@/pages/SellerCouponsPage'))
-const SellerSupplyPage = lazy(() => import('@/pages/SellerSupplyPage'))
 const SellerGroupBuyPage = lazy(() => import('@/pages/SellerGroupBuyPage'))
 const SellerCreatorContentPage = lazy(() => import('@/pages/SellerCreatorContentPage')) // 🎬 2026-11-04 다녀온 사람들 관리
 const SellerReviewVerificationsPage = lazy(() => import('@/pages/SellerReviewVerificationsPage'))
 const SellerVoucherScanPage = lazy(() => import('@/pages/SellerVoucherScanPage'))
 const SellerBundlesPage = lazy(() => import('@/pages/SellerBundlesPage'))
 const SellerGuidePage = lazy(() => import('@/pages/SellerGuidePage'))
-const SellerAdSlotsPage = lazy(() => import('@/pages/SellerAdSlotsPage'))
 // 🕳️ 2026-09-27: 아래 셋은 **`App.tsx` 에 홀로 떨어져 있었다.** 그래서 마이 시트가 열 수 없었다 —
 //   시트는 `SellerRoutes()` 를 렌더하므로 이 표에 없는 주소는 `*`(Escape)로 떨어져 **마이를 통째로 튕겨낸다.**
 //   `/seller/prospects` 는 '전체 도구' 색인이 실제로 내주는 주소였고(`seller-nav.ts:123`),
@@ -99,9 +94,7 @@ const SellerAdSlotsPage = lazy(() => import('@/pages/SellerAdSlotsPage'))
 //   ⚠️ 옮기기만 했다 — 경로·element·가드 전부 그대로다(`App.tsx` 도 같은 `<Routes>` 안이라 대시보드 동작 불변).
 const SellerProspectsPage = lazy(() => import('@/pages/SellerProspectsPage'))
 const SellerProxyProductsPage = lazy(() => import('@/pages/SellerProxyProductsPage'))
-const SellerPlusFriendGuidePage = lazy(() => import('@/pages/SellerPlusFriendGuidePage'))
 const SellerMarketingPage = lazy(() => import('@/pages/SellerMarketingPage'))
-const SellerRealtimeDashboardPage = lazy(() => import('@/pages/SellerRealtimeDashboardPage'))
 const SellerMealVoucherNewPage = lazy(() => import('@/pages/SellerMealVoucherNewPage'))
 // 🛡️ 2026-05-18: 숙소 공구 (stay_voucher) 셀러 페이지 — PR 2/6.
 const SellerStaysPage = lazy(() => import('@/pages/SellerStaysPage'))
@@ -241,11 +234,7 @@ export function SellerRoutes() {
           <MyLedgerPage />
         </ProtectedRoute>
       } />
-      <Route path="/seller/store-dashboard" element={
-        <ProtectedRoute requireSeller>
-          <StoreOwnerDashboardPage />
-        </ProtectedRoute>
-      } />
+      <Route path="/seller/store-dashboard" element={<Navigate to="/seller/analytics" replace />} />{/* 🧹 2026-12-22 매출 화면을 하나로 */}
       <Route path="/seller/profile" element={
         <ProtectedRoute requireSeller>
           <ErrorBoundary><SellerProfileEditPage /></ErrorBoundary>
@@ -288,17 +277,10 @@ export function SellerRoutes() {
           🔒 API(`/api/youtube-growth`)는 안 건드린다 — 결제 경로다. */}
       <Route path="/seller/youtube-growth" element={<Navigate to="/seller/more" replace />} />
       <Route path="/seller/youtube-growth/success" element={<Navigate to="/seller/more" replace />} />
-      <Route path="/seller/alimtalk" element={
-        <ProtectedRoute requireSeller>
-          <SellerAlimtalkPage />
-        </ProtectedRoute>
-      } />
+      <Route path="/seller/alimtalk" element={<Navigate to="/seller/guide" replace />} />{/* 🧹 2026-12-22 메시지 크레딧 화면 철거 — 충전·발송 0건, 라이브 시절 기능 */}
       <Route path="/seller/instagram-dm" element={<ProtectedRoute requireSeller><ErrorBoundary><SellerInstagramDmPage /></ErrorBoundary></ProtectedRoute>} />
-      <Route path="/seller/transfers" element={
-        <ProtectedRoute requireSeller>
-          <ErrorBoundary><SellerTransfersPage /></ErrorBoundary>
-        </ProtectedRoute>
-      } />
+      {/* 🪦 2026-12-22 가게 이관(에이전시 일몰)·공급 소싱(도매 철거) — 서버가 없어 열면 늘 오류였다. 옛 링크는 마이로. */}
+      <Route path="/seller/transfers" element={<Navigate to="/seller" replace />} />
       <Route path="/seller/group-buy" element={
         <ProtectedRoute requireSeller>
           <ErrorBoundary><SellerGroupBuyPage /></ErrorBoundary>
@@ -347,21 +329,13 @@ export function SellerRoutes() {
           <ErrorBoundary><SellerGuidePage /></ErrorBoundary>
         </ProtectedRoute>
       } />
-      <Route path="/seller/ad-slots" element={
-        <ProtectedRoute requireSeller>
-          <ErrorBoundary><SellerAdSlotsPage /></ErrorBoundary>
-        </ProtectedRoute>
-      } />
+      <Route path="/seller/ad-slots" element={<Navigate to="/seller" replace />} />{/* 🧹 2026-12-22 광고 자리 입찰 철거 — 라이브 추천 자리를 팔던 화면 */}
       <Route path="/seller/marketing" element={
         <ProtectedRoute requireSeller>
           <ErrorBoundary><SellerMarketingPage /></ErrorBoundary>
         </ProtectedRoute>
       } />
-      <Route path="/seller/realtime" element={
-        <ProtectedRoute requireSeller>
-          <ErrorBoundary><SellerRealtimeDashboardPage /></ErrorBoundary>
-        </ProtectedRoute>
-      } />
+      <Route path="/seller/realtime" element={<Navigate to="/seller/analytics" replace />} />{/* 🧹 2026-12-22 매출 화면을 하나로 */}
       <Route path="/seller/meal-voucher/new" element={
         <ProtectedRoute requireSeller>
           <ErrorBoundary><SellerMealVoucherNewPage /></ErrorBoundary>
@@ -394,11 +368,7 @@ export function SellerRoutes() {
           <ErrorBoundary><SellerFollowersPage /></ErrorBoundary>
         </ProtectedRoute>
       } />
-      <Route path="/seller/supply" element={
-        <ProtectedRoute requireSeller>
-          <SellerSupplyPage />
-        </ProtectedRoute>
-      } />
+      <Route path="/seller/supply" element={<Navigate to="/seller" replace />} />
       {/* 🌇 2026-09-04 에이전시 일몰 — `/seller/agency-delegation` 제거. 매장↔중개사 위임은
           에이전시가 아니라 `seller_operators`(owner/operator)로 다시 만든다(설계 대기).
           docs/design/store-operator-model.md */}
@@ -425,7 +395,7 @@ export function SellerRoutes() {
       {/* 🕳️ 2026-09-27 App.tsx 에서 이사 — 위 머리말 참조. 가드를 새로 씌우지 않는다(옮기기만). */}
       <Route path="/seller/prospects" element={<SellerProspectsPage />} />
       <Route path="/seller/proxy-products" element={<SellerProxyProductsPage />} />
-      <Route path="/seller/plus-friend-guide" element={<SellerPlusFriendGuidePage />} />
+      <Route path="/seller/plus-friend-guide" element={<Navigate to="/seller/guide" replace />} />{/* 🧹 2026-12-22 채널 추가 안내 철거 — 알림톡은 채널을 추가하지 않아도 온다 */}
     </>
   )
 }

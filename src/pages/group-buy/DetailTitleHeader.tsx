@@ -25,7 +25,7 @@ import { useTranslation } from '@/lib/i18n-lite'
  *   의존하면 안 된다).
  */
 export default function DetailTitleHeader({
-  name, storeName, address, phone, rating, reviewCount, onnuri,
+  name, storeName, address, phone, rating, reviewCount, onnuri, openAlert = false,
 }: {
   name: string
   storeName?: string
@@ -34,7 +34,7 @@ export default function DetailTitleHeader({
   /** 평균 별점(0이면 별을 그리지 않는다 — 빈 별 5개는 "나쁨"으로 읽힌다). */
   rating?: number
   reviewCount?: number
-  onnuri?: boolean
+  onnuri?: boolean; openAlert?: boolean
 }) {
   const { t } = useTranslation()
   const hasRating = Number(rating) > 0
@@ -42,7 +42,8 @@ export default function DetailTitleHeader({
     <header className="hidden lg:block lg:pt-6 lg:pb-2">
       {storeName && (
         <div className="text-[12px] font-medium tracking-[.01em] text-brand">
-          {storeName}{t('pass.title.registeredStore', { defaultValue: ' · 정식 등록 매장' })}
+          {storeName}
+          {!openAlert && t('pass.title.registeredStore', { defaultValue: ' · 정식 등록 매장' })}
           {onnuri && (
             <span className="ml-2 px-2 py-[1px] rounded bg-blue-50 dark:bg-blue-500/10 text-blue-600 dark:text-blue-400 text-[12px] font-medium align-middle">{t('pass.head.onnuri', { defaultValue: '온누리 사용 가능' })}</span>
           )}

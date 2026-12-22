@@ -53,7 +53,7 @@ describe('③ 탭마다 그 역할 것만', () => {
   it('손님 것은 showMe 로', () => {
     expect(PAGE).toMatch(/showMe \? \(\s*<MyStats /)
     expect(PAGE).toContain('{showMe && <ShoppingGroup counts={counts} />}')
-    expect(PAGE).toContain('{showMe && <RoleCtaGrid />}')
+    expect(PAGE).toContain('{showMe && <RoleCtaGrid hasStore={sellerSeats.stores.length > 0} />}')
     expect(PAGE).toContain('{showMe && <RewardAdCard />}')
     expect(PAGE).toContain('{pcSplit || !showMe ? null : settingsBlock}')
     expect(PAGE).toMatch(/\{showMe && <div className="ur-content-medium px-5 lg:px-8 pt-2 pb-8/)

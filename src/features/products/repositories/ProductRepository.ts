@@ -8,6 +8,7 @@ import type { Product, ProductFilter, ProductCreateInput, ProductUpdateInput } f
 import { VOUCHER_CATEGORIES, VOUCHER_CATEGORY_SQL_IN } from '@/shared/constants/voucher-categories';
 import { capRowGalleries } from '@/features/group-buy/api/card-gallery'
 import { buildSearchClause } from './search-query'
+import { demoSlugSql } from '@/shared/constants/demo-products'
 import { activeSellerProductSql } from '@/shared/db/consumer-visible-product'
 import { isAffiliateProgramEnabled, gateAffiliateRows } from '../../../worker/utils/affiliate-program';
 
@@ -48,6 +49,10 @@ const SYNONYM_GROUPS: ReadonlyArray<ReadonlyArray<string>> = [
   ['삼겹살', '돼지고기', '소고기', '한우'],
   // 📝 2026-11-02 표기 흔들림 — 상품명에 둘 다 쓰인다(라이브: 서로 다른 상품 1건씩).
   ['돈가스', '돈까스', '돈카츠'],
+  // 🐶 2026-12-22 라이브: '강아지' 0건인데 '애견' 4건. 같은 손님이 쓰는 다른 말이다('펫' 은 '카펫' 을 끌고 와 뺀다).
+  ['강아지', '반려견', '애견', '반려동물', '애견동반'],
+  ['닭도리탕', '닭볶음탕'],
+  ['찜질방', '사우나'],
 ]
 
 function expandSynonyms(token: string): string[] {
@@ -481,7 +486,9 @@ export class ProductRepository {
     //   2026-09-03~09-30 동안 이 한 글자 때문에 랭킹 쿼리가 **매 검색마다** 'no such column' 으로
     //   죽고 아래 catch 가 findAll(통짜 문자열 LIKE)로 조용히 내려갔다 — 부분매칭·토큰 AND·동의어·
     //   랭킹·매장명까지 2026-09-03 재작성 전체가 라이브에서 한 번도 돈 적이 없다.
-    sql += ` ORDER BY _rank DESC, COALESCE(p.sold_count,0) DESC, COALESCE(p.avg_rating,0) DESC, p.id DESC LIMIT ? OFFSET ?`
+    // 🏪 2026-12-22 (대표 "데모는 항상 후순위"): 지금 살 수 있는 입점 매장이 먼저, 견본은 그 뒤. 지도·숙소 목록과 같은 규칙.
+    //   종전엔 동네 이름으로 찾으면 입점 매장이 견본 뒤로 밀렸다(전주 5번째 · 숙소 21개 중 21번째).
+    sql += ` ORDER BY (CASE WHEN ${demoSlugSql('p')} THEN 1 ELSE 0 END), _rank DESC, COALESCE(p.sold_count,0) DESC, COALESCE(p.avg_rating,0) DESC, p.id DESC LIMIT ? OFFSET ?`
     params.push(limit, offset)
 
     try {

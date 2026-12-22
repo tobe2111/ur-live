@@ -8,7 +8,7 @@
  *   ① 고정 묶음 `app-map-row` 의 규칙이 있고 묶음기 보호 목록에 있다
  *   ② 목록 경로가 실재한다(파일이 옮겨지면 규칙이 조용히 아무것도 안 잡는다)
  *   ③ 그 넷이 지도 화면 전용 모듈을 import 하지 않는다 — 하면 묶음이 다시 지도 봉투를 끌고 온다
- *   ④ 검색 화면 쪽 부품이 lucide 뜻 아이콘을 쓰지 않는다(TrendingUp → ChartIcon)
+ *   ④ 검색 화면 쪽 부품이 lucide 뜻 아이콘을 쓰지 않는다(TrendingUp)
  * ⚠️ 못 막는 것: 실제 바이트(그건 `check-surface-budgets` 의 search 래칫이 잰다).
  */
 import { describe, it, expect } from 'vitest'
@@ -54,9 +54,9 @@ describe('③ 묶음이 지도 화면 모듈을 끌지 않는다', () => {
 })
 
 describe('④ 검색 부품의 아이콘', () => {
-  it('인기 검색어 머리는 유어딜 ChartIcon 이다(lucide TrendingUp 아님)', () => {
+  it('추천 검색어 머리에 순위 그림이 없다(2026-12-22 고른 말이라 순위가 아니다)', () => {
     const src = stripComments(readFileSync('src/components/search/SearchStates.tsx', 'utf8'))
     expect(src).not.toMatch(/TrendingUp/)
-    expect(src).toMatch(/<ChartIcon\b/)
+    expect(src).not.toMatch(/<ChartIcon\b/)
   })
 })

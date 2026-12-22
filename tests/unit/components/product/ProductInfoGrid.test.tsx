@@ -66,14 +66,14 @@ describe('ProductInfoGrid', () => {
   it('applies correct styling to labels', () => {
     const { container } = render(<ProductInfoGrid items={mockItems} />)
 
-    const labels = container.querySelectorAll('.text-\\[12px\\].text-muted-foreground')
+    const labels = container.querySelectorAll('.text-\\[12px\\][class*="ink-soft"]')
     expect(labels.length).toBeGreaterThan(0)
   })
 
   it('applies correct styling to values', () => {
     const { container } = render(<ProductInfoGrid items={mockItems} />)
 
-    const values = container.querySelectorAll('.text-\\[12px\\].font-medium.text-foreground')
+    const values = container.querySelectorAll('.text-\\[12px\\].font-medium[class*="--ink)"]')
     expect(values.length).toBeGreaterThan(0)
   })
 
@@ -95,8 +95,8 @@ describe('ProductInfoGrid', () => {
     const { container } = render(<ProductInfoGrid items={mockItems} />)
 
     const items = container.querySelectorAll('.flex.items-center.justify-between')
-    const firstItemLabel = items[0].querySelector('.text-muted-foreground')
-    const lastItemLabel = items[items.length - 1].querySelector('.text-muted-foreground')
+    const firstItemLabel = items[0].querySelector('[class*="ink-soft"]')
+    const lastItemLabel = items[items.length - 1].querySelector('[class*="ink-soft"]')
 
     expect(firstItemLabel?.textContent).toBe('판매자')
     expect(lastItemLabel?.textContent).toBe('카테고리')

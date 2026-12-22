@@ -229,7 +229,7 @@ export default function VoucherDetailPage() {
         quantity, payment_method: 'deal', ref, idempotency_key,
       })
       if (res.data?.success) {
-        toast.success('🎁 교환권 발급 완료')
+        toast.success('교환권 발급 완료')
         fireAffiliateTrack(res.data?.data?.order_id, product.id, product.name) // 큐레이터 적립 (fail-soft)
         invalidateVouchers()
         navigate('/my-gifticons')  // 🎟️ 2026-08-31 지갑 분리 — 교환권은 교환권 보관함으로

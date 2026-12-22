@@ -2,7 +2,7 @@
  * Products API Routes
  * Endpoints:
  * - GET    /api/products                   - 상품 목록 조회
- * - GET    /api/products/search/popular    - 인기 검색어 조회
+ * - GET    /api/products/search/popular    - 추천 검색어
  * - GET    /api/products/search/suggestions - 검색 자동완성
  * - GET    /api/products/:id              - 상품 상세 조회
  * - GET    /api/products/:id/options      - 상품 옵션 목록 조회
@@ -13,7 +13,7 @@
  * NOTE: app.route('/api/products', productsRoutes) 에 등록됨 — 내부 경로에 /api/products 를 절대 포함하지 말 것(더블 prefix 방지).
  */
 
-import { Hono } from 'hono';
+import { Hono, type Context } from 'hono';
 import { cors } from 'hono/cors';
 import { requireAuth, getCurrentUser } from '@/worker/middleware/auth';
 import { getFeatureFlags } from '@/worker/utils/feature-flags';
@@ -27,6 +27,7 @@ import { cacheGet } from '@/worker/utils/cache';
 import { ProductService } from '../services/ProductService';
 import type { ProductFilter, ProductCreateInput, ProductUpdateInput } from '../types';
 import { buildSearchSuggestions, normalizeScope } from './search-suggestions';
+import { loadSearchPicks } from './search-picks';
 import { activeSellerProductSql } from '@/shared/db/consumer-visible-product';
 import { voucherCategoriesSqlClause } from '@/shared/constants/voucher-categories';
 import { parsePickup, isEmptyPickup } from '../../../shared/pickup';
@@ -89,33 +90,18 @@ productsRoutes.post('/dominant-color', rateLimit({ action: 'dominant_color', max
 });
 
 /**
- * GET /api/products/search/popular
- * 인기 검색어 목록 (/api/search/popular 는 worker/index.ts에서 이 경로로 alias 등록됨)
+ * GET /api/products/search/popular · /api/search/popular — 검색 화면의 **추천 검색어**.
+ * 2026-12-22: 손님 검색 횟수 순 → 고른 말. 이유와 목록은 `./search-picks`.
  */
-productsRoutes.get('/search/popular', cors(), async (c) => {
-  const { DB, SESSION_KV } = c.env;
+const searchPicksHandler = async (c: Context<{ Bindings: Bindings }>) => {
   try {
-    // ✅ PERF: KV cache 10분 — 검색창 keystroke 마다 D1 hit 방지
-    const data = await cacheGet(
-      SESSION_KV,
-      'popular-searches',
-      async () => {
-        const result = await DB.prepare(`
-          SELECT keyword, search_count
-          FROM popular_searches
-          ORDER BY search_count DESC
-          LIMIT 10
-        `).all().catch(() => ({ results: [] }));
-        return result.results || [];
-      },
-      { ttl: 600 }
-    );
-
+    const data = await cacheGet(c.env.SESSION_KV, 'search-picks-v1', () => loadSearchPicks(c.env.DB), { ttl: 600 });
     return c.json({ success: true, data });
-  } catch (error) {
+  } catch {
     return c.json({ success: true, data: [] });
   }
-});
+};
+productsRoutes.get('/search/popular', cors(), searchPicksHandler);
 
 /**
  * GET /api/products/search/suggestions?q=...
@@ -190,24 +176,7 @@ productsRoutes.get('/suggestions', cors(), async (c) => {
   }
 });
 
-productsRoutes.get('/popular', cors(), async (c) => {
-  const { DB, SESSION_KV } = c.env;
-  try {
-    const data = await cacheGet(
-      SESSION_KV, 'popular-searches',
-      async () => {
-        const result = await DB.prepare(
-          `SELECT keyword, search_count FROM popular_searches ORDER BY search_count DESC LIMIT 10`
-        ).all().catch(() => ({ results: [] }));
-        return result.results || [];
-      },
-      { ttl: 600 }
-    );
-    return c.json({ success: true, data });
-  } catch {
-    return c.json({ success: true, data: [] });
-  }
-});
+productsRoutes.get('/popular', cors(), searchPicksHandler);
 
 /**
  * GET /api/products
@@ -275,32 +244,6 @@ productsRoutes.get('/', cors(), async (c) => {
         void repo.logSearch(null, safeSearch, resultsCount).catch(() => { /* silent */ })
       } catch { /* graceful */ }
     }
-
-    // 🛡️ 2026-05-27 (사용자 보고 — 별점 신규 영구 fix):
-    //   list 응답의 review_count=0 상품 → background lazy seed.
-    //   이전: daily cron 1회 → 신규 상품 24시간 동안 "신규" 표시.
-    //   변경: list fetch 시 즉시 seed trigger. 다음 fetch (60s TTL 후) 부터 별점 반영.
-    //   autoSeedFakeReviews 가 idempotent (review_count > 0 면 skip) — 부담 미미.
-    //   waitUntil 로 응답 지연 0.
-    try {
-      const productsData = Array.isArray(result.data) ? (result.data as Array<{ id?: number; review_count?: number }>) : []
-      const seedTargetIds = productsData
-        .filter(p => Number(p?.review_count || 0) === 0)
-        .map(p => Number(p?.id))
-        .filter(id => Number.isFinite(id) && id > 0)
-      if (seedTargetIds.length > 0 && c.executionCtx) {
-        c.executionCtx.waitUntil(
-          (async () => {
-            try {
-              const { autoSeedFakeReviews } = await import('../../../worker/utils/auto-seed-fake-reviews')
-              await autoSeedFakeReviews(c.env as unknown as Parameters<typeof autoSeedFakeReviews>[0], seedTargetIds, { seedMin: 5, seedMax: 15 })
-            } catch (err) {
-              if (typeof console !== 'undefined') console.warn('[products list] lazy seed failed:', String(err))
-            }
-          })(),
-        )
-      }
-    } catch { /* graceful */ }
 
     // 🛡️ 2026-05-19: 검색 결과 0 건 + 검색어 있음 → 오타 보정 제안.
     //   popular_searches 와 Levenshtein distance ≤ 2 인 후보 찾아 응답에 동봉.

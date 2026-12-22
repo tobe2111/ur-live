@@ -50,7 +50,6 @@ export function homeFooterGroups(): FooterGroup[] {
         { href: '/map', label: '동네딜 지도' },
         { href: '/region', label: '지역별 동네딜' },
         { href: '/new-openings', label: '우리 동네 새 가게' },
-        { href: '/soon', label: '오픈 예정' },
         { href: '/stays', label: '숙소' },
         { href: '/experience', label: '체험단 모집' },
         { href: '/blog', label: '블로그' },

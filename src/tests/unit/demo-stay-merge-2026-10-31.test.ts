@@ -29,6 +29,7 @@ function setup() {
   const db = new DatabaseSync(':memory:')
   db.exec(`CREATE TABLE products (id INTEGER PRIMARY KEY, name TEXT, slug TEXT, category TEXT, restaurant_name TEXT, is_active INTEGER DEFAULT 1, price INTEGER, updated_at TEXT);
     CREATE TABLE product_stay_rooms (id INTEGER PRIMARY KEY, product_id INTEGER, name TEXT, base_price_weekday INTEGER, is_active INTEGER DEFAULT 1);
+    CREATE TABLE product_supply_meta (product_id INTEGER, key TEXT, value TEXT, PRIMARY KEY (product_id, key));
     CREATE TABLE product_stay_calendar (id INTEGER PRIMARY KEY, room_id INTEGER, product_id INTEGER);`)
   const P = (id: number, slug: string, store: string, price: number) =>
     db.prepare(`INSERT INTO products (id,name,slug,category,restaurant_name,price) VALUES (?,?,?,'stay_voucher',?,?)`).run(id, `평일 1박 숙박권 (${id})`, slug, store, price)

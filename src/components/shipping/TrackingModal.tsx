@@ -127,7 +127,7 @@ export default function TrackingModal({ orderId, carrier, trackingNumber, title,
       >
         <header className="flex items-center justify-between px-5 py-4 border-b border-gray-100 dark:border-[#2C2F35]">
           <h2 className="text-[15px] font-bold text-gray-900 dark:text-white">
-            📦 {t('shipping.trackingTitle', { defaultValue: '배송 추적' })}
+            {t('shipping.trackingTitle', { defaultValue: '배송 추적' })}
           </h2>
           <button onClick={onClose} className="w-8 h-8 rounded-full hover:bg-gray-100 dark:hover:bg-[#1D1F29] flex items-center justify-center text-gray-500" aria-label="close">
             ✕
@@ -143,7 +143,6 @@ export default function TrackingModal({ orderId, carrier, trackingNumber, title,
             </div>
           ) : !data?.has_tracking ? (
             <div className="text-center py-8">
-              <p className="text-[34px] mb-3">📭</p>
               <p className="text-gray-500 dark:text-gray-400">{t('shipping.notShipped', { defaultValue: '아직 발송되지 않았습니다' })}</p>
             </div>
           ) : (
@@ -197,7 +196,7 @@ export default function TrackingModal({ orderId, carrier, trackingNumber, title,
                   rel="noopener noreferrer"
                   className="mt-6 block w-full text-center py-3 bg-gray-100 dark:bg-[#1D1F29] hover:bg-gray-200 dark:hover:bg-[#2C2F35] text-gray-700 dark:text-gray-200 text-[15px] font-bold rounded-xl transition-colors"
                 >
-                  🔗 {t('shipping.externalSite', { defaultValue: '택배사 페이지에서 보기' })}
+                  {t('shipping.externalSite', { defaultValue: '택배사 페이지에서 보기' })}
                 </a>
               )}
             </>

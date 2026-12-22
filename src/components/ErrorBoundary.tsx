@@ -5,6 +5,7 @@
 
 import { Component, ErrorInfo, ReactNode } from 'react';
 import { isChunkLoadError, recoverFromChunkError, reloadWithCacheBust } from '@/utils/chunk-error';
+import { reportError } from '@/lib/error-telemetry';
 import Udal from '@/components/mascot/Udal';
 
 /** 📵 오프라인 안내 문구(시험이 대조한다). */
@@ -50,9 +51,16 @@ class ErrorBoundary extends Component<Props, State> {
     //   단일 SSOT(recoverFromChunkError) — 인라인 부트가드·main.tsx 와 같은 가드(90초 3회·유예) 공유.
     //   가드 한도 초과(진짜 에러)면 chunkExhausted 로 수동 새로고침 UI 폴백.
     if (isChunkLoadError(error?.message)) {
-      if (!recoverFromChunkError()) this.setState({ chunkExhausted: true });
+      if (!recoverFromChunkError()) {
+        this.setState({ chunkExhausted: true });
+        reportError(error?.message || 'chunk load failed', { tag: '화면 멈춤(새로고침 실패)' });
+      }
       return; // 청크 에러는 Sentry 전송 안 함(정상적 배포 전환 노이즈)
     }
+
+    // 📮 2026-12-22: 우리 기록(frontend_errors)에도 남긴다. React 가 잡은 에러는 window.onerror 로 안 올라가고,
+    //   아래 Sentry 는 할당량 초과(429)로 버려져서 "문제가 발생했습니다" 화면이 아무 데도 안 남고 있었다.
+    reportError(error?.message || '(메시지 없음)', { tag: '화면 깨짐', stack: `${error?.stack || ''}\n--- 화면 ---${errorInfo.componentStack || ''}`.slice(0, 1900) });
 
     // 🛡️ 2026-04-29: 프로덕션 Sentry 전송 (window.Sentry 동적 사용 — 번들 영향 최소)
     try {

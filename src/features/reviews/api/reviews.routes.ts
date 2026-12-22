@@ -9,6 +9,7 @@
  * GET  /api/reviews/my                  - 내 리뷰 목록
  */
 
+import { realReviewAvgSql, realReviewCountSql, realReviewSql } from '../../../worker/utils/real-social-proof'
 import { Hono } from 'hono';
 import { cors } from 'hono/cors';
 import { requireAuth, requireUser, getCurrentUser } from '@/worker/middleware/auth';
@@ -86,7 +87,7 @@ reviewsRoutes.get('/product/:productId', async (c) => {
              COALESCE(r.is_sponsored, 0) AS is_sponsored,
              COALESCE(r.user_name, SUBSTR(r.user_id, 1, 3) || '***') AS user_name
       FROM product_reviews r
-      WHERE r.product_id = ? AND r.is_visible = 1
+      WHERE r.product_id = ? AND ${realReviewSql('r')}
       ORDER BY r.created_at DESC
       LIMIT ? OFFSET ?
     `).bind(productId, limit, offset).all();
@@ -98,7 +99,7 @@ reviewsRoutes.get('/product/:productId', async (c) => {
              0 AS is_sponsored,
              COALESCE(r.user_name, SUBSTR(r.user_id, 1, 3) || '***') AS user_name
       FROM product_reviews r
-      WHERE r.product_id = ? AND r.is_visible = 1
+      WHERE r.product_id = ? AND ${realReviewSql('r')}
       ORDER BY r.created_at DESC
       LIMIT ? OFFSET ?
     `).bind(productId, limit, offset).all();
@@ -106,7 +107,7 @@ reviewsRoutes.get('/product/:productId', async (c) => {
   }
 
   const total = await DB.prepare(
-    'SELECT COUNT(*) as cnt FROM product_reviews WHERE product_id = ? AND is_visible = 1'
+    `SELECT COUNT(*) as cnt FROM product_reviews WHERE product_id = ? AND ${realReviewSql()}`
   ).bind(productId).first<{ cnt: number }>();
 
   return c.json({
@@ -142,7 +143,7 @@ reviewsRoutes.get('/product/:productId/summary', async (c) => {
       SUM(CASE WHEN rating = 2 THEN 1 ELSE 0 END) as star_2,
       SUM(CASE WHEN rating = 1 THEN 1 ELSE 0 END) as star_1
     FROM product_reviews
-    WHERE product_id = ? AND is_visible = 1
+    WHERE product_id = ? AND ${realReviewSql()}
   `).bind(productId).first();
 
   return c.json({ success: true, data: summary });
@@ -442,19 +443,11 @@ reviewsRoutes.post('/', rateLimit({ action: 'review_post', max: 5, windowSec: 30
     } // end else (no existingProductReward)
   } catch { /* 포인트 지급 실패해도 리뷰는 성공 */ }
 
-  // 실제 유저 리뷰 → sold_count 2~3 증가 + avg_rating / review_count 갱신
-  // 🛡️ 2026-05-23: avg_rating / review_count 안 갱신하면 /api/products 카드 UI 에 별점 안 보임.
+  // ⭐ 후기 수와 별점은 실제 후기만 센다. 구매 수는 주문이 올린다(2026-12-22: 후기 하나에 구매 수를 2~3 올리던 것 삭제).
   try {
-    const inc = 2 + Math.round(Math.random());
-    await DB.prepare(`
-      UPDATE products SET
-        sold_count = COALESCE(sold_count, 0) + ?,
-        review_count = COALESCE((SELECT COUNT(*) FROM product_reviews WHERE product_id = ?), 0),
-        avg_rating = COALESCE((SELECT ROUND(AVG(rating), 1) FROM product_reviews WHERE product_id = ?), 0),
-        updated_at = datetime('now')
-      WHERE id = ?
-    `).bind(inc, body.product_id, body.product_id, body.product_id).run();
-  } catch {}
+    await DB.prepare(`UPDATE products SET review_count = ${realReviewCountSql('?')}, avg_rating = ${realReviewAvgSql('?')}, updated_at = datetime('now') WHERE id = ?`)
+      .bind(body.product_id, body.product_id, body.product_id).run();
+  } catch { /* 트리거와 매시간 맞춤이 같은 값을 채운다 */ }
 
   return c.json({
     success: true,

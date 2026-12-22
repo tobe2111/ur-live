@@ -1,16 +1,22 @@
 {
   "orphans": [
+    "/admin/reviews",
     "/auth/kakao/callback",
     "/auth/kakao/consent/callback",
     "/fail",
     "/kakao-debug",
     "/mypage/wishlist",
+    "/seller/alimtalk",
     "/seller/consignment",
     "/seller/forgot-password",
-    "/seller/reset-password",
+    "/seller/plus-friend-guide",
+    "/seller/realtime",
     "/seller/signup",
+    "/seller/store-dashboard",
+    "/seller/supply",
     "/seller/tier",
     "/seller/tiktok-callback",
+    "/seller/transfers",
     "/seller/youtube-growth/success",
     "/success",
     "/toss-debug"

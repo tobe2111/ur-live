@@ -24,25 +24,22 @@
  *   2026-09-01 승인분을 그대로 옮겼다. 이번 변경은 **배치와 크기**이고 새 주장은 넣지 않는다.
  *   연락·사업자 정보는 `shared/partners-facts`(덱과 대조되는 SSOT) 한 곳에서만 읽는다.
  */
-import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { StoreIcon, PeopleIcon, PinIcon } from '@/components/icons/urdeal-icons'
-import { Megaphone, QrCode, BadgePercent, ArrowRight, FileText } from 'lucide-react'
+import { Megaphone, QrCode, BadgePercent, FileText } from 'lucide-react'
 import SEO from '@/components/SEO'
 import UrDealLogo from '@/components/brand/UrDealLogo'
 import { PARTNER_FACTS as F } from '@/shared/partners-facts'
 import { SHOT } from './landing/PhoneShot'
 import { CONSUMER_SURFACE_SEO } from '@/shared/seo/consumer-surfaces'
 import { Line, Reveal, ScrollProgress, loadDelay } from './landing/motion'
+import { StickyCta } from './landing/StickyCta'
 import StickyStory, { type StoryStep } from './landing/StickyStory'
-import { DeviceStage, GiantNumber, PhotoHero, ToneScroll, useLandingFont } from './landing/premium'
+import { DeviceStage, GiantNumber, PhotoHero, ToneScroll } from './landing/premium'
 
-const injectMotionCss = (id: string, css: string) => { if (typeof document !== 'undefined' && !document.getElementById(id)) document.head.appendChild(Object.assign(document.createElement('style'), { id, textContent: css })) } // 움직임 CSS 를 이 부품이 불러올 때 한 번 꽂는다
-// 🎬 2026-11-03 20차 ⑥ — 문장이 화면에 다 들어오면 중요한 말에 형광펜이 왼쪽부터 그어진다(어두운 면은 조금 밝은 파랑).
-injectMotionCss('ur-m-marker', `.ur-mk { color: inherit; background: linear-gradient(transparent 60%, rgba(28,105,239,.22) 60%) no-repeat 0 0 / 0% 100%; transition: background-size .7s cubic-bezier(.3,.8,.3,1); }.ur-mk.ur-mk-ink { background-image: linear-gradient(transparent 60%, rgba(77,141,245,.45) 60%); }.ur-mk.ur-mk-on { background-size: 100% 100%; }@media (prefers-reduced-motion: reduce){.ur-mk{transition:none!important}}`)
 
 const BENEFITS = [
-  { icon: BadgePercent, t: '동네 할인', d: <>내 주변 맛집과 뷰티, 숙소를 <mark className="ur-mk">정가보다 싸게</mark></> },
+  { icon: BadgePercent, t: '동네 할인', d: '내 주변 맛집과 뷰티, 숙소를 정가보다 싸게' },
   { icon: QrCode, t: 'QR 간편 사용', d: '결제는 미리, 매장에선 QR 한 번이면 끝' },
   { icon: PinIcon, t: '지도로 발견', d: '지금 내 위치 주변의 딜을 지도에서 바로' },
 ]
@@ -63,40 +60,22 @@ const STEPS: StoryStep[] = [
 ]
 
 export default function AboutServicePage() {
-  // 💎 2026-11-01 고급화 ⑥ — 제목 전용 글꼴(명조)을 이 페이지에서만 받는다
-  useLandingFont()
-  useEffect(() => { // 🎬 20차 ⑥ — 형광펜은 그 문장이 다 보일 때 한 번 그어진다
-    const marks = Array.from(document.querySelectorAll<HTMLElement>('.ur-mk'))
-    if (typeof IntersectionObserver === 'undefined') { marks.forEach((m) => m.classList.add('ur-mk-on')); return }
-    const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('ur-mk-on'); io.unobserve(e.target) } }), { threshold: 1, rootMargin: '0px 0px -10% 0px' })
-    marks.forEach((m) => io.observe(m)); return () => io.disconnect()
-  }, [])
-  // 📱 2026-11-18 (로그아웃 화면 재검토): 모바일 고정 CTA 가 첫 화면에서 히어로의 같은 버튼과 겹쳐 두 개로 보였고,
-  //   그 아래 '매장 입점 안내' 버튼을 덮었다. 히어로 버튼 줄이 화면에서 벗어난 뒤에만 고정 CTA 를 올린다.
-  const heroCtaRef = useRef<HTMLDivElement>(null)
-  const [heroCtaVisible, setHeroCtaVisible] = useState(true)
-  useEffect(() => {
-    const el = heroCtaRef.current
-    if (!el || typeof IntersectionObserver === 'undefined') { setHeroCtaVisible(false); return }
-    const io = new IntersectionObserver(([e]) => setHeroCtaVisible(e.isIntersecting))
-    io.observe(el); return () => io.disconnect()
-  }, [])
   return (
     <div className="min-h-[100dvh] bg-warm ur-landing-type overflow-x-clip">
       <SEO title={CONSUMER_SURFACE_SEO['/about'].title} description={CONSUMER_SURFACE_SEO['/about'].description} url="/about" />
 
-      <header className="sticky top-0 z-20 ur-panel-ink">
+      <header className="sticky top-0 z-20 bg-warm border-b border-rule">
         <div className="ur-content-wide mx-auto px-5 lg:px-10 h-14 lg:h-16 flex items-center justify-between">
           <Link to="/" aria-label="유어딜 홈" className="flex items-center gap-2">
-            <UrDealLogo size={19} forceDark />
-            <span className="hidden sm:inline text-[12px] font-medium text-white/55">서비스 소개</span>
+            <UrDealLogo size={19} />
+            <span className="hidden sm:inline text-[12px] font-medium text-ink-soft">서비스 소개</span>
           </Link>
           <div className="flex items-center gap-2 lg:gap-3">
-            <Link to="/partners" className="hidden sm:inline text-[12px] font-medium text-white/70 px-2">입점 안내</Link>
-            <Link to="/influencer" className="hidden sm:inline text-[12px] font-medium text-white/70 px-2">소개하기</Link>
+            <Link to="/partners" className="hidden sm:inline text-[12px] font-medium text-ink-soft px-2">입점 안내</Link>
+            <Link to="/influencer" className="hidden sm:inline text-[12px] font-medium text-ink-soft px-2">소개하기</Link>
             <Link to="/"
               className="h-9 lg:h-10 px-4 lg:px-5 rounded-full bg-brand text-white inline-flex items-center gap-2 text-[12px] lg:text-[13px] font-medium">
-              딜 보러가기 <ArrowRight className="w-3.5 h-3.5" />
+              딜 보러가기
             </Link>
           </div>
         </div>
@@ -106,22 +85,22 @@ export default function AboutServicePage() {
       <main className="pb-24 lg:pb-0">
         {/* ① 히어로 — 💎 2026-11-01 고급화 ①②: 실사진을 꽉 채운 첫 화면. 폰 두 대는 바로 아래 실기기 무대로. */}
         <PhotoHero photo="about">
-          <div className="ur-content-wide mx-auto px-5 lg:px-10 min-h-[calc(100svh-56px)] lg:min-h-[calc(100svh-64px)] flex flex-col justify-end pt-40 pb-28">
-            <h1 className="text-[40px] sm:text-[48px] lg:text-[76px] leading-[1.14] font-bold tracking-[-0.035em]">
+          <div className="ur-photo-hero-copy px-5 pt-8 pb-12 lg:py-20 lg:pr-12 flex flex-col justify-center">
+            <h1 className="text-[28px] sm:text-[40px] lg:text-[48px] leading-[1.22] font-bold tracking-[-0.035em]">
               {/* 🎬 한 줄씩 마스크 안에서 밀려 올라온다 */}
               <Line i={0}>동네 가게 할인 이용권을</Line>
-              <Line i={1}><span className="text-brand-text">앱에서 사고, 매장에서 QR</span>로</Line>
+              <Line i={1}>앱에서 사고, 매장에서 QR로</Line>
             </h1>
-            <p style={loadDelay(320)} className="ur-load mt-8 lg:mt-8 text-[15px] lg:text-[16px] leading-[1.7] text-white/80 max-w-[26em]">
+            <p style={loadDelay(320)} className="ur-load mt-5 lg:mt-8 text-[15px] lg:text-[16px] leading-[1.7] text-ink-soft max-w-[32em]">
               서울 서초구 상권 활성화 사업을 수행하고 있어요.
             </p>
-            <div ref={heroCtaRef} style={loadDelay(460)} className="ur-load mt-12 lg:mt-12 flex flex-col sm:flex-row gap-3 max-w-[32rem]">
+            <div data-landing-cta style={loadDelay(460)} className="ur-load mt-8 lg:mt-12 flex flex-col sm:flex-row gap-3 max-w-[32rem]">
               <Link to="/"
                 className="sm:flex-1 h-[52px] lg:h-[58px] rounded-2xl bg-brand text-white flex items-center justify-center gap-2 text-[15px] lg:text-[16px] font-bold active:scale-[0.98] transition-transform">
-                내 주변 딜 보러가기 <ArrowRight className="w-4 h-4 lg:w-[18px] lg:h-[18px]" />
+                내 주변 딜 보러가기
               </Link>
               <Link to="/partners"
-                className="sm:flex-1 h-[52px] lg:h-[58px] rounded-2xl bg-white/[0.12] border border-white/25 backdrop-blur-sm flex items-center justify-center gap-2 text-[15px] lg:text-[16px] font-bold text-white">
+                className="sm:flex-1 h-[52px] lg:h-[58px] rounded-2xl border border-rule-strong flex items-center justify-center gap-2 text-[15px] lg:text-[16px] font-bold text-ink">
                 매장 입점 안내
               </Link>
             </div>
@@ -140,9 +119,8 @@ export default function AboutServicePage() {
               </Reveal>
             </div>
             <DeviceStage
-              back={{ shot: SHOT('customer-home-poster'), video: '/static/partners/customer-home.mp4', alt: '내 주변 이용권 목록을 넘겨 보는 실제 앱 화면', tag: '홈 화면', live: true }}
+              back={{ shot: SHOT('customer-home-poster'), video: '/static/partners/customer-home.mp4', alt: '내 주변 이용권 목록을 넘겨 보는 실제 앱 화면', tag: '홈 화면' }}
               front={{ shot: SHOT('use'), alt: '매장에서 QR 로 이용권을 쓰는 화면', tag: '사용 화면' }}
-              toast={{ title: '이용권 사용 완료', sub: '매장에서 QR 한 번이면 끝' }}
             />
           </div>
         </section>
@@ -173,7 +151,7 @@ export default function AboutServicePage() {
         <section className="ur-panel-ink text-white">
           <div className="ur-content-wide mx-auto px-5 lg:px-10 py-16 lg:py-28">
             <Reveal><h2 className="text-[24px] lg:text-[40px] font-bold tracking-[-0.03em] leading-[1.2]">셋이 함께 커지는 구조</h2></Reveal>
-            <p className="mt-3 lg:mt-5 text-[13px] lg:text-[16px] text-white/60">누구도 <mark className="ur-mk ur-mk-ink">먼저 돈을 내지 않습니다</mark>.</p>
+            <p className="mt-3 lg:mt-5 text-[13px] lg:text-[16px] text-white/60">누구도 먼저 돈을 내지 않습니다.</p>
 
             <ol className="mt-8 lg:mt-12 relative pl-5 lg:pl-0 lg:grid lg:grid-cols-3 lg:gap-12 xl:gap-20">
               <span aria-hidden className="absolute left-[5px] top-2 bottom-2 w-px bg-white/25 lg:hidden" />
@@ -194,8 +172,8 @@ export default function AboutServicePage() {
             </ol>
 
             <div className="mt-12 lg:mt-12 flex flex-wrap gap-2 lg:gap-3">
-              <Link to="/partners" className="h-11 lg:h-[54px] px-4 lg:px-7 rounded-full border border-white/25 inline-flex items-center gap-2 text-[13px] lg:text-[15px] font-medium text-white">매장 입점 안내 <ArrowRight className="w-3.5 h-3.5" /></Link>
-              <Link to="/influencer" className="h-11 lg:h-[54px] px-4 lg:px-7 rounded-full border border-white/25 inline-flex items-center gap-2 text-[13px] lg:text-[15px] font-medium text-white">소개 파트너 모집 <ArrowRight className="w-3.5 h-3.5" /></Link>
+              <Link to="/partners" className="h-11 lg:h-[54px] px-4 lg:px-7 rounded-full border border-white/25 inline-flex items-center gap-2 text-[13px] lg:text-[15px] font-medium text-white">매장 입점 안내</Link>
+              <Link to="/influencer" className="h-11 lg:h-[54px] px-4 lg:px-7 rounded-full border border-white/25 inline-flex items-center gap-2 text-[13px] lg:text-[15px] font-medium text-white">소개 파트너 모집</Link>
             </div>
           </div>
         </section>
@@ -214,7 +192,7 @@ export default function AboutServicePage() {
         </section>
 
         {/* ⑤ 숫자 — 💎 2026-11-01 고급화 ⑤: 확정된 숫자 하나를 화면을 채우는 그래픽으로. 앞 스토리의 어둠이 이어진다. */}
-        <section data-tone="ink">
+        <section data-tone="paper">
           <div className="ur-content-wide mx-auto px-5 lg:px-10 pt-8 pb-20 lg:pb-36 overflow-hidden">
             <h2 className="ur-tone-fg text-[24px] lg:text-[40px] font-bold tracking-[-0.03em] leading-[1.2] mb-8 lg:mb-12">숫자와 이야기</h2>
             <GiantNumber value="19" unit="조 원" label="글로벌 동일 모델 시장 규모 19조 원" />
@@ -231,7 +209,7 @@ export default function AboutServicePage() {
                     <dd className="ur-tone-mu">10월 실측 예정. 결과는 이 자리에 올립니다.</dd>
                   </div>
                 </dl>
-                <Link to="/about/print" className="mt-8 lg:mt-8 inline-flex items-center gap-2 text-[13px] lg:text-[15px] font-medium ur-tone-fg underline underline-offset-4 decoration-white/30">
+                <Link to="/about/print" className="mt-8 lg:mt-8 inline-flex items-center gap-2 text-[13px] lg:text-[15px] font-medium ur-tone-fg underline underline-offset-4">
                   <FileText className="w-4 h-4" /> 상세 소개서 보기 (PDF 저장 가능)
                 </Link>
               </div>
@@ -249,10 +227,10 @@ export default function AboutServicePage() {
             <p className="mt-8 lg:mt-8 text-[15px] lg:text-[16px] leading-relaxed text-white/70 max-w-[32em] mx-auto">
               가입하면 내 유어샵이 함께 생깁니다. 좋았던 가게를 담아 두면 그대로 소개가 됩니다.
             </p>
-            <div className="mt-12 lg:mt-12 flex flex-col sm:flex-row gap-3 justify-center max-w-[32rem] mx-auto">
+            <div data-landing-cta className="mt-12 lg:mt-12 flex flex-col sm:flex-row gap-3 justify-center max-w-[32rem] mx-auto">
               <Link to="/"
                 className="sm:flex-1 h-[52px] lg:h-[60px] rounded-2xl bg-brand text-white flex items-center justify-center gap-2 text-[15px] lg:text-[16px] font-bold active:scale-[0.98] transition-transform">
-                내 주변 딜 보러가기 <ArrowRight className="w-4 h-4 lg:w-[18px] lg:h-[18px]" />
+                내 주변 딜 보러가기
               </Link>
               <Link to="/influencer"
                 className="sm:flex-1 h-[52px] lg:h-[60px] rounded-2xl bg-white/[0.10] border border-white/20 flex items-center justify-center gap-2 text-[15px] lg:text-[16px] font-bold text-white">
@@ -269,13 +247,13 @@ export default function AboutServicePage() {
       </main>
 
       {/* 📱 모바일 고정 CTA. PC 는 상단 헤더 버튼과 각 섹션 CTA 가 담당한다(lg 에서 숨김) */}
-      <div style={heroCtaVisible ? { transform: 'translateY(100%)', pointerEvents: 'none', visibility: 'hidden' } : undefined} className="lg:hidden fixed bottom-0 left-0 right-0 z-30 transition-[transform,visibility] duration-300 bg-white/95 dark:bg-[#1D1F29]/95 backdrop-blur-md border-t border-rule px-4 pt-3 pb-[calc(12px+env(safe-area-inset-bottom))]">
+      <StickyCta>
         <div className="max-w-xl mx-auto">
           <Link to="/" className="flex h-12 rounded-2xl bg-brand text-white items-center justify-center gap-2 text-[15px] font-bold active:scale-[0.98] transition-transform">
-            내 주변 딜 보러가기 <ArrowRight className="w-4 h-4" />
+            내 주변 딜 보러가기
           </Link>
         </div>
-      </div>
+      </StickyCta>
     </div>
   )
 }

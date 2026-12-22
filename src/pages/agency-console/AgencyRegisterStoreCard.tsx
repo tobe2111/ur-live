@@ -17,8 +17,12 @@ const FIELD_CLS = 'mt-1 w-full rounded-xl bg-gray-50 dark:bg-white/5 px-3 py-2 t
  *   사장님이 `/store/find` 에 넣으면 소유권 신청 → 유어딜 승인 → 그때부터 사장님 매장이다(에이전시는 계속 운영).
  *   이미 유어딜에 있는 매장은 이걸 쓰지 말고 위의 초대 링크로 [맡기기]를 받는다.
  */
-export function AgencyRegisterStoreCard({ onRegistered }: { onRegistered: () => void }) {
-  const [open, setOpen] = useState(false)
+export function AgencyRegisterStoreCard({ onRegistered, startOpen = false }: {
+  onRegistered: () => void
+  /** 이미 '대신 등록하기' 를 누르고 온 자리 — 같은 말의 버튼을 한 번 더 누르게 하지 않는다. */
+  startOpen?: boolean
+}) {
+  const [open, setOpen] = useState(startOpen)
   const [name, setName] = useState('')
   const [address, setAddress] = useState('')
   const [phone, setPhone] = useState('')
@@ -67,7 +71,7 @@ export function AgencyRegisterStoreCard({ onRegistered }: { onRegistered: () => 
     <div className="mt-3 rounded-2xl bg-white dark:bg-[#1D1F29] p-6 shadow-lift">
       <div className="flex items-center gap-3">
         <div className="min-w-0 flex-1">
-          <p className="text-[15px] font-medium text-gray-900 dark:text-white">매장 대신 등록</p>
+          {!startOpen && <p className="text-[15px] font-medium text-gray-900 dark:text-white">매장 대신 등록</p>}
           <p className="mt-1 text-[13px] leading-relaxed text-gray-500 dark:text-gray-400">아직 유어딜에 없는 매장을 먼저 올리고, 사장님께 코드를 드려요.</p>
         </div>
         {!open && !done && (
@@ -77,11 +81,11 @@ export function AgencyRegisterStoreCard({ onRegistered }: { onRegistered: () => 
 
       {done && (
         <div className="mt-5 rounded-xl bg-brand-tint p-4">
-          <p className="text-[15px] font-medium text-gray-900 dark:text-white">매장(#{done.sellerId})이 접수됐어요</p>
-          <p className="mt-1 text-[13px] leading-relaxed text-gray-600 dark:text-gray-300">유어딜이 확인한 뒤 승인돼요. 지금부터 [운영하기]로 상품을 준비할 수 있어요.</p>
+          <p className="text-[15px] font-medium text-gray-900 dark:text-white">매장 등록을 접수했어요</p>
+          <p className="mt-1 text-[13px] leading-relaxed text-gray-600 dark:text-gray-300">유어딜이 확인한 뒤 승인돼요. 그동안 이용권을 미리 준비할 수 있어요.</p>
           {done.claimCode && (
             <>
-              <p className="mt-3 text-[13px] text-gray-600 dark:text-gray-300">사장님께 이 링크를 보내 주세요 — 열면 사장님 코드가 채워져 소유권 신청이 돼요.</p>
+              <p className="mt-3 text-[13px] text-gray-600 dark:text-gray-300">사장님께 이 링크를 보내 주세요. 사장님이 열어서 확인하면 사장님 가게로 연결돼요.</p>
               <div className="mt-2 flex gap-2">
                 <input ref={codeRef} readOnly value={done.claimUrl || done.claimCode} onFocus={(e) => e.currentTarget.select()}
                   className="min-w-0 flex-1 rounded-xl bg-white dark:bg-[#1D1F29] px-3 py-2 text-[13px] text-gray-700 dark:text-gray-200 outline-none" />
@@ -105,7 +109,7 @@ export function AgencyRegisterStoreCard({ onRegistered }: { onRegistered: () => 
           <label className="block text-[13px] font-medium text-gray-700 dark:text-gray-200">사장님 휴대폰
             <input value={phone} onChange={(e) => setPhone(formatPhone(e.target.value))} inputMode="tel" maxLength={13} placeholder="010-0000-0000" className={FIELD_CLS} />
           </label>
-          <label className="block text-[13px] font-medium text-gray-700 dark:text-gray-200">사업자번호 <span className="font-normal text-gray-400 dark:text-gray-500">(선택 — 사장님 매장 것)</span>
+          <label className="block text-[13px] font-medium text-gray-700 dark:text-gray-200">사업자번호 <span className="font-normal text-gray-400 dark:text-gray-500">(선택)</span>
             <input value={bno} onChange={(e) => setBno(formatBizNo(e.target.value))} inputMode="numeric" maxLength={12} placeholder="000-00-00000" className={FIELD_CLS} />
           </label>
           {operator && (
@@ -127,7 +131,7 @@ export function AgencyRegisterStoreCard({ onRegistered }: { onRegistered: () => 
           </label>
           {problem && <p className="text-[12px] text-gray-500 dark:text-gray-400">{problem}</p>}
           <div className="flex gap-2">
-            <button type="button" onClick={() => setOpen(false)} className="h-10 rounded-xl px-4 text-[13px] font-medium text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-white/10">닫기</button>
+            {!startOpen && <button type="button" onClick={() => setOpen(false)} className="h-10 rounded-xl px-4 text-[13px] font-medium text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-white/10">닫기</button>}
             <button type="button" disabled={!!problem || busy} onClick={submit}
               className="h-10 flex-1 rounded-xl bg-brand px-4 text-[15px] font-medium text-white disabled:opacity-50">{busy ? '등록 중…' : '등록하기'}</button>
           </div>

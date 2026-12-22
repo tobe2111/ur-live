@@ -352,7 +352,7 @@ export default function ProductDetailPage() {
     return (
       <div className="flex min-h-screen items-center justify-center bg-white dark:bg-[#11141C] p-4">
         <div className="text-center">
-          <p className="text-[15px] text-gray-500 dark:text-gray-400">{error?.message || t('productDetailPage.notFound')}</p>
+          <p className="text-[15px] text-gray-500 dark:text-gray-400">{t('productDetailPage.notFound')}</p>
           <button onClick={() => window.location.reload()} className="mt-3 px-4 py-2 bg-brand text-white text-[15px] rounded-lg">{t('productDetail.retry')}</button>
           {/* 🏬 2026-08-02 — 여기선 상품을 못 읽어 `mall_id` 를 모른다. 그래서 **어디서 왔는지**를
               쓴다: 몰 홈이 남긴 흔적이 있으면 그 가게로 돌려보낸다. 흔적이 없으면 기존대로 유어딜 홈

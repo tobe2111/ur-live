@@ -1,0 +1,10 @@
+{
+  "date": "2026-12-22",
+  "reason": "오픈 알림 받기 문구·상태가 상세 공용 묶음에 들어갔다(이용권·숙소 상세 하단 버튼과 응모 칸이 함께 쓰는 코드라 미룰 수 없다). 나머지는 앞선 PR 들이 허용 안에서 쌓은 몫",
+  "surfaces": [
+    "stayDetail"
+  ],
+  "changes": [
+    "stayDetail: 235.0 → 236.5 KB (+1.5, 허용 1.5) · 늘어난 것: lz-boot-gbDetail-linkshop1-productL.js +0.5, app-utils.js +0.3, lz-gbDetail.js +0.3"
+  ]
+}

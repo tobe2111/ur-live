@@ -85,7 +85,7 @@ describe('② 손님 마이 안 구역', () => {
     expect(page).toMatch(/\{!tabbed && <AgencyTitleDoor storeCount=\{sellerSeats\.stores\.length\} \/>\}[\s\S]{0,400}?\{!tabbed && <SellerSection state=\{sellerSeats\} \/>\}\s*<MyAgencyZone ownSellerIds=\{ownSellerIds\} inHead=\{tabbed\} mineSlot=/)
   })
   it('마이 안에서는 한 칸(stacked)으로 — 마이의 PC 칸은 두 칸을 못 담는다', () => {
-    expect(code('src/pages/user-profile/MyAgencyZone.tsx')).toContain('<AgencySection stacked headless={merged || inHead} toss={inHead} ownSellerIds={merged ? ownSellerIds : undefined} onSessionEnd={onSessionEnd} mineSlot={mineSlot} />')
+    expect(code('src/pages/user-profile/MyAgencyZone.tsx')).toContain('<AgencySection stacked headless={merged || inHead} toss ownSellerIds={merged ? ownSellerIds : undefined} onSessionEnd={onSessionEnd} mineSlot={mineSlot} />')
   })
   it('에이전시 로그인이 없으면 아무것도 안 그린다(코드도 안 받는다)', () => {
     const { container } = render(<MyAgencyZone />)

@@ -30,7 +30,7 @@ import { withCircuitBreaker } from '../utils/circuit-breaker';
 import { decryptAtRest } from '../utils/data-crypto';
 import { AGENCY_ACCOUNT_HINT, isAgencyStaffEmail } from '../../features/agency-console/api/agency-hint';
 import { isPhoneRequired } from '../../shared/phone-required';
-import { recordTermsAgreements } from '../utils/terms-agreements';
+import { recordTermsAgreements } from '../utils/terms-agreements'; import { passwordResetRouter } from './auth-password-reset';
 
 const authRouter = new Hono<{ Bindings: Env; Variables: AuthVariables }>();
 
@@ -405,7 +405,7 @@ authRouter.post('/change-password', rateLimit({ action: 'change_password', max: 
     await db.prepare("UPDATE users SET password_hash = ?, updated_at = datetime('now') WHERE id = ?").bind(newHash, id).run();
     // 🛡️ 2026-04-22: 비밀번호 변경 시 기존 refresh token 전량 무효화 — 탈취된 세션 강제 로그아웃
     try {
-      await db.prepare("DELETE FROM refresh_tokens WHERE user_id = ? AND user_type = 'user'").bind(id).run();
+      await db.prepare("DELETE FROM refresh_tokens WHERE user_id = ?" /* 🩸 2026-12-22 라이브 표에 user_type 칸이 없어 이 줄은 늘 실패했다 */).bind(id).run();
     } catch { /* table may not exist in older environments */ }
     return c.json({ success: true, message: '비밀번호가 변경되었습니다' });
   } catch (err: unknown) {
@@ -596,5 +596,5 @@ authRouter.post(
     }
   },
 );
-
+authRouter.route('/', passwordResetRouter); // 🔑 비밀번호 찾기·재설정 (2026-12-22)
 export { authRouter };

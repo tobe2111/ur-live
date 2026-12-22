@@ -33,7 +33,7 @@ interface DrawLog {
 export default function AdminFcfsPage() {
   const [productId, setProductId] = useState('')
   const [loading, setLoading] = useState(false)
-  const [cfg, setCfg] = useState({ enabled: false, spots: 5, appliedSeed: 100, deadline: '' })
+  const [cfg, setCfg] = useState({ enabled: false, spots: 5, deadline: '' })
   const [realApplied, setRealApplied] = useState(0)
   const [applicants, setApplicants] = useState<Applicant[]>([])
   const [draws, setDraws] = useState<DrawLog[]>([])
@@ -53,7 +53,7 @@ export default function AdminFcfsPage() {
         api.get(`/api/admin/fcfs/${pid}/draws`).catch(() => ({ data: { data: [] } })),
       ])
       const d = cfgRes.data?.data
-      if (d) setCfg({ enabled: !!d.enabled, spots: d.spots || 0, appliedSeed: d.appliedSeed || 0, deadline: d.deadline || '' })
+      if (d) setCfg({ enabled: !!d.enabled, spots: d.spots || 0, deadline: d.deadline || '' })
       setRealApplied(d?.realApplied || 0)
       setApplicants(appRes.data?.data || [])
       setDraws(drawRes.data?.data || [])
@@ -70,7 +70,6 @@ export default function AdminFcfsPage() {
       await api.put(`/api/admin/fcfs/${pid}`, {
         enabled: cfg.enabled,
         spots: cfg.spots,
-        appliedSeed: cfg.appliedSeed,
         deadline: cfg.deadline || null,
       })
       toast.success('추첨 설정 저장됨')
@@ -92,7 +91,6 @@ export default function AdminFcfsPage() {
     } finally { setLoading(false) }
   }
 
-  const displayApplied = cfg.appliedSeed + realApplied
   const inputCls = 'w-full px-3 h-10 rounded-lg border border-gray-300 text-sm text-gray-900 outline-none focus:border-gray-500'
 
   return (
@@ -124,17 +122,13 @@ export default function AdminFcfsPage() {
                   <p className="text-[12px] font-semibold text-gray-600 mb-1">모집 정원 (M)</p>
                   <input type="number" value={cfg.spots} onChange={(e) => setCfg({ ...cfg, spots: Math.max(0, parseInt(e.target.value, 10) || 0) })} className={inputCls} />
                 </div>
-                <div>
-                  <p className="text-[12px] font-semibold text-gray-600 mb-1">응모수 시드 (표시 부풀림)</p>
-                  <input type="number" value={cfg.appliedSeed} onChange={(e) => setCfg({ ...cfg, appliedSeed: Math.max(0, parseInt(e.target.value, 10) || 0) })} className={inputCls} />
-                </div>
               </div>
               <div>
                 <p className="text-[12px] font-semibold text-gray-600 mb-1">마감 (선택, ISO 또는 YYYY-MM-DD)</p>
                 <input value={cfg.deadline} onChange={(e) => setCfg({ ...cfg, deadline: e.target.value })} placeholder="2026-07-01" className={inputCls} />
               </div>
               <div className="flex items-center justify-between pt-1">
-                <p className="text-[13px] text-gray-700">표시: <b className="text-gray-900">추첨 {formatNumber(displayApplied)}/{formatNumber(cfg.spots)}명</b> <span className="text-gray-400">(실제 응모 {realApplied})</span></p>
+                <p className="text-[13px] text-gray-700">표시: <b className="text-gray-900">{formatNumber(cfg.spots)}명 뽑기, {formatNumber(realApplied)}명 응모</b></p>
                 <button onClick={saveConfig} disabled={loading} className="ur-btn ur-btn-md ur-btn-primary disabled:opacity-50">설정 저장</button>
               </div>
             </div>

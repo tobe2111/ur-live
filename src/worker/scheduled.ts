@@ -292,6 +292,11 @@ export async function handleCronScheduled(
     // 🔄 2026-07-05 데모 추첨 마감 자동 연장 → **2026-08-03 에 아래 `0 18` 일간 블록으로 옮겼다.**
     //    이 시간당 블록은 `wrangler.toml` crons 에 **등록돼 있지 않다**(3단계 보류 — 도매 예치금
     //    자동 환불 규모 미측정). 즉 여기 있는 동안은 **한 번도 안 돌았다**(하트비트 0건으로 실측).
+    // 🔔 2026-12-22 "오픈 알림 받기" 신청자에게 그 동네 이용권이 열렸다고 알린다(낮에만 보낸다 — 함수가 시각을 본다).
+    ctx.waitUntil(slotCron('25 * * * *')('open-alert-notify', async () => {
+      const { handleOpenAlertNotify } = await import('./cron/open-alert-notify');
+      return handleOpenAlertNotify(env);
+    }));
     // 🖼️ 2026-07-21 (대표 "남은 이상적인 것"): 데모 갤러리 외부 CDN URL → R2 점진 이관(시간당 상품 2개,
     //   외부 fetch ≤10 — 서브리퀘스트 예산 보호). 멱등(img_rehost_done meta 종결) — 수렴 후 SELECT 1회 no-op.
     ctx.waitUntil(slotCron('25 * * * *')('demo-image-rehost', async () => {

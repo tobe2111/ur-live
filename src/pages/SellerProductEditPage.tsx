@@ -26,7 +26,7 @@ import SellerLayout from '@/components/SellerLayout'
 import BrandLoader from '@/components/brand/BrandLoader'
 import { DashboardPageHeader } from '@/components/dashboard'
 // 🛡️ 2026-05-02: TD-018 분할 — types 를 ./seller-product-edit/types 로 추출.
-import type { LiveStream, Product } from './seller-product-edit/types'
+import type { Product } from './seller-product-edit/types'
 import PromoRateField, { promoPctFromProduct, promoRateForSubmit } from './seller-product-edit/PromoRateField'
 import { promptDialog } from '@/components/ui/confirm-dialog'
 import { Select } from '@/components/ui/select'
@@ -50,7 +50,6 @@ export default function SellerProductEditPage() {
   const { id } = useParams<{ id: string }>()
   const [submitting, setSubmitting] = useState(false)
   const [error, setError] = useState('')
-  const [liveStreams, setLiveStreams] = useState<LiveStream[]>([])
   const [product, setProduct] = useState<Product | null>(null)
 
   const [formData, setFormData] = useState({
@@ -91,9 +90,7 @@ export default function SellerProductEditPage() {
 
   // 🛡️ 2026-06-03 Tier2(대시보드): 수동 페칭 → useApiQuery. 편집 폼이라 데이터 도착 시 시드.
   const productQ = useApiQuery<any>(['seller', 'product-edit', id], `/api/seller/products/${id}`, { select: (r: any) => (r?.success ? r.data : null) })
-  const streamsQ = useApiQuery<LiveStream[]>(['seller', 'product-edit-streams'], '/api/seller/streams', { select: (r: any) => (r?.success ? r.data || [] : []) })
   const loading = productQ.isLoading; useEditDraftAutosave(id, formData, !!productQ.data && !!product)
-  useEffect(() => { if (streamsQ.data) setLiveStreams(streamsQ.data) }, [streamsQ.data])
   useEffect(() => {
     const productData = productQ.data
     if (!productData) { if (productQ.isFetched && productQ.isError) setError(t('common.productLoadFailed')); return }
@@ -525,32 +522,6 @@ export default function SellerProductEditPage() {
               {t('seller.detailImageTip')}
             </p>
           </div>
-
-          {/* Live Stream Selection */}
-          {liveStreams.length > 0 && (
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">
-                {t('seller.liveStreamLink')}
-              </label>
-              <div className="relative">
-                <Play className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400" />
-                <Select
-                  name="live_stream_id"
-                  value={formData.live_stream_id}
-                  onChange={handleChange}
-                  className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg text-gray-900 focus:ring-2 focus:ring-blue-500 focus:border-brand appearance-none bg-white"
-                >
-                  <option value="">{t('seller.selectLiveStream')}</option>
-                  {liveStreams.map((stream) => (
-                    <option key={stream.id} value={stream.id}>
-                      {stream.title} ({stream.status === 'live' ? 'LIVE' : stream.status === 'scheduled' ? t('common.scheduled') : t('common.ended')})
-                    </option>
-                  ))}
-                </Select>
-              </div>
-              <p className="text-xs text-gray-500 mt-1">{t('seller.selectLiveStreamDesc')}</p>
-            </div>
-          )}
 
           {/* Active Status */}
           <div>

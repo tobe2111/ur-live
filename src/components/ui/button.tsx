@@ -9,6 +9,8 @@ import { cn } from "@/lib/utils"
 // 앞으로 만드는 버튼이 계속 이 값을 물려받는다 — 그래서 여기부터 고친다.
 // 변경: rounded-md → rounded-lg(앱 최빈값 179회와 정렬) · transition-colors →
 // transform 포함(눌림 반응) · active:scale 추가 · 높이/여백을 앱 리듬에 맞춤.
+// 🩸 2026-12-22: outline 이 `bg-background`(라이트에서도 #11141C 인 옛 shadcn 토큰)라 흰 화면에 검은 버튼이 떴고
+//   글자는 안 보였다(주문서 '장바구니로 돌아가기'). 색은 테마를 따르는 토큰(--ink·surface·line·--wash)만 쓴다.
 const buttonVariants = cva(
   "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-lg text-[15px] font-medium ring-offset-background transition-[transform,background-color,border-color,color,box-shadow,opacity] duration-[160ms] ease-out active:scale-[0.978] motion-reduce:transition-none motion-reduce:active:scale-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0",
   {
@@ -18,10 +20,10 @@ const buttonVariants = cva(
         destructive:
           "bg-destructive text-destructive-foreground hover:bg-destructive/90",
         outline:
-          "border border-input bg-background hover:bg-accent hover:text-accent-foreground",
+          "border border-line bg-surface text-[var(--ink)] hover:bg-[var(--wash)]",
         secondary:
-          "bg-secondary text-secondary-foreground hover:bg-secondary/80",
-        ghost: "hover:bg-accent hover:text-accent-foreground",
+          "bg-[var(--wash)] text-[var(--ink)] hover:opacity-80",
+        ghost: "hover:bg-[var(--wash)]",
         link: "text-primary underline-offset-4 hover:underline",
       },
       // 📐 2026-08-30: 크기를 `.ur-btn` 체계(32/40/48px)와 같은 눈금에 맞춘다.

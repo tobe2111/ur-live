@@ -52,9 +52,9 @@ export function Skeleton({
  */
 export function ProductDetailSkeleton() {
   return (
-    <div className="min-h-screen bg-background animate-pulse">
+    <div className="min-h-screen bg-[var(--bg)] animate-pulse">
       {/* Header Skeleton */}
-      <div className="sticky top-0 z-50 bg-background border-b border-border">
+      <div className="sticky top-0 z-50 bg-[var(--bg)] border-b border-line">
         <div className="flex items-center justify-between px-5 py-4">
           <Skeleton className="w-6 h-6" variant="circular" />
           <Skeleton className="w-6 h-6" variant="circular" />
@@ -88,7 +88,7 @@ export function ProductDetailSkeleton() {
         </div>
 
         {/* Separator */}
-        <div className="border-t border-border my-8" />
+        <div className="border-t border-line my-8" />
 
         {/* Description */}
         <div className="space-y-2">
@@ -111,7 +111,7 @@ export function ProductDetailSkeleton() {
       </div>
 
       {/* Floating Action Bar Skeleton */}
-      <div className="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-screen-sm bg-background border-t border-border p-4 pb-[calc(1rem+env(safe-area-inset-bottom))]">
+      <div className="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-screen-sm bg-[var(--bg)] border-t border-line p-4 pb-[calc(1rem+env(safe-area-inset-bottom))]">
         <div className="flex gap-2">
           <Skeleton className="w-12 h-12" variant="rounded" />
           <Skeleton className="flex-1 h-12" variant="rounded" />
@@ -126,7 +126,7 @@ export function ProductDetailSkeleton() {
  */
 export function CardSkeleton() {
   return (
-    <div className="border border-border rounded-lg overflow-hidden">
+    <div className="border border-line rounded-lg overflow-hidden">
       <Skeleton className="w-full h-48" />
       <div className="p-4 space-y-3">
         <Skeleton className="w-3/4 h-5" />
@@ -147,7 +147,7 @@ export function ListSkeleton({ count = 5 }: { count?: number }) {
   return (
     <div className="space-y-3">
       {[...Array(count)].map((_, i) => (
-        <div key={i} className="flex gap-3 p-4 border border-border rounded-lg">
+        <div key={i} className="flex gap-3 p-4 border border-line rounded-lg">
           <Skeleton className="w-20 h-20 flex-shrink-0" variant="rounded" />
           <div className="flex-1 space-y-2">
             <Skeleton className="w-3/4 h-5" />

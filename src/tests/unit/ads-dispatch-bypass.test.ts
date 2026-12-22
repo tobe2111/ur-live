@@ -10,7 +10,7 @@
  */
 import { describe, it, expect } from 'vitest'
 import { execFileSync } from 'node:child_process'
-import { readFileSync, writeFileSync } from 'node:fs'
+import { withRepoCopy } from '../helpers/repo-copy'
 
 const SRC = 'src/worker-ads/index.ts'
 const GUARD = 'scripts/check-ads-dispatch-bypass.mjs'
@@ -25,24 +25,22 @@ describe('예산 우회 래칫', () => {
   })
 
   it('🔒 새 우회 레인을 추가하면 차단한다', () => {
-    const original = readFileSync(SRC, 'utf8')
     const anchor = '  ctx.waitUntil(recordKnownLanes(env, laneReg.list()))'
-    expect(original, '앵커가 사라졌다 — 가드가 낡은 지도가 됐는지 확인할 것').toContain(anchor)
-    try {
-      writeFileSync(SRC, original.replace(anchor, anchor +
+    withRepoCopy(['src', 'scripts'], (repo) => {
+      expect(repo.run(GUARD, '-s').code, '사본이 원래 빨갛다').toBe(0)
+      expect(repo.read(SRC), '앵커가 사라졌다 — 가드가 낡은 지도가 됐는지 확인할 것').toContain(anchor)
+      repo.write(SRC, repo.read(SRC).replace(anchor, anchor +
         `\n  ctx.waitUntil((async () => { const { x } = await import('@/features/marketing/api/__probe-lane'); await x() })())`))
-      expect(runGuard(), '새 우회를 추가했는데 래칫이 통과시켰다').toBe(1)
-    } finally { writeFileSync(SRC, original) }
-    expect(runGuard()).toBe(0)   // 복원 확인
+      expect(repo.run(GUARD, '-s').code, '새 우회를 추가했는데 래칫이 통과시켰다').toBe(1)
+    })
   })
 
   it('🔒 의도적 인라인은 dispatch-bypass-ok 주석으로 면제된다(코드 위 줄)', () => {
-    const original = readFileSync(SRC, 'utf8')
     const anchor = '  ctx.waitUntil(recordKnownLanes(env, laneReg.list()))'
-    try {
-      writeFileSync(SRC, original.replace(anchor, anchor +
+    withRepoCopy(['src', 'scripts'], (repo) => {
+      repo.write(SRC, repo.read(SRC).replace(anchor, anchor +
         `\n  // dispatch-bypass-ok — 검증용\n  ctx.waitUntil((async () => { const { x } = await import('@/features/marketing/api/__probe-lane'); await x() })())`))
-      expect(runGuard(), '면제 주석이 있는데 차단했다').toBe(0)
-    } finally { writeFileSync(SRC, original) }
+      expect(repo.run(GUARD, '-s').code, '면제 주석이 있는데 차단했다').toBe(0)
+    })
   })
 })

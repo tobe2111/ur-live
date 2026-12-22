@@ -20,12 +20,12 @@ export default function CategoryTabs({ category, setCategory, navigate, searchPa
           <div className="flex gap-2 min-w-max">
             {([
               { key: 'all', label: t('groupBuy.categoryAll', { defaultValue: '전체' }) },
-              { key: 'meal_voucher', label: t('groupBuy.categoryMealVoucher', { defaultValue: '🍽️ 이용권' }) },
-              { key: 'beauty_voucher', label: t('groupBuy.categoryBeauty', { defaultValue: '💇 미용' }) },
-              { key: 'stay_voucher', label: t('groupBuy.categoryStay', { defaultValue: '🏨 숙소' }) },
+              { key: 'meal_voucher', label: t('groupBuy.categoryMealVoucher', { defaultValue: '이용권' }) },
+              { key: 'beauty_voucher', label: t('groupBuy.categoryBeauty', { defaultValue: '미용' }) },
+              { key: 'stay_voucher', label: t('groupBuy.categoryStay', { defaultValue: '숙소' }) },
               { key: 'home_voucher', label: t('groupBuy.categoryHome', { defaultValue: '생활' }) },
-              { key: 'etc_voucher', label: t('groupBuy.categoryEtc', { defaultValue: '🎯 기타' }) },
-              { key: 'general', label: t('groupBuy.categoryGeneral', { defaultValue: '🛍️ 온라인 (배송)' }) },
+              { key: 'etc_voucher', label: t('groupBuy.categoryEtc', { defaultValue: '기타' }) },
+              { key: 'general', label: t('groupBuy.categoryGeneral', { defaultValue: '온라인 (배송)' }) },
             ] as const).map((tab) => (
               <button
                 key={tab.key}

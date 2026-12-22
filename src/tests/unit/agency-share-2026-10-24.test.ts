@@ -19,6 +19,7 @@ import { ensureAgencyConsoleTables } from '@/features/agency-console/api/agency-
 import { storeChannelPerformance, agencyStoreSales } from '@/features/agency-console/api/channel-sales'
 import { validateSharePct, setAgencyShare, AGENCY_SHARE_PCT_MAX } from '@/features/agency-console/api/agency-share'
 import { registerAgencyLinkRoutes } from '@/features/seller/api/seller-agency-link.routes'
+import { AGENCY_SHARE_NOTE_PAID, agencySalesNote } from '@/shared/agency-share-note'
 import { agencyScopeDecision } from '@/worker/utils/agency-product-scope'
 
 const { DatabaseSync } = createRequire(import.meta.url)('node:sqlite') as typeof import('node:sqlite')
@@ -193,9 +194,18 @@ describe('⑥ 돈은 안 움직인다', () => {
     expect(code).not.toMatch(/ledger_entries|payouts|settlement|point_transactions|adjustUserPoints/i)
     expect(code).toMatch(/INSERT INTO agency_share_terms/)
   })
-  it('화면이 "유어딜은 계산만, 돈은 매장이 직접" 을 말한다', () => {
-    expect(readCode('src/pages/seller-operators/AgencyShareEditor.tsx')).toContain('돈은 매장이 에이전시에 직접 보내고')
-    expect(readCode('src/pages/seller-analytics/StoreChannelPerformance.tsx')).toMatch(/shareNote', \{ defaultValue: AGENCY_SHARE_NOTE \}/)
-    expect(readCode('src/pages/agency-console/AgencySalesSheet.tsx')).toContain('돈은 매장이 직접 보내고')
+  it('🔁 2026-12-22 — 누가 보내는지는 스위치 값을 따라 말한다(켜졌는데 "매장이 직접" 이면 사장님이 두 번 낸다)', () => {
+    const editor = readCode('src/pages/seller-operators/AgencyShareEditor.tsx')
+    const perf = readCode('src/pages/seller-analytics/StoreChannelPerformance.tsx')
+    const sales = readCode('src/pages/agency-console/AgencySalesSheet.tsx')
+    expect(editor).toContain("{payoutOn === null ? '' : payoutOn ? AGENCY_SHARE_NOTE_PAID : AGENCY_SHARE_NOTE}")
+    expect(perf).toMatch(/hasAgency && payoutOn !== null && \(/)
+    expect(perf).toMatch(/payoutOn\s*\? t\('seller\.channelPerf\.shareNotePaid'/)
+    expect(sales).toContain('{agencySalesNote(payoutOn)}')
+    for (const s of [editor, perf, sales]) expect(s).not.toContain('직접 보내고')
+    expect(AGENCY_SHARE_NOTE_PAID).toContain('따로 보내지 않아도')
+    expect(agencySalesNote(true)).not.toContain('매장이 직접')
+    expect(agencySalesNote(false)).toContain('매장이 직접 보내고')
+    expect(agencySalesNote(null)).not.toMatch(/보내/)
   })
 })

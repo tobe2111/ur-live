@@ -15,12 +15,15 @@
  * 종료 코드를 잰다. 소스를 읽는 게 아니라 동작을 재는 것 — 안 그러면 이 시험도 같은 병에 걸린다.
  *
  * ## 못 막는 것
+ * - 이름을 다르게 지은 되돌리기(`writeFileSync(p, x)`) — 흔한 이름만 본다
  * - 필터가 "의도한 항목"을 골랐는지(이름을 잘못 지으면 엉뚱한 게 걸린다)
  * - 되돌려-검증 자체의 정확성(그건 러너 본체가 한다)
  */
 import { describe, it, expect } from 'vitest'
 import { spawnSync } from 'node:child_process'
-import { resolve } from 'node:path'
+import { readFileSync, readdirSync } from 'node:fs'
+import { join, resolve } from 'node:path'
+import { withRepoCopy } from '../helpers/repo-copy'
 
 const ROOT = resolve(__dirname, '../../..')
 const RUNNER = 'scripts/check-guard-mutations.mjs'
@@ -53,4 +56,30 @@ describe('--only 가 아무것도 못 고르면 실패다 — --map-only 에서�
     // ⏱️ 2026-10-11: 지도 2,760건을 실제로 다 훑는다(로컬 3.6초) — 기본 5초는 CI 동시 부하에서 넘쳤다(#1691).
     //   주입이 늘수록 길어지는 시험이라 여유를 준다. 검사 내용은 그대로다.
   }, 30_000)
+
+  it('🩸 다른 파일이 바뀐 순간에도 0건은 실패다 (2026-12-22 라이브 배포를 막은 우연)', () => {
+    withRepoCopy(['src', 'scripts'], (repo) => {
+      // 등록된 주입 하나가 심긴 채인 상태 — 러너가 "복원 실패 의심" 을 보고하는 자리다.
+      const file = 'src/features/group-buy/api/marketing.routes.ts'
+      const line = "      body.payout_method || 'cash',\n"
+      expect(repo.read(file), '앵커가 사라졌다 — 다른 주입으로 바꿀 것').toContain(line)
+      repo.write(file, repo.read(file).replace(line, "      'cash',\n"))
+      const r = repo.run(RUNNER, '--map-only', '--only', '존재하지않는이름zzz')
+      expect(r.out).toContain('걸린 주입이 0건이다')
+      expect(r.code).toBe(1)
+    })
+  }, 30_000)
+})
+
+describe('시험은 진짜 소스를 고치지 않는다 — 사본에서만', () => {
+  it('🔴 "고쳤다가 원래대로" 를 레포 파일에 하는 시험이 0 이다', () => {
+    const files = readdirSync(join(ROOT, 'src/tests'), { recursive: true, encoding: 'utf8' }).filter((f) => /\.test\.tsx?$/.test(f))
+    expect(files.length).toBeGreaterThan(1000)
+    const bad = files.filter((f) => /(?:writeFileSync\([^,\n]+,\s*(?:orig|original|before|saved|backup)\s*\)|copyFileSync\(\s*(?:bak|backup)\b)/.test(readFileSync(join(ROOT, 'src/tests', f), 'utf8')))
+    expect(bad, `시험은 동시에 돈다 — 소스를 잠깐 고치면 남의 시험이 빨개진다. helpers/repo-copy 의 withRepoCopy 를 쓸 것: ${bad.join(' · ')}`).toEqual([])
+  })
+  it('⏱️ 사본을 쓰는 시험은 기본 5초보다 넉넉한 제한을 저절로 받는다', ({ task }) => {
+    // 이 시험엔 숫자를 안 적었다 — 도우미를 import 한 것만으로 늘어야 한다(5초에 걸려 배포가 막힌 적이 있다).
+    expect(task.timeout).toBeGreaterThanOrEqual(60_000)
+  })
 })

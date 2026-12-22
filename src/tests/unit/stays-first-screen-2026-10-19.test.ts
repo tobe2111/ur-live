@@ -137,8 +137,8 @@ describe('⑥ 폴백과 배선', () => {
   })
   it('🖥️ PC(pcPath) 면 상단 네비가 본문 앞 · 폰은 없음', () => {
     const pc = buildStaysFirstScreen(SEED, LOADER, '2026-10-19', '2026-10-20', 2, '/stays')
-    expect(pc.indexOf('동네딜, 교환권, 상품 검색')).toBeGreaterThan(0)
-    expect(pc.indexOf('동네딜, 교환권, 상품 검색')).toBeLessThan(pc.indexOf(STAYS_LIST.bar))
-    expect(buildStaysFirstScreen(SEED, LOADER, '2026-10-19', '2026-10-20')).not.toContain('동네딜, 교환권, 상품 검색')
+    expect(pc.indexOf('가게, 동네, 이용권 검색')).toBeGreaterThan(0)
+    expect(pc.indexOf('가게, 동네, 이용권 검색')).toBeLessThan(pc.indexOf(STAYS_LIST.bar))
+    expect(buildStaysFirstScreen(SEED, LOADER, '2026-10-19', '2026-10-20')).not.toContain('가게, 동네, 이용권 검색')
   })
 })

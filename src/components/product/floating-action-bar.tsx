@@ -126,7 +126,7 @@ export function FloatingActionBar({
           {dealOnly ? (
             <>
               <span className="text-[12px] font-medium text-white/80">딜 결제 전용 · 30일 유효</span>
-              <span className="text-[13px] font-medium text-white">🎁 딜로 교환</span>
+              <span className="text-[13px] font-medium text-white">딜로 교환</span>
             </>
           ) : (
             <>

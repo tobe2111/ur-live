@@ -71,16 +71,15 @@ describe('③ 검색 전용 목록이 성립한다', () => {
   })
 })
 
-describe('④ 진입점 없던 화면이 다시 닿는다 (2026-10-12 대시보드 제거 1단계)', () => {
-  // 유일한 링크가 렌더되지 않는 `SellerOnboardingChecklist` 안에만 있었다 — 화면은 있는데 아무도 못 연다.
-  it('🔒 알림톡 채널 안내가 검색·전체 도구 색인에 있다', () => {
-    expect(SELLER_SEARCH_ONLY.map((i) => i.path)).toContain('/seller/plus-friend-guide')
+describe('④ 걷은 화면은 어디에도 다시 안 나온다 (2026-12-22)', () => {
+  // 광고 슬롯·알림톡 충전·알림톡 채널 추가·매장 현황·실시간 현황 — 쓰인 기록이 없거나 방송 시절 화면이라 걷었다.
+  const GONE = ['/seller/ad-slots', '/seller/alimtalk', '/seller/plus-friend-guide', '/seller/store-dashboard', '/seller/realtime']
+  it('검색·전체 도구 색인에 없다', () => {
+    const paths = SELLER_SEARCH_ONLY.map((i) => i.path)
+    for (const g of GONE) expect(paths).not.toContain(g)
   })
-
-  it('라벨이 6개 언어에 있다', () => {
-    for (const l of ['ko', 'en', 'ja', 'zh', 'es', 'fr']) {
-      const d = JSON.parse(readFileSync(`public/locales/${l}/translation.json`, 'utf8'))
-      expect(String(d.seller?.nav?.plusFriendGuide ?? '').length).toBeGreaterThan(0)
-    }
+  it('옛 주소는 살아 있는 화면으로 옮겨 간다(빈 화면이 아니다)', () => {
+    const r = readFileSync('src/routes/seller.routes.tsx', 'utf8')
+    for (const g of GONE) expect(r, g).toMatch(new RegExp(`path="${g}" element=\\{<Navigate to="/seller[^"]*" replace />\\}`))
   })
 })

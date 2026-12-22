@@ -94,8 +94,9 @@ describe('화면', () => {
   it('/soon 라우트가 등록돼 있다', () => {
     expect(readCode(APP)).toMatch(/path="\/soon"/)
   })
-  it('찾아갈 길이 있다 — 푸터 링크', () => {
-    expect(readCode(FOOTER)).toContain('href="/soon"')
+  it('맨 아래 메뉴에는 없다 (2026-12-22 대표 "맨 아래 메뉴의 오픈 예정 링크도 빼줘"). 공유된 주소는 그대로 열린다', () => {
+    expect(readCode(FOOTER)).not.toContain('/soon')
+    expect(readCode('src/worker/utils/home-footer-noscript.ts')).not.toContain('/soon')
   })
   it('빈 목록이 막다른 골목이 아니다', () => {
     // 2026-07-20 대표 지적("빈 화면이 막다른 골목") 승계 — 나갈 문을 준다.
@@ -106,12 +107,11 @@ describe('화면', () => {
     // 우리는 오픈일을 모른다. "곧 오픈"·"N일 후" 는 지킬 수 없는 약속이다.
     expect(page).not.toMatch(/곧 오픈|며칠 (뒤|후)|\d+일 (뒤|후) 오픈/)
   })
-  it('보내지도 않는 오픈 알림을 약속하지 않는다', () => {
-    /* 🩸 초판이 "지금 응모해 두면 **오픈할 때 알려드려요**" 라고 적고 있었다. 오픈 시점에 알림을
-       보내는 코드는 어디에도 없다 — `prelaunch` 는 `product_supply_meta` 의 표시 플래그일 뿐이다.
-       통지가 있는 것은 사전 응모(`useFcfs`: "당첨 시 안내드려요")뿐이고 그건 다른 축이다.
-       화면 문구는 코드가 실제로 하는 일을 넘지 않는다. */
-    expect(page).not.toMatch(/오픈하?(면|할 때)[^<]{0,12}(알려|안내)/)
-    expect(page).not.toMatch(/먼저 알려드릴/)
+  it('화면이 약속하는 오픈 알림을 실제로 보내는 회차가 돈다', () => {
+    /* 🩸 초판이 "오픈할 때 알려드려요" 라고 적었는데 보내는 코드가 없어서 문구를 뺐었다(2026-09-24).
+       🔔 2026-12-22 보내는 코드를 만들고 문구를 넣었다. 둘은 짝이다: 회차가 빠지면 문구도 빼야 한다.
+       실제로 보내는지는 `open-alert-2026-12-22.test.ts` 가 진짜 SQLite 로 본다. */
+    expect(page).toContain('오픈 알림을 신청하면 그 동네에 이용권이 열릴 때 알려드려요')
+    expect(readCode('src/worker/scheduled.ts')).toMatch(/slotCron\('25 \* \* \* \*'\)\('open-alert-notify'/)
   })
 })

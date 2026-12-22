@@ -243,10 +243,11 @@ describe('⑤ 배선 — 라우트·화면·가드가 SSOT 를 실제로 부른�
     const s = src('src/features/group-buy/api/group-buy.routes.ts')
     expect((s.match(/await creditBrokerShare\(DB, \{/g) || []).length).toBe(2)
   })
-  it('인플루언서가 매장·코드 제안을 수락하는 엔드포인트가 있다 (전엔 0 이었다)', () => {
+  // 🔐 2026-12-22: '승인 필요' 코드 신청은 매장이 수락한다 — 종전엔 신청자가 스스로 수락할 수 있었다(deal-alimtalk-2026-12-22 가 실제 호출로 잰다).
+  it('인플루언서가 매장 제안을 수락하는 엔드포인트가 있다 (전엔 0 이었다)', () => {
     const s = src('src/features/group-buy/api/marketing/collab-codes.ts')
     expect(s).toMatch(/influencerApp\.post\('\/deals\/:id\/respond'/)
-    expect(s).toMatch(/proposed_by IN \('seller','code'\)/)
+    expect(s).toMatch(/status = 'proposed' AND proposed_by = 'seller'/)
     expect(s).toMatch(/influencerApp\.post\('\/codes\/redeem'/)
     expect(s).toMatch(/sellerApp\.patch\('\/deals\/:id'/)
     expect(src('src/features/group-buy/api/marketing.routes.ts')).toMatch(/registerCollabCodeRoutes\(sellerApp, influencerApp, discoverApp\)/)

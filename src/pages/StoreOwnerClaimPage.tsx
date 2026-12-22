@@ -23,7 +23,7 @@ import BusinessCertUpload from '@/components/BusinessCertUpload'
 import { toast } from '@/hooks/useToast'
 import { isLoggedInSync } from '@/utils/auth'
 import { formatKSTDate } from '@/utils/date'
-import { ChevronLeft, Search } from 'lucide-react'
+import { ChevronLeft } from 'lucide-react'
 
 import BrokerTermsConsent, { type BrokerTerms } from './store-claim/BrokerTermsConsent'
 import { formatBizNo } from '@/utils/format-kr' // 🔢 사업자등록번호 000-00-00000 자동 하이픈(2026-11-03 대표 — 모든 입력란)
@@ -159,7 +159,7 @@ export default function StoreOwnerClaimPage() {
         ...(brokerTerms ? { broker_terms_agreed: termsAgreed, broker_terms_seen: brokerTerms } : {}),
       })
       if (res.data?.success) {
-        toast.success('신청이 접수됐어요 — 확인 후 알려드릴게요')
+        toast.success('신청이 접수됐어요. 확인 후 알려드릴게요')
         setCertUrl(''); setNote(''); setPicked(null); setStores(null)
         await loadMine()
       } else toast.error(res.data?.error || '신청에 실패했어요')
@@ -210,7 +210,7 @@ export default function StoreOwnerClaimPage() {
             </h1>
             <p className="text-[13px] lg:text-[16px] lg:mt-5 text-gray-600 leading-relaxed lg:max-w-[460px]">
               이미 유어딜에 등록된 가게의 <b className="text-gray-900">진짜 사장님</b>이시면, 사업자등록증을 올려
-              소유권을 신청해주세요. 확인되면 그 매장의 주인으로 등록해 드립니다 —
+              소유권을 신청해주세요. 확인되면 그 매장의 주인으로 등록해 드립니다.
               <b className="text-gray-900"> 지금까지 쌓인 상품·주문·리뷰·정산 이력은 그대로 남습니다.</b>
             </p>
 
@@ -250,11 +250,11 @@ export default function StoreOwnerClaimPage() {
                 value={claimCode} onChange={(e) => setClaimCode(e.target.value.toUpperCase())}
                 onKeyDown={(e) => { if (e.key === 'Enter') void lookupByCode() }}
                 placeholder="예: AB3K-9QXP" maxLength={12}
-                className="flex-1 border border-gray-200 rounded-xl px-3 py-2 text-[15px] tabular-nums tracking-wider text-gray-900"
+                className="flex-1 min-w-0 border border-gray-200 rounded-xl px-3 h-12 text-[15px] tabular-nums tracking-wider text-gray-900"
               />
               <button onClick={() => void lookupByCode()} disabled={busy}
-                className="px-4 rounded-xl bg-brand text-white text-[15px] font-bold disabled:opacity-40">
-                코드로 찾기
+                className="shrink-0 whitespace-nowrap px-5 h-12 rounded-xl bg-brand text-white text-[15px] font-bold disabled:opacity-40">
+                찾기
               </button>
             </div>
             <p className="text-[12px] text-gray-500 mb-5 -mt-2">대행사가 매장을 대신 등록했다면 이 코드를 받으셨을 거예요. 없으면 아래에서 사업자번호로 찾아주세요.</p>
@@ -264,11 +264,11 @@ export default function StoreOwnerClaimPage() {
                 value={bno} onChange={(e) => setBno(formatBizNo(e.target.value))}
                 onKeyDown={(e) => { if (e.key === 'Enter') void lookup() }}
                 inputMode="numeric" maxLength={12} placeholder="000-00-00000"
-                className="flex-1 border border-gray-200 rounded-xl px-3 py-2 text-[15px] text-gray-900"
+                className="flex-1 min-w-0 border border-gray-200 rounded-xl px-3 h-12 text-[15px] text-gray-900"
               />
               <button onClick={() => void lookup()} disabled={busy}
-                className="px-4 rounded-xl bg-brand text-white text-[15px] font-bold disabled:opacity-40">
-                <Search className="w-4 h-4" />
+                className="shrink-0 whitespace-nowrap px-5 h-12 rounded-xl bg-brand text-white text-[15px] font-bold disabled:opacity-40">
+                찾기
               </button>
             </div>
 
