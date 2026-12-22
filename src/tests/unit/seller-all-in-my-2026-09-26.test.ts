@@ -52,7 +52,7 @@ describe('② 나갔다가 돌아온다', () => {
   it('마이에서 내보낼 때 귀환 표시를 붙인다', () => {
     const code = stripComments(SECTION)
     expect(code, '표시가 없으면 일이 끝나는 화면에서 마이로 오는 길이 없다')
-      .toMatch(/location\.assign\(withMyReturn\(/)
+      .toMatch(/leaveAfterClose\(withMyReturn\(/)
   })
   it('마이에 도착하면 흔적을 지운다', () => {
     // 🧱 2026-10-12 대시보드 삭제로 귀환 띠(BackToMyBar)는 사라졌지만 흔적은 매장 계산대(StoreScanPage)가 아직 읽는다.
