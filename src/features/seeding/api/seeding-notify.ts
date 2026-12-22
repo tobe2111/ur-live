@@ -10,13 +10,15 @@ import type { D1Database } from '@cloudflare/workers-types'
 import { sendSystemAlimtalk } from '../../../lib/system-alimtalk'
 import { notifyUser, notifySeller } from '../../../lib/notifications'
 import { storeGoPath } from '../../../shared/store-deep-link'
+import { resolveSellerNotifyTarget, toMobile } from '../../../worker/utils/seller-notify-phone'
 
 export async function storePhone(DB: D1Database, sellerId: number | null, productId: number): Promise<string | null> {
-  const r = await DB.prepare(
-    `SELECT COALESCE(NULLIF(s.phone, ''), NULLIF(p.restaurant_phone, '')) AS phone
-     FROM products p LEFT JOIN sellers s ON s.id = ? WHERE p.id = ?`,
-  ).bind(sellerId, productId).first<{ phone: string | null }>().catch(() => null)
-  return r?.phone || null
+  // 📱 2026-12-22 담당자 휴대폰 먼저 — 종전엔 매장 대표번호(대부분 유선)만 봐서 승인된 알림톡이 한 통도 못 갈 자리였다.
+  const owner = (await resolveSellerNotifyTarget(DB, sellerId))?.phone
+  if (owner) return owner
+  const r = await DB.prepare('SELECT restaurant_phone AS phone FROM products WHERE id = ?')
+    .bind(productId).first<{ phone: string | null }>().catch(() => null)
+  return toMobile(r?.phone)
 }
 
 export async function userPhone(DB: D1Database, userId: number): Promise<string | null> {

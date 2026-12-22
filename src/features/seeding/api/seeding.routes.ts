@@ -39,6 +39,8 @@ import {
 } from './sns-link'
 import { APP_SELECT, influencerCancel, loadApp, sendToStore } from './seeding-actions'
 import { toStore } from './seeding-notify'
+import { DEAL_TPL, later, msgDealRequest, sendDealAlimtalkToStore } from '../../group-buy/api/marketing/deal-alimtalk'
+import { dealRequestLink } from '../../group-buy/api/marketing/deal-list'
 import { notifySeller } from '../../../lib/notifications'
 import { publicCache } from '../../../worker/middleware/edge-cache'
 import { findActiveDealPct } from '../../../worker/utils/influencer-deal'
@@ -207,7 +209,7 @@ seedingRoutes.post('/deal-request/:productId', requireUser(), rateLimit({ action
     if (await findActiveDealPct(DB, product.seller_id, String(me))) {
       return c.json({ success: false, error: '이미 이 매장과 협업 중이에요' }, 409)
     }
-    const link = `/seller/influencer-deals?influencer=${me}`
+    const link = dealRequestLink(me)
     const dup = await DB.prepare(
       `SELECT 1 AS x FROM dashboard_notifications
         WHERE recipient_type = 'seller' AND recipient_id = ? AND type = 'influencer_deal_request' AND link = ?
@@ -218,6 +220,8 @@ seedingRoutes.post('/deal-request/:productId', requireUser(), rateLimit({ action
     const label = who?.handle ? `@${who.handle}` : (who?.name || `회원 #${me}`)
     await notifySeller(DB, product.seller_id, 'influencer_deal_request', `소개비 요청 · ${label}`,
       `${label}님이 '${String(product.name || '이용권').slice(0, 40)}'을(를) 내 링크로 팔고 싶어 해요. 소개비를 정해 제안해 보세요.`, link)
+    const store = await DB.prepare(`SELECT COALESCE(NULLIF(business_name, ''), name) AS name FROM sellers WHERE id = ?`).bind(product.seller_id).first<{ name: string | null }>().catch(() => null)
+    await later(c, sendDealAlimtalkToStore(c.env, product.seller_id, String(me), DEAL_TPL.request, msgDealRequest({ store: store?.name || '매장', who: label, pct: null })))
     return c.json({ success: true, data: { already: false } })
   } catch (err) {
     return safeError(c, err, '요청을 보내지 못했어요', '[seeding:deal-request]')

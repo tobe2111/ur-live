@@ -9,9 +9,10 @@
  *   `DEAL_PCT_MAX`(90) 만 본다 — 초과 시 서버 오류 메시지(허용 범위 포함)를 그대로 노출한다.
  * ⚠️ 재원 카피 중립 유지 — 이 페이지엔 funding 정보 endpoint 가 없으므로 재원 주장 문구 금지.
  */
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import InfluencerPicker from './seller-influencer-deals/InfluencerPicker'
 import CollabCodesSection from './seller-influencer-deals/CollabCodesSection'
+import DealRequests, { personLabel, useDealRequests } from './seller-influencer-deals/DealRequests'
 import { useTranslation } from '@/lib/i18n-lite'
 import SellerLayout from '@/components/SellerLayout'
 import { DashboardPageHeader, DashboardLoading, DashboardEmptyState } from '@/components/dashboard'
@@ -29,11 +30,13 @@ import { DateInput } from '@/components/ui/date-input'
 interface Deal {
   id: number
   influencer_id: string
+  influencer_name?: string | null
+  influencer_handle?: string | null
   commission_pct: number
   starts_at: string | null
   ends_at: string | null
   status: string // 'proposed' | 'active' | 'rejected'
-  proposed_by: string // 'seller' | 'influencer'
+  proposed_by: string // 'seller' | 'influencer' | 'code' | 'outreach'
   message: string | null
   created_at: string
   responded_at: string | null
@@ -43,9 +46,12 @@ interface Deal {
   proof_status?: string | null // 'pending' | 'submitted' | 'approved' | 'rejected'
 }
 
+const who = (d: Deal) => personLabel({ handle: d.influencer_handle, name: d.influencer_name, id: d.influencer_id })
+
 export default function SellerInfluencerDealsPage() {
   const { t } = useTranslation()
   const [showForm, setShowForm] = useState(() => { try { return new URLSearchParams(window.location.search).has('influencer') } catch { return false } })
+  const formRef = useRef<HTMLDivElement>(null)
   const [proposing, setProposing] = useState(false)
   const [responding, setResponding] = useState<number | null>(null)
   // 🔧 2026-09-19 케이스별 % 조정(대표 "매번 케이스마다 조정 가능하긴 해야해") — 활성·대기 딜의 % 를 바꾼다.
@@ -60,6 +66,12 @@ export default function SellerInfluencerDealsPage() {
     { headers, select: (r: any) => (r?.success ? r.data || [] : []) },
   )
   const deals = dealsQ.data ?? []
+  const requestsQ = useDealRequests(headers)
+  const requests = requestsQ.data ?? []
+  // 이름을 아는 사람이면 이름으로 — 번호만 보이면 누구인지 알 수 없다.
+  const [picked, setPicked] = useState<{ id: string; label: string } | null>(null)
+  const requester = requests.find((x) => String(x.user_id) === form.influencer_id)
+  const pickedLabel = picked?.id === form.influencer_id ? picked.label : requester ? personLabel({ ...requester, id: requester.user_id }) : `회원 #${form.influencer_id}`
 
   function statusBadge(status: string): { label: string; cls: string } {
     if (status === 'active') {
@@ -97,7 +109,7 @@ export default function SellerInfluencerDealsPage() {
           : t('seller.influencerDeals.proposeSuccess', { defaultValue: '제안을 보냈습니다 — 상대가 수락하면 활성화됩니다' }))
         setShowForm(false)
         setForm({ influencer_id: '', commission_pct: '1.5', ends_at: '', message: '', requires_content_proof: false })
-        dealsQ.refetch()
+        dealsQ.refetch(); requestsQ.refetch()
       } else {
         // cap 초과 등 — 서버 메시지(허용 범위 포함) 그대로 노출
         toast.error(r.data?.error || t('seller.influencerDeals.proposeFailed', { defaultValue: '제안 발송에 실패했습니다' }))
@@ -112,7 +124,7 @@ export default function SellerInfluencerDealsPage() {
   async function respond(deal: Deal, action: 'accept' | 'reject') {
     if (responding != null) return
     const ok = await confirmDialog({
-      title: `${deal.influencer_id} · ${deal.commission_pct}%`,
+      title: `${who(deal)} · ${deal.commission_pct}%`,
       message: action === 'accept'
         ? t('seller.influencerDeals.confirmAccept', { defaultValue: '이 협업 제안을 수락할까요? 수락하면 바로 소개비가 적용돼요.' })
         : t('seller.influencerDeals.confirmReject', { defaultValue: '이 협업 제안을 거절할까요?' }),
@@ -159,7 +171,7 @@ export default function SellerInfluencerDealsPage() {
   async function reviewProof(deal: Deal, action: 'approve' | 'reject') {
     if (responding != null) return
     const ok = await confirmDialog({
-      title: `${deal.influencer_id} · ${deal.commission_pct}%`,
+      title: `${who(deal)} · ${deal.commission_pct}%`,
       message: action === 'approve'
         ? t('seller.influencerDeals.confirmApproveProof', { defaultValue: '콘텐츠 게시를 확인했나요? 승인하면 그 뒤 판매분부터 소개비가 적용돼요.' })
         : t('seller.influencerDeals.confirmRejectProof', { defaultValue: '이 콘텐츠 인증을 반려할까요? 상대가 다시 제출할 수 있습니다.' }),
@@ -195,10 +207,12 @@ export default function SellerInfluencerDealsPage() {
 
         {/* ✂️ 2026-12-21 '소개(핀)로 팔린 건에만' 안내 상자를 뺐다 — 바로 아래 협업 코드 설명이 같은 말(그 사람 링크로 팔린 이용권마다)을 한다. */}
         {/* 🔑 2026-09-19 협업 코드 — 인플루언서가 넣으면 딜이 시작된다(대표 확정 플로우). 검색 제안은 그 아래 그대로. */}
+        <DealRequests rows={requests} onPropose={(id) => { setForm((f) => ({ ...f, influencer_id: id })); setShowForm(true); formRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }) }} />
+
         <CollabCodesSection headers={headers} />
 
         {/* 제안 폼 (인라인 토글) */}
-        <div className="rounded-[var(--dash-radius,16px)] border border-gray-200 bg-white p-4">
+        <div ref={formRef} className="rounded-[var(--dash-radius,16px)] border border-gray-200 bg-white p-4">
           <div className="flex items-center justify-between">
             <h2 className="text-sm font-bold text-gray-900">
               {t('seller.influencerDeals.propose', { defaultValue: '소개비 제안' })}
@@ -221,11 +235,11 @@ export default function SellerInfluencerDealsPage() {
               <InfluencerPicker
                 selectedId={form.influencer_id}
                 headers={headers}
-                onPick={(row) => setForm((f) => ({ ...f, influencer_id: row.user_id }))}
+                onPick={(row) => { setPicked({ id: String(row.user_id), label: personLabel({ ...row, id: row.user_id }) }); setForm((f) => ({ ...f, influencer_id: row.user_id })) }}
               />
               {form.influencer_id && (
                 <p className="rounded-lg bg-gray-50 px-3 py-2 text-[11px] text-gray-600">
-                  선택됨 · <span className="font-mono">{form.influencer_id}</span>
+                  선택됨 · <b className="text-gray-900">{pickedLabel}</b>
                 </p>
               )}
               <div>
@@ -240,9 +254,6 @@ export default function SellerInfluencerDealsPage() {
                   onChange={(e) => setForm((f) => ({ ...f, commission_pct: e.target.value }))}
                   className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm text-gray-900"
                 />
-                <p className="mt-1 text-[10px] text-gray-400">
-                  {t('seller.influencerDeals.capNote', { defaultValue: '플랫폼 상한(cap)을 넘으면 서버에서 거부됩니다 — 오류 메시지에 허용 범위가 표시됩니다.' })}
-                </p>
               </div>
               <div>
                 <label className="mb-1 block text-xs font-medium text-gray-700">
@@ -342,13 +353,13 @@ export default function SellerInfluencerDealsPage() {
               <div className="divide-y divide-gray-100">
                 {deals.map((d) => {
                   const badge = statusBadge(d.status)
-                  const canRespond = d.status === 'proposed' && d.proposed_by === 'influencer'
+                  const canRespond = d.status === 'proposed' && (d.proposed_by === 'influencer' || d.proposed_by === 'code')
                   const isConditional = d.requires_content_proof === 1
                   const canReviewProof = isConditional && d.proof_status === 'submitted'
                   return (
                     <div key={d.id} className="flex flex-wrap items-center gap-3 px-4 py-3">
                       <div className="min-w-[170px] flex-1">
-                        <p className="truncate font-mono text-sm font-medium text-gray-900">{d.influencer_id}</p>
+                        <p className="truncate text-sm font-medium text-gray-900">{who(d)}</p>
                         <p className="mt-0.5 text-[11px] text-gray-500">
                           {d.commission_pct}%
                           {' · '}

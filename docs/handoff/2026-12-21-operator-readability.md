@@ -114,3 +114,14 @@
 - 고침: 러너의 0건 판정을 맨 앞으로 · 진짜 소스를 고치던 시험 5개를 `src/tests/helpers/repo-copy.ts` 사본으로 · 되돌아오면 빨간불.
 - 이 세션의 GitHub 권한으로는 실패한 작업을 다시 돌릴 수 없다(403). 다음 병합이 배포를 다시 부른다.
 - 틀렸던 판단: 러너를 `import()` 로 부르면 인자가 없어 **전수 주입이 시작된다.** 종료 신호도 시험이 도는 동안엔 안 먹는다. `--map-only` 없이 부르지 말 것.
+
+## 9차 — 소개비 협업 알림톡 (2026-12-22, 대표 *"응"* — 결재 `docs/decisions/2026-12-22-deal-alimtalk.md`)
+- 템플릿 3종: `deal_request_store`(사장님) · `deal_offer_user` · `deal_started_user`(소개자). 문안은 `docs/alimtalk-register-list.md` 31~33, 코드는 `marketing/deal-alimtalk.ts`.
+- **이어받는 세션의 첫 액션**(대표가 승인 소식을 주면): 어드민 설정 `alimtalk_approved_templates` 에 `deal_request_store=dealrequeststore, deal_offer_user=dealofferuser, deal_started_user=dealstarteduser` 를 **기존 값 뒤에 덧붙인다**(통째로 덮지 말 것). 그 순간부터 나간다. 판정은 `alimtalk_failures`·`alimtalk_dispatch_log`.
+- 하다 찾은 고장(고침):
+  ① '승인 필요' 협업 코드 — 매장은 수락 버튼이 없고(서버도 거절) **신청자가 스스로 수락**할 수 있었다. 이제 매장만.
+  ② [소개비 요청]은 알림함 한 줄뿐이라 협업 화면엔 누가 요청했는지 없었다 → '받은 소개비 요청' 목록.
+  ③ 협업 목록이 사람을 회원 번호로 보여 줬다 → 이름.
+  ④ 무상 체험 알림톡(승인됨)이 매장 유선 번호로 가려 해 사장님께 한 통도 못 갈 자리였다(휴대폰인 매장 대표번호 0곳) → 담당자 휴대폰.
+- 못 한 것: SENS 템플릿 등록을 API 로 하는 길이 있는지 — 공식 문서 주소가 이 환경에서 막혀 확인 못 했다. 등록은 대표가 콘솔에서 한다(기존 21종과 같은 방식).
+- 아직 휴대폰이 아닌 번호를 볼 수 있는 곳: `new_order` · `appointment_*` · `auction_*` · `seller_settlement_completed` 가 `sellers.phone` 을 그대로 쓴다. 지금 안 쓰는 기능이라 안 건드렸다.

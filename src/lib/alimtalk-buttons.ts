@@ -24,6 +24,7 @@ export const STORE_ID_VAR = '#{매장번호}'
 
 const MY_VOUCHERS: AlimtalkButtonSpec = { name: '내 이용권 보기', link: { kind: 'url', url: MY_VOUCHERS_URL } }
 export const SEEDING_MINE_URL = `${STORE_GO_ORIGIN}/my-seeding`
+export const MY_DEALS_URL = `${STORE_GO_ORIGIN}/influencer/settlement`
 const SEEDING_MINE: AlimtalkButtonSpec = { name: '내 체험 신청', link: { kind: 'url', url: SEEDING_MINE_URL } }
 
 /** 템플릿 이름(우리 이름) → 버튼. 여기 없는 템플릿은 버튼 없이 간다(시험 발송·정산 송금 완료 등). */
@@ -49,6 +50,10 @@ export const ALIMTALK_BUTTONS: Readonly<Record<string, readonly AlimtalkButtonSp
   // 🎁 2026-10-31 무상 체험 제공 — 사장님은 그 매장 요청함(`/store/seeding`), 인플루언서는 내 체험 신청.
   seeding_request_store: [{ name: '요청 확인하기', link: { kind: 'store', to: 'seeding' } }],
   agency_deal_approval: [{ name: '승인하러 가기', link: { kind: 'store', to: 'agency' } }], // 🤝 2026-11-11 에이전시 소개비 상한 초과
+  // 🤝 2026-12-22 소개비 협업 — 사장님은 그 매장 협업 화면, 소개자는 내 협업·정산 화면.
+  deal_request_store: [{ name: '신청 확인하기', link: { kind: 'store', to: 'deals' } }],
+  deal_offer_user: [{ name: '제안 확인하기', link: { kind: 'url', url: MY_DEALS_URL } }],
+  deal_started_user: [{ name: '내 협업 보기', link: { kind: 'url', url: MY_DEALS_URL } }],
   seeding_slots_store: [{ name: '요청 확인하기', link: { kind: 'store', to: 'seeding' } }],
   seeding_approved: [SEEDING_MINE],
   seeding_rejected: [SEEDING_MINE],

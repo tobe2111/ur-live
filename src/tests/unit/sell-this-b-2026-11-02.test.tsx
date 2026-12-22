@@ -27,6 +27,7 @@ vi.mock('@/hooks/useToast', () => ({ toast: { success: vi.fn(), error: vi.fn(), 
 
 import SellThisCard from '@/components/seeding/SellThisCard'
 import SellThisSheet from '@/components/seeding/SellThisSheet'
+import { dealRequestLink } from '@/features/group-buy/api/marketing/deal-list'
 
 const ROOT = resolve(__dirname, '../../..')
 const read = (p: string) => readFileSync(resolve(ROOT, p), 'utf-8')
@@ -134,7 +135,8 @@ describe('⑤ 서버 — 수수료 요청', () => {
     expect(body).toContain('linked_user_id = ?')
   })
   it('알림 링크가 그 사람을 미리 고른 제안 화면이다 — 사장님이 사람마다 % 를 정한다', () => {
-    expect(body).toContain('/seller/influencer-deals?influencer=${me}')
+    expect(body).toContain('const link = dealRequestLink(me)')
+    expect(dealRequestLink(71)).toBe('/seller/influencer-deals?influencer=71')
     const page = read('src/pages/SellerInfluencerDealsPage.tsx')
     expect(page).toContain(".get('influencer')")
     expect(page).toContain(".has('influencer')")
