@@ -162,7 +162,10 @@ async function main() {
 
   const auth = await login(seed)
   // 원격 세션의 크로미움은 전역 playwright 와 짝이다(레포 안 것은 판이 달라 브라우저를 못 찾는다).
-  const { chromium } = await import('/opt/node22/lib/node_modules/playwright/index.mjs').catch(() => createRequire(import.meta.url)('playwright'))
+  // require 로 부르는 이유: import() 로 적으면 시험 도구가 파일을 미리 찾다가, 그 파일이 없는 CI 에서 시험째 죽는다.
+  const req = createRequire(import.meta.url)
+  let chromium
+  try { ({ chromium } = req('/opt/node22/lib/node_modules/playwright')) } catch { ({ chromium } = req('playwright')) }
   const proxy = process.env.HTTPS_PROXY
   const browser = await chromium.launch(proxy
     ? { proxy: { server: proxy }, args: ['--ssl-version-max=tls1.2', '--disable-features=PostQuantumKyber,EncryptedClientHello'] } : {})
