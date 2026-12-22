@@ -73,8 +73,10 @@ describe('영어 하단 탭에 같은 이름이 두 개 뜨지 않는다', () =>
 
 describe('추첨 상품 하단 바는 가격이 "당첨되면" 값임을 적는다', () => {
   it('이용권·숙소 하단 바', () => {
-    expect(readFileSync('src/pages/group-buy/DealBottomBar.tsx', 'utf-8')).toMatch(/caption=\{raffle \? '당첨되면 이 가격에'/)
-    expect(readFileSync('src/pages/stay-detail/StayStickyBar.tsx', 'utf-8')).toMatch(/raffle \? '당첨되면 이 가격에'/)
+    expect(readFileSync('src/pages/group-buy/DealBottomBar.tsx', 'utf-8')).toMatch(/caption=\{raffle \? fcfs\.priceCaption/)
+    expect(readFileSync('src/pages/stay-detail/StayStickyBar.tsx', 'utf-8')).toMatch(/raffle \? raffle\.caption/)
+    // 문구는 한 곳에서 정한다: 추첨이면 당첨가, 오픈 알림이면 예상 가격(2026-12-22).
+    expect(readFileSync('src/features/group-buy/useFcfsDetail.ts', 'utf-8')).toContain("priceCaption: alert ? '예상 가격' : '당첨되면 이 가격에'")
   })
 })
 

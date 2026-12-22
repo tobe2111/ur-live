@@ -28,6 +28,7 @@
  *   · 데모는 뒤로(2026-07-04 대표 "데모 이용권 노출은 항상 후순위")
  *   · `publicCache(300)` — 오픈 예정 목록은 초 단위로 안 바뀐다
  */
+import { toPublicProductRows } from '../../../shared/constants/demo-products'
 import { notShippingProductSql } from '../../../shared/shipping-deals-sql'
 import { Hono } from 'hono'
 import type { Env } from '@/worker/types/env'
@@ -52,8 +53,11 @@ app.get('/prelaunch', publicCache(300), async (c) => {
               p.dominant_color, p.discount_rate,
               (CASE WHEN COALESCE(p.slug,'') LIKE 'demo-%' THEN 1 ELSE 0 END) AS is_demo
          FROM products p
-         JOIN product_supply_meta m ON m.product_id = p.id AND m.key = 'prelaunch' AND m.value = '1'
         WHERE p.is_active = 1
+          -- 🔔 2026-12-22 오픈 알림 상품(추첨 설정이 있는 시범 상품)도 '오픈 예정' 이다. 카드마다 그렇게 적혀 있는데 이 목록만 비면 말이 갈린다.
+          AND (EXISTS (SELECT 1 FROM product_supply_meta m WHERE m.product_id = p.id AND m.key = 'prelaunch' AND m.value = '1')
+               OR (COALESCE(p.slug,'') LIKE 'demo-%'
+                   AND EXISTS (SELECT 1 FROM product_supply_meta f WHERE f.product_id = p.id AND f.key = 'fcfs_enabled' AND f.value = '1')))
           AND ${approvedSellerProductSql('p')}
           AND ${notShippingProductSql('p')} -- 🚧 2026-12-14 택배 상품은 이용권 '오픈 예정' 목록에 안 뜬다
         ORDER BY is_demo, p.created_at DESC
@@ -108,7 +112,7 @@ app.get('/prelaunch', publicCache(300), async (c) => {
         },
       }
     })
-    return c.json({ success: true, data, total: data.length })
+    return c.json({ success: true, data: toPublicProductRows(data as Array<Record<string, unknown>>), total: data.length })
   } catch (err) {
     return safeError(c, err, '오픈 예정 목록을 불러오지 못했습니다', '[prelaunch]')
   }

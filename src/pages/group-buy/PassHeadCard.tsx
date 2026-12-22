@@ -23,7 +23,7 @@ injectMotionCss('ur-m-pct', `@keyframes ur-pct-pop { 0% { transform: scale(.6); 
 const goTo = (id: string) => document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' })
 
 export default function PassHeadCard({
-  merchant, category, address, onnuri, isPrelaunch, name, distKm, buyers, rating, reviewCount,
+  merchant, category, address, onnuri, isPrelaunch, openAlert = false, name, distKm, buyers, rating, reviewCount,
   unitPrice, refPrice, discountPct,
 }: {
   merchant?: string | null
@@ -31,6 +31,8 @@ export default function PassHeadCard({
   address?: string | null
   onnuri?: boolean
   isPrelaunch: boolean
+  /** 🔔 아직 팔지 않는 상품(오픈 알림만 받는다) — 제목 아래 '오픈 예정' */
+  openAlert?: boolean
   name: string
   distKm: string | number | null
   buyers: number
@@ -55,6 +57,7 @@ export default function PassHeadCard({
         </div>
       )}
       <h1 className={PASS_HEAD.h1}>{name}</h1>
+      {openAlert && <span className={PASS_HEAD.prelaunch}>{t('pass.head.openSoon', { defaultValue: '오픈 예정' })}</span>}
       {isPrelaunch && <span className={PASS_HEAD.prelaunch}>{t('pass.head.prelaunch', { defaultValue: '오픈 예정 · 사전 응모 받는 중' })}</span>}
 
       {/* 📏 2026-11-02 상세 C안: 별점·구매 수와 거리를 **한 줄**로. 주소 줄은 아래 '매장' 구역이 이미 말해서 걷었다. */}

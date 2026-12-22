@@ -20,7 +20,6 @@ interface Props {
   /** 🎯 선착순: id→{spots,appliedDisplay}. 있으면 추첨 배지 표시(응모는 카드 탭 → 상세). */
   fcfsMap?: Map<number, { spots: number; appliedDisplay: number }>
   /** @deprecated 2026-07-03 카드 내 응모 버튼 제거 — 상세에서 응모. 호출부 호환 위해 유지(미사용). */
-  onApplyFcfs?: (productId: number) => void
   /** 빈 상태 문구를 카테고리에 맞게 표시 (기본 all). */
   voucherType?: MapVoucherType
   /**

@@ -333,7 +333,7 @@ export default function StayDetailPage() {
         </div>
 
         {/* 🔁 2026-10-31 (대표 "이름을 사진 밑으로"): PC 제목은 갤러리 **아래**(폰과 같은 순서). */}
-        <DetailTitleHeader
+        <DetailTitleHeader openAlert={fcfs.alert}
           name={stay.restaurant_name || stay.name}
           storeName={propertyTypeLabel(stay.property_type)}
           address={stayAddressLine(stay.region_sido, stay.region_sigungu, stay.address)}
@@ -451,7 +451,7 @@ export default function StayDetailPage() {
             cancellation={cancellationLabel(stay.cancellation_policy)}
             saleMode={isVoucherMode ? 'voucher' : 'date'}
             onBook={() => setMultiBookingOpen(true)}
-            raffle={fcfs.gate ? { label: fcfs.ctaLabel, disabled: fcfs.applied || fcfs.closed || fcfs.busy, onApply: fcfs.apply } : null}
+            raffle={fcfs.gate ? { label: fcfs.ctaLabel, caption: fcfs.priceCaption, disabled: fcfs.applied || fcfs.closed || fcfs.busy, onApply: fcfs.apply } : null}
           />}
         </aside>
       </div>
@@ -483,7 +483,7 @@ export default function StayDetailPage() {
         onClear={() => setCartQty({})}
         onBook={() => { if (cartItems.length === 1 && cartTotalQty === 1) { setSelectedRoom(cartItems[0]); setBookingOpen(true) } else setMultiBookingOpen(true) }}
         onPickRoom={() => document.getElementById('stay-sec-rooms')?.scrollIntoView({ behavior: 'smooth', block: 'start' })}
-        raffle={fcfs.gate ? { label: fcfs.ctaLabel, disabled: fcfs.applied || fcfs.closed || fcfs.busy, onApply: fcfs.apply } : null}
+        raffle={fcfs.gate ? { label: fcfs.ctaLabel, caption: fcfs.priceCaption, disabled: fcfs.applied || fcfs.closed || fcfs.busy, onApply: fcfs.apply } : null}
       />}
 
       {multiBookingOpen && (

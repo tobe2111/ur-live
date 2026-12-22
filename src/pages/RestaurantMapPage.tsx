@@ -18,6 +18,7 @@ import RestaurantList from './restaurant-map/RestaurantList'; import SiteFooter 
 import NearbyEmptyBanner from './restaurant-map/NearbyEmptyBanner'
 import { useGeocodeMissing } from './restaurant-map/useGeocodeMissing'
 import { useNearMeAuto } from './restaurant-map/useNearMeAuto'
+import { fcfsRank } from '@/shared/fcfs-rank'
 import { effectiveSort } from './restaurant-map/effective-sort'
 import SelectedDealCard from './restaurant-map/SelectedDealCard'
 import MapTopBar from './restaurant-map/MapTopBar'; import { useNotificationSheet } from '@/components/notifications/useNotificationSheet'
@@ -119,13 +120,13 @@ export default function RestaurantMapPage({ home = false, mode = 'map' }: { home
   //   fetch 결과가 오면 그 값(신선 카운트) 우선.
   // 🎯 2026-07-04 (대표 "데모 항상 후순위"): boost 는 서버가 지정한 대상만 — 나머지는 base 순서
   //   (서버가 데모-후순위 정렬) 그대로 뒤에. 🙈 2026-10-12 `demo` → `boost`(SSOT demo-products.ts).
-  const [liveFcfsMap, setLiveFcfsMap] = useState<Map<number, { spots: number; appliedDisplay: number; boost?: boolean; prelaunch?: boolean }>>(new Map())
+  const [liveFcfsMap, setLiveFcfsMap] = useState<Map<number, { spots: number; appliedDisplay: number; boost?: boolean; prelaunch?: boolean; alert?: boolean }>>(new Map())
   useEffect(() => {
     api.get('/api/fcfs/active')
       .then(r => {
-        const m = new Map<number, { spots: number; appliedDisplay: number; boost?: boolean; prelaunch?: boolean }>()
+        const m = new Map<number, { spots: number; appliedDisplay: number; boost?: boolean; prelaunch?: boolean; alert?: boolean }>()
         for (const p of (r.data?.data || [])) {
-          if (p?.fcfs?.enabled) m.set(p.id, { spots: p.fcfs.spots || 0, appliedDisplay: p.fcfs.appliedDisplay || 0, boost: p.fcfs.boost !== false, prelaunch: !!p.fcfs.prelaunch })
+          if (p?.fcfs?.enabled) m.set(p.id, { spots: p.fcfs.spots || 0, appliedDisplay: p.fcfs.appliedDisplay || 0, boost: p.fcfs.boost !== false, prelaunch: !!p.fcfs.prelaunch, alert: !!p.fcfs.alert })
         }
         setLiveFcfsMap(m)
       })
@@ -133,19 +134,11 @@ export default function RestaurantMapPage({ home = false, mode = 'map' }: { home
   }, [])
   const fcfsMap = useMemo(() => {
     const m = new Map(liveFcfsMap)
-    for (const r of restaurants as Array<{ id: number; fcfs?: { enabled?: boolean; spots?: number; appliedDisplay?: number; boost?: boolean; prelaunch?: boolean } }>) {
-      if (!m.has(r.id) && r.fcfs?.enabled) m.set(r.id, { spots: r.fcfs.spots || 0, appliedDisplay: r.fcfs.appliedDisplay || 0, boost: r.fcfs.boost !== false, prelaunch: !!r.fcfs.prelaunch })
+    for (const r of restaurants as Array<{ id: number; fcfs?: { enabled?: boolean; spots?: number; appliedDisplay?: number; boost?: boolean; prelaunch?: boolean; alert?: boolean } }>) {
+      if (!m.has(r.id) && r.fcfs?.enabled) m.set(r.id, { spots: r.fcfs.spots || 0, appliedDisplay: r.fcfs.appliedDisplay || 0, boost: r.fcfs.boost !== false, prelaunch: !!r.fcfs.prelaunch, alert: !!r.fcfs.alert })
     }
     return m
   }, [liveFcfsMap, restaurants])
-  const applyFcfs = useCallback(async (productId: number) => {
-    try {
-      const res = await api.post(`/api/fcfs/${productId}/apply`)
-      toast.success(res.data?.data?.already ? '이미 응모했어요' : '응모 완료! 당첨 시 안내드려요')
-    } catch {
-      toast.error('응모하려면 로그인이 필요해요')
-    }
-  }, [])
   // 옵션 B: 카카오 일반 맛집 + 클릭 시 수요 신호 모달
   const [kakaoPlaces, setKakaoPlaces] = useState<KakaoPlace[]>([])
   const [suggestionFor, setSuggestionFor] = useState<KakaoPlace | null>(null)
@@ -303,12 +296,13 @@ export default function RestaurantMapPage({ home = false, mode = 'map' }: { home
   }, [enrichedRestaurants, region, district, search, sortBy, radiusKm, priceRange, matchesFilter, showFavoritesOnly, favorites, searchDealIds])
 
   // 🎯 2026-06-20 선착순 상위노출 — 선착순 상품을 리스트 최상단으로(나머지 순서 보존).
-  // 🎯 2026-07-04 (대표 "데모 항상 후순위"): boost 는 서버가 대상으로 표시한 선착순만.
+  // 🗺️ 2026-12-22 입점 매장을 먼저: 실제 추첨 → 입점 매장 → 오픈 예정(`fcfsRank` — 서버 첫 줄과 같은 함수).
   const displayList = useMemo(() => {
-    if (fcfsMap.size === 0) return filtered
-    const boostRank = (id: number) => { const f = fcfsMap.get(id); return f && f.boost !== false ? 1 : 0 }
+    // 거리순은 거리가 먼저다(대표 "거리순이 가장 우선이야") — 먼 입점 매장을 가까운 곳 위에 올리지 않는다.
+    if (fcfsMap.size === 0 || effectiveSort(sortBy, !!userLoc) === 'distance') return filtered
+    const boostRank = (id: number) => fcfsRank(fcfsMap.get(id))
     return [...filtered].sort((a, b) => boostRank(b.id) - boostRank(a.id))
-  }, [filtered, fcfsMap])
+  }, [filtered, fcfsMap, sortBy, userLoc])
 
   // 🗺️ 보이는 지도 영역의 딜을 리스트 위로(숨기지 않음) — 근거·함정은 viewport-list.ts.
   //   검색 중·줌아웃 집계·리스트 모드·bounds 미확정이면 bounds=null → 전체 순서 그대로.
@@ -674,7 +668,7 @@ export default function RestaurantMapPage({ home = false, mode = 'map' }: { home
             selected={null}
             userLoc={userLoc}
             onSelect={(r) => navigate(detailHref(r))} onIntent={prefetchDetail}
-            fcfsMap={fcfsMap} onApplyFcfs={applyFcfs} voucherType={voucherType}
+            fcfsMap={fcfsMap} voucherType={voucherType}
             onLoadMore={loadMore} hasMoreOnServer={!reachedEnd}
           />
           <SiteFooter />{/* 🧭 2026-07-19 대표 — 서비스 최하단 소개 3종 링크(모바일 홈=리스트라 푸터 부재였음) */}
@@ -874,7 +868,7 @@ export default function RestaurantMapPage({ home = false, mode = 'map' }: { home
               userLoc={userLoc}
               onSelect={selectAndPan}
               fcfsMap={fcfsMap}
-              onApplyFcfs={applyFcfs}
+             
               voucherType={voucherType}
               onLoadMore={loadMore}
               hasMoreOnServer={!reachedEnd}

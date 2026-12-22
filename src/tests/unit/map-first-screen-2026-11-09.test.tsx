@@ -93,8 +93,8 @@ describe('② 시트 머리 — SheetFilterBar(hideChips) 와 같은 클래스·
 describe('⑦ 시트 첫 줄 — 시드로 서버가 그린다 (2026-12-22 지도 속도)', () => {
   const R = (id: number, price: number, original_price: number, extra = {}) => ({ id, name: `상품${id}`, restaurant_name: `가게${id}`, restaurant_address: '서울 종로구', image_url: `https://media.ur-team.com/uploads/${id}.jpg`, price, original_price, ...extra })
   const seed = JSON.stringify({ data: [R(1, 90, 100), R(2, 50, 100, { fcfs: { enabled: true, boost: false } }), R(3, 70, 100, { fcfs: { enabled: true } }), R(4, 60, 100)] })
-  it('화면과 같은 순서 — 상위 노출 추첨 먼저, 그다음 할인율. 시범 추첨(boost:false)은 위로 안 올린다', () => {
-    expect(mapFirstRows(seed).map((r) => r.id)).toEqual([3, 2])
+  it('화면과 같은 순서 — 실제 추첨, 입점 매장, 시범 상품(boost:false) 순. 할인율이 더 커도 시범 상품은 뒤다', () => {
+    expect(mapFirstRows(seed).map((r) => r.id)).toEqual([3, 4])
     expect(mapFirstRows(null)).toEqual([]); expect(mapFirstRows('{깨짐')).toEqual([])
   })
   it('진짜 줄과 같은 클래스 · 같은 사진 주소, 사진은 미루지 않는다', () => {

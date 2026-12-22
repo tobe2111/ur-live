@@ -31,7 +31,7 @@ export default function StayStickyBar({
   onBook: () => void
   onPickRoom: () => void
   /** 🎯 2026-10-27: 추첨 상품(당첨 전)이면 예약 대신 응모 — 이용권 하단 바와 같은 `useFcfsDetail` 값. */
-  raffle?: { label: string; disabled: boolean; onApply: () => void } | null
+  raffle?: { label: string; caption?: string; disabled: boolean; onApply: () => void } | null
 }) {
   const hasCart = cartCount > 0
   if (!hasCart && minPrice == null && !raffle) return null
@@ -42,7 +42,7 @@ export default function StayStickyBar({
     <BuyBarFrame>
       <div className="flex items-center gap-3">
         <BuyBarPrice
-          caption={hasCart ? `${cartCount}종 객실 / ${cartTotalQty}객실` : raffle ? '당첨되면 이 가격에' : nightsLabel}
+          caption={hasCart ? `${cartCount}종 객실 / ${cartTotalQty}객실` : raffle ? raffle.caption : nightsLabel}
           amount={hasCart ? cartSubtotal : (minPrice ?? 0)}
           suffix={hasCart ? undefined : '부터'}
         />

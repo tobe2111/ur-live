@@ -13,6 +13,7 @@
  *      목록을 앱이 그리던 동안에는 가장 큰 그림(첫 줄 사진)이 앱 코드가 다 온 뒤 2.4초에야 떴다. 줄은 시드에 이미 와 있다.
  * 아이콘(뒤로·검색·필터·나침반·카테고리·정렬 화살표)은 같은 크기의 빈 칸. 글자는 ko 사전의 값 그대로(시험이 대조).
  */
+import { fcfsRank } from '../../shared/fcfs-rank'
 import { MAP_VOUCHER_LABELS as MAP_VOUCHER_DEFS } from '../../pages/restaurant-map/voucher-labels'
 import { SHEET_BASE_TOP, SHEET_SNAP_TRANSLATE } from '../../pages/restaurant-map/sheet-geometry'
 import { pcTopNavBlockHtml } from './pc-topnav-first-screen'
@@ -80,14 +81,14 @@ const MAP_FS_ROWS = 2
 
 /**
  * 시드에서 화면이 맨 위에 그릴 줄을 고른다. 화면(`RestaurantMapPage` displayList)과 같은 순서:
- * 할인율 큰 순(`priceDisplay`) 다음, 상위 노출 대상 추첨을 위로. 시드가 없거나 깨졌으면 빈 배열(종전 껍데기).
+ * 실제 추첨 → 입점 매장 → 시범 상품(`fcfsRank`), 같은 칸 안에서는 할인율 큰 순(`priceDisplay`). 시드가 없거나 깨졌으면 빈 배열(종전 껍데기).
  */
 export function mapFirstRows(seed: string | null | undefined): SeedRow[] {
   type Row = SeedRow & { fcfs?: { enabled?: boolean; boost?: boolean } | null }
   try {
     const data = (JSON.parse(seed || 'null') as { data?: Row[] } | null)?.data
     if (!Array.isArray(data)) return []
-    const boost = (r: Row) => (r.fcfs?.enabled && r.fcfs.boost !== false ? 1 : 0)
+    const boost = (r: Row) => fcfsRank(r.fcfs?.enabled ? r.fcfs : null)
     return data.filter((r) => r && typeof r.id === 'number')
       .sort((a, b) => boost(b) - boost(a) || priceDisplay(b).discount - priceDisplay(a).discount)
       .slice(0, MAP_FS_ROWS)

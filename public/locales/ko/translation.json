@@ -7252,6 +7252,7 @@
     },
     "head": {
       "onnuri": "온누리 사용 가능",
+      "openSoon": "오픈 예정",
       "prelaunch": "오픈 예정 · 사전 응모 받는 중",
       "buyers": "{{count}}명 구매"
     },
@@ -7347,6 +7348,7 @@
     "unavailable": "구매 불가",
     "processing": "처리 중…",
     "openingSoon": "오픈 예정",
+    "openAlertNote": "이 동네에 이용권이 열리면 알려드려요",
     "raffleNote": "결제 없이 응모해요 · 당첨되면 알려드려요",
     "safePayNote": "토스로 3초 안전결제, 미사용 시 100% 자동환불",
     "prelaunchNote": "오픈 협의 중 매장 · 응모는 무료, 오픈 시 알림을 드려요",

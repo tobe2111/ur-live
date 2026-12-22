@@ -150,7 +150,7 @@ function titleHtml(d: DetailSeed): string {
     `<div class="${PASS_HEAD.card}">` +
       (sub ? `<div class="${PASS_HEAD.merchant}">${escText(sub)}${onnuri}</div>` : '') +
       `<h1 class="${PASS_HEAD.h1}">${escText(d.name || '')}</h1>` +
-      (d.prelaunch ? `<span class="${PASS_HEAD.prelaunch}">오픈 예정 · 사전 응모 받는 중</span>` : '') +
+      (d.fcfs_alert ? `<span class="${PASS_HEAD.prelaunch}">오픈 예정</span>` : d.prelaunch ? `<span class="${PASS_HEAD.prelaunch}">오픈 예정 · 사전 응모 받는 중</span>` : '') +
       statsAndPriceHtml(d) +
     '</div>'
   )
@@ -208,6 +208,7 @@ interface DetailSeed {
   restaurant_name?: string | null
   onnuri_merchant?: boolean
   prelaunch?: boolean | number
+  fcfs_alert?: boolean
   // 📰 아래는 **`<noscript>` 본문 요약 전용**(2026-10-11) — 첫 화면은 이 값들을 그리지 않는다.
   //   그릴 수 없는 이유는 위 "❌ 주소·가격은 여전히 안 그린다" 에 적혀 있고 그 판단은 그대로다.
   //   크롤러는 거리를 모르는 것이 문제가 아니라 **본문이 49자인 것**이 문제라, 사람에게 안 보이는
@@ -377,7 +378,7 @@ function pcTitleHtml(d: DetailSeed): string {
   const rc = Number(d.review_count) || 0
   const hasRating = rv > 0
   const store = d.restaurant_name
-    ? `<div class="${DETAIL_PC_FS.store}">${escText(d.restaurant_name)}${escText(DETAIL_PC_COPY.registeredStore)}` +
+    ? `<div class="${DETAIL_PC_FS.store}">${escText(d.restaurant_name)}${escText(d.fcfs_alert ? ' · 오픈 예정' : DETAIL_PC_COPY.registeredStore)}` +
       (d.onnuri_merchant ? `<span class="${DETAIL_PC_FS.onnuri}">${DETAIL_PC_COPY.onnuri}</span>` : '') + '</div>'
     : ''
   const rating = hasRating

@@ -35,6 +35,13 @@ export default function FcfsBadge(
     return Number.isFinite(t) && t - Date.now() > 0 && t - Date.now() <= 24 * 3600 * 1000
   })()
 
+  // 🔔 2026-12-22 오픈 알림 신청 상품 — 뽑지 않으므로 정원·응모 수·마감을 말하지 않는다. 목록 대부분이 이것이라 조용한 모양.
+  if (info.alert) {
+    return variant === 'overlay'
+      ? <span className={`inline-flex items-center rounded-full bg-black/55 backdrop-blur-sm px-2 py-1 text-[12px] font-medium leading-none text-white shadow-sm ${className}`}>오픈 예정</span>
+      : <span className={`inline-flex items-center text-[12px] text-gray-500 dark:text-gray-400 ${className}`}>오픈 예정</span>
+  }
+
   // 🏷️ 오픈 예정형 — 판매 중이 아니라 '오픈 예정 + 사전 응모' 소구. 상태 신호라 소프트 앰버 알약 유지.
   if (info.prelaunch) {
     if (variant === 'overlay') {

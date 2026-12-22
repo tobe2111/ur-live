@@ -72,6 +72,21 @@ export function demoRaffleDefaults(rand: () => number = Math.random): {
 }
 
 /**
+ * 🔔 시범 상품의 응모 칸을 **"오픈 알림 받기"** 로 바꾼다 (2026-12-22 대표 *"응 추천한 대로 세 가지 모두 진행해줘"*).
+ *
+ * 시범 상품은 추첨이 구조로 막혀 있다(당첨자가 나올 수 없다). 그런데 화면은 "3명 뽑기 · 마감 임박" 을 말하고 있었다.
+ * 그래서 공개 응답에서 정원·응모 수·마감을 비우고 `alert: true` 를 싣는다. 화면은 그 값 하나만 보고 문구를 바꾼다.
+ * `enabled` 는 그대로 둔다: 하단 버튼이 결제로 열리지 않게 하는 문이고, 서버의 결제 차단과 짝이다.
+ * `boost: false` 는 종전 뜻 그대로(지도 상위 노출 대상 아님).
+ */
+export function toOpenAlertFcfs<T extends Record<string, unknown>>(fcfs: T) {
+  return {
+    ...fcfs, spots: 0, appliedDisplay: 0, deadline: null, boost: false, alert: true,
+    ...('realApplied' in fcfs ? { realApplied: 0 } : {}),
+  }
+}
+
+/**
  * 🙈 공개 응답에서 **데모 식별자를 지운다** — 대표 2026-10-12 *"데모인 것을 티내지마"*.
  *
  * ## 무엇이 새고 있었나 (라이브 실측, Googlebot UA 로 서버 HTML 을 받아 셌다)
@@ -106,7 +121,7 @@ export function toPublicProductRows<T extends Record<string, unknown>>(rows: rea
     const fcfs = (rest as { fcfs?: Record<string, unknown> }).fcfs
     if (fcfs && typeof fcfs === 'object' && 'demo' in fcfs) {
       const { demo, ...fcfsRest } = fcfs as { demo?: unknown }
-      return { ...rest, fcfs: { ...fcfsRest, ...(demo ? { boost: false } : {}) } } as unknown as T
+      return { ...rest, fcfs: demo ? toOpenAlertFcfs(fcfsRest) : fcfsRest } as unknown as T
     }
     return rest as unknown as T
   })

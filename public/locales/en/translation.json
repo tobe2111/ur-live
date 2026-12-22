@@ -7256,6 +7256,7 @@
     },
     "head": {
       "onnuri": "Onnuri accepted",
+      "openSoon": "Opening soon",
       "prelaunch": "Coming soon · Pre-registration open",
       "buyers": "{{count}} bought"
     },
@@ -7351,6 +7352,7 @@
     "unavailable": "Unavailable",
     "processing": "Processing…",
     "openingSoon": "Opening soon",
+    "openAlertNote": "We'll let you know when a voucher opens in this area",
     "raffleNote": "Apply for free · We'll notify you if you win",
     "safePayNote": "Secure 3-second Toss checkout, 100% auto-refund if unused",
     "prelaunchNote": "Store opening under discussion · Applying is free, we'll notify you at launch",

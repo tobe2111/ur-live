@@ -76,13 +76,11 @@ export default [
   },
   {
     name: '보내지도 않는 오픈 알림을 화면이 약속한다',
-    file: 'src/pages/SoonPage.tsx',
-    find: '아직 문을 열지 않은 매장이에요. 사전 응모를 받는 곳은 카드를 눌러 지금 응모할 수 있어요.',
-    replace: '아직 열지 않은 매장이에요. 지금 응모해 두면 오픈할 때 알려드려요.',
+    file: 'src/worker/scheduled.ts',
+    find: "slotCron('25 * * * *')('open-alert-notify'",
+    replace: "slotCron('25 * * * *')('open-alert-off'",
     test: 'src/tests/unit/prelaunch-soon-2026-09-24.test.ts',
-    why:
-      '초판 문구가 실제로 이랬다. 오픈 시점 알림을 보내는 코드는 없다 — `prelaunch` 는 표시 플래그다. ' +
-      '못 지킬 약속은 빈 화면보다 나쁘다.',
+    why: '화면은 "이용권이 열릴 때 알려드려요" 라고 약속하는데 보내는 회차가 없다. 못 지킬 약속은 빈 화면보다 나쁘다.',
   },
   {
     name: '피드 필터에 prelaunch 를 얹어 별도 경로의 근거를 지운다',

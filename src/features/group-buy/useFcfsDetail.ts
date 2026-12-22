@@ -14,7 +14,7 @@ import api from '@/lib/api'
 import { toast } from '@/hooks/useToast'
 import { getUserIdSync } from '@/utils/auth'
 
-export interface FcfsDetailInfo { enabled: boolean; spots: number; appliedDisplay: number; deadline: string | null }
+export interface FcfsDetailInfo { enabled: boolean; spots: number; appliedDisplay: number; deadline: string | null; /** 🔔 추첨이 아니라 오픈 알림 신청(서버 `toOpenAlertFcfs`) */ alert?: boolean }
 type MyStatus = 'applied' | 'selected' | 'paid' | 'demo' | null
 
 /**
@@ -50,13 +50,18 @@ export interface FcfsDetailState {
   gate: boolean
   /** 추첨 여부를 아직 모르는가 — 그동안 결제 버튼은 눌러도 아무 일도 안 한다(데모가 잠깐 '구매하기'로 보이는 틈). */
   pending: boolean
+  /** 🔔 추첨이 아니라 '오픈 알림 받기' 인가 — 정원·마감·당첨 문구를 쓰지 않는다 */
+  alert: boolean
+  /** 가격 위 한 줄 — gate 일 때만 의미가 있다 */
+  priceCaption: string
   /** 하단 버튼 글자 — gate 일 때만 의미가 있다 */
   ctaLabel: string
   apply: () => void
 }
 
-export function fcfsCtaLabel(s: { applied: boolean; closed: boolean; busy: boolean }): string {
+export function fcfsCtaLabel(s: { applied: boolean; closed: boolean; busy: boolean; alert?: boolean }): string {
   if (s.busy) return '처리 중…'
+  if (s.alert) return s.applied ? '알림 신청 완료' : '오픈 알림 받기'
   if (s.applied) return '응모 완료 · 당첨 시 안내'
   if (s.closed) return '응모 마감'
   return '응모하기 (무료)'
@@ -97,7 +102,8 @@ export function useFcfsDetail(productId: number): FcfsDetailState {
   const applied = my != null
   const isWinner = my === 'selected'
   const isPaid = my === 'paid'
-  const closed = info?.deadline ? new Date(info.deadline).getTime() < Date.now() : false
+  const alert = !!info?.alert
+  const closed = !alert && info?.deadline ? new Date(info.deadline).getTime() < Date.now() : false
 
   const apply = useCallback(() => {
     if (busy || applied || closed || !ok) return
@@ -107,16 +113,18 @@ export function useFcfsDetail(productId: number): FcfsDetailState {
         const disp = res.data?.data?.appliedDisplay
         const cur = entry(productId).info
         set(productId, { my: 'applied', meLoaded: true, ...(typeof disp === 'number' && cur ? { info: { ...cur, appliedDisplay: disp } } : {}) })
-        toast.success(res.data?.data?.already ? '이미 응모했어요' : '🎉 응모 완료! 당첨 시 안내드려요')
+        toast.success(alert
+          ? (res.data?.data?.already ? '이미 신청했어요' : '신청했어요. 이 동네에 이용권이 열리면 알려드릴게요')
+          : res.data?.data?.already ? '이미 응모했어요' : '🎉 응모 완료! 당첨 시 안내드려요')
       })
       .catch((err) => {
-        if (err?.response?.status === 401) toast.error('응모하려면 로그인이 필요해요')
-        else toast.error(err?.response?.data?.error || '응모 처리 중 오류가 발생했어요')
+        if (err?.response?.status === 401) toast.error(alert ? '알림을 받으려면 로그인이 필요해요' : '응모하려면 로그인이 필요해요')
+        else toast.error(err?.response?.data?.error || (alert ? '알림을 신청하지 못했어요. 잠시 뒤 다시 눌러 주세요' : '응모 처리 중 오류가 발생했어요'))
       })
       .finally(() => setBusy(false))
-  }, [busy, applied, closed, ok, productId])
+  }, [busy, applied, closed, ok, productId, alert])
 
   const gate = enabled && !isWinner && !isPaid
   const pending = ok && !e?.loaded
-  return { info, enabled, applied, isWinner, isPaid, closed, busy, gate, pending, ctaLabel: fcfsCtaLabel({ applied, closed, busy }), apply }
+  return { info, enabled, applied, isWinner, isPaid, closed, busy, gate, pending, alert, priceCaption: alert ? '예상 가격' : '당첨되면 이 가격에', ctaLabel: fcfsCtaLabel({ applied, closed, busy, alert }), apply }
 }
