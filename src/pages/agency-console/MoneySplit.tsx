@@ -35,7 +35,7 @@ export default function MoneySplit({ price, cases, labels }: {
           </button>
         ))}
       </div>
-      <div className="mt-4 flex h-14 gap-[3px]" aria-hidden="true">
+      <div className="mt-4 flex h-14 gap-1" aria-hidden="true">
         {PARTS.map((p, i) => (
           <span key={p.key} className="ur-split-w block h-full" style={{ flex: `${split[p.key]} 1 0`, opacity: split[p.key] > 0 ? 1 : 0 }}>
             <span className={`ur-split-in block h-full rounded-lg ${p.color}`} style={{ animationDelay: `${0.15 + i * 0.18}s` }} />
