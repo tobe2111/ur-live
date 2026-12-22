@@ -12,6 +12,7 @@ import { ALL_DEAL_CAT_LABELS } from '@/shared/deal-cats'
 import { MAP_VOUCHER_LABELS } from '@/pages/restaurant-map/voucher-labels'
 import { STAYS_CHIPS } from '@/shared/stays-list'
 import { MAP_FS_CHIP_LABELS } from '@/worker/utils/map-first-screen'
+import { stripComments } from '../helpers/source-text'
 import { PC_TOPNAV_SERVICES } from '@/shared/pc-topnav-first'
 
 const { DatabaseSync } = createRequire(import.meta.url)('node:sqlite') as typeof import('node:sqlite')
@@ -85,5 +86,5 @@ describe('④⑤⑥ PC 메뉴 · 유어샵 · 제휴 문의', () => {
   it('유어샵 숫자 줄은 자리가 모자라면 줄을 바꾼다(앱과 서버가 같다)', () => {
     for (const f of ['src/pages/curator-page/CuratorHeader.tsx', 'src/worker/utils/curator-ssr-body.ts']) expect(read(f), f).toContain('mt-3 px-5 flex flex-wrap items-center')
   })
-  it('제휴 문의에 긴 줄표가 없다', () => { expect(read('src/pages/PartnershipInquiryPage.tsx').replace(/\/\*[\s\S]*?\*\/|\/\/.*/g, '')).not.toContain('—') })
+  it('제휴 문의에 긴 줄표가 없다', () => { expect(stripComments(read('src/pages/PartnershipInquiryPage.tsx'))).not.toContain('—') })
 })
