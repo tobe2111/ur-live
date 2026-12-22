@@ -260,11 +260,11 @@ describe('⑥ 버튼은 켜짐 + (외국어 기기 또는 해외 접속)일 때�
     await new Promise((r) => setTimeout(r, 10))
     expect(container.innerHTML).toBe('')
   })
-  it('한국어 기기 + 해외 IP → Continue with Google', async () => {
+  it('한국어 기기 + 해외 IP → 한국어 문구', async () => {
     setLang('ko-KR')
     vi.stubGlobal('fetch', vi.fn(async () => new Response(JSON.stringify({ enabled: true, abroad: true }))))
     render(<GoogleLoginButton returnUrl="/" />)
-    expect(await screen.findByText('Continue with Google')).toBeTruthy()
+    expect(await screen.findByText('Google로 계속하기')).toBeTruthy()
   })
   it('외국어 기기 + enabled=false → 안 그린다', async () => {
     setLang('en-US')

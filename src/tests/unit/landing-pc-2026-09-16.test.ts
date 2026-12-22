@@ -112,7 +112,9 @@ describe('② "넓어진 모바일" 로 되돌아가지 않는다', () => {
     const s = visible(file)
     // ⚠️ `lg:hidden` 은 `fixed bottom-0` **앞**에 온다 — 거기서부터 자르면 영영 못 본다(첫 판이 그랬다).
     //    그 div 의 className 문자열 전체를 집어서 판정한다.
-    const bar = s.match(/className="([^"]*fixed bottom-0[^"]*)"/)?.[1] ?? ''
+    //    2026-12-22 부터 두 화면이 같은 부품(`landing/StickyCta`)을 쓴다.
+    expect(s).toContain('<StickyCta>')
+    const bar = visible('src/pages/landing/StickyCta.tsx').match(/className="([^"]*fixed bottom-0[^"]*)"/)?.[1] ?? ''
     expect(bar, 'lg:hidden 이 빠지면 PC 본문 위에 폰 바가 떠 있는다').toContain('lg:hidden')
     expect(s, '<main> 하단 여백도 PC 에서 걷는다').toContain('pb-24 lg:pb-0')
   })

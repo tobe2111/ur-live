@@ -24,7 +24,7 @@ import { useMemo, useState } from 'react'
 import { ChevronRight, ExternalLink, Search } from 'lucide-react'
 import { useSellerNavModel } from '@/components/seller-layout/useSellerNavModel'
 import { canOpenInSheet, ownPathFor, tabOnly, type OwnPath } from './tool-pages'
-import { ALL_TOOLS_GROUPS, ALL_TOOLS_NEVER, shortToolLabel } from './all-tools-groups'
+import { ALL_TOOLS_GROUPS, ALL_TOOLS_HINTS, ALL_TOOLS_NEVER, shortToolLabel } from './all-tools-groups'
 import Sheet from './Sheet'
 import SellerSupportContact from './SellerSupportContact'
 // 🎬 2026-11-02 시안 마이 "전체 도구 열기"(대표 "다 해주고") — 도구 묶음이 위에서부터 차례로 올라온다.
@@ -115,7 +115,8 @@ export default function AllToolsSheet({ onPick, onClose }: {
                     className="w-full flex items-center gap-3 px-4 py-3 text-left border-b border-rule last:border-b-0 active:opacity-70"
                   >
                     <Icon size={18} strokeWidth={1.8} className="shrink-0 text-gray-400" aria-hidden="true" />
-                    <span className="flex-1 truncate text-[15px] font-medium text-gray-900 dark:text-white">{label}</span>
+                    <span className="min-w-0 flex-1 truncate text-[15px] font-medium text-gray-900 dark:text-white">{label}</span>
+                    {ALL_TOOLS_HINTS[path] && <span className="shrink-0 text-[13px] text-gray-500 dark:text-gray-400">{ALL_TOOLS_HINTS[path]}</span>}
                     {/* 나가는 도구만 표시한다 — 대부분은 여기서 열리므로 표시가 없는 게 기본이다. */}
                     {leaves
                       ? <ExternalLink size={14} className="shrink-0 text-gray-300 dark:text-gray-600" aria-label="전체 화면으로 열림" />

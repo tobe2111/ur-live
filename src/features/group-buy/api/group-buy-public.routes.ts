@@ -306,28 +306,6 @@ export function registerPublicEndpoints(router: Hono<{ Bindings: Env }>): void {
     c.header('Cache-Control', 'public, max-age=60, stale-while-revalidate=120')
     c.header('CDN-Cache-Control', 'public, max-age=900, stale-while-revalidate=120')
 
-    // 🛡️ 2026-05-27 (사용자 보고 — 별점 신규 영구 fix):
-    //   공구 list 응답의 review_count=0 상품 → background lazy seed.
-    //   /api/products list 와 동일 패턴 (autoSeedFakeReviews 가 idempotent).
-    try {
-      const seedTargetIds = (results as Array<{ id?: number; review_count?: number }>)
-        .filter(p => Number(p?.review_count || 0) === 0)
-        .map(p => Number(p?.id))
-        .filter(id => Number.isFinite(id) && id > 0)
-      if (seedTargetIds.length > 0 && c.executionCtx) {
-        c.executionCtx.waitUntil(
-          (async () => {
-            try {
-              const { autoSeedFakeReviews } = await import('../../../worker/utils/auto-seed-fake-reviews')
-              await autoSeedFakeReviews(c.env, seedTargetIds, { seedMin: 5, seedMax: 15 })
-            } catch (err) {
-              if (typeof console !== 'undefined') console.warn('[gb list] lazy seed failed:', String(err))
-            }
-          })(),
-        )
-      }
-    } catch { /* graceful */ }
-
     // 🛡️ 2026-05-30: 즉시판매 단일가 모델 (A2) — 카드도 최대 tier 할인 반영한 공구가 전송.
     //   AS-IS: 리스트는 price(기준가) 만 보내 카드가 tier 미반영 → 상세(할인가)와 불일치.
     //   current_price = round(price × (1 - maxTier)) 주입. 카드는 current_price ?? price 사용.
@@ -370,7 +348,6 @@ export function registerPublicEndpoints(router: Hono<{ Bindings: Env }>): void {
             const pid = Number(p.id)
             if (!enabledSet.has(pid)) return p
             const rec = cfgById.get(pid) || {}
-            const seed = Math.max(0, parseInt(rec.fcfs_applied_seed || '0', 10) || 0)
             return {
               ...p,
               // 🏷️ 2026-07-05 (대표 "옵션으로 선택") — 오픈 예정형 데모: 카드 '오픈 예정' 배지 + 상세 CTA 분기.
@@ -379,7 +356,7 @@ export function registerPublicEndpoints(router: Hono<{ Bindings: Env }>): void {
                 enabled: true,
                 prelaunch: rec.prelaunch === '1',
                 spots: Math.max(0, parseInt(rec.fcfs_spots || '0', 10) || 0),
-                appliedDisplay: seed + (cntById.get(pid) || 0),
+                appliedDisplay: cntById.get(pid) || 0,
                 deadline: rec.fcfs_deadline || null,
                 // 🎯 2026-07-04 (대표 "데모 항상 후순위"): 클라 '선착순 상위노출' boost 가 데모를
                 //   끌어올리지 않게 demo 플래그 — RestaurantMapPage displayList 가 non-demo 만 boost.
@@ -624,7 +601,7 @@ export function registerPublicEndpoints(router: Hono<{ Bindings: Env }>): void {
     ])
     const seller_handle = (handleRow?.handle && handleRow.handle.toLowerCase() !== 'me') ? handleRow.handle : null
     // 🎟️ meta 파생값 묶음(메뉴·한도·실효상한·장소URL·레벨·오픈예정·온누리) — `detail-meta-enrich.ts`
-    const { menu, max_per_person, qty_cap, kakao_place_url, min_review_level, prelaunch, onnuri_merchant, creator_titles, call_booking, unusable_dates, unusable_weekdays, open_dates, fcfs_enabled, fcfs_deadline } =
+    const { menu, max_per_person, qty_cap, kakao_place_url, min_review_level, prelaunch, onnuri_merchant, creator_titles, call_booking, unusable_dates, unusable_weekdays, open_dates, fcfs_enabled, fcfs_deadline, fcfs_alert } =
       await buildDetailMeta(DB, id, metaMap, (product as { seller_id?: number }).seller_id, { name: (product as { restaurant_name?: string | null }).restaurant_name, address: (product as { restaurant_address?: string | null }).restaurant_address })
 
     return c.json({
@@ -642,7 +619,7 @@ export function registerPublicEndpoints(router: Hono<{ Bindings: Env }>): void {
         ...(prelaunch ? { prelaunch: true } : {}),  // 🏷️ 오픈 예정형
         ...(kakao_place_url ? { kakao_place_url } : {}),  // 🎯 카카오 장소 페이지 URL (있을 때만)
         ...(min_review_level ? { min_review_level } : {}),  // 🗺️ 동네 리뷰어 레벨 전용 (있을 때만)
-        ...(onnuri_merchant ? { onnuri_merchant: true } : {}), ...(creator_titles.length ? { creator_titles } : {}), ...(call_booking ? { call_booking: true } : {}), ...(unusable_dates.length ? { unusable_dates } : {}), ...(unusable_weekdays.length ? { unusable_weekdays } : {}), ...(open_dates.length ? { open_dates } : {}), ...(fcfs_enabled ? { fcfs_enabled: true, ...(fcfs_deadline ? { fcfs_deadline } : {}) } : {}),  // 🎯 응모 칸 자리 예약 · 🚫📅 사용 불가 날짜 · 🏪 온누리 가맹 · 📰 다녀온 사람들 제목(크롤러 본문 재료 — detail-meta-enrich)
+        ...(onnuri_merchant ? { onnuri_merchant: true } : {}), ...(creator_titles.length ? { creator_titles } : {}), ...(call_booking ? { call_booking: true } : {}), ...(unusable_dates.length ? { unusable_dates } : {}), ...(unusable_weekdays.length ? { unusable_weekdays } : {}), ...(open_dates.length ? { open_dates } : {}), ...(fcfs_enabled ? { fcfs_enabled: true, ...(fcfs_deadline ? { fcfs_deadline } : {}), ...(fcfs_alert ? { fcfs_alert: true } : {}) } : {}),  // 🎯 응모 칸 자리 예약 · 🚫📅 사용 불가 날짜 · 🏪 온누리 가맹 · 📰 다녀온 사람들 제목(크롤러 본문 재료 — detail-meta-enrich)
       },
     })
     } catch (err) {

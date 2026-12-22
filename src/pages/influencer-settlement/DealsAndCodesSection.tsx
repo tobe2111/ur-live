@@ -1,201 +1,205 @@
 /**
- * 🤝 내 협업 — 코드 입력 · 매장별 링크 · 성과 · 제안 수락 (2026-09-19 대표 확정 플로우 7·8·10번)
- *
- * 종전 `MyStoresAndDeals` 는 딜을 이름·%·상태로만 나열했다. 링크도, 숫자도, 수락 버튼도 없었다 —
- * **매장이 제안한 딜은 '대기'에 영원히 멈춰 있었다**(수락 엔드포인트가 없었다). 이 부품이 그 넷을 채운다.
+ * 🤝 협업 매장 — 매장별 링크 · 성과 · 제안 수락 · 글 인증 (2026-09-19 대표 확정 플로우 7·8·10번)
  *
  * 링크는 **매장 단위**(`/s/{id}?ref=`) — 매장 공개 페이지가 ref 를 24시간 귀속으로 심어(2026-10-11) 어느 이용권을 사든
- * 이 사람에게 온다. 대표 이용권이 있으면 상품 상세 링크도 준다(카톡엔 상품이 보이는 쪽이 낫다).
+ * 이 사람에게 온다. 대표 이용권이 있으면 상품 상세 링크를 준다(카톡엔 상품이 보이는 쪽이 낫다).
  *
- * 백엔드: `/api/influencer-settlement/my-stores`(링크·성과 포함) · `/codes/redeem` · `/deals/:id/respond`.
+ * 🧹 2026-12-22 (대표 *"인플루언서 화면도 정리해줘. 전체적으로 전수조사하듯 봐줘"*):
+ *   - 글을 올려야 시작되는 협업이 **두 구역에 두 번** 나왔다(여기 '콘텐츠 인증 대기' + 별도 구역 '매장 #15'). 한 줄로 합쳤다.
+ *   - '내가 영입한 매장 · 보너스 N개월'은 폐지된 보상(2026-10-10)이라 뺐다.
+ *   - 코드 입력은 늘 펼친 판이 아니라 한 줄 → 시트. 코드가 있는 사람만 누른다.
+ *
+ * 백엔드: `/api/influencer-settlement/my-stores` · `/codes/redeem` · `/deals/:id/respond` · `/deals/:id/submit-proof`.
  */
 import { useCallback, useEffect, useState } from 'react'
 import api from '@/lib/api'
 import { toast } from '@/hooks/useToast'
-import { KeyRound, Copy, Share2, Check, X } from 'lucide-react'
+import { formatKSTDate } from '@/utils/date'
+import { formatPrice, formatNumber } from '@/utils/format'
+import { copyTextToClipboard } from '@/components/ui/copy-text-button'
+import StatusPill, { type StatusTone } from '@/components/ui/status-pill'
+import { BagIcon, TicketStubIcon } from '@/components/icons/urdeal-icons'
+import { SectionTitle, ListPlate, ListRow } from '../user-profile/list-grammar'
+import Sheet from '../user-profile/seller-section/Sheet'
 
 interface Deal {
   id: number; seller_id: number; seller_name: string | null; commission_pct: number; status: string
-  proposed_by: string; created_at: string; ends_at: string | null
-  requires_content_proof?: number | null; proof_status?: string | null
+  proposed_by: string; created_at: string; ends_at: string | null; message?: string | null
+  requires_content_proof?: number | null; proof_status?: string | null; proof_url?: string | null
   store_link: string; product_link: string | null
   orders_count: number; pending_krw: number; confirmed_krw: number
 }
-interface Referred { id: number; name: string; referral_bonus_until: string | null; total_commission: number }
 interface BrokerRow { seller_id: number; seller_name: string | null; orders_count: number; pending_krw: number; confirmed_krw: number }
 
-const won = (n: number) => `${Number(n || 0).toLocaleString()}원`
+const errText = (e: unknown, fallback: string) =>
+  (e as { response?: { data?: { error?: string } } })?.response?.data?.error || (e as Error)?.message || fallback
+
+const canRespond = (d: Deal) => d.status === 'proposed' && d.proposed_by === 'seller' && !d.requires_content_proof
+const canSubmitProof = (d: Deal) => d.status === 'proposed' && !!d.requires_content_proof && (d.proof_status === 'pending' || d.proof_status === 'rejected')
+
+/** 지금 이 협업이 어디까지 왔나 — 한 단어. 진행 중이면 배지를 안 단다(숫자와 링크가 이미 말한다). */
+export function dealState(d: Pick<Deal, 'status' | 'proposed_by' | 'requires_content_proof' | 'proof_status'>): { label: string; tone: StatusTone } | null {
+  if (d.status === 'active') return null
+  if (d.status !== 'proposed') return { label: d.status === 'rejected' ? '거절됨' : '종료', tone: 'neutral' }
+  if (!d.requires_content_proof) return { label: d.proposed_by === 'seller' ? '수락 대기' : '매장 확인 중', tone: 'warn' }
+  if (d.proof_status === 'submitted') return { label: '매장 확인 중', tone: 'info' }
+  if (d.proof_status === 'rejected') return { label: '링크 다시 제출', tone: 'bad' }
+  return { label: '글 링크 필요', tone: 'warn' }
+}
 
 export default function DealsAndCodesSection() {
-  const [referred, setReferred] = useState<Referred[]>([])
   const [deals, setDeals] = useState<Deal[]>([])
   const [broker, setBroker] = useState<BrokerRow[]>([])
-  const [code, setCode] = useState('')
-  const [busy, setBusy] = useState(false)
-  const [responding, setResponding] = useState<number | null>(null)
+  const [state, setState] = useState<'loading' | 'ok' | 'failed'>('loading')
+  const [codeOpen, setCodeOpen] = useState(false)
+  const [busy, setBusy] = useState<number | null>(null)
 
   const load = useCallback(async () => {
     try {
       const r = await api.get('/api/influencer-settlement/my-stores')
-      if (r.data?.success) {
-        setReferred(r.data.data.referred || [])
-        setDeals(r.data.data.deals || [])
-        setBroker(r.data.data.broker || [])
-      }
-    } catch { /* silent */ }
+      if (!r.data?.success) { setState('failed'); return }
+      // 내가 답해야 하는 것(수락·글 링크)이 먼저, 그다음 진행 중.
+      const todo = (d: Deal) => Number(canRespond(d) || canSubmitProof(d))
+      setDeals([...((r.data.data.deals || []) as Deal[])].sort((a, b) => todo(b) - todo(a)))
+      setBroker(r.data.data.broker || [])
+      setState('ok')
+    } catch { setState('failed') }
   }, [])
   useEffect(() => { void load() }, [load])
 
+  async function act(d: Deal, path: string, body: unknown, done: string) {
+    setBusy(d.id)
+    try {
+      const r = await api.post(`/api/influencer-settlement/deals/${d.id}/${path}`, body)
+      if (!r.data?.success) throw new Error(r.data?.error)
+      toast.success(done)
+      await load()
+    } catch (e) { toast.error(errText(e, '처리하지 못했어요')) } finally { setBusy(null) }
+  }
+
+  async function copy(text: string) {
+    if (await copyTextToClipboard(text)) toast.success('링크를 복사했어요')
+    else toast.error('복사하지 못했어요')
+  }
+  async function share(d: Deal) {
+    const url = d.product_link || d.store_link
+    if (typeof navigator !== 'undefined' && navigator.share) {
+      try { await navigator.share({ title: `${d.seller_name || '매장'} 이용권`, url }); return } catch { return /* 취소 */ }
+    }
+    await copy(url)
+  }
+
+  return (
+    <>
+      <SectionTitle>협업 매장</SectionTitle>
+      {state === 'failed' && <p className="px-4 py-3 text-[13px] text-gray-500 dark:text-gray-400">협업 매장을 불러오지 못했어요. 잠시 뒤 다시 열어 주세요.</p>}
+      {state === 'ok' && deals.length === 0 && <p className="px-4 py-3 text-[13px] text-gray-500 dark:text-gray-400">매장과 협업을 맺으면 내 링크와 소개비가 여기에 나와요.</p>}
+      {deals.length > 0 && (
+        <ul>
+          {deals.map((d) => {
+            const st = dealState(d)
+            return (
+              <li key={d.id} className="px-4 py-4 border-b border-rule">
+                <div className="flex items-center gap-3">
+                  <p className="min-w-0 flex-1 truncate text-[15px] font-medium text-gray-900 dark:text-white">{d.seller_name || '매장'}</p>
+                  {st && <StatusPill tone={st.tone}>{st.label}</StatusPill>}
+                  <span className="shrink-0 text-[15px] font-medium tabular-nums text-brand-text">{d.commission_pct}%</span>
+                </div>
+                {d.status === 'active' && (
+                  <p className="mt-1 text-[13px] tabular-nums text-gray-500 dark:text-gray-400">
+                    {d.orders_count > 0
+                      ? `판매 ${formatNumber(d.orders_count)}건 · 소개비 ${formatPrice(d.pending_krw + d.confirmed_krw)}`
+                      : '아직 판매가 없어요'}
+                    {d.ends_at ? ` · ${formatKSTDate(d.ends_at)}까지` : ''}
+                  </p>
+                )}
+                {d.status === 'proposed' && d.message && <p className="mt-1 text-[13px] text-gray-500 dark:text-gray-400">{d.message}</p>}
+
+                {d.status === 'active' && (
+                  <div className="mt-3 grid grid-cols-2 gap-2">
+                    <button type="button" onClick={() => copy(d.product_link || d.store_link)} className="h-11 rounded-xl bg-wash text-[13px] font-medium text-gray-900 dark:text-white">링크 복사</button>
+                    <button type="button" onClick={() => share(d)} className="h-11 rounded-xl bg-brand text-[13px] font-medium text-white">공유</button>
+                  </div>
+                )}
+                {canRespond(d) && (
+                  <div className="mt-3 grid grid-cols-2 gap-2">
+                    <button type="button" disabled={busy === d.id} onClick={() => act(d, 'respond', { action: 'reject' }, '거절했어요')} className="h-11 rounded-xl bg-wash text-[13px] font-medium text-gray-900 disabled:opacity-50 dark:text-white">거절</button>
+                    <button type="button" disabled={busy === d.id} onClick={() => act(d, 'respond', { action: 'accept' }, '협업을 시작했어요. 내 링크로 팔리면 소개비가 쌓여요')} className="h-11 rounded-xl bg-brand text-[13px] font-medium text-white disabled:opacity-50">수락</button>
+                  </div>
+                )}
+                {canSubmitProof(d) && <ProofForm busy={busy === d.id} onSubmit={(url) => act(d, 'submit-proof', { proof_url: url }, '제출했어요. 매장이 확인하면 시작돼요')} />}
+              </li>
+            )
+          })}
+        </ul>
+      )}
+      <ListPlate>
+        <ListRow icon={<BagIcon className="w-[18px] h-[18px]" aria-hidden="true" />} label="소개할 매장 찾기" to="/influencer/discover" />
+        <ListRow icon={<TicketStubIcon className="w-[18px] h-[18px]" aria-hidden="true" />} label="협업 코드 입력" onClick={() => setCodeOpen(true)} testId="settle-code-open" />
+      </ListPlate>
+
+      {/* 💸 중개사 몫 — 행이 있을 때만(게이트 OFF 면 안 뜬다) */}
+      {broker.length > 0 && (
+        <div className="mt-8">
+          <SectionTitle>중개 매장 몫</SectionTitle>
+          <ul>
+            {broker.map((b) => (
+              <li key={b.seller_id} className="px-4 py-3 border-b border-rule last:border-b-0">
+                <p className="truncate text-[15px] font-medium text-gray-900 dark:text-white">{b.seller_name || '매장'}</p>
+                <p className="mt-1 text-[13px] tabular-nums text-gray-500 dark:text-gray-400">판매 {formatNumber(b.orders_count)}건 · 대기 {formatPrice(b.pending_krw)} · 확정 {formatPrice(b.confirmed_krw)}</p>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+
+      {codeOpen && <CodeSheet onClose={() => setCodeOpen(false)} onDone={load} />}
+    </>
+  )
+}
+
+/** 글을 올려야 시작되는 협업 — 블로그·SNS 글 주소를 낸다. 매장이 확인하면 그때부터 소개비가 붙는다(서버 `approve-proof`). */
+function ProofForm({ busy, onSubmit }: { busy: boolean; onSubmit: (url: string) => void }) {
+  const [url, setUrl] = useState('')
+  const ok = /^https:\/\/[^\s]{5,500}$/i.test(url.trim())
+  return (
+    <div className="mt-3">
+      <p className="text-[13px] text-gray-500 dark:text-gray-400">글을 올리고 주소를 제출하면, 매장이 확인한 뒤부터 소개비가 붙어요.</p>
+      <div className="mt-2 flex gap-2">
+        <input value={url} onChange={(e) => setUrl(e.target.value)} placeholder="https://" aria-label="올린 글 주소" inputMode="url"
+          className="h-11 min-w-0 flex-1 rounded-xl bg-wash px-3 text-[15px] text-gray-900 outline-none placeholder:text-gray-400 dark:text-white" />
+        <button type="button" disabled={!ok || busy} onClick={() => onSubmit(url.trim())} className="h-11 shrink-0 rounded-xl bg-brand px-4 text-[13px] font-medium text-white disabled:opacity-40">제출</button>
+      </div>
+    </div>
+  )
+}
+
+function CodeSheet({ onClose, onDone }: { onClose: () => void; onDone: () => Promise<void> }) {
+  const [code, setCode] = useState('')
+  const [busy, setBusy] = useState(false)
+  const v = code.trim()
   async function redeem() {
-    const v = code.trim()
-    if (!v) { toast.error('코드를 입력해주세요'); return }
+    if (!v || busy) return
     setBusy(true)
     try {
       const r = await api.post('/api/influencer-settlement/codes/redeem', { code: v })
       if (!r.data?.success) throw new Error(r.data?.error)
       const d = r.data.data
-      toast.success(d.status === 'active' ? `${d.seller_name || '매장'}과 협업이 시작됐어요 (${d.commission_pct}%)` : `${d.seller_name || '매장'}에 신청했어요 — 매장이 승인하면 활성돼요`)
-      setCode('')
-      await load()
-    } catch (e: unknown) {
-      const ax = e as { response?: { data?: { error?: string } }; message?: string }
-      toast.error(ax.response?.data?.error || ax.message || '코드를 넣지 못했어요')
-    } finally { setBusy(false) }
+      toast.success(d.status === 'active' ? `${d.seller_name || '매장'}과 협업을 시작했어요 (소개비 ${d.commission_pct}%)` : `${d.seller_name || '매장'}에 신청했어요. 매장이 승인하면 시작돼요`)
+      await onDone()
+      onClose()
+    } catch (e) { toast.error(errText(e, '코드를 넣지 못했어요')) } finally { setBusy(false) }
   }
-
-  async function respond(d: Deal, action: 'accept' | 'reject') {
-    setResponding(d.id)
-    try {
-      const r = await api.post(`/api/influencer-settlement/deals/${d.id}/respond`, { action })
-      if (!r.data?.success) throw new Error(r.data?.error)
-      toast.success(action === 'accept' ? '수락했어요 — 지금부터 내 링크로 팔리면 적립돼요' : '거절했어요')
-      await load()
-    } catch (e: unknown) {
-      const ax = e as { response?: { data?: { error?: string } }; message?: string }
-      toast.error(ax.response?.data?.error || ax.message || '처리하지 못했어요')
-    } finally { setResponding(null) }
-  }
-
-  async function copy(text: string) {
-    try { await navigator.clipboard.writeText(text); toast.success('링크를 복사했어요') } catch { toast.error('복사에 실패했어요') }
-  }
-  async function share(d: Deal) {
-    const url = d.product_link || d.store_link
-    const title = `${d.seller_name || '매장'} 이용권`
-    try {
-      if (typeof navigator !== 'undefined' && navigator.share) { await navigator.share({ title, url }); return }
-    } catch { /* 사용자가 취소 — 복사로 폴백 */ }
-    await copy(url)
-  }
-
-  const canRespond = (d: Deal) => d.status === 'proposed' && (d.proposed_by === 'seller' || d.proposed_by === 'code') && !d.requires_content_proof
-
   return (
-    <>
-      {/* 🔑 코드 입력 */}
-      <div className="rounded-xl p-5">
-        <h3 className="text-[15px] font-bold text-gray-900 dark:text-white mb-1 flex items-center gap-2"><KeyRound className="w-4 h-4 text-brand-text" /> 협업 코드 입력</h3>
-        <p className="text-[12px] text-gray-500 dark:text-gray-400 mb-3 leading-relaxed">매장이나 대행사에서 받은 코드를 넣으면 그 매장과 협업이 시작돼요. 내 링크로 팔리는 이용권마다 정해진 % 가 적립됩니다.</p>
-        <div className="flex gap-2">
-          <input value={code} onChange={(e) => setCode(e.target.value.toUpperCase())} placeholder="예: AB3K-9QXP" maxLength={12}
-            onKeyDown={(e) => { if (e.key === 'Enter') void redeem() }}
-            className="flex-1 px-3 py-2 border border-line rounded-lg text-[15px] tabular-nums tracking-wider text-gray-900 dark:text-white bg-surface placeholder:text-gray-400" />
-          <button onClick={() => void redeem()} disabled={busy} className="px-4 rounded-lg bg-brand text-white text-[15px] font-bold disabled:opacity-50">{busy ? '…' : '입력'}</button>
-        </div>
+    <Sheet title="협업 코드 입력" onClose={onClose} footer={
+      <button type="button" onClick={() => void redeem()} disabled={!v || busy} className="h-12 w-full rounded-xl bg-brand text-[15px] font-bold text-white disabled:opacity-40">{busy ? '확인하는 중' : '협업 시작'}</button>
+    }>
+      <div className="px-5 pb-5">
+        <p className="mb-3 text-[13px] text-gray-500 dark:text-gray-400">매장이나 에이전시에게 받은 코드예요.</p>
+        <input value={code} onChange={(e) => setCode(e.target.value.toUpperCase())} placeholder="AB3K-9QXP" maxLength={12} aria-label="협업 코드" autoCapitalize="characters"
+          onKeyDown={(e) => { if (e.key === 'Enter') void redeem() }}
+          className="h-12 w-full rounded-xl bg-gray-100 px-3 text-[15px] tabular-nums tracking-wider text-gray-900 outline-none placeholder:text-gray-400 dark:bg-white/[0.06] dark:text-white" />
       </div>
-
-      {/* 🤝 협업 매장 */}
-      <div className="rounded-xl p-5">
-        <h3 className="text-[15px] font-bold text-gray-900 dark:text-white mb-3">협업 매장 ({deals.length})</h3>
-        {/* ✂️ 2026-12-21 재원(매장 몫 · 우리 수수료와 무관) 줄을 뺐다. 소개하는 사람이 알 필요 없는 우리 쪽 회계이고,
-            그 원칙(2026-07-08)은 2026-09-07 결재로 폐기돼 사실도 아니었다. */}
-        {deals.length === 0 ? (
-          <p className="text-[12px] text-gray-400 text-center py-4">아직 협업 중인 매장이 없어요. 위에 코드를 넣거나, 매장의 제안을 기다려 보세요.</p>
-        ) : (
-          <ul className="space-y-3">
-            {deals.map((d) => (
-              <li key={d.id} className="border border-line rounded-xl p-3">
-                <div className="flex items-start justify-between gap-2">
-                  <div className="min-w-0 flex-1">
-                    <p className="text-[15px] font-bold text-gray-900 dark:text-white truncate">{d.seller_name || `매장 ${d.seller_id}`}</p>
-                    <p className="text-[12px] text-gray-500 dark:text-gray-400 mt-1">
-                      커미션 {d.commission_pct}% · {d.proposed_by === 'seller' ? '매장 제안' : d.proposed_by === 'code' ? '코드로 시작' : d.proposed_by === 'outreach' ? '제안 수락' : '내가 신청'}
-                      {d.ends_at ? ` · ${new Date(d.ends_at).toLocaleDateString('ko-KR')} 까지` : ''}
-                    </p>
-                  </div>
-                  <span className={`shrink-0 text-[12px] px-2 py-1 rounded font-medium ${
-                    d.status === 'active' ? 'bg-emerald-100 text-emerald-700' :
-                    d.status === 'proposed' ? 'bg-yellow-100 text-yellow-700' :
-                    'bg-warm text-gray-500 dark:text-gray-400'}`}>
-                    {d.status === 'active' ? '활성' : d.status === 'proposed' ? (canRespond(d) ? '수락 대기' : d.requires_content_proof ? '콘텐츠 인증 대기' : '매장 승인 대기') : d.status === 'rejected' ? '거절됨' : d.status}
-                  </span>
-                </div>
-
-                {canRespond(d) && (
-                  <div className="mt-2 flex gap-2">
-                    <button disabled={responding === d.id} onClick={() => respond(d, 'accept')} className="flex-1 inline-flex items-center justify-center gap-1 py-2 rounded-lg bg-brand text-white text-[12px] font-medium disabled:opacity-50"><Check className="w-3.5 h-3.5" /> 수락</button>
-                    <button disabled={responding === d.id} onClick={() => respond(d, 'reject')} className="px-3 py-2 rounded-lg border border-line text-[12px] font-medium text-gray-600 dark:text-gray-300 disabled:opacity-50"><X className="w-3.5 h-3.5" /></button>
-                  </div>
-                )}
-
-                {d.status === 'active' && (
-                  <>
-                    <div className="mt-2 grid grid-cols-3 gap-2 text-center">
-                      <div className="rounded-lg bg-warm py-2"><p className="text-[12px] text-gray-500 dark:text-gray-400">판매</p><p className="text-[15px] font-bold text-gray-900 dark:text-white">{d.orders_count}건</p></div>
-                      <div className="rounded-lg bg-warm py-2"><p className="text-[12px] text-gray-500 dark:text-gray-400">대기</p><p className="text-[15px] font-bold text-gray-900 dark:text-white">{won(d.pending_krw)}</p></div>
-                      <div className="rounded-lg bg-warm py-2"><p className="text-[12px] text-gray-500 dark:text-gray-400">확정</p><p className="text-[15px] font-bold text-gray-900 dark:text-white">{won(d.confirmed_krw)}</p></div>
-                    </div>
-                    <div className="mt-2 flex items-center gap-2">
-                      <p className="flex-1 min-w-0 truncate text-[12px] tabular-nums text-gray-600 dark:text-gray-300">{d.store_link.replace('https://', '')}</p>
-                      <button onClick={() => copy(d.product_link || d.store_link)} className="inline-flex items-center gap-1 px-2 py-2 rounded-lg border border-line text-[12px] font-medium text-gray-700 dark:text-gray-200"><Copy className="w-3 h-3" /> 복사</button>
-                      <button onClick={() => share(d)} className="inline-flex items-center gap-1 px-2 py-2 rounded-lg bg-brand text-white text-[12px] font-medium"><Share2 className="w-3 h-3" /> 공유</button>
-                    </div>
-                  </>
-                )}
-              </li>
-            ))}
-          </ul>
-        )}
-      </div>
-
-      {/* 💸 중개사 몫 — 행이 있을 때만(게이트 OFF 면 안 뜬다) */}
-      {broker.length > 0 && (
-        <div className="rounded-xl p-5">
-          <h3 className="text-[15px] font-bold text-gray-900 dark:text-white mb-3">🏪 중개 매장 몫 ({broker.length})</h3>
-          <ul className="space-y-2">
-            {broker.map((b) => (
-              <li key={b.seller_id} className="flex items-center justify-between border-b border-line pb-2 last:border-0 last:pb-0">
-                <div className="flex-1 min-w-0">
-                  <p className="text-[15px] font-medium text-gray-900 dark:text-white truncate">{b.seller_name || `매장 ${b.seller_id}`}</p>
-                  <p className="text-[12px] text-gray-500 dark:text-gray-400">판매 {b.orders_count}건 · 대기 {won(b.pending_krw)} · 확정 {won(b.confirmed_krw)}</p>
-                </div>
-              </li>
-            ))}
-          </ul>
-        </div>
-      )}
-
-      {referred.length > 0 && (
-        <div className="rounded-xl p-5">
-          <h3 className="text-[15px] font-bold text-gray-900 dark:text-white mb-3">🏪 내가 영입한 매장 ({referred.length}개)</h3>
-          <ul className="space-y-2">
-            {referred.map((s) => {
-              const remaining = s.referral_bonus_until ? Math.max(0, Math.ceil((new Date(s.referral_bonus_until).getTime() - Date.now()) / (30 * 86400_000))) : 0
-              return (
-                <li key={s.id} className="flex items-center justify-between border-b border-line pb-2 last:border-0 last:pb-0">
-                  <div className="flex-1 min-w-0">
-                    <p className="text-[15px] font-medium text-gray-900 dark:text-white truncate">{s.name}</p>
-                    <p className="text-[12px] text-gray-500 dark:text-gray-400">누적 commission {won(s.total_commission)}</p>
-                  </div>
-                  <span className={`text-[12px] px-2 py-1 rounded font-medium ${remaining > 0 ? 'bg-emerald-100 text-emerald-700' : 'bg-warm text-gray-500 dark:text-gray-400'}`}>
-                    {remaining > 0 ? `보너스 ${remaining}개월 남음` : '보너스 종료'}
-                  </span>
-                </li>
-              )
-            })}
-          </ul>
-        </div>
-      )}
-    </>
+    </Sheet>
   )
 }

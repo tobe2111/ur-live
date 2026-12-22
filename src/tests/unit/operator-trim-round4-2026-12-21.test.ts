@@ -22,7 +22,6 @@ const DEALS = read('src/pages/SellerInfluencerDealsPage.tsx')
 const CODES = read('src/pages/seller-influencer-deals/CollabCodesSection.tsx')
 const INF = read('src/pages/influencer-settlement/DealsAndCodesSection.tsx')
 // 머리 주석(경위 기록)은 빼고 본다 — 화면에 나가는 글자만 대상이다.
-const COND = read('src/pages/influencer-settlement/ConditionalDealsSection.tsx').replace(/\/\*\*[\s\S]*?\*\//, '')
 const OPS = read('src/pages/SellerOperatorsPage.tsx')
 const AGENCY = read('src/pages/seller-operators/AgencyLinkCard.tsx')
 const KO = JSON.parse(read('public/locales/ko/translation.json')).seller.influencerDeals as Record<string, string>
@@ -60,13 +59,13 @@ describe('③ 인플루언서 정산 — 우리 쪽 회계를 보이지 않는�
   it('재원·5% 줄이 없다', () => {
     expect(INF).not.toContain('인프라비')
     expect(INF).not.toContain('매장 promo')
-    expect(COND).not.toContain('우대 커미션')
+    expect(INF).not.toContain('우대 커미션')
   })
 })
 
 describe('④ 운영자 — 맡기기 안내는 한 줄씩', () => {
   it('두 상자 모두 한 줄', () => {
-    expect(OPS).toContain('상품·주문을 함께 관리해요. 정산 계좌는 사장님께 남고, 언제든 끊을 수 있어요.')
+    expect(OPS).toContain('직원이 이용권과 주문을 함께 관리해요. 판매한 돈은 사장님께만 들어오고, 언제든 끊을 수 있어요.')
     expect(AGENCY).toContain('에이전시는 자기가 올린 이용권만 관리해요. 정산은 사장님께 남고, 여러 곳에 맡길 수 있어요.')
     expect(AGENCY).not.toContain('매출도 이용권별로 나뉘어요')
   })

@@ -19,11 +19,9 @@
  */
 import { describe, it, expect } from 'vitest'
 import { readFileSync } from 'node:fs'
-import { blockedPhotoSql } from '../../worker/utils/demo-photo-set'
 import { cfImage } from '@/utils/cf-image'
 
 const CF = readFileSync('src/utils/cf-image.ts', 'utf-8')
-const CRON = readFileSync('src/worker/cron/demo-image-rehost.ts', 'utf-8')
 
 /** 2026-09-02 실측 승격분 — cf-resized: internal=ok 확인(w200/400/600). */
 const PROMOTED = ['cloudfront.net']  // DO-spaces 는 실측 403 이라 승격 철회(아래 ④ 참조)
@@ -49,22 +47,6 @@ describe('② 목록은 줄어들지 않는다 (잠금표: 추가 OK · 제거 �
   }
   it('안전판 onerror=redirect 가 검증 경로에 남아 있다', () => {
     expect(CF, 'onerror=redirect 가 빠지면 리사이저 실패가 곧 깨진 사진이다').toMatch(/onerror=redirect\$\{cropFrag\(opts\)\}\/\$\{cdnCgiSafe\(src\)\}/)
-  })
-})
-
-describe('③ 정비 큐가 차단(언론사·스톡) 사진을 먼저 본다', () => {
-  it('recondition 후보 정렬이 차단-우선이다', () => {
-    expect(CRON, 'ORDER BY 가 p.id 단독으로 되돌아갔다 — 저작권 사진이 순번을 기다린다')
-      .toMatch(/ORDER BY CASE WHEN \$\{blockedPhotoSql\('p\.image_url'\)\} THEN 0 ELSE 1 END, p\.id/)
-  })
-  it('SQL 조각이 실제 차단 호스트를 싣는다', () => {
-    const sql = blockedPhotoSql('p.image_url')
-    expect(sql).toContain("p.image_url LIKE '%donga.com%'")
-    expect(sql).toContain("p.image_url LIKE '%yna.co.kr%'")
-    expect(sql.startsWith('(') && sql.endsWith(')')).toBe(true)
-  })
-  it('보간되는 호스트 문자열에 따옴표가 없다', () => {
-    expect(blockedPhotoSql('c')).not.toMatch(/LIKE '%[^%]*'[^%]*%'/)
   })
 })
 

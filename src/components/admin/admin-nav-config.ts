@@ -256,7 +256,6 @@ export const NAV_GROUPS: NavGroup[] = [
       { path: '/admin/instagram-autodm',  label: '인스타 자동 DM', icon: MessageSquare },
       { path: '/admin/notices',           label: '공지사항',      icon: Send },
       { path: '/admin/bulk-email',        label: '단체메일',      icon: Mail },
-      { path: '/admin/reviews',           label: '리뷰 자동 생성', icon: Sparkles },
     ],
   },
   {

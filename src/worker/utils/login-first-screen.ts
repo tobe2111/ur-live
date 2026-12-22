@@ -7,7 +7,7 @@
  * 오류·전환 문구(`error`·`switch=1`)·이메일 폼은 상태가 있어야 하므로 그리지 않는다(기본 분기만).
  * 버튼은 앱 코드가 올 때까지 눌리지 않는다 — 로그인 전 탭 셋과 같은 교환(글자 1.3초 먼저 ↔ 조작 그대로).
  */
-import { LOGIN_CLS, LOGIN_COPY, LOGIN_UDAL_SIZE, LOGIN_LOGO_SIZE } from '../../shared/login-page'
+import { LOGIN_CLS, LOGIN_COPY, LOGIN_UDAL_SIZE, LOGIN_LOGO_SIZE, isStoreLogin } from '../../shared/login-page'
 import { KAKAO_BUBBLE_PATH } from '../../shared/guest-page'
 import { UDAL_HELLO_SRC, UDAL_HELLO_ART } from '../../shared/mascot-art'
 import { logoHtml } from './logo-html'
@@ -21,10 +21,10 @@ function udalHtml(): string {
   return `<img src="${UDAL_HELLO_SRC}" alt="" aria-hidden="true" draggable="false" width="${w}" height="${h}" loading="eager" fetchpriority="high" decoding="async" data-udal="hello" class="select-none pointer-events-none ur-udal-bob ${LOGIN_CLS.udal}" style="width:${w}px;height:auto">`
 }
 
-export function loginFirstScreenBody(): string {
+export function loginFirstScreenBody(returnUrl?: string | null): string {
   const c = LOGIN_COPY
   return `<div class="${LOGIN_CLS.frame}">` +
-    `<div class="${LOGIN_CLS.center}">${udalHtml()}${logoHtml(LOGIN_LOGO_SIZE)}<h1 class="${LOGIN_CLS.h1}">${esc(c.heroTitle)}</h1></div>` +
+    `<div class="${LOGIN_CLS.center}">${udalHtml()}${logoHtml(LOGIN_LOGO_SIZE)}<h1 class="${LOGIN_CLS.h1}">${esc(isStoreLogin(returnUrl) ? c.heroStore : c.heroTitle)}</h1></div>` +
     `<div><button type="button" class="${LOGIN_CLS.kakao}"><svg class="${LOGIN_CLS.kakaoIcon}" viewBox="0 0 24 24" aria-hidden="true"><path fill="#3C1E1E" d="${KAKAO_BUBBLE_PATH}"></path></svg><span>${esc(c.kakaoStart)}</span></button>` +
     `<p class="${LOGIN_CLS.terms}"><a href="/terms" class="${LOGIN_CLS.termsLink}">${esc(c.termsLink)}</a> ${esc(c.termsAnd)} <a href="/privacy" class="${LOGIN_CLS.termsLink}">${esc(c.privacyLink)}</a></p>` +
     `<div class="${LOGIN_CLS.links}"><button type="button" class="${LOGIN_CLS.link}">${esc(c.loginWithEmail)}</button><span aria-hidden="true" class="${LOGIN_CLS.linkSep}">|</span><a href="/agency/login" class="${LOGIN_CLS.link}">${esc(c.agencyLogin)}</a></div></div>` +

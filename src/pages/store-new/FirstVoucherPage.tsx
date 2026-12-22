@@ -52,8 +52,17 @@ export default function FirstVoucherPage() {
   const [store, setStore] = useState<StoreCtx | null>(fromState?.name
     ? { name: fromState.name, address: fromState.address, phone: fromState.phone, lat: fromState.lat, lng: fromState.lng, kakao_place_url: fromState.place_url }
     : null)
+  /**
+   * 🎟️ 2026-12-21 (대표 "화면 전체 더 쉽게" 6번): 마이의 '이용권 등록'도 이 한 화면을 쓴다(`?again=1`).
+   *   종전엔 마이에서 누르면 옛 3단계 위저드(약 20칸 · 이미 등록한 가게를 다시 묻는 '매장' 단계)가 열렸다.
+   *   두 번째부터는 '첫 이용권' 이 아니므로 글자를 바꾸고, 올린 뒤엔 가입 안내(등록증·계좌) 대신 마이 '이용권 관리'로 돌아간다.
+   *   수량·기간·예약 방식까지 정하려는 사장님은 맨 아래 '더 자세히 등록하기'로 종전 위저드를 그대로 연다.
+   */
+  const again = new URLSearchParams(location.search).get('again') === '1'
   const [kind, setKind] = useState<KindKey>('meal_voucher')
   const [name, setName] = useState('')
+  // 🧾 2026-12-22 (대표 "서비스 흐름도 개선"): 무엇이 들어 있는지 한 줄은 필수. 손님 화면 '상품 구성' 에 그대로 나온다(종전엔 "가게 이용권" 만 저장됐다).
+  const [contents, setContents] = useState('')
   const [orig, setOrig] = useState('')
   const [price, setPrice] = useState('')
   const [tried, setTried] = useState(false)
@@ -84,6 +93,7 @@ export default function FirstVoucherPage() {
   const origN = num(orig)
   const kindInfo = KINDS.find((k) => k.key === kind)!
   const nameBad = tried && !name.trim()
+  const contentsBad = tried && !contents.trim()
   const priceErr = tried ? (!priceN ? '손님 결제가를 적어 주세요' : voucherMinPriceError(kind, priceN)) : null
   const origErr = tried && origN > 0 && origN < priceN ? '원래 가격은 결제가보다 같거나 커야 해요' : null
   const pct = origN > priceN && priceN > 0 ? Math.round((1 - priceN / origN) * 100) : 0
@@ -93,7 +103,7 @@ export default function FirstVoucherPage() {
   async function submit() {
     setTried(true)
     if (blockReason) return
-    if (!name.trim() || !priceN || voucherMinPriceError(kind, priceN) || (origN > 0 && origN < priceN) || submitting) return
+    if (!name.trim() || !contents.trim() || !priceN || voucherMinPriceError(kind, priceN) || (origN > 0 && origN < priceN) || submitting) return
     if (!store?.name) { toast.error('가게 정보를 불러오지 못했어요. 잠시 뒤 다시 눌러 주세요'); return }
     setSubmitting(true)
     try {
@@ -101,7 +111,7 @@ export default function FirstVoucherPage() {
       const parts = addr.split(/\s+/)
       const res = await api.post('/api/seller/products', {
         name: name.trim(),
-        description: `${store.name} 이용권`,
+        description: contents.trim(),
         price: priceN,
         original_price: origN || priceN,
         image_url: photos[0].url, // 대표 = 첫 장(카드·검색·공유가 읽는 컬럼)
@@ -133,6 +143,7 @@ export default function FirstVoucherPage() {
         await api.put(`/api/seller/products/${newId}/call-booking`, { enabled: true }, { headers: { Authorization: `Bearer ${getSellerToken()}` } })
           .catch(() => toast.error('전화 예약 설정은 저장하지 못했어요. 이용권 목록에서 다시 켜 주세요'))
       }
+      if (again) { toast.success('이용권을 올렸어요'); navigate(`${MY_PATH}?tool=${encodeURIComponent('/seller/group-buy')}`, { replace: true }); return }
       setCreatedId(newId)
     } catch (e: any) {
       toast.error(e?.response?.data?.error || e?.message || '이용권을 올리지 못했어요. 잠시 뒤 다시 눌러 주세요')
@@ -144,7 +155,7 @@ export default function FirstVoucherPage() {
 
   return (
     <div className="h-dvh lg:h-auto lg:min-h-dvh bg-warm text-gray-900 dark:text-white flex flex-col">
-      <SEO title="첫 이용권 올리기 - 유어딜" description="방금 등록한 가게의 첫 이용권을 올려 보세요." noindex />
+      <SEO title={again ? '이용권 올리기 - 유어딜' : '첫 이용권 올리기 - 유어딜'} description="가게의 이용권을 올려 보세요." noindex />
       <div className="mx-auto w-full max-w-[480px] flex-1 min-h-0 flex flex-col">
         <div className="h-14 shrink-0 flex items-center px-2">
           <button type="button" aria-label="닫기" onClick={() => navigate(MY_PATH, { replace: true })}
@@ -159,7 +170,8 @@ export default function FirstVoucherPage() {
         ) : (
           <div className="flex-1 min-h-0 flex flex-col px-5 pb-[calc(16px+env(safe-area-inset-bottom,0px))]">
             <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain -mx-1 px-1">
-              <p className="text-[13px] font-medium text-brand-text truncate">{store?.name ? `${store.name} · 첫 이용권` : '첫 이용권'}</p>
+              <p className="text-[13px] font-medium text-brand-text truncate">{again ? (store?.name ? `${store.name} · 새 이용권` : '새 이용권')
+                  : (store?.name ? `${store.name} · 첫 이용권` : '첫 이용권')}</p>
               <h1 className="mt-2 text-[20px] font-semibold tracking-[-0.02em] leading-snug">무엇을 얼마에 팔까요?</h1>
               {!('full' in kindInfo) && <VoucherPhotos photos={photos} onChange={setPhotos} storeName={store?.name} storeAddress={store?.address} />}
 
@@ -185,6 +197,12 @@ export default function FirstVoucherPage() {
                       <input value={name} onChange={(e) => setName(e.target.value)} maxLength={60} placeholder="예: 김밥 2줄 + 라면 세트" className={inputCls} />
                     </span>
                   </label>
+                  <label className="mt-5 block">
+                    <span className="block text-[13px] text-ink-soft mb-2">무엇이 들어 있나요?</span>
+                    <span className={fieldCls(contentsBad)} aria-invalid={contentsBad}>
+                      <input value={contents} onChange={(e) => setContents(e.target.value)} maxLength={120} placeholder="예: 닭도리탕 2인분, 공깃밥 2개" className={inputCls} data-testid="first-voucher-contents" />
+                    </span>
+                  </label>
                   <div className="mt-5 grid grid-cols-2 gap-3">
                     <label className="block">
                       <span className="block text-[13px] text-ink-soft mb-2">원래 가격</span>
@@ -201,7 +219,7 @@ export default function FirstVoucherPage() {
                       </span>
                     </label>
                   </div>
-                  {(nameBad || priceErr || origErr) && <p className="mt-2 text-[13px] text-tone-bad">{nameBad ? '이용권 이름을 적어 주세요' : priceErr || origErr}</p>}
+                  {(nameBad || contentsBad || priceErr || origErr) && <p className="mt-2 text-[13px] text-tone-bad">{nameBad ? '이용권 이름을 적어 주세요' : contentsBad ? '몇 인분인지, 무엇이 나오는지 적어 주세요' : priceErr || origErr}</p>}
 
                   <div className="mt-5 rounded-xl bg-wash px-4">
                     <div className="flex items-baseline gap-2 py-3 border-b border-rule">
@@ -233,6 +251,13 @@ export default function FirstVoucherPage() {
                     </button>
                   </div>
                   <p className="mt-3 text-[13px] text-ink-soft">사용 조건은 올린 뒤에 더할 수 있어요.</p>
+                  {/* 🎟️ 2026-12-21: 수량·판매 기간·이용 조건·쉬는 날·예약 방식을 한 번에 정하려면 종전 위저드(값·제출 그대로). */}
+                  {again && (
+                    <Link to={`/seller/meal-voucher/new?category=${kind}&from=my`} data-testid="voucher-more-settings"
+                      className="mt-2 inline-block text-[13px] font-medium text-brand-text underline-offset-2 hover:underline">
+                      수량·기간·예약까지 정하려면 더 자세히 등록하기
+                    </Link>
+                  )}
                 </>
               )}
             </div>

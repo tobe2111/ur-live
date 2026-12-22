@@ -10,8 +10,8 @@ export default [
   {
     name: '큐레이션 제목이 약속한 조건을 안 거른다(10만원 아래에 20만원이 섞인다)',
     file: 'src/shared/stays-list.ts',
-    find: "items: items.filter(s => (s.price_from ?? 0) > 0 && (s.price_from as number) < 100000) }",
-    replace: "items }",
+    find: "items: rest.filter(s => (s.price_from ?? 0) > 0 && (s.price_from as number) < 100000) }",
+    replace: "items: rest }",
     test: 'src/tests/unit/stay-curations-2026-09-24.test.ts',
     why:
       '제목이 "10만원 아래로 떠나는 하룻밤" 인데 20만원짜리가 섞이면 그건 디자인이 아니라 거짓말이다. ' +

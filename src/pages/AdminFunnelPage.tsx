@@ -25,11 +25,13 @@ const EVENT_LABEL: Record<string, string> = {
   app_open: '앱 진입(세션)',
   login_wall_shown: '로그인 벽 노출',
   login_succeeded: '로그인 성공',
+  product_viewed: '이용권 상세 조회',
+  buy_clicked: '결제하기 누름',
   checkout_started: '결제 시작',
   payment_succeeded: '결제 완료',
   empty_region_shown: '빈 지역 노출',
 }
-const EVENT_ORDER = ['app_open', 'login_wall_shown', 'login_succeeded', 'checkout_started', 'payment_succeeded', 'empty_region_shown', 'creator_content_shown', 'creator_content_opened', 'creator_content_buy']
+const EVENT_ORDER = ['app_open', 'product_viewed', 'buy_clicked', 'login_wall_shown', 'login_succeeded', 'checkout_started', 'payment_succeeded', 'empty_region_shown', 'creator_content_shown', 'creator_content_opened', 'creator_content_buy']
 
 function Stat({ label, value, sub }: { label: string; value: string; sub?: string }) {
   return (

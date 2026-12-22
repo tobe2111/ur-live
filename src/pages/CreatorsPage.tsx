@@ -22,14 +22,15 @@
  *      교체" 라고 적어 둔 것이 그것이다). 없는 기능을 그림으로 약속하지 않는다.
  */
 import { Link } from 'react-router-dom'
-import { Link2, MousePointerClick, Share2, UserPlus, ArrowRight } from 'lucide-react'
+import { Link2, MousePointerClick, Share2, UserPlus } from 'lucide-react'
 import SEO from '@/components/SEO'
 import { CONSUMER_SURFACE_SEO } from '@/shared/seo/consumer-surfaces'
 import UrDealLogo from '@/components/brand/UrDealLogo'
 import { PARTNER_FACTS as F } from '@/shared/partners-facts'
 import PhoneShot, { SHOT } from './landing/PhoneShot'
 import { Line, Reveal, ScrollProgress, loadDelay } from './landing/motion'
-import { DeviceStage, GiantNumber, PhotoHero, ToneScroll, useLandingFont } from './landing/premium'
+import { StickyCta } from './landing/StickyCta'
+import { DeviceStage, GiantNumber, PhotoHero, ToneScroll } from './landing/premium'
 import FaqItem from './landing/FaqItem'
 // ❓ 2026-10-31 — 질문은 `shared/landing-faq` SSOT. 워커가 같은 배열로 서버 본문과 `FAQPage` 를 만든다.
 import { REFERRAL_FAQ } from '@/shared/landing-faq'
@@ -40,7 +41,7 @@ const GOOGLE_FORM_URL = ''
 
 const STEPS = [
   { icon: UserPlus, t: '가입', d: '카카오 로그인 1분이면 내 유어샵이 자동으로 생겨요' },
-  { icon: MousePointerClick, t: '딜 선택', d: '동네 맛집·뷰티 딜 중 소개하고 싶은 걸 내 유어샵에 담아요' },
+  { icon: MousePointerClick, t: '매장 선택', d: '소개하고 싶은 매장에 소개비를 요청하면 사장님이 비율을 정해 제안해요' },
   { icon: Share2, t: '링크 공유', d: '인스타·블로그·카톡에 내 링크 하나만 올리면 끝' },
 ]
 
@@ -48,32 +49,30 @@ const STEPS = [
 const STAIR = ['', 'lg:ml-[14%]', 'lg:ml-[28%]']
 
 const TERMS = [
-  '소개비율은 딜마다 표시되니 고르기 전에 미리 확인하세요',
+  '소개비는 협업을 맺은 매장의 이용권에만 붙고, 비율은 수락하기 전에 보여요',
   '손님이 환불하면 적립도 자동 회수됩니다 (원장 기준)',
   '적립금은 정산 계좌로 출금 (사업소득 원천징수 후 지급)',
 ]
 
 export default function CreatorsPage() {
   const applyHref = GOOGLE_FORM_URL || '/creators/apply'
-  // 💎 2026-11-01 고급화 ⑥ — 제목 전용 글꼴(명조)을 이 페이지에서만 받는다
-  useLandingFont()
 
   return (
     <div className="min-h-[100dvh] bg-warm ur-landing-type overflow-x-clip">
       {/* 🔎 2026-07-29: 문구 SSOT = shared/seo/consumer-surfaces (워커 메타와 같은 값). */}
       <SEO title={CONSUMER_SURFACE_SEO['/influencer'].title} description={CONSUMER_SURFACE_SEO['/influencer'].description} url="/influencer" />
 
-      <header className="sticky top-0 z-20 ur-panel-ink">
+      <header className="sticky top-0 z-20 bg-warm border-b border-rule">
         <div className="ur-content-wide mx-auto px-5 lg:px-10 h-14 lg:h-16 flex items-center justify-between">
           <Link to="/" aria-label="유어딜 홈" className="flex items-center gap-2">
-            <UrDealLogo size={19} forceDark />
-            <span className="hidden sm:inline text-[12px] font-medium text-white/55">소개하기</span>
+            <UrDealLogo size={19} />
+            <span className="hidden sm:inline text-[12px] font-medium text-ink-soft">소개하기</span>
           </Link>
           <div className="flex items-center gap-2 lg:gap-3">
-            <Link to="/about" className="hidden sm:inline text-[12px] font-medium text-white/70 px-2">서비스 소개</Link>
+            <Link to="/about" className="hidden sm:inline text-[12px] font-medium text-ink-soft px-2">서비스 소개</Link>
             <ApplyLink href={applyHref}
               className="h-9 lg:h-10 px-4 lg:px-5 rounded-full bg-brand text-white inline-flex items-center gap-2 text-[12px] lg:text-[13px] font-medium">
-              소개 파트너 지원 <ArrowRight className="w-3.5 h-3.5" />
+              소개 파트너 지원
             </ApplyLink>
           </div>
         </div>
@@ -84,23 +83,23 @@ export default function CreatorsPage() {
         {/* ① 히어로 — 💎 2026-11-01 고급화 ①②: 실사진을 꽉 채운 첫 화면. 숫자 셋과 유어샵 폰은 바로 아래
             거대한 숫자 · 실기기 무대로 옮겼다(첫 화면에는 제목 · 한 줄 · 버튼만). */}
         <PhotoHero photo="influencer">
-          <div className="ur-content-wide mx-auto px-5 lg:px-10 min-h-[calc(100svh-56px)] lg:min-h-[calc(100svh-64px)] flex flex-col justify-end pt-40 pb-28">
-            <h1 className="text-[40px] sm:text-[48px] lg:text-[76px] xl:text-[96px] leading-[1.12] font-bold tracking-[-0.035em]">
+          <div className="ur-photo-hero-copy px-5 pt-8 pb-12 lg:py-20 lg:pr-12 flex flex-col justify-center">
+            <h1 className="text-[34px] sm:text-[40px] lg:text-[48px] leading-[1.22] font-bold tracking-[-0.035em]">
               {/* 🎬 한 줄씩 마스크 안에서 밀려 올라온다 */}
-              <Line i={0}><span className="text-brand-text">링크 하나</span>로</Line>
+              <Line i={0}>링크 하나로</Line>
               <Line i={1}>동네 맛집을 소개하세요</Line>
             </h1>
-            <p style={loadDelay(320)} className="ur-load mt-8 lg:mt-8 text-[15px] lg:text-[16px] leading-[1.7] text-white/80 max-w-[26em]">
-              내 링크로 팔리면 소개비가 쌓입니다. 팔로워 수는 상관없어요.
+            <p style={loadDelay(320)} className="ur-load mt-5 lg:mt-8 text-[15px] lg:text-[16px] leading-[1.7] text-ink-soft max-w-[32em]">
+              매장과 협업을 맺고 내 링크로 팔면 소개비를 받습니다. 팔로워 수는 상관없어요.
             </p>
 
-            <div style={loadDelay(460)} className="ur-load mt-12 lg:mt-12 flex flex-col sm:flex-row gap-3 max-w-[32rem]">
+            <div data-landing-cta style={loadDelay(460)} className="ur-load mt-8 lg:mt-12 flex flex-col sm:flex-row gap-3 max-w-[32rem]">
               <ApplyLink href={applyHref}
                 className="sm:flex-1 h-[52px] lg:h-[58px] rounded-2xl bg-brand text-white flex items-center justify-center gap-2 text-[15px] lg:text-[16px] font-bold active:scale-[0.98] transition-transform">
-                소개 파트너 지원 <ArrowRight className="w-4 h-4 lg:w-[18px] lg:h-[18px]" />
+                소개 파트너 지원
               </ApplyLink>
               <Link to="/about"
-                className="sm:flex-1 h-[52px] lg:h-[58px] rounded-2xl bg-white/[0.12] border border-white/25 backdrop-blur-sm flex items-center justify-center gap-2 text-[15px] lg:text-[16px] font-bold text-white">
+                className="sm:flex-1 h-[52px] lg:h-[58px] rounded-2xl border border-rule-strong flex items-center justify-center gap-2 text-[15px] lg:text-[16px] font-bold text-ink">
                 서비스 먼저 보기
               </Link>
             </div>
@@ -108,8 +107,8 @@ export default function CreatorsPage() {
         </PhotoHero>
 
         {/* 💎 고급화 ③④⑤ — 바탕이 어둠 → 밝음으로 넘어가는 한 묶음: 거대한 0원 · 실기기 폰 두 대 */}
-        <ToneScroll initial="ink">
-          <section data-tone="ink">
+        <ToneScroll initial="paper">
+          <section data-tone="paper">
             <div className="ur-content-wide mx-auto px-5 lg:px-10 py-24 lg:py-40 overflow-hidden">
               <GiantNumber value="0" unit="원" label="시작에 드는 돈 0원" />
               <div className="mt-12 lg:mt-12 grid gap-8 lg:grid-cols-2 lg:items-end lg:gap-20">
@@ -131,7 +130,6 @@ export default function CreatorsPage() {
               <DeviceStage
                 back={{ shot: SHOT('ushop'), alt: '담은 딜이 진열된 내 유어샵 화면', tag: '내 유어샵' }}
                 front={{ shot: SHOT('influencer-settlement'), alt: '내 소개 적립과 정산 화면', tag: '정산 화면' }}
-                toast={{ title: '소개비가 적립됐어요', sub: '내 링크로 이용권이 팔렸어요' }}
               />
             </div>
           </section>
@@ -234,10 +232,10 @@ export default function CreatorsPage() {
                 <iframe src={GOOGLE_FORM_URL} title="1기 소개 파트너 지원 폼" className="w-full h-[640px] border-0" loading="lazy" />
               </div>
             ) : (
-              <div className="mt-12 lg:mt-12 flex flex-col sm:flex-row gap-3 justify-center max-w-[32rem] mx-auto">
+              <div data-landing-cta className="mt-12 lg:mt-12 flex flex-col sm:flex-row gap-3 justify-center max-w-[32rem] mx-auto">
                 <ApplyLink href={applyHref}
                   className="sm:flex-1 h-[52px] lg:h-[60px] rounded-2xl bg-brand text-white flex items-center justify-center gap-2 text-[15px] lg:text-[16px] font-bold active:scale-[0.98] transition-transform">
-                  소개 파트너 지원 <ArrowRight className="w-4 h-4 lg:w-[18px] lg:h-[18px]" />
+                  소개 파트너 지원
                 </ApplyLink>
                 <Link to="/partners"
                   className="sm:flex-1 h-[52px] lg:h-[60px] rounded-2xl bg-white/[0.10] border border-white/20 flex items-center justify-center gap-2 text-[15px] lg:text-[16px] font-bold text-white">
@@ -255,15 +253,15 @@ export default function CreatorsPage() {
         </section>
       </main>
 
-      {/* 📱 모바일 고정 CTA. PC 는 상단 헤더 버튼과 각 섹션 CTA 가 담당한다(lg 에서 숨김) */}
-      <div className="lg:hidden fixed bottom-0 left-0 right-0 z-30 bg-white/95 dark:bg-[#1D1F29]/95 backdrop-blur-md border-t border-rule px-4 pt-3 pb-[calc(12px+env(safe-area-inset-bottom))]">
+      {/* 📱 모바일 고정 CTA. PC 는 상단 헤더 버튼과 각 섹션 CTA 가 담당한다(lg 에서 숨김). 본문 버튼이 보이면 숨는다. */}
+      <StickyCta>
         <div className="max-w-xl mx-auto">
           <ApplyLink href={applyHref}
             className="flex h-12 rounded-2xl bg-brand text-white items-center justify-center gap-2 text-[15px] font-bold active:scale-[0.98] transition-transform">
-            소개 파트너 지원 <ArrowRight className="w-4 h-4" />
+            소개 파트너 지원
           </ApplyLink>
         </div>
-      </div>
+      </StickyCta>
     </div>
   )
 }

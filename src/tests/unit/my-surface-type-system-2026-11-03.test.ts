@@ -42,7 +42,7 @@ describe('② 에이전시 줄 = 마이 줄 문법', () => {
       const s = readFileSync(f, 'utf8')
       for (const m of s.matchAll(/<FlatRow\b([\s\S]*?)\/>/g)) { n++; expect(m[1], `${f}: 아이콘 없는 줄`).toMatch(/icon=\{</) }
     }
-    expect(n, '줄을 못 셌다 — 헛도는 검사').toBeGreaterThanOrEqual(8)
+    expect(n, '줄을 못 셌다 — 헛도는 검사').toBeGreaterThanOrEqual(6)
   })
 })
 

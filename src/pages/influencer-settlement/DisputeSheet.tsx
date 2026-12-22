@@ -17,7 +17,6 @@ const MIN = 10
 
 export default function DisputeSheet({ onClose }: { onClose: () => void }) {
   const [type, setType] = useState<DisputeType>('commission_dispute')
-  const [storeId, setStoreId] = useState('')
   const [desc, setDesc] = useState('')
   const [sending, setSending] = useState(false)
   const ok = desc.trim().length >= MIN
@@ -26,10 +25,8 @@ export default function DisputeSheet({ onClose }: { onClose: () => void }) {
     if (!ok || sending) return
     setSending(true)
     try {
-      const sid = Number(storeId)
       await api.post('/api/influencer-settlement/disputes', {
         type,
-        seller_id: type === 'unfair_block' && Number.isFinite(sid) && sid > 0 ? sid : undefined,
         description: desc.trim(),
       })
       toast.success('접수했어요. 확인 후 알림으로 알려 드릴게요')
@@ -50,7 +47,7 @@ export default function DisputeSheet({ onClose }: { onClose: () => void }) {
         </button>
       }
     >
-      <div className="space-y-5 pb-2">
+      <div className="space-y-5 px-5 pb-5">
         <div className="space-y-2">
           {TYPES.map(t => (
             <button key={t.key} type="button" onClick={() => setType(t.key)}
@@ -59,14 +56,9 @@ export default function DisputeSheet({ onClose }: { onClose: () => void }) {
             </button>
           ))}
         </div>
-        {type === 'unfair_block' && (
-          <input value={storeId} onChange={(e) => setStoreId(e.target.value.replace(/\D/g, ''))} inputMode="numeric"
-            placeholder="매장 번호 (알면)" aria-label="매장 번호"
-            className="w-full h-12 px-3 rounded-xl bg-gray-100 dark:bg-white/[0.06] text-[15px] text-gray-900 dark:text-white placeholder:text-gray-400 outline-none" />
-        )}
         <div>
           <textarea value={desc} onChange={(e) => setDesc(e.target.value)} rows={5} aria-label="내용"
-            placeholder="어떤 주문·매장인지, 무엇이 이상한지 적어 주세요"
+            placeholder="어느 매장인지, 무엇이 이상한지 적어 주세요"
             className="w-full px-3 py-3 rounded-xl bg-gray-100 dark:bg-white/[0.06] text-[15px] text-gray-900 dark:text-white placeholder:text-gray-400 outline-none resize-none" />
           <p className={`text-[12px] mt-1 ${ok ? 'text-gray-400' : 'text-gray-500 dark:text-gray-400'}`}>{ok ? `${desc.trim().length}자` : `${MIN}자 이상 적어 주세요`}</p>
         </div>

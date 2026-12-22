@@ -17,10 +17,10 @@ const SHARE = Number.parseInt(F.storeShareDirect, 10) / 100
 
 export default function PartnerShowcase() {
   return (
-    <ToneScroll initial="ink">
-      <section data-tone="ink">
+    <ToneScroll initial="paper">
+      <section data-tone="paper">
         <div className="ur-content-wide mx-auto px-5 lg:px-10 py-24 lg:py-40 overflow-hidden">
-          <GiantNumber value={String(Math.round(SHARE * 100))} unit="%" fill={SHARE}
+          <GiantNumber value={String(Math.round(SHARE * 100))} unit="%"
             label={`팔린 금액의 ${F.storeShareDirect}가 사장님 몫`} />
           <div className="mt-12 lg:mt-12 grid gap-8 lg:grid-cols-2 lg:items-end lg:gap-20">
             <Reveal><h2 className="ur-tone-fg text-[24px] lg:text-[48px] font-bold leading-[1.22]">
@@ -52,9 +52,8 @@ export default function PartnerShowcase() {
             </Reveal>
           </div>
           <DeviceStage
-            back={{ shot: SHOT('customer-home-poster'), video: '/static/partners/customer-home.mp4', alt: '손님이 동네 이용권 목록을 넘겨 보는 실제 앱 화면', tag: '손님 화면', live: true }}
+            back={{ shot: SHOT('customer-home-poster'), video: '/static/partners/customer-home.mp4', alt: '손님이 동네 이용권 목록을 넘겨 보는 실제 앱 화면', tag: '손님 화면' }}
             front={{ shot: SHOT('seller-scan'), alt: '매장 폰으로 손님 QR 을 찍는 화면', tag: '사장님 화면' }}
-            toast={{ title: '이용권 사용 완료', sub: '정산 목록에 올라갔어요' }}
           />
         </div>
       </section>

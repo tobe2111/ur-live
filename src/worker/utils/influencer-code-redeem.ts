@@ -78,7 +78,7 @@ export async function redeemInfluencerCode(
   // 🎯 2026-10-10: 상한만이 아니라 중개사 몫 합(≤90)도 — SSOT `influencerPctCeiling`.
   const terms = await readBrokerTerms(DB, c.seller_id)
   const pct = Math.min(resolveCodeCommissionPct(c.commission_pct, terms.influencerCapPct), influencerPctCeiling(terms))
-  if (pct <= 0) return { ok: false, code: 'NO_PCT', error: '이 코드에는 커미션이 설정돼 있지 않아요. 매장에 문의해주세요' }
+  if (pct <= 0) return { ok: false, code: 'NO_PCT', error: '이 코드에는 소개비가 정해져 있지 않아요. 매장에 문의해주세요' }
 
   const sellerName = seller.business_name || seller.name
   // 멱등 — 이미 살아 있는 딜은 그대로 돌려준다.

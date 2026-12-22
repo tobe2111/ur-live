@@ -20,9 +20,9 @@ const SALES = read('src/pages/agency-console/AgencySalesSheet.tsx')
 const STAFF = read('src/pages/agency-console/AgencyStaffPanel.tsx')
 
 describe('① 머리 밑 빈칸', () => {
-  it('마이 쪽에서 위 여백을 또 주지 않는다(매장 판이 mt-8 을 이미 갖는다)', () => {
+  it('마이 쪽에서 위 여백을 또 주지 않는다(매장 판이 이미 갖는다)', () => {
     expect(MY).not.toMatch(/<div className="mt-8">\s*<AgencySection/)
-    expect(PANEL).toContain("'mt-8 flex flex-col gap-8")
+    expect(PANEL).toContain("'mt-2 flex flex-col gap-6")
   })
 })
 

@@ -24,8 +24,8 @@ export default [
   {
     name: '[운영 화면 4차] 인플루언서 정산에 우리 회계 줄이 돌아온다',
     file: 'src/pages/influencer-settlement/DealsAndCodesSection.tsx',
-    find: '        {deals.length === 0 ? (',
-    replace: '        <p className="text-[12px]">우대 커미션은 매장 promo(매장 몫) 재원에서 지급됩니다 — 유어딜 5%(인프라비)와 무관.</p>\n        {deals.length === 0 ? (',
+    find: '      {deals.length > 0 && (\n        <ul>',
+    replace: '        <p className="text-[12px]">우대 커미션은 매장 promo(매장 몫) 재원에서 지급됩니다 — 유어딜 5%(인프라비)와 무관.</p>\n      {deals.length > 0 && (\n        <ul>',
     test: TEST,
     why: '소개하는 사람에게 폐기된 재원 원칙과 우리 수수료 구조가 보인다.',
   },

@@ -14,7 +14,7 @@ import AgencyStorePlate from './AgencyStorePlate'
 import AgencySalesSheet from './AgencySalesSheet'
 import { AgencyRegisterStoreCard } from './AgencyRegisterStoreCard'
 import { ROW_LABEL_CLS } from '@/pages/user-profile/list-grammar'
-import { MailIcon, StoreIcon, ShopPlusIcon } from '@/components/icons/urdeal-icons'
+import { MailIcon, StoreIcon } from '@/components/icons/urdeal-icons'
 import { AgencyRowStyle, AgencyTodayCard, TossCard, TossTile, TOSS_CARD_CLS, useAgencyRowStyle } from './agency-toss'
 
 /** 🚀 매장 0곳 첫 화면(2026-11-04 안 A) — 그 상태일 때만 받는다(첫 화면 실행 비용 예산). */
@@ -186,28 +186,33 @@ export function AgencyStoresPanel({ onExpired, staffId, agencyRows, trailingRows
     load()
   }
 
-  /** 할 일 두 줄(판매 알림 · 맡김 요청) — 평면이든 토스 판이든 **한 벌**이다(두 벌이면 한쪽만 고쳐진다). */
+  /**
+   * 할 일 — 판매 알림 · 맡김 요청. 평면이든 토스 판이든 **한 벌**이다(두 벌이면 한쪽만 고쳐진다).
+   * ✂️ 2026-12-22 — 없는 일은 줄을 세우지 않는다. '할 일' 밑에 '없음 · 없음' 두 줄이 늘 서 있어 무엇을 하라는 건지 헷갈렸다.
+   */
+  const hasNotifs = !!notifs && notifs.length > 0
+  const hasTodo = hasNotifs || pending.length > 0
   const todoRows = (
     <>
-      <FlatRow
-        icon={<MailIcon className="h-[18px] w-[18px]" aria-hidden="true" />}
-        label="판매 알림"
-        hint={notifUnread > 0 ? `새 알림 ${notifUnread}` : notifs && notifs.length > 0 ? '모두 읽음' : '없음'}
-        urgent={notifUnread > 0}
-        onClick={() => setSheet('notifs')}
-      />
-      <FlatRow
+      {pending.length > 0 && <FlatRow
         icon={<StoreIcon className="h-[18px] w-[18px]" aria-hidden="true" />}
         label="맡김 요청"
-        hint={pending.length > 0 ? `새 요청 ${pending.length}` : '없음'}
-        urgent={pending.length > 0}
+        hint={`새 요청 ${pending.length}`}
+        urgent
         onClick={() => setSheet('requests')}
-      />
+      />}
+      {hasNotifs && <FlatRow
+        icon={<MailIcon className="h-[18px] w-[18px]" aria-hidden="true" />}
+        label="판매 알림"
+        hint={notifUnread > 0 ? `새 알림 ${notifUnread}` : '모두 읽음'}
+        urgent={notifUnread > 0}
+        onClick={() => setSheet('notifs')}
+      />}
     </>
   )
 
   return (
-    <div className={stacked ? 'flex flex-col gap-8' : 'mt-8 flex flex-col gap-8 lg:flex-row lg:items-start lg:gap-5'}>
+    <div className={stacked ? 'flex flex-col gap-8' : 'mt-2 flex flex-col gap-6 lg:flex-row lg:items-start lg:gap-5'}>
       {/* ── 왼쪽(PC) / 아래(폰) ─────────────────────────────── */}
       <div className={stacked ? 'order-2' : firstRun ? 'order-2 w-full lg:max-w-[560px]' : 'order-2 lg:order-1 lg:w-[300px] lg:shrink-0'}>
         <nav aria-label="맡은 매장" className={stacked || firstRun ? 'hidden' : 'hidden lg:block mb-8'}>
@@ -256,13 +261,12 @@ export function AgencyStoresPanel({ onExpired, staffId, agencyRows, trailingRows
               ) : (<>
                 {/* ✂️ 2026-12-21 미리보기 — 매장이 하나면 위 매장 판(오늘 · 우리 이용권)과 같은 숫자를 한 번 더 말한다. 합계는 둘 이상일 때만. */}
                 {rows !== null && active.length > 1 && <AgencyTodayCard rows={active} />}
-                <TossCard title="할 일" testId="agency-todo-card">
+                {hasTodo && <TossCard title="할 일" testId="agency-todo-card">
                   {todoRows}
-                </TossCard>
+                </TossCard>}
               </>)}
               <TossCard testId="agency-manage-card">
                 {agencyRows}
-                {canManage && !firstRun && <FlatRow icon={<ShopPlusIcon className="h-[18px] w-[18px]" aria-hidden="true" />} label="매장 대신 등록" hint="유어딜에 없는 매장" onClick={() => setSheet('register')} />}
               </TossCard>
               {trailingRows}
             </div>
@@ -272,7 +276,6 @@ export function AgencyStoresPanel({ onExpired, staffId, agencyRows, trailingRows
         <div className={stacked ? '' : 'mt-1'}>
           {todoRows}
           {agencyRows}
-          {canManage && <FlatRow icon={<ShopPlusIcon className="h-[18px] w-[18px]" aria-hidden="true" />} label="매장 대신 등록" hint="유어딜에 없는 매장" onClick={() => setSheet('register')} last={!trailingRows} />}
           {trailingRows}
         </div>
         </>)}
@@ -418,7 +421,7 @@ export function AgencyStoresPanel({ onExpired, staffId, agencyRows, trailingRows
       {sheet === 'register' && canManage && (
         <Sheet title="매장 대신 등록" onClose={() => setSheet(null)}>
           <div className="min-h-full bg-[#F8F7FC] dark:bg-[#11141C] p-4 [&>*:first-child]:mt-0">
-            <AgencyRegisterStoreCard onRegistered={load} />
+            <AgencyRegisterStoreCard startOpen onRegistered={load} />
           </div>
         </Sheet>
       )}

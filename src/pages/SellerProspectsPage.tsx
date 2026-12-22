@@ -101,7 +101,7 @@ export default function SellerProspectsPage() {
     } catch (err: any) {
       const code = err?.response?.data?.code
       if (code === 'ALREADY_CLAIMED') {
-        toast.error('이미 다른 영업자가 영입 중인 매장입니다')
+        toast.error('이미 다른 분이 등록한 매장이에요')
       } else {
         toast.error(err?.response?.data?.error || '등록 실패')
       }
@@ -128,15 +128,15 @@ export default function SellerProspectsPage() {
   }
 
   async function remove(id: number) {
-    if (!(await confirmDialog({ message: '이 prospect 를 회수할까요?', danger: true }))) return
+    if (!(await confirmDialog({ message: '이 매장을 목록에서 뺄까요?', danger: true }))) return
     try {
       const r = await api.delete(`/api/prospects/${id}`)
       if (r.data?.success) {
-        toast.success('회수됨')
+        toast.success('뺐어요')
         load()
       }
     } catch {
-      toast.error('회수 실패')
+      toast.error('빼지 못했어요')
     }
   }
 
@@ -149,17 +149,17 @@ export default function SellerProspectsPage() {
         </button>
       }
     >
-      <SEO title="매장 영입 관리 - 유어딜" description="사장님 영입 사전 등록 + commission 추적" url="/seller/prospects" />
+      <SEO title="매장 영입 관리 - 유어딜" description="매장 영입 등록" url="/seller/prospects" />
 
         {/* 가이드 */}
         <div className="max-w-3xl mx-auto px-4 py-4">
           <div className="bg-white border border-rule rounded-xl p-3 text-xs text-gray-700 leading-relaxed">
-            <strong>영업 가이드</strong>
+            <strong>이렇게 하세요</strong>
             <ol className="list-decimal ml-4 mt-1 space-y-0.5">
               <li>매장 방문 / 미팅 후 "+ 매장 사전 등록" 클릭</li>
-              <li>사장님 전화 또는 이메일 입력 (자동 매칭용)</li>
-              <li>사장님이 30일 안에 가입하면 자동 introduced_by 매핑</li>
-              <li>매장 첫 매출 발생 시 commission 6개월 활성</li>
+              <li>사장님 전화 또는 이메일 입력 (가입하면 자동으로 연결돼요)</li>
+              <li>사장님이 30일 안에 가입하면 내가 소개한 매장으로 연결돼요</li>
+              <li>첫 판매가 나면 그때부터 6개월 동안 영입 보너스가 쌓여요</li>
             </ol>
           </div>
         </div>
@@ -171,7 +171,7 @@ export default function SellerProspectsPage() {
           ) : prospects.length === 0 ? (
             <div className="text-center py-16">
               <Handshake className="mx-auto mb-3 h-10 w-10 text-gray-300" />
-              <p className="text-sm text-gray-500">아직 등록한 prospect 가 없습니다</p>
+              <p className="text-sm text-gray-500">아직 등록한 매장이 없어요</p>
             </div>
           ) : (
             prospects.map((p) => {
@@ -196,7 +196,7 @@ export default function SellerProspectsPage() {
                   {p.status === 'converted' && (
                     <div className="mt-2 pt-2 border-t border-gray-100 text-[11px] text-gray-600">
                       {p.first_sale_at ? (
-                        <span className="text-tone-ok font-bold">첫 매출 발생. 커미션 활성</span>
+                        <span className="text-tone-ok font-bold">첫 판매가 나서 보너스가 쌓이고 있어요</span>
                       ) : (
                         <span>첫 매출 대기 중</span>
                       )}
@@ -219,7 +219,7 @@ export default function SellerProspectsPage() {
                           onClick={() => remove(p.id)}
                           className="text-[10px] text-brand-text hover:underline"
                         >
-                          회수
+                          빼기
                         </button>
                       </div>
                     </div>
@@ -300,7 +300,7 @@ export default function SellerProspectsPage() {
                   <img src={form.proof_image_url} alt="증빙" className="mt-2 w-full h-32 object-cover rounded-lg" />
                 )}
                 {uploadingProof && <p className="text-[11px] text-gray-400 mt-1">업로드 중...</p>}
-                <p className="text-[11px] text-gray-500 mt-1">매장 간판 또는 명함 사진 — admin 검증 시 commission lock-in 가속</p>
+                <p className="text-[11px] text-gray-500 mt-1">간판이나 명함 사진이 있으면 확인이 빨라져요</p>
               </div>
               <div className="flex gap-2 pt-2">
                 <button

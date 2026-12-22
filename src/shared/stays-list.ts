@@ -28,6 +28,8 @@ export interface StaySearchItem {
   review_count?: number
   /** 카드 대표색 — 서버가 이미 아는 값. 비어 있을 때만 카드가 뽑아 보고한다. */
   dominant_color?: string | null
+  /** 지금 실제로 예약되는 입점 숙소면 1 (견본은 0) */
+  bookable?: number | null
 }
 
 /** 🔒 치수를 정하는 클래스 — 화면과 워커가 같은 상수를 쓴다(상태 클래스는 각자). */
@@ -49,11 +51,13 @@ export const STAYS_LIST = {
   quick: 'flex items-center gap-2 px-3 py-2 bg-gray-100 dark:bg-white/[0.06] rounded-full text-[12px] whitespace-nowrap',
   results: 'ur-content-wide px-5 lg:px-8 py-4',
   curations: 'space-y-8 pb-2',
-  rowTitle: 'text-[16px] sm:text-[16px] font-bold tracking-tight text-gray-900 dark:text-white px-1',
+  rowTitle: 'text-[16px] sm:text-[16px] font-bold tracking-tight text-gray-900 dark:text-white',
+  // 📏 2026-12-22 `scroll-px-4`: 자석 스크롤은 줄의 안쪽 여백(px-4)을 모르고 첫 장을 상자 끝에 붙인다. 그래서 줄이 처음부터 16px
+  //   밀린 채 떠서 사진(4px)과 제목(24px)의 시작선이 어긋났다. 제목의 `px-1` 도 같이 뺐다(둘 다 20px).
   // 🩸 2026-11-09 대표 *"이곳과 비슷한 스테이 부분에 상하 스크롤이 잘 안돼"* — `overflow-x-auto` 만 주면 CSS 가 세로도 auto 로 만든다.
   //   카드 움직임(떠오름·기울기)으로 줄이 조금만 높아져도 그 줄이 **세로 스크롤 상자**가 되어, 위아래로 민 손가락이 줄 안에 갇혔다.
   //   세로는 막고(`overflow-y-hidden`) 손가락의 세로 이동은 페이지로 넘긴다(`touch-pan-x touch-pan-y`).
-  row: 'mt-3 flex gap-3 overflow-x-auto overflow-y-hidden touch-pan-x touch-pan-y scrollbar-hide snap-x snap-mandatory -mx-4 px-4 lg:mx-0 lg:px-0',
+  row: 'mt-3 flex gap-3 overflow-x-auto overflow-y-hidden touch-pan-x touch-pan-y scrollbar-hide snap-x snap-mandatory scroll-px-4 lg:scroll-px-0 -mx-4 px-4 lg:mx-0 lg:px-0',
   cell: 'shrink-0 snap-start w-[68%] sm:w-[42%] lg:w-[28%] xl:w-[23%]',
 } as const
 
@@ -86,6 +90,7 @@ export function stayDateChipLabel(checkIn: string, checkOut: string): string {
 
 const MIN_PER_ROW = 3
 const MAX_PER_ROW = 10
+const BOOKABLE_ROW = 'bookable'
 
 export interface StayCurationRow {
   key: string
@@ -98,13 +103,18 @@ export interface StayCurationRow {
  * (한두 장짜리 줄은 "큐레이션" 이 아니라 빈자리다).
  */
 export function buildStayCurations(items: StaySearchItem[]): StayCurationRow[] {
+  // 🏨 2026-12-22 (대표 "응 모두 고쳐서 배포하고"): 지금 실제로 예약되는 입점 숙소를 맨 앞 줄로. 한 곳뿐이어도 낸다(아래 3곳 규칙의 예외).
+  //   종전엔 견본 줄 셋을 지나야 처음 나왔다. 아래 줄에서는 빼서 같은 숙소가 두 번 보이지 않게 한다.
+  const bookable = items.filter(s => Number(s.bookable) === 1)
+  const rest = items.filter(s => Number(s.bookable) !== 1)
   const rows: StayCurationRow[] = [
-    { key: 'under-100k', title: '10만원 아래로 떠나는 하룻밤', items: items.filter(s => (s.price_from ?? 0) > 0 && (s.price_from as number) < 100000) },
-    { key: 'gangwon', title: '강원, 바다와 산 사이', items: items.filter(s => s.region_sido === '강원') },
-    { key: 'city', title: '도심에서 묵기 — 서울·부산', items: items.filter(s => s.region_sido === '서울' || s.region_sido === '부산') },
-    { key: 'rated', title: '다녀온 사람들이 별을 많이 준 곳', items: items.filter(s => (s.review_count ?? 0) > 0 && (s.avg_rating ?? 0) >= 4.5) },
+    { key: BOOKABLE_ROW, title: '날짜만 고르면 바로 예약', items: bookable },
+    { key: 'under-100k', title: '10만원 아래로 떠나는 하룻밤', items: rest.filter(s => (s.price_from ?? 0) > 0 && (s.price_from as number) < 100000) },
+    { key: 'gangwon', title: '강원, 바다와 산 사이', items: rest.filter(s => s.region_sido === '강원') },
+    { key: 'city', title: '서울과 부산, 도심에서 묵기', items: rest.filter(s => s.region_sido === '서울' || s.region_sido === '부산') },
+    { key: 'rated', title: '다녀온 사람들이 별을 많이 준 곳', items: rest.filter(s => (s.review_count ?? 0) > 0 && (s.avg_rating ?? 0) >= 4.5) },
   ]
   return rows
     .map(r => ({ ...r, items: r.items.slice(0, MAX_PER_ROW) }))
-    .filter(r => r.items.length >= MIN_PER_ROW)
+    .filter(r => r.items.length >= (r.key === BOOKABLE_ROW ? 1 : MIN_PER_ROW))
 }

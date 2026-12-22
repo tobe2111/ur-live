@@ -250,7 +250,7 @@ export default function OrderDetailModal({ order, onClose, onCancel, onHide }: P
                           onClick={() => setShowTracking(true)}
                           className="text-[13px] text-brand-text font-medium hover:opacity-60 transition-opacity flex items-center gap-1"
                         >
-                          📦 {t('orderDetail.trackingDetail', { defaultValue: '상세 추적' })}
+                          {t('orderDetail.trackingDetail', { defaultValue: '상세 추적' })}
                         </button>
                         {getTrackingUrl(order.courier, order.tracking_number) && (
                           <a

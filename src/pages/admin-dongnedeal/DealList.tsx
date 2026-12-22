@@ -18,7 +18,7 @@ import { Select } from '@/components/ui/select'
 import { DateInput } from '@/components/ui/date-input'
 
 // 🎛️ 2026-07-04 (대표 "지원자 수·기간 각각 설정"): 행별 추첨 설정 인라인 편집 상태.
-interface FcfsDraft { id: number; spots: string; applied: string; deadline: string; loading: boolean }
+interface FcfsDraft { id: number; spots: string; deadline: string; loading: boolean }
 
 /**
  * 🎟️ 2026-10-20 (대표 *"상품관리 + 이용권 공구 … 역할이 모호해"*): 이 목록이 **'이용권 관리' 화면의 본체**가 됐다.
@@ -62,26 +62,24 @@ export default function DealList({ nonce, onEdit, onChanged, onSettings, onRefun
 
   const openFcfs = async (d: DealRow) => {
     if (fcfsDraft?.id === d.id) { setFcfsDraft(null); return }
-    setFcfsDraft({ id: d.id, spots: '', applied: '', deadline: '', loading: true })
+    setFcfsDraft({ id: d.id, spots: '', deadline: '', loading: true })
     try {
       const r = await api.get(`/api/fcfs/${d.id}`)
       const cfg = r.data?.data || {}
       setFcfsDraft({
         id: d.id,
         spots: String(cfg.spots ?? ''),
-        applied: String(cfg.appliedSeed ?? cfg.appliedDisplay ?? ''),
         deadline: cfg.deadline ? String(cfg.deadline).slice(0, 10) : '',
         loading: false,
       })
-    } catch { setFcfsDraft({ id: d.id, spots: '', applied: '', deadline: '', loading: false }) }
+    } catch { setFcfsDraft({ id: d.id, spots: '', deadline: '', loading: false }) }
   }
   const saveFcfs = async () => {
     if (!fcfsDraft) return
     const spots = Math.max(0, parseInt(fcfsDraft.spots, 10) || 0)
-    const applied = Math.max(0, parseInt(fcfsDraft.applied, 10) || 0)
     const deadline = fcfsDraft.deadline ? `${fcfsDraft.deadline}T23:59:59.000Z` : null
     try {
-      await api.put(`/api/admin/fcfs/${fcfsDraft.id}`, { enabled: spots > 0, spots, appliedSeed: applied, deadline }, h)
+      await api.put(`/api/admin/fcfs/${fcfsDraft.id}`, { enabled: spots > 0, spots, deadline }, h)
       toast.success('추첨 설정 저장됨')
       setFcfsDraft(null)
       onChanged()
@@ -327,16 +325,13 @@ export default function DealList({ nonce, onEdit, onChanged, onSettings, onRefun
                 </button>
               </div>
               </div>
-              {/* 🎛️ 추첨 설정 인라인 편집 — 지원자(표시 시드)·정원·마감을 개별 조절 */}
+              {/* 🎛️ 추첨 설정 인라인 편집 — 정원·마감을 개별 조절 */}
               {fcfsDraft?.id === d.id && (
                 <div className="flex items-center gap-2 flex-wrap py-2 pl-16 bg-gray-50/60 rounded-lg mb-1">
                   {fcfsDraft.loading ? (
                     <span className="text-[12px] text-gray-400">불러오는 중…</span>
                   ) : (
                     <>
-                      <label className="text-[11px] text-gray-500">지원자
-                        <input value={fcfsDraft.applied} onChange={(e) => setFcfsDraft({ ...fcfsDraft, applied: e.target.value.replace(/\D/g, '') })} className="ml-1 w-16 px-2 py-1 border border-gray-200 rounded text-[12px] text-gray-900" />
-                      </label>
                       <label className="text-[11px] text-gray-500">모집정원
                         <input value={fcfsDraft.spots} onChange={(e) => setFcfsDraft({ ...fcfsDraft, spots: e.target.value.replace(/\D/g, '') })} className="ml-1 w-14 px-2 py-1 border border-gray-200 rounded text-[12px] text-gray-900" />
                       </label>

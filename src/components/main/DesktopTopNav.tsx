@@ -18,7 +18,7 @@ import { hasConsumerSession } from '@/utils/auth'
 import { sellerEntryPath } from '@/utils/seller-entry'
 import { isWholesaleSurface } from '@/utils/domain'
 import { hasOwnHeaderPc, isFullBleedPcPath } from '@/shared/pc-fullbleed'
-import { LIVE_COMMERCE_SUSPENDED, SHOPPING_TAB_HIDDEN, SHIPPING_DEALS_OPEN, VOUCHER_CART_UI_ENABLED } from '@/shared/feature-flags'
+import { EXCHANGE_VOUCHER_TAB_HIDDEN, LIVE_COMMERCE_SUSPENDED, SHOPPING_TAB_HIDDEN, SHIPPING_DEALS_OPEN, VOUCHER_CART_UI_ENABLED } from '@/shared/feature-flags'
 // 🧹 2026-12-21: 홈(PC)도 그리는 머리라 `consumer-entry-visibility` 를 import 하지 않고 같은 판정을 바로 계산한다(시험이 대조).
 const CART_ENTRY_VISIBLE = !SHOPPING_TAB_HIDDEN || VOUCHER_CART_UI_ENABLED || SHIPPING_DEALS_OPEN
 import { useLinkshopPath } from '@/hooks/useLinkshopPath'
@@ -122,7 +122,9 @@ export default function DesktopTopNav() {
     // 🗑️ 2026-07-07 라이브커머스 제거: '라이브' 탭 삭제.
     // 🖥️ 2026-07-16 (대표 신고 — 상단 '동네딜' 무의미): 홈=동네딜 + /group-buy→홈 리다이렉트라 '홈'과 중복.
     //   실제 다른 목적지인 '교환권'(/vouchers)로 교체(하단바 2번째 탭과 정합).
-    { icon: GiftBoxIcon, key: 'vouchers', label: t('nav.vouchers', { defaultValue: '교환권' }), path: '/vouchers' },
+    EXCHANGE_VOUCHER_TAB_HIDDEN
+      ? { icon: DongneDealIcon, key: 'map', label: t('nav.map', { defaultValue: '지도' }), path: '/map' }
+      : { icon: GiftBoxIcon, key: 'vouchers', label: t('nav.vouchers', { defaultValue: '교환권' }), path: '/vouchers' },
     ...(SHOPPING_TAB_HIDDEN ? [] : [{ icon: BagIcon, key: 'shop', label: t('nav.shop', { defaultValue: '쇼핑' }), path: '/browse' }]),
     { icon: UrShopIcon, key: 'linkshop', label: t('nav.linkshop', { defaultValue: '유어샵' }), path: linkshopPath },
   ]
@@ -131,7 +133,7 @@ export default function DesktopTopNav() {
   //   가로로. 전부 실제 라우트(끊긴 링크 0). 홈/풀블리드 상단바에서만 노출.
   const categoryItems = [
     { icon: HomeIcon, label: t('nav.home', { defaultValue: '홈' }), path: '/' },
-    { icon: GiftBoxIcon, label: t('nav.vouchers', { defaultValue: '교환권' }), path: '/vouchers' },
+    ...(EXCHANGE_VOUCHER_TAB_HIDDEN ? [] : [{ icon: GiftBoxIcon, label: t('nav.vouchers', { defaultValue: '교환권' }), path: '/vouchers' }]),
     { icon: DongneDealIcon, label: t('nav.dongnedeal', { defaultValue: '동네딜' }), path: '/map' },
     // 📦 2026-12-12 배송 공구(택배 기간 한정 특가) — 서버 첫 화면 `PC_TOPNAV_SERVICES` 와 같은 자리·같은 라벨.
     ...(SHIPPING_DEALS_OPEN ? [{ icon: BagIcon, label: t('nav.shippingDeals', { defaultValue: '배송 공구' }), path: '/shipping-deals' }] : []),
@@ -305,7 +307,7 @@ export default function DesktopTopNav() {
                 type="search"
                 value={searchQuery}
                 onChange={e => setSearchQuery(e.target.value)}
-                placeholder={t('search.placeholder', { defaultValue: '동네딜, 교환권, 상품 검색' })}
+                placeholder={t('search.placeholder', { defaultValue: '가게, 동네, 이용권 검색' })}
                 className="w-full h-[46px] pl-11 pr-[52px] text-[15px] bg-white dark:bg-white/[0.06] text-gray-900 dark:text-white placeholder-gray-400 dark:placeholder-white/30 rounded-full border-2 border-brand dark:border-brand/70 outline-none focus:ring-2 focus:ring-brand/25"
               />
               <button

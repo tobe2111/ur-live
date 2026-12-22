@@ -37,6 +37,8 @@ export default function EmptyUrShop({ handle, isOwner, emptyType, curatorId }: {
       <div className="max-w-3xl mx-auto px-5 py-16 text-center">
         <h2 className="text-[16px] font-semibold mb-2 text-gray-900 dark:text-white">{t('curator.emptyTitle', { defaultValue: '아직 추천이 없어요' })}</h2>
         <p className="text-[15px] text-gray-500 dark:text-gray-400">{t('curator.emptyOther', { defaultValue: `@${handle} 의 첫 추천을 기다리는 중`, handle })}</p>
+        {/* 🚪 2026-12-22 빈 진열대에서 막다른 길이 되지 않게 둘러볼 곳 하나. */}
+        <Link to="/map" className="ur-btn ur-btn-md ur-btn-primary mt-5">{t('curator.emptyBrowse', { defaultValue: '이용권 둘러보기' })}</Link>
       </div>
     )
   }

@@ -912,7 +912,7 @@ CLAUDE.md 는 매 작업마다 읽는 활성 규칙만 유지. 사고 후일담 
 
 DB(`operation_guides` 테이블) 에 저장된 3개 가이드:
 - `admin` → `/admin/operations-guide`
-- `seller` → `/seller/guide`
+- `seller` → 어드민에서만 본다. 사장님 화면 `/seller/guide` 는 짧은 답 모음 `src/pages/seller-guide/owner-help.ts` (2026-12-22)
 - `agency` → `/agency/guide`
 
 **시드 SSOT**: `src/features/guides/api/guide-seed.ts`(집계) + `guide-seed-{admin,seller,agency,wholesale}.ts`(콘텐츠) + `guide.routes.ts` 의 `GUIDE_SEED_VERSION` 상수.

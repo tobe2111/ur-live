@@ -239,8 +239,8 @@ describe('🧯 ⑦ 폴백·배선·이스케이프', () => {
   })
   it('🖥️ 2026-11-13 PC 판 — 상단 네비가 앞에 · 폰은 없음 · PC 에도 첫 화면 CSS', () => {
     const pc = buildStayDetailFirstScreen(seed(), LOADER, '/stays/1')
-    expect(pc.indexOf('동네딜, 교환권, 상품 검색')).toBeGreaterThan(0)
-    expect(buildStayDetailFirstScreen(seed(), LOADER)).not.toContain('동네딜, 교환권, 상품 검색')
+    expect(pc.indexOf('가게, 동네, 이용권 검색')).toBeGreaterThan(0)
+    expect(buildStayDetailFirstScreen(seed(), LOADER)).not.toContain('가게, 동네, 이용권 검색')
     expect(firstScreenApplies('/stays/1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64)')).toBe(true)
   })
 })

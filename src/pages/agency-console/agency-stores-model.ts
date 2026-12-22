@@ -44,6 +44,9 @@ export function isAgencyScreen(path: string): boolean {
 export const AGENCY_PLATE_SCOPE_NOTE =
   '주문·정산·사용처리는 사장님 화면에서 해요.'
 
+/** 매장이 늘었다는 신호 — 영입 시트(머리)와 매장 목록은 서로를 모르는 두 화면이다. */
+export const AGENCY_STORES_CHANGED = 'ur:agency-stores-changed'
+
 /** 기억한 매장이 목록에 있으면 그것, 아니면 운영 중인 첫 매장. 운영 중이 없으면 null. */
 export function pickStore(active: StoreRow[], remembered: number | null): StoreRow | null {
   if (active.length === 0) return null
@@ -75,6 +78,11 @@ export function useAgencyStores(onExpired: () => void) {
   }, [onExpired])
 
   useEffect(() => { load() }, [load])
+  useEffect(() => {
+    const on = () => { void load() }
+    window.addEventListener(AGENCY_STORES_CHANGED, on)
+    return () => window.removeEventListener(AGENCY_STORES_CHANGED, on)
+  }, [load])
 
   const pending = useMemo(() => rows?.filter((r) => r.status === 'pending') ?? [], [rows])
   const active = useMemo(() => rows?.filter((r) => r.status === 'active') ?? [], [rows])

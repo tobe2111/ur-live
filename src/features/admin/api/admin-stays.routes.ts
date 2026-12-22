@@ -11,12 +11,12 @@
  *
  * 인증: adminApp.use('*', requireAdmin()) 으로 자동 보호.
  */
+import { restoreDemoStores } from '@/worker/utils/demo-store-alias'
 import { Hono } from 'hono'
 import { cors } from 'hono/cors'
 import type { Env } from '@/worker/types/env'
 import { executeQuery, executeRun } from '@/worker/utils/database'
 import { writeAuditLog } from '@/worker/middleware/admin-security'
-import { rehostImageToR2 } from '@/worker/utils/rehost-image'
 import { healStayAmenities, healStayDescriptions } from './admin-stays/heal-stay-descriptions'; import { propertyTypeDesc } from '../../../shared/stay-property-type'; import { findExistingStay, mergeDuplicateDemoStays } from './admin-stays/dedupe-demo-stays'; import { demoStayOriginalPrice, healDemoStayDiscounts } from './admin-stays/demo-stay-discount'; import { adminStayEditRoutes } from './admin-stays/stay-edit' // 한 줄: 파일크기 래칫 안
 
 // 🛡️ 2026-07-20: 데모 숙소 시드가 kakaoPlaceLookup / fetchNaverImageUrl(전체 Env 기대)를
@@ -284,13 +284,13 @@ adminStaysRoutes.post('/stays/seed-demo', cors(), async (c) => {
     }
     // 🏨 2026-07-20 v2 (대표 — "다른 데모처럼 실제처럼"): 동네딜 데모와 동일한 실제화 2단 —
     //   ① 카카오 실숙소 매칭(kakaoPlaceLookup 랜덤 — 실제 있는 펜션/호텔만 데모화, 실명·실주소·실좌표)
-    //   ② 네이버 실사진(fetchNaverImageUrl — 매장명 우선, 실패 시 "{지역} {유형}" 일반 검색, 최후 picsum).
+    //   ② 사진은 우리가 만든 것만(demo-own-photos.ts, 2026-12-22). 이름이 정해진 뒤 맨 끝에서 한 번에 넣는다.
     //   실숙소 못 찾으면 skip(지어내지 않음 — 동네딜과 동일 규칙). ⚠️ 외부호출 한도 → 클라가 6개씩 청크.
     const { kakaoPlaceLookup } = await import('./admin-products.routes')
-    const { fetchDemoPhotos, DEMO_MIN_PHOTOS } = await import('../../../worker/utils/demo-photo-set')
+    const { applyDemoOwnPhotos, demoPhotoUrl } = await import('../../../worker/utils/demo-own-photos')
     // 🛡️ 이 파일의 로컬 Bindings 타입은 최소(DB/JWT)만 선언 — 런타임 c.env 엔 KAKAO/NAVER 키가 실재
     //   (같은 워커, admin-products 시드가 동일 키 사용). 헬퍼 파라미터 타입으로 1회 캐스팅.
-    const extEnv = c.env as unknown as { KAKAO_REST_API_KEY?: string } & Parameters<typeof fetchDemoPhotos>[0]
+    const extEnv = c.env as unknown as { KAKAO_REST_API_KEY?: string }
     // 🎯 시드된 숙소 — 응답 후 매장특색 리뷰(seedDemoReviews, stay 토픽) 배선용.
     const seededStays: Array<{ id: number; name: string; category: string; storeName: string | null; price: number }> = []
     // 🩹 v3 자동 치유 (2026-07-20 대표 — "좌표가 없고, 가격도 이름도 안 정해져 불완전"): v2 시드가
@@ -334,52 +334,7 @@ adminStaysRoutes.post('/stays/seed-demo', cors(), async (c) => {
     // 📝 소개 문구 백필 — 옛 조립 문장("강릉의 호텔 — 접근성 좋은 호텔 — …")을 고친다.
     //   시드만 고치면 라이브는 안 바뀐다(INSERT 경로뿐이라). 상세: heal-stay-descriptions.ts
     const descHealed = await healStayDescriptions(DB as never, STAY_TYPES)
-    // 🖼️ v4 사진·카카오링크 자동 치유 (2026-07-21 대표 "카카오맵 무조건 + 사진 3~5장"): 갤러리(images)
-    //   없는 기존 데모 숙소를 요청당 3개까지 실사진 3~5장 + kakao_place_url 백필(외부호출 한도 보호 —
-    //   신규 생성 6개×4~5콜 뒤에도 50 한도 안). placeId 는 저장된 kakao_place_url 에서 추출, 없으면
-    //   숙소 실명으로 재조회(정확일치일 때만 링크 신뢰 — 오매칭 방지, 사진은 네이버 스코어링 폴백).
-    let photoHealed = 0
-    try {
-      const needPhoto = await DB.prepare(
-        `SELECT p.id, p.restaurant_name, p.image_url, p.restaurant_address AS addr,
-                psi.latitude AS lat, psi.longitude AS lng
-           FROM products p JOIN product_stay_info psi ON psi.product_id = p.id
-          WHERE p.slug LIKE 'demo-stay-%'
-            AND (p.images IS NULL OR p.images = '' OR p.images = '[]')
-          LIMIT 3`
-      ).all<{ id: number; restaurant_name: string | null; image_url: string | null; addr: string | null; lat: number | null; lng: number | null }>()
-      const rows = needPhoto.results || []
-      if (rows.length > 0) {
-        const { getSupplyMeta, setSupplyMeta } = await import('../../../worker/utils/product-supply-meta')
-        const metaMap = await getSupplyMeta(DB, rows.map((r) => r.id))
-        for (const row of rows) {
-          if (!row.restaurant_name) continue
-          let placeRef: string | null = metaMap.get(row.id)?.kakao_place_url || null
-          if (!placeRef) {
-            const found = await kakaoPlaceLookup(extEnv, row.restaurant_name, 0,
-              row.lat != null && row.lng != null ? { x: String(row.lng), y: String(row.lat) } : null)
-            if (found?.name === row.restaurant_name && found.placeUrl) {
-              placeRef = found.placeUrl
-              await setSupplyMeta(DB, row.id, { kakao_place_url: found.placeUrl }).catch(() => {})
-            }
-          }
-          const imgs = await fetchDemoPhotos(extEnv, {
-            placeId: placeRef,
-            nameQuery: row.restaurant_name,
-            address: row.addr,  // 🖼️ 네이버 지도 대표사진 검색 정확도
-            count: 3 + Math.floor(Math.random() * 3), category: 'stay_voucher',
-          }).catch(() => [] as string[])
-          if (imgs.length === 0) continue
-          // 대표가 placeholder(picsum/없음)면 실사진 1번째로 교체, 실사진이면 유지하고 갤러리에 병합.
-          const isPlaceholder = !row.image_url || /picsum\.photos/.test(row.image_url)
-          const gallery = (isPlaceholder ? imgs : Array.from(new Set([row.image_url as string, ...imgs]))).slice(0, 5)
-          await DB.prepare(`UPDATE products SET images = ?, image_url = ?, updated_at = datetime('now') WHERE id = ?`)
-            .bind(JSON.stringify(gallery), gallery[0], row.id).run().catch(() => {})
-          photoHealed++
-        }
-      }
-    } catch { /* images 컬럼 미존재 환경 등 — best-effort */ }
-    let created = 0, skipped = 0, realPhotos = 0, skippedNoPhoto = 0
+    let created = 0, skipped = 0
     for (let i = 0; i < count; i++) {
       const spot = spots[(n + 1 + i) % spots.length]
       const ty = STAY_TYPES[(n + 1 + i) % STAY_TYPES.length]
@@ -390,25 +345,7 @@ adminStaysRoutes.post('/stays/seed-demo', cors(), async (c) => {
       if (await findExistingStay(DB as never, place.name)) { skipped++; continue }
       n++
       const slug = `demo-stay-${n}`
-      // ② 실사진 3~5장(랜덤 — 2026-07-20 대표 "사진 3~5장, 랜덤으로" + "카카오 플레이스 사진도 함께"):
-      //   fetchDemoPhotos = 카카오 플레이스 등록 사진(그 숙소 실제 사진, 관련도 100%) 우선 →
-      //   부족분 네이버 매장명 스코어링 → 지역+유형 일반 폴백. 전부 실패 시 picsum.
-      const wantPhotos = 3 + Math.floor(Math.random() * 3)
-      const imgs = await fetchDemoPhotos(extEnv, {
-        placeId: place.placeId,
-        nameQuery: place.name,
-        address: place.address || spot.addr,  // 🖼️ 네이버 지도 대표사진 검색 정확도
-        fallbackQuery: `${spot.label} ${ty.kakao}`,
-        count: wantPhotos, category: 'stay_voucher',
-      }).catch(() => [] as string[])
-      if (imgs.length) realPhotos++
-      // 🚫 2026-08-08 대표 "사진 없으면 자체가 안올려져야지" — picsum 더미 폴백 폐기. 사유: 동명 테스트.
-      if (imgs.length < DEMO_MIN_PHOTOS) { skippedNoPhoto++; continue }  // 📸 2026-10-27 발행 때 사진 3장 보장
-      // 🩹 2026-07-21 전수조사 #2: 숙소 커버도 R2 재호스팅(동네딜 시드와 대칭 — 숙소는 그간 커버를
-      //   raw 외부 URL 로만 저장해 네이버 핫링크/삭제 시 카드에서 깨졌음). MEDIA_BUCKET 있으면 /api/media,
-      //   없으면 null → 원본 폴백(현행과 동일). 커버 1장만(서브리퀘스트 예산 — 갤러리는 cron 이관).
-      const coverHosted = imgs[0] ? await rehostImageToR2(extEnv as unknown as { MEDIA_BUCKET?: R2Bucket }, imgs[0], 'demo-stay-seed').catch(() => null) : null
-      const img = coverHosted || imgs[0]  // imgs 비면 위에서 continue — picsum 더미 폴백 폐기(2026-08-08)
+      const img = demoPhotoUrl('stay-standard') // 📷 임시 대표 사진. 이름이 정해진 뒤 맨 끝 applyDemoOwnPhotos 가 이름에 맞게 바꾼다
       const desc = ty.desc  // 접두사 없음 — 지역·유형은 배지와 주소 줄이 이미 말해 준다
       // 객실 2종 — 인원 2~6 자동 분산(인원 필터 검색이 항상 유효하게) + 주중/주말가.
       //   products INSERT 보다 먼저 계산: 대표가(price)=최저 객실 주중가, 오퍼명이 객실명을 참조.
@@ -440,12 +377,6 @@ adminStaysRoutes.post('/stays/seed-demo', cors(), async (c) => {
       }
       const pid = Number(ins.meta.last_row_id)
       if (!pid) continue
-      // 🖼️ 다중 사진(2장+) → products.images(JSON, PRODUCT_DETAIL_FIELDS 기포함 — 상세 갤러리 소비).
-      //   컬럼 미존재 환경은 조용히 skip(best-effort).
-      if (imgs.length > 1) {
-        await DB.prepare(`UPDATE products SET images = ? WHERE id = ?`)
-          .bind(JSON.stringify(imgs.slice(0, 5)), pid).run().catch(() => {})
-      }
       // 🎭 2026-08-03 (대표 "숙박 데모도 추첨 가능해야지 · 같은 규칙으로"): 추첨 응모 설정.
       //   없으면 배지 렌더 `{fcfs && <FcfsBadge/>}` 가 아무것도 안 그려 소비자 눈엔 진짜 숙박권이 된다.
       await (await import('../../../worker/utils/demo-raffle')).seedDemoRaffle(DB, pid)
@@ -480,9 +411,8 @@ adminStaysRoutes.post('/stays/seed-demo', cors(), async (c) => {
            VALUES (?, ?, NULL, ?, ?, ?, 20000, ?, ?, 3, ?, ?, 1)`
         ).bind(
           pid, r.name, order, r.bg, r.mg, r.wd, r.we,
-          // 🖼️ 객실 사진 — 확보한 실사진을 객실별로 로테이션 분배(스탠다드=1번째부터, 프리미엄=2번째부터).
           JSON.stringify(['에어컨', '냉장고']),
-          JSON.stringify(imgs.length ? [imgs[(order - 1) % imgs.length], ...(imgs.length > 2 ? [imgs[(order + 1) % imgs.length]] : [])] : [img]),
+          JSON.stringify([img]),
         ).run()
       }
       // 🎯 매장특색 리뷰 대상 — 오퍼명이 다양화 패스에서 바뀌므로 숙소명(place.name)으로 grounding.
@@ -552,7 +482,9 @@ adminStaysRoutes.post('/stays/seed-demo', cors(), async (c) => {
         if (c.executionCtx?.waitUntil) c.executionCtx.waitUntil(run); else await run
       }
     } catch { /* best-effort — 리뷰 실패가 시드를 막지 않음 */ }
-    return c.json({ success: true, data: { created, skipped, realPhotos, skippedNoPhoto, healed, amenityHealed, merged, descHealed, photoHealed, varied, discountHealed, reviewed, requested: count, region: regionQ || null } })
+    await restoreDemoStores(DB).catch(() => 0) // 🏪 상호는 실제 그대로, 전화만 숨긴다(demo-store-alias.ts)
+    const photo = await applyDemoOwnPhotos(DB).catch(() => ({ applied: 0, hidden: 0 })) // 📷 이름에 맞는 우리 사진(demo-own-photos.ts)
+    return c.json({ success: true, data: { created, skipped, realPhotos: created, healed, amenityHealed, merged, descHealed, photoHealed: Math.max(0, photo.applied - created), varied, discountHealed, reviewed, requested: count, region: regionQ || null } })
   } catch (err) {
     return c.json({ success: false, error: safeAdminError(err, c.env) }, 500)
   }

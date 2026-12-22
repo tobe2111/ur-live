@@ -181,7 +181,7 @@ curatorRoutes.get('/:handle', optionalAuth(), async (c) => {
     const handle = c.req.param('handle')?.toLowerCase().trim()
     // 🧭 2026-10-12 형식 위반도 **404** — 400 은 `shouldNoindexMissingEntity` 그물을 빠져나가 soft-404 가 된다(`/u/my-shop` 라이브 200·index 실측). 술어를 넓히지 않고 여기서 404 를 준다. 쓰기 검증은 400 그대로. 사유·양방향 불변식: `ushop-malformed-handle-404-2026-10-12.test.ts`
     if (!handle || !isValidHandleFormat(handle)) {
-      return c.json({ success: false, error: '큐레이터를 찾을 수 없습니다' }, 404)
+      return c.json({ success: false, error: '유어샵을 찾을 수 없습니다' }, 404)
     }
     const DB = getAuthUserId(c) == null ? publicReadDb(c.env.DB) : userReadDb(c.env.DB, c.req.header('cookie')) // 🌏 2026-10-15 익명=사본 · 👤 2026-11-03 로그인도 사본, 단 방금 고친 브라우저(주인 편집 직후)는 원본
     // 🏭 2026-06-04 (perf 전수조사): DDL 6종을 응답 경로에서 분리 — 테이블은 0278 + repair cron 이 보장.
@@ -222,7 +222,7 @@ curatorRoutes.get('/:handle', optionalAuth(), async (c) => {
           }
         }
       } catch { /* alias 테이블 없거나 조회 실패 — 일반 404 로 */ }
-      return c.json({ success: false, error: '큐레이터를 찾을 수 없습니다' }, 404)
+      return c.json({ success: false, error: '유어샵을 찾을 수 없습니다' }, 404)
     }
 
     // 🛡️ 2026-05-25 linked seller + pins 병렬 1 RTT · 🛍️ 2026-10-10 내 가게 = 연결 계정 **또는 주인 좌석**(`OWNED_STORE_WHERE_SQL`)
@@ -295,10 +295,13 @@ curatorRoutes.get('/:handle', optionalAuth(), async (c) => {
     //   드리프트 0) + KV 300s 캐시라 콜드 비용도 낮음. 실패 시 조용히 생략(클라가 기존 fetch 폴백).
     //   SSR CURATOR 슬롯/edge 캐시에 그대로 실리므로 하드로드는 셀러 데이터까지 0-RTT.
     // 🐢 2026-11-02 — 셀러 공개 페이로드와 셀러 상품 100개는 서로 기다릴 이유가 없다(나란히 · 종전 직렬 2물결).
-    const [linkedSellerPublic, linkedSellerProducts] = linkedSeller?.username ? await Promise.all([
+    let [linkedSellerPublic, linkedSellerProducts] = linkedSeller?.username ? await Promise.all([
       import('../utils/seller-public-payload').then(({ buildSellerPublicPayload }) => buildSellerPublicPayload(c.env, linkedSeller.username) as Promise<Record<string, unknown> | null>).catch(() => null), // additive — 생략 시 클라 폴백 fetch
       linkedSeller.id ? loadLinkedSellerProducts(c.env.DB, Number(linkedSeller.id)) : Promise.resolve(null),
     ]) : [null, linkedSeller?.id ? await loadLinkedSellerProducts(c.env.DB, Number(linkedSeller.id)) : null]
+    // 🛍️ 2026-12-22 가게는 연결됐는데 파는 것이 0개면 담은 이용권을 보여 준다(종전엔 매장 화면이 떠서 담은 것까지 사라져 빈 유어샵이 됐다). 조회 실패(null)는 건드리지 않는다.
+    const showPins = pins.length > 0 && Array.isArray(linkedSellerProducts) && linkedSellerProducts.length === 0
+    if (showPins) { linkedSellerPublic = null; linkedSellerProducts = null }
 
     return c.json({
       success: true,
@@ -326,7 +329,7 @@ curatorRoutes.get('/:handle', optionalAuth(), async (c) => {
       },
       pins: pins ?? [],
       // 🛡️ 2026-05-25 신모델: linked seller 있으면 셀러 공개페이지로 자연 흡수.
-      linked_seller: linkedSeller ? {
+      linked_seller: linkedSeller && !showPins ? {
         id: linkedSeller.id,
         username: linkedSeller.username,
         name: linkedSeller.name,
@@ -335,7 +338,7 @@ curatorRoutes.get('/:handle', optionalAuth(), async (c) => {
       linked_seller_public: linkedSellerPublic, linked_seller_products: linkedSellerProducts, // 🚀 2026-09-02 셀러 상품 100개 동봉(없으면 null → 클라 폴백) · 한 줄: 래칫 1397
     })
   } catch (err) {
-    return safeError(c, err, '큐레이터 정보 조회 중 오류가 발생했습니다', '[curator:get]')
+    return safeError(c, err, '유어샵을 불러오지 못했습니다', '[curator:get]')
   }
 })
 
@@ -799,7 +802,7 @@ curatorRoutes.get('/me/dashboard', requireUser(), async (c) => {
     //   handle NULL 인 사용자도 자동 생성 → /host/new fall through 영구 차단.
     //   user.name 기반 slug → 충돌 시 user2/3..99 → random hex.
     // 🏁 2026-06-11: meRow/linkedSeller/통계 6종 — 전부 userId 만 의존 → 한 번에 병렬 (3 RTT → 1 RTT).
-    const [meRow0, linkedSeller0, earnings30, pending30, clicks30, purchases30, topPinsR, dailyR, recentR, emailSeller0] = await Promise.all([
+    const [meRow0, linkedSeller0, earnings30, pending30, clicks30, purchases30, topPinsR, deal30, dailyR, recentR, emailSeller0] = await Promise.all([
       DB.prepare('SELECT handle, name FROM users WHERE id = ? LIMIT 1')
         .bind(userId).first<{ handle: string | null; name: string | null }>().catch(() => null),
       DB.prepare(`SELECT s.id, s.username FROM sellers s WHERE ${OWNED_STORE_WHERE_SQL} LIMIT 1`).bind(userId, userId, userId).first<{ id: number; username: string }>() // 🛍️ 위와 같은 규칙
@@ -831,6 +834,12 @@ curatorRoutes.get('/me/dashboard', requireUser(), async (c) => {
          FROM product_pins pp JOIN products p ON p.id = pp.product_id
          WHERE pp.user_id = ? ORDER BY pp.click_count DESC LIMIT 3`,
       ).bind(userId).all().catch(() => ({ results: [] as any[] })),
+      // 🤝 2026-12-22 매장과 맺은 협업으로 번 소개비 — 장부가 다르다(`influencer_attributions`). 위 담기 적립은 2026-08-22 에
+      //   끝난 제도라 늘 0 이고, 그것만 세면 실제로 소개비를 번 사람의 유어샵 관리에 '소개비 0원' 이 뜬다.
+      DB.prepare(
+        `SELECT COUNT(*) AS cnt, COALESCE(SUM(commission_amount), 0) AS total FROM influencer_attributions
+         WHERE influencer_id = ? AND status != 'clawed_back' AND created_at >= datetime('now', '-30 days')`,
+      ).bind(String(userId)).first<{ cnt: number; total: number }>().catch(() => null),
       DB.prepare(
         `SELECT date(created_at) AS date, COALESCE(SUM(commission), 0) AS amount
          FROM affiliate_earnings WHERE referrer_id = ? AND created_at >= datetime('now', '-30 days')
@@ -894,6 +903,8 @@ curatorRoutes.get('/me/dashboard', requireUser(), async (c) => {
           ? Math.round(((purchases30?.cnt ?? 0) / (clicks30!.uniq)) * 1000) / 10
           : 0,
         purchases_30d: purchases30?.cnt ?? 0,
+        deal_orders_30d: deal30?.cnt ?? 0,
+        deal_earnings_30d: deal30?.total ?? 0,
         top_pins: topPinsR.results ?? [],
         earnings_daily_30d: dailyR.results ?? [],
         // 원천별 수익 내역 (상품명 + 커미션 + 주문액 + 일시)

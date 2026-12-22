@@ -61,7 +61,7 @@ const CampaignApplyPage = lazy(() => import('./pages/CampaignApplyPage')); const
 const AboutPage = lazy(() => import('./pages/AboutPage')); const AboutServicePage = lazyPage(() => import('./pages/AboutServicePage')); registerBootPage('about', AboutServicePage.load); const PartnersPage = lazyPage(() => import('./pages/PartnersPage')); registerBootPage('partners', PartnersPage.load); const CreatorsPage = lazyPage(() => import('./pages/CreatorsPage')); registerBootPage('influencer', CreatorsPage.load) // 🚀 2026-11-08 소개·제휴·인플루언서 = sitemap 착지 — 부팅 준비 + 미리받기(PRELOAD_ONLY_ROUTES) · 🧭 2026-07-19 웹페이지 3종 (구 소개서 = /about/print)
 
 const LoginPage = lazyPage(() => import('./pages/LoginPage')); registerBootPage('login', LoginPage.load) // 🔑 2026-11-08 하드로드 진입점(로그인 유도 링크·외부 링크) — 부팅 준비 + 미리받기(generate-route-chunk-map PRELOAD_ONLY_ROUTES)
-const RegisterPage = lazy(() => import('./pages/RegisterPage'))
+const RegisterPage = lazy(() => import('./pages/RegisterPage')); const ResetPasswordPage = lazy(() => import('./pages/ResetPasswordPage'))
 const JoinChoicePage = lazy(() => import('./pages/JoinChoicePage'))
 const KakaoCallbackPage = lazy(() => import('./pages/KakaoCallbackPage'))
 const KakaoConsentCallbackPage = lazy(() => import('./pages/KakaoConsentCallbackPage'))
@@ -83,8 +83,6 @@ const CuratorEarningsPage = lazy(() => import('./pages/CuratorEarningsPage'))
 // 🏁 2026-06-22 (대표 — 상품/이용권 전용 추가 페이지): 유어샵 핀 picker.
 const LinkshopPinPicker = lazy(() => import('./pages/curator-page/LinkshopPinPicker'))
 // 🛡️ 2026-05-25 (migration 0280): 호스팅 (Phase 3)
-const HostingPage = lazy(() => import('./pages/HostingPage'))
-const HostingNewPage = lazy(() => import('./pages/HostingNewPage'))
 const StoreClaimPage = lazy(() => import('./pages/StoreClaimPage')) // 🏪 매장 등록 단일 목적지(/store/new)
 const FirstVoucherPage = lazy(() => import('./pages/store-new/FirstVoucherPage')) // 🎟️ 매장 등록 직후 첫 이용권(/store/first-voucher, 2026-11-03)
 const StoreBizCertPage = lazy(() => import('./pages/store-new/StoreBizCertPage')) // 🪪 사업자등록증(/store/biz-cert, 2026-11-03)
@@ -144,7 +142,6 @@ const MyStaysPage = lazy(() => import('./pages/MyStaysPage'))
 // 🛡️ 2026-06-12 (전수조사 4차 B-1): 숙소 Toss 결제 returnUrl 경량 confirm 페이지.
 const StayCheckoutReturnPage = lazy(() => import('./pages/StayCheckoutReturnPage'))
 // 🛡️ 2026-05-18: 인플루언서 referral 대시보드.
-const InfluencerDashboardPage = lazy(() => import('./pages/InfluencerDashboardPage'))
 // 🛡️ 2026-05-15: PC 랜딩 (자영업자/인플루언서/에이전시 영업)
 const InfluencerOfferAcceptPage = lazy(() => import('./pages/InfluencerOfferAcceptPage')); const InfluencerJoinPage = lazy(() => import('./pages/InfluencerJoinPage')) // 🔑 2026-09-19 협업 코드 착지
 const InterestListPage = lazy(() => import('./pages/InterestListPage'))
@@ -157,7 +154,6 @@ const MyOrdersPage = lazy(() => import('./pages/MyOrdersPage'))
 const MyCouponsPage = lazy(() => import('./pages/MyCouponsPage'))
 const MyReviewsPage = lazy(() => import('./pages/MyReviewsPage'))
 const ReferralIndexPage = lazy(() => import('./pages/ReferralIndexPage'))
-const MyCommissionsPage = lazy(() => import('./pages/MyCommissionsPage'))
 const MyAppointmentsPage = lazy(() => import('./pages/MyAppointmentsPage'))
 const MyGroupBuysPage = lazy(() => import('./pages/MyGroupBuysPage'))
 const ProductDetailPage = lazyPage(() => import('./pages/ProductDetailPage')); registerBootPage('product', ProductDetailPage.load)
@@ -183,7 +179,6 @@ const RestaurantMapPage = lazyPage(() => import('./pages/RestaurantMapPage')); r
 const LocalTownPage = lazy(() => import('./pages/LocalTownPage'))
 // 🧾 2026-07-13 상권 쿠폰(영수증 페이백) — /district/:slug 랜딩 + /district/my 지갑 (한 컴포넌트)
 const DistrictCouponPage = lazy(() => import('./pages/DistrictCouponPage'))
-const UserGroupBuyCreatePage = lazy(() => import('./pages/UserGroupBuyCreatePage'))
 const CommunityGroupBuyMessagesPage = lazy(() => import('./pages/CommunityGroupBuyMessagesPage'))
 
 // Error 페이지들
@@ -657,7 +652,8 @@ function AppContent() {
             <Route path="/stays/checkout-return" element={<ProtectedRoute requireUser><StayCheckoutReturnPage /></ProtectedRoute>} />
             <Route path="/stays/:id" element={<StayDetailPage />} />
             <Route path="/my-stays" element={<MyStaysPage />} />
-            <Route path="/influencer/dashboard" element={<InfluencerDashboardPage />} />
+            {/* 🧹 2026-12-22 소개비로 버는 사람의 화면은 정산 하나 — 끝난 추천 적립을 약속하던 대시보드와 겹치던 화면은 이리로. */}
+            <Route path="/influencer/dashboard" element={<Navigate to="/influencer/settlement" replace />} />
             {/* 🛡️ 2026-05-15: B2B 랜딩 — PC 풀 너비, 영업/모집용. ⚠️ 2026-07-29: `/influencer` 가 중복 등록돼 이 랜딩이 두 달간 도달 불가였다(대시보드가 선점) → 대시보드를 /influencer/dashboard 로 이사. 가드: check-duplicate-routes */}
             {/* 🗑️ 2026-09-16 (대표 "지워줘") — 랜딩은 `/partners` 하나다. 앱 안 이동용 폴백(서버는 301). */}
             <Route path="/business" element={<Navigate to="/partners" replace />} />
@@ -684,16 +680,9 @@ function AppContent() {
             <Route path="/u/:handle/p/:productId" element={<CuratorPinClientRedirect />} />
 
             {/* 🛡️ 2026-05-25 호스팅 (migration 0280) */}
-            <Route path="/host" element={
-              <ProtectedRoute requireUser>
-                <ErrorBoundary><HostingPage /></ErrorBoundary>
-              </ProtectedRoute>
-            } />
-            <Route path="/host/new" element={
-              <ProtectedRoute requireUser>
-                <ErrorBoundary><HostingNewPage /></ErrorBoundary>
-              </ProtectedRoute>
-            } />
+            {/* 🧹 2026-12-22 — 끝난 기능(공구 호스팅·동네 공구 제안)의 화면을 걷었다. 옛 주소는 살아 있는 화면으로. */}
+            <Route path="/host" element={<Navigate to="/influencer/settlement" replace />} />
+            <Route path="/host/new" element={<Navigate to="/influencer/settlement" replace />} />
             <Route path="/g/:invite_code" element={<ErrorBoundary><HostInvitePage /></ErrorBoundary>} />
 
             {/* 🛡️ 2026-05-25 반품 회수 송장 추적 */}
@@ -714,7 +703,7 @@ function AppContent() {
                 <RegisterPage />
               </PublicRoute>
             } />
-            <Route path="/join" element={<JoinChoicePage />} />
+            <Route path="/join" element={<JoinChoicePage />} /><Route path="/reset-password" element={<ResetPasswordPage />} />
             <Route path="/auth/kakao/callback" element={<KakaoCallbackPage />} />
             <Route path="/auth/kakao/sync/callback" element={<KakaoCallbackPage />} />
             <Route path="/auth/kakao/consent/callback" element={<KakaoConsentCallbackPage />} />
@@ -764,11 +753,7 @@ function AppContent() {
                 <MyGroupBuysPage />
               </ProtectedRoute>
             } />
-            <Route path="/community-group-buy/new" element={
-              <ProtectedRoute requireUser>
-                <UserGroupBuyCreatePage />
-              </ProtectedRoute>
-            } />
+            <Route path="/community-group-buy/new" element={<Navigate to="/group-buy" replace />} />
             <Route path="/wishlist" element={
               <ProtectedRoute requireUser>
                 <WishlistPage />
@@ -858,7 +843,7 @@ function AppContent() {
               </ProtectedRoute>
             } />
             <Route path="/referral" element={<ReferralIndexPage />} />
-            <Route path="/my-commissions" element={<MyCommissionsPage />} />
+            <Route path="/my-commissions" element={<Navigate to="/influencer/settlement" replace />} />
             <Route path="/my-appointments" element={<MyAppointmentsPage />} />
             <Route path="/account/settings" element={
               <ProtectedRoute requireUser>

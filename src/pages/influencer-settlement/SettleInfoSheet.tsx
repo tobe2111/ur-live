@@ -10,6 +10,7 @@
 import Sheet from '@/pages/user-profile/seller-section/Sheet'
 import { Select } from '@/components/ui/select'
 import { formatBizNo } from '@/utils/format-kr' // 🔢 사업자등록번호 000-00-00000 자동 하이픈(2026-11-03 대표 — 모든 입력란)
+import { formatPrice } from '@/utils/format'
 
 export type PayoutMethod = 'cash' | 'deal'
 export type TaxType = 'business_income' | 'other_income' | 'unreported'
@@ -33,12 +34,13 @@ const BANKS = ['KB국민은행', '신한은행', '우리은행', '하나은행',
 const labelCls = 'block text-[13px] font-medium text-gray-700 dark:text-gray-200 mb-1'
 const inputCls = 'w-full h-12 px-3 rounded-xl bg-gray-100 dark:bg-white/[0.06] text-[15px] text-gray-900 dark:text-white placeholder:text-gray-400 outline-none focus:ring-2 focus:ring-brand/40'
 
-export default function SettleInfoSheet({ form, setForm, ownerFunded, dealBonusPct = 0, saving, onSave, onClose }: {
+export default function SettleInfoSheet({ form, setForm, dealBonusPct = 0, payoutMin = 0, saving, onSave, onClose }: {
   form: SettleForm
   setForm: (f: (prev: SettleForm) => SettleForm) => void
-  ownerFunded: boolean
   /** 딜 수령 보너스 %(서버 설정값). 0 이면 '+N%' 를 적지 않는다 — 2026-11-25 까지 상수 '+20%' 였다(설정은 0). */
   dealBonusPct?: number
+  /** 현금 최소 송금액(서버 설정값). 0(모름)이면 금액을 적지 않는다. */
+  payoutMin?: number
   saving: boolean
   onSave: () => void
   onClose: () => void
@@ -60,19 +62,18 @@ export default function SettleInfoSheet({ form, setForm, ownerFunded, dealBonusP
         </button>
       }
     >
-      <div className="space-y-5 pb-2">
+      <div className="space-y-5 px-5 pb-5">
         <div>
           <p className={labelCls}>받는 방법</p>
           <div className="grid grid-cols-2 gap-2">
             <button type="button" onClick={() => setForm(f => ({ ...f, payout_method: 'cash' }))} className={choice(form.payout_method === 'cash')}>
               <p className="text-[15px] font-bold text-gray-900 dark:text-white">현금</p>
               {/* 💎 2026-08-31 대표: 최소 금액은 현금에만 적용된다 — 고르는 자리에 그 차이를 적는다. */}
-              <p className="text-[12px] text-gray-500 dark:text-gray-400 mt-1">원천징수 후 계좌 입금 · 10만원 이상부터</p>
+              <p className="text-[12px] text-gray-500 dark:text-gray-400 mt-1">세금 떼고 계좌로{payoutMin > 0 && ` · ${formatPrice(payoutMin)}부터`}</p>
             </button>
             <button type="button" onClick={() => setForm(f => ({ ...f, payout_method: 'deal' }))} className={choice(form.payout_method === 'deal')}>
               <p className="text-[15px] font-bold text-gray-900 dark:text-white">딜{dealBonusPct > 0 && <span className="text-brand-text"> +{dealBonusPct}%</span>}</p>
-              <p className="text-[12px] text-gray-500 dark:text-gray-400 mt-1">{ownerFunded ? '매장 몫에서 지급, 유어딜 결제에 사용' : '유어딜 결제에 사용, 환불 불가'}</p>
-              <p className="text-[12px] font-medium text-brand-text mt-1">금액 제한 없음</p>
+              <p className="text-[12px] text-gray-500 dark:text-gray-400 mt-1">유어딜에서 쓰기 · 1원부터 · 현금으로 못 바꿔요</p>
             </button>
           </div>
         </div>
@@ -121,8 +122,8 @@ export default function SettleInfoSheet({ form, setForm, ownerFunded, dealBonusP
 
         <label className="flex items-center justify-between gap-3 cursor-pointer">
           <span className="min-w-0">
-            <span className="block text-[15px] font-medium text-gray-900 dark:text-white">랭킹에 이름 공개</span>
-            <span className="block text-[12px] text-gray-500 dark:text-gray-400 mt-1">끄면 랭킹에 익명으로 나와요</span>
+            <span className="block text-[15px] font-medium text-gray-900 dark:text-white">순위에 이름 공개</span>
+            <span className="block text-[12px] text-gray-500 dark:text-gray-400 mt-1">소개자 프로필도 공개했을 때만 나와요</span>
           </span>
           <input
             type="checkbox"

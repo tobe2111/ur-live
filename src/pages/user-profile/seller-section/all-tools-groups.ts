@@ -14,11 +14,26 @@ export interface ToolGroup { title: string; paths: string[] }
 
 export const ALL_TOOLS_GROUPS: ToolGroup[] = [
   { title: '주문', paths: ['/seller/orders', '/seller/bookings', '/seller/returns', '/seller/reviews', '/seller/product-questions'] },
-  { title: '이용권', paths: ['/seller/meal-voucher/new', '/seller/group-buy', '/seller/scan', '/seller/proxy-products', '/seller/products'] },
+  { title: '이용권', paths: ['/seller/meal-voucher/new', '/seller/group-buy', '/seller/scan', '/seller/products'] },
   { title: '정산', paths: ['/seller/settlements', '/seller/analytics'] },
   { title: '가게', paths: ['/seller/store', '/seller/business-info', '/seller/operators', '/seller/stores'] },
-  { title: '손님·알림', paths: ['/seller/alimtalk', '/seller/influencer-deals'] },
+  { title: '홍보·도움말', paths: ['/seller/influencer-deals', '/seller/guide'] },
 ]
+
+/**
+ * 💬 이름만으로 갈리지 않는 줄에만 붙는 짧은 풀이(줄 오른쪽 회색).
+ *   🩸 2026-12-22 대표 *"에이전시, 사장들이 헷갈리는 부분들이 많다고 하는데. 복잡한 것도 많아서"* — '가게 정보 · 사업자 정보 ·
+ *   운영자 관리 · 가게 관리' 넷이 나란히 서 있어 무엇이 어디 있는지 눌러 봐야 알았다. 이름이 이미 말하는 줄에는 붙이지 않는다.
+ */
+export const ALL_TOOLS_HINTS: Record<string, string> = {
+  '/seller/bookings': '날짜 막기',
+  '/seller/group-buy': '수정·판매 중지',
+  '/seller/scan': '손님 QR 찍기',
+  '/seller/settlements': '입금 예정·계좌',
+  '/seller/store': '사진·전화·위치',
+  '/seller/business-info': '사업자등록증',
+  '/seller/influencer-deals': '팔아 줄 사람 찾기',
+}
 
 /** 검색해도 내지 않는다 — 누르면 시트가 닫히기만 하는 옛 대시보드 첫 화면. */
 export const ALL_TOOLS_NEVER = new Set(['/seller'])

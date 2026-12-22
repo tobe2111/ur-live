@@ -2,8 +2,8 @@
  * 🛑 데모 매장 리뷰·별점·"N명 구매" 중단 (2026-11-26 대표 "응 모두 하자" — 가상 손님 100명 패널에서
  *   "88명 구매라면서 저는 왜 못 사요?" 가 25명에게서 나왔다. 결제할 수 없는 매장에 사회적 증거를 붙이지 않는다.)
  *   ① 스위치가 켜져 있다 ② 시드·재생성·매장 교체 시드가 모두 아무것도 안 만든다 ③ 매시간 숨김이 돈다
- *   ④ 범용 시드가 데모 전 종류(demo-%)를 뺀다 ⑤ 숨김은 지우지 않는다(되돌릴 수 있게)
- * ⚠️ 못 막는 것: 판매자 없는 플랫폼 상품(교환권 등)의 자동 리뷰 — 대표 판단 대기(결재 2026-11-26-platform-auto-reviews).
+ *   ⑤ 숨김은 지우지 않는다(되돌릴 수 있게)
+ * 🔗 2026-12-22 부터 교환권을 포함한 모든 상품: real-social-proof-2026-12-22.test.ts.
  */
 import { describe, it, expect } from 'vitest'
 import { readFileSync } from 'node:fs'
@@ -21,13 +21,8 @@ describe('데모 사회적 증거 중단', () => {
     expect(await seedMissingDemoReviews(noDB)).toEqual({ seeded: 0 })
     expect(await refreshDemoReviews(noDB)).toEqual({ refreshed: 0, reviews: 0, remaining: 0 })
   })
-  it('③ 매시간 리뷰 cron 이 숨김을 먼저 돌린다', () => {
-    const src = read('src/worker/cron/auto-seed-reviews.ts')
-    expect(src.indexOf('hideDemoSocialProof(env)')).toBeGreaterThan(-1)
-    expect(src.indexOf('hideDemoSocialProof(env)')).toBeLessThan(src.indexOf('refreshDemoReviews('))
-  })
-  it('④ 범용 시드는 데모 전 종류를 뺀다', () => {
-    expect(read('src/worker/utils/auto-seed-fake-reviews.ts')).toMatch(/p\.slug NOT LIKE 'demo-%'/)
+  it('③ 매시간 cron 이 숨김을 돌린다', () => {
+    expect(read('src/worker/cron/auto-seed-reviews.ts')).toContain('hideDemoSocialProof(env)')
   })
   it('⑤ 숨김은 지우지 않는다 — is_visible=0 과 숫자 0 만', () => {
     const src = read('src/worker/utils/demo-review-generator.ts')

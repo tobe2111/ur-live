@@ -7,6 +7,7 @@
  */
 import { useCallback, useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
+import SubPageHeader from '@/components/ui/sub-page-header'
 import api from '@/lib/api'
 import SEO from '@/components/SEO'
 import { toast } from '@/hooks/useToast'
@@ -31,7 +32,7 @@ interface Me {
   applications: App[]; packages: PassPackage[]; charge_enabled: boolean
 }
 
-const card = 'rounded-2xl p-5'
+const card = 'px-4 py-5'
 const errMsg = (e: unknown, d: string) => (e as { response?: { data?: { error?: string } } }).response?.data?.error || d
 
 export default function MySeedingPage() {
@@ -65,31 +66,22 @@ export default function MySeedingPage() {
 
   return (
     <div className="min-h-[100dvh] bg-warm pb-24">
-      <SEO title="내 체험 신청 - 유어딜" description="무상 체험 신청과 SNS 연동, 신청권을 관리합니다" url="/my-seeding" />
-      <div className="mx-auto max-w-xl space-y-3 px-5 pt-5">
-        <div className="flex items-center justify-between gap-3">
-          <h1 className="text-[20px] font-semibold text-gray-900 dark:text-white">내 체험 신청</h1>
-          <Link to="/influencer/seeding" className="ur-btn ur-btn-sm ur-btn-secondary shrink-0">체험 찾기</Link>
-        </div>
+      <SEO title="내 체험 신청 - 유어딜" description="무료 체험 신청 내역과 SNS 연동, 신청권" url="/my-seeding" />
+      <SubPageHeader title="내 체험 신청" fallback="/influencer/seeding" />
+      <div className="mx-auto max-w-xl divide-y divide-rule pt-2">
         {!me ? <p className="text-[13px] text-gray-500 dark:text-gray-400">정보를 불러오지 못했어요.</p> : (
           <>
             {me.penalty.blocked_until && (
               <p className="rounded-2xl bg-surface p-5 text-[13px] text-gray-700 dark:text-gray-200">
-                경고 {me.penalty.strikes}회 — {formatKSTShort(me.penalty.blocked_until)}까지 새 체험 신청이 제한돼요.
+                경고 {me.penalty.strikes}회로 {formatKSTShort(me.penalty.blocked_until)}까지 새로 신청할 수 없어요.
               </p>
             )}
-            <section className={card}>
-              <p className="text-[16px] font-semibold text-gray-900 dark:text-white">SNS 연동</p>
-              <p className="mt-1 text-[13px] text-gray-500 dark:text-gray-400">연동한 계정의 팔로워로 신청 조건이 자동 확인돼요.</p>
-              <div className="mt-2"><SnsLinkList links={me.links} available={me.available} returnTo="/my-seeding" onChanged={load} /></div>
-            </section>
-            <PassSection me={me} onChanged={load} />
             <section className={card}>
               <p className="text-[16px] font-semibold text-gray-900 dark:text-white">신청 내역</p>
               {me.applications.length === 0 ? (
                 <>
                   <p className="mt-2 text-[13px] text-gray-500 dark:text-gray-400">
-                    아직 신청이 없어요. 지금 열린 무료 체험을 골라 신청해 보세요.
+                    아직 신청이 없어요.
                   </p>
                   <Link to="/influencer/seeding" className="ur-btn ur-btn-md ur-btn-primary ur-btn-block mt-3">무료 체험 찾기</Link>
                 </>
@@ -99,6 +91,12 @@ export default function MySeedingPage() {
                 </ul>
               )}
             </section>
+            <section className={card}>
+              <p className="text-[16px] font-semibold text-gray-900 dark:text-white">SNS 연동</p>
+              <p className="mt-1 text-[13px] text-gray-500 dark:text-gray-400">연동한 계정의 팔로워로 신청 조건이 자동 확인돼요.</p>
+              <div className="mt-2"><SnsLinkList links={me.links} available={me.available} returnTo="/my-seeding" onChanged={load} /></div>
+            </section>
+            <PassSection me={me} onChanged={load} />
           </>
         )}
       </div>
@@ -127,10 +125,9 @@ function PassSection({ me, onChanged }: { me: Me; onChanged: () => void }) {
       <p className="text-[13px] text-gray-500 dark:text-gray-400">남은 신청권</p>
       <p className="mt-1 text-[28px] font-bold text-gray-900 dark:text-white">{formatNumber(me.passes.total)}<span className="ml-1 text-[15px] font-bold">장</span></p>
       <p className="mt-1 text-[12px] text-gray-500 dark:text-gray-400">
-        무료 {formatNumber(me.passes.free_left)}장 · 구매 {formatNumber(me.passes.paid_left)}장. 사장님이 승인한 체험의 일정을 낼 때 노쇼 방지 보증금으로 1장 써요.
-        일정이 확정되기 전에 취소하거나 매장 사정으로 취소되면 돌려드려요.
+        무료 {formatNumber(me.passes.free_left)}장 · 구매 {formatNumber(me.passes.paid_left)}장. 방문 일정을 낼 때 1장 써요. 일정이 확정되기 전에 취소하면 돌려드려요.
       </p>
-      {me.charge_enabled ? (
+      {me.charge_enabled && (
         <div className="mt-5 grid grid-cols-3 gap-2">
           {me.packages.map((p) => (
             <button key={p.key} type="button" disabled={!!busy} onClick={() => buy(p.key)}
@@ -140,8 +137,6 @@ function PassSection({ me, onChanged }: { me: Me; onChanged: () => void }) {
             </button>
           ))}
         </div>
-      ) : (
-        <p className="mt-3 text-[13px] text-gray-600 dark:text-gray-300">신청권 구매는 곧 열려요. 가입 혜택 무료 신청권으로 먼저 체험해 보세요.</p>
       )}
       <Purchases onChanged={onChanged} />
     </section>

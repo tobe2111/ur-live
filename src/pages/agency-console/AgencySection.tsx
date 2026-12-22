@@ -9,7 +9,7 @@ import { AgencyInfoPanel } from './AgencyInfoPanel'
 import { AgencyMoveToEmailSheet } from './AgencyMoveToEmailSheet'
 import { agencyStaffLoginLabel } from '@/shared/agency-kakao'
 import { AgencyStoresPanel, FlatRow } from './AgencyStoresPanel'
-import { PeopleIcon, InfoIcon, PersonIcon, LogOutIcon, WonCoinIcon } from '@/components/icons/urdeal-icons'
+import { PeopleIcon, InfoIcon, LogOutIcon, WonCoinIcon } from '@/components/icons/urdeal-icons'
 import { AgencyMoneyExplainer } from './AgencyMoneyExplainer'
 import AgencyPayoutSheet, { payoutRowHint, type AgencyPayoutsResponse } from './AgencyPayoutSheet'
 import {
@@ -123,7 +123,7 @@ export default function AgencySection({ stacked = false, headless = false, ownSe
                   onClick={() => setSheet(payouts?.enabled ? 'payout' : 'money')} />
                 <FlatRow icon={<PeopleIcon className="h-[18px] w-[18px]" aria-hidden="true" />} label="직원" hint={staff ? `${staff.length}명` : undefined} onClick={() => setSheet('staff')} />
                 {canManage && <FlatRow icon={<InfoIcon className="h-[18px] w-[18px]" aria-hidden="true" />} label="에이전시 정보" onClick={() => setSheet('info')} />}
-                {canMove && <FlatRow icon={<PersonIcon className="h-[18px] w-[18px]" aria-hidden="true" />} label="이메일 계정으로 옮기기" hint="직원과 함께 쓰기" onClick={() => setSheet('move')} />}
+                {/* ✂️ 2026-12-22 '이메일 계정으로 옮기기' 줄은 뺐다 — 직원을 부를 때 필요한 일이라 '직원' 시트 안 버튼 하나로(같은 문이 둘이었다). */}
               </>
             )}
             staffCount={staff ? staff.length : null}

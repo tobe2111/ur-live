@@ -1,0 +1,10 @@
+{
+  "date": "2026-12-22",
+  "reason": "main 이 이미 211.8(+1.4)이었고 방문 기록(product_viewed)과 지도 탭이 +0.2 를 더해 허용 1.5 를 0.1 넘었다. 새 화면 코드는 lazy 다.",
+  "surfaces": [
+    "product"
+  ],
+  "changes": [
+    "product: 210.4 → 212.2 KB (+1.7, 허용 1.5) · 늘어난 것: lz-product.js +0.8, app-utils.js +0.3"
+  ]
+}

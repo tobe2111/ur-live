@@ -62,28 +62,8 @@ describe('② 액자에 남아야 하는 이웃을 접두사가 삼키지 않는
   })
 })
 
-describe('③ 풀너비로 풀었을 때 깨지던 두 곳', () => {
-  const CGB = 'src/pages/UserGroupBuyCreatePage.tsx'
-
-  it('동네공구 제안의 하단 CTA 가 app-frame-bar 를 쓰지 않는다', () => {
-    // `body.pc-fullbleed .app-frame-bar { display: none !important }` (index.css) 에 걸리면
-    // **제출 버튼이 통째로 사라진다**. 에러는 0이고 버튼만 없다.
-    expect(visible(CGB)).not.toContain('app-frame-bar')
-  })
-
-  it('그 CTA 가 사이드바 보정(xl:left-56)을 들고 있지 않다', () => {
-    // 풀너비에는 좌측 사이드바가 없다 — 남겨 두면 바가 224px 어긋난다.
-    const bar = visible(CGB).match(/className="fixed bottom-0[^"]*"/)?.[0] ?? ''
-    expect(bar).not.toContain('xl:left-56')
-  })
-
-  it('그 CTA 안쪽이 폭 토큰으로 묶여 있다', () => {
-    const s = visible(CGB)
-    const at = s.indexOf('fixed bottom-0')
-    expect(at).toBeGreaterThan(-1)
-    expect(s.slice(at, at + 400)).toContain('ur-content-narrow')
-  })
-
+describe('③ 풀너비로 풀었을 때 깨지던 곳', () => {
+  // 🧹 2026-12-22 — 동네 공구 제안 화면은 끝난 기능이라 걷었다(옛 주소는 /group-buy 로). 하단 버튼 검사 3건도 함께 뺐다.
   it('공구 마켓의 본문 컨테이너가 폭 토큰을 갖는다', () => {
     // 🩸 첫 판은 `toContain('ur-content-wide')` 였는데, 그 토큰을 헤더에도 넣어 둔 탓에
     //    **본문에서 지워도 초록**이었다(주입 러너가 잡았다). 본문 컨테이너로 앵커를 옮긴다.

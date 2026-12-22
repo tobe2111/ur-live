@@ -78,7 +78,7 @@ describe('R1 — /partners 는 PC 소비자 액자를 쓰지 않는다', () => {
 
   it('페이지가 풀너비에서 퍼지지 않게 ur-content-wide 로 중앙 정렬한다', () => {
     // 액자를 벗으면 폭 제한은 페이지 자신이 져야 한다. 없으면 1920 에서 줄이 끝까지 늘어난다.
-    for (const f of SECTIONS) expect(visible(f), f).toMatch(/ur-content-wide/)
+    for (const f of SECTIONS) expect(visible(f), f).toMatch(/ur-content-wide|ur-photo-hero-copy/) // 2026-12-22 첫 화면 글 칸은 premium.css 가 같은 1600 선에 맞춘다
   })
 
   it('PC 전용 레이아웃이 실제로 있다 (lg: 분기 없이 "PC 버전"이라 할 수 없다)', () => {

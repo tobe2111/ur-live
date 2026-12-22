@@ -100,7 +100,7 @@ describe('② /influencer/rankings — noindex (본문을 정직하게 채울 �
     //   ⇒ **한글이 든 텍스트 노드만** 센다(이 화면은 한국어다).
     const texts = [...page.matchAll(/>([^<>{}]*[가-힣][^<>{}]*)</g)].map(m => m[1].trim()).filter(Boolean)
     expect(texts.length, '한글 텍스트를 한 건도 못 읽었다 — 0건이면 통과가 아니라 측정 고장이다')
-      .toBeGreaterThanOrEqual(5)
+      .toBeGreaterThanOrEqual(3) // 2026-12-22 화면 정리로 상태 문구·표 머리만 남았다
     const longest = texts.reduce((a, b) => (b.length > a.length ? b : a), '')
     // 실측 2026-10-14: 가장 긴 줄이 `지역별 매출 Top — 매월 1일 리셋`(21자)이고 나머지는 표 머리·상태 문구다.
     expect(longest.length, `산문이 생겼다(가장 긴 줄 ${longest.length}자: "${longest}") — noindex 를 재검토할 것`)

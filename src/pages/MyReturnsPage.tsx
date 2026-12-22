@@ -43,7 +43,7 @@ export default function MyReturnsPage() {
       <div className="min-h-screen bg-white dark:bg-[#11141C] text-gray-900 dark:text-white pb-24">
         <header className="sticky top-0 z-20 bg-white/95 dark:bg-[#11141C]/95 backdrop-blur border-b border-gray-100 dark:border-[#2C2F35] px-4 py-3">
           <div className="max-w-3xl mx-auto flex items-center justify-between">
-            <h1 className="text-[16px] font-semibold">↩️ {t('returns.title', { defaultValue: '내 반품' })}</h1>
+            <h1 className="text-[16px] font-semibold">{t('returns.title', { defaultValue: '내 반품' })}</h1>
             <Link to="/my-orders" className="text-[15px] text-gray-600 dark:text-gray-300 hover:underline">
               {t('returns.backToOrders', { defaultValue: '주문 목록' })}
             </Link>
@@ -62,7 +62,6 @@ export default function MyReturnsPage() {
             </div>
           ) : returns.length === 0 ? (
             <div className="text-center py-16">
-              <p className="text-[48px] mb-3">📦</p>
               <p className="text-[15px] text-gray-500 dark:text-gray-400">{t('returns.empty', { defaultValue: '반품 내역이 없습니다' })}</p>
             </div>
           ) : (
@@ -107,7 +106,7 @@ export default function MyReturnsPage() {
                               })}
                               className="text-[12px] text-gray-900 dark:text-white font-medium hover:underline"
                             >
-                              📦 추적 →
+                              추적 →
                             </button>
                           )}
                         </div>
@@ -124,7 +123,7 @@ export default function MyReturnsPage() {
                             onClick={() => setTrackingTarget({ carrier: r.exchange_courier!, number: r.exchange_tracking! })}
                             className="text-[12px] text-gray-900 dark:text-white font-medium hover:underline"
                           >
-                            📦 추적 →
+                            추적 →
                           </button>
                         </div>
                       </div>
@@ -190,7 +189,7 @@ function ShippingForm({ returnId, onSubmitted }: { returnId: number; onSubmitted
 
   return (
     <div className="mt-3 bg-blue-50 dark:bg-blue-900/20 rounded-lg p-3 border border-blue-200 dark:border-blue-800">
-      <p className="text-[12px] font-medium text-blue-700 dark:text-blue-200 mb-2">📮 회수 송장 등록 필요</p>
+      <p className="text-[12px] font-medium text-blue-700 dark:text-blue-200 mb-2">회수 송장 등록 필요</p>
       <div className="grid grid-cols-2 gap-2 mb-2">
         <input
           type="text"

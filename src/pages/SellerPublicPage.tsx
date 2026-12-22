@@ -18,6 +18,7 @@ import VouchersTab from './seller-public/VouchersTab'
 import CuratorHeader from './curator-page/CuratorHeader'
 import { curatorSoldTotal } from '@/shared/curator-pin-order'
 import UShopQrCard from './curator-page/UShopQrCard'
+import EmptyUrShop from './curator-page/EmptyUrShop'
 import type { CuratorProfile } from '@/features/curator/api/curator-api'
 // 🏪 2026-09-03 (대표 "홈 카드로 동일해야지"): 내 상품도 홈과 **같은 카드** — 유어샵 통일의 마지막 한 곳.
 import GroupBuyFeedCard from '@/pages/main-home/GroupBuyFeedCard'
@@ -465,6 +466,8 @@ export default function SellerPublicPage({ sellerIdOverride, curator, sellerNume
         {/* ⑥ 판매자 정보 — 🧾 2026-07-02 (대표 시안): "정보" 제목 카드 → 유어샵 **맨 밑** 쇼핑몰식 작은 푸터.
             콘텐츠와 넉넉히 떨어뜨려(mt-12) 진짜 페이지 하단 푸터로 읽히게. 얇은 구분선 + "MORE INFO +" 접이식. */}
         {/* 🏪 2026-11-03 안 1 — 가게 정보(위치·전화·길찾기). 값 없으면 안 그린다. */}
+        {/* 🚪 2026-12-22 파는 것도 담은 것도 없는 매장 유어샵. 종전엔 머리 아래가 그냥 비어 고장처럼 보였다(동봉 상품이 확실히 0개일 때만). */}
+        {!isOwner && Array.isArray(productsSeed) && products.length === 0 && <EmptyUrShop handle={headerCurator.handle || ''} isOwner={false} />}
         <StoreInfoSection seller={seller} vouchers={vouchers} />
 
         <footer className="mt-10 pt-5 border-t border-gray-100 dark:border-[#2C2F35]">

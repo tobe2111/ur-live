@@ -37,8 +37,9 @@ describe('로그인 전 탭의 카카오 버튼은 PC 에서도 보인다', () =
 describe('/about 모바일 고정 CTA 는 히어로 버튼이 보이는 동안 숨는다', () => {
   const s = readFileSync('src/pages/AboutServicePage.tsx', 'utf-8')
   it('히어로 버튼 줄을 관찰하고, 보이는 동안 고정 바를 내린다', () => {
-    expect(s).toContain('ref={heroCtaRef}')
-    expect(s).toMatch(/style=\{heroCtaVisible \? \{ transform: 'translateY\(100%\)'/)
+    // 2026-12-22 세 소개 화면이 같은 부품을 쓴다. 숨고 나타나는 동작은 landing-sticky-cta-2026-12-22 가 본다.
+    expect(s).toContain('data-landing-cta')
+    expect(s).toContain('<StickyCta>')
   })
 })
 
@@ -72,8 +73,10 @@ describe('영어 하단 탭에 같은 이름이 두 개 뜨지 않는다', () =>
 
 describe('추첨 상품 하단 바는 가격이 "당첨되면" 값임을 적는다', () => {
   it('이용권·숙소 하단 바', () => {
-    expect(readFileSync('src/pages/group-buy/DealBottomBar.tsx', 'utf-8')).toMatch(/caption=\{raffle \? '당첨되면 이 가격에'/)
-    expect(readFileSync('src/pages/stay-detail/StayStickyBar.tsx', 'utf-8')).toMatch(/raffle \? '당첨되면 이 가격에'/)
+    expect(readFileSync('src/pages/group-buy/DealBottomBar.tsx', 'utf-8')).toMatch(/caption=\{raffle \? fcfs\.priceCaption/)
+    expect(readFileSync('src/pages/stay-detail/StayStickyBar.tsx', 'utf-8')).toMatch(/raffle \? raffle\.caption/)
+    // 문구는 한 곳에서 정한다: 추첨이면 당첨가, 오픈 알림이면 예상 가격(2026-12-22).
+    expect(readFileSync('src/features/group-buy/useFcfsDetail.ts', 'utf-8')).toContain("priceCaption: alert ? '예상 가격' : '당첨되면 이 가격에'")
   })
 })
 

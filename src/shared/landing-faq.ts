@@ -43,7 +43,7 @@ export const PARTNER_FAQ: readonly LandingFaq[] = [
   },
   {
     question: '돈은 언제 들어오나요?',
-    answer: `${F.storePayoutDay}, 지난주(${F.storePayoutRange}) 손님이 사용한 이용권을 모아 등록하신 계좌로 보냅니다. ${F.minPayoutRule}. 보내기 전에 유어딜 담당자가 내역을 확인합니다. 정산 내역은 매장 화면에서 언제든 보실 수 있습니다.`,
+    answer: `손님이 사용한 이용권 금액을 ${F.storePayoutDay}(${F.storePayoutRange})에 등록하신 계좌로 보냅니다. 결제한 지 7일이 안 된 이용권은 한 주 뒤에 들어갑니다. ${F.minPayoutRule}. 보내기 전에 유어딜 담당자가 내역을 확인합니다. 정산 내역은 매장 화면에서 언제든 보실 수 있습니다.`,
   },
   {
     question: '할인을 얼마나 해야 하나요?',

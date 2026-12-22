@@ -91,16 +91,17 @@ export default function SellerStaysPage() {
                 className="bg-white rounded-xl border border-gray-200 overflow-hidden hover:border-rule hover:shadow-md transition-all group"
               >
                 <div className="relative aspect-[16/10] bg-gray-100">
-                  {s.image_url ? (
-                    <img src={s.image_url} alt={s.name} className="w-full h-full object-cover" loading="lazy" />
-                  ) : (
-                    <div className="w-full h-full flex items-center justify-center">
-                      <Building2 className="w-12 h-12 text-gray-300" />
-                    </div>
+                  {/* 사진이 없거나 열리지 않으면 뒤의 건물 그림이 보인다(깨진 그림 대신). */}
+                  <div className="absolute inset-0 flex items-center justify-center" aria-hidden="true">
+                    <Building2 className="w-12 h-12 text-gray-300" />
+                  </div>
+                  {s.image_url && (
+                    <img src={s.image_url} alt={s.name} className="relative w-full h-full object-cover" loading="lazy"
+                      onError={(e) => { e.currentTarget.style.display = 'none' }} />
                   )}
                   {!s.is_active && (
                     <div className="absolute top-2 left-2 px-2 py-0.5 bg-gray-900/80 text-white text-[10px] font-bold rounded">
-                      비활성
+                      판매 중지
                     </div>
                   )}
                   {s.property_type && (

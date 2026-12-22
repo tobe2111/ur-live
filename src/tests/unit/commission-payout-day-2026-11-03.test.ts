@@ -166,7 +166,7 @@ describe('⑥ 서비스 페이지·소개서의 정산일 = 코드', () => {
 })
 
 // ── ⑦ 사장님 정산 시트 "다음 정산일" (대표 "여기 아직 업데이트 안되어있네") ─────────────
-import { nextWeeklySettlementDateKst } from '@/shared/store-payout-day'
+import { nextWeeklySettlementDateKst, STORE_PAYOUT_WHEN } from '@/shared/store-payout-day'
 
 describe('⑦ 사장님 정산 시트 — 매주 목요일 · 다음 정산일', () => {
   const k = (iso: string) => Date.parse(`${iso}+09:00`)
@@ -177,9 +177,10 @@ describe('⑦ 사장님 정산 시트 — 매주 목요일 · 다음 정산일',
     expect(nextWeeklySettlementDateKst(k('2026-12-31T12:00:00'))).toBe('2027-01-07')
   })
   it('시트가 같은 SSOT 로 그리고 "매주 목요일" 이라고 말한다', () => {
+    expect(STORE_PAYOUT_WHEN).toContain('목요일')
     const src = read('src/pages/user-profile/seller-section/PayoutSheet.tsx')
     expect(src).toMatch(/nextWeeklySettlementDateKst\(Date\.now\(\)\)/)
-    expect(src).toMatch(/매주 목요일, 지난주\(월~일\)/)
+    expect(src).toContain('{STORE_PAYOUT_WHEN}에 자동으로 보내요') // 2026-12-22 실제 규칙대로
     expect(src).not.toMatch(/매주 자동으로 모아/)
   })
 })

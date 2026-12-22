@@ -7,7 +7,8 @@ import { isWholesaleSurface } from '@/utils/domain'
 import { decideTabNav, readTabState } from '@/lib/tab-nav'
 import { canGoBackInApp } from '@/hooks/useSafeBack'
 // 🎫 2026-09-02 (대표 시안 — 코레일톡 하단 탭): 다섯 탭 전부 유어딜 아이콘. 비활성 = 선, 활성 = 면(`filled`).
-import { UrShopIcon, HomeIcon, GiftBoxIcon, TicketStubIcon, PersonIcon } from '@/components/icons/urdeal-icons'
+import { UrShopIcon, HomeIcon, GiftBoxIcon, DongneDealIcon, TicketStubIcon, PersonIcon } from '@/components/icons/urdeal-icons'
+import { EXCHANGE_VOUCHER_TAB_HIDDEN } from '@/shared/feature-flags'
 
 export default function BottomNav() {
   const navigate = useNavigate()
@@ -124,7 +125,10 @@ export default function BottomNav() {
     // 🎟️ 2026-07-10 [UNLOCK_LOADING] (대표 결정 — 일반상품 SHOPPING_TAB_HIDDEN 게이트로 숨김·교환권 유지):
     //   /vouchers 가 순수 교환권 페이지로 복귀(06-19 형태) → 라벨 쇼핑→교환권, 아이콘 ShoppingBag→Gift.
     //   path/prefetch 불변. SHOPPING_TAB_HIDDEN=false 로 일반상품 복원 시 라벨 재검토.
-    { icon: GiftBoxIcon, label: t('nav.vouchers', { defaultValue: '교환권' }), path: '/vouchers', prefetch: () => loadRoute('vouchers') },
+    // 🗺️ 2026-12-22 [UNLOCK_LOADING] (대표 "비즈니스모델 개선"): 딜 충전 종료로 살 수 없는 목록이 된 교환권 자리를 '지도'로. 사유·되돌리기는 플래그 주석.
+    EXCHANGE_VOUCHER_TAB_HIDDEN
+      ? { icon: DongneDealIcon, label: t('nav.map', { defaultValue: '지도' }), path: '/map', prefetch: () => loadRoute('map') }
+      : { icon: GiftBoxIcon, label: t('nav.vouchers', { defaultValue: '교환권' }), path: '/vouchers', prefetch: () => loadRoute('vouchers') },
     // 🎟️ 2026-06-18 (대표 결정): 가운데 → '이용권'. 교환권(기프티콘)은 MMS 발송 카탈로그(탭2)이고,
     //   이용권(동네딜 이용권 등)은 매장에서 QR/PIN 으로 '앱에서 꺼내 쓰는' 지갑이라 상시 탭 가치가 높음.
     { icon: TicketStubIcon, label: t('nav.myGbVouchers', { defaultValue: '내 이용권' }), path: '/my-vouchers', prefetch: () => loadRoute('myVouchers') },
@@ -155,6 +159,8 @@ export default function BottomNav() {
     if (path === '/my-vouchers' && cur.startsWith('/my-vouchers')) return true
     // 🎟️ 2026-08-31 (지갑 분리): 교환권 보관함(/my-gifticons)은 '교환권' 탭 소속 — 이용권 탭과 이중 활성 방지.
     if (path === '/vouchers' && cur.startsWith('/my-gifticons')) return true
+    // 🗺️ 교환권 탭이 없을 때 교환권 화면들은 '마이'(내 딜) 소속이다.
+    if (EXCHANGE_VOUCHER_TAB_HIDDEN && path === '/user/profile' && /^\/(vouchers|my-gifticons|my-deal-history)(\/|$)/.test(cur)) return true
     // 🎟️ 2026-06-18: /my-vouchers 는 '이용권' 탭 전용 활성 → 마이 탭 정규식에서 제외(이중 활성 방지).
     if (path === '/user/profile' && /^\/(my-orders|my-coupons|my-reviews|my-group-buys|wishlist|interest-list|account|mypage|my-returns)(\/|$)/.test(cur)) {
       return true

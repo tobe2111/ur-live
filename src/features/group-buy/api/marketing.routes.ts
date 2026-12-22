@@ -17,6 +17,8 @@ import { checkStoreInfluencerPct } from '@/worker/utils/broker-share' // 🎯 20
 import { registerAdminPayoutRoutes } from './marketing/payouts'
 import { registerCollabCodeRoutes } from './marketing/collab-codes'; import { registerTaxIdRoutes } from './marketing/tax-id'; import { registerOverseasPayeeRoutes } from './marketing/overseas' // 🪪 주민번호(간이지급명세서) · 🌍 해외 거주 소개자
 import { resolveCommissionPayoutDay } from '@/shared/commission-payout-day'
+import { listDealRequests, listStoreDeals } from './marketing/deal-list'
+import { notifyDeal } from './marketing/deal-notify' // 🔔 2026-12-22 단계가 바뀌면 상대에게 알린다
 
 // 🛡️ 2026-05-20: Hono `c.get('user'/'seller')` 가 ContextVariableMap 미선언으로 'never' 가 됨.
 //   각 미들웨어 (requireAuth/requireSeller) 가 ctx 에 박는 형태를 Variables 로 명시.
@@ -202,16 +204,19 @@ influencerApp.get('/me', async (c) => {
   const DB = c.env.DB
   const balance = await DB.prepare(
     `SELECT pending_amount, available_amount, total_paid_out,
-            business_number, tax_type, bank_name, bank_account, account_holder
+            business_number, tax_type, bank_name, bank_account, account_holder, payout_method, ranking_public
      FROM influencer_balances WHERE influencer_id = ?`
   ).bind(userId).first().catch(() => null)
 
   const recent = await DB.prepare(
-    `SELECT id, order_id, product_id, seller_id, commission_amount, status,
-            created_at, available_at, paid_at
-     FROM influencer_attributions
-     WHERE influencer_id = ?
-     ORDER BY created_at DESC
+    `SELECT a.id, a.order_id, a.product_id, a.seller_id, a.commission_amount, a.status,
+            a.created_at, a.available_at, a.paid_at,
+            p.name AS product_name, COALESCE(s.business_name, s.name) AS seller_name
+     FROM influencer_attributions a
+     LEFT JOIN products p ON p.id = a.product_id
+     LEFT JOIN sellers s ON s.id = a.seller_id
+     WHERE a.influencer_id = ?
+     ORDER BY a.created_at DESC
      LIMIT 50`
   ).bind(userId).all().catch(() => ({ results: [] }))
 
@@ -219,7 +224,7 @@ influencerApp.get('/me', async (c) => {
   //   클라 프레이밍을 게이트('platform' 기본 = 현행 문구 불변, 'owner' = 매장 promo 재원 문구).
   //   fail-soft — 이 read 가 실패해도 정산 응답을 절대 막지 않음 (agency-delegation.routes.ts 패턴).
   //   🔒 2026-09-16 사용 확인 게이트도 **같은 이유로** 함께 — 안 내려주면 보류 라벨이 "환불기간 (대기)" 로 굳어 게이트가 켜진 뒤엔 거짓말이 된다(`payout-use-gate.ts`). 같은 테이블이라 한 번에 읽는다(2왕복 → 1왕복).
-  const st = await DB.prepare(`SELECT key, value FROM platform_settings WHERE key IN ('promo_funding_source','payout_requires_voucher_use','commission_payout_day','influencer_deal_bonus_pct')`).all<{ key: string; value: string }>().catch(() => ({ results: [] as { key: string; value: string }[] }))
+  const st = await DB.prepare(`SELECT key, value FROM platform_settings WHERE key IN ('promo_funding_source','payout_requires_voucher_use','commission_payout_day','influencer_deal_bonus_pct','influencer_payout_min')`).all<{ key: string; value: string }>().catch(() => ({ results: [] as { key: string; value: string }[] }))
   const setting = (k: string) => (st.results || []).find((r) => r.key === k)?.value
   return c.json({
     success: true, data: {
@@ -227,6 +232,7 @@ influencerApp.get('/me', async (c) => {
       recent: recent.results || [],
       funding_source: setting('promo_funding_source') || 'platform',
       requires_voucher_use: setting('payout_requires_voucher_use') === 'true',
+      payout_min: Number(setting('influencer_payout_min')) || 100_000, // 현금 송금 최소액 — 지급 cron(`influencer-payout.ts`)과 같은 설정·같은 기본값. 딜로 받으면 적용 안 됨
       payout_day: resolveCommissionPayoutDay(setting('commission_payout_day')), deal_bonus_pct: Math.max(0, Number(setting('influencer_deal_bonus_pct') ?? 0) || 0), // 📅 2026-11-03 월 정산일(기본 10) — 화면 '다음 지급일'과 같은 값 · 💎 2026-11-25 deal_bonus_pct: 화면이 '딜 +20%' 를 상수로 적어 설정(0)과 달랐다
     },
   })
@@ -297,8 +303,9 @@ influencerApp.put('/me', async (c) => {
   const existing = await c.env.DB.prepare("SELECT influencer_id FROM influencer_balances WHERE influencer_id = ?").bind(userId).first().catch(() => null)
   if (!existing) {
     await c.env.DB.prepare(
-      `INSERT INTO influencer_balances (influencer_id, business_number, tax_type, bank_name, bank_account, account_holder, updated_at)
-       VALUES (?, ?, ?, ?, ?, ?, datetime('now'))`
+      // 🩸 2026-12-22 — 첫 저장에서 '받는 방법'·'이름 공개' 를 버렸다. 딜을 골라도 현금으로 남았다.
+      `INSERT INTO influencer_balances (influencer_id, business_number, tax_type, bank_name, bank_account, account_holder, payout_method, ranking_public, updated_at)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, datetime('now'))`
     ).bind(
       userId,
       body.business_number || null,
@@ -306,6 +313,8 @@ influencerApp.put('/me', async (c) => {
       body.bank_name || null,
       body.bank_account || null,
       body.account_holder || null,
+      body.payout_method || 'cash',
+      body.ranking_public === false ? 0 : 1,
     ).run()
   } else {
     const sets: string[] = []
@@ -328,7 +337,7 @@ influencerApp.put('/me', async (c) => {
 // ───────── 매장 ↔ 인플 협업 deal (Phase 2) ─────────
 
 // 매장이 인플에게 우대 commission 제안
-sellerApp.post('/deals/propose', async (c) => {
+sellerApp.post('/deals/propose', rateLimit({ action: 'deal_propose', max: 30, windowSec: 3600 }), async (c) => {
   const sellerId = getSellerId(c)
   const body = await c.req.json<{ influencer_id: string; commission_pct: number; ends_at?: string; message?: string; requires_content_proof?: unknown }>().catch(() => ({} as any))
   const influencerId = String(body.influencer_id || '').trim()
@@ -366,6 +375,7 @@ sellerApp.post('/deals/propose', async (c) => {
        created_at = datetime('now'),
        responded_at = NULL`
   ).bind(sellerId, influencerId, pct, body.ends_at || null, body.message || null, requiresProof, requiresProof ? 'pending' : null).run()
+  await notifyDeal(c, 'seller_proposed', { sellerId, influencerId })
   return c.json({ success: true })
 })
 
@@ -383,6 +393,7 @@ influencerApp.post('/deals/:id/submit-proof', async (c) => {
        AND status = 'proposed' AND COALESCE(proof_status,'') IN ('pending','rejected')`
   ).bind(url, dealId, userId).run().catch(() => null)
   if (!r || !r.meta?.changes) return c.json({ success: false, error: '제출 가능한 제안이 없습니다' }, 404)
+  await notifyDeal(c, 'proof_submitted', dealId)
   return c.json({ success: true })
 })
 
@@ -416,6 +427,7 @@ sellerApp.post('/deals/:id/approve-proof', async (c) => {
        WHERE id = ? AND seller_id = ? AND requires_content_proof = 1 AND proof_status = 'submitted'`
     ).bind(dealId, sellerId).run().catch(() => null)
     if (!r || !r.meta?.changes) return c.json({ success: false, error: '승인 가능한 제출이 없습니다' }, 404)
+    await notifyDeal(c, 'proof_approved', dealId)
     return c.json({ success: true, status: 'active' })
   }
   const r = await c.env.DB.prepare(
@@ -423,19 +435,15 @@ sellerApp.post('/deals/:id/approve-proof', async (c) => {
      WHERE id = ? AND seller_id = ? AND proof_status = 'submitted'`
   ).bind(dealId, sellerId).run().catch(() => null)
   if (!r || !r.meta?.changes) return c.json({ success: false, error: '반려 가능한 제출이 없습니다' }, 404)
+  await notifyDeal(c, 'proof_rejected', dealId)
   return c.json({ success: true, status: 'rejected' })
 })
 
 sellerApp.get('/deals', async (c) => {
   const sellerId = getSellerId(c)
-  const { results } = await c.env.DB.prepare(
-    `SELECT id, influencer_id, commission_pct, starts_at, ends_at, status, proposed_by, message, created_at, responded_at,
-            requires_content_proof, proof_url, proof_status
-     FROM seller_influencer_deals WHERE seller_id = ?
-     ORDER BY created_at DESC LIMIT 100`
-  ).bind(sellerId).all().catch(() => ({ results: [] as any[] }))
-  return c.json({ success: true, data: results || [] })
+  return c.json({ success: true, data: await listStoreDeals(c.env.DB, sellerId) })
 })
+sellerApp.get('/deals/requests', async (c) => c.json({ success: true, data: await listDealRequests(c.env.DB, getSellerId(c)) }))
 
 sellerApp.post('/deals/:id/respond', async (c) => {
   const sellerId = getSellerId(c)
@@ -444,15 +452,16 @@ sellerApp.post('/deals/:id/respond', async (c) => {
   const newStatus = body.action === 'accept' ? 'active' : 'rejected'
   const result = await c.env.DB.prepare(
     `UPDATE seller_influencer_deals SET status = ?, responded_at = datetime('now')
-     WHERE id = ? AND seller_id = ? AND status = 'proposed' AND proposed_by = 'influencer'
+     WHERE id = ? AND seller_id = ? AND status = 'proposed' AND proposed_by IN ('influencer', 'code')
        AND COALESCE(requires_content_proof, 0) = 0`
   ).bind(newStatus, dealId, sellerId).run()
-  if (!result.meta?.changes) return c.json({ success: false, error: 'not found or already responded' }, 404)
+  if (!result.meta?.changes) return c.json({ success: false, error: '이미 처리했거나 없는 제안이에요' }, 404)
+  await notifyDeal(c, newStatus === 'active' ? 'seller_accepted' : 'seller_rejected', dealId)
   return c.json({ success: true, status: newStatus })
 })
 
 // 인플이 매장에 우대 협업 신청
-influencerApp.post('/deals/propose', async (c) => {
+influencerApp.post('/deals/propose', rateLimit({ action: 'deal_propose', max: 30, windowSec: 3600 }), async (c) => {
   const userId = String((c.get('user') as AuthUser).id)
   const body = await c.req.json<{ seller_id: number; commission_pct: number; ends_at?: string; message?: string }>().catch(() => ({} as any))
   const sellerId = Number(body.seller_id)
@@ -474,6 +483,7 @@ influencerApp.post('/deals/propose', async (c) => {
   if (upsert.meta.changes === 0) {
     return c.json({ success: false, error: '매장의 조건부(콘텐츠 인증) 제안이 진행 중입니다 — 정산 페이지에서 링크를 제출해주세요' }, 409)
   }
+  await notifyDeal(c, 'influencer_proposed', { sellerId, influencerId: userId })
   return c.json({ success: true })
 })
 
@@ -540,18 +550,10 @@ influencerApp.get('/analytics', async (c) => {
   })
 })
 
-// 인플 측 — 내가 영입한 매장 + 받은/보낸 deal 목록
+// 인플 측 — 받은/보낸 deal 목록
 influencerApp.get('/my-stores', async (c) => {
   const userId = String((c.get('user') as AuthUser).id)
-  // 내가 영입한 매장 (referred_by_influencer = me)
-  const referred = await c.env.DB.prepare(
-    `SELECT s.id, s.name, s.referral_bonus_until,
-            (SELECT COALESCE(SUM(commission_amount), 0) FROM influencer_attributions
-             WHERE influencer_id = ? AND seller_id = s.id) AS total_commission
-     FROM sellers s
-     WHERE s.referred_by_influencer = ?
-     ORDER BY s.id DESC LIMIT 100`
-  ).bind(userId, userId).all().catch(() => ({ results: [] as any[] }))
+  // 🗑️ 2026-12-22 '내가 영입한 매장'(보너스 N개월) 조회를 뺐다 — 영입 보상은 2026-10-10 폐지됐고 화면도 더 안 그린다.
   // 협업 deals — 🔗 2026-09-19 (대표 확정 플로우 8·10번): 딜마다 **매장 링크**와 **성과**를 함께 준다.
   //   링크는 매장 단위(`/s/{id}?ref=`) — 매장 공개 페이지가 ref 를 24시간 귀속으로 심어(2026-10-11), 그 뒤 어느 이용권을
   //   사든 이 사람에게 귀속된다. 이용권이 바뀌어도 링크가 안 깨진다. 대표 이용권이 있으면 그 상세 링크도
@@ -559,7 +561,7 @@ influencerApp.get('/my-stores', async (c) => {
   //   (중개사 몫 행 제외 — 그건 아래 `broker` 에 따로).
   const deals = await c.env.DB.prepare(
     `SELECT d.id, d.seller_id, COALESCE(s.business_name, s.name) AS seller_name, d.commission_pct, d.starts_at, d.ends_at, d.status, d.proposed_by, d.message, d.created_at,
-            d.requires_content_proof, d.proof_status,
+            d.requires_content_proof, d.proof_status, d.proof_url,
             (SELECT p.id FROM products p WHERE p.seller_id = d.seller_id AND p.is_active = 1 AND p.group_buy_status = 'active' ORDER BY p.created_at DESC LIMIT 1) AS featured_product_id,
             (SELECT COUNT(*) FROM influencer_attributions a WHERE a.influencer_id = d.influencer_id AND a.seller_id = d.seller_id AND COALESCE(a.source,'') != 'broker_share' AND a.status != 'clawed_back') AS orders_count,
             (SELECT COALESCE(SUM(a.commission_amount),0) FROM influencer_attributions a WHERE a.influencer_id = d.influencer_id AND a.seller_id = d.seller_id AND COALESCE(a.source,'') != 'broker_share' AND a.status = 'pending') AS pending_krw,
@@ -588,7 +590,7 @@ influencerApp.get('/my-stores', async (c) => {
       WHERE a.influencer_id = ? AND a.source = 'broker_share' AND a.status != 'clawed_back'
       GROUP BY a.seller_id ORDER BY confirmed_krw DESC LIMIT 50`
   ).bind(userId).all<Record<string, unknown>>().catch(() => ({ results: [] as Record<string, unknown>[] }))
-  return c.json({ success: true, data: { referred: referred.results || [], deals: dealRows, broker: broker.results || [] } })
+  return c.json({ success: true, data: { deals: dealRows, broker: broker.results || [] } })
 })
 
 // ───────── 인플 지역 ranking (공개) ─────────
@@ -607,7 +609,7 @@ rankingApp.get('/', async (c) => {
 
   // 🛡️ 2026-05-16: KV 캐시 5분 — 공개 endpoint 봇 / 폭증 트래픽 방어
   const kv = (c.env as { SESSION_KV?: KVNamespace }).SESSION_KV
-  const cacheKey = `infl_ranking:${region}:${period}:${metric}`
+  const cacheKey = `infl_ranking2:${region}:${period}:${metric}`
   if (kv) {
     try {
       const cached = await kv.get(cacheKey)
@@ -649,30 +651,22 @@ rankingApp.get('/', async (c) => {
        LIMIT 100`
     ).all<{ influencer_id: string; attribution_count: number; total_commission: number; seller_count: number; product_count: number }>()
 
-    // 익명화 여부 처리 — influencer_balances.ranking_public = 0 인 인플은 익명화
-    const publicMap = new Map<string, boolean>()
-    try {
-      const ids = (results || []).map(r => r.influencer_id)
-      if (ids.length > 0) {
-        const ph = ids.map(() => '?').join(',')
-        const { results: privs } = await DB.prepare(
-          `SELECT influencer_id, COALESCE(ranking_public, 1) AS ranking_public FROM influencer_balances WHERE influencer_id IN (${ph})`
-        ).bind(...ids).all<{ influencer_id: string; ranking_public: number }>()
-        for (const p of (privs || [])) publicMap.set(p.influencer_id, Number(p.ranking_public) === 1)
-      }
-    } catch { /* ranking_public 컬럼 미존재 시 default public */ }
-
+    // 🔒 2026-12-22 공개 순위에 이름이 나오는 조건은 **둘 다**: 소개자 프로필을 직접 공개했고(is_open=1) 순위 공개를 끄지 않았다.
+    //   종전엔 끄지 않은 모두의 회원 번호와 받은 금액이 로그인 없이 보였다 — 이제 금액·번호는 아예 내려보내지 않는다.
+    const names = new Map<string, string>()
+    const ids = (results || []).map((r) => r.influencer_id)
+    if (ids.length > 0) {
+      const { results: open } = await DB.prepare(
+        `SELECT u.id, u.handle FROM users u
+           JOIN influencer_profiles f ON f.user_id = u.id AND f.is_open = 1
+           LEFT JOIN influencer_balances b ON b.influencer_id = u.id
+          WHERE COALESCE(b.ranking_public, 1) = 1 AND u.handle IS NOT NULL AND u.id IN (${ids.map(() => '?').join(',')})`
+      ).bind(...ids).all<{ id: number; handle: string }>().catch(() => ({ results: [] as { id: number; handle: string }[] }))
+      for (const o of open || []) names.set(String(o.id), o.handle)
+    }
     const ranked = (results || []).map((r, i) => {
-      const isPublic = publicMap.get(r.influencer_id) ?? true
-      return {
-        rank: i + 1,
-        influencer_id: isPublic ? r.influencer_id : null,
-        display_name: isPublic ? r.influencer_id : `익명 인플 #${(i + 1).toString().padStart(3, '0')}`,
-        attribution_count: r.attribution_count,
-        total_commission: r.total_commission,
-        seller_count: r.seller_count,
-        product_count: r.product_count,
-      }
+      const handle = names.get(String(r.influencer_id)) ?? null
+      return { rank: i + 1, handle, display_name: handle ? `@${handle}` : '비공개', attribution_count: r.attribution_count, seller_count: r.seller_count }
     })
 
     const response = { success: true, data: ranked, region, period, metric }

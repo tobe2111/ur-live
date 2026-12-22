@@ -12,8 +12,6 @@ import {
   Building2,
   CheckCircle2,
   AlertCircle,
-  FileText,
-  CreditCard
 } from 'lucide-react'
 import { formatKST } from '@/utils/date'
 
@@ -403,7 +401,7 @@ export default function SellerBusinessInfoPage() {
         />
 
         {/* Status Banner */}
-        {businessInfo && (
+        {businessInfo && !businessInfo.from_registration && (
           <div className={`rounded-[var(--dash-radius,16px)] border p-4 ${
             businessInfo.is_verified
               ? 'border-rule bg-white'
@@ -424,8 +422,8 @@ export default function SellerBusinessInfoPage() {
                 <>
                   <AlertCircle className="h-5 w-5 text-tone-warn" />
                   <div>
-                    <p className="text-sm font-semibold text-tone-warn">{t('seller.verificationPending')}</p>
-                    <p className="text-xs text-tone-warn">{t('seller.verificationPendingDesc')}</p>
+                    <p className="text-sm font-semibold text-gray-900">{t('seller.verificationPending')}</p>
+                    <p className="text-xs text-gray-600">{t('seller.verificationPendingDesc')}</p>
                   </div>
                 </>
               )}
@@ -453,77 +451,32 @@ export default function SellerBusinessInfoPage() {
           </div>
         )}
 
-        {/* 🛡️ 2026-06-10: 탭 바 — 사업자 정보 / 정산 계좌 정보 / 사업자등록증 검증 (URL ?tab= 동기화) */}
-        <div className="rounded-[var(--dash-radius,16px)] border border-rule bg-white p-4">
-          <div className="flex items-center gap-2 overflow-x-auto">
-            <button
-              type="button"
-              onClick={() => switchTab('business')}
-              className={`flex items-center gap-1.5 px-4 py-2 rounded-lg text-sm font-medium transition-colors whitespace-nowrap ${
-                activeTab === 'business'
-                  ? 'bg-brand-tint text-brand-text'
-                  : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
-              }`}
-            >
-              <Building2 className="w-4 h-4" />
-              {t('seller.businessInfo')}
+        {/* 탭 — 셋을 같은 폭으로(2026-12-22: 가로로 밀어야 셋째가 보였다). URL ?tab= 동기화 */}
+        <div className="grid grid-cols-3 gap-2">
+          {([
+            ['business', t('seller.businessInfo')],
+            ['bank', t('seller.bankInfo', { defaultValue: '정산 계좌' })],
+            ['certificate', '사업자등록증'],
+          ] as const).map(([key, label]) => (
+            <button key={key} type="button" onClick={() => switchTab(key)} aria-pressed={activeTab === key}
+              className={`min-h-[44px] rounded-lg px-1 text-[13px] font-medium ${activeTab === key ? 'bg-brand-tint text-brand-text' : 'bg-gray-100 text-gray-700'}`}>
+              {label}
             </button>
-            <button
-              type="button"
-              onClick={() => switchTab('bank')}
-              className={`flex items-center gap-1.5 px-4 py-2 rounded-lg text-sm font-medium transition-colors whitespace-nowrap ${
-                activeTab === 'bank'
-                  ? 'bg-brand-tint text-brand-text'
-                  : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
-              }`}
-            >
-              <CreditCard className="w-4 h-4" />
-              {t('seller.bankInfo', { defaultValue: '정산 계좌 정보' })}
-            </button>
-            <button
-              type="button"
-              onClick={() => switchTab('certificate')}
-              className={`flex items-center gap-1.5 px-4 py-2 rounded-lg text-sm font-medium transition-colors whitespace-nowrap ${
-                activeTab === 'certificate'
-                  ? 'bg-brand-tint text-brand-text'
-                  : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
-              }`}
-            >
-              <FileText className="w-4 h-4" />
-              사업자등록증 검증
-            </button>
-          </div>
+          ))}
         </div>
 
-        {/* 📄 2026-09-03 (대표 "사업자등록증 사진 이미지도 올리는게 필요했는데"): 기능은 있는데
-            **다른 탭에 있어서** 안 보였다. 오늘 이용권 관리와 같은 종류의 문제라 같은 처방을 한다 —
-            찾는 자리에서 그 자리를 알려 준다. */}
         {/* 🏪 2026-09-03 (대표 "입력했던 정보가 저장이 안되어있나?"): 저장은 돼 있었는데 **다른 테이블**
             이었다 — 매장 등록 때 낸 값은 `sellers` 에, 이 화면은 `seller_business_info` 를 읽는다.
             이제 등록 때 값을 채워 보여 주되, **아직 정식 등록이 아니라는 사실을 숨기지 않는다.** */}
         {activeTab === 'business' && businessInfo?.from_registration && (
           <div className="mb-3 rounded-xl border border-rule bg-white px-4 py-3">
-            <p className="text-[13px] font-bold text-tone-warn">
+            <p className="text-[15px] font-medium text-gray-900">
               {t('seller.bizFromRegistration', { defaultValue: '매장 등록 때 입력하신 내용을 채워 뒀어요' })}
             </p>
-            <p className="mt-0.5 text-[12px] text-tone-warn">
-              {t('seller.bizFromRegistrationDesc', { defaultValue: '아직 사업자 정보로는 등록되지 않았습니다 — 확인 후 저장을 눌러 주세요.' })}
+            <p className="mt-1 text-[13px] text-gray-600">
+              {t('seller.bizFromRegistrationDesc', { defaultValue: '맞는지 보고 아래 [저장]을 눌러 주세요. 저장해야 등록돼요.' })}
             </p>
           </div>
-        )}
-
-        {activeTab === 'business' && (
-          <button
-            type="button"
-            onClick={() => switchTab('certificate')}
-            className="w-full mb-3 flex items-center gap-2 px-4 py-3 rounded-xl border border-gray-200 bg-white text-left hover:border-gray-400"
-          >
-            <FileText className="w-4 h-4 text-gray-500 shrink-0" />
-            <span className="flex-1 text-[13px] font-semibold text-gray-800">
-              {t('seller.certHint', { defaultValue: '사업자등록증 사진은 여기서 올려요' })}
-            </span>
-            <span className="text-[12px] text-gray-400">→</span>
-          </button>
         )}
 
         {/* Form */}

@@ -12,12 +12,12 @@ export default [
     why: 'text-shadow 는 컴포지터가 못 돌려 매 프레임 레이아웃을 다시 한다 — 홈 메인 스레드 24% 상시 점유가 돌아온다.',
   },
   {
-    name: '⚡ 불꽃에 will-change 가 돌아온다',
-    file: 'src/index.css',
-    find: '    animation: fcfs-flame 1s ease-in-out infinite;\n  }',
-    replace: '    animation: fcfs-flame 1s ease-in-out infinite;\n    will-change: transform;\n  }',
+    name: '⚡ 응모 배지에 불꽃 이모지가 돌아온다',
+    file: 'src/features/group-buy/FcfsBadge.tsx',
+    find: "명</b> 뽑는데",
+    replace: "명</b> 🔥 뽑는데",
     test: T,
-    why: '배지마다 상시 레이어를 하나씩 잡는다(홈 48개).',
+    why: '2026-12-22 대표 "AI가 만든 티도 안나면 좋겠고".',
   },
   {
     name: '⚡ 프로모 띠가 꺼져 있을 때 캐시 헤더 없이 돌아간다',

@@ -96,7 +96,7 @@ export default function VoucherInfoStep({ form, update, setCategory, suggestedIm
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">{t('common.description')}</label>
+            <label className="block text-sm font-medium text-gray-700 mb-1">{isStay ? t('common.description') : `${t('seller.mealVoucher.contentsLabel', { defaultValue: '무엇이 들어 있나요?' })} *`}</label>
             <textarea
               value={form.description}
               onChange={e => update('description', e.target.value)}

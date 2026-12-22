@@ -26,6 +26,8 @@
  * 🔑 **이 면제가 무효가 되는 조건**: 여기에 `if`·루프·헬퍼 함수 같은 **로직이 한 줄이라도 들어오면**
  *    더 이상 데이터 매니페스트가 아니다. 그때는 면제를 떼고 진짜로 분리해야 한다.
  */
+import { REVIEW_TRIGGER_REPAIRS, SYNC_REVIEW_NUMBERS_SQL, SYNC_SOLD_NUMBERS_SQL } from '../../utils/real-social-proof'
+
 export interface ColumnRepair {
   desc: string
   sql: string
@@ -902,73 +904,11 @@ export const COLUMN_REPAIRS: ColumnRepair[] = [
     //   product_reviews INSERT 경로 7곳 (사용자/시드/admin) 마다 products UPDATE 누락 위험.
     //   D1 트리거로 모든 INSERT/UPDATE/DELETE 자동 처리 → review_count + avg_rating 영구 동기화.
     //   효과: BrowsePage/VouchersPage 카드 별점 즉시 반영 (상세 페이지 리뷰와 정합).
-    // 🛡️ 2026-05-27 v2 (영구 + 사용자 요청): sold_count >= review_count × 3 도 자동 보장.
-    //   모든 INSERT 경로 (사용자 / admin / fake seed) 트리거 단일 SSOT → sold_count 자동 정정.
-    //   DROP 후 CREATE — 기존 v1 트리거 (sold_count 누락) 가 있으면 교체.
-    { desc: 'drop legacy trigger: product_reviews_aggregate_insert', sql:
-      "DROP TRIGGER IF EXISTS trg_product_reviews_aggregate_insert" },
-    { desc: 'trigger: product_reviews_aggregate_insert v2', sql: `
-      CREATE TRIGGER IF NOT EXISTS trg_product_reviews_aggregate_insert
-      AFTER INSERT ON product_reviews
-      BEGIN
-        UPDATE products SET
-          review_count = (SELECT COUNT(*) FROM product_reviews WHERE product_id = NEW.product_id),
-          avg_rating = COALESCE((SELECT ROUND(AVG(rating), 1) FROM product_reviews WHERE product_id = NEW.product_id), 0),
-          sold_count = MAX(
-            COALESCE(sold_count, 0),
-            (SELECT COUNT(*) FROM product_reviews WHERE product_id = NEW.product_id) * 3
-          ),
-          updated_at = datetime('now')
-        WHERE id = NEW.product_id;
-      END
-    ` },
-    { desc: 'trigger: product_reviews_aggregate_update', sql: `
-      CREATE TRIGGER IF NOT EXISTS trg_product_reviews_aggregate_update
-      AFTER UPDATE OF rating ON product_reviews
-      BEGIN
-        UPDATE products SET
-          avg_rating = COALESCE((SELECT ROUND(AVG(rating), 1) FROM product_reviews WHERE product_id = NEW.product_id), 0),
-          updated_at = datetime('now')
-        WHERE id = NEW.product_id;
-      END
-    ` },
-    { desc: 'trigger: product_reviews_aggregate_delete', sql: `
-      CREATE TRIGGER IF NOT EXISTS trg_product_reviews_aggregate_delete
-      AFTER DELETE ON product_reviews
-      BEGIN
-        UPDATE products SET
-          review_count = (SELECT COUNT(*) FROM product_reviews WHERE product_id = OLD.product_id),
-          avg_rating = COALESCE((SELECT ROUND(AVG(rating), 1) FROM product_reviews WHERE product_id = OLD.product_id), 0),
-          updated_at = datetime('now')
-        WHERE id = OLD.product_id;
-      END
-    ` },
-    // 🛡️ backfill — 트리거 적용 이전에 INSERT 된 reviews 일괄 정합화.
-    //   idempotent — 매번 실행해도 같은 결과. schema-repair daily cron 으로 안전 반복.
-    // 🛡️ 2026-06-10 (D1 CPU 한도 초과 fix): 기존 버전은 '전 상품 × 상관 서브쿼리 4개' 풀스캔이라
-    //   상품/리뷰가 늘며 'D1 DB exceeded its CPU time limit' 로 죽었음. product_reviews 를 GROUP BY 로
-    //   1패스 집계해 count 가 어긋난 상품만 배치(1000행)로 보정 — 멱등, 반복 실행(버튼/일일 cron)으로 수렴.
-    //   (트리거 v2 가 신규 리뷰는 실시간 유지 — 이 백필은 레거시 드리프트 전용.)
-    { desc: 'backfill: products review aggregate from product_reviews', sql: `
-      UPDATE products SET
-        review_count = (SELECT COUNT(*) FROM product_reviews WHERE product_id = products.id),
-        avg_rating = COALESCE((SELECT ROUND(AVG(rating), 1) FROM product_reviews WHERE product_id = products.id), 0)
-      WHERE id IN (
-        SELECT pr.product_id FROM product_reviews pr
-        GROUP BY pr.product_id
-        HAVING COUNT(*) != COALESCE((SELECT review_count FROM products px WHERE px.id = pr.product_id), 0)
-        LIMIT 1000
-      )
-    ` },
-    // 🛡️ 2026-05-27 (사용자 요청): sold_count >= review_count × 3 보장.
-    //   기존 데이터에 review_count > sold_count 인 상품 발견 시 sold_count 자동 보정.
-    //   idempotent — daily cron 으로 안전 반복.
-    { desc: 'backfill: products.sold_count ≥ review_count × 3', sql: `
-      UPDATE products SET
-        sold_count = COALESCE(review_count, 0) * 3
-      WHERE COALESCE(review_count, 0) > 0
-        AND COALESCE(sold_count, 0) < COALESCE(review_count, 0) * 3
-    ` },
+    // ⭐ 2026-12-22 v3 (대표 "교환권 가짜 후기부터 모두 고쳐줘"): **실제 손님 후기만** 센다. v2 는 만든 후기와 숨긴
+    //   후기까지 세고 구매 수를 '후기 수 × 3' 으로 채워, 2026-11-26 에 끈 숫자를 배포마다 되살렸다. 세는 조건 SSOT = real-social-proof.ts.
+    ...REVIEW_TRIGGER_REPAIRS,
+    { desc: 'backfill: products review numbers = real reviews only', sql: SYNC_REVIEW_NUMBERS_SQL },
+    { desc: 'backfill: platform products sold_count = real orders only', sql: SYNC_SOLD_NUMBERS_SQL },
     { desc: 'sellers.kakao_chat_url', sql: "ALTER TABLE sellers ADD COLUMN kakao_chat_url TEXT" },
     { desc: 'sellers.representative_name', sql: "ALTER TABLE sellers ADD COLUMN representative_name TEXT" },
     // 🛡️ 2026-05-27 (사용자 결정): 국세청 사업자등록정보 진위확인 + 자동 승인 — 개업일/검증 결과 컬럼.

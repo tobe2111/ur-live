@@ -57,7 +57,7 @@ describe('보여줄 게 없으면 섹션도 없다', () => {
 
   it('라벨이 "함께 검색된" 이 아니다 — 연관검색어가 아니므로 그렇게 부르면 거짓이다', () => {
     expect(PAGE).not.toContain('함께 검색된 키워드')
-    expect(PAGE).toContain("'인기 검색어'")
+    expect(PAGE, '우리가 고른 말인데 인기라고 부른다').toContain("'추천 검색어'")
   })
 })
 

@@ -16,6 +16,8 @@ import { toast } from '@/hooks/useToast'
 export interface FcfsInfo {
   /** 🏷️ 오픈 예정형 데모 — 배지가 '오픈 예정 · 사전응모' 로 바뀜 */
   prelaunch?: boolean
+  /** 🔔 추첨이 아니라 오픈 알림 신청 상품 — 배지가 '오픈 예정' 만 말한다(정원·응모 수 없음) */
+  alert?: boolean
   spots: number
   appliedDisplay: number
   deadline?: string | null
@@ -32,9 +34,9 @@ function fetchActive(): Promise<Map<number, FcfsInfo>> {
     .then((r) => {
       const m = new Map<number, FcfsInfo>()
       const data = Array.isArray(r.data?.data) ? r.data.data : []
-      for (const p of data as Array<{ id: number; fcfs?: { enabled?: boolean; prelaunch?: boolean; spots?: number; appliedDisplay?: number; deadline?: string | null } }>) {
+      for (const p of data as Array<{ id: number; fcfs?: { enabled?: boolean; prelaunch?: boolean; alert?: boolean; spots?: number; appliedDisplay?: number; deadline?: string | null } }>) {
         if (p?.fcfs?.enabled) {
-          m.set(p.id, { spots: p.fcfs.spots || 0, appliedDisplay: p.fcfs.appliedDisplay || 0, deadline: p.fcfs.deadline ?? null, prelaunch: !!p.fcfs.prelaunch })
+          m.set(p.id, { spots: p.fcfs.spots || 0, appliedDisplay: p.fcfs.appliedDisplay || 0, deadline: p.fcfs.deadline ?? null, prelaunch: !!p.fcfs.prelaunch, alert: !!p.fcfs.alert })
         }
       }
       _cache = { map: m, at: Date.now() }

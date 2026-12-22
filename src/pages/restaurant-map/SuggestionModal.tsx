@@ -76,13 +76,13 @@ export default function SuggestionModal({ place, onClose }: Props) {
         </div>
 
         {done === 'notify' ? (
-          <div className="text-center py-2 text-[15px] text-green-600 font-bold">✅ 출시 시 {phone} 로 알림드릴게요!</div>
+          <div className="text-center py-2 text-[15px] text-green-600 font-bold">출시 시 {phone} 로 알림드릴게요!</div>
         ) : done === 'invite' ? (
-          <div className="text-center py-2 text-[15px] text-green-600 font-bold">✅ 영입 신청이 어드민에 전달됐어요!</div>
+          <div className="text-center py-2 text-[15px] text-green-600 font-bold">영입 신청이 어드민에 전달됐어요!</div>
         ) : (
           <>
             <div className="space-y-2">
-              <label className="text-[12px] font-medium text-gray-700 dark:text-gray-200">📨 출시 알림 받기 (선택)</label>
+              <label className="text-[12px] font-medium text-gray-700 dark:text-gray-200">출시 알림 받기 (선택)</label>
               <div className="flex gap-2">
                 <input
                   type="tel"
@@ -105,7 +105,7 @@ export default function SuggestionModal({ place, onClose }: Props) {
               disabled={submitting}
               className="w-full py-3 bg-brand text-white text-[15px] font-bold rounded-xl disabled:opacity-50"
             >
-              🤝 이 매장 셀러 영입 신청
+              이 매장 셀러 영입 신청
             </button>
 
           </>

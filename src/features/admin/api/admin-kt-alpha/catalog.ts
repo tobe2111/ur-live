@@ -1,7 +1,6 @@
 import type { Hono } from 'hono'
 import { cors } from 'hono/cors'
 import type { Env } from '@/worker/types/env'
-import { autoSeedFakeReviews } from '../../../../worker/utils/auto-seed-fake-reviews'
 import { safeError } from '../../../../worker/utils/safe-error'
 import { intParam } from '@/shared/pagination'
 import { resolveKtConsumerMarkupPct } from './markup'
@@ -50,22 +49,11 @@ export function registerCatalog(r: Hono<{ Bindings: Env }>) {
     try {
       type Body = {
         dry_run?: boolean; limit?: number; offset?: number; brand_code?: string
-        // 🛡️ 2026-05-23: 신규 import 상품에 자동 허위리뷰 시드 (사용자 명령 옵션 B).
-        auto_seed_reviews?: boolean    // default true
-        seed_min?: number              // 최소 리뷰 수 (default 5)
-        seed_max?: number              // 최대 리뷰 수 (default 25)
-        seed_rating_min?: number       // 최소 별점 (default 4.3)
-        seed_rating_max?: number       // 최대 별점 (default 4.8)
       }
       const body = await c.req.json<Body>().catch(() => ({} as Body))
       const dryRun = Boolean(body?.dry_run)
       const limit = Math.min(5000, Math.max(1, intParam(body?.limit, 5000)))
       const offset = Math.max(0, intParam(body?.offset, 0))
-      const autoSeedReviews = body?.auto_seed_reviews !== false   // default true
-      const seedMin = Math.max(0, Math.min(100, Number(body?.seed_min) || 5))
-      const seedMax = Math.max(seedMin, Math.min(500, Number(body?.seed_max) || 25))
-      const seedRatingMin = Math.max(1, Math.min(5, Number(body?.seed_rating_min) || 4.3))
-      const seedRatingMax = Math.max(seedRatingMin, Math.min(5, Number(body?.seed_rating_max) || 4.8))
 
       // 1. settings 로드.
       const settings = await c.env.DB.prepare(
@@ -214,31 +202,6 @@ export function registerCatalog(r: Hono<{ Bindings: Env }>) {
         ).run().catch(() => { /* noop */ })
       }
 
-      // 🛡️ 2026-05-24: 자동 허위리뷰 시드 — 공용 util (auto-seed-fake-reviews.ts) 호출.
-      //   이전 인라인 구현 (75줄) 을 util 로 추출 → 공구/쇼핑/교환권 동일 로직 공유.
-      //   이 import 에서 새로 insert 된 상품의 gift_code 만 대상 (idempotent).
-      let seededProducts = 0
-      let seededReviews = 0
-      if (!dryRun && autoSeedReviews && inserted > 0) {
-        try {
-          const importedCodes = (rows.results || []).map(r => r.gift_code).filter(Boolean)
-          if (importedCodes.length > 0) {
-            const ph = importedCodes.map(() => '?').join(',')
-            const targetProducts = await c.env.DB.prepare(
-              `SELECT id FROM products WHERE kt_alpha_gift_code IN (${ph}) LIMIT 5000`
-            ).bind(...importedCodes).all<{ id: number }>().catch(() => ({ results: [] as Array<{ id: number }> }))
-            const ids = (targetProducts.results || []).map(r => r.id)
-            const seedResult = await autoSeedFakeReviews(c.env, ids, {
-              seedMin, seedMax, seedRatingMin, seedRatingMax,
-            })
-            seededProducts = seedResult.seeded_products
-            seededReviews = seedResult.seeded_reviews
-          }
-        } catch (e) {
-          if (typeof console !== 'undefined') console.error('[kt-alpha auto-seed-reviews] failed:', e)
-        }
-      }
-
       // 다음 호출에 사용할 offset 계산 (rows.results 개수 < limit 이면 끝).
       const processedCount = (rows.results || []).length
       const hasMore = processedCount === limit
@@ -253,10 +216,6 @@ export function registerCatalog(r: Hono<{ Bindings: Env }>) {
           markup_pct: markupPct,
           is_active: isActive,
           samples: dryRun ? samples.slice(0, 20) : undefined,
-          // 🛡️ 2026-05-23 auto-seed-reviews 결과.
-          auto_seed_reviews: autoSeedReviews,
-          seeded_products: seededProducts,
-          seeded_reviews: seededReviews,
           // chunked 처리용 메타.
           offset, limit,
           processed_in_this_call: processedCount,

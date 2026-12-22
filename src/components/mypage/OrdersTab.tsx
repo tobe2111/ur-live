@@ -380,7 +380,7 @@ function OrderCard({
                 본진 주문엔 `mall_name` 이 아예 없어(undefined) 종전 표시 그대로. */}
           {order.mall_name ? (
             <span className="text-[12px] font-medium text-gray-600 dark:text-gray-300 truncate max-w-[55%]">
-              🏪 {order.mall_name}
+              {order.mall_name}
             </span>
           ) : order.seller_name ? (
             <span className="text-[12px] font-medium text-gray-400 dark:text-gray-500 truncate max-w-[55%]">

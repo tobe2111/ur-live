@@ -314,11 +314,11 @@ export default function SearchPage() {
               </div>
             )}
 
-            {/* 🔎 인기 검색어 — 값이 없으면 **섹션 자체를 안 그린다**(빈 제목만 남기지 않는다).
-                ⚠️ 라벨은 '함께 검색된' 이 아니라 '인기 검색어' 다 — 연관검색어가 아니므로 그렇게 부르면 거짓이다. */}
+            {/* 🔎 추천 검색어 — 값이 없으면 **섹션 자체를 안 그린다**(빈 제목만 남기지 않는다).
+                ⚠️ 라벨은 '함께 검색된' 이 아니라 '추천 검색어' 다(우리가 고른 말. 연관도 인기도 아니다). */}
             {relatedKeywords.length > 0 && (
             <div className="mt-10 pt-8 border-t border-gray-100 dark:border-[#2C2F35]">
-              <h3 className="text-[15px] font-bold text-gray-900 dark:text-white mb-3">{t('search.popularKeywords', { defaultValue: '인기 검색어' })}</h3>
+              <h3 className="text-[15px] font-bold text-gray-900 dark:text-white mb-3">{t('search.pickedKeywords', { defaultValue: '추천 검색어' })}</h3>
               <div className="flex flex-wrap gap-2">
                 {relatedKeywords.map((keyword) => (
                   <button

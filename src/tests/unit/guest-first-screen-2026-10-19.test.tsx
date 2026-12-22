@@ -178,7 +178,7 @@ describe('② 로그인 흔적이면 걷어낸다', () => {
 describe('③ 워커 배선', () => {
   const worker = stripComments(readFileSync('src/worker/index.ts', 'utf8'))
   it('세션 쿠키가 없고 네 경로일 때 그린다 — UA 는 조건이 아니라 빌더 인자(PC 면 네비 예약 + 430 액자, 2026-11-09)', () => {
-    expect(worker).toMatch(/\} else if \(!authed && guestTabOf\(url\.pathname\)\) \{ const guestFirst = buildGuestFirstScreen\(guestTabOf\(url\.pathname\)!, urdealLoaderHtml, nonce, shouldRenderMobileFirstScreen\(c\.req\.header\('user-agent'\)\)\)/)
+    expect(worker).toMatch(/\} else if \(!authed && guestTabOf\(url\.pathname\)\) \{ const guestFirst = buildGuestFirstScreen\(guestTabOf\(url\.pathname\)!, urdealLoaderHtml, nonce, shouldRenderMobileFirstScreen\(c\.req\.header\('user-agent'\)\), url\.searchParams\.get\('returnUrl'\)\)/)
   })
   it('경로 판정', () => {
     expect(guestTabOf('/my-vouchers')).toBe('pass')

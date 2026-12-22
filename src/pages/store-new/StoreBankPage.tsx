@@ -3,9 +3,10 @@
  *
  * 대시보드 사업자 정보 폼의 **둘째 절반**(은행 · 계좌번호 · 예금주)만. 저장은 종전과 같은 `PUT /api/seller/profile`
  * (서버가 계좌를 가려서 돌려준다 — 그래서 이미 등록된 계좌는 가린 값으로만 보여 주고, 칸을 미리 채우지 않는다).
- * 안내 문구의 정산일(매주 목요일 · 지난주 사용분)은 정산 가이드 SSOT(`guide-seed-settlement.ts`)와 같은 사실이다.
+ * 안내 문구의 정산일은 `shared/store-payout-day.ts` `STORE_PAYOUT_WHEN` 하나에서 온다.
  * 💰 돈이 나가는 규칙은 하나도 안 바꾼다 — 계좌를 적는 화면만 옮겼다.
  */
+import { STORE_PAYOUT_WHEN } from '@/shared/store-payout-day'
 import { lazy, Suspense, useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import api from '@/lib/api'
@@ -79,7 +80,7 @@ export default function StoreBankPage() {
   )
 
   return (
-    <StoreStepShell step={2} seoTitle="정산 계좌" title="정산 받을 계좌를 알려 주세요" lead="매주 목요일, 지난주에 손님이 사용한 이용권 금액이 들어와요."
+    <StoreStepShell step={2} seoTitle="정산 계좌" title="정산 받을 계좌를 알려 주세요" lead={`손님이 이용권을 쓰면 ${STORE_PAYOUT_WHEN}에 들어와요.`}
       footer={<>
         <button type="button" onClick={() => void submit()} disabled={!!reason || submitting}
           className={`ur-btn ur-btn-lg ur-btn-primary w-full disabled:opacity-40${submitting ? ' ur-busy-ring !opacity-100' : ''}`}>

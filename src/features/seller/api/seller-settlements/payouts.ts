@@ -73,6 +73,7 @@ export async function getSellerPayouts(c: Context<{ Bindings: Bindings }>): Prom
         payable,                          // 아직 payout 에 안 잡힌 순수 외상
         held,                             // 그중 유보 기간이 안 지나 이번 집계에 안 잡히는 몫
         hold_days: hold.days,             // 유보 역일(0 이면 유보 없음) — 화면 문구가 이 값을 쓴다
+        voucher_paid_days: hold.voucherPaidDays, // 이용권은 결제 뒤 이만큼(역일) — 사장님 안내 문구가 쓴다
         scheduled_total: scheduledTotal,  // 집계됐고 송금 대기중
         sent_total: sentTotal,            // 송금 완료
         payouts: list,

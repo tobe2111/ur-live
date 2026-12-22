@@ -23,7 +23,6 @@ import { executeQuery, executeRun } from '@/worker/utils/database';
 import { requireAdmin } from '@/worker/middleware/auth';
 import type { Env } from '@/worker/types/env';
 import { DEFAULT_COMMISSION_RATE } from '@/shared/constants';
-import { KOREAN_NAMES, REVIEW_TEMPLATES } from './review-templates';
 
 // v30 FIX: 에러 메시지 유출 방지. 프로덕션에서는 generic 메시지만 노출,
 // 개발에서는 디버깅을 위해 원본 보존. SQL 오류/컬럼명이 클라이언트에 노출되던 문제 수정.
@@ -171,7 +170,6 @@ adminManagementRoutes.use('*', requireAdmin());
 
 // ═══════════════════════════════════════════════════════════════════════════════
 // 분리된 sub-router (TD-006 완료):
-// - 배치 122: review-templates (데이터)
 // - 배치 138: admin-coupons
 // - 배치 141: admin-side-banners
 // - 배치 143: admin-settlements
