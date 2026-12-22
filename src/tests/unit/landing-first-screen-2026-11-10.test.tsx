@@ -32,7 +32,7 @@ const KEYS = Object.keys(PATHS) as Array<keyof typeof PATHS>
 describe('① 서버 HTML', () => {
   it.each(KEYS)('%s — 클래스 전부 · 머리줄 문구 · 사진 · 제목 없음 · 로더 아래', (k) => {
     const html = buildLandingFirstScreen(PATHS[k], LOADER)
-    for (const [name, v] of Object.entries(LANDING_FS)) { if (name === 'cta' || name === 'ctaIcon') continue; expect(html, name).toContain(v) }
+    for (const [name, v] of Object.entries(LANDING_FS)) { if (name === 'cta') continue; expect(html, name).toContain(v) }
     const head = LANDING_HEAD[k]
     expect(html).toContain(head.label); for (const l of head.links) expect(html).toContain(l)
     if (head.cta) { expect(html).toContain(head.cta); expect(html).toContain(LANDING_FS.cta) } else expect(html).not.toContain(LANDING_FS.cta)
@@ -42,7 +42,7 @@ describe('① 서버 HTML', () => {
     expect(dom(html).querySelector('section')!.getAttribute('data-photo-hero')).toBe(k)
     expect(html).toContain(`<style>${LANDING_HERO_CSS}</style>`)
     expect(html).not.toContain('<h1'); expect(html).not.toContain('ur-load')
-    expect(html).toContain(logoHtml(LANDING_LOGO_SIZE, 'dark')); expect(logoHtml(LANDING_LOGO_SIZE, 'dark')).toContain('text-[#F8F7FC]'); expect(logoHtml(LANDING_LOGO_SIZE, 'dark')).not.toContain('dark:')
+    expect(html).toContain(logoHtml(LANDING_LOGO_SIZE))
     expect(html).toContain('min-height:34dvh'); expect(html.indexOf('LOADER')).toBeGreaterThan(html.indexOf('</main>'))
     const root = dom(html).querySelector('#ur-first-screen > div')!
     expect(root.getAttribute('class')).toBe(LANDING_FS.root); expect(root.firstElementChild!.tagName).toBe('HEADER')
@@ -53,34 +53,29 @@ describe('① 서버 HTML', () => {
 describe('② 페이지 소스와 글자 대조', () => {
   it.each(KEYS)('%s — 머리줄 클래스 · 사진 칸 안쪽 · 문구', (k) => {
     const P = PAGES[k]
-    for (const name of ['root', 'header', 'headerRow', 'brand', 'brandLabel', 'actions', 'navLink', 'cta', 'ctaIcon', 'main'] as const) {
+    for (const name of ['root', 'header', 'headerRow', 'brand', 'brandLabel', 'actions', 'navLink', 'cta', 'main'] as const) {
       if (k === 'partners' && name === 'cta') continue // 입점 랜딩 머리줄은 파란 버튼 모양이 다르다(서버도 안 그린다)
-      if (k === 'partners' && name === 'ctaIcon') continue
       expect(P, `${k}.${name}`).toContain(`"${LANDING_FS[name]}"`)
     }
     expect(HERO_SRC[k]).toContain(`"${LANDING_FS.heroInner}"`); expect(HERO_SRC[k]).toContain(`photo="${k}"`)
-    expect(P).toContain(`<UrDealLogo size={${LANDING_LOGO_SIZE}} forceDark />`)
+    expect(P).toContain(`<UrDealLogo size={${LANDING_LOGO_SIZE}} />`)
     const head = LANDING_HEAD[k]
     expect(P).toContain(`>${head.label}</span>`); for (const l of head.links) expect(P).toContain(`>${l}</Link>`)
     if (head.cta) expect(P).toContain(head.cta)
   })
   it('PhotoHero 는 shared LANDING_PHOTOS · 클래스 두 벌 없음', () => {
     expect(PREMIUM).toContain("import { LANDING_PHOTOS } from '@/shared/landing-photo'"); expect(PREMIUM).not.toMatch(/position: '50% 50%'/)
-    expect(PREMIUM).toContain('className={`ur-photo-hero ur-panel-ink text-white ${className}`}'); expect(PREMIUM).toContain('className="ur-photo-hero-img"')
+    expect(PREMIUM).toContain('className={`ur-photo-hero bg-warm text-ink ${className}`}'); expect(PREMIUM).toContain('className="ur-photo-hero-img"')
     expect(PREMIUM).toContain("{...({ fetchpriority: 'high' } as Record<string, string>)}")
   })
 })
 
-describe('③ 사진 칸 CSS = premium.css ① (정지 상태)', () => {
-  it('세 규칙의 값이 같다', () => {
-    expect(PREMIUM_CSS).toContain('.ur-photo-hero { position: relative; isolation: isolate; overflow: hidden; }')
-    expect(PREMIUM_CSS).toContain('position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: -2;')
-    expect(PREMIUM_CSS).toContain('transform: scale(1.08); animation: ur-kenburns')
-    expect(PREMIUM_CSS).toContain('background: linear-gradient(180deg, rgb(17 20 28 / 0.30) 0%, rgb(17 20 28 / 0.55) 45%, rgb(17 20 28 / 0.94) 100%);')
-    expect(PREMIUM_CSS).toContain('background: linear-gradient(90deg, rgb(17 20 28 / 0.92) 0%, rgb(17 20 28 / 0.72) 45%, rgb(17 20 28 / 0.25) 100%);')
-    expect(LANDING_HERO_CSS).toContain('transform:scale(1.08)}'); expect(LANDING_HERO_CSS).not.toContain('animation')
-    expect(LANDING_HERO_CSS).toContain('rgb(17 20 28 / 0.30) 0%,rgb(17 20 28 / 0.55) 45%,rgb(17 20 28 / 0.94) 100%'); expect(LANDING_HERO_CSS).toContain('rgb(17 20 28 / 0.92) 0%,rgb(17 20 28 / 0.72) 45%,rgb(17 20 28 / 0.25) 100%')
-    expect(LANDING_HERO_CSS).toContain('@media (min-width:1024px)')
+describe('③ 사진 칸 CSS = premium.css ①', () => {
+  it('같은 규칙을 글자까지 갖는다(공백만 무시)', () => {
+    const flat = (x: string) => stripComments(x).replace(/\s+/g, '').replace(/;\}/g, '}')
+    const block = PREMIUM_CSS.slice(PREMIUM_CSS.indexOf('.ur-photo-hero {'), PREMIUM_CSS.indexOf('/* ── ③'))
+    expect(block.length).toBeGreaterThan(200)
+    expect(flat(LANDING_HERO_CSS)).toBe(flat(block))
   })
 })
 
