@@ -144,7 +144,6 @@ const MyStaysPage = lazy(() => import('./pages/MyStaysPage'))
 // 🛡️ 2026-06-12 (전수조사 4차 B-1): 숙소 Toss 결제 returnUrl 경량 confirm 페이지.
 const StayCheckoutReturnPage = lazy(() => import('./pages/StayCheckoutReturnPage'))
 // 🛡️ 2026-05-18: 인플루언서 referral 대시보드.
-const InfluencerDashboardPage = lazy(() => import('./pages/InfluencerDashboardPage'))
 // 🛡️ 2026-05-15: PC 랜딩 (자영업자/인플루언서/에이전시 영업)
 const InfluencerOfferAcceptPage = lazy(() => import('./pages/InfluencerOfferAcceptPage')); const InfluencerJoinPage = lazy(() => import('./pages/InfluencerJoinPage')) // 🔑 2026-09-19 협업 코드 착지
 const InterestListPage = lazy(() => import('./pages/InterestListPage'))
@@ -157,7 +156,6 @@ const MyOrdersPage = lazy(() => import('./pages/MyOrdersPage'))
 const MyCouponsPage = lazy(() => import('./pages/MyCouponsPage'))
 const MyReviewsPage = lazy(() => import('./pages/MyReviewsPage'))
 const ReferralIndexPage = lazy(() => import('./pages/ReferralIndexPage'))
-const MyCommissionsPage = lazy(() => import('./pages/MyCommissionsPage'))
 const MyAppointmentsPage = lazy(() => import('./pages/MyAppointmentsPage'))
 const MyGroupBuysPage = lazy(() => import('./pages/MyGroupBuysPage'))
 const ProductDetailPage = lazyPage(() => import('./pages/ProductDetailPage')); registerBootPage('product', ProductDetailPage.load)
@@ -657,7 +655,8 @@ function AppContent() {
             <Route path="/stays/checkout-return" element={<ProtectedRoute requireUser><StayCheckoutReturnPage /></ProtectedRoute>} />
             <Route path="/stays/:id" element={<StayDetailPage />} />
             <Route path="/my-stays" element={<MyStaysPage />} />
-            <Route path="/influencer/dashboard" element={<InfluencerDashboardPage />} />
+            {/* 🧹 2026-12-22 소개비로 버는 사람의 화면은 정산 하나 — 끝난 추천 적립을 약속하던 대시보드와 겹치던 화면은 이리로. */}
+            <Route path="/influencer/dashboard" element={<Navigate to="/influencer/settlement" replace />} />
             {/* 🛡️ 2026-05-15: B2B 랜딩 — PC 풀 너비, 영업/모집용. ⚠️ 2026-07-29: `/influencer` 가 중복 등록돼 이 랜딩이 두 달간 도달 불가였다(대시보드가 선점) → 대시보드를 /influencer/dashboard 로 이사. 가드: check-duplicate-routes */}
             {/* 🗑️ 2026-09-16 (대표 "지워줘") — 랜딩은 `/partners` 하나다. 앱 안 이동용 폴백(서버는 301). */}
             <Route path="/business" element={<Navigate to="/partners" replace />} />
@@ -858,7 +857,7 @@ function AppContent() {
               </ProtectedRoute>
             } />
             <Route path="/referral" element={<ReferralIndexPage />} />
-            <Route path="/my-commissions" element={<MyCommissionsPage />} />
+            <Route path="/my-commissions" element={<Navigate to="/influencer/settlement" replace />} />
             <Route path="/my-appointments" element={<MyAppointmentsPage />} />
             <Route path="/account/settings" element={
               <ProtectedRoute requireUser>

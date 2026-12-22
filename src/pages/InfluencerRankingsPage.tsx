@@ -1,132 +1,81 @@
 /**
- * 🛡️ 2026-05-16: 지역별 소개 성과 ranking 공개 페이지.
+ * 🏅 소개 순위 (`/influencer/rankings`) — 로그인 없이 보이는 공개 화면.
  *
- * 누구나 조회 가능. 인플이 본인 ranking 캡쳐 → SNS 공유 = 자연 마케팅.
- * 익명화: 인플이 본인 settlement 페이지에서 ranking_public OFF 가능.
+ * 이름은 소개자 프로필을 **직접 공개**하고 정산 정보에서 순위 공개를 끄지 않은 사람만 나온다. 받은 금액은 누구 것도 안 보인다.
+ * 🧹 2026-12-22: 종전엔 이름 자리에 **회원 번호**가, 옆에는 그 사람이 받은 금액이 로그인 없이 보였다. 그라디언트 머리줄 · 메달
+ *   이모지 · 지역 탭 11개(라이브 데이터 0)도 걷고, 지역·기간을 고르는 칸 둘만 남겼다.
  */
-
 import { useState } from 'react'
+import { Link } from 'react-router-dom'
 import { useApiQuery } from '@/hooks/queries/useApiQuery'
 import SEO from '@/components/SEO'
 import { CONSUMER_SURFACE_SEO } from '@/shared/seo/consumer-surfaces'
-import { Trophy, Award } from 'lucide-react'
 import { Select } from '@/components/ui/select'
+import SubPageHeader, { SUB_PAGE_CLS } from '@/components/ui/sub-page-header'
+import { ListLoadError } from '@/components/ui/list-load-error'
+import BrandLoader from '@/components/brand/BrandLoader'
+import { formatNumber } from '@/utils/format'
 
-interface Ranked {
-  rank: number
-  influencer_id: string | null
-  display_name: string
-  attribution_count: number
-  total_commission: number
-  seller_count: number
-  product_count: number
-}
+interface Ranked { rank: number; handle: string | null; display_name: string; attribution_count: number; seller_count: number }
 
 const REGIONS = [
   { key: 'all', label: '전국' },
   { key: 'seoul', label: '서울' },
-  { key: 'gangnam', label: '강남구' },
-  { key: 'seocho', label: '서초구' },
-  { key: 'mapo', label: '마포구' },
-  { key: 'songpa', label: '송파구' },
-  { key: 'jongno', label: '종로구' },
-  { key: 'busan', label: '부산' },
-  { key: 'incheon', label: '인천' },
-  { key: 'daegu', label: '대구' },
   { key: 'gyeonggi', label: '경기' },
+  { key: 'incheon', label: '인천' },
+  { key: 'busan', label: '부산' },
+  { key: 'daegu', label: '대구' },
 ] as const
+
+const selectCls = 'h-11 w-full rounded-xl bg-wash px-3 text-[15px] text-gray-900 dark:text-white'
 
 export default function InfluencerRankingsPage() {
   const [region, setRegion] = useState('all')
   const [period, setPeriod] = useState<'month' | 'all'>('month')
-  const [metric, setMetric] = useState<'commission' | 'count'>('commission')
 
-  // 🛡️ 2026-05-31: 수동 fetch → useApiQuery (RQ). region/period/metric 변경 시 재조회 + 캐시.
-  const { data: list = [], isLoading: loading } = useApiQuery<Ranked[]>(
-    ['influencer-rankings', region, period, metric],
+  const { data: list = [], isLoading, isError, refetch } = useApiQuery<Ranked[]>(
+    ['influencer-rankings', region, period],
     '/api/influencer-rankings',
-    { params: { region, period, metric }, select: (raw) => ((raw as { success?: boolean; data?: Ranked[] })?.success ? ((raw as { data: Ranked[] }).data || []) : []) },
+    { params: { region, period }, select: (raw) => ((raw as { success?: boolean; data?: Ranked[] })?.success ? ((raw as { data: Ranked[] }).data || []) : []) },
   )
 
   return (
-    <div className="min-h-screen bg-gray-50 dark:bg-[#1D1F29] pb-20">
+    <div className={`${SUB_PAGE_CLS} pb-20`}>
       <SEO title={CONSUMER_SURFACE_SEO['/influencer/rankings'].title} description={CONSUMER_SURFACE_SEO['/influencer/rankings'].description} url="/influencer/rankings" />
+      <SubPageHeader title="소개 순위" fallback="/influencer" />
 
-      <header className="sticky top-0 z-30 bg-gradient-to-r from-gray-700 to-gray-800 text-white px-4 py-4">
-        <div className="flex items-center gap-2">
-          <Trophy className="w-6 h-6" />
-          <h1 className="text-[16px] font-semibold">이 달의 소개 랭킹</h1>
-        </div>
-        <p className="text-[12px] opacity-90 mt-1">지역별 매출 Top — 매월 1일 리셋</p>
-      </header>
-
-      <main className="ur-content-narrow mx-auto px-5 py-4 space-y-3">
-        {/* 지역 탭 */}
-        <div className="flex gap-2 overflow-x-auto pb-1 scrollbar-hide -mx-4 px-4">
-          {REGIONS.map((r) => (
-            <button
-              key={r.key}
-              onClick={() => setRegion(r.key)}
-              className={`px-3 py-2 rounded-full text-[12px] font-medium whitespace-nowrap ${
-                region === r.key ? 'bg-brand text-white' : 'bg-white dark:bg-[#11141C] text-gray-700 dark:text-gray-200 border border-gray-200'
-              }`}
-            >
-              {r.label}
-            </button>
-          ))}
-        </div>
-
-        {/* 기간 / 기준 */}
-        <div className="flex gap-2">
-          <Select value={period} onChange={(e) => setPeriod(e.target.value as 'month' | 'all')}
-            className="flex-1 px-3 py-2 border border-line rounded-lg text-[12px] bg-surface">
+      <main className="ur-content-narrow mx-auto pt-2">
+        <div className="grid grid-cols-2 gap-2 px-4">
+          <Select value={region} onChange={(e) => setRegion(e.target.value)} aria-label="지역" className={selectCls}>
+            {REGIONS.map((r) => <option key={r.key} value={r.key}>{r.label}</option>)}
+          </Select>
+          <Select value={period} onChange={(e) => setPeriod(e.target.value as 'month' | 'all')} aria-label="기간" className={selectCls}>
             <option value="month">이번 달</option>
-            <option value="all">누적</option>
-          </Select>
-          <Select value={metric} onChange={(e) => setMetric(e.target.value as 'commission' | 'count')}
-            className="flex-1 px-3 py-2 border border-line rounded-lg text-[12px] bg-surface">
-            <option value="commission">매출 commission</option>
-            <option value="count">referral 건수</option>
+            <option value="all">전체 기간</option>
           </Select>
         </div>
 
-        {/* 랭킹 리스트 */}
-        <div className="rounded-2xl overflow-hidden">
-          {loading ? (
-            <p className="text-[15px] text-gray-500 dark:text-gray-400 text-center py-10">로딩 중...</p>
-          ) : list.length === 0 ? (
-            <p className="text-[15px] text-gray-400 text-center py-10">아직 랭킹 데이터가 없습니다</p>
-          ) : (
-            <ul>
-              {list.map((r) => {
-                const isTop3 = r.rank <= 3
-                const medal = r.rank === 1 ? '🥇' : r.rank === 2 ? '🥈' : r.rank === 3 ? '🥉' : null
-                return (
-                  <li key={r.rank} className={`flex items-center gap-3 px-4 py-3 border-b border-gray-100 dark:border-[#2C2F35] last:border-0 ${isTop3 ? 'bg-amber-50' : ''}`}>
-                    <span className={`w-8 text-center font-bold ${isTop3 ? 'text-amber-600' : 'text-gray-400'}`}>
-                      {medal || r.rank}
-                    </span>
-                    <div className="flex-1 min-w-0">
-                      <p className="text-[15px] font-bold text-gray-900 dark:text-white truncate">{r.display_name}</p>
-                      <p className="text-[12px] text-gray-500 dark:text-gray-400">{r.seller_count}개 매장 · {r.attribution_count}건</p>
-                    </div>
-                    <div className="text-right">
-                      {metric === 'commission' ? (
-                        <p className="text-[15px] font-bold text-brand-text">{r.total_commission.toLocaleString()}원</p>
-                      ) : (
-                        <p className="text-[15px] font-bold text-blue-600">{r.attribution_count}건</p>
-                      )}
-                    </div>
-                  </li>
-                )
-              })}
-            </ul>
-          )}
-        </div>
-
-        <p className="text-[12px] text-gray-400 text-center pt-2">
-          📢 본인 ID 노출 원치 않으면 <a href="/influencer/settlement" className="underline">정산 설정</a> 에서 비공개 가능
-        </p>
+        {isLoading ? (
+          <div className="py-20"><BrandLoader /></div>
+        ) : isError ? (
+          <ListLoadError className="py-20" onRetry={() => { void refetch() }} />
+        ) : list.length === 0 ? (
+          <p className="py-20 text-center text-[13px] text-gray-500 dark:text-gray-400">아직 순위가 없어요</p>
+        ) : (
+          <ol className="mt-3">
+            {list.map((r) => {
+              const row = (
+                <>
+                  <span className={`w-6 shrink-0 text-[15px] font-bold tabular-nums ${r.rank === 1 ? 'text-brand-text' : 'text-gray-500 dark:text-gray-400'}`}>{r.rank}</span>
+                  <span className={`min-w-0 flex-1 truncate text-[15px] font-medium ${r.handle ? 'text-gray-900 dark:text-white' : 'text-gray-500 dark:text-gray-400'}`}>{r.display_name}</span>
+                  <span className="shrink-0 text-[13px] tabular-nums text-gray-500 dark:text-gray-400">매장 {formatNumber(r.seller_count)}곳 · {formatNumber(r.attribution_count)}건</span>
+                </>
+              )
+              const cls = 'flex min-h-[56px] items-center gap-3 border-b border-rule px-4 py-2'
+              return <li key={r.rank}>{r.handle ? <Link to={`/u/${r.handle}`} className={cls}>{row}</Link> : <div className={cls}>{row}</div>}</li>
+            })}
+          </ol>
+        )}
       </main>
     </div>
   )

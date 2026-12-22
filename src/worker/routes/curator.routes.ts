@@ -799,7 +799,7 @@ curatorRoutes.get('/me/dashboard', requireUser(), async (c) => {
     //   handle NULL 인 사용자도 자동 생성 → /host/new fall through 영구 차단.
     //   user.name 기반 slug → 충돌 시 user2/3..99 → random hex.
     // 🏁 2026-06-11: meRow/linkedSeller/통계 6종 — 전부 userId 만 의존 → 한 번에 병렬 (3 RTT → 1 RTT).
-    const [meRow0, linkedSeller0, earnings30, pending30, clicks30, purchases30, topPinsR, dailyR, recentR, emailSeller0] = await Promise.all([
+    const [meRow0, linkedSeller0, earnings30, pending30, clicks30, purchases30, topPinsR, deal30, dailyR, recentR, emailSeller0] = await Promise.all([
       DB.prepare('SELECT handle, name FROM users WHERE id = ? LIMIT 1')
         .bind(userId).first<{ handle: string | null; name: string | null }>().catch(() => null),
       DB.prepare(`SELECT s.id, s.username FROM sellers s WHERE ${OWNED_STORE_WHERE_SQL} LIMIT 1`).bind(userId, userId, userId).first<{ id: number; username: string }>() // 🛍️ 위와 같은 규칙
@@ -831,6 +831,12 @@ curatorRoutes.get('/me/dashboard', requireUser(), async (c) => {
          FROM product_pins pp JOIN products p ON p.id = pp.product_id
          WHERE pp.user_id = ? ORDER BY pp.click_count DESC LIMIT 3`,
       ).bind(userId).all().catch(() => ({ results: [] as any[] })),
+      // 🤝 2026-12-22 매장과 맺은 협업으로 번 소개비 — 장부가 다르다(`influencer_attributions`). 위 담기 적립은 2026-08-22 에
+      //   끝난 제도라 늘 0 이고, 그것만 세면 실제로 소개비를 번 사람의 유어샵 관리에 '소개비 0원' 이 뜬다.
+      DB.prepare(
+        `SELECT COUNT(*) AS cnt, COALESCE(SUM(commission_amount), 0) AS total FROM influencer_attributions
+         WHERE influencer_id = ? AND status != 'clawed_back' AND created_at >= datetime('now', '-30 days')`,
+      ).bind(String(userId)).first<{ cnt: number; total: number }>().catch(() => null),
       DB.prepare(
         `SELECT date(created_at) AS date, COALESCE(SUM(commission), 0) AS amount
          FROM affiliate_earnings WHERE referrer_id = ? AND created_at >= datetime('now', '-30 days')
@@ -894,6 +900,8 @@ curatorRoutes.get('/me/dashboard', requireUser(), async (c) => {
           ? Math.round(((purchases30?.cnt ?? 0) / (clicks30!.uniq)) * 1000) / 10
           : 0,
         purchases_30d: purchases30?.cnt ?? 0,
+        deal_orders_30d: deal30?.cnt ?? 0,
+        deal_earnings_30d: deal30?.total ?? 0,
         top_pins: topPinsR.results ?? [],
         earnings_daily_30d: dailyR.results ?? [],
         // 원천별 수익 내역 (상품명 + 커미션 + 주문액 + 일시)

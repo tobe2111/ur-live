@@ -40,7 +40,7 @@ const GOOGLE_FORM_URL = ''
 
 const STEPS = [
   { icon: UserPlus, t: '가입', d: '카카오 로그인 1분이면 내 유어샵이 자동으로 생겨요' },
-  { icon: MousePointerClick, t: '딜 선택', d: '동네 맛집·뷰티 딜 중 소개하고 싶은 걸 내 유어샵에 담아요' },
+  { icon: MousePointerClick, t: '매장 선택', d: '소개하고 싶은 매장에 소개비를 요청하면 사장님이 비율을 정해 제안해요' },
   { icon: Share2, t: '링크 공유', d: '인스타·블로그·카톡에 내 링크 하나만 올리면 끝' },
 ]
 
@@ -48,7 +48,7 @@ const STEPS = [
 const STAIR = ['', 'lg:ml-[14%]', 'lg:ml-[28%]']
 
 const TERMS = [
-  '소개비율은 딜마다 표시되니 고르기 전에 미리 확인하세요',
+  '소개비는 협업을 맺은 매장의 이용권에만 붙고, 비율은 수락하기 전에 보여요',
   '손님이 환불하면 적립도 자동 회수됩니다 (원장 기준)',
   '적립금은 정산 계좌로 출금 (사업소득 원천징수 후 지급)',
 ]
@@ -91,7 +91,7 @@ export default function CreatorsPage() {
               <Line i={1}>동네 맛집을 소개하세요</Line>
             </h1>
             <p style={loadDelay(320)} className="ur-load mt-8 lg:mt-8 text-[15px] lg:text-[16px] leading-[1.7] text-white/80 max-w-[26em]">
-              내 링크로 팔리면 소개비가 쌓입니다. 팔로워 수는 상관없어요.
+              매장과 협업을 맺고 내 링크로 팔면 소개비를 받습니다. 팔로워 수는 상관없어요.
             </p>
 
             <div style={loadDelay(460)} className="ur-load mt-12 lg:mt-12 flex flex-col sm:flex-row gap-3 max-w-[32rem]">

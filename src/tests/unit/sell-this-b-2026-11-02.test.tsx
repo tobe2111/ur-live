@@ -6,7 +6,7 @@
  * *"매장에 알리지만, 인플루언서마다 또 수수료율을 별도로 조정할 수 있나?"*(→ 이미 매장 × 사람마다 따로다)
  *
  * 고정하는 것:
- *   ① 줄 오른쪽 값 — 약정 있음 `딜 N%` · 약정 없음 `수수료 없음` · 로그아웃이면 **묻지도 않고** 안 그린다(옛 배너의 401 수리 승계)
+ *   ① 줄 오른쪽 값 — 약정 있음 `소개비 N%` · 약정 없음 `소개비 없음` · 로그아웃이면 **묻지도 않고** 안 그린다(옛 배너의 401 수리 승계)
  *   ② 따로 뜨던 배너(`ShareRewardBanner`)는 없다 — 같은 % 를 두 곳에서 말하지 않는다
  *   ③ 창의 조건 문구가 사실과 같다 — 24시간 · 사용하면 확정 · 딜 또는 현금
  *   ④ 약정이 없으면 [사장님께 수수료 요청] → `POST /api/seeding/deal-request/:id`
@@ -56,14 +56,14 @@ describe('① 줄 오른쪽 값', () => {
     mockApi({ active: true, commission_pct: 10 })
     render(<MemoryRouter><SellThisCard productId={2919} sellerId={26} /></MemoryRouter>)
     expect(get).toHaveBeenCalledWith('/api/influencer-settlement/deal-for-seller/26?product_id=2919')
-    await waitFor(() => expect(screen.getByText('딜 10%')).toBeTruthy())
+    await waitFor(() => expect(screen.getByText('소개비 10%')).toBeTruthy())
   })
 
   it('약정이 없으면 `수수료 없음`(0 으로 위장하지 않는다)', async () => {
     localStorage.setItem('user_id', '3')
     mockApi({ active: false })
     render(<MemoryRouter><SellThisCard productId={2919} sellerId={26} /></MemoryRouter>)
-    await waitFor(() => expect(screen.getByText('수수료 없음')).toBeTruthy())
+    await waitFor(() => expect(screen.getByText('소개비 없음')).toBeTruthy())
   })
 
   it('주인 본인에게는 안 그린다', () => {
@@ -97,14 +97,14 @@ describe('③④ 창', () => {
   it('약정이 없으면 [사장님께 수수료 요청] 이 서버로 간다', async () => {
     post.mockResolvedValue({ data: { success: true, data: { already: false } } })
     render(<MemoryRouter><SellThisSheet productId={2919} sellerId={26} deal={0} offer={{ enabled: false }} applyOnOpen={false} onClose={() => {}} /></MemoryRouter>)
-    fireEvent.click(screen.getByText('사장님께 수수료 요청'))
+    fireEvent.click(screen.getByText('사장님께 소개비 요청'))
     await waitFor(() => expect(post).toHaveBeenCalledWith('/api/seeding/deal-request/2919'))
     await waitFor(() => expect(screen.getByText('요청을 보냈어요')).toBeTruthy())
   })
 
   it('약정이 있으면 수수료 요청 버튼이 없다', () => {
     render(<MemoryRouter><SellThisSheet productId={2919} sellerId={26} deal={10} offer={{ enabled: false }} applyOnOpen={false} onClose={() => {}} /></MemoryRouter>)
-    expect(screen.queryByText('사장님께 수수료 요청')).toBeNull()
+    expect(screen.queryByText('사장님께 소개비 요청')).toBeNull()
   })
 
   it('체험단이 꺼져 있으면 (?) 를 눌러야 이유가 펼쳐진다', () => {

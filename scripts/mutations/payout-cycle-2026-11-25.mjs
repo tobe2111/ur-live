@@ -39,8 +39,8 @@ export default [
   {
     name: '[payout-cycle] 정산 화면의 훅이 조기 반환 밑으로 내려간다',
     file: 'src/pages/InfluencerSettlementPage.tsx',
-    find: "  const back = useSafeBack('/u/me/manage')\n\n  if (loading) return <BrandLoader fullScreen />",
-    replace: "  if (loading) return <BrandLoader fullScreen />\n  const back = useSafeBack('/u/me/manage')\n",
+    find: "  if (loading) return <BrandLoader fullScreen />",
+    replace: "  if (loading) return <BrandLoader fullScreen />\n  const [lateHook] = useState(0); void lateHook",
     test: S,
     why: '데이터가 도착하는 순간 화면이 통째로 떨어진다(Rendered more hooks).',
   },

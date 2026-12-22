@@ -54,7 +54,7 @@ export default function UMeRedirectPage() {
         }
         // 🛡️ 2026-05-27 (큐레이터 모델 영구): dashboard endpoint 가 handle 자동 생성 → 여기 도달 거의 X.
         //   🏁 2026-06-17 (HOSTING_HIDDEN): generation 실패 폴백을 /host/new → /creator(콘솔)로. 핀은 상품에서 추가.
-        navigate('/creator', { replace: true })
+        navigate('/influencer/settlement', { replace: true })
       } catch (err: any) {
         if (err?.response?.status === 401) {
           navigate('/login?returnUrl=' + encodeURIComponent('/u/me'), { replace: true })
@@ -62,7 +62,7 @@ export default function UMeRedirectPage() {
           // localStorage fallback
           const cached = (() => { try { return localStorage.getItem('user_handle') } catch { return null } })()
           if (cached) navigate(`/u/${cached}`, { replace: true })
-          else navigate('/creator', { replace: true })  // 🏁 2026-06-17 (HOSTING_HIDDEN): /host/new → /creator
+          else navigate('/influencer/settlement', { replace: true })
         }
       }
     })()
