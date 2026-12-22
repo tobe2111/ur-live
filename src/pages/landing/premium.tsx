@@ -43,7 +43,7 @@ export function PhotoHero({ photo, className = '', children }: {
 /** ③ 화면 하나 — 영상이 있으면 영상(포스터 먼저), 없으면 캡처. */
 export type DeviceScreen = { shot: string; video?: string; alt: string; tag: string }
 
-function Device({ screen, className = '' }: { screen: DeviceScreen; className?: string }) {
+function Device({ screen }: { screen: DeviceScreen }) {
   const ref = useRef<HTMLVideoElement | null>(null)
   // 영상은 화면에 들어왔을 때만 재생한다(안 보이는 동안 배터리·데이터를 쓰지 않는다). 동작 줄이기면 포스터만.
   useEffect(() => {
@@ -57,7 +57,7 @@ function Device({ screen, className = '' }: { screen: DeviceScreen; className?: 
     return () => io.disconnect()
   }, [])
   return (
-    <div className={`ur-device ${className}`}>
+    <div className="ur-device">
       <div className="ur-device-screen">
         {screen.video ? (
           <video ref={ref} src={screen.video} poster={screen.shot} muted loop playsInline preload="none"
@@ -77,12 +77,12 @@ export function DeviceStage({ back, front, className = '' }: {
   className?: string
 }) {
   return (
-    <div className={`ur-device-stage relative h-[420px] sm:h-[520px] lg:h-[620px] ${className}`}>
+    <div className={`relative h-[420px] sm:h-[520px] lg:h-[620px] ${className}`}>
       <div className="absolute left-[4%] top-[8%] w-[43%] max-w-[16.5rem]">
-        <Device screen={back} className="ur-device-back" />
+        <Device screen={back} />
       </div>
       <div className="absolute right-[4%] top-0 z-[2] w-[43%] max-w-[16.5rem]">
-        <Device screen={front} className="ur-device-front" />
+        <Device screen={front} />
       </div>
     </div>
   )
