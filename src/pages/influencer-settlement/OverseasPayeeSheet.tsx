@@ -76,7 +76,7 @@ export default function OverseasPayeeSheet({ status, onClose, onChanged }: { sta
         </div>
       }
     >
-      <div className="space-y-5 pb-2">
+      <div className="space-y-5 px-5 pb-5">
         <p className="text-[13px] leading-[1.6] text-gray-500 dark:text-gray-400">
           해외에 살면 여기서 받는 곳을 등록해 주세요. 매달 정산일에 유어딜이 해외송금으로 보내요.
           {typeof status?.withholding_pct === 'number' && ` 한국 세법에 따라 ${status.withholding_pct}%를 떼고 보낼 수 있어요.`} 암호화해서 보관해요.

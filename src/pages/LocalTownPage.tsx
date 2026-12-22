@@ -38,7 +38,7 @@ interface TownProduct {
 }
 
 interface TownFcfs extends TownProduct {
-  fcfs?: { spots: number; appliedDisplay: number; deadline: string | null }
+  fcfs?: { spots: number; appliedDisplay: number; deadline: string | null; alert?: boolean }
 }
 
 export default function LocalTownPage() {
@@ -67,7 +67,7 @@ export default function LocalTownPage() {
       })
       .catch(() => { if (alive) setDeals([]) })
     api.get(`/api/fcfs/active?region=${code}`)
-      .then(r => { if (alive) setFcfs(Array.isArray(r.data?.data) ? r.data.data : []) })
+      .then(r => { if (alive) /* 🔔 오픈 알림 상품은 모집이 아니다 — '체험단 모집' 에 섞지 않는다 */ setFcfs(Array.isArray(r.data?.data) ? (r.data.data as TownFcfs[]).filter((p) => !p.fcfs?.alert) : []) })
       .catch(() => { if (alive) setFcfs([]) })
     return () => { alive = false }
   }, [code])

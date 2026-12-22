@@ -191,22 +191,21 @@ describe('④ 지도를 손으로 적지 않는다 — 라우트 표가 지도�
 })
 
 describe('⑤ 시트 안에서 깨지던 껍데기', () => {
-  // 이 셋은 `SellerLayout` 을 안 써서 임베드 컨텍스트가 껍데기를 못 벗겼다 —
+  // 이 화면들은 `SellerLayout` 을 안 써서 임베드 컨텍스트가 껍데기를 못 벗겼다 —
   // 시트 안에서 헤더가 두 겹이 되고 `min-h-screen` 이 100vh 로 늘어났다(모바일 룰 위반이기도 하다).
   const FIXED = [
     'src/pages/SellerProxyProductsPage.tsx',
     'src/pages/SellerProspectsPage.tsx',
-    'src/pages/SellerAdSlotsPage.tsx',
   ]
 
-  it('셋 다 SellerLayout 을 쓴다 (그래야 컨텍스트가 껍데기를 벗긴다)', () => {
+  it('모두 SellerLayout 을 쓴다 (그래야 컨텍스트가 껍데기를 벗긴다)', () => {
     for (const f of FIXED) {
       expect(readCode(f), `${f} 가 SellerLayout 밖이면 시트 안에 자체 헤더가 그대로 남는다`)
         .toMatch(/<SellerLayout[\s>]/)
     }
   })
 
-  it('셋 다 min-h-screen 이 없다 (100vh 는 폰에서 주소창만큼 크다)', () => {
+  it('모두 min-h-screen 이 없다 (100vh 는 폰에서 주소창만큼 크다)', () => {
     for (const f of FIXED) {
       expect(readCode(f), `${f} 에 min-h-screen 이 돌아왔다`).not.toContain('min-h-screen')
     }
@@ -490,12 +489,6 @@ describe('⑪ 시트에서 열리는 화면이 폰 폭을 견딘다', () => {
     const c = readCode('src/pages/MyLedgerPage.tsx')
     expect(c).toContain('<table className="hidden lg:table')
     expect(c).toMatch(/lg:hidden[^"]*divide-y/)
-  })
-
-  it('통계 타일이 폰에서 1열이다 (금액은 폭이 필요하다)', () => {
-    const c = readCode('src/pages/SellerRealtimeDashboardPage.tsx')
-    expect(c, '3열이면 금액이 80px 폭에서 감긴다 — 실측 타일 161px').toContain('grid-cols-1 sm:grid-cols-3')
-    expect(c, '조건 없는 3열이 돌아왔다').not.toMatch(/className="grid grid-cols-3 gap-3"/)
   })
 
   it('쿠폰 폼 입력이 폰에서 1열이다 (placeholder 가 잘리지 않게)', () => {

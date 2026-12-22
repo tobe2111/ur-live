@@ -25,8 +25,9 @@ import { dbKey } from '@/worker/utils/d1-read-replica'
  *  more_href 가 `/group-buy` 였는데 그 경로는 **라우트가 아니라 홈으로 가는 별칭**(`<Navigate to="/">`
  *  + 서버 301)이다 — 클릭하면 홈이 통째로 리마운트되며 옛 프레임이 플래시한 뒤 제자리로 돌아오는
  *  죽은 버튼이었다. `/?sort=popular`(홈 인기순 그리드 — 쿼리 전용 이동이라 리마운트 0)로 교체.
+ *  v3 (2026-12-22): 부제 '많이 팔린 순으로 모았어요' 를 바꿨다. 실제 판매가 아직 적어 사실이 아니었다.
  *  기존 행도 값이 정확히 `/group-buy` 면 아래 heal 이 고쳐 준다(별칭은 어떤 의도로도 옳을 수 없는 값). */
-export const SECTION_SEED_VERSION = 2
+export const SECTION_SEED_VERSION = 3
 
 interface SeedSection {
   title: string
@@ -47,7 +48,7 @@ interface SeedSection {
 export const HOME_SECTION_SEED: SeedSection[] = [
   {
     title: '지금 인기 이용권',
-    subtitle: '많이 팔린 순으로 모았어요',
+    subtitle: '동네 가게 이용권을 모았어요',
     source: 'popular',
     source_value: null,
     limit_count: SECTION_DEFAULT_LIMIT,
@@ -99,6 +100,10 @@ export async function maybeSeedHomeSections(env: Env): Promise<void> {
     await DB.prepare(
       `UPDATE homepage_sections SET more_href = '/?sort=popular' WHERE more_href = '/group-buy'`
     ).run().catch(() => {})
+
+    await DB.prepare(
+      `UPDATE homepage_sections SET subtitle = ? WHERE subtitle = '많이 팔린 순으로 모았어요'`
+    ).bind(HOME_SECTION_SEED[0].subtitle).run().catch(() => {})
 
     for (const s of HOME_SECTION_SEED) {
       if (existing.has(s.title)) continue

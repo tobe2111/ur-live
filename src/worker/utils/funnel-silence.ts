@@ -12,6 +12,7 @@ import type { D1Database } from '@cloudflare/workers-types'
 /** [앞 단계, 다음 단계, 앞 단계 최소 건수, 사람이 읽는 이름] — 앞이 이만큼 있는데 뒤가 0 이면 의심. */
 export const FUNNEL_CHAINS: ReadonlyArray<readonly [string, string, number, string]> = [
   ['login_wall_shown', 'login_succeeded', 10, '로그인 성공'],
+  ['product_viewed', 'buy_clicked', 50, '구매 누름'],
   ['checkout_started', 'payment_succeeded', 5, '결제 성공'],
   ['creator_content_shown', 'creator_content_opened', 30, '다녀온 사람들 열기'],
 ]

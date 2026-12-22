@@ -76,10 +76,10 @@ export default function SellerPromoSpendPage() {
   // affiliate_earnings status 라벨 (pending/holding/granted/refunded — affiliate-credit.ts)
   function statusLabel(status: string | null): string {
     const s = status || 'pending'
-    if (s === 'pending') return t('seller.promoSpend.statusPending', { defaultValue: '적립 대기' })
+    if (s === 'pending') return t('seller.promoSpend.statusPending', { defaultValue: '지급 대기' })
     if (s === 'holding') return t('seller.promoSpend.statusHolding', { defaultValue: '보류' })
-    if (s === 'granted') return t('seller.promoSpend.statusGranted', { defaultValue: '적립 확정' })
-    if (s === 'refunded') return t('seller.promoSpend.statusRefunded', { defaultValue: '환불 역전' })
+    if (s === 'granted') return t('seller.promoSpend.statusGranted', { defaultValue: '지급 확정' })
+    if (s === 'refunded') return t('seller.promoSpend.statusRefunded', { defaultValue: '환불로 취소' })
     return s
   }
   function statusCls(status: string | null): string {
@@ -96,7 +96,7 @@ export default function SellerPromoSpendPage() {
   }
 
   const pageTitle = ownerFunded
-    ? t('seller.promoSpend.titleOwner', { defaultValue: '매장 promo 지출' })
+    ? t('seller.promoSpend.titleOwner', { defaultValue: '소개비 내역' })
     : t('seller.promoSpend.titlePlatform', { defaultValue: '소개비 내역' })
 
   return (
@@ -105,10 +105,10 @@ export default function SellerPromoSpendPage() {
         <DashboardPageHeader
           title={
             ownerFunded
-              ? `${t('seller.promoSpend.titleOwner', { defaultValue: '매장 promo 지출' })} (${t('seller.promoSpend.ownerNote', { defaultValue: '매장 95% 안 재원 — 유어딜 5% 무관' })})`
+              ? `${t('seller.promoSpend.titleOwner', { defaultValue: '소개비 내역' })} (${t('seller.promoSpend.ownerNote', { defaultValue: '가게가 내는 소개비' })})`
               : t('seller.promoSpend.titlePlatform', { defaultValue: '소개비 내역' })
           }
-          subtitle={t('seller.promoSpend.subtitle', { defaultValue: '누구에게 얼마·어느 딜 — 위임과 무관하게 항상 조회할 수 있습니다' })}
+          subtitle={t('seller.promoSpend.subtitle', { defaultValue: '누구에게, 어떤 이용권으로, 얼마가 나갔는지 보여요' })}
           icon={<Receipt className="h-5 w-5" />}
         />
 
@@ -116,17 +116,17 @@ export default function SellerPromoSpendPage() {
         {ownerFunded ? (
           <div className="rounded-[var(--dash-radius,16px)] border border-rule bg-white px-4 py-3">
             <p className="text-xs font-bold text-tone-ok">
-              {t('seller.promoSpend.ownerBanner', { defaultValue: '이 지출은 매장 promo 재원(매장 95% 안)에서 나갑니다 — 유어딜 5% 와 무관합니다.' })}
+              {t('seller.promoSpend.ownerBanner', { defaultValue: '이 소개비는 가게 매출에서 나가요. 유어딜 수수료와는 따로예요.' })}
             </p>
             <p className="mt-1 text-[11px] text-tone-ok">
-              {t('seller.promoSpend.ledgerDebit', { defaultValue: '원장 promo 차감 합계' })}:{' '}
+              {t('seller.promoSpend.ledgerDebit', { defaultValue: '매출에서 나간 합계' })}:{' '}
               <strong>{formatWon(data?.funding?.ledger_debit_sum)}</strong>
             </p>
           </div>
         ) : (
           <div className="rounded-[var(--dash-radius,16px)] border border-gray-200 bg-gray-50 px-4 py-3">
             <p className="text-xs leading-relaxed text-gray-600">
-              {t('seller.promoSpend.platformNotice', { defaultValue: '현재는 플랫폼 부담 구조(재원 전환 전)입니다 — 8월 전환 후 매장 promo 재원으로 표시됩니다.' })}
+              {t('seller.promoSpend.platformNotice', { defaultValue: '지금까지의 소개비는 유어딜이 냈어요.' })}
             </p>
           </div>
         )}
@@ -135,7 +135,7 @@ export default function SellerPromoSpendPage() {
         <div className="flex items-start gap-2.5 rounded-[var(--dash-radius,16px)] border border-rule bg-white px-4 py-3">
           <Eye className="mt-0.5 h-4 w-4 shrink-0 text-gray-700" />
           <p className="text-[11px] leading-relaxed text-gray-700">
-            {t('seller.promoSpend.transparencyNote', { defaultValue: '이 내역은 위임 모드와 무관하게 항상 조회할 수 있습니다 (투명성 원칙 — 완전위임형이어도).' })}
+            {t('seller.promoSpend.transparencyNote', { defaultValue: '운영을 맡겨도 이 내역은 언제나 볼 수 있어요.' })}
           </p>
         </div>
 
@@ -175,7 +175,7 @@ export default function SellerPromoSpendPage() {
         ) : q.isError ? (
           <div className="rounded-[var(--dash-radius,16px)] border border-rule bg-white p-6 text-center">
             <p className="text-sm font-bold text-tone-bad">
-              {t('seller.promoSpend.loadFailed', { defaultValue: 'promo 지출 내역을 불러오지 못했습니다' })}
+              {t('seller.promoSpend.loadFailed', { defaultValue: '소개비 내역을 불러오지 못했어요' })}
             </p>
             <p className="mt-1 text-xs text-tone-bad">
               {t('seller.promoSpend.loadFailedDesc', { defaultValue: '네트워크 상태를 확인한 뒤 다시 시도해주세요.' })}
@@ -193,8 +193,8 @@ export default function SellerPromoSpendPage() {
           <div className="rounded-[var(--dash-radius,16px)] border border-gray-200 bg-white">
             <DashboardEmptyState
               icon={<Receipt className="h-7 w-7" />}
-              title={t('seller.promoSpend.empty', { defaultValue: '기간 내 promo 지출이 없습니다' })}
-              description={t('seller.promoSpend.emptyDesc', { defaultValue: '소개(핀)로 팔린 건이 생기면 여기에 표시됩니다.' })}
+              title={t('seller.promoSpend.empty', { defaultValue: '이 기간에 나간 소개비가 없어요' })}
+              description={t('seller.promoSpend.emptyDesc', { defaultValue: '누가 내 이용권을 소개해서 팔리면 여기에 나와요.' })}
             />
           </div>
         ) : (
@@ -233,14 +233,14 @@ export default function SellerPromoSpendPage() {
               <div className="flex items-center gap-2 border-b border-gray-100 px-4 py-3">
                 <Users className="h-4 w-4 text-gray-500" />
                 <h2 className="text-sm font-bold text-gray-900">
-                  {t('seller.promoSpend.recipientsTitle', { defaultValue: '수령인별 집계' })} ({formatNumber(recipients.length)})
+                  {t('seller.promoSpend.recipientsTitle', { defaultValue: '받은 사람별' })} ({formatNumber(recipients.length)})
                 </h2>
               </div>
               <div className="overflow-x-auto">
                 <table className="w-full text-left">
                   <thead>
                     <tr className="border-b border-gray-100 text-[10px] font-bold text-gray-400">
-                      <th className="px-4 py-2">{t('seller.promoSpend.recipient', { defaultValue: '수령인' })}</th>
+                      <th className="px-4 py-2">{t('seller.promoSpend.recipient', { defaultValue: '받은 사람' })}</th>
                       <th className="px-4 py-2 text-right">{t('seller.promoSpend.total', { defaultValue: '합계' })}</th>
                       <th className="px-4 py-2 text-right">{t('seller.promoSpend.count', { defaultValue: '건수' })}</th>
                     </tr>
@@ -269,7 +269,7 @@ export default function SellerPromoSpendPage() {
               </div>
               {rows.length === 0 ? (
                 <p className="px-4 py-6 text-center text-xs text-gray-400">
-                  {t('seller.promoSpend.empty', { defaultValue: '기간 내 promo 지출이 없습니다' })}
+                  {t('seller.promoSpend.empty', { defaultValue: '이 기간에 나간 소개비가 없어요' })}
                 </p>
               ) : (
                 <div className="divide-y divide-gray-100">

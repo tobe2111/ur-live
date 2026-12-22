@@ -216,7 +216,7 @@ function TopGroupsToShare() {
   return (
     <div className="bg-surface rounded-2xl overflow-hidden shadow-sm">
       <div className="px-4 py-3 border-b border-gray-100 dark:border-[#2C2F35]">
-        <p className="text-[15px] font-bold text-gray-900 dark:text-white">🔥 지금 share 하기 좋은 공구</p>
+        <p className="text-[15px] font-bold text-gray-900 dark:text-white">지금 share 하기 좋은 공구</p>
         <p className="text-[12px] text-gray-500 dark:text-gray-400 mt-1">마감임박 + 진행률 높음 = 친구 가입 가능성 높음</p>
       </div>
       <div className="divide-y divide-gray-50 dark:divide-[#2C2F35]">
@@ -268,15 +268,15 @@ function FunnelStats() {
   if (loading || !data || data.total_referrals === 0) return null
 
   const CATEGORY_LABEL: Record<string, string> = {
-    meal: '🍽️ 식사', beauty: '💇 뷰티', health: '💪 헬스',
-    pet: '🐶 펫', stay: '🏨 숙박', activity: '🎯 액티비티', other: '기타',
+    meal: '식사', beauty: '뷰티', health: '헬스',
+    pet: '펫', stay: '숙박', activity: '액티비티', other: '기타',
   }
   const maxDailyCount = Math.max(...data.daily.map(d => d.count), 1)
 
   return (
     <div className="bg-surface rounded-2xl overflow-hidden shadow-sm">
       <div className="px-4 py-3 border-b border-gray-100 dark:border-[#2C2F35]">
-        <p className="text-[15px] font-bold text-gray-900 dark:text-white">📊 내 share 성과</p>
+        <p className="text-[15px] font-bold text-gray-900 dark:text-white">내 share 성과</p>
         <p className="text-[12px] text-gray-500 dark:text-gray-400 mt-1">친구 가입 → 보상 받은 횟수 + 카테고리별 / 일별 추이</p>
       </div>
 

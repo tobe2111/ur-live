@@ -27,10 +27,10 @@ export default function CurationStrip({
   }
   const a = accentMap[accent]
   const badge = accent === "red"
-    ? t('groupBuy.curBadgePopular', { defaultValue: '🔥 인기' })
+    ? t('groupBuy.curBadgePopular', { defaultValue: '인기' })
     : accent === "amber"
     ? t('groupBuy.curBadgeClosing', { defaultValue: '오늘 마감' })
-    : t('groupBuy.curBadgeGoal', { defaultValue: '달성 🎉' })
+    : t('groupBuy.curBadgeGoal', { defaultValue: '달성' })
   return (
     <section className="mb-8">
       <div className="flex items-baseline justify-between mb-2 px-1">
@@ -74,7 +74,7 @@ export default function CurationStrip({
                 <p className="text-[12px] text-gray-500 dark:text-gray-400">
                   {current > 0 && (
                     <span className={`${a.text} font-bold`}>
-                      {t('groupBuy.curBuying', { defaultValue: '👥 {{count}}명 함께', count: current })} ·{' '}
+                      {t('groupBuy.curBuying', { defaultValue: '{{count}}명 함께', count: current })} ·{' '}
                     </span>
                   )}
                   ₩{p.price?.toLocaleString("ko-KR") ?? "-"}

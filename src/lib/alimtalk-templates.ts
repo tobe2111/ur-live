@@ -98,6 +98,8 @@ export const ALL_USED_ALIMTALK_TEMPLATES: readonly string[] = [
   'seeding_request_store', 'seeding_slots_store', 'seeding_approved', 'seeding_rejected',
   // 🤝 2026-11-11 에이전시 소개비가 총 마케팅 비용 상한을 넘을 때 사장님 승인 요청 — 문안 docs/alimtalk-register-list.md §에이전시 소개비(30).
   'agency_deal_approval',
+  // 🤝 2026-12-22 소개비 협업 신청·제안·시작 — 문안 docs/alimtalk-register-list.md §소개비 협업(31~33). 승인 전엔 앱 알림만.
+  'deal_request_store', 'deal_offer_user', 'deal_started_user',
   'seeding_scheduled', 'seeding_post_reminder', 'seeding_penalty',
 ] as const
 

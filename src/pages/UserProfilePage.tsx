@@ -494,7 +494,7 @@ export default function UserProfilePage() {
       {/* 🗑️ 2026-09-30 — **수익 · 추천 구역을 마이에서 뺐다** (대표 *"수익 추천은 지금은 아예
           마이에서 안보여도 될 것 같아"*).
           ⚠️ **기능을 지운 게 아니다.** 라우트 넷(`/influencer`, `/creator`, `/user/affiliate`,
-          `/influencer/settlement`)과 카드 부품(`EarningsGroup`·`ReferralEarnedCard`·
+          `/influencer/settlement`)과 카드 부품(`EarningsGroup`·
           `CuratorEarningsCard`·`MyReferralCard`)은 그대로 살아 있다. 그리고 소비자 유입도 남는다 —
           홈 `DealEarnStrip`(내 추천 링크), `/my-deal-history`, `/referral` 이 같은 곳으로 보낸다
           (2026-07-29 인계가 기록한 인바운드 세 곳 중 둘). 되살릴 때는 이 자리에 한 블록을 되돌리면 된다.
@@ -506,7 +506,7 @@ export default function UserProfilePage() {
             ur-content-medium 부모 wrap — 다른 섹션과 동일 폭 정렬 (overflow 영구 fix). */}
       {/* 🧱 2026-09-29(안 C): 가로 패딩 없음 — 평면 줄이 자기 `px-4` 를 갖는다.
           여기서 또 주면 이 구역만 16px 들여쓰여 제목 줄이 옆 구역과 안 맞는다(첫 렌더에서 실제로 그랬다). */}
-      {showMe && <RoleCtaGrid />}
+      {showMe && <RoleCtaGrid hasStore={sellerSeats.stores.length > 0} />}
 
       {/* 🧹 2026-06-22 (대표 — 도움말 비중 축소): 도움말/약관 InsetGroup 을 최하단 footer 로 이동(아래 로그아웃 다음). */}
 

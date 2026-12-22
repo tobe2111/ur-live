@@ -473,9 +473,12 @@ describe('⑪ 홈이 기본으로 시안 모양이어야 한다 (2026-08-04 "시
     // UPDATE 는 여전히 금지 — "대표 편집 보존"이 이 가드의 본질이다. 여기 걸리면 heal 이 아니라
     // 편집 덮어쓰기를 넣은 것이니 시드 철학(주석 상단)을 다시 읽을 것.
     const updates = seed.match(/UPDATE homepage_sections[^`]*/g) ?? []
-    expect(updates.length).toBeLessThanOrEqual(1)
+    // 2026-12-22 v3: 시드가 넣은 부제가 사실이 아니어서(판매가 거의 없는데 '많이 팔린 순') 그 문장과 정확히 같은 값만 바꾼다.
+    // 대표가 고친 부제는 문장이 다르므로 안 건드린다. 허용은 이 두 모양뿐이다.
+    const ALLOWED = /SET more_href = '[^']*' WHERE more_href = '\/group-buy'|SET subtitle = \? WHERE subtitle = '많이 팔린 순으로 모았어요'$/
+    expect(updates.length).toBeLessThanOrEqual(2)
     for (const u of updates) {
-      expect(u).toMatch(/SET more_href = '[^']*' WHERE more_href = '\/group-buy'/)
+      expect(u).toMatch(ALLOWED)
     }
   })
 

@@ -50,6 +50,7 @@ const navReachable = (): Set<string> =>
 const NOT_IN_NAV_OK: Record<string, string> = {
   '/admin/login': '로그인 화면 — nav 는 로그인 후에만 보인다',
   '/admin/group-buy': '2026-11-02 옛 주소 — 이용권 관리로 보내기만 한다(화면 없음)',
+  '/admin/reviews': '2026-12-22 옛 주소 — 후기 관리로 보내기만 한다(화면 없음)',
   '/admin/2fa': '강제 보안 게이트 — ALWAYS_ALLOWED_ADMIN_PATHS 로 역할 무관 도달',
   '/admin/cafe24/callback': 'OAuth 콜백 — 사람이 누르는 화면이 아니다',
   '/admin/wholesale-integrity': '2026-06-17 의도적 강등 — 도매 통합 현황의 카드 링크로 진입',

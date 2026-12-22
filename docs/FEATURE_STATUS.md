@@ -13,12 +13,13 @@
 
 🔑 **소비자 경로·구매 절차·테스트 시나리오를 제안하기 전에 이 표를 먼저 볼 것.**
 
-## 🔴 꺼진 기능 — 코드는 있지만 사용자에게 없다 (17)
+## 🔴 꺼진 기능 — 코드는 있지만 사용자에게 없다 (18)
 
 | 플래그 | 상태 | 값 | 설명 |
 |---|---|---|---|
 | `LIVE_COMMERCE_SUSPENDED` | 🔴 꺼짐 | `true` | 라이브커머스 **영구 중단** (2026-06-04 잠정 → 2026-06-17 사용자 확정 "안하기로 했어"). |
 | `SHOPPING_TAB_HIDDEN` | 🔴 꺼짐 | `true` | 쇼핑 탭 잠정 숨김 (2026-06-10 사용자 결정, 동네딜 집중 전략). |
+| `EXCHANGE_VOUCHER_TAB_HIDDEN` | 🔴 꺼짐 | `true` | — |
 | `REFERRAL_GROUP_DISCOUNT_DISABLED` | 🔴 꺼짐 | `true` | 친구초대 '동적 가격 할인'(referral_groups 티어) 종료 (2026-06-17 사용자 결정 — 즉시판매 단일가로 통일). |
 | `HOSTING_HIDDEN` | 🔴 꺼짐 | `true` | '공구 호스팅' 카탈로그(/host, /host/new) 진입 숨김 (2026-06-17 사용자 결정). |
 | `COMMUNITY_PROPOSAL_HIDDEN` | 🔴 꺼짐 | `true` | '동네 공구 제안'(community-group-buy) 진입 숨김 (2026-06-18 사용자 결정). |

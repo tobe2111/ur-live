@@ -39,6 +39,7 @@ export const CRITICAL_I18N: Record<string, Record<string, any>> = {
       all: '전체',
     },
     nav: {
+      map: '지도',
       home: '홈',
       shop: '쇼핑',
       vouchers: '교환권',
@@ -73,6 +74,7 @@ export const CRITICAL_I18N: Record<string, Record<string, any>> = {
       back: 'Back', next: 'Next', submit: 'Submit', close: 'Close', all: 'All',
     },
     nav: {
+      map: 'Map',
       home: 'Home', shop: 'Shop', vouchers: 'Vouchers', live: 'Live',
       linkshop: 'Linkshop', my: 'My', cart: 'Cart', myPage: 'My Page',
     },
@@ -88,6 +90,7 @@ export const CRITICAL_I18N: Record<string, Record<string, any>> = {
       back: '戻る', next: '次へ', submit: '送信', close: '閉じる', all: '全て',
     },
     nav: {
+      map: '地図',
       home: 'ホーム', shop: 'ショップ', vouchers: 'クーポン', live: 'ライブ',
       linkshop: 'リンクショップ', my: 'マイ', cart: 'カート', myPage: 'マイページ',
     },
@@ -103,6 +106,7 @@ export const CRITICAL_I18N: Record<string, Record<string, any>> = {
       back: '返回', next: '下一步', submit: '提交', close: '关闭', all: '全部',
     },
     nav: {
+      map: '地图',
       home: '首页', shop: '购物', vouchers: '券', live: '直播',
       linkshop: '链接店', my: '我的', cart: '购物车', myPage: '我的',
     },
@@ -118,6 +122,7 @@ export const CRITICAL_I18N: Record<string, Record<string, any>> = {
       back: 'Atrás', next: 'Siguiente', submit: 'Enviar', close: 'Cerrar', all: 'Todos',
     },
     nav: {
+      map: 'Mapa',
       home: 'Inicio', shop: 'Tienda', vouchers: 'Cupones', live: 'En vivo',
       linkshop: 'Linkshop', my: 'Mi', cart: 'Carrito', myPage: 'Mi página',
     },
@@ -133,6 +138,7 @@ export const CRITICAL_I18N: Record<string, Record<string, any>> = {
       back: 'Retour', next: 'Suivant', submit: 'Soumettre', close: 'Fermer', all: 'Tous',
     },
     nav: {
+      map: 'Carte',
       home: 'Accueil', shop: 'Boutique', vouchers: 'Bons', live: 'En direct',
       linkshop: 'Linkshop', my: 'Mon', cart: 'Panier', myPage: 'Mon compte',
     },

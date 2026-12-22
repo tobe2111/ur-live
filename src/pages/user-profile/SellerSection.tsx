@@ -73,8 +73,8 @@ const PinSheet = lazy(() => import('./seller-section/PinSheet'))
 const BankSheet = lazy(() => import('./seller-section/BankSheet'))
 const ToolPageSheet = lazy(() => import('./seller-section/ToolPageSheet'))
 const VoucherNewSheet = lazy(() => import('./seller-section/VoucherNewSheet'))
+export const SIMPLE_VOUCHER_NEW_PATH = '/store/first-voucher?again=1' // 사장님 '이용권 등록'의 기본 — 가입 때와 같은 한 화면(2026-12-21)
 const MySalesSheets = lazy(() => import('./my-sales/MySalesSheets')) // 🧾 2026-11-03 마이용 판매 시트(시안 M1~M5)
-
 
 
 /**
@@ -175,6 +175,9 @@ export default function SellerSection({ state }: { state: MyStoresState }) {
     return true
   }
 
+  // 🎟️ 2026-12-21 화면 정리 6번: 등록은 한 화면으로. 옛 3단계(`VoucherNewSheet`)는 '더 자세히 등록하기'와 에이전시 좌석에 남는다.
+  function openVoucherNew(from: Tool | null) { if (work.agencyScoped) { setPageFrom(from); setTool('voucherNew'); return } void enterSeat(SIMPLE_VOUCHER_NEW_PATH) }
+
   async function enterSeat(to?: string) {
     if (!(await ensureSeat())) return
     // ↩️ 표시를 달고 보낸다 — 계산대 맨 위에 "마이로 돌아가기" 띠가 뜬다(`StoreScanPage`). 2026-10-12 이후 여기로 오는 곳은 계산대뿐.
@@ -252,7 +255,7 @@ export default function SellerSection({ state }: { state: MyStoresState }) {
     setTool('page')
   }
 
-  useToolDeepLink({ ready: !loading && store != null, seated, open: (p, own) => { if (own === 'voucherNew') { setPageFrom(null); setTool('voucherNew'); return } void openPage(p, '') } })
+  useToolDeepLink({ ready: !loading && store != null, seated, open: (p, own) => { if (own === 'voucherNew') { openVoucherNew(null); return } void openPage(p, '') } })
 
   // 좌석 0곳(= 셀러가 아님) · 실패 → 아무것도 그리지 않는다.
   //   실패를 0 으로 그리면 "오늘 매출 0원" 이라는 거짓말이 된다(머니 표면 룰).
@@ -485,7 +488,7 @@ export default function SellerSection({ state }: { state: MyStoresState }) {
             </p>
           ) : work.agencyScoped ? (
             <p className="mt-2 px-4 text-[12px] text-gray-500 dark:text-gray-400" data-agency-scoped-note>
-              에이전시로 들어와 있어 매장 주문은 사장님 화면에서만 보여요. 맡은 이용권은 대시보드에서 관리해요.
+              에이전시로 들어와 있어 매장 주문은 사장님 화면에서만 보여요. 맡은 이용권은 아래 '전체 도구'에서 관리해요.
             </p>
           ) : work.failed && (
             /* 🩸 2026-12-20 현정 보고 — "잠시 후 다시 열어 주세요" 만으로는 무엇을 누를지 몰랐다. 바로 다시 부르는 버튼을 준다. */
@@ -554,7 +557,7 @@ export default function SellerSection({ state }: { state: MyStoresState }) {
             // 🚪 계산대·등록은 대시보드가 아니라 **마이의 전용 길**로(`tool-pages.ts` `OWN_PATH`, 2026-10-12). 판정은 시트가
             //   넘긴다 — 여기서 `tool-pages` 를 읽으면 정적 의존이 되어 시트 청크가 마이에 붙는다. 나머지는 시트 안에서 열린다.
             if (own === 'scan') { setTool(null); enterSeat('/store/scan'); return }
-            if (own === 'voucherNew') { setPageFrom('tools'); setTool('voucherNew'); return }
+            if (own === 'voucherNew') { openVoucherNew('tools'); return }
             if (inSheet) { setPage({ path, title: label }); setPageFrom('tools'); setTool('page'); return }
             // 🧭 2026-10-12 대시보드 삭제 — 시트로 못 여는 화면은 위 두 전용 길뿐이다(갈 대시보드 전체화면이 없다).
           }}
@@ -564,7 +567,7 @@ export default function SellerSection({ state }: { state: MyStoresState }) {
       {/* 🧾 2026-11-03 마이용 판매 시트 — 닫으면 연 곳으로 · 깊은 화면(고치기·더 보기)·등록은 닫으면 이 시트로 돌아온다. */}
       {(tool === 'myVouchers' || tool === 'myOrders' || tool === 'myAnalytics') && (
         <MySalesSheets which={tool} onClose={() => { const back = pageFrom; setPageFrom(null); setTool(back) }}
-          onDeep={(p, t, from) => openRawPage(p, t, from)} onNew={(from) => { setPageFrom(from); setTool('voucherNew') }} />
+          onDeep={(p, t, from) => openRawPage(p, t, from)} onNew={(from) => openVoucherNew(from)} />
       )}
       {/* ↩️ 닫으면 **전체 도구로** 돌아온다 — 도구를 하나 보고 다음 도구를 보는 흐름이 끊기지 않게. */}
       {tool === 'page' && page && (

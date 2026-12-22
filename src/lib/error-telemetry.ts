@@ -20,7 +20,7 @@ const ENDPOINT = '/api/_errors/log'
 const DEDUPE_KEY_PREFIX = '_err_dedupe_'
 const DEDUPE_WINDOW_MS = 60_000  // 1분
 
-function maskUrl(url: string): string {
+export function maskUrl(url: string): string {
   try {
     const u = new URL(url, window.location.origin)
     // 민감 쿼리 파라미터 마스킹
@@ -32,11 +32,11 @@ function maskUrl(url: string): string {
   } catch { return url }
 }
 
-function getUserId(): string | null {
+export function getUserId(): string | null {
   try { return localStorage.getItem('user_id') } catch { return null }
 }
 
-function isDuplicate(key: string): boolean {
+export function isDuplicate(key: string): boolean {
   try {
     const last = Number(localStorage.getItem(DEDUPE_KEY_PREFIX + key) || '0')
     const now = Date.now()
@@ -50,12 +50,12 @@ interface ErrorPayload {
   message: string
   stack?: string
   url: string
-  type: 'error' | 'unhandledrejection' | 'manual'
+  type: 'error' | 'unhandledrejection' | 'manual' | 'api'
   user_id: string | null
   user_agent: string
 }
 
-async function send(payload: ErrorPayload): Promise<void> {
+export async function send(payload: ErrorPayload): Promise<void> {
   try {
     // navigator.sendBeacon 우선 — 페이지 unload 시에도 전송 보장.
     const body = JSON.stringify(payload)
@@ -90,12 +90,34 @@ export function reportError(message: string, opts?: { stack?: string; tag?: stri
   })
 }
 
+/** `window.fetch` 한 곳에서 듣는다 — 공용 api·에이전시 콘솔·화면마다 직접 부르는 fetch 가 전부 여기를 지난다. */
+export function watchApiFailures(target: { fetch: typeof fetch; location: { origin: string } }): void {
+  const original = target.fetch.bind(target)
+  target.fetch = (input: RequestInfo | URL, init?: RequestInit) => {
+    const pending = original(input, init)
+    pending.then((res) => {
+      try {
+        if (res.status < 400) return
+        const raw = typeof input === 'string' ? input : input instanceof URL ? input.href : input.url
+        const abs = new URL(raw, target.location.origin)
+        if (abs.origin !== target.location.origin || res.status === 401 || !abs.pathname.startsWith('/api/')) return
+        const method = (init?.method || (typeof input === 'object' && 'method' in input ? input.method : 'GET')).toUpperCase()
+        const copy = res.clone()
+        // 📦 적는 코드는 실패했을 때만 받는다 — 여기 두면 모든 첫 화면이 0.7KB 를 진다(2026-12-22 예산 검사가 잡았다).
+        void import('./api-failure-report').then((m) => m.reportApiFailure(method, abs.pathname, copy)).catch(() => {})
+      } catch { /* 기록이 화면을 깨뜨리면 안 된다 */ }
+    }, () => { /* 연결 끊김·취소는 부른 쪽이 처리한다 */ })
+    return pending
+  }
+}
+
 let installed = false
 
 /** 앱 부팅 시 1회만 호출 (main.tsx). */
 export function installErrorTelemetry(): void {
   if (installed || typeof window === 'undefined') return
   installed = true
+  try { watchApiFailures(window) } catch { /* fetch 를 못 바꾸는 브라우저 — 나머지 기록은 그대로 */ }
 
   window.addEventListener('error', (event) => {
     const message = String(event.message || '').slice(0, 500)

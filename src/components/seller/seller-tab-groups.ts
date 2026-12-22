@@ -1,4 +1,4 @@
-import { Ticket, ShoppingBag, DollarSign, Tag, Handshake, Building2, Bell, BedDouble } from 'lucide-react'
+import { Ticket, ShoppingBag, Wallet, Tag, Handshake, Building2, BedDouble } from 'lucide-react'
 import type { SellerMode, SellerType } from './seller-nav'
 import { SELLER_COUPONS_HIDDEN, SELLER_DORMANT_HIDDEN } from '@/shared/feature-flags'
 
@@ -52,7 +52,7 @@ export const SELLER_TAB_GROUPS: SellerTabGroup[] = [
       // 후기 인증: `kakao_review_submissions` **0행**(2026-09-26 실측) — 탭만 내린다.
       ...(SELLER_DORMANT_HIDDEN ? [] : [{ path: '/seller/review-verifications', labelKey: 'seller.voucherTabs.reviews', fallback: '후기 인증' }]),
       // 크리에이터 대행 등록 검토/승인 — 매장이 하는 일이라 매장에게만 보인다.
-      { path: '/seller/proxy-products', labelKey: 'seller.nav.proxyProducts', fallback: '대행 승인', mode: 'store' },
+      { path: '/seller/proxy-products', labelKey: 'seller.nav.proxyProducts', fallback: '대신 올린 이용권 승인', mode: 'store' },
     ],
   },
   // 🛏️ 2026-09-26 (대표 *"뺄 것들 빼자"* → 실측): 셀러 소유 숙소 상품 **0** · 예약 **0**.
@@ -81,11 +81,11 @@ export const SELLER_TAB_GROUPS: SellerTabGroup[] = [
     ],
   },
   {
-    labelKey: 'seller.revenue', fallback: '정산', icon: DollarSign,
+    labelKey: 'seller.revenue', fallback: '정산', icon: Wallet,
     tabs: [
       { path: '/seller/settlements', labelKey: 'seller.revenue', fallback: '정산' },
       { path: '/seller/analytics', labelKey: 'seller.analytics', fallback: '매출 분석' },
-      { path: '/seller/promo-spend', labelKey: 'seller.nav.promoSpend', fallback: 'promo 지출' },
+      { path: '/seller/promo-spend', labelKey: 'seller.nav.promoSpend', fallback: '소개비 내역' },
     ],
   },
   // 🎫 2026-09-26 (대표 *"쿠폰은 앞으로 필요없을 것 같은데? 확인해줘"* → 실측 확인):
@@ -102,13 +102,13 @@ export const SELLER_TAB_GROUPS: SellerTabGroup[] = [
     ],
   }]),
   {
-    labelKey: 'seller.nav.partners', fallback: '파트너', icon: Handshake,
+    labelKey: 'seller.nav.partners', fallback: '소개비', icon: Handshake,
     tabs: [
-      { path: '/seller/influencer-deals', labelKey: 'seller.nav.influencerDeals', fallback: '협업 제안' },
+      { path: '/seller/influencer-deals', labelKey: 'seller.nav.influencerDeals', fallback: '소개비 협업' },
       { path: '/seller/influencers', labelKey: 'seller.nav.findInfluencers', fallback: '파트너 찾기' },
       // 체험 캠페인: 캠페인 **0** · 응모 **0**(2026-09-26 실측) — 탭만 내린다.
       ...(SELLER_DORMANT_HIDDEN ? [] : [{ path: '/seller/experience-campaigns', labelKey: 'seller.nav.experienceCampaigns', fallback: '체험 캠페인' }]),
-      { path: '/seller/followers', labelKey: 'seller.nav.followers', fallback: '팔로워' },
+      { path: '/seller/followers', labelKey: 'seller.nav.followers', fallback: '단골' },
     ],
   },
   {
@@ -116,15 +116,8 @@ export const SELLER_TAB_GROUPS: SellerTabGroup[] = [
     tabs: [
       { path: '/seller/stores', labelKey: 'seller.nav.stores', fallback: '매장' },
       { path: '/seller/store', labelKey: 'seller.nav.storeInfo', fallback: '업체 정보' },
-      { path: '/seller/operators', labelKey: 'seller.nav.operators', fallback: '운영자' },
+      { path: '/seller/operators', labelKey: 'seller.nav.operators', fallback: '직원·에이전시' },
       { path: '/seller/operating', labelKey: 'seller.nav.operatingSummary', fallback: '운영 요약' },
-    ],
-  },
-  {
-    labelKey: 'seller.nav.notifyGuide', fallback: '알림·가이드', icon: Bell,
-    tabs: [
-      { path: '/seller/alimtalk', labelKey: 'seller.brandMessage', fallback: '브랜드메시지' },
-      { path: '/seller/guide', labelKey: 'seller.nav.guide', fallback: '운영 가이드' },
     ],
   },
 ]

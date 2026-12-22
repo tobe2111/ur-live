@@ -49,7 +49,7 @@ export default function SellerWithdrawSection() {
     try {
       const r = await api.post('/api/seller/account/withdraw', { confirm: true, reason: reason.trim() || undefined })
       if (!r.data?.success) throw new Error(r.data?.error)
-      await alertDialog(r.data.data?.message || '셀러 탈퇴가 완료되었습니다.') // 확인을 누른 뒤 로그아웃
+      await alertDialog(r.data.data?.message || '판매를 마쳤어요. 올려 둔 이용권은 더 이상 보이지 않아요.') // 확인을 누른 뒤 로그아웃
       // 세션은 서버가 이미 무효화했다 — 로컬 토큰까지 지우고 로그인 화면으로.
       logoutSeller(navigate)
     } catch (e: any) {
@@ -69,7 +69,7 @@ export default function SellerWithdrawSection() {
       <div className="pt-4 mt-2 border-t border-gray-100 flex items-center justify-between">
         <p className="text-[11px] text-gray-400">더 이상 유어딜에서 판매하지 않으시나요?</p>
         <button onClick={openModal} className="text-[11px] font-semibold text-gray-400 hover:text-brand-text underline underline-offset-2">
-          셀러 탈퇴
+          판매 그만두기
         </button>
       </div>
 
@@ -77,7 +77,7 @@ export default function SellerWithdrawSection() {
         <div className="fixed inset-0 z-[10500] flex items-end sm:items-center justify-center bg-black/40 p-0 sm:p-4" onClick={() => !submitting && setOpen(false)}>
           <div className="w-full sm:max-w-md bg-white rounded-t-2xl sm:rounded-[var(--dash-radius,16px)] max-h-[92dvh] flex flex-col" onClick={e => e.stopPropagation()}>
             <div className="px-4 py-3 border-b border-gray-100 flex items-center justify-between shrink-0">
-              <h2 className="text-sm font-bold text-gray-900">셀러 탈퇴</h2>
+              <h2 className="text-sm font-bold text-gray-900">판매 그만두기</h2>
               <button onClick={() => !submitting && setOpen(false)} aria-label="닫기" className="ur-btn ur-btn-sm ur-btn-icon ur-btn-ghost"><X className="h-4 w-4" /></button>
             </div>
 

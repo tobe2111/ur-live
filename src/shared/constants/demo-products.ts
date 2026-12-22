@@ -57,20 +57,33 @@ export function isRaffleDemo(
 
 /**
  * 추첨 설정 기본값 — **이용권 데모와 같은 규칙**(대표 2026-08-03 "같은 규칙으로 맞춰줘").
- * 정원 3~8명 · 표시 응모자 = 정원 × 3~6배 · 마감 5~10일 뒤.
+ * 정원 3~8명 · 마감 5~10일 뒤.
  *
  * `rand` 를 주입받는 이유: 테스트가 결정론으로 범위를 검사할 수 있어야 하기 때문이다
  * (`Math.random` 을 직접 부르면 "3~8 사이인가"를 확인할 방법이 없다).
  */
 export function demoRaffleDefaults(rand: () => number = Math.random): {
   spots: number
-  appliedSeed: number
   deadlineMs: number
 } {
   const spots = 3 + Math.floor(rand() * 6)               // 3~8
-  const appliedSeed = spots * (3 + Math.floor(rand() * 4)) // ×3~6
   const days = 5 + Math.floor(rand() * 6)                 // 5~10일
-  return { spots, appliedSeed, deadlineMs: days * 24 * 60 * 60 * 1000 }
+  return { spots, deadlineMs: days * 24 * 60 * 60 * 1000 }
+}
+
+/**
+ * 🔔 시범 상품의 응모 칸을 **"오픈 알림 받기"** 로 바꾼다 (2026-12-22 대표 *"응 추천한 대로 세 가지 모두 진행해줘"*).
+ *
+ * 시범 상품은 추첨이 구조로 막혀 있다(당첨자가 나올 수 없다). 그런데 화면은 "3명 뽑기 · 마감 임박" 을 말하고 있었다.
+ * 그래서 공개 응답에서 정원·응모 수·마감을 비우고 `alert: true` 를 싣는다. 화면은 그 값 하나만 보고 문구를 바꾼다.
+ * `enabled` 는 그대로 둔다: 하단 버튼이 결제로 열리지 않게 하는 문이고, 서버의 결제 차단과 짝이다.
+ * `boost: false` 는 종전 뜻 그대로(지도 상위 노출 대상 아님).
+ */
+export function toOpenAlertFcfs<T extends Record<string, unknown>>(fcfs: T) {
+  return {
+    ...fcfs, spots: 0, appliedDisplay: 0, deadline: null, boost: false, alert: true,
+    ...('realApplied' in fcfs ? { realApplied: 0 } : {}),
+  }
 }
 
 /**
@@ -108,7 +121,7 @@ export function toPublicProductRows<T extends Record<string, unknown>>(rows: rea
     const fcfs = (rest as { fcfs?: Record<string, unknown> }).fcfs
     if (fcfs && typeof fcfs === 'object' && 'demo' in fcfs) {
       const { demo, ...fcfsRest } = fcfs as { demo?: unknown }
-      return { ...rest, fcfs: { ...fcfsRest, ...(demo ? { boost: false } : {}) } } as unknown as T
+      return { ...rest, fcfs: demo ? toOpenAlertFcfs(fcfsRest) : fcfsRest } as unknown as T
     }
     return rest as unknown as T
   })

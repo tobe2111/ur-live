@@ -30,7 +30,7 @@ export const RestaurantRow = memo(function RestaurantRow({ r, isSelected, userLo
   isSelected: boolean
   userLoc: { lat: number; lng: number } | null
   onSelect: (r: Restaurant) => void
-  fcfs?: { spots: number; appliedDisplay: number }
+  fcfs?: { spots: number; appliedDisplay: number; alert?: boolean }
   /** 손가락이 닿은 순간(누르기 전) — 상세를 데운다(2026-10-15). */
   onIntent?: (r: Restaurant) => void
 }) {
@@ -111,7 +111,7 @@ export const RestaurantRow = memo(function RestaurantRow({ r, isSelected, userLo
             <span className={ROW_CLS.original}>{formatNumber(r.original_price)}원</span>
           )}
         </div>
-        {fcfs && <div className="mt-2"><FcfsBadge info={fcfs} /></div>}
+        {fcfs && !fcfs.alert && <div className="mt-2"><FcfsBadge info={fcfs} /></div>}
       </div>
     </button>
     {peek && r.image_url && typeof document !== 'undefined' && createPortal(

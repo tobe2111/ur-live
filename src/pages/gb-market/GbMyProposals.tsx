@@ -47,7 +47,7 @@ export default function GbMyProposals() {
     <div className="mb-5 space-y-3">
       {offers.length > 0 && (
         <div className="rounded-2xl border border-emerald-200 dark:border-emerald-500/20 bg-emerald-50 dark:bg-emerald-500/5 p-3">
-          <p className="text-[12px] font-medium text-emerald-800 dark:text-emerald-300 mb-2">📩 받은 협업 제안</p>
+          <p className="text-[12px] font-medium text-emerald-800 dark:text-emerald-300 mb-2">받은 협업 제안</p>
           {offers.map(r => (
             <div key={r.id} className="flex items-center justify-between gap-2 py-2">
               <div className="min-w-0">
@@ -66,7 +66,7 @@ export default function GbMyProposals() {
       )}
       {mine.length > 0 && (
         <div className="rounded-2xl border border-gray-100 dark:border-[#2C2F35] p-3">
-          <p className="text-[12px] font-medium text-gray-700 dark:text-gray-200 mb-2">📤 내가 낸 제안</p>
+          <p className="text-[12px] font-medium text-gray-700 dark:text-gray-200 mb-2">내가 낸 제안</p>
           {mine.map(r => (
             <div key={r.id} className="flex items-center justify-between gap-2 py-2">
               <p className="text-[12px] text-gray-700 dark:text-gray-300 truncate">{r.product_name || `#${r.product_id}`} · 소개비 {r.promo_pct || 0}%</p>

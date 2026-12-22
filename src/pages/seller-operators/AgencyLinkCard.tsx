@@ -89,8 +89,7 @@ export default function AgencyLinkCard() {
     <div className="rounded-[var(--dash-radius,16px)] bg-white shadow-lift p-5">
       <h2 className="text-[15px] font-bold text-gray-900">에이전시에 맡기기</h2>
       <p className="mt-1 text-[13px] leading-relaxed text-gray-600">
-        에이전시(대행사) 관리자 이메일로 맡길 수 있어요. 여러 에이전시와 함께 할 수 있고, 사장님도 지금처럼 직접 관리해요.
-        각 에이전시는 자기가 등록한 이용권만 보고 관리해요 — 매출도 이용권별로 나뉘어요. 주문·정산·사업자 정보는 사장님만 보고, 언제든 끊을 수 있어요.
+        에이전시는 자기가 올린 이용권만 관리해요. 정산은 사장님께 남고, 여러 곳에 맡길 수 있어요.
       </p>
 
       {loadError ? (
@@ -103,8 +102,9 @@ export default function AgencyLinkCard() {
       ) : links.length > 0 ? (
         <ul className="mt-4 flex flex-col gap-2">
           {links.map((link) => (
-            <li key={link.linkId} className="flex flex-wrap items-center gap-3 rounded-xl bg-gray-50 px-4 py-3">
-              <div className="min-w-0 flex-1">
+            <li key={link.linkId} className="flex flex-wrap items-center gap-x-1 gap-y-2 rounded-xl bg-gray-50 px-4 py-3">
+              {/* 📱 2026-12-22 — 이름과 버튼 셋을 한 줄에 두니 폰에서 이름 칸이 글자 한 자 폭이 됐다. 이름은 한 줄을 다 쓴다. */}
+              <div className="min-w-0 basis-full">
                 <p className="truncate text-[15px] font-semibold text-gray-900">{link.agencyName}</p>
                 <p className="text-[13px] text-gray-500">
                   {link.status === 'active'
@@ -116,13 +116,13 @@ export default function AgencyLinkCard() {
               </div>
               <button type="button" onClick={() => setOpenShare(openShare === link.agencyId ? null : link.agencyId)}
                 aria-expanded={openShare === link.agencyId}
-                className="h-9 rounded-lg px-3 text-[13px] font-semibold text-brand-text hover:bg-gray-100">
+                className="h-10 rounded-lg px-3 first-of-type:-ml-3 text-[13px] font-semibold text-brand-text hover:bg-gray-100">
                 {openShare === link.agencyId ? '닫기' : '수수료 정하기'}
               </button>
               {link.status === 'active' && (
                 <button type="button" onClick={() => setOpenAssign(openAssign === link.agencyId ? null : link.agencyId)}
                   aria-expanded={openAssign === link.agencyId}
-                  className="h-9 rounded-lg px-3 text-[13px] font-semibold text-brand-text hover:bg-gray-100">
+                  className="h-10 rounded-lg px-3 first-of-type:-ml-3 text-[13px] font-semibold text-brand-text hover:bg-gray-100">
                   {openAssign === link.agencyId ? '닫기' : '이용권 맡기기'}
                 </button>
               )}
@@ -173,7 +173,7 @@ export default function AgencyLinkCard() {
               type="email"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              placeholder="에이전시 관리자 이메일"
+              placeholder="에이전시 이메일"
               autoComplete="off"
               maxLength={254}
               className="min-w-0 flex-1 rounded-lg border border-gray-200 px-3 py-2 text-[15px] text-gray-900 placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-gray-900/10"

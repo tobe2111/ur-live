@@ -205,7 +205,7 @@ export default function VoucherRedeemModal({
               rel="noopener noreferrer"
               className="ur-btn ur-btn-md ur-btn-block mt-2 border border-line text-gray-600 dark:text-gray-300"
             >
-              🗺️ 카카오맵에 후기 남기기
+              카카오맵에 후기 남기기
             </a>
 
             {/* 🔗 2026-07-03 매장에서 방금 잘 쓴 직후 = 전환 최적 순간. 결제완료 화면과 동일 넛지 재사용

@@ -2,15 +2,15 @@
  * 🤝 에이전시 몫 % 정하기 — 사장님 전용 (2026-10-24, 에이전시 몫 1단계)
  *
  * 사장님이 이 에이전시에 판매액의 몇 % 를 줄지 정한다. 유어딜은 그 % 로 **줄 금액만 계산해 보여 준다**
- * (매출 분석 '누가 팔았나' · 에이전시 판매 내역). 실제 돈은 매장이 에이전시에 직접 보내고,
- * 세금계산서도 에이전시가 매장에 발행한다. 바꾸면 **지금부터의 판매**에 적용된다(지난 판매 금액은 그대로).
+ * (매출 분석 '누가 팔았나' · 에이전시 판매 내역). 실제 돈을 누가 보내는지는 스위치
+ * (`agency_share_payout_enabled`)가 정하고, 문구는 `shared/agency-share-note.ts` 가 그 값을 따른다. 바꾸면 **지금부터의 판매**에 적용된다(지난 판매 금액은 그대로).
  * 서버: `POST /api/seller/agency-link/share` (`agency-share.ts`).
  * ⚠️ 대시보드 = 라이트 고정(`dark:` 금지).
  */
 import { useState } from 'react'
 import api from '@/lib/api'
-
-export const AGENCY_SHARE_NOTE = '유어딜은 줄 금액을 계산해 보여 주기만 해요. 돈은 매장이 에이전시에 직접 보내고, 세금계산서는 에이전시가 매장에 발행해요.'
+import { useAgencyPayoutOn } from '@/hooks/useAgencyPayoutOn'
+import { AGENCY_SHARE_NOTE, AGENCY_SHARE_NOTE_PAID } from '@/shared/agency-share-note'
 
 export default function AgencyShareEditor({ agencyId, agencyName, current, currentBudget = null, onSaved }: {
   agencyId: number
@@ -24,6 +24,7 @@ export default function AgencyShareEditor({ agencyId, agencyName, current, curre
   const [budget, setBudget] = useState(currentBudget == null || currentBudget === 0 ? '' : String(currentBudget))
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
+  const payoutOn = useAgencyPayoutOn()
 
   async function save(e: React.FormEvent) {
     e.preventDefault()
@@ -77,7 +78,7 @@ export default function AgencyShareEditor({ agencyId, agencyName, current, curre
       </div>
       {error && <p className="mt-2 text-[13px] text-tone-bad">{error}</p>}
       <p className="mt-2 text-[12px] leading-[1.55] text-gray-500">
-        바꾸면 지금부터의 판매에 적용돼요. 환불된 판매에는 붙지 않아요. {AGENCY_SHARE_NOTE}
+        바꾸면 지금부터의 판매에 적용돼요. 환불된 판매에는 붙지 않아요. {payoutOn === null ? '' : payoutOn ? AGENCY_SHARE_NOTE_PAID : AGENCY_SHARE_NOTE}
       </p>
     </form>
   )

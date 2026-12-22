@@ -9,8 +9,9 @@ export default [
   {
     name: '🏠 마이에서 내 견적 요청 줄이 빠진다',
     file: 'src/pages/user-profile/ShoppingGroup.tsx',
-    find: "path: '/life/requests' },",
-    replace: "path: '/my-stays' },",
+    // 🔁 2026-12-21 재조준 — 줄이 LIFE_REQUESTS_ENTRY_VISIBLE 조건 안으로 들어갔다(생활 서비스가 닫힌 동안 감춤).
+    find: "path: '/life/requests' }]",
+    replace: "path: '/my-stays' }]",
     test: TEST,
     why: '견적을 낸 손님이 다시 찾아갈 길이 생활 페이지 안쪽 하나로 돌아간다.',
   },

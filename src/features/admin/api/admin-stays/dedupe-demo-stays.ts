@@ -15,6 +15,8 @@
  *    같은 이름 객실(스탠다드 텐트 ×2)은 옮기지 않는다 — 그게 대표가 본 중복이다.
  * 🔒 데모(`slug 'demo-stay-%'`)만 건드린다. 실숙소는 대상이 아니다. 멱등 — 두 번 돌려도 무해.
  */
+import { demoSrcSql } from '../../../../worker/utils/demo-store-alias'
+
 type D1 = {
   prepare: (sql: string) => {
     bind: (...v: unknown[]) => {
@@ -29,8 +31,8 @@ type D1 = {
 /** 시드 전 검사 — 같은 숙소(숙소명 또는 옛 제목)로 이미 활성 숙소 상품이 있는가. */
 export async function findExistingStay(DB: D1, storeName: string): Promise<number | null> {
   const row = await DB.prepare(
-    `SELECT id FROM products WHERE category = 'stay_voucher' AND COALESCE(is_active, 1) = 1
-        AND (restaurant_name = ? OR name = ?) LIMIT 1`,
+    `SELECT p.id FROM products p WHERE p.category = 'stay_voucher' AND COALESCE(p.is_active, 1) = 1
+        AND (${demoSrcSql('restaurant_name')} = ? OR p.name = ?) LIMIT 1`,
   ).bind(storeName, storeName).first<{ id: number }>().catch(() => null)
   return row?.id ?? null
 }
@@ -38,12 +40,11 @@ export async function findExistingStay(DB: D1, storeName: string): Promise<numbe
 /** 같은 숙소로 갈라진 데모 숙소를 하나로 합친다. 합쳐서 비활성으로 돌린 상품 수를 돌려준다. */
 export async function mergeDuplicateDemoStays(DB: D1): Promise<number> {
   const { results } = await DB.prepare(
-    `SELECT id, restaurant_name FROM products
-      WHERE slug LIKE 'demo-stay-%' AND COALESCE(is_active, 1) = 1 AND restaurant_name IS NOT NULL
-        AND restaurant_name IN (
-          SELECT restaurant_name FROM products
-           WHERE slug LIKE 'demo-stay-%' AND COALESCE(is_active, 1) = 1 AND restaurant_name IS NOT NULL
-           GROUP BY restaurant_name HAVING COUNT(*) > 1)
+    // 🙈 2026-12-22 화면 이름은 "경주시 숙소" 처럼 겹친다. 같은 숙소 판정은 **원래 상호**로 한다(demo-store-alias.ts).
+    `WITH d AS (SELECT p.id, ${demoSrcSql('restaurant_name')} AS restaurant_name FROM products p
+                 WHERE p.slug LIKE 'demo-stay-%' AND COALESCE(p.is_active, 1) = 1 AND p.restaurant_name IS NOT NULL)
+     SELECT id, restaurant_name FROM d
+      WHERE restaurant_name IN (SELECT restaurant_name FROM d GROUP BY restaurant_name HAVING COUNT(*) > 1)
       ORDER BY restaurant_name, id`,
   ).all<{ id: number; restaurant_name: string }>().catch(() => ({ results: [] as { id: number; restaurant_name: string }[] }))
   const groups = new Map<string, number[]>()

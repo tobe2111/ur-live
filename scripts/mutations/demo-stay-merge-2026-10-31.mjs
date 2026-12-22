@@ -5,8 +5,8 @@ export default [
   {
     name: 'demo-stay-merge — 시드 검사가 다시 제목만 본다',
     file: F,
-    find: 'AND (restaurant_name = ? OR name = ?) LIMIT 1',
-    replace: 'AND (name = ? OR name = ?) LIMIT 1',
+    find: "AND (${demoSrcSql('restaurant_name')} = ? OR p.name = ?) LIMIT 1",
+    replace: 'AND (p.name = ? OR p.name = ?) LIMIT 1',
     test: T,
     why: '같은 숙소가 시드될 때마다 상품이 늘어난다(대표 신고 — 휴가스테이 3개).',
   },
@@ -21,8 +21,8 @@ export default [
   {
     name: 'demo-stay-merge — 실숙소까지 합친다',
     file: F,
-    find: "      WHERE slug LIKE 'demo-stay-%' AND COALESCE(is_active, 1) = 1 AND restaurant_name IS NOT NULL\n        AND restaurant_name IN (",
-    replace: "      WHERE COALESCE(is_active, 1) = 1 AND restaurant_name IS NOT NULL\n        AND restaurant_name IN (",
+    find: "WHERE p.slug LIKE 'demo-stay-%' AND COALESCE(p.is_active, 1) = 1 AND p.restaurant_name IS NOT NULL)",
+    replace: "WHERE COALESCE(p.is_active, 1) = 1 AND p.restaurant_name IS NOT NULL)",
     test: T,
     why: '이름이 같은 실매장 숙소가 데모에 흡수돼 판매가 내려간다.',
   },

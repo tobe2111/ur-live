@@ -15,6 +15,7 @@
  *   - `code`: 매장 코드 8자(선택적 하이픈) — OAuth 인가 코드(수십 자)는 통과 못 한다(2026-09-20) · `auto`: `1`
  *   - `via`: `login` · `qty`: 1~100 — 이용권 구매 중 로그인 → 돌아오면 그 수량으로 구매 창(2026-11-13).
  *     `qty` 는 `via=login` 과 **함께일 때만** — 결제 결과 주소(`?productId=&qty=`)의 qty 는 종전대로 버린다.
+ *   - `via=apply`: 오픈 알림·응모 버튼을 누른 비로그인 손님 — 돌아오면 신청이 이어진다(2026-12-22, `useFcfsDetail`).
  */
 /** 로그인 뒤 돌아갈 곳으로 **못** 쓰는 경로 — 자기참조 OAuth 왕복 루프 방지(2026-04-29). */
 export const FORBIDDEN_RETURN_PREFIXES = ['/login', '/seller/login', '/admin/login', '/agency/login', '/auth/', '/oauth/'] as const
@@ -46,7 +47,7 @@ const DEFAULT_VALUE_RE = /^[A-Za-z0-9_-]{1,64}$/
 export const PRESERVED_VALUE_RE_BY_KEY: Partial<Record<PreservedQueryKey, RegExp>> = {
   code: /^(?:[A-Za-z0-9]{8}|[A-Za-z0-9]{4}-[A-Za-z0-9]{4})$/,
   auto: /^1$/,
-  via: /^login$/,
+  via: /^(?:login|apply)$/,
   qty: /^(?:[1-9]\d?|100)$/,
 }
 

@@ -24,10 +24,10 @@ import { useSafeBack } from '@/hooks/useSafeBack'
 import { safeHttpHref } from '@/utils/safe-external-url'
 
 const KIND_LABEL: Record<string, string> = {
-  digital: '📄 디지털 파일',
-  video_course: '🎬 영상 강의',
-  pdf_guide: '📚 가이드',
-  live_class: '🎓 실시간 강의',
+  digital: '디지털 파일',
+  video_course: '영상 강의',
+  pdf_guide: '가이드',
+  live_class: '실시간 강의',
 }
 
 const FORMAT_ICON: Record<string, typeof Download> = {
@@ -200,7 +200,7 @@ export default function MyDigitalLibraryPage() {
                       )}
 
                       {isExpiringSoon && !isExpired && (
-                        <p className="mt-2 text-[12px] text-amber-600 dark:text-amber-400">{t('digitalLibrary.expiringSoon', { defaultValue: '⏰ 곧 만료됩니다' })}</p>
+                        <p className="mt-2 text-[12px] text-amber-600 dark:text-amber-400">{t('digitalLibrary.expiringSoon', { defaultValue: '곧 만료됩니다' })}</p>
                       )}
                     </div>
                   </div>

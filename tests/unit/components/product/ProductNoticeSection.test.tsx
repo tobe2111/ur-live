@@ -29,14 +29,14 @@ describe('ProductNoticeSection', () => {
   it('applies correct styling to notice titles', () => {
     const { container } = render(<ProductNoticeSection />)
 
-    const titles = container.querySelectorAll('.text-\\[13px\\].font-medium.text-foreground')
+    const titles = container.querySelectorAll('.text-\\[13px\\].font-medium[class*="text-[var(--ink)]"]')
     expect(titles.length).toBe(3)
   })
 
   it('applies correct styling to notice descriptions', () => {
     const { container } = render(<ProductNoticeSection />)
 
-    const descriptions = container.querySelectorAll('.text-\\[12px\\].text-muted-foreground')
+    const descriptions = container.querySelectorAll('.text-\\[12px\\][class*="text-[var(--ink-soft)]"]')
     expect(descriptions.length).toBe(3)
   })
 
@@ -57,7 +57,7 @@ describe('ProductNoticeSection', () => {
   it('renders notices in correct order', () => {
     const { container } = render(<ProductNoticeSection />)
 
-    const titles = container.querySelectorAll('.text-\\[13px\\].font-medium.text-foreground')
+    const titles = container.querySelectorAll('.text-\\[13px\\].font-medium[class*="text-[var(--ink)]"]')
     expect(titles[0].textContent).toBe('검수 포함')
     expect(titles[1].textContent).toBe('배송 기간 5-7 영업일')
     expect(titles[2].textContent).toBe('교환/반품 안내')
@@ -77,10 +77,10 @@ describe('ProductNoticeSection', () => {
     expect(bullets.length).toBeGreaterThan(0)
   })
 
-  it('renders with bg-muted-foreground for bullets', () => {
+  it('renders with bg-[var(--ink-soft)] for bullets', () => {
     const { container } = render(<ProductNoticeSection />)
 
-    const bullets = container.querySelectorAll('.bg-muted-foreground')
+    const bullets = container.querySelectorAll('[class*="bg-[var(--ink-soft)]"]')
     expect(bullets.length).toBe(3)
   })
 

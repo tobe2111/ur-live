@@ -117,10 +117,12 @@ describe('①② 마이 에이전시 구역 — 영입 버튼은 늘 판 위에'
     expect(code('src/pages/agency-console/AgencyMyPage.tsx')).toContain('<AgencyInviteButton className="ml-auto" />')
     expect(panel, '구역 안에 영입 입구가 다시 생겼다').not.toMatch(/setSheet\('invite'\)|agency-invite-entry/)
   })
-  it('영입 시트는 영입 링크만 연다(대신 등록은 따로)', () => {
+  it('영입 시트가 매장을 늘리는 한 곳이다 — 링크가 기본, 대신 등록은 관리자만 (2026-12-22)', () => {
     const inv = code('src/pages/agency-console/AgencyInviteSheet.tsx')
     expect(inv).toContain('<AgencyInviteLinkCard canManage={canManage} />')
-    expect(inv).not.toContain('AgencyRegisterStoreCard')
+    expect(inv).toContain('<AgencyRegisterStoreCard startOpen')
+    expect(inv.indexOf('<AgencyInviteLinkCard')).toBeLessThan(inv.indexOf('agency-register-by-hand'))
+    expect(inv).toMatch(/\{canManage && \(\s*<button type="button" onClick=\{\(\) => setByHand\(true\)\}/)
   })
   it('관리자 여부를 응답 전에 캐시된 역할로 그린다(버튼이 늦게 끼어들어 아래를 밀지 않게)', () => {
     const model = code('src/pages/agency-console/agency-stores-model.ts')

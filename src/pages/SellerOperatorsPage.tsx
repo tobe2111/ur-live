@@ -60,20 +60,20 @@ export default function SellerOperatorsPage() {
       setHandle('')
       await load()
     } catch (e: any) {
-      void alertDialog(e?.response?.data?.error || '운영자 추가에 실패했습니다')
+      void alertDialog(e?.response?.data?.error || '직원을 추가하지 못했어요')
     } finally {
       setBusy(false)
     }
   }
 
   async function revoke(userId: number, label: string) {
-    if (!(await confirmDialog({ message: `${label} 님의 운영 권한을 회수할까요?\n\n그동안 등록한 상품·주문 이력은 매장에 그대로 남습니다.`, danger: true }))) return
+    if (!(await confirmDialog({ message: `${label} 님이 더는 관리하지 못하게 할까요?\n\n그동안 올린 이용권과 주문 기록은 그대로 남아요.`, danger: true }))) return
     try {
       const r = await api.post(`/api/seller/operators/${userId}/revoke`)
       if (!r.data?.success) throw new Error(r.data?.error || '회수 실패')
       await load()
     } catch (e: any) {
-      void alertDialog(e?.response?.data?.error || '회수에 실패했습니다')
+      void alertDialog(e?.response?.data?.error || '끊지 못했어요')
     }
   }
 
@@ -81,19 +81,17 @@ export default function SellerOperatorsPage() {
   const past = rows.filter(r => r.revoked_at)
 
   return (
-    <SellerLayout title="운영자 관리">
-      <SEO title="운영자 관리 - 유어딜 셀러" description="매장 운영 권한 관리" url="/seller/operators" />
+    <SellerLayout title="직원·에이전시 맡기기">
+      <SEO title="직원·에이전시 맡기기 - 유어딜" description="매장 운영 권한 관리" url="/seller/operators" />
 
       <div className="ur-content-medium space-y-4">
         <div className="rounded-[var(--dash-radius,16px)] bg-white border border-gray-200 p-5">
           <div className="flex items-start gap-3 mb-4">
             <ShieldCheck className="w-5 h-5 text-gray-500 mt-0.5 shrink-0" />
             <div>
-              <h2 className="text-sm font-bold text-gray-900">매장 운영을 맡길 수 있어요</h2>
+              <h2 className="text-sm font-bold text-gray-900">직원에게 맡기기</h2>
               <p className="text-xs text-gray-600 mt-1 leading-relaxed">
-                운영자는 이 매장의 상품·주문·공구를 관리할 수 있습니다.
-                <b className="text-gray-900"> 사업자 정보와 정산 계좌는 사장님께 그대로 남고</b>,
-                권한은 언제든 회수할 수 있습니다.
+                직원이 이용권과 주문을 함께 관리해요. 판매한 돈은 사장님께만 들어오고, 언제든 끊을 수 있어요.
               </p>
             </div>
           </div>
@@ -102,14 +100,14 @@ export default function SellerOperatorsPage() {
             <input
               value={handle}
               onChange={e => setHandle(e.target.value)}
-              placeholder="유어딜 핸들(@handle) 또는 이메일"
-              className="flex-1 px-3 py-2 rounded-lg border border-gray-200 text-sm text-gray-900 placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-gray-900/10"
+              placeholder="직원 이메일이나 아이디"
+              className="min-w-0 flex-1 px-3 py-2 rounded-lg border border-gray-200 text-sm text-gray-900 placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-gray-900/10"
               maxLength={255}
             />
             <button
               type="submit"
               disabled={busy || !handle.trim()}
-              className="ur-btn ur-btn-md ur-btn-primary flex items-center gap-1.5 disabled:opacity-50 transition"
+              className="ur-btn ur-btn-md ur-btn-primary shrink-0 whitespace-nowrap flex items-center gap-1.5 disabled:opacity-50 transition"
             >
               {busy ? <Loader2 className="w-4 h-4 animate-spin" /> : <UserPlus className="w-4 h-4" />}
               추가
@@ -132,12 +130,12 @@ export default function SellerOperatorsPage() {
 
         <div className="rounded-[var(--dash-radius,16px)] bg-white border border-gray-200 overflow-hidden">
           <div className="px-5 py-3 border-b border-gray-100">
-            <h3 className="text-sm font-bold text-gray-900">현재 운영자 {active.length}명</h3>
+            <h3 className="text-sm font-bold text-gray-900">함께하는 직원 {active.length}명</h3>
           </div>
           {loading ? (
             <div className="p-8 flex justify-center"><Loader2 className="w-5 h-5 animate-spin text-gray-400" /></div>
           ) : active.length === 0 ? (
-            <p className="p-6 text-sm text-gray-500 text-center">아직 없습니다. 사장님만 이 매장을 운영하고 있어요.</p>
+            <p className="p-6 text-sm text-gray-500 text-center">아직 없어요. 사장님 혼자 관리하고 있어요.</p>
           ) : (
             <ul className="divide-y divide-gray-100">
               {active.map(r => {
@@ -156,7 +154,7 @@ export default function SellerOperatorsPage() {
                       className="flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-gray-200 text-gray-600 text-xs font-semibold hover:bg-gray-50 transition"
                     >
                       <Trash2 className="w-3.5 h-3.5" />
-                      회수
+                      끊기
                     </button>
                   </li>
                 )
@@ -168,8 +166,8 @@ export default function SellerOperatorsPage() {
         {past.length > 0 && (
           <div className="rounded-[var(--dash-radius,16px)] bg-white border border-gray-200 overflow-hidden">
             <div className="px-5 py-3 border-b border-gray-100">
-              <h3 className="text-sm font-bold text-gray-900">지난 운영자 {past.length}명</h3>
-              <p className="text-[11px] text-gray-500 mt-0.5">기록은 남깁니다 — 누가 언제 운영했는지가 분쟁 시 근거가 됩니다.</p>
+              <h3 className="text-sm font-bold text-gray-900">그만둔 직원 {past.length}명</h3>
+              <p className="text-[11px] text-gray-500 mt-0.5">누가 언제 함께했는지 남겨 둬요.</p>
             </div>
             <ul className="divide-y divide-gray-100">
               {past.map(r => (

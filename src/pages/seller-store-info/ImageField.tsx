@@ -58,9 +58,10 @@ export default function ImageField({ label, hint, value, onChange, aspect = 'wid
     <div>
       <label className="mb-1 block text-xs font-bold text-gray-700">{label}</label>
       {hint && <p className="mb-1.5 text-[11px] text-gray-500">{hint}</p>}
-      <div className="flex items-center gap-3">
+      {/* 📱 2026-12-22 — 넓은 사진은 폭을 다 쓰므로 버튼을 아래로. 나란히 두면 폰에서 [사진 올리기] 가 화면 밖에 있었다. */}
+      <div className={aspect === 'wide' ? 'flex flex-col items-start gap-2' : 'flex items-center gap-3'}>
         {value ? (
-          <div className="relative shrink-0">
+          <div className={`relative shrink-0${aspect === 'wide' ? ' w-full' : ''}`}>
             <img
               src={cfImage(value, { width: aspect === 'wide' ? 480 : 160 })}
               onError={(e) => cfImageOnError(e.currentTarget, value)}

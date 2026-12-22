@@ -158,7 +158,7 @@ export default function MyAppointmentsPage() {
                   </div>
                   <div className="flex-1 min-w-0">
                     <p className="text-[13px] font-medium text-gray-900 dark:text-white line-clamp-1">{b.product_name}</p>
-                    {b.restaurant_name && <p className="text-[12px] text-gray-500 dark:text-gray-400">🏪 {b.restaurant_name}</p>}
+                    {b.restaurant_name && <p className="text-[12px] text-gray-500 dark:text-gray-400">{b.restaurant_name}</p>}
                   </div>
                   <button
                     onClick={() => setBookingTarget(b)}
@@ -205,10 +205,10 @@ export default function MyAppointmentsPage() {
                         <span key={a.status} className={`shrink-0 inline-block px-2 py-1 rounded-full text-[12px] font-medium ${meta.cls}${justCancelled.has(a.id) && a.status === 'cancelled' ? ' ur-ap-flip' : ''}`}>{meta.label}</span>
                       </div>
                       <p className="text-[12px] text-gray-700 dark:text-gray-300 mt-1 tabular-nums">
-                        📅 {a.booking_date} {a.start_time} ~ {a.end_time}
+                        {a.booking_date} {a.start_time} ~ {a.end_time}
                       </p>
                       {a.restaurant_name && (
-                        <p className="text-[12px] text-gray-500 dark:text-gray-400 mt-1">🏪 {a.restaurant_name}</p>
+                        <p className="text-[12px] text-gray-500 dark:text-gray-400 mt-1">{a.restaurant_name}</p>
                       )}
                       {a.restaurant_address && (
                         <p className="text-[12px] text-gray-500 dark:text-gray-400 flex items-center gap-1">

@@ -18,7 +18,7 @@ import { describe, it, expect, afterEach } from 'vitest'
 import { render } from '@testing-library/react'
 import { readFileSync, existsSync } from 'node:fs'
 import { stripComments } from '../helpers/source-text'
-import { GiantNumber, ToneScroll, LANDING_PHOTOS, LANDING_FONT_HREF } from '@/pages/landing/premium'
+import { GiantNumber, ToneScroll, LANDING_PHOTOS } from '@/pages/landing/premium'
 
 const CSS = readFileSync('src/pages/landing/premium.css', 'utf-8')
 const KIT = stripComments(readFileSync('src/pages/landing/premium.tsx', 'utf-8'))
@@ -52,8 +52,11 @@ describe('P1 실사진 첫 화면', () => {
     expect(img).not.toMatch(/loading="lazy"/)
   })
 
-  it('사진 위 글자를 읽히게 하는 막이 있다', () => {
-    expect(CSS).toMatch(/\.ur-photo-hero::after\s*\{[^}]*linear-gradient/)
+  it('🎨 2026-12-22 사진을 아무것도 덮지 않는다(막·확대 애니메이션 없음) · 글은 제 칸에 놓인다', () => {
+    expect(CSS).not.toMatch(/\.ur-photo-hero::(?:after|before)/)
+    expect(CSS).not.toMatch(/ur-kenburns/)
+    expect(CSS).toMatch(/grid-template-columns: 1fr 1fr/)
+    for (const k of Object.keys(PAGES) as (keyof typeof PAGES)[]) expect(pageSrc(k), k).toContain('ur-photo-hero-copy')
   })
 })
 
@@ -120,50 +123,29 @@ describe('P4 거대한 숫자는 그래픽이다', () => {
     expect(getByText('사장님 몫 90%').className).toContain('sr-only')
   })
 
-  it('JS 가 없으면 끝까지 칠해진 채로 보인다(기본 --fill 100%)', () => {
-    expect(CSS).toMatch(/var\(--brand\) var\(--fill, 100%\)/)
+  it('색이 차오르지 않는다: 한 색', () => {
+    expect(CSS).not.toMatch(/background-clip/)
   })
 })
 
-describe('P5 제목 전용 글꼴', () => {
-  it.each(['src/pages/PartnersPage.tsx', 'src/pages/CreatorsPage.tsx', 'src/pages/AboutServicePage.tsx'])('%s 가 글꼴을 부르고 루트에 ur-landing-type 을 단다', (f) => {
-    const s = code(f)
-    expect(s).toContain('useLandingFont()')
-    expect(s).toMatch(/className="[^"]*\bur-landing-type\b/)
+describe('P5 제목도 앱과 같은 글꼴 · 한 색 (2026-12-22 대표 "AI가 만든 티도 안나면 좋겠고 더 세련되게")', () => {
+  it.each(['src/pages/PartnersPage.tsx', 'src/pages/CreatorsPage.tsx', 'src/pages/AboutServicePage.tsx'])('%s 는 다른 글꼴을 받지 않는다', (f) => {
+    expect(code(f)).toMatch(/className="[^"]*\bur-landing-type\b/)
+    expect(code(f) + KIT + CSS).not.toMatch(/fonts\.googleapis|font-family|useLandingFont/)
   })
-
-  it('앱 첫 화면(index.html)은 이 글꼴을 받지 않는다', () => {
-    expect(readFileSync('index.html', 'utf-8')).not.toMatch(/Noto\+Serif\+KR|Noto Serif KR/)
+  it('첫 화면 제목에 파란 강조 줄이 없다', () => {
+    for (const k of Object.keys(PAGES) as (keyof typeof PAGES)[]) expect(pageSrc(k).match(/<h1[\s\S]*?<\/h1>/)![0], k).not.toContain('text-brand')
   })
-
-  it('CSP 가 글꼴 출처를 허용한다(막히면 조용히 기기 글꼴로 남는다)', () => {
-    const w = readFileSync('src/worker/index.ts', 'utf-8')
-    expect(LANDING_FONT_HREF.startsWith('https://fonts.googleapis.com/')).toBe(true)
-    expect(w).toMatch(/style-src[^"]*https:\/\/fonts\.googleapis\.com/)
-    expect(w).toMatch(/font-src[^"]*https:\/\/fonts\.gstatic\.com/)
-  })
-
-  it('글꼴은 제목에만 — 본문 전체를 바꾸지 않는다', () => {
-    const rule = CSS.match(/([^{}]+)\{\s*font-family:\s*'Noto Serif KR'/)?.[1] ?? ''
-    expect(rule).toMatch(/:is\(h1, h2\)/)
-    expect(rule).not.toMatch(/\.ur-landing-type\s*,|\.ur-landing-type\s*$/)
+  it('폰은 기울이거나 띄우지 않고, 반복해서 떴다 사라지는 알림이 없다', () => {
+    expect(CSS).not.toMatch(/rotate[YZ]\(|ur-toast|ur-blink|@keyframes/)
+    expect(KIT).not.toMatch(/ur-float|toast/)
   })
 })
 
 describe('P6 움직임 규칙', () => {
-  it('keyframes 는 transform·opacity 만 바꾼다', () => {
-    const frames = [...CSS.matchAll(/@keyframes\s+([\w-]+)\s*\{([\s\S]*?\})\s*\}/g)]
-    expect(frames.length, 'keyframes 를 못 읽었다 — 검사가 헛돈다').toBeGreaterThanOrEqual(3)
-    for (const [, name, body] of frames) {
-      for (const [, p] of body.matchAll(/([a-z-]+)\s*:/g)) expect(['transform', 'opacity'], `${name}: ${p}`).toContain(p)
-    }
-  })
-
   it('동작 줄이기에서 움직이는 것이 전부 꺼진다', () => {
     const block = CSS.slice(CSS.indexOf('@media (prefers-reduced-motion: reduce)'))
-    expect(block.length).toBeGreaterThan(50)
-    for (const cls of ['.ur-photo-hero-img', '.ur-device-toast', '.ur-tone', '.ur-giant', '.ur-device-back']) {
-      expect(block, cls).toContain(cls)
-    }
+    expect(block.length).toBeGreaterThan(40)
+    expect(block).toMatch(/\.ur-tone \{ transition: none; \}/)
   })
 })

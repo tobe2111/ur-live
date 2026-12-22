@@ -13,7 +13,8 @@ import { useState } from 'react'
 import { useTranslation } from '@/lib/i18n-lite'
 import { useApiQuery } from '@/hooks/queries/useApiQuery'
 import { formatNumber } from '@/utils/format'
-import { AGENCY_SHARE_NOTE } from '@/pages/seller-operators/AgencyShareEditor'
+import { AGENCY_SHARE_NOTE, AGENCY_SHARE_NOTE_PAID } from '@/shared/agency-share-note'
+import { useAgencyPayoutOn } from '@/hooks/useAgencyPayoutOn'
 
 type Period = 'month' | '30d' | 'all'
 interface Metrics { sold: number; revenue: number; used: number; refunded: number }
@@ -26,6 +27,7 @@ const CARD = 'rounded-[var(--dash-radius,16px)] border border-rule bg-white'
 export default function StoreChannelPerformance() {
   const { t } = useTranslation()
   const [period, setPeriod] = useState<Period>('month')
+  const payoutOn = useAgencyPayoutOn()
   const { data, isLoading, isError, refetch } = useApiQuery<Perf | null>(
     ['seller', 'analytics', 'channel-performance', period], `/api/seller/agency-link/performance?period=${period}`,
     { select: (r: any) => (r?.success ? r.data : null) },
@@ -103,9 +105,11 @@ export default function StoreChannelPerformance() {
               </tbody>
             </table>
           </div>
-          {hasAgency && (
+          {hasAgency && payoutOn !== null && (
             <p className="mt-2 text-[12px] leading-[1.55] text-gray-500">
-              {t('seller.channelPerf.shareNote', { defaultValue: AGENCY_SHARE_NOTE })}
+              {payoutOn
+                ? t('seller.channelPerf.shareNotePaid', { defaultValue: AGENCY_SHARE_NOTE_PAID })
+                : t('seller.channelPerf.shareNote', { defaultValue: AGENCY_SHARE_NOTE })}
             </p>
           )}
           {!hasAgency && (

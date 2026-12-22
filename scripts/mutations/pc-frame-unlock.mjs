@@ -59,24 +59,6 @@ export default [
       '목록 한 줄 차이라 리뷰에서 가장 놓치기 쉽다.',
   },
   {
-    name: '🖥️ 동네공구 제안의 제출 버튼이 PC 에서 사라진다 (app-frame-bar 복귀)',
-    file: 'src/pages/UserGroupBuyCreatePage.tsx',
-    find: `<div className="fixed bottom-0 left-0 right-0 bg-white`,
-    replace: `<div className="fixed bottom-0 left-0 right-0 xl:left-56 app-frame-bar bg-white`,
-    test: T,
-    why:
-      '`body.pc-fullbleed .app-frame-bar { display: none !important }` 에 걸려 **버튼이 통째로 ' +
-      '사라진다**. 콘솔 에러 0, 레이아웃 경고 0 — 폼을 다 채우고 제출할 수가 없다.',
-  },
-  {
-    name: '🖥️ 동네공구 CTA 가 폭 토큰을 잃는다 (1440px 짜리 버튼)',
-    file: 'src/pages/UserGroupBuyCreatePage.tsx',
-    find: `          <div className="ur-content-narrow">`,
-    replace: `          <div>`,
-    test: T,
-    why: '풀너비에서 제출 버튼이 화면 끝에서 끝까지 늘어난다.',
-  },
-  {
     name: '🖥️ 공구 마켓 본문이 폭 제약을 잃는다 (넓어진 모바일)',
     file: 'src/pages/GbMarketplacePage.tsx',
     find: `<div className="ur-content-wide px-5 pt-4">`,

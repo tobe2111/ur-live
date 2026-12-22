@@ -13,6 +13,7 @@
  *
  * ⚠️ **못 막는 것**: 실제 렌더 결과와 서버 301 의 실제 응답. 배포 후 curl/사람 눈이다.
  */
+import { demoOwnPhotos } from '@/worker/utils/demo-own-photos'
 import { describe, it, expect } from 'vitest'
 import { existsSync, readFileSync } from 'node:fs'
 import { CONSUMER_ALIASES, resolveConsumerAlias } from '../../shared/seo/consumer-redirects'
@@ -265,29 +266,14 @@ describe('⑦ 데모 결제 버튼이 "무료 응모"로 오인되지 않는다'
   })
 })
 
+// 🔄 2026-12-22 — 시범 상품 사진은 이제 우리가 만든 사진뿐이고, 맞는 사진이 없는 이름은 내려간다(`demo-own-photos.ts`).
+//   종전 판정("정비 코드에 demo-linkshop 이 적혀 있는가")은 글자 검사라, 같은 규칙을 함수로 직접 잰다.
+//   이미 올라간 행이 실제로 내려가는지는 `demo-own-photos-2026-12-22.test.ts` ⑦ 이 진짜 SQLite 로 본다.
 describe('⑧ 쇼핑 데모(demo-linkshop)는 매장 사진으로 매대에 올리지 않는다', () => {
-  const rehost = code('src/worker/cron/demo-image-rehost.ts')
-
-  it('🔴 demo-linkshop 은 정비 회차에서 내려간다', () => {
-    // 사진 소스가 지도 대표사진뿐이라 "그 상품이 맞는가"를 보장 못 한다.
-    // 참기름 선물세트에 가게 홀 사진이 붙는 것은 사진이 없는 것과 같다.
-    expect(rehost).toMatch(/demo-linkshop-[\s\S]{0,400}is_active = 0/)
-  })
-
-  it('삭제가 아니라 가역이다 — 같은 마커를 쓴다', () => {
-    expect(rehost).toMatch(/demo-linkshop-[\s\S]{0,400}demo_hidden_no_photo/)
-  })
-
-  it('매장 이용권 데모까지 끌어내리지 않는다 · 숙소는 무조건-숨김이 아니다', () => {
-    // 매장 이용권(demo-deal)은 매장 사진이 곧 상품이라 지도 사진이 맞다 — 과잉 적용이면 매대가 빈다.
-    expect(rehost, 'demo-deal 까지 내리고 있다').not.toMatch(/startsWith\('demo-deal-'\)[\s\S]{0,200}is_active = 0/)
-    // 🔄 2026-08-17 갱신: 숙소(demo-stay)에 대한 "절대 내리지 않는다"는 **좁혔다** — 라이브에서
-    //   연합뉴스 워터마크 사진이 R2 로 세탁된 채(출처 판정 불가) 이 보호 덕에 살아남는 실사고가 났다
-    //   (demo-image-provenance.test.ts). 이제 숙소는 **근거 사진을 새로 못 구한 경우에 한해** 내려간다
-    //   (가역 is_active=0 + 자동 복귀). 단, linkshop 처럼 사진을 구했는데도 무조건 숨기는 블록은
-    //   여전히 금지 — 그건 매대를 통째로 비우는 과잉이다.
-    expect(rehost, 'demo-stay 를 linkshop 처럼 무조건 숨기고 있다')
-      .not.toMatch(/if \(row\.slug\.startsWith\('demo-stay-'\)\) \{[\s\S]{0,300}is_active = 0/)
+  it('🔴 배송 상품은 맞는 사진이 없어 매대에 못 오른다 · 매장 이용권과 숙소는 오른다', () => {
+    expect(demoOwnPhotos('참기름 선물세트', 'food')).toEqual([])
+    expect(demoOwnPhotos('소금빵 5개 세트', 'meal_voucher').length).toBeGreaterThan(0)
+    expect(demoOwnPhotos('오션뷰 1박', 'stay_voucher').length).toBeGreaterThan(0)
   })
 })
 

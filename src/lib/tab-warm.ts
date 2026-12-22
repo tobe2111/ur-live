@@ -14,11 +14,12 @@
  *  - 페이지 진입점(`src/pages/`)만 부른다 — 묶음기가 이것을 부팅 사용자로 세지 않는 경로다(`surface-chunks.mjs`).
  */
 import { runAfterLoad } from '@/lib/after-load'
+import { EXCHANGE_VOUCHER_TAB_HIDDEN } from '@/shared/feature-flags'
 
 type Loader = () => Promise<unknown>
 
 export const LOGGED_IN_TABS: Loader[] = [
-  () => import('@/pages/VouchersPage'),
+  ...(EXCHANGE_VOUCHER_TAB_HIDDEN ? [] : [() => import('@/pages/VouchersPage')]),
   () => import('@/pages/MyVouchersPage'),
   () => import('@/pages/UserProfilePage'),
   () => import('@/pages/CuratorPage'),
@@ -27,7 +28,7 @@ export const LOGGED_IN_TABS: Loader[] = [
 ]
 
 export const GUEST_TABS: Loader[] = [
-  () => import('@/pages/VouchersPage'),
+  ...(EXCHANGE_VOUCHER_TAB_HIDDEN ? [] : [() => import('@/pages/VouchersPage')]),
   () => import('@/pages/guest/GuestPassPage'),
   () => import('@/pages/guest/GuestUrShopPage'),
   () => import('@/pages/guest/GuestMyPage'),
@@ -104,6 +105,6 @@ export function startTabWarm(pathname: string): () => void {
   // 별도 모듈로 나중에 부른다 — 정적으로 묶으면 홈 첫 화면 청크가 하나 늘었다(2026-10-15 CI surface-chunk-runtime 26→27).
   //   쇼핑(`/browse`)도 뺀다 — 같은 `/api/products` 를 스스로 부르는 화면이라 한 화면에서 같은 경로가 두 번이 된다
   //   (2026-10-15 CI duplicate-fetch 가 잡았다: 쇼핑 +176ms · +3240ms).
-  const withData: Loader[] = SELF_LISTING.test(pathname) ? loaders : [...loaders, () => import('@/pages/vouchers/tab-warm-list').then((m) => m.warmVouchersList())]
+  const withData: Loader[] = EXCHANGE_VOUCHER_TAB_HIDDEN || SELF_LISTING.test(pathname) ? loaders : [...loaders, () => import('@/pages/vouchers/tab-warm-list').then((m) => m.warmVouchersList())]
   return warmTabChunks(withData)
 }

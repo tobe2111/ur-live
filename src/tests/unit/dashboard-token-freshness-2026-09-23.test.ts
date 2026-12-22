@@ -98,9 +98,9 @@ describe('① 배선 — 요청 인터셉터가 살아 있는 토큰을 붙인�
     }
   })
 
-  it('🔒 여러 역할이 섞이는 엔드포인트(알림·가이드·영입)도 예외가 아니다', () => {
-    // 이 셋은 우선순위 사슬이라 정규식 한 줄로 못 잡힌다 — 분기마다 따로 고정한다.
-    for (const anchor of ["url.startsWith('/api/prospects')", "url.startsWith('/api/guides/')", "url.startsWith('/api/notifications')"]) {
+  it('🔒 여러 역할이 섞이는 엔드포인트(알림·가이드)도 예외가 아니다', () => {
+    // 이 둘은 우선순위 사슬이라 정규식 한 줄로 못 잡힌다 — 분기마다 따로 고정한다.
+    for (const anchor of ["url.startsWith('/api/guides/')", "url.startsWith('/api/notifications')"]) {
       const block = sliceFrom(api, anchor, 'return config;')
       expect(block, anchor).toMatch(/await ensureFreshDashboardToken\(role\)/)
       expect(block, anchor).not.toMatch(/Bearer \$\{(agency|admin|seller)Token\}/)

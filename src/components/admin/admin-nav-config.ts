@@ -91,14 +91,22 @@ export const NAV_GROUPS: NavGroup[] = [
       { path: '/admin/funnel',           label: '소비자 퍼널',   icon: TrendingUp },
       { path: '/admin/business-metrics', label: '비즈니스 지표', icon: BarChart3 },
       { path: '/admin/revenue',          label: '매출 분석',     icon: BarChart3 },
-      { path: '/admin/operations-guide', label: '운영 가이드',   icon: BookOpen },
       { path: '/admin/decisions',        label: '결재함',        icon: Inbox },
-      { path: '/admin/ai-team',          label: 'AI 팀 본사',    icon: Building2 },
-      { path: '/admin/platform-model',   label: '플랫폼 모델',   icon: FileText },
-      { path: '/admin/proposals',        label: '대외 제안서',   icon: FileText },
       // 🗺️ 2026-08-16: 상권 3종(동네별 딜 밀도·상권 성과·방문 리워드)은 **유어딜 전용**이라
       //   전사 상황판에서 유어딜 밴드의 '상권/매장' 그룹으로 이동.
       //   ⚠️ 체리픽(2026-09-16): `/admin/proposals` 는 그 뒤 main 에 생긴 전사 항목이라 여기 남긴다.
+    ],
+  },
+  {
+    // 📚 2026-12-21 화면 정리 12번 — 매일 여는 상황판과 가끔 읽는 자료를 가른다(경로·화면 그대로, 접혀서 시작).
+    title: '자료',
+    section: 'home',
+    defaultCollapsed: true,
+    items: [
+      { path: '/admin/operations-guide', label: '운영 가이드',   icon: BookOpen },
+      { path: '/admin/ai-team',          label: 'AI 팀 본사',    icon: Building2 },
+      { path: '/admin/platform-model',   label: '플랫폼 모델',   icon: FileText },
+      { path: '/admin/proposals',        label: '대외 제안서',   icon: FileText },
       { path: '/admin/env-readiness',    label: '환경 준비상태', icon: Gauge },
     ],
   },
@@ -107,6 +115,7 @@ export const NAV_GROUPS: NavGroup[] = [
     // 🧭 2026-08-16: 밴드를 **명시**. 그전까지 제목 매칭에 안 걸려 '⚙️ 공통' 아래 렌더됐다.
     title: '🎯 유어애즈 · 운영',
     section: 'ads',
+    defaultCollapsed: true, // 📁 2026-12-21 9개 — 접혀서 시작(한 번 펼치면 그 상태를 기억한다)
     items: [
       { path: '/admin/ads-accounts',     label: '유어애즈 가입자', icon: Megaphone },
       { path: '/admin/ads-services',     label: '서비스몰 주문', icon: Megaphone },
@@ -138,7 +147,7 @@ export const NAV_GROUPS: NavGroup[] = [
       { path: '/admin/fcfs',             label: '추첨 응모 관리', icon: Gift },
       { path: '/admin/voucher-disputes', label: '사용처리 분쟁',  icon: AlertOctagon },
       { path: '/admin/stays',            label: '숙소 운영',     icon: Building2 },
-      { path: '/admin/pending-sellers',  label: '매장 검수',     icon: UserCheck },
+      { path: '/admin/pending-sellers',  label: '가게 검수',     icon: UserCheck },
       { path: '/admin/coupons',          label: '쿠폰 관리',     icon: Ticket },
       { path: '/admin/deals',            label: '딜 충전 모니터링', icon: Gift },
       { path: '/admin/restaurant-demand', label: '맛집 수요 신호', icon: TrendingUp },
@@ -176,7 +185,7 @@ export const NAV_GROUPS: NavGroup[] = [
       // 🧭 2026-06-09 IA 정리: nav 미노출 고아 라우트 등재 — 반품/교환권 추적은 주문 운영 실무 페이지.
       { path: '/admin/returns',          label: '반품 검수',     icon: RotateCcw },
       // 🧭 2026-08-16 (고아 라우트 등재): 송장 일괄 등록도 주문 운영 실무인데 nav 에 없어 URL 전용이었다.
-      { path: '/admin/kt-alpha',         label: 'KT Alpha (교환권)', icon: Gift },
+      { path: '/admin/kt-alpha',         label: 'KT 교환권', icon: Gift },
       { path: '/admin/external-supply',  label: '외부 공급처 (온다)', icon: Building2 }, // 🔌 2026-12-14 바깥 회사 상품 받아 두기(손님 노출 전)
       { path: '/admin/voucher-orders',   label: 'KT 발송 추적',  icon: Send },
       { path: '/admin/voucher-transactions', label: '교환권 거래', icon: Ticket },
@@ -191,10 +200,10 @@ export const NAV_GROUPS: NavGroup[] = [
     section: 'common',
     items: [
       { path: '/admin/users',           label: '유저 관리',     icon: Users },
-      { path: '/admin/seller-approval', label: '셀러 관리',     icon: UserCheck },
+      { path: '/admin/seller-approval', label: '가게 관리',     icon: UserCheck },
       // 🪑 2026-09-09 3단계: 중개자가 대신 올린 매장의 주인 자리를 사장님에게 넘기는 유일한 창구.
       //   이 화면이 없으면 `/store/new` 매장은 주인이 영원히 없다(정산 계좌를 넣을 사람도 없다).
-      { path: '/admin/store-owner',     label: '매장 소유자',   icon: Store },
+      { path: '/admin/store-owner',     label: '가게 소유자',   icon: Store },
       { path: '/admin/partner-keys',    label: 'API 키',        icon: KeyRound }, // 🔑 2026-12-14 파트너 API 키 목록·개별 회수
       // 🏢 2026-10-11 매장을 맡아 운영하는 대행사(이메일 계정) — 목록·정지. 옛 '에이전시'(2026-09-04 일몰)와 다르다.
       { path: '/admin/agencies',        label: '에이전시',      icon: Building2 },
@@ -215,7 +224,7 @@ export const NAV_GROUPS: NavGroup[] = [
       { path: '/admin/influencer-payouts', label: '유어딜 소개비 송금', icon: Wallet },
       { path: '/admin/withholding',      label: '원천징수/지급조서', icon: Shield },
       { path: '/admin/commission-settings', label: '정산 마진 설정', icon: Settings },
-      { path: '/admin/merchant-commissions', label: '매장 커미션', icon: Store },
+      { path: '/admin/merchant-commissions', label: '가게 커미션', icon: Store },
       // 🧾 2026-07-10: 불변식 #44 콕핏 — promo 재원/원장 platform:revenue 대칭 감사 (read-only, 8월 flip 검증 표면).
       // 🔧 2026-07-01 (대표 "무슨 말인지 모르겠어"): '수수료 규칙 비교'(fee-resolver 그림자검증 — 개발/검증 전용,
       //   기본 OFF·돈 안 움직임)는 재무 실무 메뉴에서 오해 소지 → 아래 '개발자 도구' 그룹으로 이동.
@@ -247,7 +256,6 @@ export const NAV_GROUPS: NavGroup[] = [
       { path: '/admin/instagram-autodm',  label: '인스타 자동 DM', icon: MessageSquare },
       { path: '/admin/notices',           label: '공지사항',      icon: Send },
       { path: '/admin/bulk-email',        label: '단체메일',      icon: Mail },
-      { path: '/admin/reviews',           label: '리뷰 자동 생성', icon: Sparkles },
     ],
   },
   {
@@ -272,7 +280,7 @@ export const NAV_GROUPS: NavGroup[] = [
     defaultCollapsed: true,
     items: [
       { path: '/admin/system-monitoring', label: '시스템 모니터링', icon: Monitor },
-      { path: '/admin/kv-monitoring',     label: 'KV 모니터링',   icon: Monitor },
+      { path: '/admin/kv-monitoring',     label: 'KV 저장소 모니터링',   icon: Monitor },
       { path: '/admin/image-sizing',      label: '사진 크기별 저장', icon: Monitor },  // 2026-11-01 변환 한도 0
       { path: '/admin/health',            label: '헬스 체크',     icon: Shield },
       { path: '/admin/errors',            label: '에러 로그',     icon: AlertTriangle },

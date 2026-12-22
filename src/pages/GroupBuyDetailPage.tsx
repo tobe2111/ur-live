@@ -35,6 +35,7 @@ import { dealCategoryMeta } from '@/shared/deal-category-icon'
 // 🛡️ 2026-06-12 (감사 1단계 — 핀 표면): 공유 버튼 옆 핀 버튼 (additive — 잠금 항목 무변경).
 import PinButton from '@/components/curator/PinButton'
 import DetailSectionTabs from './group-buy/DetailSectionTabs' // 📑 2026-11-02 상세 C안 — 폰 구역 탭
+import { trackFunnel } from '@/lib/funnel'
 import SellThisCard from '@/components/seeding/SellThisCard' // 🎁 2026-10-31 팔아보기 → 2026-11-02 B안 한 줄(딜 % · 체험단)
 import { toast } from '@/hooks/useToast'
 import { safeDate, safeTime } from '@/utils/safe-date'
@@ -203,6 +204,7 @@ export default function GroupBuyDetailPage() {
   const productId = Number(id)
   // 👁️ 홈 인기순의 클릭 신호 — 세션당 1회(훅이 가드).
   useProductViewBeacon(productId)
+  useEffect(() => { if (productId > 0) trackFunnel('product_viewed', { p: productId }) }, [productId])
   const isLoggedIn = !!localStorage.getItem('user_id') || !!localStorage.getItem('uid')
   // 👤 2026-10-18: 주인 판정은 서버(구매 차단과 같은 함수) — 종전 `localStorage.seller_id` 는 대시보드를 연 기기에만 있었다.
   //   2026-10-19 안 A: [관리하기] 는 셀러 목록이 아니라 **이 이용권의 관리 시트**를 연다(숙소·쇼핑과 같은 훅).
@@ -259,7 +261,7 @@ export default function GroupBuyDetailPage() {
           })
         } catch { /* silent */ }
       }
-    }).catch((e) => toast.error((e as Error)?.message || t('pass.toast.networkError', { defaultValue: '네트워크 오류' })))
+    }).catch((e) => { if (e?.response?.status !== 404) toast.error(e?.response?.data?.error || t('pass.toast.networkError', { defaultValue: '네트워크 오류' })) }) // 404 는 아래 화면이 말한다. 영어 원문(e.message)은 안 띄운다
       .finally(() => !cancelled && setLoading(false))
     return () => { cancelled = true }
   }, [productId, navigate, qc])
@@ -358,7 +360,9 @@ export default function GroupBuyDetailPage() {
     : (detail?.max_per_person && detail.max_per_person > 0 ? detail.max_per_person : DEFAULT_QTY_CAP)
   const isJoinable = detail?.group_buy_status === 'active' || detail?.group_buy_status === 'achieved'
   // 🏷️ 2026-07-05 (대표 "옵션으로 선택"): 오픈 예정형은 구매 불가 — 사전 응모(FcfsApplyBlock)로 유도.
-  const isPrelaunch = !!detail?.prelaunch
+  // 🔔 오픈 알림 상품은 결제·사전 응모가 아니라 알림 신청 한 길이다(하단 버튼은 `useFcfsDetail` 의 gate 가 맡는다).
+  const openAlert = !!(detail as { fcfs_alert?: boolean } | null)?.fcfs_alert
+  const isPrelaunch = !!detail?.prelaunch && !openAlert
   // 🎭 2026-10-12 (대표 "데모인 것을 티내지마"): 데모 판정 제거 — 라벨이 통일됐고, 이 화면이
   //   데모 여부를 몰라야 응답에서 `slug`(= `demo-deal-NNN`, 유일한 데모 식별자)도 뺄 수 있다.
   const buyable = isJoinable && !isPrelaunch
@@ -381,6 +385,7 @@ export default function GroupBuyDetailPage() {
 
   async function handleJoin(payWithDeal = false) {
     if (!detail) return
+    trackFunnel('buy_clicked', { p: productId })
     if (!isLoggedIn) {
       localStorage.setItem('loginReturnUrl', `${window.location.pathname}?via=login&qty=${quantity}`) // 🔐 2026-11-13 돌아오면 이 수량으로 구매 창이 다시 열린다(useAgentHandoff)
       navigate('/login')
@@ -418,7 +423,7 @@ export default function GroupBuyDetailPage() {
           quantity, payment_method: 'deal', ref, idempotency_key,
         })
         if (res.data?.success) {
-          if (flow === 'voucher_deal') toast.success(t('pass.toast.voucherIssued', { defaultValue: '🎁 교환권 발급 완료' })) // 이용권은 아래 완료 화면이 말한다
+          if (flow === 'voucher_deal') toast.success(t('pass.toast.voucherIssued', { defaultValue: '교환권 발급 완료' })) // 이용권은 아래 완료 화면이 말한다
           fireAffiliateTrack(res?.data?.data?.order_id ?? null, Number(id), detail?.name) // 큐레이터 적립 (fail-soft)
           invalidateVouchers()
           // 🎟️ 교환권은 교환권 보관함으로. 🪙 2026-10-06 이용권(딜 전액)은 카드 결제와 **같은 완료 화면**으로 — 종전엔 교환권 보관함으로 잘못 보냈다.
@@ -499,7 +504,7 @@ export default function GroupBuyDetailPage() {
         toast.error(t('pass.toast.retryLater', { defaultValue: '잠시 후 다시 시도해주세요.' }))
         return
       }
-      const msg = e?.response?.data?.error || e?.message || t('pass.toast.joinFailed', { defaultValue: '참여 실패' })
+      const msg = e?.response?.data?.error || t('pass.toast.joinFailed', { defaultValue: '참여 실패' })
       toast.error(msg)
     } finally {
       setJoining(false)
@@ -513,9 +518,9 @@ export default function GroupBuyDetailPage() {
   }
   if (!detail) {
     return (
-      <div className="min-h-screen flex flex-col items-center justify-center bg-white dark:bg-[#11141C] text-gray-900 dark:text-white">
+      <div className="min-h-[100dvh] flex flex-col items-center justify-center bg-white dark:bg-[#11141C] text-gray-900 dark:text-white">
         <p className="font-bold mb-3">{t('pass.notFound', { defaultValue: '상품을 찾을 수 없습니다' })}</p>
-        <button onClick={() => navigate('/map')} className="px-4 py-2 bg-brand text-white rounded-lg text-[15px] font-bold">{t('pass.backToList', { defaultValue: '공구 목록으로' })}</button>
+        <button onClick={() => navigate('/map')} className="px-4 py-2 bg-brand text-white rounded-lg text-[15px] font-bold">{t('pass.backToList', { defaultValue: '이용권 보러 가기' })}</button>
       </div>
     )
   }
@@ -666,7 +671,7 @@ export default function GroupBuyDetailPage() {
       {/* 🔁 2026-10-31 (대표 "이용권 이름을 사진 밑으로"): PC 제목은 사진 **아래**(폰과 같은 순서). */}
       <DetailTitleHeader name={detail.name} storeName={detail.restaurant_name} address={detail.restaurant_address}
         phone={detail.restaurant_phone} rating={detail.avg_rating} reviewCount={detail.review_count}
-        onnuri={(detail as { onnuri_merchant?: boolean }).onnuri_merchant} />
+        openAlert={openAlert} onnuri={(detail as { onnuri_merchant?: boolean }).onnuri_merchant} />
       <main id="gb-main" role="main">
         {/* 🖥️ 2026-07-19 그루폰식 섹션 탭 — PC 전용(클릭 → 해당 섹션 스크롤). 모바일은 세로 스택이라 불필요. */}
         <nav className="hidden lg:flex items-center gap-1 mt-5 mb-5 px-2 py-1 rounded-2xl bg-[var(--gbd-card)] shadow-lift" aria-label={t('pass.tabs.pcAriaLabel', { defaultValue: '상세 섹션' })}>
@@ -718,8 +723,7 @@ export default function GroupBuyDetailPage() {
             남겨 두면 없는 마감을 소비자에게 알리는 거짓말이 된다. 구매 후 사용 기간은 별개 축이다. */}
 
         {/* 🎯 추첨 응모 — 이 상품이 추첨 대상일 때만(결제 없음). 아니면 렌더 0. */}
-        <div id="fcfs-apply-block"><FcfsApplyBlock productId={Number(id)} reserve={!!(detail as { fcfs_enabled?: boolean }).fcfs_enabled} reserveDeadline={(detail as { fcfs_deadline?: string | null }).fcfs_deadline} /></div>{/* 📏 2026-12-12 응모 칸 자리 예약(밀림 0) — FcfsApplyBlock 머리말 */}
-        <div className={`${PASS_CARD} empty:hidden`}><SellThisCard productId={detail.id} price={detail.price} sellerId={detail.seller_id as number | null} hideForOwner={isOwnProduct} /></div>
+        <div id="fcfs-apply-block"><FcfsApplyBlock productId={Number(id)} reserve={!!(detail as { fcfs_enabled?: boolean }).fcfs_enabled} reserveDeadline={(detail as { fcfs_deadline?: string | null }).fcfs_deadline} reserveAlert={openAlert} /></div>{/* 📏 2026-12-12 응모 칸 자리 예약(밀림 0) — FcfsApplyBlock 머리말 */}
 
         {/* 📑 2026-11-02 대표 확정 상세 **C안**: 폰도 구역 탭(PC 탭과 같은 구역 id). 머리줄 밑에 붙어 따라온다. */}
         <DetailSectionTabs tabs={mobileTabs} />
@@ -775,6 +779,9 @@ export default function GroupBuyDetailPage() {
 
         {/* 대표 메뉴 — 백엔드 menu 데이터 있을 때만 (data-gate; docs/design/group-buy-detail.md). 추출: DealMenuList */}
         <div className={`${PASS_CARD} empty:hidden`}><DealMenuList menuItems={((detail as { menu?: DealMenuItem[] }).menu) || []} /></div>
+
+        {/* 🎁 2026-12-22: '이 이용권 팔기' 를 구성·위치·이용 안내 **아래**로. 사러 온 손님에게 파는 안내가 먼저 나오지 않게(B안 모양은 그대로). */}
+        <div className={`${PASS_CARD} empty:hidden`}><SellThisCard productId={detail.id} price={detail.price} sellerId={detail.seller_id as number | null} hideForOwner={isOwnProduct} /></div>
 
         {/* 👤 주인용 '관리하기' 는 구매 자리(PC 상자·모바일 바)로 옮겼다 — 2026-10-18 */}
 

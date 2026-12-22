@@ -10,6 +10,7 @@
  * - PATCH  /products/:id               — 상품 부분 수정 (is_active, sold_count, stock)
  * - DELETE /products/:id               — 상품 삭제 (soft/hard)
  */
+import { demoSrcSql, restoreDemoStores } from '@/worker/utils/demo-store-alias'
 import { Hono } from 'hono';
 import { cors } from 'hono/cors';
 import type { Env } from '@/worker/types/env';
@@ -26,13 +27,8 @@ import { fetchProductCounts, goodsOnlySql } from './admin-products-counts';
 import { isValidKakaoPlaceUrl, normalizeKakaoPlaceUrl, kakaoPlaceUrlFromId } from '@/shared/kakao-place-url';
 import { intParam } from '@/shared/pagination'
 import { dongnedealTextFilters } from './dongnedeal-search';
-// 🎯 2026-07-21: 시드 커버 재호스팅 — 본체는 worker/utils/rehost-image.ts (demo-image-rehost cron 과 공유 SSOT).
-import { rehostImageToR2 } from '@/worker/utils/rehost-image';
-import { adminDemoPhotoSourceDiagRoutes } from './admin-demo-photo-source-diag.routes';
 
 export const adminProductsRoutes = new Hono<{ Bindings: Env }>();
-// 🔬 2026-10-26 데모 사진 출처 진단(읽기 전용) — 본체는 별 파일(이 파일은 크기 동결).
-adminProductsRoutes.route('/', adminDemoPhotoSourceDiagRoutes);
 
 function safeAdminError(err: unknown, env: Env): string {
   const isProd = (env as Env & { ENVIRONMENT?: string }).ENVIRONMENT === 'production';
@@ -1051,7 +1047,7 @@ adminProductsRoutes.put('/dongnedeal/price-bands', cors(), async (c) => {
 adminProductsRoutes.get('/dongnedeal/demand-insights', cors(), async (c) => {
   try {
     const { results } = await c.env.DB.prepare(`
-      SELECT p.id, p.name, p.price, p.restaurant_name, p.restaurant_address,
+      SELECT p.id, p.name, p.price, ${demoSrcSql('restaurant_name')} AS restaurant_name, ${demoSrcSql('restaurant_address')} AS restaurant_address,
              bm.value AS biz, COALESCE(a.cnt, 0) AS applies
         FROM products p
         LEFT JOIN product_supply_meta bm ON bm.product_id = p.id AND bm.key = 'demo_biz'
@@ -1278,7 +1274,7 @@ adminProductsRoutes.post('/dongnedeal/seed-demo', cors(), async (c) => {
     //   기본(미지정) = 실상품형(기존과 동일).
     const isPrelaunch = String((body as { mode?: unknown }).mode || '') === 'prelaunch';
     const priceMult = await loadDemoPriceMultipliers(DB);  // 💰 어드민 시세 보정 배율
-    const { fetchDemoPhotos, DEMO_MIN_PHOTOS } = await import('../../../worker/utils/demo-photo-set');
+    const { demoOwnPhotos } = await import('../../../worker/utils/demo-own-photos');
     // 🎯 실제 매장 매칭(카카오): region 을 중심좌표로 1회 해석 → 그 반경 내 거리순 검색(정확도 ↑).
     //   center 있으면 검색어는 순수 업종(pq)만(지역명은 좌표로 반영), 없으면 "지역 랜덤구 pq" 폴백.
     const regionCenter = region ? await resolveRegionCenter(c.env, region) : null;
@@ -1297,17 +1293,12 @@ adminProductsRoutes.post('/dongnedeal/seed-demo', cors(), async (c) => {
     // 🎯 2026-07-01 (대표 요청): 데모 딜을 추첨 응모(fcfs)로 — 정원 대비 지원수가 이미 넘치게(30/5, 10/3 …).
     //   삽입 후 last_row_id 로 product_supply_meta 에 fcfs 설정 기록 → 기존 fcfs UI 가 "선착순 {seed}/{spots}명" 표시.
     // 🎛️ 2026-07-04 (대표 "지원자 수 조절 + 각각 기간 설정 — 지금은 데모만"): 시드 옵션 —
-    //   fcfsDays(마감 N일 후, 1~60, 기본 7) + applicantsMin/Max(표시 지원자 수 랜덤 범위, 미지정 시 템플릿값).
+    //   fcfsDays(마감 N일 후, 1~60, 기본 7).
     //   개별 수정은 DealList 의 추첨 설정(PUT /api/admin/fcfs/:id)으로.
     const { setSupplyMeta } = await import('../../../worker/utils/product-supply-meta');
-    const optB = body as { fcfsDays?: unknown; applicantsMin?: unknown; applicantsMax?: unknown };
+    const optB = body as { fcfsDays?: unknown };
     const fcfsDays = Math.max(1, Math.min(60, Math.round(Number(optB.fcfsDays)) || 7));
     const fcfsDeadline = new Date(Date.now() + fcfsDays * 24 * 60 * 60 * 1000).toISOString();
-    const aMinRaw = Math.round(Number(optB.applicantsMin));
-    const hasApplicantRange = Number.isFinite(aMinRaw) && aMinRaw > 0;
-    const aMin = hasApplicantRange ? Math.min(aMinRaw, 5000) : 0;
-    const aMax = hasApplicantRange ? Math.min(Math.max(Math.round(Number(optB.applicantsMax)) || aMin, aMin), 5000) : 0;
-    const pickApplicants = (tplSeed: number) => hasApplicantRange ? aMin + Math.floor(Math.random() * (aMax - aMin + 1)) : tplSeed;
     let seeded = 0;
     let realPhotos = 0;
     let placed = 0;
@@ -1320,7 +1311,7 @@ adminProductsRoutes.post('/dongnedeal/seed-demo', cors(), async (c) => {
     const usedOffers = new Set<string>();  // 🎯 2026-07-06: 배치 내 오퍼 문구 반복 억제(패턴 소진 전까지)
     try {
       const prev = await DB.prepare(
-        `SELECT restaurant_name, restaurant_address FROM products WHERE slug LIKE ?`
+        `SELECT ${demoSrcSql('restaurant_name')} AS restaurant_name, ${demoSrcSql('restaurant_address')} AS restaurant_address FROM products p WHERE p.slug LIKE ?`
       ).bind(DEAL_DEMO_SLUG + '%').all<{ restaurant_name: string | null; restaurant_address: string | null }>();
       for (const r of (prev.results || [])) usedStores.add(`${r.restaurant_name || ''}|${r.restaurant_address || ''}`);
     } catch { /* best-effort */ }
@@ -1336,38 +1327,8 @@ adminProductsRoutes.post('/dongnedeal/seed-demo', cors(), async (c) => {
           regionCenter,
         ).catch(() => null))
       );
-      // 🖼️ 2단계: 실사진 3~5장(랜덤) — 2026-07-20 대표("연관없는 사진 가끔" + "3~5장 랜덤" +
-      //   "카카오 플레이스 사진도 함께"). fetchDemoPhotos = 카카오 플레이스 등록 사진(그 매장 실제 사진,
-      //   관련도 100%) 우선 → 부족분 네이버 매장명 스코어링 → 업종 일반 폴백.
-      const resolvedImgSets = await Promise.all(
-        work.map(async (w, i) => {
-          const pl = resolvedPlaces[i]
-          if (!pl?.name) return [] as string[]
-          try {
-            return await fetchDemoPhotos(c.env, {
-              placeId: pl.placeId,
-              nameQuery: pl.name,
-              address: pl.address,  // 🖼️ 네이버 지도 대표사진 검색 정확도(동명 매장 구분)
-              naverQuery: `${pl.name} ${w.t.pq}`,
-              fallbackQuery: w.t.iq || w.t.pq,
-              count: 3 + Math.floor(Math.random() * 3),
-              category: w.t.cat,  // 🏷️ 분류 사진 태그(식사=음식 먼저, 그 밖=가게 안·밖)
-            })
-          } catch { return [] as string[] }
-        })
-      );
-      // 🎯 2026-07-03: 대표(카드) 사진 1장만 우리 R2 로 재호스팅(/api/media/…) — 서브리퀘스트 한도 보호.
-      //   추가 갤러리 사진(2~5번째)은 search.pstatic(네이버 자체 CDN, 인증서·핫링크 안전) URL 그대로 사용.
-      //   📸 2026-10-27 (대표 "3번 해봐"): 사진이 DEMO_MIN_PHOTOS 장 미만인 매장은 어차피 건너뛰므로 재호스팅도 안 한다.
-      const validImgs = await Promise.all(
-        resolvedImgSets.map((arr) => arr.length >= DEMO_MIN_PHOTOS
-          ? rehostImageToR2(c.env as unknown as { MEDIA_BUCKET?: R2Bucket }, arr[0] ?? null)
-          : Promise.resolve(null)),
-      );
       for (let i = 0; i < work.length && seeded < reqCount; i++) {
         const t = work[i].t;
-        const realPhoto = validImgs[i];               // 검증 통과 실사진(없으면 null)
-        if (realPhoto) realPhotos++;
         const place = resolvedPlaces[i];
         const hasCoord = place?.lat != null;
         if (hasCoord) placed++;
@@ -1381,15 +1342,12 @@ adminProductsRoutes.post('/dongnedeal/seed-demo', cors(), async (c) => {
         const offer = buildDemoOffer(t, priceMult.get(t.pq) ?? priceMult.get('*') ?? 1, usedOffers);
         usedOffers.add(offer.name);
         usedTypes.add(t.pq);  // 이 업종은 시드됨 → 다음 라운드 nextWork 에서 뒤로
-        // 🖼️ 커버 = 대표사진 우선순위: ① R2 재호스팅본(카카오 대표사진→우리 도메인) → ② 재호스팅 실패 시
-        //   대표사진 원본 URL(resolvedImgSets[0] = 카카오 대표사진, 없으면 네이버 top) → ③ 최후 picsum.
-        //   (2026-07-20 대표 "가장 메인이 되는 사진을 커버로" — 재호스팅 실패로 대표사진을 버리고 picsum 으로
-        //   떨어지던 구멍 수정. 원본 URL 도 로드 가능하므로 picsum 보다 항상 우선.)
-        // 🚫 2026-08-08 대표 "사진 없으면 자체가 안올려져야지" — picsum 더미 폴백 폐기. 사유: 동명 테스트.
-        // 📸 2026-10-27 (대표 확정 — 발행 때 사진 3장 보장): 근거 있는 사진이 3장 미만인 매장은 발행하지 않고
-        //   다음 라운드에서 다른 매장으로 채운다(usedStores 에 이미 들어가 같은 매장이 다시 뽑히지 않는다).
-        if (resolvedImgSets[i].length < DEMO_MIN_PHOTOS) { skippedNoPhoto++; continue; }
-        const img = realPhoto || resolvedImgSets[i][0];
+        // 📷 2026-12-22 사진은 우리가 만든 것만 쓴다(demo-own-photos.ts). 맞는 사진이 없는 이름은 올리지 않는다
+        //   (2026-08-08 대표 "사진 없으면 자체가 안올려져야지").
+        const photos = demoOwnPhotos(offer.name, t.cat, slugCursor + 1);
+        if (!photos.length) { skippedNoPhoto++; continue; }
+        realPhotos++;
+        const img = photos[0];
         const restName = place?.name || null;         // hasCoord 보장 → 항상 실매장명
         const restAddr = place?.address || null;
         // 🏷️ 2026-07-19 (대표 — 카드 제목 중복 제거, 2026-07-06 '매장명 · 오퍼' 역전): 상품명 = **오퍼(메뉴명)만**.
@@ -1404,14 +1362,14 @@ adminProductsRoutes.post('/dongnedeal/seed-demo', cors(), async (c) => {
             `INSERT INTO products (name, description, price, original_price, image_url, category, product_type,
                is_active, group_buy_status, group_buy_target, stock, stock_quantity, restaurant_name, restaurant_address, restaurant_phone, restaurant_lat, restaurant_lng, slug, created_at, updated_at)
              VALUES (?, ?, ?, ?, ?, ?, 'regular', 1, 'active', 0, 100, 100, ?, ?, ?, ?, ?, ?, datetime('now'), datetime('now'))`
-          ).bind(dispName, isPrelaunch ? offer.desc + '\n\n※ 오픈 협의 중인 매장입니다. 사전 응모하시면 오픈 시 알림과 응모자 혜택을 드려요.' : offer.desc, offer.price, offer.orig, img, t.cat, restName, restAddr, restPhone, place?.lat ?? null, place?.lng ?? null, slug).run();
+          ).bind(dispName, isPrelaunch ? offer.desc + '\n\n※ 오픈 준비 중이에요. 오픈 알림을 신청하시면 이 동네에 이용권이 열릴 때 알려드려요.' : offer.desc, offer.price, offer.orig, img, t.cat, restName, restAddr, restPhone, place?.lat ?? null, place?.lng ?? null, slug).run();
         } catch {
           // 🛡️ restaurant_lat/lng 컬럼 미존재 환경 폴백 — 좌표 없이 시드(클라 지오코딩이 지도 보정).
           res = await DB.prepare(
             `INSERT INTO products (name, description, price, original_price, image_url, category, product_type,
                is_active, group_buy_status, group_buy_target, stock, stock_quantity, restaurant_name, restaurant_address, restaurant_phone, slug, created_at, updated_at)
              VALUES (?, ?, ?, ?, ?, ?, 'regular', 1, 'active', 0, 100, 100, ?, ?, ?, ?, datetime('now'), datetime('now'))`
-          ).bind(dispName, isPrelaunch ? offer.desc + '\n\n※ 오픈 협의 중인 매장입니다. 사전 응모하시면 오픈 시 알림과 응모자 혜택을 드려요.' : offer.desc, offer.price, offer.orig, img, t.cat, restName, restAddr, restPhone, slug).run();
+          ).bind(dispName, isPrelaunch ? offer.desc + '\n\n※ 오픈 준비 중이에요. 오픈 알림을 신청하시면 이 동네에 이용권이 열릴 때 알려드려요.' : offer.desc, offer.price, offer.orig, img, t.cat, restName, restAddr, restPhone, slug).run();
         }
         seeded++;
         // 🧹 2026-07-05 (리뷰 57~119개 부풀림 근본원인): SQLite 가 삭제된 옛 데모의 rowid 를 재사용 →
@@ -1424,14 +1382,13 @@ adminProductsRoutes.post('/dongnedeal/seed-demo', cors(), async (c) => {
             }
           }
         }
-        // 추첨 응모 설정 — 정원 3~8 랜덤, 표시 지원자 = 정원×3~6배(범위 지정 시 그 랜덤).
+        // 추첨 응모 설정 — 정원 3~8 랜덤.
         const pid = Number((res as { meta?: { last_row_id?: number } })?.meta?.last_row_id ?? 0);
         if (pid > 0) {
           const spots = 3 + Math.floor(Math.random() * 6);
           await setSupplyMeta(DB, pid, {
             fcfs_enabled: '1',
             fcfs_spots: spots,
-            fcfs_applied_seed: pickApplicants(spots * (3 + Math.floor(Math.random() * 4))),
             fcfs_deadline: fcfsDeadline,
             demo_biz: t.pq,  // 📊 수요 인사이트 그룹핑 키(업종별 실응모 집계)
             ...(isPrelaunch ? { prelaunch: '1' } : {}),  // 🏷️ 오픈 예정형 표시(소비자 배지·CTA 분기)
@@ -1444,19 +1401,12 @@ adminProductsRoutes.post('/dongnedeal/seed-demo', cors(), async (c) => {
             ...(place.categoryName ? { kakao_category: place.categoryName } : {}),
           }).catch(() => {});
         }
-        // 🖼️ 2026-07-20 (대표 "사진 3~5장 랜덤"): 갤러리 = [대표(R2 재호스팅)] + 추가 실사진(pstatic CDN)
-        //   → products.images(JSON, 상세 스와이프 갤러리 소비). 컬럼 미존재 환경 조용히 skip.
-        {
-          const extraImgs = resolvedImgSets[i].slice(1, 5);
-          if (pid > 0 && extraImgs.length > 0) {
-            await DB.prepare(`UPDATE products SET images = ? WHERE id = ?`)
-              .bind(JSON.stringify([img, ...extraImgs]), pid).run().catch(() => {});
-          }
-        }
+        if (pid > 0) await DB.prepare(`UPDATE products SET images = ? WHERE id = ?`).bind(JSON.stringify(photos), pid).run().catch(() => {});
         // 🎯 매장특색 리뷰 생성 대상(응답 후 waitUntil 로 채움 — 실매장명/업종 grounding).
         if (pid > 0 && !isPrelaunch) seededForReviews.push({ id: pid, name: dispName, category: t.cat, storeName: restName, price: offer.price });  // 🏷️ 오픈 예정형 = 리뷰 미부착
       }
     }
+    await restoreDemoStores(DB).catch(() => 0) // 🏪 상호는 실제 그대로, 전화만 숨긴다(demo-store-alias.ts)
     await writeAuditLog(c, { action: 'dongnedeal_seed_demo', targetType: 'product', after: { seeded, realPhotos, placed, skipped, skippedNoPhoto, healed, region: region || null, category: catFilter || null } }).catch(() => {});
     await invalidateGroupBuyProductsCache((c.env as Env).SESSION_KV as unknown as Parameters<typeof invalidateGroupBuyProductsCache>[0]).catch(() => {}); // 홈/동네딜 즉시 반영
     await import('../../../worker/utils/group-buy-feed-invalidate').then((m) => m.invalidateGroupBuyFeed(c.env, new URL(c.req.url).origin, (p) => c.executionCtx?.waitUntil?.(p))).catch(() => {});
@@ -1876,8 +1826,8 @@ adminProductsRoutes.get('/dongnedeal/list', cors(), async (c) => {
 //   멱등(프리픽스 없으면 skip). 엔드포인트(수동) + 시드 heal 블록(자동) + 데모 유지 cron 재사용.
 export async function healDemoNamesInPlace(DB: D1Database): Promise<{ healed: number; skipped: number; samples: Array<{ id: number; from: string; to: string }> }> {
   const { results } = await DB.prepare(
-    `SELECT id, name, restaurant_name FROM products
-       WHERE slug LIKE ? AND COALESCE(slug,'') NOT LIKE 'retired-%'`
+    `SELECT p.id, p.name, ${demoSrcSql('restaurant_name')} AS restaurant_name FROM products p
+       WHERE p.slug LIKE ? AND COALESCE(p.slug,'') NOT LIKE 'retired-%'`
   ).bind(DEAL_DEMO_SLUG + '%').all<{ id: number; name: string | null; restaurant_name: string | null }>()
     .catch(() => ({ results: [] as { id: number; name: string | null; restaurant_name: string | null }[] }));
   let healed = 0, skipped = 0;
@@ -1930,88 +1880,21 @@ adminProductsRoutes.post('/dongnedeal/refresh-reviews', cors(), async (c) => {
   }
 });
 
-// POST /dongnedeal/recondition-images — 🖼️ 2026-07-21 (대표 "이미 만들어진 데모도 모두 지금 컨디션으로,
-//   갤러리 있는 것까지 전부"): 기존 데모(동네딜+숙소)를 즉시 현재 컨디션으로 재적용(카카오 대표사진 커버 +
-//   3~5장 갤러리). cron(demo-image-rehost)이 시간당 소량 자동 수렴하는 것과 동일 로직(reconditionDemos SSOT)을
-//   어드민이 온디맨드로 청크(회당 6개, 서브리퀘스트 예산 안)로 돌린다. 클라가 remaining>0 이면 반복 호출.
-adminProductsRoutes.post('/dongnedeal/recondition-images', cors(), async (c) => {
-  try {
-    const { reconditionDemos, demoCondV } = await import('../../../worker/cron/demo-image-rehost');
-    const body = (await c.req.json().catch(() => ({}))) as { count?: number };
-    const perRun = Math.min(6, Math.max(1, intParam(String(body.count ?? 6), 6)));
-    const r = await reconditionDemos(c.env as unknown as Env, perRun);
-    // 남은 대상 수(버전 마커 미보유 데모) — 클라 진행바/반복 종료 판정용.
-    const remainRow = await c.env.DB.prepare(
-      `SELECT COUNT(*) AS n FROM products p
-        WHERE (p.slug LIKE 'demo-deal-%' OR p.slug LIKE 'demo-stay-%')
-          AND COALESCE(p.is_active,1) = 1 AND p.restaurant_name IS NOT NULL
-          AND NOT EXISTS (SELECT 1 FROM product_supply_meta m WHERE m.product_id = p.id AND m.key = 'demo_cond_v' AND m.value = ?)`
-    ).bind(demoCondV(c.env as unknown as Env)).first<{ n: number }>().catch(() => ({ n: 0 }));
-    await invalidateGroupBuyProductsCache((c.env as Env).SESSION_KV as unknown as Parameters<typeof invalidateGroupBuyProductsCache>[0]).catch(() => {});
-    await import('../../../worker/utils/group-buy-feed-invalidate').then((m) => m.invalidateGroupBuyFeed(c.env, new URL(c.req.url).origin, (p) => c.executionCtx?.waitUntil?.(p))).catch(() => {});
-    return c.json({ success: true, reconditioned: r.reconditioned, skipped: r.skipped, remaining: Number(remainRow?.n ?? 0) });
-  } catch (err) {
-    return c.json({ success: false, error: safeAdminError(err, c.env) }, 500);
-  }
-});
-
-// POST /dongnedeal/heal-broken-images — 🩹 2026-07-21 (대표 "가끔 안 뜨는 게 있네"): 깨진 사진만
-//   즉시 감지·재획득. 커버를 서버측 검증(referer 없이 fetch)해 죽었으면(404/삭제) 대표사진 재획득 +
-//   갤러리에서 깨진 것 제거. 성한 커버는 건드리지 않음(working 사진 churn 0). img_heal_ck 마커로 수렴.
+// POST /dongnedeal/heal-broken-images. 어드민 "사진 정리" 의 두 번째 단계.
+//   📷 2026-12-22 가게 사진을 다시 받아 오지 않는다. 아직 우리 사진이 아닌 시범 상품을 한 번에 바꾼다.
 adminProductsRoutes.post('/dongnedeal/heal-broken-images', cors(), async (c) => {
   try {
-    const { DB } = c.env;
-    const body = (await c.req.json().catch(() => ({}))) as { count?: number };
-    const perRun = Math.min(6, Math.max(1, intParam(String(body.count ?? 6), 6)));
-    const { validateImageLoads } = await import('../../../worker/utils/rehost-image');
-    const { fetchDemoPhotos } = await import('../../../worker/utils/demo-photo-set');
-    const HEAL_CK = '1';  // 검증 완료 마커 버전(재검증 필요 시 bump)
-    const rows = (await DB.prepare(
-      `SELECT p.id, p.slug, p.category, p.image_url, p.images, p.restaurant_name, p.restaurant_address
-         FROM products p
-        WHERE (p.slug LIKE 'demo-deal-%' OR p.slug LIKE 'demo-stay-%')
-          AND COALESCE(p.is_active,1) = 1 AND p.restaurant_name IS NOT NULL
-          AND NOT EXISTS (SELECT 1 FROM product_supply_meta m WHERE m.product_id = p.id AND m.key = 'img_heal_ck' AND m.value = ?)
-        ORDER BY p.id LIMIT ?`
-    ).bind(HEAL_CK, perRun).all<{ id: number; slug: string; category: string | null; image_url: string | null; images: string | null; restaurant_name: string; restaurant_address: string | null }>()
-      .catch(() => ({ results: [] as { id: number; slug: string; category: string | null; image_url: string | null; images: string | null; restaurant_name: string; restaurant_address: string | null }[] }))).results || [];
-    let checked = 0, healed = 0;
-    const metaMap = await getSupplyMeta(DB, rows.map(r => r.id)).catch(() => new Map<number, Record<string, string>>());
-    for (const row of rows) {
-      checked++;
-      const coverOk = await validateImageLoads(row.image_url);
-      if (!coverOk) {
-        // 커버가 죽음 → 대표사진 재획득(카카오/네이버 대표사진 우선).
-        const fresh = await fetchDemoPhotos(c.env, {
-          placeId: metaMap.get(row.id)?.kakao_place_url || null,
-          nameQuery: row.restaurant_name,
-          address: row.restaurant_address,
-          category: row.category,
-          count: 3 + Math.floor(Math.random() * 3),
-        }).catch(() => [] as string[]);
-        if (fresh.length > 0) {
-          await DB.prepare(`UPDATE products SET image_url = ?, images = ?, updated_at = datetime('now') WHERE id = ?`)
-            .bind(fresh[0], JSON.stringify(fresh.slice(0, 5)), row.id).run().catch(() => {});
-          // 새 외부 URL 을 R2 로 이관하도록 rehost 재큐잉.
-          await setSupplyMeta(DB, row.id, { img_rehost_done: '0' }).catch(() => {});
-          healed++;
-        }
-      }
-      await setSupplyMeta(DB, row.id, { img_heal_ck: HEAL_CK }).catch(() => {});
-    }
-    const remainRow = await DB.prepare(
-      `SELECT COUNT(*) AS n FROM products p
-        WHERE (p.slug LIKE 'demo-deal-%' OR p.slug LIKE 'demo-stay-%')
-          AND COALESCE(p.is_active,1) = 1 AND p.restaurant_name IS NOT NULL
-          AND NOT EXISTS (SELECT 1 FROM product_supply_meta m WHERE m.product_id = p.id AND m.key = 'img_heal_ck' AND m.value = ?)`
-    ).bind(HEAL_CK).first<{ n: number }>().catch(() => ({ n: 0 }));
+    const { applyDemoOwnPhotos } = await import('../../../worker/utils/demo-own-photos');
+    const r = await applyDemoOwnPhotos(c.env.DB);
+    const checked = r.applied + r.hidden;
+    const healed = r.applied;
     if (healed > 0) {
       await invalidateGroupBuyProductsCache((c.env as Env).SESSION_KV as unknown as Parameters<typeof invalidateGroupBuyProductsCache>[0]).catch(() => {});
       await import('../../../worker/utils/group-buy-feed-invalidate').then((m) => m.invalidateGroupBuyFeed(c.env, new URL(c.req.url).origin, (p) => c.executionCtx?.waitUntil?.(p))).catch(() => {});
     }
     // 🩹 R2 바인딩 상태 동봉 — 미바인딩이면 rehost(영구화) 전멸이라 사진 반복 깨짐의 근본 원인.
     const bucketBound = !!(c.env as unknown as { MEDIA_BUCKET?: unknown }).MEDIA_BUCKET;
-    return c.json({ success: true, checked, healed, remaining: Number(remainRow?.n ?? 0), bucketBound });
+    return c.json({ success: true, checked, healed, remaining: 0, bucketBound });
   } catch (err) {
     return c.json({ success: false, error: safeAdminError(err, c.env) }, 500);
   }
@@ -2123,7 +2006,7 @@ adminProductsRoutes.get('/dongnedeal/image-health', cors(), async (c) => {
       `SELECT
          COUNT(*) AS total,
          SUM(CASE WHEN COALESCE(image_url,'') = '' THEN 1 ELSE 0 END) AS no_cover,
-         SUM(CASE WHEN image_url LIKE '/api/media/%' OR image_url LIKE '%media.ur-team.com%' THEN 1 ELSE 0 END) AS internal_cover,
+         SUM(CASE WHEN image_url LIKE '/assets/deals/%' OR image_url LIKE '/api/media/%' OR image_url LIKE '%media.ur-team.com%' THEN 1 ELSE 0 END) AS internal_cover,
          SUM(CASE WHEN image_url LIKE 'http%' AND image_url NOT LIKE '%media.ur-team.com%' THEN 1 ELSE 0 END) AS external_cover,
          SUM(CASE WHEN image_url LIKE '%pstatic.net%' OR image_url LIKE '%phinf%' THEN 1 ELSE 0 END) AS naver_cover
        FROM products

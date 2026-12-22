@@ -60,9 +60,9 @@ describe('같은 상자', () => {
 })
 
 describe('배선', () => {
-  it('상세 응답이 fcfs_enabled 를 싣는다(같은 meta 묶음 — 쿼리 추가 없음)', () => {
+  it('상세 응답이 fcfs_enabled 를 싣는다', () => {
     const enrich = readCode('src/features/group-buy/api/detail-meta-enrich.ts')
-    expect(enrich).toMatch(/fcfs_enabled: meta\?\.fcfs_enabled === '1'/)
+    expect(enrich).toMatch(/const fcfs_enabled = meta\?\.fcfs_enabled === '1'/)
     const route = readCode('src/features/group-buy/api/group-buy-public.routes.ts')
     expect(route).toMatch(/\.\.\.\(fcfs_enabled \? \{ fcfs_enabled: true/)
   })

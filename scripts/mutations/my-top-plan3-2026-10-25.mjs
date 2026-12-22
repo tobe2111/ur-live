@@ -10,7 +10,8 @@ export default [
   {
     name: '📋 위쪽 판에서 쿠폰 줄이 빠진다',
     file: STATS,
-    find: "        {row('쿠폰', '/my-coupons', coupon, '장')}\n",
+    // 🔁 2026-12-21 재조준 — 쿠폰 줄이 COUPON_ENTRY_VISIBLE 조건 안으로 들어갔다.
+    find: "        {COUPON_ENTRY_VISIBLE && row('쿠폰', '/my-coupons', coupon, '장')}\n",
     replace: '',
     test: TEST,
     why: '세 숫자 중 하나가 빠지면 그 목적지(쿠폰함)로 가는 길이 위쪽에서 사라진다.',
@@ -19,8 +20,8 @@ export default [
     name: '📋 위쪽 판에 환급 줄이 다시 생긴다',
     file: STATS,
     // 🔁 2026-11-02 재조준 — 대표 지시로 환급 줄을 없앴다.
-    find: "        {row('쿠폰', '/my-coupons', coupon, '장')}\n",
-    replace: "        {row('쿠폰', '/my-coupons', coupon, '장')}\n        {row('충전 딜 환급', '/my-deal-history', 0, '원')}\n",
+    find: "        {COUPON_ENTRY_VISIBLE && row('쿠폰', '/my-coupons', coupon, '장')}\n",
+    replace: "        {COUPON_ENTRY_VISIBLE && row('쿠폰', '/my-coupons', coupon, '장')}\n        {row('충전 딜 환급', '/my-deal-history', 0, '원')}\n",
     test: TEST,
     why: '대표 2026-11-02 *"충전 딜 환급 … 아예 없애달라는 뜻이야"*.',
   },

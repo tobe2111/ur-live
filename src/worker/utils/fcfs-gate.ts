@@ -16,7 +16,7 @@
 import type { D1Database } from '@cloudflare/workers-types'
 import { isDemoSlug } from '../../shared/constants/demo-products'
 
-export const DEMO_PURCHASE_ERROR = '오픈 준비 중인 매장이라 아직 결제할 수 없어요 — 응모하시면 오픈 소식을 알려드릴게요'
+export const DEMO_PURCHASE_ERROR = '오픈 준비 중인 매장이라 아직 결제할 수 없어요 — 오픈 알림을 신청하시면 이 동네 이용권이 열릴 때 알려드릴게요'
 
 /**
  * 결제 직전 데모 판정. 조회가 실패하면 **결제를 막지 않는다**(false) — 그 경우엔 결제 흐름의

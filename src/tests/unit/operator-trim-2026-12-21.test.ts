@@ -47,7 +47,7 @@ describe('② 숙소 예약 — 쉬운 말 한 줄', () => {
 
 describe('③ 정산 안내는 두 문장', () => {
   it('같은 사실(매주 목요일 · 1만 원 · 마지막 목요일)만 남긴다', () => {
-    expect(PAYOUT).toContain('지난주 사용분을 매주 목요일 자동으로 보내요.')
+    expect(PAYOUT).toContain('{STORE_PAYOUT_WHEN}에 자동으로 보내요. 1만 원보다 적으면') // 2026-12-22 문구 SSOT
     expect(PAYOUT).not.toContain('따로 신청하지 않아도 돼요')
   })
 })

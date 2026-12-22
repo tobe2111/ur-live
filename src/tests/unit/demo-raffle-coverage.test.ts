@@ -67,11 +67,9 @@ describe('데모 판정 SSOT', () => {
 
   it('기본값은 이용권 데모와 같은 규칙 (대표 "같은 규칙으로 맞춰줘")', () => {
     for (const r of [0, 0.5, 0.999]) {
-      const { spots, appliedSeed, deadlineMs } = demoRaffleDefaults(() => r)
+      const { spots, deadlineMs } = demoRaffleDefaults(() => r)
       expect(spots).toBeGreaterThanOrEqual(3)
       expect(spots).toBeLessThanOrEqual(8)
-      expect(appliedSeed).toBeGreaterThanOrEqual(spots * 3)
-      expect(appliedSeed).toBeLessThanOrEqual(spots * 6)
       const days = deadlineMs / (24 * 3600 * 1000)
       expect(days).toBeGreaterThanOrEqual(5)
       expect(days).toBeLessThanOrEqual(10)

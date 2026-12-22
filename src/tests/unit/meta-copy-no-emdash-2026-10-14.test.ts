@@ -45,6 +45,7 @@
 import { describe, it, expect } from 'vitest'
 import fs from 'node:fs'
 import { execFileSync } from 'node:child_process'
+import { withRepoCopy } from '../helpers/repo-copy'
 import { buildDetailMeta, buildStayDetailMeta, buildProductMeta } from '@/worker/utils/detail-ssr-meta'
 import { resolveRegionSeo } from '@/worker/utils/surface-ssr-meta'
 import { buildCuratorNoscript } from '@/worker/utils/crawler-noscript'
@@ -250,15 +251,15 @@ describe('③ 가드를 실제로 돌려 판정한다', () => {
 
   it('주입하면 **빨간불**이다 (워커 생성기 범위가 살아 있다는 증거)', () => {
     const target = 'src/worker/utils/detail-ssr-meta.ts'
-    const orig = readRaw(target)
-    try {
-      fs.writeFileSync(target, orig.replace(
+    withRepoCopy(['src', 'scripts', 'public', 'index.html'], (repo) => {
+      expect(repo.run(GUARD).out).not.toContain(target)
+      repo.write(target, repo.read(target).replace(
         "`${name} 기프티콘 교환권을", "`${name} — 기프티콘 교환권을"))
       // 🩸 가드는 findings 를 **stderr** 로 찍는다(`console.error`). stdout 만 보면 늘 빈
       //    문자열이라 "무엇 때문에 빨간불인지" 를 판정하지 못한다(첫 판이 그래서 터졌다).
-      expect(runGuard().out, '워커 생성기에 줄표를 넣었는데 가드가 통과했다 — 범위가 죽었다')
+      expect(repo.run(GUARD).out, '워커 생성기에 줄표를 넣었는데 가드가 통과했다 — 범위가 죽었다')
         .toContain(target)
-    } finally { fs.writeFileSync(target, orig) }
+    })
   })
 })
 
@@ -297,13 +298,13 @@ describe('⑤ 숙소 문구 표가 가드 범위 안이다 — 거짓 주장을 
 
   it('주입하면 빨간불 — 주장이 실제로 참이다', () => {
     const target = 'src/shared/stay-property-type.ts'
-    const orig = readRaw(target)
-    try {
-      fs.writeFileSync(target, orig.replace(
+    withRepoCopy(['src', 'scripts', 'public', 'index.html'], (repo) => {
+      expect(repo.run(GUARD).out).not.toContain(target)
+      repo.write(target, repo.read(target).replace(
         "hotel: '역과 시내에서", "hotel: '— 주입',\n  __x: '역과 시내에서"))
-      expect(runGuard().out, '숙소 문구 표에 줄표를 넣었는데 가드가 통과했다 — 범위가 죽었다')
+      expect(repo.run(GUARD).out, '숙소 문구 표에 줄표를 넣었는데 가드가 통과했다 — 범위가 죽었다')
         .toContain(target)
-    } finally { fs.writeFileSync(target, orig) }
+    })
   })
 })
 

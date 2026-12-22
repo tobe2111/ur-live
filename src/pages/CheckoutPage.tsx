@@ -351,7 +351,8 @@ function CartCheckout() {
             cartItemsData = cartResponse.data
           }
           if (cartItemsData.length > 0) setCartItems(cartItemsData)
-          else setError(t('payment.errors.emptyCart'))
+          // 🧺 2026-12-22 — 담은 것이 없는 건 오류가 아니다. 빨간 오류 상자 대신 장바구니(빈 화면 + 둘러보기)로 보낸다.
+          else { navigate('/cart', { replace: true }); return }
         }
       } catch (err) {
         if (import.meta.env.DEV) console.error('[CheckoutPage] ❌ API 에러:', err)
