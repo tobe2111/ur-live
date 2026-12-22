@@ -45,14 +45,12 @@ export default [
       '레포 룰은 `intParam` 경유다.',
   },
   {
-    name: '푸터에서 오픈 예정 링크를 뺀다(있어도 아무도 못 찾는다)',
-    file: 'src/components/main/SiteFooter.tsx',
-    find: '<a href="/soon" className={colLink}>오픈 예정</a>',
-    replace: '',
+    name: '맨 아래 메뉴에 오픈 예정 링크를 되살린다',
+    file: 'src/worker/utils/home-footer-noscript.ts',
+    find: "{ href: '/faq'",
+    replace: "{ href: '/soon', label: '오픈 예정' }, { href: '/faq'",
     test: 'src/tests/unit/prelaunch-soon-2026-09-24.test.ts',
-    why:
-      '대표 요구는 "페이지가 있었으면" 이지만, 들어갈 길이 없으면 없는 것과 같다. ' +
-      '푸터는 프리렌더된 홈에 포함돼 검색엔진도 발견한다.',
+    why: '대표가 2026-12-22 빼라고 한 링크다.',
   },
   {
     name: '빈 목록을 막다른 골목으로 만든다',

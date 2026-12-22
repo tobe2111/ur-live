@@ -94,8 +94,9 @@ describe('화면', () => {
   it('/soon 라우트가 등록돼 있다', () => {
     expect(readCode(APP)).toMatch(/path="\/soon"/)
   })
-  it('찾아갈 길이 있다 — 푸터 링크', () => {
-    expect(readCode(FOOTER)).toContain('href="/soon"')
+  it('맨 아래 메뉴에는 없다 (2026-12-22 대표 "맨 아래 메뉴의 오픈 예정 링크도 빼줘"). 공유된 주소는 그대로 열린다', () => {
+    expect(readCode(FOOTER)).not.toContain('/soon')
+    expect(readCode('src/worker/utils/home-footer-noscript.ts')).not.toContain('/soon')
   })
   it('빈 목록이 막다른 골목이 아니다', () => {
     // 2026-07-20 대표 지적("빈 화면이 막다른 골목") 승계 — 나갈 문을 준다.
