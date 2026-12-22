@@ -49,12 +49,12 @@ export default function ResetPasswordPage() {
       <SEO title="비밀번호 재설정 - 유어딜" description="새 비밀번호를 정해 주세요." url="/reset-password" noindex />
       <div className="w-full max-w-[400px]">
         <UrDealLogo size={28} />
-        <h1 className="mt-6 text-[20px] font-semibold text-gray-900 dark:text-white">{done ? '비밀번호를 바꿨어요' : '새 비밀번호를 정해 주세요'}</h1>
+        <h1 className="mt-5 text-[20px] font-semibold text-gray-900 dark:text-white">{done ? '비밀번호를 바꿨어요' : '새 비밀번호를 정해 주세요'}</h1>
         {done ? (
           // login-return-ok: 메일 링크로 들어온 화면이라 돌아갈 맥락이 없다.
-          <Link to="/login" className="ur-btn ur-btn-lg ur-btn-primary w-full mt-6">로그인하기</Link>
+          <Link to="/login" className="ur-btn ur-btn-lg ur-btn-primary w-full mt-5">로그인하기</Link>
         ) : (
-          <form onSubmit={submit} className="mt-6 space-y-3">
+          <form onSubmit={submit} className="mt-5 space-y-3">
             <input type="password" autoComplete="new-password" value={password} onChange={(e) => setPassword(e.target.value)} placeholder="새 비밀번호" aria-label="새 비밀번호" className={inputCls} disabled={!token} />
             <ul className="flex flex-wrap gap-x-3 gap-y-1">
               {passwordRuleChecklist(password).map(({ label, ok }) => (
