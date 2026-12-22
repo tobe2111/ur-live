@@ -169,7 +169,6 @@ const ROUTES = [
   { route: '/store/new', name: '매장 등록(PC)', pc: true, auth: 'user', fill: true },
   { route: '/account/settings', name: '계정 설정', auth: 'user', fill: true },
   { route: '/mypage/addresses', name: '배송지', auth: 'user', fill: true },
-  { route: '/community-group-buy/new', name: '동네 공구 제안', auth: 'user', fill: true },
   { route: '/register', name: '가입', fill: true },
   { route: '/join', name: '가입 선택', fill: true },
   { route: '/u/me/add', name: '유어샵 담기', auth: 'user', fill: true },

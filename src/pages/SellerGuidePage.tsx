@@ -1,40 +1,40 @@
 import { useEffect } from 'react'
-import { useTranslation } from '@/lib/i18n-lite'
 import { useNavigate } from 'react-router-dom'
+import { ChevronDown } from 'lucide-react'
 import SellerLayout from '@/components/SellerLayout'
-import { DashboardPageHeader } from '@/components/dashboard'
-import { BookOpen } from 'lucide-react'
-import GuideViewer from '@/components/guide/GuideViewer'
-import { isSellerAuthenticated, getSellerToken } from '@/lib/seller-auth'
+import SellerSupportContact from '@/pages/user-profile/seller-section/SellerSupportContact'
+import { isSellerAuthenticated } from '@/lib/seller-auth'
+import { OWNER_HELP } from './seller-guide/owner-help'
 
-/**
- * 셀러 운영 가이드 — 읽기 전용
- * 관리자가 /admin/operations-guide 에서 수정한 내용이 즉시 반영됩니다.
- */
+/** 📖 사장님 사용 방법 — 자주 묻는 것만 짧게. 내용은 `seller-guide/owner-help.ts`. */
 export default function SellerGuidePage() {
-  const { t } = useTranslation()
   const navigate = useNavigate()
-
   useEffect(() => {
     if (!isSellerAuthenticated()) navigate('/seller/login')
   }, [navigate])
 
-  const token = getSellerToken() || ''
-
   return (
-    <SellerLayout title={t('seller.nav.guide', '운영 가이드')}>
-      <div className="mx-auto max-w-5xl space-y-6">
-        <DashboardPageHeader
-          title={t('seller.guide.title', '셀러 운영 가이드')}
-          subtitle={t('seller.guide.subtitle', '유어딜에서 매장과 이용권을 운영하는 방법')}
-          icon={<BookOpen className="h-5 w-5" />}
-        />
-
-        <div className="bg-white border border-rule rounded-xl p-3 text-xs text-gray-700">
-          이 가이드는 유어딜 운영팀이 직접 작성하고 업데이트합니다. 궁금한 점이 있으면 각 섹션을 펼쳐서 확인하세요.
+    <SellerLayout title="사용 방법">
+      <div className="mx-auto max-w-2xl">
+        <div className="overflow-hidden rounded-xl bg-white shadow-lift" data-testid="owner-help">
+          {OWNER_HELP.map((h) => (
+            <details key={h.key} className="group border-b border-rule last:border-b-0">
+              <summary className="flex min-h-[52px] cursor-pointer list-none items-center gap-3 px-4 py-3 text-[15px] font-medium text-gray-900 [&::-webkit-details-marker]:hidden">
+                <span className="min-w-0 flex-1">{h.q}</span>
+                <ChevronDown className="h-4 w-4 shrink-0 text-gray-400 transition-transform group-open:rotate-180" aria-hidden="true" />
+              </summary>
+              <div className="flex flex-col gap-2 px-4 pb-4 text-[15px] leading-relaxed text-gray-700">
+                {h.a.map((line) => <p key={line}>{line}</p>)}
+                {h.to && (
+                  <button type="button" onClick={() => navigate(h.to!.path)} className="min-h-[44px] self-start text-[15px] font-medium text-brand-text active:opacity-70">
+                    {h.to.label}
+                  </button>
+                )}
+              </div>
+            </details>
+          ))}
         </div>
-
-        <GuideViewer guideType="seller" token={token} editable={false} />
+        <SellerSupportContact />
       </div>
     </SellerLayout>
   )

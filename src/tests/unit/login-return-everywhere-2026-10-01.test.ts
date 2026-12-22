@@ -100,7 +100,6 @@ describe('② 결제·세션 자리는 반드시 복귀한다 (돈 내려던 사
     'src/pages/AddressManagementPage.tsx',
     'src/pages/UserProfilePage.tsx',
     'src/pages/MyGroupBuysPage.tsx',
-    'src/pages/UserGroupBuyCreatePage.tsx',
   ]
   it.each(MUST)('%s 의 로그인 유도가 복귀를 남긴다', (f) => {
     const mine = sites.filter(s => s.file === f)

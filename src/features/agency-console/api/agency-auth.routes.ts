@@ -61,6 +61,8 @@ export function normalizeBusinessNumber(raw: unknown): string | null {
 
 export function frontendBase(env: { FRONTEND_URL?: string }): string {
   const base = (env.FRONTEND_URL || 'https://urdeal.kr').replace(/\/+$/, '')
+  // 🏷️ 2026-12-22 — 환경값이 옛 주소(구 도메인)라 사장님이 받는 영입 링크·메일이 낯선 이름으로 나갔다. 사람에게 보이는 링크는 urdeal.kr 하나.
+  if (/^https?:\/\/live\.ur-team\.com$/i.test(base)) return 'https://urdeal.kr'
   return /^https?:\/\//i.test(base) ? base : 'https://urdeal.kr'
 }
 

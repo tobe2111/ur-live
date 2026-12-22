@@ -16,8 +16,8 @@ export default [
   {
     name: '🎨 셀러 가이드 안내 상자가 파랑 정보상자로 되돌아간다',
     file: 'src/pages/SellerGuidePage.tsx',
-    find: 'className="bg-white border border-rule rounded-xl p-3 text-xs text-gray-700"',
-    replace: 'className="bg-blue-50 border border-blue-200 rounded-xl p-3 text-xs text-blue-800"',
+    find: 'className="overflow-hidden rounded-xl bg-white shadow-lift"',
+    replace: 'className="overflow-hidden rounded-2xl bg-blue-50 border border-blue-200"',
     test: TEST,
     why: '🎫 표면 규칙 ⑥ 색깔 정보상자 0 — 한 곳이 돌아오면 파일마다 제각각 색이 다시 자란다.',
   },

@@ -56,7 +56,7 @@ describe('배선 — 서버가 유어딜 수수료를 주고 화면이 그린다
     expect(card).toMatch(/row\('유어딜 수수료'/)
     expect(card).toMatch(/data-testid="agency-invite-cost-breakdown"/)
   })
-  it('상한 라벨이 "우리 수수료와 … 합친" 이라고 말한다', () => {
-    expect(card).toMatch(/우리 수수료와 인플루언서 소개비를 합친 최대치/)
+  it('상한 라벨이 소개비까지 합친 값이라고 말한다', () => {
+    expect(card).toMatch(/소개비까지 합쳐 최대/)
   })
 })

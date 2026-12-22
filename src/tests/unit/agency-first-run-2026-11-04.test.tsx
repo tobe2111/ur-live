@@ -39,10 +39,11 @@ describe('① 매장 0곳 첫 화면 배선', () => {
     expect(s).toMatch(/const AgencyGettingStarted = lazy\(/)
     expect(s).toMatch(/<AgencyTodayCard rows=/)
   })
-  it('빈 맡은 매장 판·PC 목록은 숨고, 매장 대신 등록 줄은 체크리스트로 옮겨 간다', () => {
+  it('빈 맡은 매장 판·PC 목록은 숨는다', () => {
     expect(s).toMatch(/coveredByMine \|\| firstRun \? 'hidden'/)
     expect(s).toMatch(/stacked \|\| firstRun \? 'hidden'/)
-    expect(s).toMatch(/canManage && !firstRun && <FlatRow[^\n]*매장 대신 등록/)
+    // 🔁 2026-12-22 — 목록 맨 아래 '매장 대신 등록' 줄은 뺐다. 매장을 늘리는 길은 '매장 영입' 시트 한 곳이다.
+    expect(s).not.toMatch(/label="매장 대신 등록"/)
   })
   it('AgencySection 이 직원 수와 직원 시트를 넘긴다', () => {
     const sec = code('src/pages/agency-console/AgencySection.tsx')

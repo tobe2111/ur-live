@@ -16,7 +16,6 @@ const APP = 'src/App.tsx'
 const CSS = 'src/index.css'
 const APPT = 'src/pages/SellerAppointmentsPage.tsx'
 const LEDGER = 'src/pages/MyLedgerPage.tsx'
-const RT = 'src/pages/SellerRealtimeDashboardPage.tsx'
 const COUP = 'src/pages/SellerCouponsPage.tsx'
 
 export default [
@@ -285,16 +284,6 @@ export default [
     replace: '<table className="w-full text-xs">',
     test: TEST,
     why: "실측 행 81px + '정산 기간'·'TX ID' 가 여러 줄로 감긴다. 표=PC / 카드=폰 은 이 레포가 이미 쓰는 방식이다.",
-  },
-  {
-    name: '📱 통계 타일이 폰에서도 3열로 돌아간다 (금액이 4줄로 감긴다)',
-    file: RT,
-    find: '<div className="grid grid-cols-1 sm:grid-cols-3 gap-3">',
-    replace: '<div className="grid grid-cols-3 gap-3">',
-    test: TEST,
-    why:
-      '실측: 3열이면 타일 114px · 내용 폭 82px 인데 `--dash-stat`(22px) 의 "1,284,000원" 은 약 145px 다 ' +
-      '→ 숫자가 4줄로 감겨 타일 높이가 161px. 글자를 줄여도 안 된다(12px 이하여야 들어간다).',
   },
   {
     name: '📱 쿠폰 폼 한 줄만 3열로 돌아간다 (나머지가 조용히 잘린다)',

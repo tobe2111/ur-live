@@ -37,7 +37,7 @@ describe('FloatingActionBar', () => {
 
   it('dealOnly: "딜로 교환" 노출 + "장바구니" 숨김', () => {
     const { getByText, queryByText } = render(<FloatingActionBar {...baseProps} dealOnly />)
-    expect(getByText('🎁 딜로 교환')).toBeTruthy()
+    expect(getByText('딜로 교환')).toBeTruthy()
     expect(queryByText('장바구니')).toBeNull()
   })
 

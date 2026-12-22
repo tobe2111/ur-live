@@ -33,10 +33,11 @@ interface Cta {
   accent?: boolean // 보유 role 의 대시보드 단축 — 시각적 강조
 }
 
-export default function RoleCtaGrid() {
+/** @param hasStore 이미 가게가 있는 사람 — '사장님이세요?' 를 묻지 않는다(2026-12-22: 카카오로만 들어온 사장님은 `seller_token` 이 없어 계속 물었다). */
+export default function RoleCtaGrid({ hasStore = false }: { hasStore?: boolean } = {}) {
   const { t } = useTranslation()
   const { dashboardItems, signupItems } = useMemo(() => {
-    const hasSellerToken = typeof window !== 'undefined' && !!localStorage.getItem('seller_token')
+    const hasSellerToken = typeof window !== 'undefined' && !!localStorage.getItem('seller_token') || hasStore
     // 내 바로가기 (모든 유저가 가진 유어샵 + 보유 role 의 대시보드 단축)
     const dash: Cta[] = [
       // 🗑️ 2026-09-30 (대표 *"내 바로가기도 필요없잖아"*) — **'내 유어샵' 줄을 뺐다.**
@@ -68,7 +69,7 @@ export default function RoleCtaGrid() {
       dashboardItems: dash.filter(c => c.show()),
       signupItems: signup.filter(c => c.show()),
     }
-  }, [t])
+  }, [t, hasStore])
 
   if (dashboardItems.length === 0 && signupItems.length === 0) return null
 

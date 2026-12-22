@@ -1,8 +1,8 @@
 /**
- * 🏁 2026-06-18 (사용자 결정 — 사업자 진입 "상태별 직접 노출"): 유어샵 오너 화면 + 소개 콘솔
- *   공용 사업자(판매) 진입 CTA. 기존 CuratorEarningsPage 내부 정의를 공유 컴포넌트로 추출(코드 동일).
+ * 🏁 2026-06-18 (사용자 결정 — 사업자 진입 "상태별 직접 노출"): 유어샵 관리 화면(2026-12-22 — 소개 콘솔에서는 뺐다)
+ *   사업자(판매) 진입 CTA. 기존 CuratorEarningsPage 내부 정의를 공유 컴포넌트로 추출(코드 동일).
  *   - 셀러 아님 → '사업자 인증하고 내 상품 팔기' (혜택 시트 → /seller/register/supplier?from=curator)
- *   - 승인됨 → '상품 등록'(/seller/products/new) · '이용권 등록'(/seller/meal-voucher/new) · '셀러 대시보드'
+ *   - 승인됨 → '이용권 등록' · '내 가게 보기'
  *   - 심사중/반려/정지 → 상태 안내
  *   🏁 2026-06-26 (대표 — "상품·이용권 모두 전체 등록 페이지로"): 얄팍한 빠른등록 모달 제거 →
  *     switch-to-seller 로 토큰 보장 후 정식 등록 풀페이지(이미지·상세·옵션)로 이동.
@@ -68,33 +68,25 @@ export default function SellOwnProductsCTA() {
       }
     }
     return (
-      <section className="mb-6 bg-gray-50 dark:bg-[#1D1F29] border border-line rounded-xl p-4">
-        <p className="text-[15px] font-bold text-gray-900 dark:text-white flex items-center gap-2"><StoreIcon className="w-4 h-4 text-gray-400" aria-hidden="true" />판매 활성 · 내 유어샵 <VerifiedSeal size={15} /> <span className="font-medium text-gray-500 dark:text-gray-400">· 판매·현금 정산 활성</span></p>
-        <p className="text-[12px] text-gray-500 dark:text-gray-400 mt-1 mb-3">
-          이용권·상품을 정식 등록(이미지·상세·옵션)하거나, 마이 '내 가게'에서 주문·정산을 관리하세요. 등록한 것은 내 유어샵에 바로 진열됩니다.
-        </p>
-        <div className="flex flex-wrap gap-2">
+      /* 🧹 2026-12-22 — "판매 활성 · 내 유어샵 · 판매·현금 정산 활성" 과 버튼 셋이던 상자. 할 수 있는 일 둘만 남긴다. */
+      <section className="mb-6">
+        <p className="text-[13px] text-gray-500 dark:text-gray-400">이용권을 올리면 내 유어샵에 바로 보여요.</p>
+        <div className="mt-3 flex gap-2">
           <button
-            onClick={() => goSeller('/seller/products/new')}
-            disabled={switching}
-            className="px-4 py-2 bg-brand text-white text-[12px] font-medium rounded-lg disabled:opacity-50"
-          >
-            {switching ? '이동 중…' : '+ 상품 등록'}
-          </button>
-          <button
+            type="button"
             onClick={() => goSeller('/seller/meal-voucher/new')}
             disabled={switching}
-            className="px-4 py-2 bg-surface border border-line text-gray-700 dark:text-gray-200 text-[12px] font-medium rounded-lg disabled:opacity-50"
+            className="h-11 flex-1 rounded-xl bg-brand text-[15px] font-medium text-white disabled:opacity-50"
           >
-            + 이용권 등록
+            {switching ? '이동 중…' : '이용권 등록'}
           </button>
           <button
+            type="button"
             onClick={() => goSeller('/seller')}
             disabled={switching}
-            className="px-4 py-2 bg-surface border border-line text-gray-700 dark:text-gray-200 text-[12px] font-medium rounded-lg disabled:opacity-50"
+            className="h-11 flex-1 rounded-xl bg-gray-100 dark:bg-[#1D1F29] text-[15px] font-medium text-gray-800 dark:text-gray-100 disabled:opacity-50"
           >
-            {/* 2026-10-12 — 대시보드 첫 화면은 마이로 보낸다(`seller-deep-link` HOME_LIKE). 이름도 도착지대로. */}
-            마이 '내 가게' →
+            내 가게 보기
           </button>
         </div>
       </section>

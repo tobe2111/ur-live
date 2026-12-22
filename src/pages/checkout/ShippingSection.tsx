@@ -32,7 +32,7 @@ export default function ShippingSection({ selectedAddress, onOpenAddressModal }:
           <div className="flex items-start gap-3">
             <AlertIcon className="w-5 h-5 text-red-600 flex-shrink-0 mt-1" />
             <div>
-              <p className="text-red-800 font-medium text-[15px]">{t('checkout.shipping.pleaseSelect', { defaultValue: '⚠️ 배송지를 선택해주세요' })}</p>
+              <p className="text-red-800 font-medium text-[15px]">{t('checkout.shipping.pleaseSelect', { defaultValue: '배송지를 선택해주세요' })}</p>
               <p className="text-red-700 text-[13px] mt-1">{t('checkout.shipping.requiredForPayment', { defaultValue: '배송지를 선택하셔야 결제가 가능합니다.' })}</p>
             </div>
           </div>

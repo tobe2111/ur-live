@@ -19,7 +19,7 @@
  * ⚠️ 못 보는 것: 실제 주문이 있어야 채워지는 부분(사용 처리·환불 처리·정산 내역) · 버튼을 눌러야 열리는 창 · 저장이 되는지.
  */
 import { createHmac } from 'node:crypto'
-import { readFileSync, mkdirSync } from 'node:fs'
+import { existsSync, readFileSync, mkdirSync } from 'node:fs'
 import { createRequire } from 'node:module'
 import { join, dirname } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -30,12 +30,15 @@ const UA = 'Mozilla/5.0 (Linux; Android 14; Pixel 7) AppleWebKit/537.36 (KHTML, 
 const ROBOT = { email: 'page-check-robot@store.invalid', store: 35, product: 3127 }
 
 /** 로그인해야 뜻이 있는 손님 화면. 새 화면을 만들면 한 줄 더한다. */
+// import 가 아니라 require 로 읽는다 — import 면 시험(vite)이 CI 에 없는 이 파일을 미리 찾다가 멎는다.
+const GLOBAL_PLAYWRIGHT = '/opt/node22/lib/node_modules/playwright/index.js'
+
 export const USER_PAGES = [
   '/user/profile', '/my-orders', '/my-vouchers', '/my-returns', '/my-gifticons', '/my-coupons', '/my-reviews', '/my-commissions',
   '/my-deal-history', '/my-seeding', '/my/follows', '/my/digital', '/mypage/addresses', '/mypage/wishlist', '/mypage/group-buys',
   '/wishlist', '/interest-list', '/following', '/notifications', '/referral', '/checkout', '/account/settings', '/account/api-keys',
   '/u/me/add', '/u/me/manage', '/u/me/earnings', '/influencer/dashboard', '/influencer/settlement', '/influencer/analytics', '/influencer/discover',
-  '/store/new', '/store/find', '/store/scan', '/store/seeding', '/store/first-voucher', '/community-group-buy/new',
+  '/store/new', '/store/find', '/store/scan', '/store/seeding', '/store/first-voucher',
 ]
 export const AGENCY_PAGES = ['/agency', '/user/profile']
 /** 라우트 파일이 달라 저절로 안 뽑히는 사장님 화면. */
@@ -62,6 +65,9 @@ export const BAD_TEXT = /불러오지 못|오류가 발생|에러가 발생|문�
 export function robotPassword(seed) {
   return `Pc!${createHmac('sha256', seed).update('urdeal:page-check-robot').digest('base64url').slice(0, 24)}9a`
 }
+
+/** 규칙이 일부러 막은 것(화면이 이유를 말해 준다)은 고장이 아니다. 예: 에이전시가 맡은 매장의 파트너 찾기. */
+export const isIntendedBlock = (status, body) => (status === 403 || status === 429) && body?.blocked === true && Boolean(body?.code)
 
 class LoginFailed extends Error {}
 
@@ -118,7 +124,7 @@ function faintButtons() {
 }
 
 async function visit(browser, auth, job, opts) {
-  const found = new Set()
+  const found = new Set(), pending = []
   const context = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, locale: 'ko-KR', timezoneId: 'Asia/Seoul', serviceWorkers: 'block', userAgent: UA })
   try {
     if (job.role !== '에이전시') await context.addCookies(auth.cookies)
@@ -130,13 +136,16 @@ async function visit(browser, auth, job, opts) {
     page.on('pageerror', (e) => found.add(`화면 오류: ${String(e.message).slice(0, 160)}`))
     page.on('response', (r) => {
       const u = new URL(r.url())
-      if (u.origin === BASE && u.pathname.startsWith('/api/') && r.status() >= 400) found.add(`서버 거절 ${r.status()}: ${u.pathname}`)
+      if (u.origin === BASE && u.pathname.startsWith('/api/') && r.status() >= 400) pending.push(r.json().catch(() => null).then((body) => {
+        if (!isIntendedBlock(r.status(), body)) found.add(`서버 거절 ${r.status()}: ${u.pathname}`)
+      }))
     })
     await page.goto(BASE + job.path, { waitUntil: 'domcontentloaded', timeout: 30_000 })
     await page.waitForTimeout(5_500)
     let text = await page.evaluate(() => document.body.innerText)
     if (text.trim().length < 15) { await page.waitForTimeout(6_000); text = await page.evaluate(() => document.body.innerText) }
     if (text.trim().length < 15) found.add('빈 화면')
+    await Promise.all(pending)
     for (const line of new Set(text.split('\n').map((l) => l.trim()))) if (line.length < 140 && BAD_TEXT.test(line)) found.add(`문구: ${line}`)
     if (/\/login(\?|$)/.test(page.url())) found.add('로그인 화면으로 튕김')
     if (await page.evaluate(() => document.documentElement.scrollWidth - innerWidth) > 1) found.add('가로로 넘침')
@@ -158,14 +167,13 @@ async function main() {
     ...[...sellerPages(readFileSync(join(ROOT, 'src/routes/seller.routes.tsx'), 'utf8')), ...OWNER_EXTRA].map((path) => ({ role: '사장님', path })),
     ...AGENCY_PAGES.map((path) => ({ role: '에이전시', path })),
   ].filter((j) => !opt('role') || j.role === opt('role'))
+  if (!jobs.length) throw new Error(`볼 화면이 0개다 — --role 은 손님 · 사장님 · 에이전시 중 하나 (받은 값: ${opt('role')})`)
   const shots = opt('shots'); if (shots) mkdirSync(shots, { recursive: true })
 
   const auth = await login(seed)
   // 원격 세션의 크로미움은 전역 playwright 와 짝이다(레포 안 것은 판이 달라 브라우저를 못 찾는다).
-  // require 로 부르는 이유: import() 로 적으면 시험 도구가 파일을 미리 찾다가, 그 파일이 없는 CI 에서 시험째 죽는다.
-  const req = createRequire(import.meta.url)
-  let chromium
-  try { ({ chromium } = req('/opt/node22/lib/node_modules/playwright')) } catch { ({ chromium } = req('playwright')) }
+  const require = createRequire(import.meta.url)
+  const { chromium } = require(existsSync(GLOBAL_PLAYWRIGHT) ? GLOBAL_PLAYWRIGHT : 'playwright')
   const proxy = process.env.HTTPS_PROXY
   const browser = await chromium.launch(proxy
     ? { proxy: { server: proxy }, args: ['--ssl-version-max=tls1.2', '--disable-features=PostQuantumKyber,EncryptedClientHello'] } : {})

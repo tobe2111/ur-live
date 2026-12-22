@@ -29,15 +29,12 @@
 import { useEffect, useState } from 'react'
 import { BagIcon } from '@/components/icons/urdeal-icons'
 import { Link } from 'react-router-dom'
-import { HOSTING_HIDDEN } from '@/shared/feature-flags'
 import { useTranslation } from '@/lib/i18n-lite'
 import SEO from '@/components/SEO'
 import { curatorApi, type DashboardStats } from '@/features/curator/api/curator-api'
 import { useAuthStore } from '@/client/stores/auth.store'
 import { formatWon } from '@/utils/format'
 import { useApiQuery } from '@/hooks/queries/useApiQuery'
-import SellOwnProductsCTA from './curator-page/SellOwnProductsCTA'
-import { Sparkles } from 'lucide-react'
 import EarningsPanel from './curator-earnings/EarningsPanel'
 import PerformancePanel from './curator-earnings/PerformancePanel'
 import { ProxyProductModal, WithdrawModal } from './curator-earnings/ConsoleModals'
@@ -124,21 +121,18 @@ export default function CuratorEarningsPage() {
               {/* 진입은 압축 바 한 줄 — 판을 만들지 않는다(대표: "섹션이 너무 많다"). */}
               <div className="flex gap-2 mb-3">
                 <QuickTile to={handle ? `/u/${handle}` : '/u/me'} icon={<BagIcon className="w-[18px] h-[18px]" aria-hidden="true" />} label="내 유어샵" />
-                {!HOSTING_HIDDEN && (
-                  <QuickTile to="/host" icon={<Sparkles className="w-[18px] h-[18px]" aria-hidden="true" />} label="공구 호스팅" />
-                )}
               </div>
 
               {/* 셀러 승급 안내 — 누적이 임계치를 넘은 사람에게만, 한 번만. */}
               {wdInfo?.seller_upgrade.eligible && !wdInfo.seller_upgrade.offered && (
                 <div className="rounded-2xl p-5 mb-3">
-                  <p className="text-[15px] font-bold mb-1">셀러 승급 안내</p>
+                  <p className="text-[15px] font-bold mb-1">내 가게도 열 수 있어요</p>
                   <p className="text-[12px] text-gray-500 dark:text-gray-400 mb-3">
-                    누적 적립이 {formatWon(wdInfo.seller_upgrade.threshold)} 를 넘었어요. 셀러가 되면 직접 상품을 팔 수 있어요.
+                    누적 적립이 {formatWon(wdInfo.seller_upgrade.threshold)} 를 넘었어요. 가게를 등록하면 내 이용권을 직접 팔 수 있어요.
                   </p>
                   <div className="flex gap-2">
                     <Link to="/store/new" className="flex-1 py-2 bg-brand text-white text-[13px] font-medium rounded-xl text-center active:opacity-70">
-                      셀러 가입하기
+                      가게 등록하기
                     </Link>
                     <button
                       type="button"
@@ -154,7 +148,6 @@ export default function CuratorEarningsPage() {
                 </div>
               )}
 
-              <SellOwnProductsCTA />
             </>
           )}
         </div>

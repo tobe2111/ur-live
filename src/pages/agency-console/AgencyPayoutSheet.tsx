@@ -86,7 +86,7 @@ export default function AgencyPayoutSheet({ canManage, initial, onClose, onChang
   }
 
   return (
-    <Sheet title="정산" onClose={onClose}>
+    <Sheet title="에이전시 정산" onClose={onClose}>
       <div className="min-h-full bg-[#F8F7FC] dark:bg-[#11141C] p-4" data-testid="agency-payout-sheet">
         {error ? (
           <div className="rounded-2xl bg-white dark:bg-[#1D1F29] p-5 shadow-lift">

@@ -57,6 +57,10 @@ const TAB_TITLES = [
   { path: '/seller/stays', label: '숙소' },
   { path: '/seller/stays/bookings', label: '숙소 예약' },
   { path: '/seller/products', label: '상품' },
+  { path: '/seller/coupons', label: '쿠폰' },
+  { path: '/seller/promo-codes', label: '프로모 코드' },
+  { path: '/seller/experience-campaigns', label: '체험단' },
+  { path: '/seller/review-verifications', label: '후기 인증' },
 ]
 
 /**

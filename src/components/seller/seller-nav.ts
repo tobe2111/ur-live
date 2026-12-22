@@ -5,7 +5,7 @@
  * (docs/design/seller-dashboard-v2.md — 매장업주·중개자 공용 콘솔)에서 nav 가 계속 바뀔 파일이라
  * 레이아웃 셸과 분리해 두는 것이 맞다. **여기는 데이터만** — 렌더링/필터링은 SellerLayout 이 한다.
  */
-import { LayoutDashboard, PlusCircle, ShoppingBag, Package, DollarSign, Megaphone, Bell, Building2, BarChart3, Ticket, BarChart2, BookOpen, Tag, Sparkles, ScanLine, Receipt, Gift, Rocket, Undo2, Users } from 'lucide-react'
+import { LayoutDashboard, PlusCircle, ShoppingBag, Package, Megaphone, Bell, Building2, BarChart3, Ticket, BarChart2, BookOpen, Tag, Sparkles, ScanLine, Receipt, Gift, Rocket, Undo2, Users } from 'lucide-react'
 import { LIVE_COMMERCE_SUSPENDED, SELLER_COUPONS_HIDDEN, SELLER_DORMANT_HIDDEN, SELLER_STORE_ONLY_MODE } from '@/shared/feature-flags'
 import { SELLER_TAB_GROUPS, tabGroupSiblings } from './seller-tab-groups'
 
@@ -138,7 +138,7 @@ export const NAV_GROUPS: {
     items: [
       { path: '/seller/business-info', labelKey: 'seller.businessInfo', icon: Building2, mode: 'common' as SellerMode },
       navFromGroup('/seller/stores'),
-      navFromGroup('/seller/alimtalk'),
+      { path: '/seller/guide', labelKey: 'seller.nav.guide', icon: Bell, mode: 'common' as SellerMode },
       // 🎥 라이브 전용 — 라우트가 살아 있는 것만 정의에 남긴다(렌더에서는 게이트가 숨긴다). `/seller/streaming-guide` 는
       //   라우트가 없어 2026-09-14 에 지웠다.
       { path: '/seller/notify-followers', labelKey: 'seller.nav.notifyFollowers', icon: Megaphone, mode: 'live' as SellerMode },
@@ -167,14 +167,9 @@ export const SELLER_SEARCH_ONLY: { path: string; labelKey: string; fallback: str
   { path: '/seller/profile', labelKey: 'seller.nav.profile', fallback: '내 정보', icon: Users, group: '설정' },
   { path: '/seller/2fa', labelKey: 'seller.nav.twoFactor', fallback: '2단계 인증', icon: Bell, group: '설정' },
   { path: '/seller/bookings', labelKey: 'seller.nav.appointments', fallback: '예약 관리', icon: BarChart3, group: '주문·고객' },
-  { path: '/seller/ledger', labelKey: 'seller.nav.ledger', fallback: '매장 원장', icon: Receipt, group: '수익' },
-  { path: '/seller/store-dashboard', labelKey: 'seller.nav.storeDashboard', fallback: '매장 현황', icon: Building2, group: '수익' },
-  { path: '/seller/realtime', labelKey: 'seller.nav.realtime', fallback: '실시간 현황', icon: BarChart2, group: '수익' },
+  { path: '/seller/ledger', labelKey: 'seller.nav.ledger', fallback: '돈 들어온 기록', icon: Receipt, group: '수익' },
   { path: '/seller/voucher-orders', labelKey: 'seller.nav.voucherOrders', fallback: '교환권 발송 이력', icon: Gift, group: '수익' },
-  { path: '/seller/marketing', labelKey: 'seller.nav.marketing', fallback: '마케팅', icon: Megaphone, group: '주문·고객' },
+  { path: '/seller/marketing', labelKey: 'seller.nav.marketing', fallback: '소개 파트너 차단', icon: Megaphone, group: '주문·고객' },
   { path: '/seller/instagram-dm', labelKey: 'seller.nav.instagramDm', fallback: '인스타 자동 DM', icon: Megaphone, group: '주문·고객' },
-  { path: '/seller/ad-slots', labelKey: 'seller.nav.adSlots', fallback: '광고 슬롯', icon: Rocket, group: '주문·고객' },
-  // 🪦→🔎 2026-10-12: 유일한 링크가 `SellerOnboardingChecklist` 였는데 그 컴포넌트를 렌더하는 곳이 0 이었다
-  //   (대시보드 제거 1단계 실측). 화면은 살아 있고 알림톡 수신에 필요하므로 검색·전체 도구로 닿게 둔다.
-  { path: '/seller/plus-friend-guide', labelKey: 'seller.nav.plusFriendGuide', fallback: '알림톡 채널 추가', icon: Bell, group: '설정' },
+  // 🧹 2026-12-22 대표 *"불필요하게 있는 것들까지 모두 개선"* — 광고 슬롯·알림톡 채널 추가·매장 현황·실시간 현황을 뺐다(화면째 철거, 옛 주소는 이동).
 ]

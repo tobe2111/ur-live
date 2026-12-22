@@ -108,7 +108,8 @@ const OPERATION = new Set([
 /* 🔧 2026-11-04: 129 → **128**. 가입 환영 창(WelcomeOnboardingModal) 삭제로 lucide 뜻 아이콘 1건이 빠졌다 — 같은 PR 에서 내린다(PR CI 주입이 잡았다, 열한 번째). */
 /* 🔧 2026-11-18: 128 → **126**. 셀러 등급제 폐지로 `/about` 의 등급 블록(`Trophy`)·기능 카드가 빠졌다 — 같은 PR 에서 내린다(PR CI 주입이 잡았다, 열두 번째). */
 /* 🔧 2026-12-22: 126 → **114**. 소개(인플루언서) 화면 정리로 옛 대시보드·내 협업 화면과 색 상자 아이콘이 빠졌다 — 같은 PR 에서 내린다(PR CI 주입이 잡았다, 열세 번째). */
-const MEANING_BASELINE = 114
+/* 🔧 2026-12-22: 114 → **112**. 공구 호스팅·공구 제안 화면을 지워 2건이 빠졌다 — 같은 PR 에서 내린다(PR CI 주입이 잡았다, 열네 번째). */
+const MEANING_BASELINE = 112
 
 const read = (f: string) => readFileSync(f, 'utf8')
 
