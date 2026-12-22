@@ -24,6 +24,7 @@
  */
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
+import SubPageHeader from '@/components/ui/sub-page-header'
 import api from '@/lib/api'
 import SEO from '@/components/SEO'
 import { CONSUMER_SURFACE_SEO, withSiteName } from '@/shared/seo/consumer-surfaces'
@@ -70,15 +71,9 @@ export default function InfluencerSeedingPage() {
   return (
     <div className="min-h-[100dvh] bg-warm pb-24">
       <SEO title={withSiteName(SURFACE_SEO.title)} description={SURFACE_SEO.description} url="/influencer/seeding" noindex />
-      <div className="mx-auto max-w-xl px-5 pt-5">
-        <h1 className="text-[20px] font-semibold text-gray-900 dark:text-white">무료 체험 이용권</h1>
-        <p className="mt-2 text-[13px] text-gray-500 dark:text-gray-400">
-          매장이 무상으로 제공하는 이용권이에요. 신청하면 사장님 확인 뒤 방문 날짜를 정해요.
-        </p>
-        <div className="mt-3 flex gap-2">
-          <Link to="/my-seeding" className="ur-btn ur-btn-sm ur-btn-secondary flex-1">내 체험 신청</Link>
-          <Link to="/influencer" className="ur-btn ur-btn-sm ur-btn-secondary flex-1">어떻게 버나요?</Link>
-        </div>
+      <SubPageHeader title={SURFACE_SEO.title} fallback="/influencer" wideSides right={<Link to="/my-seeding" className="text-[13px] font-medium text-brand-text">내 신청</Link>} />
+      <div className="mx-auto max-w-xl px-4 pt-2">
+        <p className="text-[13px] text-gray-500 dark:text-gray-400">매장이 무료로 내주는 이용권이에요. 신청하면 사장님이 확인하고 방문 날짜를 정해요.</p>
 
         {offers === null && !failed && <div className="mt-8"><BrandLoader label="체험 이용권을 불러오고 있어요" /></div>}
 
@@ -92,10 +87,9 @@ export default function InfluencerSeedingPage() {
           <div className="mt-8 rounded-2xl p-5">
             <p className="text-[15px] font-medium text-gray-900 dark:text-white">지금은 열린 체험이 없어요</p>
             <p className="mt-2 text-[13px] text-gray-500 dark:text-gray-400">
-              무상 제공은 매장이 직접 켜고 매달 모집 인원이 정해져 있어요. 이용권을 내 유어샵에 담아
-              고유 링크로 파는 것은 지금도 할 수 있어요.
+              매장이 새로 열면 여기에 나와요. 소개비를 받고 소개하는 것은 지금도 할 수 있어요.
             </p>
-            <Link to="/vouchers" className="ur-btn ur-btn-md ur-btn-primary ur-btn-block mt-5">이용권 둘러보기</Link>
+            <Link to="/influencer/discover" className="ur-btn ur-btn-md ur-btn-primary ur-btn-block mt-5">소개할 매장 찾기</Link>
           </div>
         )}
 

@@ -61,7 +61,7 @@ export default function ShippingSellRow({ productId, sellerId }: { productId: nu
         <span className="min-w-0 flex-1 text-[15px] font-medium text-gray-900 dark:text-white">이 상품 팔기</span>
         {deal !== null && (
           <span className={`shrink-0 text-[13px] ${deal === 'loading' ? 'invisible' : ''} ${pct ? 'font-medium text-brand-text' : 'text-gray-500 dark:text-gray-400'}`}>
-            {pct ? `딜 ${pct}%` : deal === 'loading' ? '딜 00%' : '수수료 없음'}
+            {pct ? `소개비 ${pct}%` : deal === 'loading' ? '소개비 00%' : '소개비 없음'}
           </span>
         )}
         <ChevronRight className="h-4 w-4 shrink-0 text-gray-400" strokeWidth={1.6} aria-hidden="true" />

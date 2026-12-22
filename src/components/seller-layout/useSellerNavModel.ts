@@ -40,7 +40,7 @@ export function useSellerNavModel() {
   //   (대시보드의 하드 리로드도 이 값을 다시 안 쓴다. 마이만의 문제가 아니라 원래 있던 결함이다.)
   const sellerType = ((typeof window !== 'undefined' && (currentSeatType() || localStorage.getItem('seller_type'))) || 'influencer') as SellerType
   // 🏁 2026-06-14: 라이브 영구중단 후엔 seller_type(크리에이터/매장)으로만 분기한다. live 항목은 항상 숨김.
-  //   user 세션 의존 항목(/host·/u/me/earnings)은 user_id 가 있을 때만 — 없으면 클릭 시 /login 으로 튕긴다.
+  //   user 세션 의존 항목(/host·/influencer/settlement)은 user_id 가 있을 때만 — 없으면 클릭 시 /login 으로 튕긴다.
   const hasUserSession = typeof window !== 'undefined' && !!localStorage.getItem('user_id')
   const sellerStatus = readSellerStatus()
   // 📦 2026-12-14: 「택배 상품」 은 택배 상품을 가진 매장(브랜드)에게만.
@@ -64,7 +64,7 @@ export function useSellerNavModel() {
         //   ⚠️ 값이 **없으면 보여 준다**(fail-open). 옛 로그인 세션에는 아직 이 키가 없고,
         //      없다고 숨기면 멀쩡한 매장의 메뉴가 사라진다 — 어차피 서버가 막는다.
         if (item.path === '/seller/influencers' && shouldHideAdsDbNav(sellerStatus)) return false
-        if ((item.path === '/host' || item.path === '/u/me/earnings') && !hasUserSession) return false
+        if ((item.path === '/host' || item.path === '/influencer/settlement') && !hasUserSession) return false
         return true
       }),
     }))

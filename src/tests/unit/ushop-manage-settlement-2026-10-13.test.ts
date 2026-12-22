@@ -41,13 +41,14 @@ describe('유어샵 관리 — 줄마다 할 일 하나', () => {
     expect(m).not.toContain('/u/me/earnings')
     expect(m).not.toContain("to=\"/creator\"")
     expect(m).not.toContain('curator.dashboardBtn')
-    expect(code(STRIP)).toContain('to="/u/me/earnings"')
+    // 🧹 2026-12-22 소개비 화면은 정산 하나 — 요약 판이 그 입구라 줄로 또 두지 않는다.
+    expect(code(STRIP)).toContain('to="/influencer/settlement"')
+    expect(m).not.toContain('to="/influencer/settlement"')
   })
 
-  it('정산 화면 줄이 수익과 같은 묶음에 있다', () => {
+  it('요약 판이 수익 묶음에 있다', () => {
     const money = m.indexOf("defaultValue: '수익과 정산'")
     expect(money).toBeGreaterThan(0)
-    expect(m.indexOf('to="/influencer/settlement"')).toBeGreaterThan(money)
     expect(m.indexOf('<OwnerSummaryCard')).toBeGreaterThan(money)
   })
 
@@ -67,7 +68,7 @@ describe('매장 소개 정산 — 받을 돈이 먼저, 폼은 시트로', () =
   })
 
   it('뒤로 가는 길이 있다', () => {
-    expect(s).toMatch(/aria-label="뒤로"/)
+    expect(s).toContain('<SubPageHeader title="매장 소개 정산"') // 뒤로 버튼은 공용 머리줄(sub-page-header)이 그린다
   })
 
   it('🔴 prompt() 로 묻지 않는다 — 문의는 시트', () => {

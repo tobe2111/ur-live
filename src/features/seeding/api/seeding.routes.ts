@@ -205,7 +205,7 @@ seedingRoutes.post('/deal-request/:productId', requireUser(), rateLimit({ action
     const own = await DB.prepare(`SELECT 1 AS x FROM sellers WHERE id = ? AND linked_user_id = ?`).bind(product.seller_id, me).first().catch(() => null)
     if (own) return c.json({ success: false, error: '내 가게 이용권이에요' }, 400)
     if (await findActiveDealPct(DB, product.seller_id, String(me))) {
-      return c.json({ success: false, error: '이미 이 매장과 수수료 약정이 있어요' }, 409)
+      return c.json({ success: false, error: '이미 이 매장과 협업 중이에요' }, 409)
     }
     const link = `/seller/influencer-deals?influencer=${me}`
     const dup = await DB.prepare(
@@ -216,8 +216,8 @@ seedingRoutes.post('/deal-request/:productId', requireUser(), rateLimit({ action
     if (dup) return c.json({ success: true, data: { already: true } })
     const who = await DB.prepare(`SELECT name, handle FROM users WHERE id = ?`).bind(me).first<{ name: string | null; handle: string | null }>().catch(() => null)
     const label = who?.handle ? `@${who.handle}` : (who?.name || `회원 #${me}`)
-    await notifySeller(DB, product.seller_id, 'influencer_deal_request', `수수료 요청 · ${label}`,
-      `${label}님이 '${String(product.name || '이용권').slice(0, 40)}'을(를) 내 링크로 팔고 싶어 해요. 이 분께 맞는 수수료를 정해 제안해 보세요.`, link)
+    await notifySeller(DB, product.seller_id, 'influencer_deal_request', `소개비 요청 · ${label}`,
+      `${label}님이 '${String(product.name || '이용권').slice(0, 40)}'을(를) 내 링크로 팔고 싶어 해요. 소개비를 정해 제안해 보세요.`, link)
     return c.json({ success: true, data: { already: false } })
   } catch (err) {
     return safeError(c, err, '요청을 보내지 못했어요', '[seeding:deal-request]')

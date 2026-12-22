@@ -659,7 +659,7 @@ WHERE account LIKE 'user:%' GROUP BY account HAVING SUM(net) < 0;
 3단계 추천 commission 의 출금 신청을 처리하는 어드민 페이지.
 
 ### 흐름
-1. 사용자/셀러가 \`/my-commissions\` 에서 **출금 신청** 클릭
+1. (2026-12-22 신청 화면 종료 — \`/my-commissions\` 는 매장 소개 정산으로 이동) 남은 신청 건만 처리
 2. 계좌 정보 입력 → \`commission_withdrawals\` row 생성 (status=pending)
 3. 연관된 \`referral_commissions\` 의 status: \`granted\` → \`withdrawal_requested\`
 4. 어드민이 이 페이지에서 신청 검토 → **송금완료** OR **거절** 선택
@@ -828,7 +828,7 @@ CURATOR_DEFAULTS.HANDLE_PATTERN            // 핸들 정규식
 
 ### 관련 페이지
 - \`/u/:handle\` — 공개 큐레이터 페이지 (다크 테마)
-- \`/u/me/earnings\` — 소개비 대시보드`,
+- \`/influencer/settlement\` — 매장 소개 정산(소개비 화면은 이것 하나)`,
   },
   // 🛡️ 2026-05-25 (migration 0279): 배송 재설계
   {
@@ -943,7 +943,7 @@ WITHDRAWAL_DEFAULTS.UPGRADE_REOFFER_DAYS  // 30
 - ~~\`/host\`~~ — 본인 호스팅 (진입 숨김)
 - ~~\`/host/new\`~~ — 공구 호스팅은 **진입 숨김**(HOSTING_HIDDEN). 이용권 등록으로 대체됨
 - \`/g/:invite_code\` — 친구 초대 (다크 테마, public)
-- \`/u/me/earnings\` — 출금 UI + 승급 안내
+- \`/u/me/earnings\` — 옛 담기 적립 출금 UI(진입 링크 없음, 2026-08-22 종료)
 
 ### 관련 API
 - \`GET /api/hosting/catalog\` (requireUser)

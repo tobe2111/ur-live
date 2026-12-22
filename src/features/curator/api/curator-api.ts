@@ -91,6 +91,9 @@ export interface PinStats {
 
 export interface DashboardStats {
   month_earnings: number
+  /** 🤝 매장 협업으로 생긴 최근 30일 판매 수·소개비(회수 제외). 담기 적립(month_earnings)과 장부가 다르다. */
+  deal_orders_30d?: number
+  deal_earnings_30d?: number
   // ⏳ 2026-06-15: 적립 예정(holding) — T+7 확정 대기분. month_earnings 는 확정분만.
   pending_earnings?: number
   clicks_30d: number
