@@ -83,8 +83,8 @@ export async function gbSeat(
  * `WHERE id = ? AND seller_id = ?` 로 **쿼리에서** 거른다. 조회 후 애플리케이션에서 비교하면
  * 한 번만 빠뜨려도 남의 상품이 통과한다.
  */
-async function ownedProduct(DB: D1Database, productId: number, sellerId: number) {
-  return DB.prepare('SELECT id, price FROM products WHERE id = ? AND seller_id = ? AND is_active = 1')
+async function ownedProduct(DB: D1Database, productId: number, sellerId: number, includePaused = false) {
+  return DB.prepare(`SELECT id, price FROM products WHERE id = ? AND seller_id = ?${includePaused ? '' : ' AND is_active = 1'}`)
     .bind(productId, sellerId).first<{ id: number; price: number }>().catch(() => null)
 }
 
@@ -369,7 +369,7 @@ app.get('/:id/search-visibility', async (c) => {
     if (!seat.ok) return c.json(seat.body, seat.status)
     const id = intParam(c.req.param('id'), 0)
     if (!id) return c.json({ success: false, error: '잘못된 상품 ID' }, 400)
-    const p = await ownedProduct(c.env.DB, id, seat.sellerId)
+    const p = await ownedProduct(c.env.DB, id, seat.sellerId, true) // 판매 중지 상품도 수정 화면이 연다
     if (!p) return c.json({ success: false, error: '상품을 찾을 수 없습니다' }, 404)
     const meta = await getSupplyMeta(c.env.DB, [id])
     return c.json({ success: true, data: { hidden: isSearchHidden(meta.get(id)) } })
@@ -384,7 +384,7 @@ app.put('/:id/search-visibility', rateLimit({ action: 'seller-gb-search', max: 6
     if (!seat.ok) return c.json(seat.body, seat.status)
     const id = intParam(c.req.param('id'), 0)
     if (!id) return c.json({ success: false, error: '잘못된 상품 ID' }, 400)
-    const p = await ownedProduct(c.env.DB, id, seat.sellerId)
+    const p = await ownedProduct(c.env.DB, id, seat.sellerId, true) // 판매 중지 상품도 수정 화면이 연다
     if (!p) return c.json({ success: false, error: '상품을 찾을 수 없습니다' }, 404)
     const b = await c.req.json<Record<string, unknown>>().catch(() => ({} as Record<string, unknown>))
     if (typeof b.hidden !== 'boolean') return c.json({ success: false, error: 'hidden 은 true/false 여야 합니다' }, 400)

@@ -23,7 +23,7 @@ import SellerLayout from '@/components/SellerLayout'
 import { DashboardPageHeader } from '@/components/dashboard'
 import { StickyActionBar } from '@/components/ui/sticky-action-bar'
 
-import type { LiveStream, ProductFormData } from './seller-product-new/types'
+import type { ProductFormData } from './seller-product-new/types'
 import DigitalProductSection from './seller-product-new/DigitalProductSection'
 import MealVoucherFields from './seller-product-new/MealVoucherFields'
 import LivePriceSection from './seller-product-new/LivePriceSection'
@@ -40,8 +40,6 @@ export default function SellerProductNewPage() {
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
   // 🛡️ 2026-06-03 Tier2(대시보드): mount 페칭 → useApiQuery (/api/seller prefix 토큰 자동 주입).
-  const streamsQ = useApiQuery<LiveStream[]>(['seller', 'product-new-streams'], '/api/seller/streams', { select: (r: any) => (r?.success ? r.data || [] : []) })
-  const liveStreams = streamsQ.data ?? []
 
   const [formData, setFormData] = useState<ProductFormData>({
     name: '',
@@ -389,30 +387,6 @@ export default function SellerProductNewPage() {
                   <input type="hidden" name="product_type" value="live" />
                 </div>
 
-                {liveStreams.length > 0 && (
-                  <div>
-                    <label className="mb-2 block text-sm font-medium text-gray-700">
-                      {t('seller.liveStreamLink')}
-                    </label>
-                    <div className="relative">
-                      <Play className="absolute left-3 top-1/2 h-5 w-5 -translate-y-1/2 text-gray-400" />
-                      <Select
-                        name="live_stream_id"
-                        value={formData.live_stream_id}
-                        onChange={handleChange}
-                        className="w-full appearance-none rounded-lg border border-gray-300 bg-white py-2.5 pl-10 pr-4 text-gray-900 focus:border-brand focus:ring-2 focus:ring-blue-500"
-                      >
-                        <option value="">{t('seller.selectLiveStream')}</option>
-                        {liveStreams.map((stream) => (
-                          <option key={stream.id} value={stream.id}>
-                            {stream.title} ({stream.status === 'live' ? 'LIVE' : stream.status === 'scheduled' ? t('common.scheduled') : t('common.ended')})
-                          </option>
-                        ))}
-                      </Select>
-                    </div>
-                    <p className="mt-1 text-xs text-gray-500">{t('seller.selectLiveStreamDesc')}</p>
-                  </div>
-                )}
               </FormSection>
 
               {/* 옵션 */}
@@ -460,7 +434,6 @@ export default function SellerProductNewPage() {
                   <ul className="list-inside list-disc space-y-1 text-xs">
                     <li>{t('seller.productNameRequired')}</li>
                     <li>{t('seller.productCreateAfterEdit')}</li>
-                    <li>{t('seller.liveStreamLaterLink')}</li>
                   </ul>
                 </div>
               </div>

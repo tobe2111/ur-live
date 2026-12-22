@@ -6,7 +6,8 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
 import { render, screen } from '@testing-library/react'
 import ErrorBoundary from '@/components/ErrorBoundary'
-import { maskApiPath, shouldReportApi, watchApiFailures } from '@/lib/error-telemetry'
+import { watchApiFailures } from '@/lib/error-telemetry'
+import { maskApiPath, shouldReportApi } from '@/lib/api-failure-report'
 
 const sent: Array<Record<string, string>> = []
 beforeEach(() => {

@@ -9,7 +9,7 @@
  */
 
 // 🪶 2026-10-14: axios → 같은 모양의 작은 클라이언트(`http-client.ts`) — 첫 페인트 청크 −17KB br.
-import { createHttp, http, isHttpError, type AxiosError, type InternalRequestConfig as InternalAxiosRequestConfig } from './http-client'; import { isAdminOnlyOutsidePatterns } from './api-admin-paths'
+import { createHttp, http, isHttpError, type AxiosError, type InternalRequestConfig as InternalAxiosRequestConfig } from './http-client'; import { isAdminOnlyOutsidePatterns } from './api-admin-paths'; import { isSellerOnlyOutsidePrefix } from './api-seller-paths'
 import { readAffiliateRef, pruneExpiredAffiliateRef } from '@/utils/affiliate-ref-store'; import { readTouch } from '@/utils/touch-store';
 import { ensureCsrfToken } from './csrf-token'
 import { readCookie } from './read-cookie'
@@ -193,6 +193,12 @@ api.interceptors.request.use(
     }
 
     if (isAdminOnlyOutsidePatterns(url, method)) { const token = await ensureFreshDashboardToken('admin'); if (token) config.headers['Authorization'] = `Bearer ${token}`; return config; } // 🛡️ 2026-11-25 공개 판정보다 먼저 — 어드민 전용인데 공개 목록·패턴에 가려 토큰 없이 나가던 주소(`api-admin-paths.ts`: 홈 섹션 관리 · KV 모니터링 · 맛집 수요가 401 이었다)
+    // 🏪 2026-12-22 사장님 전용인데 `/api/seller/` 밖인 주소 — 공개 판정보다 먼저(상품 문의가 `/api/products` 에 가린다). 이유는 `api-seller-paths.ts`.
+    if (isSellerOnlyOutsidePrefix(url) && !config.headers['Authorization'] && !config.headers['authorization']) {
+      const token = await ensureFreshDashboardToken('seller');
+      if (token) { config.headers['Authorization'] = `Bearer ${token}`; return config; }
+    }
+
     // 공개 API: 토큰 불필요
     if (isPublicAPI(url)) return config;
 
@@ -223,20 +229,9 @@ api.interceptors.request.use(
       }
     }
 
-    // ── Prospects (매장 영입 사전등록) — 영업자 인증 ────────────────────────
-    // 🛡️ 2026-06-25: /api/prospects 는 requireAuth() 인데 /api/agency/* prefix 가 아니라
-    //   토큰이 안 붙어 이메일 로그인 에이전시가 401 → '매장 영입 현황' 목록 영구 빈값 + 제안 제출 실패였음.
-    //   영업자 토큰(agency > admin > seller=influencer) 우선순위로 부착. requireAuth 가 셋 다 수용.
-    if (url.startsWith('/api/prospects')) {
-      // 🔑 2026-09-23: 우선순위로 역할을 **먼저 고르고**, 그 역할의 토큰을 살려서 붙인다.
-      //   (종전엔 저장된 값을 그대로 붙여 만료 시 401 왕복. 아래 알림·가이드 분기도 같은 처방.)
-      const role = pickDashboardRole(['agency', 'admin', 'seller']);
-      if (role) {
-        const token = await ensureFreshDashboardToken(role);
-        if (token) { config.headers['Authorization'] = `Bearer ${token}`; return config; }
-      }
-      // fallthrough → user token / cookie
-    }
+    // ── Prospects (매장 영입 사전등록) ─────────────────────────────────────
+    // 🩸 2026-12-22: 서버는 2026-11-17 부터 **손님(유저) 신원만** 받는데(`requireUser`) 여기서는 사장님·에이전시 토큰을
+    //   먼저 붙이고 있어 매장 영입 화면이 늘 403 이었다. 대시보드 토큰을 붙이지 않고 아래 손님 로그인으로 보낸다.
 
     // ── Admin 내부 도구 (/api/_errors/recent, /api/_internal/*) ──────────────
     // 🛡️ 2026-07-20: underscore 경로는 아래 admin 패턴(/api/admin/* · /api/<feature>/admin/*)에

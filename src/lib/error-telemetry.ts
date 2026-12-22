@@ -20,7 +20,7 @@ const ENDPOINT = '/api/_errors/log'
 const DEDUPE_KEY_PREFIX = '_err_dedupe_'
 const DEDUPE_WINDOW_MS = 60_000  // 1분
 
-function maskUrl(url: string): string {
+export function maskUrl(url: string): string {
   try {
     const u = new URL(url, window.location.origin)
     // 민감 쿼리 파라미터 마스킹
@@ -32,11 +32,11 @@ function maskUrl(url: string): string {
   } catch { return url }
 }
 
-function getUserId(): string | null {
+export function getUserId(): string | null {
   try { return localStorage.getItem('user_id') } catch { return null }
 }
 
-function isDuplicate(key: string): boolean {
+export function isDuplicate(key: string): boolean {
   try {
     const last = Number(localStorage.getItem(DEDUPE_KEY_PREFIX + key) || '0')
     const now = Date.now()
@@ -55,7 +55,7 @@ interface ErrorPayload {
   user_agent: string
 }
 
-async function send(payload: ErrorPayload): Promise<void> {
+export async function send(payload: ErrorPayload): Promise<void> {
   try {
     // navigator.sendBeacon 우선 — 페이지 unload 시에도 전송 보장.
     const body = JSON.stringify(payload)
@@ -90,41 +90,6 @@ export function reportError(message: string, opts?: { stack?: string; tag?: stri
   })
 }
 
-/** 묶어 보기 좋게 번호를 지운다: `/api/orders/95/refund` → `/api/orders/N/refund` (주소에 든 토큰·코드도 가려진다). */
-export function maskApiPath(raw: string): string {
-  const path = raw.replace(/^https?:\/\/[^/]+/, '').split(/[?#]/)[0]
-  return path.split('/').map((seg) => (/\d/.test(seg) && !/^v\d+$/.test(seg)) || seg.length > 32 || seg.includes('%') ? 'N' : seg).join('/').slice(0, 160)
-}
-
-/** 서버가 준 안내 문장에서 전화·계좌·메일로 보이는 것을 지운다. */
-function maskText(raw: string): string {
-  return raw.replace(/[^\s@]+@[^\s@]+/g, '***').replace(/\d[\d-]{4,}/g, '***').slice(0, 120)
-}
-
-/**
- * 📮 2026-12-22 — 버튼을 눌렀는데 서버가 거절한 것(4xx·5xx)을 남긴다.
- *   종전엔 자바스크립트가 터질 때만 적혀서 "불러오지 못했습니다"·"저장 실패"는 신고가 와야 알았다
- *   (2주 60건 중 사장님·에이전시 화면 요청 실패 0건 — 정말 0 이 아니라 적는 곳이 없었다).
- *   401(로그인 안 함)은 정상 흐름이라 뺀다. 응답은 건드리지 않는다(실패한 응답의 사본만 읽는다).
- */
-export function shouldReportApi(path: string, status: number): boolean {
-  return status >= 400 && status !== 401 && path.startsWith('/api/') && !path.startsWith('/api/_errors')
-}
-
-async function reportApiFailure(method: string, url: string, res: Response): Promise<void> {
-  let detail = ''
-  try {
-    const d = (await res.json()) as { code?: unknown; error?: unknown; message?: unknown }
-    const nested = d?.error && typeof d.error === 'object' ? (d.error as { code?: unknown; message?: unknown }) : null
-    const code = d?.code ?? nested?.code
-    const text = typeof d?.error === 'string' ? d.error : nested?.message ?? d?.message
-    detail = [code, text].filter((v) => typeof v === 'string' && v).map((v) => maskText(String(v))).join(' · ')
-  } catch { /* 본문이 JSON 이 아니면 상태만 적는다 */ }
-  const message = `[요청 실패] ${method} ${maskApiPath(url)} → ${res.status}${detail ? ` ${detail}` : ''}`
-  if (isDuplicate(`api:${message.slice(0, 80)}`)) return
-  await send({ message, url: maskUrl(window.location.href), type: 'api', user_id: getUserId(), user_agent: navigator.userAgent.slice(0, 200) })
-}
-
 /** `window.fetch` 한 곳에서 듣는다 — 공용 api·에이전시 콘솔·화면마다 직접 부르는 fetch 가 전부 여기를 지난다. */
 export function watchApiFailures(target: { fetch: typeof fetch; location: { origin: string } }): void {
   const original = target.fetch.bind(target)
@@ -135,9 +100,11 @@ export function watchApiFailures(target: { fetch: typeof fetch; location: { orig
         if (res.status < 400) return
         const raw = typeof input === 'string' ? input : input instanceof URL ? input.href : input.url
         const abs = new URL(raw, target.location.origin)
-        if (abs.origin !== target.location.origin || !shouldReportApi(abs.pathname, res.status)) return
+        if (abs.origin !== target.location.origin || res.status === 401 || !abs.pathname.startsWith('/api/')) return
         const method = (init?.method || (typeof input === 'object' && 'method' in input ? input.method : 'GET')).toUpperCase()
-        void reportApiFailure(method, abs.pathname, res.clone()).catch(() => {})
+        const copy = res.clone()
+        // 📦 적는 코드는 실패했을 때만 받는다 — 여기 두면 모든 첫 화면이 0.7KB 를 진다(2026-12-22 예산 검사가 잡았다).
+        void import('./api-failure-report').then((m) => m.reportApiFailure(method, abs.pathname, copy)).catch(() => {})
       } catch { /* 기록이 화면을 깨뜨리면 안 된다 */ }
     }, () => { /* 연결 끊김·취소는 부른 쪽이 처리한다 */ })
     return pending

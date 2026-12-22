@@ -79,11 +79,9 @@ const SellerOperatingSummaryPage = lazy(() => import('@/pages/SellerOperatingSum
 const SellerInfluencersPage = lazy(() => import('@/pages/SellerInfluencersPage'))
 const SellerAlimtalkPage = lazy(() => import('@/pages/SellerAlimtalkPage'))
 const SellerInstagramDmPage = lazy(() => import('@/pages/SellerInstagramDmPage'))
-const SellerTransfersPage = lazy(() => import('@/pages/SellerTransfersPage'))
 const SellerAnalyticsPage = lazy(() => import('@/pages/SellerAnalyticsPage'))
 const SellerReviewsPage = lazy(() => import('@/pages/SellerReviewsPage'))
 const SellerCouponsPage = lazy(() => import('@/pages/SellerCouponsPage'))
-const SellerSupplyPage = lazy(() => import('@/pages/SellerSupplyPage'))
 const SellerGroupBuyPage = lazy(() => import('@/pages/SellerGroupBuyPage'))
 const SellerCreatorContentPage = lazy(() => import('@/pages/SellerCreatorContentPage')) // 🎬 2026-11-04 다녀온 사람들 관리
 const SellerReviewVerificationsPage = lazy(() => import('@/pages/SellerReviewVerificationsPage'))
@@ -294,11 +292,8 @@ export function SellerRoutes() {
         </ProtectedRoute>
       } />
       <Route path="/seller/instagram-dm" element={<ProtectedRoute requireSeller><ErrorBoundary><SellerInstagramDmPage /></ErrorBoundary></ProtectedRoute>} />
-      <Route path="/seller/transfers" element={
-        <ProtectedRoute requireSeller>
-          <ErrorBoundary><SellerTransfersPage /></ErrorBoundary>
-        </ProtectedRoute>
-      } />
+      {/* 🪦 2026-12-22 가게 이관(에이전시 일몰)·공급 소싱(도매 철거) — 서버가 없어 열면 늘 오류였다. 옛 링크는 마이로. */}
+      <Route path="/seller/transfers" element={<Navigate to="/seller" replace />} />
       <Route path="/seller/group-buy" element={
         <ProtectedRoute requireSeller>
           <ErrorBoundary><SellerGroupBuyPage /></ErrorBoundary>
@@ -394,11 +389,7 @@ export function SellerRoutes() {
           <ErrorBoundary><SellerFollowersPage /></ErrorBoundary>
         </ProtectedRoute>
       } />
-      <Route path="/seller/supply" element={
-        <ProtectedRoute requireSeller>
-          <SellerSupplyPage />
-        </ProtectedRoute>
-      } />
+      <Route path="/seller/supply" element={<Navigate to="/seller" replace />} />
       {/* 🌇 2026-09-04 에이전시 일몰 — `/seller/agency-delegation` 제거. 매장↔중개사 위임은
           에이전시가 아니라 `seller_operators`(owner/operator)로 다시 만든다(설계 대기).
           docs/design/store-operator-model.md */}

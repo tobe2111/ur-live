@@ -5,7 +5,7 @@
  * (docs/design/seller-dashboard-v2.md — 매장업주·중개자 공용 콘솔)에서 nav 가 계속 바뀔 파일이라
  * 레이아웃 셸과 분리해 두는 것이 맞다. **여기는 데이터만** — 렌더링/필터링은 SellerLayout 이 한다.
  */
-import { LayoutDashboard, PlusCircle, ShoppingBag, Package, DollarSign, Megaphone, Bell, Building2, BarChart3, Ticket, BarChart2, BookOpen, Tag, Sparkles, Boxes, ScanLine, Handshake, Receipt, Gift, Rocket, Undo2, Users } from 'lucide-react'
+import { LayoutDashboard, PlusCircle, ShoppingBag, Package, DollarSign, Megaphone, Bell, Building2, BarChart3, Ticket, BarChart2, BookOpen, Tag, Sparkles, ScanLine, Receipt, Gift, Rocket, Undo2, Users } from 'lucide-react'
 import { LIVE_COMMERCE_SUSPENDED, SELLER_COUPONS_HIDDEN, SELLER_DORMANT_HIDDEN, SELLER_STORE_ONLY_MODE } from '@/shared/feature-flags'
 import { SELLER_TAB_GROUPS, tabGroupSiblings } from './seller-tab-groups'
 
@@ -86,8 +86,6 @@ export const NAV_GROUPS: {
       // 🧭 2026-06-09 IA 정리: 묶음/재고는 상품 페이지 상단 SellerProductTabs 로 이동 — nav 1항목.
       //   라우트는 보존(딥링크 안전), also 로 탭 형제 라우트에서도 활성 표시.
       { path: '/seller/products', labelKey: 'seller.nav.products', icon: Package, mode: 'common' as SellerMode, also: ['/seller/bundles', '/seller/inventory'] },
-      // 🛡️ 2026-06-01 도매몰 노출: 셀러가 도매 카탈로그에서 상품 소싱 → 내 스토어 등록.
-      { path: '/seller/supply', labelKey: 'seller.nav.supply', icon: Boxes, mode: 'common' as SellerMode },
     ],
   }]),
   {
@@ -173,7 +171,6 @@ export const SELLER_SEARCH_ONLY: { path: string; labelKey: string; fallback: str
   { path: '/seller/store-dashboard', labelKey: 'seller.nav.storeDashboard', fallback: '매장 현황', icon: Building2, group: '수익' },
   { path: '/seller/realtime', labelKey: 'seller.nav.realtime', fallback: '실시간 현황', icon: BarChart2, group: '수익' },
   { path: '/seller/voucher-orders', labelKey: 'seller.nav.voucherOrders', fallback: '교환권 발송 이력', icon: Gift, group: '수익' },
-  { path: '/seller/transfers', labelKey: 'seller.nav.transfers', fallback: '매장 이관', icon: Handshake, group: '설정' },
   { path: '/seller/marketing', labelKey: 'seller.nav.marketing', fallback: '마케팅', icon: Megaphone, group: '주문·고객' },
   { path: '/seller/instagram-dm', labelKey: 'seller.nav.instagramDm', fallback: '인스타 자동 DM', icon: Megaphone, group: '주문·고객' },
   { path: '/seller/ad-slots', labelKey: 'seller.nav.adSlots', fallback: '광고 슬롯', icon: Rocket, group: '주문·고객' },

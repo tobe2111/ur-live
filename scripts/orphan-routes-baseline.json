@@ -9,8 +9,10 @@
     "/seller/consignment",
     "/seller/forgot-password",
     "/seller/signup",
+    "/seller/supply",
     "/seller/tier",
     "/seller/tiktok-callback",
+    "/seller/transfers",
     "/seller/youtube-growth/success",
     "/success",
     "/toss-debug"
