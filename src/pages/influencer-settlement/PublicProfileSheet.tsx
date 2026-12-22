@@ -30,7 +30,7 @@ const KIND_LABEL: Record<ChannelKind, string> = {
   instagram: '인스타그램', youtube: '유튜브', blog: '블로그', tiktok: '틱톡', other: '기타',
 }
 const CAT_LABEL: Record<string, string> = {
-  meal_voucher: '식사', beauty_voucher: '뷰티', stay_voucher: '숙박', home_voucher: '생활', etc_voucher: '기타',
+  meal_voucher: '식사', beauty_voucher: '미용', stay_voucher: '숙소', home_voucher: '생활', etc_voucher: '기타',
 }
 const labelCls = 'mb-2 block text-[13px] font-medium text-gray-700 dark:text-gray-200'
 const inputCls = 'h-12 w-full rounded-xl bg-gray-100 px-3 text-[15px] text-gray-900 outline-none placeholder:text-gray-400 focus:ring-2 focus:ring-brand/40 dark:bg-white/[0.06] dark:text-white'

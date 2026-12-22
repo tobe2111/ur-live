@@ -39,7 +39,7 @@ export default function HomeRoute() {
           index.html 의 숨겨진 인앱 차단 화면("인앱 브라우저에서는…")이라, JS 를 돌리지 않는 크롤러에겐
           그게 홈의 대표 제목이었다. 지도/피드 홈은 시각적 제목을 둘 자리가 없으므로 sr-only 로 둔다.
           ⚠️ 두 홈 브랜치 공통 위치 — 어느 쪽이 렌더되든 h1 은 정확히 1개. */}
-      <h1 className="sr-only">유어딜 — 내 주변 동네딜·이용권·교환권을 할인가로</h1>
+      <h1 className="sr-only">유어딜, 내 주변 동네딜·이용권·교환권을 할인가로</h1>
       {isDesktop ? <PcHomePage /> : <MobileHomePage />}
     </>
   )

@@ -119,7 +119,7 @@ describe('④ 배선 — 리포지토리가 실제로 이 SSOT 를 쓴다', () =
   })
 
   it('랭킹으로 정렬한다 — 동점은 판매량·평점·최신 순', () => {
-    expect(repo).toMatch(/ORDER BY \(CASE WHEN \$\{demoSlugSql\('p'\)\} THEN 1 ELSE 0 END\), _rank DESC/) // 2026-12-22 견본은 늘 뒤
+    expect(repo).toMatch(/ORDER BY \(CASE WHEN NOT \$\{strong\} THEN 2 WHEN \$\{demoSlugSql\('p'\)\} THEN 1 ELSE 0 END\), _rank DESC/) // 2026-12-22 견본은 늘 뒤
     expect(repo).toMatch(/sold_count.*DESC.*rating.*DESC/s)
   })
 

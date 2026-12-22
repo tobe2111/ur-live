@@ -147,13 +147,13 @@ describe('④⑤ 배선', () => {
     })
     it('지도 네비엔 딜 카테고리가 없다(앱 hideDealCats)', () => {
       const nav = pc.slice(0, pc.indexOf(C.screen)) // 네비 부분만(패널 칩에도 '전체' 가 있다)
-      expect(nav).toContain('>동네딜<'); expect(nav).not.toContain('>전체<'); expect(nav).not.toContain('>식사<')
+      expect(nav).toContain('>유어샵<'); expect(nav).not.toContain('>전체<'); expect(nav).not.toContain('>식사<')
     })
     it('칩 9칸 — 필터 · 내 주변 · 카테고리(짧은 라벨), 전체가 켜짐', () => {
       const d = document.createElement('div'); d.innerHTML = pc
       const cells = Array.from(d.querySelectorAll(`[class="${C.panelGrid}"] > span`)).map((x) => x.textContent)
       expect(cells.slice(0, 3)).toEqual(['필터', '내 주변', '전체'])
-      expect(cells).toContain('뷰티')
+      expect(cells).toContain('미용')
     })
     it('PC 에 첫 화면 CSS 를 넣는다(그리는 곳엔 CSS 도)', () => {
       expect(firstScreenApplies('/map', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64)')).toBe(true)

@@ -2701,7 +2701,7 @@ canvas {
   {
     name: '/map 패널 칩이 다시 줄바꿈된다(카카오맵 한 줄이 깨진다)',
     file: 'src/pages/restaurant-map/MapTopBar.tsx',
-    find: "panel ? 'grid grid-cols-7 gap-1'",
+    find: "panel ? 'grid grid-cols-8 gap-1'",
     replace: "panel ? 'flex flex-wrap gap-2'",
     test: 'src/tests/unit/groupon-detail-map.test.ts',
     why:

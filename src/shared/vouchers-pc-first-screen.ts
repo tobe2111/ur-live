@@ -13,7 +13,7 @@
  */
 export const VOUCHERS_PC_FS = {
   page: 'bg-warm dark:bg-[#11141C] min-h-[100dvh]',
-  h1Text: '교환권 — 인기 브랜드 기프티콘을 딜로 즉시 구매',
+  h1Text: '교환권 - 인기 브랜드 기프티콘을 딜로 즉시 구매',
   grid: 'ur-content-wide px-8 py-6 grid grid-cols-[248px_minmax(0,1fr)] gap-8 items-start',
   rail: 'sticky top-[120px] self-start space-y-5',
   /** `DealBalanceCard` 비로그인 compact 버튼 */

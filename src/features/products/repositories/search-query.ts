@@ -123,6 +123,33 @@ export function regionVariants(token: string): string[] {
   return kept.slice(1)
 }
 
+/**
+ * 🍚 2026-12-22 (대표 "응 모두 한 번에 고쳐서 배포해줘"): 뜻으로 찾는 말 → 실제로 파는 메뉴·이용권 이름.
+ *   라이브에서 '한식'·'고깃집'·'데이트' 가 0건이었다. 국밥·삼겹살·오마카세를 팔고 있는데 그 낱말이 어디에도 안 적혀 있어서다.
+ *   한 방향이다: '한식' 은 국밥을 찾지만 '국밥' 이 삼겹살을 찾지는 않는다(그래서 동의어 묶음에 넣지 않는다).
+ *   ⚠️ 파는 것이 없는 말(필라테스·세차·중식)은 넣지 않는다. 없는 것을 있는 척하지 않고 0건으로 둔다.
+ */
+const CONCEPT_WORDS: ReadonlyArray<readonly [ReadonlyArray<string>, ReadonlyArray<string>]> = [
+  [['한식', '한식집', '한식당'], ['국밥', '보쌈', '삼겹살', '곱창', '닭도리탕', '한우', '흑돼지']],
+  [['일식', '일식집', '스시'], ['초밥', '오마카세', '돈가스']],
+  [['양식', '레스토랑'], ['파스타', '피자', '리조또', '브런치', '마르게리타']],
+  [['베트남', '베트남음식'], ['쌀국수', '분짜', '월남쌈']],
+  [['고기', '고깃집', '고기집', '구이'], ['삼겹살', '목살', '흑돼지', '한우', '곱창']],
+  [['술집', '맥주', '호프', '술'], ['생맥주']],
+  [['회식'], ['삼겹살', '목살', '흑돼지', '한우', '곱창', '보쌈']],
+  [['데이트', '기념일'], ['오마카세', '파스타', '브런치', '도자기', '공포 테마', '커플석']],
+  [['디저트'], ['케이크', '소금빵', '베이커리']],
+  [['머리', '헤어', '헤어샵'], ['염색']],
+  [['방탈출'], ['공포 테마']],
+]
+export function conceptVariants(token: string): string[] {
+  const t = token.trim()
+  return CONCEPT_WORDS.filter(([words]) => words.includes(t)).flatMap(([, names]) => [...names])
+}
+
+/** 낱말 하나가 펼치는 표기 수의 합 상한. 표기 하나가 물음표 7개(where 6 + 앞줄 판정 1)를 쓰고 D1 은 한 문장에 100개까지다. */
+const MAX_VARIANTS = 12
+
 const MAX_TOKENS = 5
 const MAX_TOKEN_LEN = 40
 
@@ -145,6 +172,13 @@ export interface SearchClause {
   whereParams: string[]
   /** 🔴 `rank` 안의 `?` 에 들어갈 값 — **`rank` 가 SQL 텍스트에 등장하는 자리**에 맞춰 넘긴다. */
   rankParams: string[]
+  /**
+   * 🎯 **이름·매장·주소·업종 어딘가**에 모든 낱말이 걸렸나(설명 글에만 걸린 것은 거짓).
+   *   2026-12-22: 입점 매장을 무조건 앞에 세웠더니 '커피' 검색 1등이 독채 숙소였다(설명에 "커피머신").
+   */
+  strong: string
+  /** 🔴 `strong` 안의 `?` 값 — `strong` 이 등장하는 자리에 넘긴다. */
+  strongParams: string[]
 }
 
 /**
@@ -172,13 +206,17 @@ export function buildSearchClause(
 ): SearchClause {
   const p = table ? `${table}.` : ''
   const tokens = tokenizeQuery(query)
-  if (!tokens.length) return { where: '', rank: '0', whereParams: [], rankParams: [] }
+  if (!tokens.length) return { where: '', rank: '0', whereParams: [], rankParams: [], strong: '1', strongParams: [] }
 
   const whereParts: string[] = []
   const whereParams: string[] = []
+  const strongParts: string[] = []
+  const strongParams: string[] = []
+  const perToken = Math.max(2, Math.floor(MAX_VARIANTS / tokens.length))
+  const head = ['name', 'restaurant_name', 'restaurant_address', 'category'].map(c => `COALESCE(${p}${c}, '')`).join(" || ' ' || ")
 
   for (const token of tokens) {
-    const variants = [...new Set([token, ...regionVariants(token), ...categoryVariants(token), ...expand(token)])]
+    const variants = [...new Set([token, ...regionVariants(token), ...categoryVariants(token), ...conceptVariants(token), ...expand(token)])].slice(0, perToken)
     const ors: string[] = []
     for (const v of variants) {
       const like = `%${escapeLike(v)}%`
@@ -202,6 +240,8 @@ export function buildSearchClause(
       }
     }
     whereParts.push(`(${ors.join(' OR ')})`)
+    strongParts.push(`(${variants.map(() => `(${head}) LIKE ? ESCAPE '\\'`).join(' OR ')})`)
+    strongParams.push(...variants.map(v => `%${escapeLike(v)}%`))
   }
 
   // 🏅 랭킹 — 전체 입력 문자열 기준. 사람은 "이름이 그 말로 시작하는 것"을 먼저 보고 싶어 한다.
@@ -218,5 +258,5 @@ export function buildSearchClause(
       ELSE 100 END`
   const rankParams = [whole, `${esc}%`, `%${esc}%`, `%${esc}%`, `%${esc}%`, `%${esc}%`]
 
-  return { where: whereParts.join(' AND '), rank, whereParams, rankParams }
+  return { where: whereParts.join(' AND '), rank, whereParams, rankParams, strong: `(${strongParts.join(' AND ')})`, strongParams }
 }

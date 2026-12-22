@@ -45,7 +45,7 @@ export default function PartnershipInquiryPage() {
       else toast.error(res.data?.error || '접수에 실패했어요')
     } catch (err) {
       const e2 = err as { response?: { data?: { error?: string } } }
-      toast.error(e2.response?.data?.error || '접수에 실패했어요 — 잠시 후 다시 시도해주세요')
+      toast.error(e2.response?.data?.error || '접수에 실패했어요. 잠시 후 다시 시도해주세요')
     } finally { setSubmitting(false) }
   }
 
@@ -88,7 +88,7 @@ export default function PartnershipInquiryPage() {
           </div>
           <div>
             <h2 className="text-[16px] font-semibold text-gray-900 dark:text-white">함께 성장할 파트너를 찾습니다</h2>
-            <p className="text-[12px] text-gray-500 dark:text-gray-400 mt-1">광고 · 제휴 · 매장 입점 · 상품 공급 — 무엇이든 편하게 남겨주세요</p>
+            <p className="text-[12px] text-gray-500 dark:text-gray-400 mt-1">광고 · 제휴 · 매장 입점 · 상품 공급, 무엇이든 편하게 남겨주세요</p>
           </div>
         </div>
 
@@ -114,7 +114,7 @@ export default function PartnershipInquiryPage() {
           </div>
           <p className="text-[12px] text-gray-400 dark:text-gray-500 -mt-1">연락처 또는 이메일 중 하나는 꼭 남겨주세요.</p>
           <textarea value={form.message} onChange={set('message')} maxLength={4000} rows={6}
-            placeholder="문의 내용 * — 제안 배경, 원하시는 협업 형태, 일정 등을 자유롭게 적어주세요"
+            placeholder="문의 내용 *: 제안 배경, 원하시는 협업 형태, 일정 등을 자유롭게 적어주세요"
             className="w-full rounded-xl border border-line bg-surface px-4 py-3 text-[15px] text-gray-900 dark:text-white placeholder:text-gray-400 dark:placeholder:text-gray-500 resize-none focus:outline-none focus:border-gray-900 dark:focus:border-white" />
           <button type="submit" disabled={submitting}
             className="w-full h-[52px] py-4 rounded-xl bg-brand text-white text-[15px] font-bold disabled:opacity-50">

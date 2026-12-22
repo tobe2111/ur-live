@@ -22,11 +22,11 @@ export interface MapVoucherLabel {
   shortLabel?: string
 }
 
-/** 칩 정의 — 헬스는 '뷰티·헬스'(beauty)에, 반려·액티비티는 '기타'(etc)에 통합됨. */
+/** 칩 정의 — 이름은 홈 탭(`deal-cats.ts`)과 같다(2026-12-22 '뷰티·헬스' → '미용'). 헬스는 미용(beauty)에, 반려·액티비티는 '기타'(etc)에 통합됨. */
 export const MAP_VOUCHER_LABELS: MapVoucherLabel[] = [
   { key: 'all', labelKey: 'map.voucher.all', defaultLabel: '전체' },
   { key: 'meal_voucher', labelKey: 'map.voucher.meal', defaultLabel: '식사' },
-  { key: 'beauty_voucher', labelKey: 'map.voucher.beauty', defaultLabel: '뷰티·헬스', shortLabel: '뷰티' },
+  { key: 'beauty_voucher', labelKey: 'map.voucher.beauty', defaultLabel: '미용' },
   { key: 'stay_voucher', labelKey: 'map.voucher.stay', defaultLabel: '숙소' },
   { key: 'home_voucher', labelKey: 'map.voucher.home', defaultLabel: '생활' },
   { key: 'etc_voucher', labelKey: 'map.voucher.etc', defaultLabel: '기타' },

@@ -38,7 +38,7 @@ describe('① 교환권 PC 클래스 = React 원본', () => {
   it('compact 잔액 버튼 클래스 = DealBalanceCard 의 템플릿(compact 가지) · h1 문구 · 사진 폭·sizes · 문구', () => {
     expect(BAL).toContain("rounded-xl active:scale-[0.99] transition-transform ${compact ? 'px-3 py-2' : 'h-11 px-4'}")
     expect(VOUCHERS_PC_FS.balanceBtn).toBe('w-full flex items-center justify-between gap-2 rounded-xl active:scale-[0.99] transition-transform px-3 py-2')
-    expect(PAGE).toContain("'교환권'} — 인기 브랜드 기프티콘을 딜로 즉시 구매")
+    expect(PAGE).toContain("'교환권'} - 인기 브랜드 기프티콘을 딜로 즉시 구매")
     expect(CARD).toContain(`width: ${VOUCHERS_PC_IMG_W}, format: 'auto'`); expect(CARD).toContain('sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 300px"')
     expect(PAGE).toContain('aboveFold={idx < 8}'); expect(VOUCHERS_PC_ABOVE_FOLD).toBe(8)
     expect(BAL).toContain(VOUCHERS_PC_COPY.balance); expect(GIFT).toContain(`defaultValue: '${VOUCHERS_PC_COPY.gift}'`)

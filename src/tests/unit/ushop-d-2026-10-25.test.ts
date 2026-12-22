@@ -37,7 +37,7 @@ describe('유어샵 D안', () => {
     // 🔄 2026-11-01 (2안): 옆 여백 20px(px-5) 은 그대로이고 **위 여백만** 조였다(pt-4→3 · mt-4→3 · pt-6→3).
     //   이 검사의 불변식은 '옆 여백 20px' 이므로 `px-5` 를 계속 묻고 위 여백 값은 따라간다.
     expect(header).toContain('flex items-center gap-3 px-5 pt-3')
-    expect(header).toContain('mt-3 px-5 flex items-center justify-between gap-2')
+    expect(header).toContain('mt-3 px-5 flex flex-wrap items-center justify-between gap-2')
     expect(page).toContain('max-w-3xl mx-auto px-5 pt-3 border-b border-rule')
     expect(page).toContain('max-w-3xl mx-auto px-5 pb-4 divide-y')
   })

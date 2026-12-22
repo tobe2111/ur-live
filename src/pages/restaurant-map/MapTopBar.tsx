@@ -193,13 +193,13 @@ export default function MapTopBar({
 
         {/* ── Row 2: 카테고리 ──
             🖥️ 2026-08-19 (대표 시안 — 카카오맵): 패널(PC 400px)은 **7칸을 한 줄**에 넣는다.
-               [아이콘 위 · 라벨 아래]의 작은 버튼 7개를 균등 분배(grid-cols-7) — 카카오맵 하단
+               [아이콘 위 · 라벨 아래]의 작은 버튼 8개를 균등 분배(grid-cols-8, 2026-12-22 '생활' 이 들어온 뒤 '기타' 혼자 둘째 줄로 밀려 있었다) — 카카오맵 하단
                '주변 탐색'(음식점·카페·버스·지하철·숙박·은행·편의점)과 같은 형태다.
                ⚠️ 이전 판은 알약 칩을 **줄바꿈**했다(2줄). 대표가 한 줄을 원했고, 알약으로는
                  400px 에 7개가 안 들어간다 — 그래서 모양 자체를 바꾼다.
                지도 오버레이(모바일)는 폭이 넓어 기존 알약 + 가로 스크롤 그대로.
             🎫 2026-09-02 B안: 이모지 → 유어딜 선 아이콘(voucher-types `icon`), 선택 = 블루 면. */}
-        <div className={panel ? 'grid grid-cols-7 gap-1' : 'flex gap-2 items-center overflow-x-auto scrollbar-hide'}>
+        <div className={panel ? 'grid grid-cols-8 gap-1' : 'flex gap-2 items-center overflow-x-auto scrollbar-hide'}>
           {/* 필터 */}
           <button
             data-testid="open-filter"
