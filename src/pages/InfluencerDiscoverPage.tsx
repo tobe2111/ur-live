@@ -130,7 +130,7 @@ export default function InfluencerDiscoverPage() {
       <main className="ur-content-narrow mx-auto px-4 pt-2">
         <p className="text-[13px] leading-[1.5] text-gray-500 dark:text-gray-400">매장에 소개비를 요청하면 사장님이 비율을 정해 제안해요. 수락하면 내 링크로 팔릴 때마다 받아요.</p>
 
-        <div className="relative mt-4">
+        <div className="relative mt-5">
           <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400" aria-hidden="true" />
           <input value={filter} onChange={(e) => setFilter(e.target.value)} placeholder="매장, 이용권 이름" aria-label="매장, 이용권 검색"
             className="h-11 w-full rounded-xl bg-wash pl-9 pr-3 text-[15px] text-gray-900 outline-none placeholder:text-gray-400 dark:text-white" />
@@ -154,7 +154,7 @@ export default function InfluencerDiscoverPage() {
         ) : filtered.length === 0 ? (
           <p className="py-20 text-center text-[13px] text-gray-500 dark:text-gray-400">{q ? '찾는 매장이 없어요' : '지금 소개할 수 있는 매장이 없어요'}</p>
         ) : (
-          <ul className="mt-4 divide-y divide-rule">
+          <ul className="mt-5 divide-y divide-rule">
             {filtered.map((p) => {
               const req = requested[p.seller_id]
               return (
