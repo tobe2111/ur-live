@@ -11130,20 +11130,13 @@ for (const m of ALL) {
 // 🔒 마지막 안전 확인 — 어떤 경로로든 소스가 바뀐 채 남지 않았는지.
 for (const m of ALL) {
   const abs = path.join(ROOT, m.file)
-  if (fs.existsSync(abs) && fs.readFileSync(abs, 'utf8').includes(m.replace) && m.replace && !fs.readFileSync(abs, 'utf8').includes(m.find)) {
+  // 한 번만 읽는다 — 두 번 읽으면 그 사이 다른 프로세스가 쓰는 찰나에 앞뒤가 다른 내용을 비교한다.
+  const now = m.replace && fs.existsSync(abs) ? fs.readFileSync(abs, 'utf8') : ''
+  if (now.includes(m.replace) && m.replace && !now.includes(m.find)) {
     problems.push(`⚠️ 복원 실패 의심: ${m.file} — \`git diff\` 로 확인할 것`)
   }
 }
 
-if (problems.length) {
-  console.error(`\n❌ guard-mutations: ${problems.length}건\n`)
-  for (const p of problems) console.error(`   • ${p}`)
-  console.error(`
-   이 검사가 실패한다는 것은 **가드가 지키는 척만 하고 있다**는 뜻이다.
-   조치: 그 테스트의 픽스처가 정말 그 경우를 담고 있는지 보라(오늘 세 번 다 픽스처 문제였다).
-`)
-  process.exit(STRICT ? 1 : 0)
-}
 /**
  * 🚨 `--only` 가 아무것도 못 고르면 **실패**다 — `--map-only` 에서도 마찬가지다.
  *
@@ -11152,12 +11145,24 @@ if (problems.length) {
  *    하필 `--map-only` 가 커밋 전에 돌리는 모드라, 가짜 초록불이 가장 필요한 순간에 떴다.
  *    (실제로 파일명으로 불러서 그 초록불을 받았다 — 필터는 이름 부분일치다.)
  *    이 파일의 존재 이유가 "검사가 실패할 수 없음" 을 막는 것인데 그 구멍이 자기 안에 있었다.
+ *
+ * 🩸 2026-12-22: 이 검사가 아래 `problems` 보고보다 **뒤에** 있었다. 다른 파일에 문제가 하나라도 보이면
+ *    그쪽이 먼저 `exit 0`(기본 모드)으로 끝내서 0건인데 또 초록불이 났고, 그 우연이 라이브 배포를 막았다.
  */
 if (ONLY && onlyMatched === 0 && mapOk === 0) {
   console.error(`\n❌ guard-mutations: --only "${ONLY}" 에 걸린 주입이 0건이다.`)
   console.error('   이 필터는 정규식이 아니라 이름 **부분일치**다 — "a|b" 같은 건 안 먹고, 파일명도 안 먹는다.')
   console.error('   여러 건을 돌리려면 각각 따로 부르거나 인자 없이 전수로 돌려라.')
   process.exit(1)
+}
+if (problems.length) {
+  console.error(`\n❌ guard-mutations: ${problems.length}건\n`)
+  for (const p of problems) console.error(`   • ${p}`)
+  console.error(`
+   이 검사가 실패한다는 것은 **가드가 지키는 척만 하고 있다**는 뜻이다.
+   조치: 그 테스트의 픽스처가 정말 그 경우를 담고 있는지 보라(오늘 세 번 다 픽스처 문제였다).
+`)
+  process.exit(STRICT ? 1 : 0)
 }
 if (MAP_ONLY) {
   console.log(`\n✅ guard-mutations(--map-only): 주입 지도 ${mapOk}건 성함 — find 가 코드에 유일하게 존재.`)
