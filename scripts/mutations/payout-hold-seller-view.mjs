@@ -47,7 +47,7 @@ export default [
   {
     name: '🕙 화면이 유보일을 지어낸다 — 서버 값 대신 상수',
     file: VIEW,
-    find: 'const holdDays = data?.hold_days ?? 0',
+    find: 'const holdDays = data?.voucher_paid_days ?? data?.hold_days ?? 0',
     replace: 'const holdDays = 14',
     test: TEST,
     why: 'platform_settings.payout_hold_days 를 조정한 날(그게 이 기능의 롤백 수단이다) 안내가 즉시 거짓말이 된다. 유보를 껐는데도 "14일 뒤 집계" 라고 말한다.',
