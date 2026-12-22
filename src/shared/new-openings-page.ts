@@ -18,7 +18,7 @@ export const OPENINGS_COPY = {
 } as const
 
 export const OPENINGS_CLS = {
-  page: 'min-h-[100dvh] bg-white dark:bg-[#0A0A0A]',
+  page: 'min-h-[100dvh] bg-warm',
   wrap: 'ur-content-wide px-5 lg:px-8 py-6',
   h1: 'text-[16px] lg:text-[20px] font-semibold text-gray-900 dark:text-white',
   sub: 'mt-1 text-[15px] text-gray-500 dark:text-gray-400',
@@ -28,16 +28,16 @@ export const OPENINGS_CLS = {
   chipsHold: 'mt-5 h-10',
   chip: 'shrink-0 px-3 py-2 rounded-full text-[12px] font-medium border',
   chipOn: 'bg-brand text-white border-brand dark:border-white',
-  chipOff: 'bg-white text-gray-600 border-gray-200 dark:bg-[#121212] dark:text-gray-300 dark:border-[#2A2A2A]',
+  chipOff: 'bg-surface text-ink-soft border-line',
   list: 'mt-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3',
-  card: 'rounded-xl border border-gray-100 dark:border-[#1A1A1A] bg-white dark:bg-[#121212] p-4',
+  card: 'rounded-xl border border-line bg-surface p-4',
   row: 'flex items-start justify-between gap-2',
   name: 'text-[15px] font-medium text-gray-900 dark:text-white truncate',
   meta: 'mt-1 text-[12px] text-gray-500 dark:text-gray-400 truncate',
   addr: 'mt-1 text-[12px] text-gray-400 dark:text-gray-500 truncate',
   day: 'shrink-0 text-[12px] px-2 py-1 rounded font-medium',
   dayNew: 'bg-rose-100 text-rose-600 dark:bg-rose-900/40 dark:text-rose-300',
-  dayOld: 'bg-gray-100 text-gray-500 dark:bg-[#1A1A1A] dark:text-gray-400',
+  dayOld: 'bg-wash text-ink-soft',
 } as const
 
 export const openingMeta = (o: Opening) => [o.region, o.uptae || o.category].filter(Boolean).join(' · ')
