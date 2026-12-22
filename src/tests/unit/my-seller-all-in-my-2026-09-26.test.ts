@@ -117,17 +117,17 @@ describe('③ 41개 화면이 복제 없이 시트에서 열린다', () => {
     const raw = readRaw(TOOL_SHEET)
     expect(raw, '대시보드 화면은 dark: 가 금지돼 있다 — 마이 다크에서 흰 폼 위 흰 글자가 난다')
       .toMatch(/className="light-island/)
-    expect(readCode(TOOL_SHEET)).toContain('<SellerEmbedProvider>')
+    expect(readCode(TOOL_SHEET)).toContain('<SellerEmbedProvider ')
   })
 
   it('안쪽 위치 보고가 렌더마다 부모를 흔들지 않는다', () => {
     // 🔁 2026-09-26 재조준: 종전 이 자리는 `lazy()` 를 렌더 중에 만드는지 봤는데, 이제 로딩은
     //   라우트 표가 맡아 그 함정이 사라졌다. **같은 클래스의 새 함정**이 그 자리에 생겼다 —
-    //   `InnerBridge` 가 렌더마다 `onDepth()` 를 부르면 부모 setState → 재렌더 → 또 호출로
-    //   무한 루프가 된다. 그래서 **바뀔 때만** 올려야 한다.
+    //   안쪽 자리를 렌더마다 부모에 올리면 부모 setState → 재렌더 → 또 호출로 무한 루프가 된다.
+    //   그래서 **자리가 바뀔 때만**(효과) 올리고, 부모도 같은 값이면 그대로 둔다. 동작은 `full-page-2026-12-22` 가 잰다.
     const code = readCode(TOOL_SHEET)
-    expect(code, '변화 감지 없이 onDepth 를 부르면 무한 렌더가 된다')
-      .toMatch(/if \(last\.current !== deeper\)[\s\S]{0,120}onDepth\(deeper\)/)
+    expect(code).toMatch(/\}, \[location, navigator, onStep\]\)/)
+    expect(code, '같은 자리를 새 값으로 올리면 다시 그리기가 끝나지 않는다').toContain('p.step === step && p.key === key ? p :')
   })
 })
 
@@ -177,9 +177,9 @@ describe('④ 지도를 손으로 적지 않는다 — 라우트 표가 지도�
   })
 
   it('시트 안에서 한 단계 들어가면 되돌아올 수 있다', () => {
-    expect(sheet, 'onBack 이 없으면 목록→수정 뒤 되돌아올 길이 X 뿐이다(시트가 통째로 닫힌다)')
-      .toMatch(/onBack=\{deeper \? back : undefined\}/)
-    expect(readCode('src/pages/user-profile/seller-section/Sheet.tsx')).toContain('onBack')
+    expect(sheet, 'onBack 이 없으면 목록→수정 뒤 ← 한 번에 마이까지 나간다')
+      .toMatch(/onBack=\{at\.step > 0 \? back : undefined\}/)
+    expect(readCode('src/pages/user-profile/seller-section/FullPage.tsx')).toContain('if (onBack) { onBack(); return }')
   })
 
   it('전체 도구가 나가는 것을 표시한다', () => {

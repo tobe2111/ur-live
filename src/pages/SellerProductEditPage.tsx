@@ -13,7 +13,6 @@ import ProductShortsField from '@/pages/seller-product-edit/ProductShortsField'
 import PriceStockFields from '@/pages/seller-product-edit/PriceStockFields'
 import { isVoucherCategory } from '@/shared/constants/voucher-categories'; import LifeSubcatPicker from '@/components/life/LifeSubcatPicker' // 🏠 생활 업종
 import { 
-  ArrowLeft, 
   Package,
   Loader2,
   DollarSign,
@@ -22,6 +21,7 @@ import {
   Play,
   Image as ImageIcon
 } from 'lucide-react'
+import { useSellerEmbedDone } from '@/shared/seller-embed'
 import SellerLayout from '@/components/SellerLayout'
 import BrandLoader from '@/components/brand/BrandLoader'
 import { DashboardPageHeader } from '@/components/dashboard'
@@ -90,6 +90,7 @@ export default function SellerProductEditPage() {
 
   // 🛡️ 2026-06-03 Tier2(대시보드): 수동 페칭 → useApiQuery. 편집 폼이라 데이터 도착 시 시드.
   const productQ = useApiQuery<any>(['seller', 'product-edit', id], `/api/seller/products/${id}`, { select: (r: any) => (r?.success ? r.data : null) })
+  const done = useSellerEmbedDone() // 저장이 끝나면 온 곳으로(이용권 목록·숙소·상품 목록)
   const loading = productQ.isLoading; useEditDraftAutosave(id, formData, !!productQ.data && !!product)
   useEffect(() => {
     const productData = productQ.data
@@ -185,7 +186,7 @@ export default function SellerProductEditPage() {
         }
         
         toast.success(t('common.productUpdated')); clearEditDraft(id)
-        navigate('/seller/products')
+        if (done) done(); else navigate('/seller/products')
       }
     } catch (error: unknown) {
       const error_ = error as { response?: { data?: { error?: string; message?: string }; status?: number } };
@@ -264,13 +265,6 @@ export default function SellerProductEditPage() {
           icon={<Package className="h-5 w-5" />}
           actions={
             <>
-              <button
-                onClick={() => navigate('/seller/products')}
-                className="inline-flex items-center gap-1.5 rounded-lg border border-gray-200 bg-white px-3 py-2 text-xs font-medium text-gray-600 hover:bg-gray-50"
-              >
-                <ArrowLeft className="h-3.5 w-3.5" />
-                <span>{t('seller.backToProductList')}</span>
-              </button>
               {/* 💾 2026-09-21 (대표: "변경사항 저장 버튼은 하단이 아닌 위에다가"): 폼 밖에 있지만
                   `form` 속성으로 같은 폼을 제출한다 — 검증·핸들러가 하단 버튼과 **완전히 동일**하다. */}
               <Button

@@ -14,11 +14,9 @@
  *   · 화면은 여전히 **대시보드가 쓰는 바로 그 파일**이다. 복제 0.
  *   · 손으로 적은 목록이 없으니 **낡을 수도 없다**(드리프트 0).
  *
- * ## 히스토리를 브라우저에 쌓지 않는다
- * `MemoryRouter` 는 자기 히스토리를 메모리에 갖는다 — 주소창도, 브라우저 뒤로가기도 안 건드린다.
- * **일부러 그렇게 했다**: 시트 안 이동을 브라우저 히스토리에 쌓으면 뒤로가기를 몇 번 눌러야 마이로
- * 나오는지 아무도 예측할 수 없다. 규칙은 하나다 — **뒤로가기 = 시트 닫기**(`Sheet` 가 칸 하나만 쌓는다),
- * **시트 안 되돌아오기 = 머리의 ‹ 버튼**.
+ * ## 🔙 뒤로가기 = 한 단계 (2026-12-22)
+ * 안에서 두 화면 들어갔으면 두 번 눌러야 나간다. 안쪽 라우터의 자리(`InnerBridge`)를 `FullPage` 가 브라우저 이력에 맞춘다.
+ * 종전엔 칸 하나로 묶어서 숙소 목록 → 숙소에서 뒤로가기를 누르면 목록이 아니라 마이로 나갔다.
  *
  * ## 🚪 셀러 밖으로 나가려 하면 진짜로 나간다
  * 안쪽 화면이 `/`·`/u/me` 처럼 셀러 밖을 가리킬 수 있다. 메모리 라우터엔 그 주소가 없으므로
@@ -34,16 +32,16 @@
  *   동작하지만 손으로 만든 시트만큼 폰에 맞진 않다 — 그게 다음 일(UI 정리)이다.
  * - 안쪽에서 `window.location.assign()` 을 쓰는 화면은 여전히 통째로 이동한다(라우터 밖이다).
  */
-import { Suspense, useCallback, useEffect, useRef, useState } from 'react'
+import { Suspense, useCallback, useContext, useEffect, useRef, useState } from 'react'
 import {
-  MemoryRouter, Route, Routes, useLocation, useNavigate,
-  UNSAFE_LocationContext, UNSAFE_RouteContext,
+  MemoryRouter, Route, Routes, useLocation,
+  UNSAFE_LocationContext, UNSAFE_NavigationContext, UNSAFE_RouteContext,
 } from 'react-router-dom'
 import { Loader2 } from 'lucide-react'
 import ErrorBoundary from '@/components/ErrorBoundary'
 import { SellerEmbedProvider } from '@/shared/seller-embed'
 import { SellerRoutes } from '@/routes/seller.routes'
-import Sheet from './Sheet'
+import FullPage from './FullPage'
 import { HOME_LIKE, STORE_SCAN_PATH } from '@/lib/seller-deep-link'
 import { tabOnly } from './tool-pages'
 import { ensureDashStrings } from '@/i18n'
@@ -121,20 +119,29 @@ function RouterReset({ children }: { children: React.ReactNode }) {
 }
 
 /**
- * 안쪽 라우터의 현재 위치를 바깥(시트 머리)에 알려 주고, 되돌아오기 손잡이를 넘긴다.
- * ⚠️ 렌더 중에 부모 상태를 바꾸면 경고가 난다 — `useLocation` 값이 바뀔 때만 올린다.
+ * 안쪽 라우터가 몇 단계 들어가 있는지 바깥(화면 머리·브라우저 이력)에 알려 주고, 되돌아오기 손잡이를 넘긴다.
+ *
+ * 🔁 이미 지나온 주소로 **앞으로** 가려 하면(고치고 저장 → 목록) 쌓지 않고 그 자리로 되돌아간다. 안 그러면 저장한 뒤
+ *   뒤로가기가 방금 끝낸 고치기 화면으로 다시 들어간다 — 끝난 일은 이력에 남기지 않는다.
  */
-function InnerBridge({ onDepth, backRef }: {
-  onDepth: (deeper: boolean) => void
+export function InnerBridge({ onStep, backRef }: {
+  onStep: (step: number, key: string) => void
   backRef: React.MutableRefObject<(() => void) | null>
 }) {
   const location = useLocation()
-  const navigate = useNavigate()
-  const first = useRef(location.pathname)
-  backRef.current = () => navigate(-1)
-  const deeper = location.pathname !== first.current
-  const last = useRef(deeper)
-  if (last.current !== deeper) { last.current = deeper; onDepth(deeper) }
+  const { navigator } = useContext(UNSAFE_NavigationContext)
+  const trail = useRef<string[]>([])
+  backRef.current = () => navigator.go(-1)
+  useEffect(() => {
+    // 메모리 이력은 지금 자리를 `index` 로 안다(react-router `createMemoryHistory`). 렌더 시험이 이 값을 지킨다.
+    const at = (navigator as { index?: number }).index ?? 0
+    const here = location.pathname + location.search
+    const before = trail.current.slice(0, at)
+    trail.current = [...before, here]
+    const seen = before.lastIndexOf(here)
+    if (seen >= 0) navigator.go(seen - at)
+    else onStep(at, here)
+  }, [location, navigator, onStep])
   return null
 }
 
@@ -164,7 +171,7 @@ function Escape({ onLeave, to }: { onLeave: (path: string) => void; to?: string 
   )
 }
 
-export default function ToolPageSheet({ path, title, onClose, onLeave }: {
+export default function ToolPageSheet({ path, title, onClose, onLeave, under }: {
   /** 처음 열 주소. 이 뒤로는 안쪽 라우터가 스스로 움직인다. */
   path: string
   /** 시트 머리 이름 — 나브 색인의 라벨을 그대로 받는다(여기서 다시 짓지 않는다). */
@@ -172,8 +179,11 @@ export default function ToolPageSheet({ path, title, onClose, onLeave }: {
   onClose: () => void
   /** 안쪽이 셀러 밖으로 나가려 한다 — 호출부가 시트를 닫고 그 주소로 보낸다. */
   onLeave: (path: string) => void
+  /** 닫으면 다른 창(전체 도구·이용권 목록)으로 돌아가는가 — `FullPage` 의 `under` */
+  under?: number
 }) {
-  const [deeper, setDeeper] = useState(false)
+  const [at, setAt] = useState({ step: 0, key: path })
+  const onStep = useCallback((step: number, key: string) => setAt((p) => (p.step === step && p.key === key ? p : { step, key })), [])
   const backRef = useRef<(() => void) | null>(null)
   // 🌐 2026-10-11: 시트 안은 대시보드 화면이다 — 대시보드용 문구 절반을 받는다(손님 주소라 부팅 때 안 받았다).
   useEffect(() => { void ensureDashStrings() }, [])
@@ -183,14 +193,15 @@ export default function ToolPageSheet({ path, title, onClose, onLeave }: {
   const shownTitle = tabOnly(title || titleForPath([...commandItems, ...TAB_TITLES], path))
 
   return (
-    <Sheet title={shownTitle} onClose={onClose} onBack={deeper ? back : undefined} tall>
+    <FullPage title={shownTitle} onClose={onClose} onBack={at.step > 0 ? back : undefined} step={at.step} pageKey={at.key}
+      under={under} keepsDraft={at.key.startsWith('/seller/meal-voucher/new')} light wide>
       {/* 🏝️ 안쪽은 라이트 고정 — 대시보드 화면을 그대로 쓰기 때문이다(위 머리말). */}
       <div className="light-island ur-embed-sheet bg-white min-h-full">
         {/* 🪟 껍데기(사이드바·상단바·하단 탭)를 벗기는 신호. 페이지는 이걸 몰라도 된다. */}
-        <SellerEmbedProvider>
+        <SellerEmbedProvider onDone={at.step > 0 ? back : onClose}>
           <RouterReset>
           <MemoryRouter initialEntries={[path]}>
-            <InnerBridge onDepth={setDeeper} backRef={backRef} />
+            <InnerBridge onStep={onStep} backRef={backRef} />
             <Suspense
               fallback={
                 <div className="flex items-center justify-center py-16">
@@ -216,6 +227,6 @@ export default function ToolPageSheet({ path, title, onClose, onLeave }: {
           </RouterReset>
         </SellerEmbedProvider>
       </div>
-    </Sheet>
+    </FullPage>
   )
 }

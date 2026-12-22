@@ -66,8 +66,8 @@ export default [
     //   새 함정이 그 자리에 생겼다(렌더 중 부모 setState).
     name: '🔁 안쪽 위치 보고가 렌더마다 부모를 흔든다 (무한 렌더)',
     file: SHEET,
-    find: '  if (last.current !== deeper) { last.current = deeper; onDepth(deeper) }',
-    replace: '  onDepth(deeper)',
+    find: '(p.step === step && p.key === key ? p : { step, key })',
+    replace: '({ step, key })',
     test: TEST,
     why: '렌더마다 부모 setState → 재렌더 → 또 호출. 화면이 멈추고 배터리를 태운다.',
   },
@@ -107,8 +107,8 @@ export default [
     name: '↩️ 한 단계 들어가면 되돌아올 길이 없어진다',
     file: SHEET,
     // 🚚 2026-10-12: 머리 이름이 `shownTitle`(색인 폴백)이 됐다 — 결함(되돌아오기 손잡이 제거)은 그대로.
-    find: '    <Sheet title={shownTitle} onClose={onClose} onBack={deeper ? back : undefined} tall>',
-    replace: '    <Sheet title={shownTitle} onClose={onClose} tall>',
+    find: 'onBack={at.step > 0 ? back : undefined}',
+    replace: 'onBack={undefined}',
     test: TEST,
     why:
       '목록 → 수정 으로 들어간 뒤 되돌아올 길이 X(시트 통째로 닫기)뿐이면, 고치다 만 사람이 ' +

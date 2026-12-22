@@ -58,7 +58,7 @@ export default function SegmentedTabs<K extends string | number>({
       ref={rowRef}
       role="group"
       aria-label={ariaLabel}
-      className={`relative flex gap-1 overflow-x-auto scrollbar-hide rounded-xl border border-rule bg-white p-1 ${className}`}
+      className={`relative flex gap-1 overflow-x-auto scrollbar-hide rounded-xl border border-rule bg-white dark:bg-white/5 p-1 ${className}`}
     >
       {pill && <span aria-hidden="true" className="ur-seg-pill absolute top-1 bottom-1 left-0 rounded-lg bg-brand pointer-events-none" style={{ width: pill.w, transform: `translateX(${pill.x}px)` }} />}
       {items.map((it) => {

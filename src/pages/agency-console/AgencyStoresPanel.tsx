@@ -1,9 +1,11 @@
+import { leaveAfterClose } from '@/pages/user-profile/seller-section/sheet-history'
 import { lazy, Suspense, useEffect, useRef, useState, type ReactNode } from 'react'
 import { ChevronDown, ChevronRight } from 'lucide-react'
 import { confirmDialog } from '@/components/ui/confirm-dialog'
 import { toast } from '@/hooks/useToast'
 import { formatNumber } from '@/utils/format'
 import Sheet from '@/pages/user-profile/seller-section/Sheet'
+import FullPage from '@/pages/user-profile/seller-section/FullPage'
 import { currentSeatId } from '@/lib/seller-seat'
 import { readToolParam } from '@/lib/seller-deep-link'
 import { notifTarget } from '@/lib/notif-target'
@@ -139,7 +141,7 @@ export function AgencyStoresPanel({ onExpired, staffId, agencyRows, trailingRows
     }
     const t = notifTarget(n.link)
     if (!t) return
-    if (t.kind === 'go') { window.location.assign(t.path); return }
+    if (t.kind === 'go') { leaveAfterClose(t.path); return }
     const store = active.find((r) => r.sellerId === n.sellerId)
     if (!store) { toast.error('지금 맡고 있지 않은 매장 알림이에요.'); return }
     if (!isMyAgencySeat(store.sellerId, staffId)) {
@@ -419,11 +421,11 @@ export function AgencyStoresPanel({ onExpired, staffId, agencyRows, trailingRows
       )}
 
       {sheet === 'register' && canManage && (
-        <Sheet title="매장 대신 등록" onClose={() => setSheet(null)}>
+        <FullPage title="매장 대신 등록" onClose={() => setSheet(null)}>
           <div className="min-h-full bg-[#F8F7FC] dark:bg-[#11141C] p-4 [&>*:first-child]:mt-0">
             <AgencyRegisterStoreCard startOpen onRegistered={load} />
           </div>
-        </Sheet>
+        </FullPage>
       )}
     </div>
   )

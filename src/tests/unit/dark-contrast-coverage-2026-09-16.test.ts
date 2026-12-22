@@ -80,6 +80,7 @@ const LIGHT_ISLAND_COVERAGE: Record<string, { by: string; why: string }> = {
    * ⚠️ 그리고 이 한 줄이 **36개 화면을 덮는다** — 시트가 하나라 섬도 하나다. 화면마다
    *   따로 등재할 일이 생기면 그건 누군가 시트를 복제했다는 뜻이다.
    */
+  'src/pages/user-profile/seller-section/FullPage.tsx': { by: '/user/profile', why: '보통 화면 껍데기 — 안이 라이트 고정 화면일 때(`light`) 머리도 같은 색으로 둔다(2026-12-22)' },
   'src/pages/user-profile/seller-section/ToolPageSheet.tsx': { by: '/user/profile', why: '마이 안 범용 도구 시트 — 라이트 고정 대시보드 화면 36개를 담는 섬' },
 }
 

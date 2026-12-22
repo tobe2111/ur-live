@@ -208,7 +208,7 @@ describe('⑥ 3·4차 — 동작 계약', () => {
     const sheet = R('src/pages/user-profile/seller-section/Sheet.tsx')
     expect(sheet).toContain("onClick={requestClose} aria-hidden=\"true\"")
     expect(sheet).toContain("if (e.key === 'Escape') requestClose()")
-    expect(sheet).toMatch(/onPop = \(\) => \{[^}]*onClose\(\)/)
+    expect(sheet, '시스템 뒤로가기는 내려가는 동작을 기다리지 않는다').toContain('useSheetBack(onBack ? 2 : 1, onBack ?? onClose)')
     expect(css.indexOf('.ur-sheet-out {')).toBeGreaterThan(css.indexOf('.ur-sheet-in {'))
   })
   it('리뷰 리워드: 서버가 실제로 적립한 금액만 보낸다(건너뛰면 0)', () => {

@@ -23,7 +23,7 @@ import { Loader2 } from 'lucide-react'
 import { formatNumber } from '@/utils/format'
 import { formatKSTDate } from '@/utils/date'
 import { currentSeatId } from '@/lib/seller-seat'
-import Sheet from './Sheet'
+import FullPage from './FullPage'
 import { nextUnbatchedPayoutDateKst, nextWeeklySettlementDateKst, STORE_PAYOUT_WHEN } from '@/shared/store-payout-day'
 import { useCountUp } from '../useCountUp' // 🎬 2026-11-02 시안 3차: 정산 예정 금액이 0원부터 올라간다
 
@@ -103,7 +103,7 @@ export default function PayoutSheet({ sellerId, onClose, onFixBank }: {
   const holdDays = data?.voucher_paid_days ?? data?.hold_days ?? 0
 
   return (
-    <Sheet
+    <FullPage
       title="정산"
       onClose={onClose}
       footer={hasBank === false && onFixBank ? (
@@ -201,6 +201,6 @@ export default function PayoutSheet({ sellerId, onClose, onFixBank }: {
           )}
         </div>
       )}
-    </Sheet>
+    </FullPage>
   )
 }

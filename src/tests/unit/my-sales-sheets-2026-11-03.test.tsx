@@ -66,6 +66,7 @@ vi.mock('@/lib/api', () => ({
       { id: '2', order_number: 'B2', user_name: '손님', total_amount: 20000, status: 'PAID', payment_status: 'approved', shipping_name: '손님', shipping_phone: '', shipping_address: '', courier: null, tracking_number: null, created_at: '2026-10-13 02:11:00', updated_at: '', order_kind: 'shipping', items: [{ id: 2, product_id: 2, product_name: '선물세트', image_url: null, quantity: 2 }] },
     ] } })),
     put: vi.fn(), post: vi.fn(), patch: vi.fn(), delete: vi.fn(),
+    interceptors: { response: { use: vi.fn(() => 0), eject: vi.fn() } }, // 보통 화면이 '저장됐다' 를 듣는 자리(2026-12-22)
   },
 }))
 

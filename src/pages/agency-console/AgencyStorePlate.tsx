@@ -30,6 +30,7 @@
  * 출금 시트(`WithdrawSheet`)를 여기 두지 않고 정산 화면을 시트로 연다.
  */
 import { Suspense, lazy, useState } from 'react'
+import { leaveAfterClose } from '@/pages/user-profile/seller-section/sheet-history'
 import { ChevronRight, Loader2, Plus } from 'lucide-react'
 import { formatNumber } from '@/utils/format'
 import { toast } from '@/hooks/useToast'
@@ -166,7 +167,7 @@ export default function AgencyStorePlate({ store, staffId, initialPath, onOpenSa
             title={page.title}
             onClose={() => { setPage(null); setTool(null) }}
             /* 🚪 안쪽이 셀러 밖을 가리켰다 — 메모리 라우터엔 그 주소가 없어 빈 화면이 된다. 닫고 진짜로 보낸다. */
-            onLeave={(to) => { setPage(null); setTool(null); window.location.assign(to) }}
+            onLeave={(to) => { setPage(null); setTool(null); leaveAfterClose(to) }}
           />
         )}
       </Suspense>

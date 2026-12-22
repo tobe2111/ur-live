@@ -1,6 +1,6 @@
 import { lazy, Suspense, useMemo, useState } from 'react'
 import { Plus } from 'lucide-react'
-import Sheet from '../seller-section/Sheet'
+import FullPage from '../seller-section/FullPage'
 import SegmentedTabs from '@/components/ui/segmented-tabs'
 import { useApiQuery } from '@/hooks/queries/useApiQuery'
 import { cfImage, cfImageOnError } from '@/utils/cf-image'
@@ -24,7 +24,9 @@ const BranchCopySheet = lazy(() => import('@/pages/seller-group-buy/BranchCopySh
 type Seg = 'on' | 'off' | 'ended' | 'deleted'
 interface VoucherStat { product_id: number; total: number; used: number; unused: number; expired: number }
 
-export default function MyVouchersSheet({ onClose, onOpenPage, onNew }: {
+export default function MyVouchersSheet({ onClose, onOpenPage, onNew, under }: {
+  /** 닫으면 돌아갈 창 수 — `FullPage` 의 `under` */
+  under?: number
   onClose: () => void
   /** 셀러 화면을 시트로 연다(고치기·재발행). 닫으면 이 시트로 돌아온다 — 호출부가 정한다. */
   onOpenPage: (path: string, title: string) => void
@@ -77,7 +79,7 @@ export default function MyVouchersSheet({ onClose, onOpenPage, onNew }: {
   ) : undefined
 
   return (
-    <Sheet title={picked ? '이용권' : '이용권'} onClose={onClose} onBack={picked ? () => setPickedId(null) : undefined} tall footer={footer}>
+    <FullPage title={picked ? '이용권' : '이용권'} onClose={onClose} onBack={picked ? () => setPickedId(null) : undefined} under={under} footer={footer}>
       <div className="pb-8" data-testid="my-vouchers-sheet">
         {picked ? (
           <VoucherDetail
@@ -153,7 +155,7 @@ export default function MyVouchersSheet({ onClose, onOpenPage, onNew }: {
           <BranchCopySheet productId={copying.id} productName={copying.name} onClose={() => setCopying(null)} />
         </Suspense>
       )}
-    </Sheet>
+    </FullPage>
   )
 }
 

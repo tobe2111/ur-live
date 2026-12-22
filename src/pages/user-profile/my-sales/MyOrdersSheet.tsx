@@ -1,7 +1,7 @@
 import { lazy, Suspense, useMemo, useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import api from '@/lib/api'
-import Sheet from '../seller-section/Sheet'
+import FullPage from '../seller-section/FullPage'
 import SegmentedTabs from '@/components/ui/segmented-tabs'
 import { formatNumber, formatWon } from '@/utils/format'
 import { orderStageOf, type OrderStage } from '@/shared/order-stage'
@@ -24,7 +24,7 @@ const OrderDetailModal = lazy(() => import('@/pages/seller-orders/OrderDetailMod
 type Tab = 'waiting' | 'preparing' | 'unused' | 'done' | 'refunded' | 'all'
 const DOW = ['일', '월', '화', '수', '목', '금', '토']
 
-export default function MyOrdersSheet({ onClose }: { onClose: () => void }) {
+export default function MyOrdersSheet({ onClose, under }: { onClose: () => void; under?: number }) {
   const q = useQuery<Order[]>({
     queryKey: ['seller', 'orders'],
     queryFn: async () => {
@@ -78,7 +78,7 @@ export default function MyOrdersSheet({ onClose }: { onClose: () => void }) {
   const waitingTotal = counts.waiting + counts.unused
 
   return (
-    <Sheet title="주문" onClose={onClose} tall>
+    <FullPage title="주문" onClose={onClose} under={under}>
       <div className="pb-8" data-testid="my-orders-sheet">
         <Card className="px-5 py-4 grid grid-cols-2" testId="my-orders-summary">
           <div>
@@ -148,6 +148,6 @@ export default function MyOrdersSheet({ onClose }: { onClose: () => void }) {
           />
         </Suspense>
       )}
-    </Sheet>
+    </FullPage>
   )
 }

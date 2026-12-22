@@ -32,7 +32,9 @@ export function summarizeDeals(deals: Deal[]): AgencyDealsSummary {
 }
 
 export default function AgencyDealsSection({ sellerId, onChanged }: { sellerId: number; onChanged?: (s: AgencyDealsSummary) => void }) {
-  const [enabled, setEnabled] = useState(false)
+  /** null = 아직 모른다. 화면을 다 쓰므로 비워 두면 고장으로 보인다 */
+  const [enabled, setEnabled] = useState<boolean | null>(null)
+  const [failed, setFailed] = useState(false)
   const [deals, setDeals] = useState<Deal[]>([])
   const [terms, setTerms] = useState<{ fee: number; budget: number } | null>(null)
   const [handle, setHandle] = useState('')
@@ -41,7 +43,8 @@ export default function AgencyDealsSection({ sellerId, onChanged }: { sellerId: 
 
   const load = useCallback(async () => {
     const r = await agencyRequest<{ enabled?: boolean; deals?: Deal[]; fee?: number; budget?: number }>(`/stores/${sellerId}/influencer-deals`)
-    if (!r.ok) return
+    if (!r.ok) { setFailed(true); return }
+    setFailed(false)
     const list = r.data.deals || []
     setEnabled(!!r.data.enabled)
     setDeals(list)
@@ -50,6 +53,13 @@ export default function AgencyDealsSection({ sellerId, onChanged }: { sellerId: 
   }, [sellerId, onChanged])
   useEffect(() => { void load() }, [load])
 
+  if (enabled === null) {
+    return (
+      <p className="px-4 py-10 text-center text-[13px] text-gray-500 dark:text-gray-400">
+        {failed ? <>불러오지 못했어요. <button type="button" onClick={() => { void load() }} className="font-medium text-brand-text">다시 불러오기</button></> : '불러오는 중…'}
+      </p>
+    )
+  }
   if (!enabled) return null
 
   const headroom = terms ? instantHeadroom(terms.fee, terms.budget) : null
@@ -78,8 +88,7 @@ export default function AgencyDealsSection({ sellerId, onChanged }: { sellerId: 
 
   return (
     <section className="mx-5 mt-5" data-testid="agency-deals">
-      <p className="text-[16px] font-semibold text-gray-900 dark:text-white">인플루언서 소개비</p>
-      <p className="mt-1 text-[12px] leading-[1.55] text-gray-500 dark:text-gray-400" data-testid="agency-deals-headroom">
+      <p className="text-[12px] leading-[1.55] text-gray-500 dark:text-gray-400" data-testid="agency-deals-headroom">
         {headroom === null
           ? '우리 수수료와 합쳐 사장님이 동의한 총 마케팅 비용 상한 안이면 바로 적용돼요. 넘으면 사장님 승인 뒤에 적용돼요.'
           : headroom > 0

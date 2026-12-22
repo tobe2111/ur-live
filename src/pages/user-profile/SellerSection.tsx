@@ -45,7 +45,7 @@ import { writeReservedHeight } from './seller-reserve'
 import { storeStatusNote, useRecordSellerStatus } from './seller-section/store-status-note'
 import { useSellerWork } from './seller-section/useSellerWork'
 import { useToolDeepLink } from './seller-section/useToolDeepLink' // 🚪 대시보드 깊은 링크 → 시트(2026-10-12)
-import PendingOrders from './seller-section/PendingOrders'
+import PendingOrders from './seller-section/PendingOrders'; import { leaveAfterClose } from './seller-section/sheet-history'
 import StoreThumb from './seller-section/StoreThumb'
 import StoreNotifButton from './seller-section/StoreNotifications'
 import { useAgencyPresence } from './useAgencyPresence' // 🗂️ 에이전시면 '정산' → '매장 정산'(2026-11-03)
@@ -122,7 +122,7 @@ export default function SellerSection({ state }: { state: MyStoresState }) {
    *   전체 도구에서 골랐으면 그 목록으로 돌아와야 하고(도구를 하나 보고 다음을 보는 흐름),
    *   바로가기 줄에서 열었으면 **마이로** 닫힌다. 한쪽으로 고정하면 반드시 한쪽이 어색해진다.
    */
-  const [pageFrom, setPageFrom] = useState<Tool | null>(null)
+  const [pageFrom, setPageFrom] = useState<Tool | null>(null); const under = pageFrom ? 1 : 0 // 닫으면 돌아갈 창이 있다 — 뒤로가기 칸을 하나 더 둔다(FullPage)
   /**
    * 🪑 지금 토큰이 앉아 있는 좌석. **서버 응답이 아니라 토큰에서 읽는다** — 전환 직후에도 즉시 맞는다
    *   (`useMyStores` 의 `current_seller_id` 는 재조회 뒤에야 따라온다).
@@ -181,7 +181,7 @@ export default function SellerSection({ state }: { state: MyStoresState }) {
   async function enterSeat(to?: string) {
     if (!(await ensureSeat())) return
     // ↩️ 표시를 달고 보낸다 — 계산대 맨 위에 "마이로 돌아가기" 띠가 뜬다(`StoreScanPage`). 2026-10-12 이후 여기로 오는 곳은 계산대뿐.
-    if (to) window.location.assign(withMyReturn(to))
+    if (to) leaveAfterClose(withMyReturn(to))
   }
   // ↩️ 마이에 도착했다 = 여정이 끝났다. 흔적을 지워야 다음 대시보드 방문에 띠가 안 남는다.
   useEffect(() => { clearMyReturn() }, [])
@@ -563,20 +563,20 @@ export default function SellerSection({ state }: { state: MyStoresState }) {
           }}
         />
       )}
-      {tool === 'voucherNew' && <VoucherNewSheet onClose={() => { const back = pageFrom; setPageFrom(null); setTool(back) }} onCreated={() => { state.refetch(); setPage(null); setPageFrom(null); setTool('myVouchers') }} />}
+      {tool === 'voucherNew' && <VoucherNewSheet under={under} onClose={() => { const back = pageFrom; setPageFrom(null); setTool(back) }} onCreated={() => { state.refetch(); setPage(null); setPageFrom(null); setTool('myVouchers') }} />}
       {/* 🧾 2026-11-03 마이용 판매 시트 — 닫으면 연 곳으로 · 깊은 화면(고치기·더 보기)·등록은 닫으면 이 시트로 돌아온다. */}
       {(tool === 'myVouchers' || tool === 'myOrders' || tool === 'myAnalytics') && (
-        <MySalesSheets which={tool} onClose={() => { const back = pageFrom; setPageFrom(null); setTool(back) }}
+        <MySalesSheets which={tool} under={under} onClose={() => { const back = pageFrom; setPageFrom(null); setTool(back) }}
           onDeep={(p, t, from) => openRawPage(p, t, from)} onNew={(from) => openVoucherNew(from)} />
       )}
       {/* ↩️ 닫으면 **전체 도구로** 돌아온다 — 도구를 하나 보고 다음 도구를 보는 흐름이 끊기지 않게. */}
       {tool === 'page' && page && (
         <ToolPageSheet
-          path={page.path}
+          path={page.path} under={under}
           title={page.title}
           onClose={() => { const back = pageFrom; setPage(null); setPageFrom(null); setTool(back) }}
           /* 🚪 안쪽이 셀러 밖(`/`·`/u/me` …)을 가리켰다 — 닫고 진짜로 보낸다(메모리 라우터엔 그 주소가 없어 빈 화면이 된다). */
-          onLeave={(to) => { setPage(null); setPageFrom(null); setTool(null); window.location.assign(to) }}
+          onLeave={(to) => { setPage(null); setPageFrom(null); setTool(null); leaveAfterClose(to) }}
         />
       )}
 

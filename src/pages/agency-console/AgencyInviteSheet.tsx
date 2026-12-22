@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import Sheet from '@/pages/user-profile/seller-section/Sheet'
+import FullPage from '@/pages/user-profile/seller-section/FullPage'
 import { AgencyInviteLinkCard } from './AgencyInviteLinkCard'
 import { AgencyRegisterStoreCard } from './AgencyRegisterStoreCard'
 import { AGENCY_STORES_CHANGED } from './agency-stores-model'
@@ -15,7 +15,7 @@ import { AGENCY_STORES_CHANGED } from './agency-stores-model'
 export default function AgencyInviteSheet({ canManage, onClose }: { canManage: boolean; onClose: () => void }) {
   const [byHand, setByHand] = useState(false)
   return (
-    <Sheet title={byHand ? '매장 대신 등록' : '매장 영입'} onClose={onClose} onBack={byHand ? () => setByHand(false) : undefined}>
+    <FullPage title={byHand ? '매장 대신 등록' : '매장 영입'} onClose={onClose} onBack={byHand ? () => setByHand(false) : undefined}>
       <div className="min-h-full bg-[#F8F7FC] dark:bg-[#11141C] p-4 [&>*:first-child]:mt-0">
         {byHand ? (
           <AgencyRegisterStoreCard startOpen onRegistered={() => window.dispatchEvent(new Event(AGENCY_STORES_CHANGED))} />
@@ -31,6 +31,6 @@ export default function AgencyInviteSheet({ canManage, onClose }: { canManage: b
           </>
         )}
       </div>
-    </Sheet>
+    </FullPage>
   )
 }

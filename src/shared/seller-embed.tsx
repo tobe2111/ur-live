@@ -23,10 +23,23 @@
 import { createContext, useContext, type ReactNode } from 'react'
 
 const SellerEmbedContext = createContext(false)
+const SellerEmbedDoneContext = createContext<(() => void) | null>(null)
 
-/** 이 안에서 렌더되는 셀러 화면은 껍데기를 벗는다. 시트가 감싼다. */
-export function SellerEmbedProvider({ children }: { children: ReactNode }) {
-  return <SellerEmbedContext.Provider value={true}>{children}</SellerEmbedContext.Provider>
+/** 이 안에서 렌더되는 셀러 화면은 껍데기를 벗는다. 화면이 감싼다. */
+export function SellerEmbedProvider({ onDone, children }: { onDone?: () => void; children: ReactNode }) {
+  return (
+    <SellerEmbedContext.Provider value={true}>
+      <SellerEmbedDoneContext.Provider value={onDone ?? null}>{children}</SellerEmbedDoneContext.Provider>
+    </SellerEmbedContext.Provider>
+  )
+}
+
+/**
+ * ✅ 일이 끝났을 때 **온 곳으로** 되돌아가는 손잡이(없으면 null). 고치기 화면은 이용권 목록·숙소·상품 목록 여러 곳에서
+ *   열리는데 저장하면 늘 상품 목록으로 보냈다(2026-12-22) — 어디서 왔는지는 화면이 아니라 감싼 쪽이 안다.
+ */
+export function useSellerEmbedDone(): (() => void) | null {
+  return useContext(SellerEmbedDoneContext)
 }
 
 /** 지금 이 화면이 마이 시트 안인가. `SellerLayout` 만 읽으면 된다(페이지는 몰라도 된다). */
