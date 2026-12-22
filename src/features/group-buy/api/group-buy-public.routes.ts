@@ -306,28 +306,6 @@ export function registerPublicEndpoints(router: Hono<{ Bindings: Env }>): void {
     c.header('Cache-Control', 'public, max-age=60, stale-while-revalidate=120')
     c.header('CDN-Cache-Control', 'public, max-age=900, stale-while-revalidate=120')
 
-    // 🛡️ 2026-05-27 (사용자 보고 — 별점 신규 영구 fix):
-    //   공구 list 응답의 review_count=0 상품 → background lazy seed.
-    //   /api/products list 와 동일 패턴 (autoSeedFakeReviews 가 idempotent).
-    try {
-      const seedTargetIds = (results as Array<{ id?: number; review_count?: number }>)
-        .filter(p => Number(p?.review_count || 0) === 0)
-        .map(p => Number(p?.id))
-        .filter(id => Number.isFinite(id) && id > 0)
-      if (seedTargetIds.length > 0 && c.executionCtx) {
-        c.executionCtx.waitUntil(
-          (async () => {
-            try {
-              const { autoSeedFakeReviews } = await import('../../../worker/utils/auto-seed-fake-reviews')
-              await autoSeedFakeReviews(c.env, seedTargetIds, { seedMin: 5, seedMax: 15 })
-            } catch (err) {
-              if (typeof console !== 'undefined') console.warn('[gb list] lazy seed failed:', String(err))
-            }
-          })(),
-        )
-      }
-    } catch { /* graceful */ }
-
     // 🛡️ 2026-05-30: 즉시판매 단일가 모델 (A2) — 카드도 최대 tier 할인 반영한 공구가 전송.
     //   AS-IS: 리스트는 price(기준가) 만 보내 카드가 tier 미반영 → 상세(할인가)와 불일치.
     //   current_price = round(price × (1 - maxTier)) 주입. 카드는 current_price ?? price 사용.

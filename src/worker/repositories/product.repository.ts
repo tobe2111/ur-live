@@ -4,6 +4,7 @@
 
 // 🛡️ 2026-06-10 (전수조사 — 상품 상세 500 영구화): 정적 productDetailCols → healed + withColumnPruning.
 //   프로덕션에 없는 컬럼이 명시 목록에 섞이면 'no such column' → prune 후 재시도 (자가치유).
+import { realReviewSql } from '../utils/real-social-proof'
 import { productDetailColsHealed, withColumnPruning } from '@/shared/db/product-columns';
 import type { D1Database } from '@cloudflare/workers-types';
 import { QueryBuilder } from './query-builder';
@@ -81,7 +82,7 @@ export class ProductRepository {
                 ROUND(AVG(rating), 1) AS avg_rating,
                 COUNT(*) AS review_count
          FROM product_reviews
-         WHERE is_visible = 1
+         WHERE ${realReviewSql()}
          GROUP BY product_id
        ) rv ON rv.product_id = p.id
        ${where}

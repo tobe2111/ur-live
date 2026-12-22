@@ -402,103 +402,6 @@ export default function AdminKtAlphaPage() {
     }
   }
 
-  // 🛡️ 2026-05-19 / 2026-05-21: 허위 리뷰 대량 생성 (사용자 요청).
-  //   v2: scope 선택 (교환권만 / 어드민 상품만 / 전체) — 각 상품마다 5-25개 (랜덤) 리뷰.
-  //   평점 4.3-4.8 랜덤 분산, is_generated=1 플래그로 영구 추적 + 일괄 삭제 가능.
-  //   ⚠️ 법적: 전자상거래법 / 공정거래법상 허위 후기 책임은 사업주.
-  async function generateBulkReviews() {
-    const scopeInput = (await promptDialog({ message: '리뷰를 생성할 범위를 선택하세요:\n\n' +
-      '1 = 교환권 (기프티쇼 KT Alpha)\n' +
-      '2 = 어드민 등록 상품\n' +
-      '3 = 전체 활성 상품 (기본)\n\n' +
-      '숫자 입력:', prompt: { defaultValue: '3' } }))
-    if (!scopeInput) return
-    const scope: 'vouchers' | 'admin' | 'all' =
-      scopeInput.trim() === '1' ? 'vouchers' :
-      scopeInput.trim() === '2' ? 'admin' : 'all'
-    const scopeLabel = { vouchers: '교환권', admin: '어드민 상품', all: '전체 활성 상품' }[scope]
-
-    if (!(await confirmDialog(`${scopeLabel} 에 허위 리뷰를 대량 생성합니다.\n각 상품마다 5-25개 랜덤 · 평점 4.3-4.8 분산 · is_generated=1 표시.\n\n운영자 자체 책임. 계속하시겠습니까?`))) return
-
-    const reviewsPerInput = (await promptDialog({ message: '상품당 평균 리뷰 개수 (5-50, 기본 15)', prompt: { defaultValue: '15' } }))
-    if (!reviewsPerInput) return
-    const reviewsPerProduct = Number(reviewsPerInput)
-    if (!Number.isFinite(reviewsPerProduct) || reviewsPerProduct < 5 || reviewsPerProduct > 50) {
-      toast.error('5-50 사이 숫자 입력')
-      return
-    }
-    toast.info(`생성 중... (${scopeLabel}, 시간 소요)`)
-    try {
-      const r = await api.post(
-        '/api/admin/reviews/generate-bulk-vouchers',
-        { reviews_per_product: reviewsPerProduct, scope },
-        { headers: h() },
-      )
-      if (r.data?.success) {
-        const d = r.data.data
-        toast.success(`${scopeLabel} — ${d.products_processed}개 상품 / ${d.total_reviews_inserted}개 리뷰 / 평균 ${d.avg_reviews_per_product}개${d.errors_count ? ` / 오류 ${d.errors_count}개` : ''}`)
-      } else {
-        // 🛡️ 2026-05-21: error 가 string/object 둘 다 가능 — 안전 추출 + 콘솔 전문 로그.
-        console.error('[bulk reviews] success=false:', r.data)
-        toast.error(extractErrorMessage(r.data))
-      }
-    } catch (err: unknown) {
-      const ax = err as { response?: { status?: number; data?: unknown }; message?: string }
-      console.error('[bulk reviews] threw:', ax)
-      const status = ax.response?.status
-      const errMsg = ax.response?.data
-        ? extractErrorMessage(ax.response.data)
-        : `네트워크 오류: ${ax.message || '알 수 없음'}`
-      toast.error(status ? `[${status}] ${errMsg}` : errMsg, { duration: 8000 })
-    }
-  }
-
-  // 🛡️ 2026-05-21: 개별 상품 리뷰 생성 (사용자 요청).
-  //   특정 상품 ID 만 입력받아 N개 리뷰 즉시 생성.
-  async function generateReviewsForProduct() {
-    const productIdInput = (await promptDialog({ message: '리뷰를 생성할 상품 ID 입력', prompt: {} }))
-    if (!productIdInput) return
-    const productId = Number(productIdInput)
-    if (!Number.isFinite(productId) || productId <= 0) {
-      toast.error('유효한 상품 ID 필요'); return
-    }
-    const countInput = (await promptDialog({ message: '리뷰 개수 (1-100, 기본 15)', prompt: { defaultValue: '15' } }))
-    if (!countInput) return
-    const count = Number(countInput)
-    if (!Number.isFinite(count) || count < 1 || count > 100) {
-      toast.error('1-100 사이 숫자 입력'); return
-    }
-    const ratingInput = (await promptDialog({ message: '평점 범위 (예: "4-5", "3-5", "5"). 기본 "4-5"', prompt: { defaultValue: '4-5' } }))
-    if (!ratingInput) return
-    const [minRaw, maxRaw] = ratingInput.split('-').map(s => Number(s.trim()))
-    const ratingMin = Number.isFinite(minRaw) ? minRaw : 4
-    const ratingMax = Number.isFinite(maxRaw) ? maxRaw : ratingMin
-    if (ratingMin < 1 || ratingMax > 5 || ratingMin > ratingMax) {
-      toast.error('평점 범위 1-5 사이, min ≤ max'); return
-    }
-    toast.info(`생성 중... (상품 #${productId}, ${count}개)`)
-    try {
-      const r = await api.post(
-        `/api/admin/reviews/generate-for-product/${productId}`,
-        { count, rating_min: ratingMin, rating_max: ratingMax },
-        { headers: h() },
-      )
-      if (r.data?.success) {
-        const d = r.data.data
-        toast.success(`${d.product_name} — ${d.reviews_inserted}개 리뷰 생성 (평점 ${d.rating_range[0]}-${d.rating_range[1]})`)
-      } else {
-        console.error('[per-product reviews] success=false:', r.data)
-        toast.error(extractErrorMessage(r.data))
-      }
-    } catch (err: unknown) {
-      const ax = err as { response?: { status?: number; data?: unknown }; message?: string }
-      console.error('[per-product reviews] threw:', ax)
-      const status = ax.response?.status
-      const errMsg = ax.response?.data ? extractErrorMessage(ax.response.data) : `네트워크: ${ax.message || ''}`
-      toast.error(status ? `[${status}] ${errMsg}` : errMsg, { duration: 8000 })
-    }
-  }
-
   // 🛡️ 2026-05-19 / 2026-05-21: 생성 리뷰 일괄 삭제 (롤백용) — scope 선택 가능.
   async function deleteBulkReviews() {
     const scopeInput = (await promptDialog({ message: '삭제할 리뷰 범위:\n\n' +
@@ -973,20 +876,6 @@ export default function AdminKtAlphaPage() {
                       title="goods_type_detail + brand 키워드로 자동 재분류"
                     >
                       카테고리 자동 재분류
-                    </button>
-                    {/* 🛡️ 2026-05-19: 허위 리뷰 대량 생성 / 삭제 (사용자 요청). */}
-                    <button onClick={generateBulkReviews}
-                      className="ur-btn ur-btn-md ur-btn-primary"
-                      title="모든 교환권에 상품당 5-25개 리뷰 자동 생성"
-                    >
-                      리뷰 대량 생성
-                    </button>
-                    {/* 🛡️ 2026-05-21: 사용자 요청 — 각 상품 당 리뷰 개별 생성. */}
-                    <button onClick={generateReviewsForProduct}
-                      className="px-3 py-2 bg-teal-600 text-white text-xs font-bold rounded-lg hover:bg-teal-700"
-                      title="특정 상품 ID 에 N개 리뷰 즉시 생성"
-                    >
-                      개별 상품 리뷰
                     </button>
                     <button onClick={deleteBulkReviews}
                       className="ur-btn ur-btn-md ur-btn-primary"

@@ -82,7 +82,6 @@
     "src/worker/routes/order.routes.ts": 1,
     "src/worker/routes/payment.routes.ts": 2,
     "src/worker/routes/public-utility.routes.ts": 1,
-    "src/worker/utils/auto-seed-fake-reviews.ts": 1,
     "src/worker/utils/checkout.ts": 2,
     "src/worker/utils/d1-in-chunks.ts": 1,
     "src/worker/utils/database.ts": 2,
