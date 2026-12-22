@@ -34,14 +34,14 @@ interface BrokerRow { seller_id: number; seller_name: string | null; orders_coun
 const errText = (e: unknown, fallback: string) =>
   (e as { response?: { data?: { error?: string } } })?.response?.data?.error || (e as Error)?.message || fallback
 
-const canRespond = (d: Deal) => d.status === 'proposed' && (d.proposed_by === 'seller' || d.proposed_by === 'code') && !d.requires_content_proof
+const canRespond = (d: Deal) => d.status === 'proposed' && d.proposed_by === 'seller' && !d.requires_content_proof
 const canSubmitProof = (d: Deal) => d.status === 'proposed' && !!d.requires_content_proof && (d.proof_status === 'pending' || d.proof_status === 'rejected')
 
 /** 지금 이 협업이 어디까지 왔나 — 한 단어. 진행 중이면 배지를 안 단다(숫자와 링크가 이미 말한다). */
 export function dealState(d: Pick<Deal, 'status' | 'proposed_by' | 'requires_content_proof' | 'proof_status'>): { label: string; tone: StatusTone } | null {
   if (d.status === 'active') return null
   if (d.status !== 'proposed') return { label: d.status === 'rejected' ? '거절됨' : '종료', tone: 'neutral' }
-  if (!d.requires_content_proof) return { label: d.proposed_by === 'influencer' ? '매장 확인 중' : '수락 대기', tone: 'warn' }
+  if (!d.requires_content_proof) return { label: d.proposed_by === 'seller' ? '수락 대기' : '매장 확인 중', tone: 'warn' }
   if (d.proof_status === 'submitted') return { label: '매장 확인 중', tone: 'info' }
   if (d.proof_status === 'rejected') return { label: '링크 다시 제출', tone: 'bad' }
   return { label: '글 링크 필요', tone: 'warn' }
