@@ -681,8 +681,8 @@ function AppContent() {
 
             {/* 🛡️ 2026-05-25 호스팅 (migration 0280) */}
             {/* 🧹 2026-12-22 — 끝난 기능(공구 호스팅·동네 공구 제안)의 화면을 걷었다. 옛 주소는 살아 있는 화면으로. */}
-            <Route path="/host" element={<Navigate to="/creator" replace />} />
-            <Route path="/host/new" element={<Navigate to="/creator" replace />} />
+            <Route path="/host" element={<Navigate to="/influencer/settlement" replace />} />
+            <Route path="/host/new" element={<Navigate to="/influencer/settlement" replace />} />
             <Route path="/g/:invite_code" element={<ErrorBoundary><HostInvitePage /></ErrorBoundary>} />
 
             {/* 🛡️ 2026-05-25 반품 회수 송장 추적 */}

@@ -5,7 +5,7 @@
 import { describe, it, expect } from 'vitest'
 import { readFileSync } from 'node:fs'
 // @ts-expect-error — 타입 선언 없는 .mjs
-import { sellerPages, robotPassword, BAD_TEXT, USER_PAGES } from '../../../scripts/probe-login-screens.mjs'
+import { sellerPages, robotPassword, BAD_TEXT, USER_PAGES, isIntendedBlock } from '../../../scripts/probe-login-screens.mjs'
 
 const script = readFileSync('scripts/probe-login-screens.mjs', 'utf8')
 
@@ -23,6 +23,13 @@ describe('로그인 화면 점검기', () => {
   it('실패 문구는 잡고 평범한 문구는 안 잡는다', () => {
     for (const t of ['목록을 불러오지 못했어요', '₩NaN', '페이지를 찾을 수 없어요']) expect(BAD_TEXT.test(t), t).toBe(true)
     for (const t of ['해당하는 주문이 없어요', '이번 달 판매 ₩0', '다시 시도']) expect(BAD_TEXT.test(t), t).toBe(false)
+  })
+  it('규칙이 막은 것만 넘기고, 이유 없는 거절은 문제로 센다 · 볼 화면이 0개면 멈춘다', () => {
+    expect(isIntendedBlock(403, { blocked: true, code: 'ADS_DB_AGENCY_BLOCKED' })).toBe(true)
+    expect(isIntendedBlock(403, { success: false, error: '권한이 없습니다' })).toBe(false)
+    expect(isIntendedBlock(403, null)).toBe(false)
+    expect(isIntendedBlock(500, { blocked: true, code: 'X' })).toBe(false)
+    expect(script).toContain('if (!jobs.length) throw')
   })
   it('비밀번호를 적어 두지 않고 계산하며, 쓰기는 내보내지 않고 TLS 검증을 끄지 않는다', () => {
     expect(robotPassword('a')).not.toBe(robotPassword('b'))

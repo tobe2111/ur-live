@@ -35,7 +35,6 @@ import { curatorApi, type DashboardStats } from '@/features/curator/api/curator-
 import { useAuthStore } from '@/client/stores/auth.store'
 import { formatWon } from '@/utils/format'
 import { useApiQuery } from '@/hooks/queries/useApiQuery'
-import SellOwnProductsCTA from './curator-page/SellOwnProductsCTA'
 import EarningsPanel from './curator-earnings/EarningsPanel'
 import PerformancePanel from './curator-earnings/PerformancePanel'
 import { ProxyProductModal, WithdrawModal } from './curator-earnings/ConsoleModals'
@@ -149,7 +148,6 @@ export default function CuratorEarningsPage() {
                 </div>
               )}
 
-              <SellOwnProductsCTA />
             </>
           )}
         </div>
