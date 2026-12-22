@@ -130,8 +130,9 @@ describe('시트는 좌석이 맞을 때만 열리고, 같은 셸을 쓴다', ()
   })
 
   it('시트 셸이 하나다 — 높이·z-index·스크롤 규약이 갈리지 않게', () => {
-    for (const [name, code] of [['payout', PAYOUT], ['bank', BANK]] as const) {
-      expect(stripComments(code), `${name} 가 자체 오버레이를 그리면 셸이 두 벌이 된다`).toContain("from './Sheet'")
+    // 📄 2026-12-22: 셸은 둘이다 — 오래 보는 정산은 보통 화면(`FullPage`), 한 번에 끝나는 계좌는 팝업(`Sheet`).
+    for (const [name, code, shell] of [['payout', PAYOUT, 'FullPage'], ['bank', BANK, 'Sheet']] as const) {
+      expect(stripComments(code), `${name} 가 자체 오버레이를 그리면 셸이 여러 벌이 된다`).toContain(`from './${shell}'`)
       expect(stripComments(code), `${name}`).not.toContain('fixed inset-0')
     }
     const shell = stripComments(SHEET)

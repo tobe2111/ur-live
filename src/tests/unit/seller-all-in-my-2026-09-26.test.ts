@@ -52,7 +52,7 @@ describe('② 나갔다가 돌아온다', () => {
   it('마이에서 내보낼 때 귀환 표시를 붙인다', () => {
     const code = stripComments(SECTION)
     expect(code, '표시가 없으면 일이 끝나는 화면에서 마이로 오는 길이 없다')
-      .toMatch(/location\.assign\(withMyReturn\(/)
+      .toMatch(/leaveAfterClose\(withMyReturn\(/)
   })
   it('마이에 도착하면 흔적을 지운다', () => {
     // 🧱 2026-10-12 대시보드 삭제로 귀환 띠(BackToMyBar)는 사라졌지만 흔적은 매장 계산대(StoreScanPage)가 아직 읽는다.
@@ -88,23 +88,21 @@ describe('③ 도구 목록이 좌석을 따라간다', () => {
 })
 
 describe('시트는 뒤로가기로 닫힌다', () => {
-  it('열릴 때 히스토리 한 칸을 쌓고 popstate 에서 닫는다', () => {
-    const code = stripComments(SHEET)
-    expect(code, '안 쌓으면 뒤로가기가 시트가 아니라 마이를 통째로 닫는다').toContain('history.pushState')
-    expect(code).toContain("'popstate'")
+  it('열릴 때 히스토리 한 칸을 쌓고 popstate 에서 한 단계 되돌린다', () => {
+    // 🔁 2026-12-22 재조준: 칸을 쌓고 빼는 일이 `sheet-history.ts` 한 곳으로 모였다(팝업·보통 화면 공용).
+    //   규약 자체는 `sheet-history-swap`(판정)과 `full-page-2026-12-22`(실제 이력)이 잰다 — 여기서는 배선만 본다.
+    const hist = readCode('src/pages/user-profile/seller-section/sheet-history.ts')
+    expect(hist, '안 쌓으면 뒤로가기가 창이 아니라 마이를 통째로 닫는다').toContain('window.history.pushState(')
+    expect(hist).toContain("'popstate'")
+    for (const f of ['Sheet', 'FullPage']) {
+      expect(readCode(`src/pages/user-profile/seller-section/${f}.tsx`), `${f} 가 이력에 등록되지 않는다`).toContain('useSheetBack(')
+    }
   })
 
-  /**
-   * 🔁 2026-09-28 **재조준**(지운 것이 아니다). 종전엔 `if (!popped) … history.back()` 이라는
-   *   **모양**을 앵커했는데, 그 즉시 빼는 방식이 바로 그날의 사고였다 — 시트를 갈아 끼울 때
-   *   A 가 빼려던 칸을 방금 열린 B 가 뒤집어써서 B 가 스스로 닫혔다(전체 도구로 튕김).
-   *   ⇒ 지키려는 것은 그대로다: **X·배경으로 닫으면 칸이 남지 않는다.** 판정만 `sheet-history.ts`
-   *     로 옮겼고, 여기서는 그 판정을 따르는지 본다(규약 자체는 `sheet-history-swap` 가 잰다).
-   */
   it('X·배경으로 닫으면 쌓아 둔 칸을 도로 뺀다', () => {
-    const code = stripComments(SHEET)
-    expect(code, '안 빼면 그 뒤 뒤로가기를 한 번 먹는다').toMatch(/settleClose\([\s\S]{0,160}history\.back\(\)/)
-    expect(code, '판정을 안 거치고 그 자리에서 빼면 갈아 끼우기에서 새 시트가 닫힌다').not.toMatch(/if \(!popped\)\s*\{\s*try\s*\{\s*window\.history\.back\(\)/)
+    const hist = readCode('src/pages/user-profile/seller-section/sheet-history.ts')
+    expect(hist, '안 빼면 그 뒤 뒤로가기를 한 번 먹는다').toMatch(/env\.go\(w - have\)/)
+    expect(stripComments(SHEET), '창이 스스로 이력을 만지면 규약이 두 벌이 된다').not.toMatch(/window\.history\./)
   })
 })
 

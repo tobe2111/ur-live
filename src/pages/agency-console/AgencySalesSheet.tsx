@@ -8,7 +8,7 @@
 import { useEffect, useState } from 'react'
 import { formatNumber } from '@/utils/format'
 import { formatKSTShort } from '@/utils/date'
-import Sheet from '@/pages/user-profile/seller-section/Sheet'
+import FullPage from '@/pages/user-profile/seller-section/FullPage'
 import { agencyRequest } from './agency-api'
 import { useAgencyPayoutOn } from '@/hooks/useAgencyPayoutOn'
 import { agencySalesNote } from '@/shared/agency-share-note'
@@ -45,7 +45,7 @@ export default function AgencySalesSheet({ sellerId, storeName, onClose }: { sel
 
   const s = data?.summary
   return (
-    <Sheet title={`${storeName} 판매 내역`} onClose={onClose}>
+    <FullPage title={`${storeName} 판매 내역`} onClose={onClose}>
       <div className="px-4 pt-3">
         <div className="flex gap-1" role="tablist">
           {PERIODS.map((p) => (
@@ -115,6 +115,6 @@ export default function AgencySalesSheet({ sellerId, storeName, onClose }: { sel
           </p>
         </>
       )}
-    </Sheet>
+    </FullPage>
   )
 }

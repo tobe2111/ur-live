@@ -8,7 +8,6 @@ import { Button } from '@/components/ui/button'
 import ImageUpload from '@/components/ImageUpload'
 import ProductOptionForm, { ProductOption } from '@/components/ProductOptionForm'
 import {
-  ArrowLeft,
   Package,
   Loader2,
   Box,
@@ -168,15 +167,6 @@ export default function SellerProductNewPage() {
           title={t('seller.productCreate')}
           subtitle={t('seller.newProductDesc')}
           icon={<Package className="h-5 w-5" />}
-          actions={
-            <button
-              onClick={() => navigate('/seller/products')}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-gray-200 bg-white px-3 py-2 text-xs font-medium text-gray-600 hover:bg-gray-50"
-            >
-              <ArrowLeft className="h-3.5 w-3.5" />
-              <span>{t('seller.backToProductList')}</span>
-            </button>
-          }
         />
 
         <BulkUploadTools />

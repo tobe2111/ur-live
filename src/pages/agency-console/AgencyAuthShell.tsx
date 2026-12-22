@@ -58,9 +58,9 @@ export function AgencyAuthShell({ title, lead, children, footer, aside }: {
 export function Field({ label, hint, children }: { label: string; hint?: ReactNode; children: ReactNode }) {
   return (
     <label className="block">
-      <span className="mb-2 block text-[13px] font-medium text-gray-700">{label}</span>
+      <span className="mb-2 block text-[13px] font-medium text-ink">{label}</span>
       {children}
-      {hint && <span className="mt-2 block text-[12px] text-gray-500">{hint}</span>}
+      {hint && <span className="mt-2 block text-[12px] text-ink-soft">{hint}</span>}
     </label>
   )
 }

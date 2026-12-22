@@ -25,7 +25,7 @@ import { ChevronRight, ExternalLink, Search } from 'lucide-react'
 import { useSellerNavModel } from '@/components/seller-layout/useSellerNavModel'
 import { canOpenInSheet, ownPathFor, tabOnly, type OwnPath } from './tool-pages'
 import { ALL_TOOLS_GROUPS, ALL_TOOLS_HINTS, ALL_TOOLS_NEVER, shortToolLabel } from './all-tools-groups'
-import Sheet from './Sheet'
+import FullPage from './FullPage'
 import SellerSupportContact from './SellerSupportContact'
 // 🎬 2026-11-02 시안 마이 "전체 도구 열기"(대표 "다 해주고") — 도구 묶음이 위에서부터 차례로 올라온다.
 const injectMotionCss = (id: string, css: string) => { if (typeof document !== 'undefined' && !document.getElementById(id)) document.head.appendChild(Object.assign(document.createElement('style'), { id, textContent: css })) } // 움직임 CSS 를 이 부품이 불러올 때 한 번 꽂는다 — 공유 모듈로 빼면 묶음기가 화면마다 청크를 하나 더 만든다(2026-11-02 실측)
@@ -76,7 +76,7 @@ export default function AllToolsSheet({ onPick, onClose }: {
   const total = groups.reduce((n, [, items]) => n + items.length, 0)
 
   return (
-    <Sheet title="전체 도구" onClose={onClose}>
+    <FullPage title="전체 도구" onClose={onClose}>
       <div className="px-4 pt-3 pb-2">
         {/* ✂️ 2026-12-21 맨 위 설명 세 줄(가게 이름 + 여기서 열린다는 말)을 뺐다 — 열어 보면 아는 것이고,
             전체 화면으로 나가는 도구는 줄 끝 표시가 이미 말한다. */}
@@ -134,6 +134,6 @@ export default function AllToolsSheet({ onPick, onClose }: {
         {/* ☎️ 운영자 문의 — 대시보드 홈에 있던 것을 막혔을 때 찾는 이 자리로(2026-10-12). 미설정이면 아무것도 안 그린다. */}
         <SellerSupportContact />
       </div>
-    </Sheet>
+    </FullPage>
   )
 }

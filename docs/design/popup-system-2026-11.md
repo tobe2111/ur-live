@@ -64,3 +64,6 @@
 - [x] 화면별 팝업 이행 (잠금표 파일 · 대시보드 · 다른 서비스 제외)
 - [x] 옛 `Toast.tsx` 호출부를 `ToastContainer` 쪽으로 합치고 삭제
 - [x] 가드: 소비자 화면에서 `fixed inset-0` + `bg-black/` 직접 작성 금지(래칫)
+
+## 2026-12-22 — 팝업은 한 번에 끝나는 일만
+대표 *"응 보통 화면으로 바꿔줘"*. 오래 보거나 입력하는 일은 `FullPage`(화면 전체 · 왼쪽 위 ←), 확인·고르기·짧은 입력만 `Sheet`. 목록과 규약: `docs/handoff/2026-12-22-full-page-screens.md` · 가드 `full-page-2026-12-22.test.tsx`.

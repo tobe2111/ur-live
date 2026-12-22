@@ -9,6 +9,7 @@
  * 누르면 그 화면을 시트로 연다. ⚠️ **지금 보고 있는 가게의 알림만** 바로 연다 — 다른 가게 알림을 지금 좌석으로 열면
  * 그 화면은 **지금 가게의 데이터**를 보여 준다(좌석 토큰이 매장을 정한다). 다른 가게 알림은 가게를 바꾸라고 말한다.
  */
+import { leaveAfterClose } from './sheet-history'
 import { Suspense, lazy, useCallback, useEffect, useState } from 'react'
 import api from '@/lib/api'
 import { formatKSTShort } from '@/utils/date'
@@ -76,7 +77,7 @@ export default function StoreNotifButton({ currentSellerId, onOpenPage, variant 
     if (!n.isRead) void markRead([n.id])
     const t = notifTarget(n.link)
     if (!t) return
-    if (t.kind === 'go') { window.location.assign(t.path); return }
+    if (t.kind === 'go') { leaveAfterClose(t.path); return }
     if (n.sellerId !== currentSellerId) {
       toast.error(`${n.storeName ?? '다른 가게'} 알림이에요. 위에서 가게를 바꾼 뒤 열어 주세요`)
       return

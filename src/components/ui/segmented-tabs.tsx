@@ -58,7 +58,7 @@ export default function SegmentedTabs<K extends string | number>({
       ref={rowRef}
       role="group"
       aria-label={ariaLabel}
-      className={`relative flex gap-1 overflow-x-auto scrollbar-hide rounded-xl border border-rule bg-white p-1 ${className}`}
+      className={`relative flex gap-1 overflow-x-auto scrollbar-hide rounded-xl border border-rule bg-white dark:bg-white/5 p-1 ${className}`}
     >
       {pill && <span aria-hidden="true" className="ur-seg-pill absolute top-1 bottom-1 left-0 rounded-lg bg-brand pointer-events-none" style={{ width: pill.w, transform: `translateX(${pill.x}px)` }} />}
       {items.map((it) => {
@@ -71,7 +71,7 @@ export default function SegmentedTabs<K extends string | number>({
             onClick={() => onChange(it.id)}
             aria-pressed={on}
             style={{ flex: '1 0 auto' }}
-            className={`relative inline-flex min-h-[40px] items-center justify-center gap-1 whitespace-nowrap rounded-lg px-3 py-2 text-[13px] font-medium transition-colors ${on ? (!pill ? 'bg-brand text-white' : 'text-white') : 'text-gray-400 hover:text-gray-700'}`}
+            className={`relative inline-flex min-h-[40px] items-center justify-center gap-1 whitespace-nowrap rounded-lg px-3 py-2 text-[13px] font-medium transition-colors ${on ? (!pill ? 'bg-brand text-white' : 'text-white') : 'text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-white'}`}
           >
             <span>{it.label}</span>
             {it.count != null && <span key={it.count} className={`tabular-nums${moved ? ' ur-seg-n' : ''}`}>{it.count.toLocaleString('ko-KR')}</span>}

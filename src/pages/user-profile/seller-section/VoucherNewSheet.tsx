@@ -22,17 +22,19 @@
  */
 import { Suspense, lazy } from 'react'
 import { Loader2 } from 'lucide-react'
-import Sheet from './Sheet'
+import FullPage from './FullPage'
 
 const VoucherWizard = lazy(() => import('@/pages/SellerMealVoucherNewPage'))
 
-export default function VoucherNewSheet({ onClose, onCreated }: {
+export default function VoucherNewSheet({ onClose, onCreated, under }: {
   onClose: () => void
   /** 등록이 끝났다 — 호출부가 목록을 새로 고치고 시트를 닫는다. */
   onCreated: () => void
+  /** 닫으면 돌아갈 창 수 — `FullPage` 의 `under` */
+  under?: number
 }) {
   return (
-    <Sheet title="이용권 등록" onClose={onClose} tall>
+    <FullPage title="이용권 등록" onClose={onClose} under={under} keepsDraft light wide>
       {/* 🏝️ 안쪽은 라이트 고정 — 대시보드 폼을 그대로 쓰기 때문이다(위 머리말). */}
       {/* 여백은 `SellerLayout` 의 bare 분기가 준다(2026-09-26) — 여기서 또 주면 두 겹이 된다. */}
       <div className="light-island bg-white min-h-full">
@@ -46,6 +48,6 @@ export default function VoucherNewSheet({ onClose, onCreated }: {
           <VoucherWizard embedded onClose={onClose} onCreated={onCreated} />
         </Suspense>
       </div>
-    </Sheet>
+    </FullPage>
   )
 }

@@ -4,6 +4,7 @@ import { toast } from '@/hooks/useToast'
 import { markAgencyLoggedOut, announceAgencyPresence } from '@/lib/agency-presence'
 import { SectionTitle } from '@/pages/user-profile/list-grammar'
 import Sheet from '@/pages/user-profile/seller-section/Sheet'
+import FullPage from '@/pages/user-profile/seller-section/FullPage'
 import { AgencyStaffPanel, type StaffRow } from './AgencyStaffPanel'
 import { AgencyInfoPanel } from './AgencyInfoPanel'
 import { AgencyMoveToEmailSheet } from './AgencyMoveToEmailSheet'
@@ -137,23 +138,23 @@ export default function AgencySection({ stacked = false, headless = false, ownSe
       </div>
 
       {sheet === 'staff' && me && (
-        <Sheet title="직원" onClose={() => setSheet(null)}>
+        <FullPage title="직원" onClose={() => setSheet(null)}>
           <div className="min-h-full bg-[#F8F7FC] dark:bg-[#11141C] p-4">
             <AgencyStaffPanel staff={staff} canManage={canManage} onChanged={load} bare solo={solo}
               onMove={canMove ? () => setSheet('move') : undefined} />
           </div>
-        </Sheet>
+        </FullPage>
       )}
       {sheet === 'payout' && payouts?.enabled && (
         <AgencyPayoutSheet title="수익" canManage={canManage} initial={payouts} onChanged={setPayouts} onClose={() => setSheet(null)}
           footer={<div className="mt-5 rounded-2xl bg-white dark:bg-[#1D1F29] p-5 shadow-lift" data-testid="agency-money-in-payout"><AgencyMoneyExplainer /></div>} />
       )}
       {sheet === 'money' && (
-        <Sheet title="수익" onClose={() => setSheet(null)}>
+        <FullPage title="수익" onClose={() => setSheet(null)}>
           <div className="min-h-full bg-white dark:bg-[#1D1F29] p-5">
             <AgencyMoneyExplainer />
           </div>
-        </Sheet>
+        </FullPage>
       )}
       {sheet === 'move' && canMove && (
         <Sheet title="이메일 계정으로 옮기기" onClose={() => setSheet(null)}>
@@ -163,11 +164,11 @@ export default function AgencySection({ stacked = false, headless = false, ownSe
         </Sheet>
       )}
       {sheet === 'info' && canManage && me && (
-        <Sheet title="에이전시 정보" onClose={() => setSheet(null)}>
+        <FullPage title="에이전시 정보" onClose={() => setSheet(null)}>
           <div className="min-h-full bg-[#F8F7FC] dark:bg-[#11141C] p-4">
             <AgencyInfoPanel agency={me.agency} onSaved={load} bare />
           </div>
-        </Sheet>
+        </FullPage>
       )}
     </section>
   )

@@ -173,7 +173,7 @@ describe('권한 근거는 토큰뿐 (§15-3 규칙 ③)', () => {
     const fn = code.slice(at, at + 400)
     expect(fn, '좌석이 맞는데도 발급하면 다른 기기의 대시보드가 끊긴다')
       .toMatch(/if \(currentSeatId\(\) === store\.seller_id\) return true[\s\S]{0,80}switchSeat\(/)
-    expect(code).toMatch(/window\.location\.assign\(/)
+    expect(code).toMatch(/leaveAfterClose\(/)
   })
 })
 

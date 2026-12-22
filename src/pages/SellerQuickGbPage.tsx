@@ -38,6 +38,7 @@
  * ⚠️ `text-gray-*` 를 쓰지 않고 hex 를 직접 쓴다 — `tailwind.config.js` 가 `gray-*` 를 **INK
  *   스케일(딥네이비 `#16181C`)로 리맵**하는데 시안의 중립색은 웜 계열(`#1A1719`)이라 조용히 틀어진다.
  */
+import { useSellerEmbedded } from '@/shared/seller-embed'
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { Loader2, Check, AlertCircle, ChevronLeft, Calendar, X } from 'lucide-react'
@@ -95,6 +96,7 @@ const CHIP_OFF = 'bg-[#F1EDEF] text-[#4A4448]'
 export default function SellerQuickGbPage() {
   const navigate = useNavigate()
   const goBack = useSafeBack('/user/profile')
+  const embedded = useSellerEmbedded() // 마이 안에서는 화면 머리가 ← 와 이름을 이미 보여 준다
   const [imageUrl, setImageUrl] = useState('')
   const [name, setName] = useState('')
   const [listPrice, setListPrice] = useState('')
@@ -165,11 +167,11 @@ export default function SellerQuickGbPage() {
 
       <header className="bg-white border-b border-[#EDE9EB] px-5 pt-1.5 pb-5">
         <div className="max-w-lg mx-auto">
-          <button type="button" onClick={goBack} aria-label="뒤로"
+          {!embedded && <><button type="button" onClick={goBack} aria-label="뒤로"
             className="h-[38px] flex items-center -ml-1">
             <ChevronLeft className="w-[22px] h-[22px] text-[#1A1719]" strokeWidth={2} />
           </button>
-          <h1 className="mt-1 text-[23px] font-extrabold text-[#1A1719] tracking-[-0.04em] leading-tight">빠른 공구 등록</h1>
+          <h1 className="mt-1 text-[23px] font-extrabold text-[#1A1719] tracking-[-0.04em] leading-tight">빠른 공구 등록</h1></>}
           <p className="mt-[7px] text-[13.5px] text-[#776F74] tracking-[-0.02em]">사진·가격·마감만 정하면 바로 열려요</p>
         </div>
       </header>

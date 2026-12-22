@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import Sheet from '../seller-section/Sheet'
+import FullPage from '../seller-section/FullPage'
 import SegmentedTabs from '@/components/ui/segmented-tabs'
 import { useApiQuery } from '@/hooks/queries/useApiQuery'
 import { formatNumber, formatWon, safeNum } from '@/utils/format'
@@ -21,7 +21,9 @@ interface Metrics { sold: number; revenue: number }
 interface Perf { rows: Array<Metrics & { kind: 'owner' | 'agency'; name: string }>; referrals: Array<Metrics & { name: string | null }> }
 const ok = <T,>(r: unknown): T | null => ((r as { success?: boolean; data?: T })?.success ? (r as { data: T }).data : null)
 
-export default function MyAnalyticsSheet({ onClose, onOpenPage, onNew }: {
+export default function MyAnalyticsSheet({ onClose, onOpenPage, onNew, under }: {
+  /** 닫으면 돌아갈 창 수 — `FullPage` 의 `under` */
+  under?: number
   onClose: () => void
   onOpenPage: (path: string, title: string) => void
   onNew: () => void
@@ -38,7 +40,7 @@ export default function MyAnalyticsSheet({ onClose, onOpenPage, onNew }: {
   const orders = points.reduce((s, p) => s + safeNum(p.orders), 0)
 
   return (
-    <Sheet title="매출 분석" onClose={onClose} tall>
+    <FullPage title="매출 분석" onClose={onClose} under={under}>
       <div className="pb-8" data-testid="my-analytics-sheet">
         {detQ.isLoading ? <PlateLoading /> : !everSold ? (
           <NoSales onNew={onNew} />
@@ -66,7 +68,7 @@ export default function MyAnalyticsSheet({ onClose, onOpenPage, onNew }: {
           </>
         )}
       </div>
-    </Sheet>
+    </FullPage>
   )
 }
 

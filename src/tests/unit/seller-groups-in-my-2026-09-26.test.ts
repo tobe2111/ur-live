@@ -105,11 +105,11 @@ describe('5. 🧰 배선 — 낱개 목록이 아니라 묶음이다', () => {
     expect(stripComments(SECTION)).toContain('<PendingOrders')
   })
 
-  it('남은 시트가 공용 셸(`Sheet`)을 쓴다 — 뒤로가기·z-index·스크롤 규약이 갈리지 않게', () => {
+  it('남은 화면이 공용 셸(`FullPage` — 2026-12-22 보통 화면)을 쓴다 — 뒤로가기·z-index·스크롤 규약이 갈리지 않게', () => {
     // 🧹 2026-10-01 철거: 네 시트가 내려가 셸을 쓰는 것이 **더 적어졌다**(셸 자체는 그대로).
     for (const f of ['PayoutSheet', 'ToolPageSheet', 'AllToolsSheet']) {
       expect(stripComments(readCode(`src/pages/user-profile/seller-section/${f}.tsx`)),
-        `${f}: 자기 마크업을 쓰면 하단 네비 뒤로 숨거나 폰에서 잘린다`).toMatch(/from '\.\/Sheet'/)
+        `${f}: 자기 마크업을 쓰면 하단 네비 뒤로 숨거나 폰에서 잘린다`).toMatch(/from '\.\/FullPage'/)
     }
   })
 })

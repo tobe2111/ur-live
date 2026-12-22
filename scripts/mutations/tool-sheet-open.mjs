@@ -12,7 +12,6 @@
  */
 const RENDER_TEST = 'src/tests/unit/tool-page-sheet-renders-2026-09-28.test.tsx'
 const HISTORY_TEST = 'src/tests/unit/sheet-history-swap-2026-09-28.test.ts'
-const SHEET = 'src/pages/user-profile/seller-section/Sheet.tsx'
 const HIST = 'src/pages/user-profile/seller-section/sheet-history.ts'
 
 export default [
@@ -33,35 +32,27 @@ export default [
     why: '둘 다 끊어야 안쪽 라우터가 그 서브트리의 최상위가 된다. 하나만 끊으면 매칭이 바깥 경로를 물고 늘어진다.',
   },
   {
-    name: '🔙시트히스토리 갈아 끼우기에서도 칸을 뺀다 (종전 버그)',
+    name: '🔙시트히스토리 우리가 부른 이동을 사람의 뒤로가기로 읽는다 (새 창이 스스로 닫힌다)',
     file: HIST,
-    find: '  if (s.open > 0 || !s.pushed) return { next: s, back: false }',
-    replace: '  if (!s.pushed) return { next: s, back: false }',
+    find: 'if (returning) { returning = false; schedule(); return }',
+    replace: 'returning = false',
     test: HISTORY_TEST,
-    why: 'A 가 빼려던 칸을 방금 열린 B 가 뒤집어쓴다 — 도구를 골라도 전체 도구로 되돌아온다(에러 0).',
+    why: '닫힌 창의 칸이 빠지는 popstate 를 방금 연 창이 자기 뒤로가기로 알아듣는다 — 2026-09-28 사고의 다른 얼굴(에러 0).',
   },
   {
-    name: '🔙시트히스토리 판정을 미루지 않고 그 자리에서 뺀다',
-    file: SHEET,
-    find: '      queueMicrotask(() => {',
-    replace: '      ;((fn) => fn())(() => {',
+    name: '🔙시트히스토리 한 틱을 안 기다리고 맞춘다',
+    file: HIST,
+    find: "  const schedule = () => { if (!queued) { queued = true; env.defer(reconcile) } }",
+    replace: "  const schedule = () => { void queued; reconcile() }",
     test: HISTORY_TEST,
-    why: '정리 시점엔 새 시트의 설치가 아직 안 돌았다 — 그 자리에서 판정하면 교체를 닫기로 오독한다.',
+    why: '갈아 끼우기 도중(A 닫힘, B 아직)의 0 을 진짜 닫힘으로 읽어 칸을 뺀다.',
   },
   {
-    name: '🔙시트히스토리 시트마다 칸을 하나씩 쌓는다',
+    name: '🔙시트히스토리 다른 주소로 간 뒤에도 칸을 뺀다',
     file: HIST,
-    find: '  const push = !s.pushed',
-    replace: '  const push = true',
+    find: 'if (env.current() === have) { returning = true; env.go(w - have) }',
+    replace: '{ returning = true; env.go(w - have) }',
     test: HISTORY_TEST,
-    why: '겹쳐 열리면 뒤로가기를 두 번 눌러야 마이로 나온다 — 칸은 "열려 있음" 에 붙는다.',
-  },
-  {
-    name: '🔙시트히스토리 뒤로가기로 닫혀도 칸을 또 뺀다',
-    file: HIST,
-    find: '  if (poppedByUser) return { next: { open, pushed: false }, schedule: false }',
-    replace: '  if (poppedByUser) return { next: { open, pushed: s.pushed }, schedule: open === 0 && s.pushed }',
-    test: HISTORY_TEST,
-    why: '이미 소비된 칸을 또 빼면 뒤로가기 한 번이 마이 밖으로 나간다.',
+    why: '앱이 이미 옮겨 간 이동을 되돌려 버린다 — 눌러도 제자리다.',
   },
 ]

@@ -1418,6 +1418,12 @@ html.dark .gbd, [data-theme="dark"] .gbd {
 .ur-sheet-veil-out { animation: ur-fade-out .2s ease-in both; }
 @media (min-width: 1024px) { .ur-sheet-out { animation: ur-fade-out .16s ease-in both; } }
 @media (prefers-reduced-motion: reduce) { .ur-sheet-in, .ur-sheet-veil, .ur-sheet-out, .ur-sheet-veil-out { animation: none; } }
+/* 📄 2026-12-22 보통 화면(`FullPage`) — 옆에서 살짝 들어오고 같은 길로 나간다. 짧게(다 덮는 화면이라 크게 움직이면 어지럽다). */
+@keyframes ur-page-in { from { opacity: 0; transform: translateX(24px); } to { opacity: 1; transform: none; } }
+@keyframes ur-page-out { from { opacity: 1; transform: none; } to { opacity: 0; transform: translateX(24px); } }
+.ur-page-in { animation: ur-page-in .2s cubic-bezier(.22,1,.36,1) both; }
+.ur-page-out { animation: ur-page-out .16s ease-in both; }
+@media (prefers-reduced-motion: reduce) { .ur-page-in, .ur-page-out { animation: none; } }
 
 /* 📐 2026-06-16: PC 컨슈머 프레임 (app-framed) — 모바일 완성도를 PC 로 그대로 (가운데 액자 + 배경).
    lg+ 에서만 적용. 모바일(<lg)은 풀너비(영향 없음). 대시보드/도매몰/비디오 제외.
