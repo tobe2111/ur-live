@@ -40,12 +40,16 @@
 #   엣지가 비워져, 손님이 드문 지역(한국→LAX)에선 거의 모든 부품이 MISS(IAD 실측: MISS 0.41s ↔ HIT 0.12s · 하루 16회 배포로
 #   매번 전부 새로 받았다). 1년으로 올린다. 배포 순간 "없는 부품 자리의 SPA HTML" 이 1년 묶이는 위험은 **옛 해시 주소**에만
 #   생기고, 그 주소를 찾는 건 옛 HTML 을 든 손님뿐이라 복구 reload 뒤엔 아무도 다시 안 찾는다(새 HTML 은 새 해시).
+#   🩸 2026-12-22 바로 윗 문장은 **틀렸다**(라이브 실측). 배포가 퍼지는 몇 초 동안 새 HTML 이 부르는 **새 해시**를 옛 배포가 받아
+#   SPA HTML 을 200 으로 돌려주고, 그게 엣지에 1년 저장됐다(app-routes·zustand·app-stores → 그 지역 빈 화면). 두 가지로 막는다:
+#     ① `public/assets/404.html` — 없는 부품에 200 HTML 대신 404. Pages 는 404 의 Cache-Control 을 no-store 로 **강제**한다.
+#     ② `Cloudflare-CDN-Cache-Control` 을 여기 **다시 넣지 말 것** — Pages 가 404 에서 떼는 건 Cache-Control 뿐이라, 이 헤더가
+#        있으면 404 가 엣지에 1년 저장된다. 있는 부품의 엣지 1년은 아래 Cache-Control 하나로 그대로다.
 /assets/*
   ! Cache-Control
   ! Pragma
   ! Expires
   Cache-Control: public, max-age=31536000, immutable
-  Cloudflare-CDN-Cache-Control: max-age=31536000
 
 # 🔤 2026-10-12 (대표 승인 "둘 다 자가호스팅" — 라이브 실측): 자가호스팅 폰트에 1년 immutable.
 #   그 전까지 `/static/fonts/*` 는 맨 위 `/*` 의 `no-cache, no-store, must-revalidate` 에 걸려 있었고
