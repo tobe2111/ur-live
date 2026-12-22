@@ -5180,6 +5180,7 @@
     "recoMore": "更多",
     "gifticonUsableTotal": "可用兑换券",
     "cancelConfirm": "[TODO:zh] 이 교환권 구매를 취소하고 환불받으시겠어요?\n(미사용 + 구매 7일 이내만 가능)",
+    "cancelConfirmPass": "要取消购买此使用券并退款吗？\n(仅限未使用且购买后7天内)",
     "cancelDone": "[TODO:zh] 구매가 취소되었습니다",
     "cancelFail": "[TODO:zh] 취소할 수 없습니다",
     "cancelError": "[TODO:zh] 취소 중 오류가 발생했습니다",
@@ -7175,6 +7176,9 @@
       "giftishowChip": "[TODO:zh] 기프티쇼"
     },
     "qr": {
+      "moreInfo": "门店信息·注意事项",
+      "fold": "收起",
+      "unfold": "查看",
       "stepScanOnly1": "[TODO:zh] 매장 방문 후 이 QR 화면을 직원에게 보여주세요",
       "stepScanOnly2": "[TODO:zh] 직원이 QR을 스캔해 사용 처리해요",
       "stepCheckDone": "[TODO:zh] ‘사용 완료’ 화면을 확인하세요",

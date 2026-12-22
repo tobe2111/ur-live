@@ -5180,6 +5180,7 @@
     "recoMore": "더보기",
     "gifticonUsableTotal": "쓸 수 있는 교환권",
     "cancelConfirm": "이 교환권 구매를 취소하고 환불받으시겠어요?\n(미사용 + 구매 7일 이내만 가능)",
+    "cancelConfirmPass": "이 이용권 구매를 취소하고 환불받으시겠어요?\n(미사용 + 구매 7일 이내만 가능)",
     "cancelDone": "구매가 취소되었습니다",
     "cancelFail": "취소할 수 없습니다",
     "cancelError": "취소 중 오류가 발생했습니다",
@@ -7171,6 +7172,9 @@
       "giftishowChip": "기프티쇼"
     },
     "qr": {
+      "moreInfo": "매장 정보·주의사항",
+      "fold": "접기",
+      "unfold": "보기",
       "stepScanOnly1": "매장 방문 후 이 QR 화면을 직원에게 보여주세요",
       "stepScanOnly2": "직원이 QR을 스캔해 사용 처리해요",
       "stepCheckDone": "‘사용 완료’ 화면을 확인하세요",
