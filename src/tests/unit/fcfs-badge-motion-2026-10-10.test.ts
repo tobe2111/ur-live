@@ -29,18 +29,15 @@ const animatedProps = (block: string) =>
   [...block.matchAll(/([a-z-]+)\s*:/g)].map((m) => m[1]).filter((p) => !/^\d/.test(p))
 
 describe('추첨 배지 — 무한 애니메이션은 컴포지터 속성만', () => {
-  for (const name of ['fcfs-spark', 'fcfs-flame']) {
+  for (const name of ['fcfs-spark']) {
     it(`${name} 는 transform·opacity 만 바꾼다`, () => {
       const props = animatedProps(keyframes(name).replace(/^[^{]*\{/, ''))
       expect(props.length, '속성을 하나도 못 읽으면 통과가 아니라 고장이다').toBeGreaterThan(0)
       expect(props.filter((p) => !COMPOSITOR_ONLY.has(p))).toEqual([])
     })
   }
-  it('불꽃이 배지마다 상시 레이어를 잡지 않는다(will-change 없음)', () => {
-    const i = css.indexOf('.animate-fcfs-flame {')
-    expect(i).toBeGreaterThan(-1)
-    const rule = css.slice(i, css.indexOf('}', i))
-    expect(rule).not.toMatch(/will-change/)
+  it('배지에 불꽃·종 이모지가 없다 (2026-12-22 대표 "AI가 만든 티도 안나면 좋겠고")', () => {
+    expect(stripComments(readFileSync('src/features/group-buy/FcfsBadge.tsx', 'utf-8'))).not.toMatch(/🔥|🔔/u)
   })
   it('스파크의 글로우는 남아 있다(고정) — 움직임만 바꿨지 강조를 지운 게 아니다', () => {
     const i = css.indexOf('.animate-fcfs-spark {')

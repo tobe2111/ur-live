@@ -36,18 +36,17 @@ export function landingPhotoKeyOf(pathname: string): LandingPhotoKey | null {
  */
 export const LANDING_FS = {
   root: 'min-h-[100dvh] bg-warm ur-landing-type overflow-x-clip',
-  header: 'sticky top-0 z-20 ur-panel-ink',
+  header: 'sticky top-0 z-20 bg-warm border-b border-rule',
   headerRow: 'ur-content-wide mx-auto px-5 lg:px-10 h-14 lg:h-16 flex items-center justify-between',
   brand: 'flex items-center gap-2',
-  brandLabel: 'hidden sm:inline text-[12px] font-medium text-white/55',
+  brandLabel: 'hidden sm:inline text-[12px] font-medium text-ink-soft',
   actions: 'flex items-center gap-2 lg:gap-3',
-  navLink: 'hidden sm:inline text-[12px] font-medium text-white/70 px-2',
+  navLink: 'hidden sm:inline text-[12px] font-medium text-ink-soft px-2',
   cta: 'h-9 lg:h-10 px-4 lg:px-5 rounded-full bg-brand text-white inline-flex items-center gap-2 text-[12px] lg:text-[13px] font-medium',
-  ctaIcon: 'w-3.5 h-3.5',
   main: 'pb-24 lg:pb-0',
-  hero: 'ur-photo-hero ur-panel-ink text-white',
+  hero: 'ur-photo-hero bg-warm text-ink',
   heroImg: 'ur-photo-hero-img',
-  heroInner: 'ur-content-wide mx-auto px-5 lg:px-10 min-h-[calc(100svh-56px)] lg:min-h-[calc(100svh-64px)] flex flex-col justify-end pt-40 pb-28',
+  heroInner: 'ur-photo-hero-copy px-5 pt-8 pb-12 lg:py-20 lg:pr-12 flex flex-col justify-center',
 } as const
 export const LANDING_LOGO_SIZE = 19
 
@@ -58,12 +57,10 @@ export const LANDING_HEAD: Record<LandingPhotoKey, { label: string; links: strin
   influencer: { label: '소개하기', links: ['서비스 소개'], cta: '소개 파트너 지원' },
 }
 
-/**
- * 첫 사진 칸의 CSS — `pages/landing/premium.css` ① 의 세 규칙을 **정지 상태**로 옮겨 적은 것(켄번스 애니메이션은 앱이 붙인다 —
- *   시작값 scale(1.08) 이 같아 이어진다). 그 파일은 랜딩 청크의 CSS 라 첫 화면 CSS 생성기(index.css 대상)에 안 들어온다.
- */
+/** 첫 사진 칸의 CSS — `pages/landing/premium.css` ① 을 옮겨 적은 것(랜딩 청크 CSS 라 첫 화면 CSS 생성기에 안 들어온다). */
 export const LANDING_HERO_CSS =
-  '.ur-photo-hero{position:relative;isolation:isolate;overflow:hidden}' +
-  '.ur-photo-hero>.ur-photo-hero-img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2;transform:scale(1.08)}' +
-  '.ur-photo-hero::after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(180deg,rgb(17 20 28 / 0.30) 0%,rgb(17 20 28 / 0.55) 45%,rgb(17 20 28 / 0.94) 100%)}' +
-  '@media (min-width:1024px){.ur-photo-hero::after{background:linear-gradient(90deg,rgb(17 20 28 / 0.92) 0%,rgb(17 20 28 / 0.72) 45%,rgb(17 20 28 / 0.25) 100%)}}'
+  '.ur-photo-hero{display:grid}' +
+  '.ur-photo-hero>.ur-photo-hero-img{width:100%;height:44svh;object-fit:cover}' +
+  '@media (min-width:1024px){.ur-photo-hero{grid-template-columns:1fr 1fr;min-height:min(calc(100svh - 64px),820px)}' +
+  '.ur-photo-hero>.ur-photo-hero-img{order:2;height:100%;min-height:0;max-height:820px}' +
+  '.ur-photo-hero-copy{padding-left:max(40px,calc((100vw - 1600px) / 2 + 40px))}}'

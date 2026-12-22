@@ -165,8 +165,8 @@ export default [
     name: '🏪 히어로 폰이 다시 섹션 밖으로 잘린다',
     // 🔧 2026-11-01 재조준: 폰 두 대가 히어로에서 실기기 무대(`landing/premium.tsx` DeviceStage)로 옮겼다.
     file: 'src/pages/landing/premium.tsx',
-    find: `<div className="absolute right-[4%] top-0 z-[2] w-[46%] max-w-[16.5rem] ur-float-late">`,
-    replace: `<div className="absolute right-[4%] bottom-[-2.5rem] z-[2] w-[46%] max-w-[16.5rem] ur-float-late">`,
+    find: `<div className="absolute right-[4%] top-0 z-[2] w-[43%] max-w-[16.5rem]">`,
+    replace: `<div className="absolute right-[4%] bottom-[-2.5rem] z-[2] w-[43%] max-w-[16.5rem]">`,
     test: 'src/tests/unit/partners-landing-2026-09-16.test.ts',
     why:
       '1차에서 실제로 그랬다. 섹션이 `overflow-hidden` 이라 폰 아랫부분이 잘렸고, 랜딩에서 ' +
@@ -190,8 +190,8 @@ export default [
   {
     name: '🏪 h1 이 다시 "…입니다" 완결문이 된다',
     file: 'src/pages/partners/PartnerHero.tsx',
-    find: `<Line i={1}><span className="text-brand-text">계산하는 손님</span></Line>`,
-    replace: `<Line i={1}><span className="text-brand-text">계산하는 손님</span></Line>을 부르는 방법입니다`,
+    find: `<Line i={1}>계산하는 손님</Line>`,
+    replace: `<Line i={1}>계산하는 손님</Line>을 부르는 방법입니다`,
     test: 'src/tests/unit/partners-landing-2026-09-16.test.ts',
     why:
       '2차 판의 제목 아홉 개가 전부 "-습니다/-입니다" 로 끝났고, 그 균일함이 대표가 지적한 ' +

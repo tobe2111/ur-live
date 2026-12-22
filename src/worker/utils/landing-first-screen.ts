@@ -20,9 +20,9 @@ export function buildLandingFirstScreen(pathname: string, loaderHtml: string): s
   if (!key) return ''
   const head = LANDING_HEAD[key], photo = LANDING_PHOTOS[key]
   const links = head.links.map((t) => `<span class="${LANDING_FS.navLink}">${esc(t)}</span>`).join('')
-  const cta = head.cta ? `<span class="${LANDING_FS.cta}">${esc(head.cta)} <span class="${LANDING_FS.ctaIcon} inline-block" aria-hidden="true"></span></span>` : ''
+  const cta = head.cta ? `<span class="${LANDING_FS.cta}">${esc(head.cta)}</span>` : ''
   const header = `<header class="${LANDING_FS.header}"><div class="${LANDING_FS.headerRow}">` +
-    `<span class="${LANDING_FS.brand}">${logoHtml(LANDING_LOGO_SIZE, 'dark')}<span class="${LANDING_FS.brandLabel}">${esc(head.label)}</span></span>` +
+    `<span class="${LANDING_FS.brand}">${logoHtml(LANDING_LOGO_SIZE)}<span class="${LANDING_FS.brandLabel}">${esc(head.label)}</span></span>` +
     `<div class="${LANDING_FS.actions}">${links}${cta}</div></div></header>`
   const hero = `<style>${LANDING_HERO_CSS}</style><section data-photo-hero="${key}" class="${LANDING_FS.hero}">` +
     `<img src="${escAttr(photo.src)}" alt="${escAttr(photo.alt)}" width="1080" height="1080" decoding="async" fetchpriority="high" class="${LANDING_FS.heroImg}" style="object-position:${escAttr(photo.position)}">` +

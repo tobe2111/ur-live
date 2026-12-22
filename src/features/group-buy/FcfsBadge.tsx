@@ -37,13 +37,13 @@ export default function FcfsBadge(
     if (variant === 'overlay') {
       return (
         <span className={`inline-flex items-center gap-1 rounded-full bg-amber-500/85 backdrop-blur-sm px-2 py-1 text-[12px] font-medium leading-none text-white shadow-sm ${className}`}>
-          🔔 오픈 예정
+          오픈 예정
         </span>
       )
     }
     return (
       <span className={`inline-flex items-center gap-1 rounded-full bg-amber-100 dark:bg-amber-400/10 px-2.5 py-1 text-[12px] font-medium leading-none text-amber-800 dark:text-amber-300 ${className}`}>
-        <span>🔔 오픈 예정</span>
+        <span>오픈 예정</span>
         <span className="opacity-40">·</span>
         <span className="font-medium">{applied}명 사전응모</span>
       </span>
@@ -54,7 +54,6 @@ export default function FcfsBadge(
   if (variant === 'overlay') {
     return (
       <span className={`inline-flex items-center gap-1 rounded-full bg-black/55 backdrop-blur-sm px-2 py-1 text-[12px] font-medium leading-none text-white shadow-sm ${className}`}>
-        <span className="animate-fcfs-flame">🔥</span>
         {spots > 0 && <><span className="font-medium">{spots}</span>명 뽑기 <span className="opacity-50">·</span> </>}
         <span className="font-medium animate-fcfs-spark">{applied}</span>명 응모
       </span>
@@ -62,7 +61,6 @@ export default function FcfsBadge(
   }
   return (
     <span className={`inline-flex items-center gap-1 text-[12px] text-gray-400 dark:text-gray-500 ${className}`}>
-      <span className="animate-fcfs-flame">🔥</span>
       {spots > 0
         ? <span><b className="font-medium text-gray-900 dark:text-white">{spots}명</b> 뽑는데 <b className="font-medium text-gray-900 dark:text-white animate-fcfs-spark">{applied}명</b> 응모 중</span>
         : <span>지금 <b className="font-medium text-gray-900 dark:text-white animate-fcfs-spark">{applied}명</b> 응모 중</span>}
