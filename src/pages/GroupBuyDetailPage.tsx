@@ -669,9 +669,9 @@ export default function GroupBuyDetailPage() {
       </div>
 
       {/* 🔁 2026-10-31 (대표 "이용권 이름을 사진 밑으로"): PC 제목은 사진 **아래**(폰과 같은 순서). */}
-      <DetailTitleHeader openAlert={openAlert} name={detail.name} storeName={detail.restaurant_name} address={detail.restaurant_address}
+      <DetailTitleHeader name={detail.name} storeName={detail.restaurant_name} address={detail.restaurant_address}
         phone={detail.restaurant_phone} rating={detail.avg_rating} reviewCount={detail.review_count}
-        onnuri={(detail as { onnuri_merchant?: boolean }).onnuri_merchant} />
+        openAlert={openAlert} onnuri={(detail as { onnuri_merchant?: boolean }).onnuri_merchant} />
       <main id="gb-main" role="main">
         {/* 🖥️ 2026-07-19 그루폰식 섹션 탭 — PC 전용(클릭 → 해당 섹션 스크롤). 모바일은 세로 스택이라 불필요. */}
         <nav className="hidden lg:flex items-center gap-1 mt-5 mb-5 px-2 py-1 rounded-2xl bg-[var(--gbd-card)] shadow-lift" aria-label={t('pass.tabs.pcAriaLabel', { defaultValue: '상세 섹션' })}>

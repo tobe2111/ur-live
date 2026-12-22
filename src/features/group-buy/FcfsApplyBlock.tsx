@@ -9,7 +9,7 @@ import { useFcfsDetail } from './useFcfsDetail'
 
 /** 🔔 오픈 알림 칸의 문구 — 빈 칸(자리 예약)과 진짜 칸이 같은 글자를 써야 높이가 같다. 보내는 코드: `worker/cron/open-alert-notify.ts`. */
 const ALERT_NOTE = '이 동네에 이용권이 열리면 알려드려요'
-const ALERT_DONE = '신청했어요 · 이용권이 열리면 알려드려요'
+const ALERT_DONE = '신청했어요. 이용권이 열리면 알려드려요'
 
 
 /**

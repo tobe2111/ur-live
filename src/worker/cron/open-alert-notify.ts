@@ -21,6 +21,7 @@ import { demoSrcSql } from '../utils/demo-store-alias'
 import { swallow } from '../utils/swallow'
 
 const CAP = 300
+const CATS = VOUCHER_CATEGORIES.map(() => '?').join(',') // d1-bind-ok: 카테고리 상수 다섯 개
 export const OPEN_ALERT_TYPE = 'open_alert'
 
 interface Wait { id: number; user_id: string; category: string; address: string | null }
@@ -40,7 +41,7 @@ export async function handleOpenAlertNotify(env: Env, nowMs: number = Date.now()
     `SELECT p.id, p.name, p.category, p.restaurant_name, p.restaurant_address AS address
        FROM products p
       WHERE p.is_active = 1 AND p.seller_id IS NOT NULL AND NOT (${demoSlugSql('p')})
-        AND p.category IN (${VOUCHER_CATEGORIES.map(() => '?').join(',')})
+        AND p.category IN (${CATS})
         AND ${approvedSellerProductSql('p')} AND ${activeSellerProductSql('p')}
         AND NOT EXISTS (SELECT 1 FROM product_supply_meta pl WHERE pl.product_id = p.id AND pl.key = 'prelaunch' AND pl.value = '1')
       ORDER BY p.created_at DESC LIMIT 1000`,

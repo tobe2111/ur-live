@@ -115,7 +115,7 @@ export async function applyDemoOwnPhotos(DB: D1Database, opts: { limit?: number;
     const n = { applied: 0, hidden: 0 }
     const stays = part.filter((r) => r.category === 'stay_voucher').map((r) => r.id)
     const rooms = !stays.length ? [] : (await DB.prepare(
-      `SELECT id, product_id, name FROM product_stay_rooms WHERE product_id IN (${stays.map(() => '?').join(',')})`,
+      `SELECT id, product_id, name FROM product_stay_rooms WHERE product_id IN (${stays.map(() => '?').join(',')})`, // d1-bind-ok: 한 묶음 10개까지
     ).bind(...stays).all<{ id: number; product_id: number; name: string | null }>()).results || []
     await DB.batch(part.flatMap((r) => {
       const photos = demoOwnPhotos(r.name, r.category, r.id)
