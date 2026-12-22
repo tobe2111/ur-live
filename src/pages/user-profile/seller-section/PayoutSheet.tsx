@@ -178,7 +178,7 @@ export default function PayoutSheet({ sellerId, onClose, onFixBank }: {
             </div>
           </dl>
 
-          <details className="group mt-4 border-t border-rule pt-1">
+          <details className="group mt-5 border-t border-rule pt-1">
             <summary className="flex h-11 cursor-pointer list-none items-center justify-between text-[13px] font-medium text-gray-900 dark:text-white [&::-webkit-details-marker]:hidden">
               입금 규칙
               <ChevronDown className="h-4 w-4 text-gray-400 transition-transform group-open:rotate-180" aria-hidden="true" />

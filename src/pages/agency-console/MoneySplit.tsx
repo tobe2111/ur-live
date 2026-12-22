@@ -27,7 +27,7 @@ export default function MoneySplit({ price, cases, labels }: {
     <div data-testid="money-split">
       <p className="text-[13px] text-gray-500 dark:text-gray-400">이용권 하나가 팔리면</p>
       <p className="mt-1 text-[24px] font-bold leading-none tabular-nums text-gray-900 dark:text-white">{formatWonKr(price)}</p>
-      <div className="mt-4 grid grid-cols-2 gap-1 rounded-xl bg-gray-100 dark:bg-white/5 p-1">
+      <div className="mt-5 grid grid-cols-2 gap-1 rounded-xl bg-gray-100 dark:bg-white/5 p-1">
         {cases.map((c, i) => (
           <button key={c.label} type="button" aria-pressed={at === i} onClick={() => setAt(i)}
             className={`h-11 rounded-lg text-[13px] font-medium ${at === i ? 'bg-brand text-white' : 'text-gray-600 dark:text-gray-300'}`}>
@@ -35,7 +35,7 @@ export default function MoneySplit({ price, cases, labels }: {
           </button>
         ))}
       </div>
-      <div className="mt-4 flex h-14 gap-1" aria-hidden="true">
+      <div className="mt-5 flex h-14 gap-1" aria-hidden="true">
         {PARTS.map((p, i) => (
           <span key={p.key} className="ur-split-w block h-full" style={{ flex: `${split[p.key]} 1 0`, opacity: split[p.key] > 0 ? 1 : 0 }}>
             <span className={`ur-split-in block h-full rounded-lg ${p.color}`} style={{ animationDelay: `${0.15 + i * 0.18}s` }} />
