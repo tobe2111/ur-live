@@ -136,7 +136,7 @@ export function SellerPinPrompt({ onVerified, onCancel, role = 'seller' }: Props
               }
             }}
             className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-[#FEE500] hover:bg-[#FDD800] text-[#3C1E1E] text-xs font-semibold rounded-lg">
-            💬 카카오로 재인증
+            카카오로 재인증
           </button>
         </div>
       </div>

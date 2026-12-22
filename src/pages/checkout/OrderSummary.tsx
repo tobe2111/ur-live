@@ -72,7 +72,7 @@ export default function OrderSummary({
           )}
           {totalGroupBuyDiscount > 0 && (
             <div className="ur-row-in flex items-center justify-between">
-              <span className="text-[15px] text-gray-400 dark:text-gray-500">{t('checkout.summary.groupBuyDiscount', { defaultValue: '🎁 공동구매 할인' })}</span>
+              <span className="text-[15px] text-gray-400 dark:text-gray-500">{t('checkout.summary.groupBuyDiscount', { defaultValue: '공동구매 할인' })}</span>
               <span className="text-[15px] font-medium text-gray-900 dark:text-white">
                 -{formatNumber(totalGroupBuyDiscount)}{t('checkout.summary.wonSuffix', { defaultValue: '원' })}
               </span>

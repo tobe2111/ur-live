@@ -62,6 +62,8 @@ export const ADMIN_SEED: SeedSection[] = [
 - HIGH severity → admin dashboard_notifications + \`/admin/abuse\` 즉시 검토 필요
 
 ### 광고 슬롯 입찰 (\`/admin/ad-slots\`)
+> 2026-12-22 사장님 입찰 화면(\`/seller/ad-slots\`)은 쓰인 적이 없어 걷었습니다. 아래는 어드민 화면 설명입니다.
+
 매일 18시 최고 입찰자 낙찰. 5개 슬롯 (메인 hero, 카테고리 top, 라이브 추천 1/2/3). 낙찰 후 셀러가 결제 완료하면 24시간 우선 노출 적용.`,
   },
   {
@@ -576,7 +578,7 @@ WHERE account LIKE 'user:%' GROUP BY account HAVING SUM(net) < 0;
   {
     key: 'admin-ad-slot-auto-push-2026-05', icon: '📣', title: '광고 슬롯 자동 push (2026-05 신규)', order: 230,
     content: `### 동작 원리
-1. 셀러가 \`/seller/ad-slots\` 에서 광고 슬롯 입찰
+1. (2026-12-22 부터 사장님 입찰 화면 없음 — 새 입찰은 들어오지 않습니다)
 2. 매일 18시 cron (\`ad-slots-award\`) 가 최고가 낙찰 + \`ad_slots.current_seller_id\` 갱신
 3. **자동 효과**: 메인 라이브 리스트 (\`/api/streams\`) 쿼리가 EXISTS 서브쿼리로 활성 슬롯 보유 셀러를 status priority 다음 우선순위로 자동 상단 노출
 

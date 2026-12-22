@@ -275,7 +275,7 @@ function VoucherInfo({ booking }: { booking: MyBooking }) {
   if (booking.voucher_used_at) {
     return (
       <p className="text-[12px] text-emerald-600 dark:text-emerald-400 mt-1">
-        ✅ 사용 완료 · {safeDate(booking.voucher_used_at)?.toLocaleDateString('ko-KR')}
+        사용 완료 · {safeDate(booking.voucher_used_at)?.toLocaleDateString('ko-KR')}
       </p>
     )
   }
@@ -300,7 +300,7 @@ function VoucherInfo({ booking }: { booking: MyBooking }) {
       {expired ? (
         <span className="font-bold">만료됨 ({expiresAt.toLocaleDateString('ko-KR')})</span>
       ) : expiringSoon ? (
-        <span className="font-bold">⚠️ {daysLeft}일 남음 — 매장 연락 권장</span>
+        <span className="font-bold">{daysLeft}일 남음 — 매장 연락 권장</span>
       ) : (
         <span>유효기간: {expiresAt.toLocaleDateString('ko-KR')} ({daysLeft}일)</span>
       )}

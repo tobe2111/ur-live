@@ -255,8 +255,8 @@ export default function ReferralPage() {
     : 0
 
   const shareTitle = product
-    ? `🎁 ${product.name} 공동구매 같이 해요!`
-    : `🎁 ${group.creator_name}님의 공동구매 같이 해요!`
+    ? `${product.name} 공동구매 같이 해요!`
+    : `${group.creator_name}님의 공동구매 같이 해요!`
   const shareDescription = REFERRAL_GROUP_DISCOUNT_DISABLED
     ? `${group.current_count}명이 함께 구매 중! 지금 바로 공동구매가로 만나보세요.`
     : `지금 ${group.current_count}/${group.target_count}명 모였어요. 친구 초대하면 최대 ${topTier?.discount ?? 0}% 할인!`
@@ -420,7 +420,6 @@ export default function ReferralPage() {
         {!REFERRAL_GROUP_DISCOUNT_DISABLED && (
         <section className="bg-surface rounded-2xl p-4 border border-gray-100 dark:border-[#2C2F35]">
           <div className="flex items-center gap-2 mb-3">
-            <span className="text-[15px]">🎁</span>
             <p className="text-[13px] font-medium text-gray-900 dark:text-white">티어별 할인</p>
           </div>
           <div className="space-y-2">
@@ -575,7 +574,7 @@ function CountdownTimer({ expiresAt }: { expiresAt: string }) {
 
   return (
     <div className="pt-4 text-center">
-      <p className="text-[12px] text-brand-text font-medium mb-2">⏰ {t('referralPage.timeRemaining')}</p>
+      <p className="text-[12px] text-brand-text font-medium mb-2">{t('referralPage.timeRemaining')}</p>
       <div className="flex items-center justify-center gap-2">
         {[
           { v: days, l: t('referralPage.unitDays') },

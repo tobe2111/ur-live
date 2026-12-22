@@ -50,7 +50,7 @@ async function claimInstallReward(): Promise<void> {
       const value = res.data.data?.value
       const type = res.data.data?.type
       const valueText = type === 'percent' ? `${value}%` : `${Number(value || 0).toLocaleString()}원`
-      toast.success(`🎁 ${couponName} ${valueText} 발급됐어요!`)
+      toast.success(`${couponName} ${valueText} 발급됐어요!`)
     } else if (res.data?.already_claimed) {
       // 이미 받음 — silent (설치 후 reinstall 케이스)
       try { localStorage.setItem(INSTALL_REWARD_KEY, '1') } catch { /* */ }
@@ -217,7 +217,6 @@ export default function PWAInstallPrompt() {
                 <div className="flex items-center gap-2">
                   <span className="inline-flex items-center justify-center w-5 h-5 rounded-full bg-brand text-white font-medium text-[12px]">2</span>
                   <span dangerouslySetInnerHTML={{ __html: t('pwa.install.iosStep2', { defaultValue: '"홈 화면에 추가" 선택' }) }} />
-                  <span className="ml-auto text-[15px]">📱</span>
                 </div>
               </>
             ) : (
@@ -230,7 +229,6 @@ export default function PWAInstallPrompt() {
                 <div className="flex items-center gap-2">
                   <span className="inline-flex items-center justify-center w-5 h-5 rounded-full bg-brand text-white font-medium text-[12px]">2</span>
                   <span dangerouslySetInnerHTML={{ __html: t('pwa.install.androidStep2', { defaultValue: '"앱 설치" 또는 "홈 화면에 추가"' }) }} />
-                  <span className="ml-auto text-[15px]">📱</span>
                 </div>
               </>
             )}

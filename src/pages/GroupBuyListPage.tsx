@@ -686,7 +686,7 @@ export default function GroupBuyListPage() {
               <>
                 {curation.popular.length > 0 && (
                   <CurationStrip
-                    title={t('groupBuy.curPopular', { defaultValue: '🔥 지금 인기 공구' })}
+                    title={t('groupBuy.curPopular', { defaultValue: '지금 인기 공구' })}
                     subtitle={t('groupBuy.curPopularSub', { defaultValue: '많은 분이 함께 구매 중' })}
                     items={curation.popular}
                     navigate={navigate}
@@ -695,7 +695,7 @@ export default function GroupBuyListPage() {
                 )}
                 {curation.closingToday.length > 0 && (
                   <CurationStrip
-                    title={t('groupBuy.curClosing', { defaultValue: '⏰ 오늘 마감' })}
+                    title={t('groupBuy.curClosing', { defaultValue: '오늘 마감' })}
                     subtitle={t('groupBuy.curClosingSub', { defaultValue: '마감 전 한정 공구' })}
                     items={curation.closingToday}
                     navigate={navigate}
@@ -704,7 +704,7 @@ export default function GroupBuyListPage() {
                 )}
                 {curation.goalReached.length > 0 && (
                   <CurationStrip
-                    title={t('groupBuy.curGoal', { defaultValue: '🎉 목표 달성 공구' })}
+                    title={t('groupBuy.curGoal', { defaultValue: '목표 달성 공구' })}
                     subtitle={t('groupBuy.curGoalSub', { defaultValue: '목표 인원을 채운 인기 공구' })}
                     items={curation.goalReached}
                     navigate={navigate}
@@ -721,7 +721,6 @@ export default function GroupBuyListPage() {
                 /* 🧭 2026-06-17 (대표 신고 — 빈 카테고리 UX): 카테고리/지역/검색으로 0건이면 '곧 오픈' 대신
                    '이 조건만 없음 + 초기화' — 다른 카테고리엔 공구가 있을 수 있음을 알려 이탈 방지. */
                 <div className="py-14 text-center">
-                  <p className="text-[34px] mb-2">🔍</p>
                   <p className="text-gray-900 dark:text-white font-bold text-[15px]">
                     {(category === 'meal_voucher' ? '식사 ' : category === 'beauty_voucher' ? '미용 ' : category === 'etc_voucher' ? '기타 ' : category === 'general' ? '온라인 ' : '')}
                     {t('groupBuy.emptyFilteredTitle', { defaultValue: '공구가 아직 없어요' })}
@@ -785,7 +784,6 @@ export default function GroupBuyListPage() {
               </div>
             ) : filteredCommunity.length === 0 ? (
               <div className="text-center py-20">
-                <p className="text-[34px] mb-3">🙋</p>
                 <p className="text-gray-900 dark:text-white font-medium text-[15px]">
                   {t('groupBuy.emptyCommunity', { defaultValue: '진행 중인 유저 공구가 없습니다' })}
                 </p>

@@ -131,7 +131,7 @@ export function WithdrawModal({ info, onClose, onSuccess }: { info: WithdrawalIn
   return (
     <div className="fixed inset-0 z-[10001] flex items-end sm:items-center justify-center p-2 sm:p-4 ur-veil" onClick={onClose}>
       <div className="w-full sm:max-w-md ur-glass ur-pop-card p-5 overflow-hidden ur-dialog-in" onClick={(e) => e.stopPropagation()}>
-        <h2 className="text-[15px] font-bold text-gray-900 dark:text-white mb-5">💰 출금 신청</h2>
+        <h2 className="text-[15px] font-bold text-gray-900 dark:text-white mb-5">출금 신청</h2>
 
         <div className="space-y-3">
           <div>

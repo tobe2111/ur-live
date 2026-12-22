@@ -126,8 +126,8 @@ export default function StoreStatsPage() {
         const menuName = res.data?.data?.product_name || stats?.product_name || ''
         const influencerId = res.data?.data?.influencer_id
         const msg = influencerId
-          ? `✅ 메뉴 제공: ${menuName}\n📢 ${influencerId} 의 추천 손님`
-          : `✅ 메뉴 제공: ${menuName}`
+          ? `메뉴 제공: ${menuName}\n${influencerId} 의 추천 손님`
+          : `메뉴 제공: ${menuName}`
         toast.success(msg, { duration: 6000 })
         setVoucherCode('')
         // stats refresh
@@ -278,7 +278,7 @@ export default function StoreStatsPage() {
             <h3 className="text-[15px] font-bold text-gray-900 dark:text-white">손님 식권 확인 → 메뉴 제공</h3>
           </div>
           <div className="bg-emerald-50 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-900 rounded-lg p-3 mb-3">
-            <p className="text-[12px] text-emerald-700 dark:text-emerald-300 font-medium">📋 사용 방법</p>
+            <p className="text-[12px] text-emerald-700 dark:text-emerald-300 font-medium">사용 방법</p>
             <ol className="text-[12px] text-emerald-800 dark:text-emerald-200 mt-1 space-y-1 list-decimal pl-4">
               <li>손님 QR 스캔 또는 코드 입력</li>
               <li>화면에 "메뉴 X 제공" 확인 후 음식 만들기</li>
@@ -323,7 +323,7 @@ export default function StoreStatsPage() {
                   <div key={i} className={`flex items-center justify-between text-[12px] px-2 py-2 rounded-lg ${
                     u.success ? 'bg-green-50 text-green-700' : 'bg-red-50 text-red-700'
                   }`}>
-                    <span className="tabular-nums">{u.success ? '✓' : '✗'} {u.code}</span>
+                    <span className="tabular-nums">{u.success ? '성공' : '실패'} {u.code}</span>
                     <span className="text-[12px] opacity-80">{u.success ? '완료' : (u.reason || '실패')}</span>
                   </div>
                 ))}

@@ -56,7 +56,7 @@ export default function ExperienceCampaignsPage() {
   }
 
   const appliedIds = new Set(mine.map(m => m.campaign_id))
-  const entryLabel = (s: string) => s === 'selected' ? '🎉 선정' : s === 'applied' ? '응모 완료' : s === 'not_selected' ? '미선정' : s
+  const entryLabel = (s: string) => s === 'selected' ? '선정' : s === 'applied' ? '응모 완료' : s === 'not_selected' ? '미선정' : s
 
   return (
     <div className="min-h-[100dvh] bg-[#11141C] text-white pb-24">

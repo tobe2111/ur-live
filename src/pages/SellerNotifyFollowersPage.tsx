@@ -37,8 +37,8 @@ const PRESETS: Record<Reason, { title: string; message: string; url: string }> =
     url: '/',
   },
   group_buy: {
-    title: '공구 시작',
-    message: '새 공동구매가 시작됐어요. 지금 바로 공구 특가로 만나보세요!',
+    title: '새 이용권',
+    message: '새 이용권이 나왔어요. 할인된 가격으로 만나 보세요!',
     url: '/group-buy',
   },
   custom: {
@@ -74,9 +74,9 @@ export default function SellerNotifyFollowersPage() {
   }
 
   async function handleSubmit() {
-    if (title.length < 2) { toast.error('제목 2자+ 입력'); return }
-    if (message.length < 5) { toast.error('내용 5자+ 입력'); return }
-    if (!(await confirmDialog(`단골 전원에게 push 알림을 발송하시겠습니까?\n\n제목: ${title}\n내용: ${message}`))) return
+    if (title.length < 2) { toast.error('제목을 두 글자 이상 적어 주세요'); return }
+    if (message.length < 5) { toast.error('내용을 다섯 글자 이상 적어 주세요'); return }
+    if (!(await confirmDialog(`단골 모두에게 알림을 보낼까요?\n\n제목: ${title}\n내용: ${message}`))) return
 
     setSubmitting(true)
     setResult(null)
@@ -105,11 +105,11 @@ export default function SellerNotifyFollowersPage() {
   }
 
   return (
-    <SellerLayout title="단골에게 알림 발송">
+    <SellerLayout title="단골에게 알림">
       <div className="mx-auto max-w-5xl space-y-5">
         <DashboardPageHeader
-          title="단골에게 알림 발송"
-          subtitle="신상품 / 라이브 시작 / 공구 시작을 단골에게 push 로 알려보세요"
+          title="단골에게 알림"
+          subtitle="새 이용권이나 소식을 단골 손님 폰으로 보내요"
           icon={<Megaphone className="h-5 w-5" />}
         />
 
@@ -118,10 +118,10 @@ export default function SellerNotifyFollowersPage() {
           <p className="text-sm font-bold text-gray-900 mb-3">발송 종류</p>
           <div className="grid grid-cols-2 gap-2">
             {([
-              { key: 'new_product', label: '신상품', desc: '신상품 출시 알림' },
+              { key: 'new_product', label: '새 상품', desc: '새 상품 소식' },
               { key: 'live_start', label: '라이브', desc: '라이브 시작 알림' },
-              { key: 'group_buy', label: '공구', desc: '공동구매 시작' },
-              { key: 'custom', label: '커스텀', desc: '직접 작성' },
+              { key: 'group_buy', label: '새 이용권', desc: '새 이용권 소식' },
+              { key: 'custom', label: '직접 쓰기', desc: '하고 싶은 말' },
             ] as Array<{ key: Reason; label: string; desc: string }>)
               // 🏭 라이브커머스 영구중단: '라이브 시작' 발송 프리셋 숨김.
               .filter(p => !(LIVE_COMMERCE_SUSPENDED && p.key === 'live_start')).map(p => (
@@ -144,7 +144,7 @@ export default function SellerNotifyFollowersPage() {
         {/* 입력 */}
         <div className="bg-white rounded-[var(--dash-radius,16px)] p-5 border border-gray-200 space-y-3">
           <div>
-            <label className="block text-xs font-bold text-gray-700 mb-1">제목 (push notification title)</label>
+            <label className="block text-xs font-bold text-gray-700 mb-1">제목</label>
             <input
               value={title} onChange={e => setTitle(e.target.value.slice(0, 100))}
               placeholder="2-100자"
@@ -163,7 +163,7 @@ export default function SellerNotifyFollowersPage() {
             <p className="text-[10px] text-gray-400 mt-1">{message.length}/500</p>
           </div>
           <div>
-            <label className="block text-xs font-bold text-gray-700 mb-1">클릭 시 이동 URL</label>
+            <label className="block text-xs font-bold text-gray-700 mb-1">누르면 열릴 주소 (비워 두면 우리 가게)</label>
             <input
               value={url} onChange={e => setUrl(e.target.value.slice(0, 200))}
               placeholder="/pass/123"
@@ -175,7 +175,7 @@ export default function SellerNotifyFollowersPage() {
         {/* 미리보기 */}
         <div className="bg-gray-50 border border-rule rounded-[var(--dash-radius,16px)] p-4">
           <p className="text-[11px] font-bold text-brand-text mb-2 flex items-center gap-1">
-            <Bell className="w-3 h-3" /> Push Notification 미리보기
+            <Bell className="w-3 h-3" /> 손님 폰에 이렇게 보여요
           </p>
           <div className="bg-white rounded-xl p-3">
             <p className="text-sm font-bold text-gray-900">{title || '제목'}</p>
@@ -190,7 +190,7 @@ export default function SellerNotifyFollowersPage() {
             <div className="w-10 h-10 rounded-full bg-brand-tint text-brand-text flex items-center justify-center shrink-0"><Check className="h-5 w-5" /></div>
             <div>
               <p className="text-sm font-bold text-tone-ok">발송 완료</p>
-              <p className="text-xs text-tone-ok mt-0.5">{result.sent}/{result.total}명에게 push 전송됨</p>
+              <p className="text-xs text-tone-ok mt-0.5">{result.sent}/{result.total}명에게 보냈어요</p>
             </div>
           </div>
         )}
@@ -199,12 +199,12 @@ export default function SellerNotifyFollowersPage() {
         <div className="bg-white border border-rule rounded-[var(--dash-radius,16px)] p-4 flex gap-3">
           <AlertCircle className="w-5 h-5 text-tone-warn shrink-0" />
           <div className="text-xs text-tone-warn space-y-1">
-            <p className="font-bold">발송 시 주의</p>
+            <p className="font-bold">보내기 전에</p>
             <ul className="list-disc pl-4 space-y-0.5">
-              <li>10분 내 5회 까지만 발송 가능 (스팸 방지)</li>
-              <li>단골 등록한 사용자에게만 전송됨</li>
-              <li>너무 잦은 발송은 단골 해제 유발 — 정말 중요한 알림만</li>
-              <li>push 미수신 사용자는 dashboard 알림으로 fallback</li>
+              <li>10분에 5번까지 보낼 수 있어요</li>
+              <li>단골로 등록한 손님에게만 가요</li>
+              <li>너무 자주 보내면 단골을 끊을 수 있어요</li>
+              <li>폰 알림을 꺼 둔 손님은 유어딜 알림함에서 봐요</li>
             </ul>
           </div>
         </div>
@@ -216,7 +216,7 @@ export default function SellerNotifyFollowersPage() {
           className="ur-btn ur-btn-lg ur-btn-block ur-btn-primary"
         >
           {submitting ? <Loader2 className="w-4 h-4 animate-spin" /> : <Send className="w-4 h-4" />}
-          {submitting ? '발송 중…' : '단골 전원에게 알림 발송'}
+          {submitting ? '발송 중…' : '단골 모두에게 보내기'}
         </button>
       </div>
     </SellerLayout>

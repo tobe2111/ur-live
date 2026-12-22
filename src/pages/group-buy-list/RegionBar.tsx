@@ -28,7 +28,7 @@ export default function RegionBar({ category, regionKey, gpsRegion, regionButton
           aria-label="지역 선택"
         >
           <PinIcon className="w-3.5 h-3.5" />
-          <span className="max-w-[150px] truncate">{gpsRegion ? `📍 ${gpsRegion.name}` : regionButtonLabel}</span>
+          <span className="max-w-[150px] truncate">{gpsRegion ? gpsRegion.name : regionButtonLabel}</span>
           <ChevronDown className="w-3.5 h-3.5 opacity-70" />
         </button>
         {/* 🗺️ GPS 내 동네 자동 감지 */}
@@ -40,7 +40,7 @@ export default function RegionBar({ category, regionKey, gpsRegion, regionButton
         >
           {detectingRegion
             ? t('groupBuy.detecting', { defaultValue: '감지 중…' })
-            : `📍 ${t('groupBuy.myNeighborhood', { defaultValue: '내 동네' })}`}
+            : t('groupBuy.myNeighborhood', { defaultValue: '내 동네' })}
         </button>
         {(regionKey || gpsRegion) && (
           <button

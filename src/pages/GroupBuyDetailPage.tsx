@@ -423,7 +423,7 @@ export default function GroupBuyDetailPage() {
           quantity, payment_method: 'deal', ref, idempotency_key,
         })
         if (res.data?.success) {
-          if (flow === 'voucher_deal') toast.success(t('pass.toast.voucherIssued', { defaultValue: '🎁 교환권 발급 완료' })) // 이용권은 아래 완료 화면이 말한다
+          if (flow === 'voucher_deal') toast.success(t('pass.toast.voucherIssued', { defaultValue: '교환권 발급 완료' })) // 이용권은 아래 완료 화면이 말한다
           fireAffiliateTrack(res?.data?.data?.order_id ?? null, Number(id), detail?.name) // 큐레이터 적립 (fail-soft)
           invalidateVouchers()
           // 🎟️ 교환권은 교환권 보관함으로. 🪙 2026-10-06 이용권(딜 전액)은 카드 결제와 **같은 완료 화면**으로 — 종전엔 교환권 보관함으로 잘못 보냈다.

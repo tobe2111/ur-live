@@ -77,12 +77,12 @@ export default function SellerInfluencersPage() {
 
   return (
     <SellerLayout title="소개 파트너 찾기">
-      <SEO title="소개 파트너 찾기 - 유어딜 셀러" description="협업 인플루언서 탐색·제안" noindex />
+      <SEO title="소개 파트너 찾기 - 유어딜 셀러" description="소개 파트너 찾기" noindex />
       <div className="mx-auto max-w-5xl space-y-3">
         <div className="rounded-xl bg-white border border-rule px-4 py-3">
-          <p className="text-[11px] font-bold text-brand">인플루언서 협업</p>
-          <p className="text-sm font-extrabold text-gray-900">내 이용권을 팔아 줄 크리에이터를 찾아 제안해 보세요</p>
-          <p className="text-[11px] text-gray-600 mt-0.5">제안을 접수하면 유어딜이 검토 후 인플루언서에게 직접 전달해 드려요{contactFee > 0 ? ` · 발송 1명당 ${formatNumber(contactFee)}원` : ''}</p>
+          <p className="text-[11px] font-bold text-brand">소개 파트너</p>
+          <p className="text-sm font-extrabold text-gray-900">내 이용권을 소개해 줄 사람을 찾아 제안해 보세요</p>
+          <p className="text-[11px] text-gray-600 mt-0.5">제안을 접수하면 유어딜이 확인하고 그분께 직접 전해 드려요{contactFee > 0 ? ` · 발송 1명당 ${formatNumber(contactFee)}원` : ''}</p>
         </div>
 
         {/* 📣 보낸 제안 현황 (없으면 미렌더) */}
@@ -126,11 +126,11 @@ export default function SellerInfluencersPage() {
               )}
             </div>
           ) : !configured ? (
-            <p className="p-6 text-sm text-gray-500 text-center">인플루언서 DB 연결 준비 중입니다.</p>
+            <p className="p-6 text-sm text-gray-500 text-center">목록을 준비하고 있어요.</p>
           ) : loading ? (
             <div className="p-8 flex justify-center"><Loader2 className="w-5 h-5 animate-spin text-gray-400" /></div>
           ) : rows.length === 0 ? (
-            <p className="p-6 text-sm text-gray-500 text-center">조건에 맞는 인플루언서가 없어요.</p>
+            <p className="p-6 text-sm text-gray-500 text-center">조건에 맞는 사람이 없어요.</p>
           ) : (
             <ul className="divide-y divide-gray-100">
               {rows.map(r => (

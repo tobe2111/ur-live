@@ -14,11 +14,11 @@ import { CONSUMER_SURFACE_SEO } from '@/shared/seo/consumer-surfaces'
 import { useSafeBack } from '@/hooks/useSafeBack'
 
 const TYPES = [
-  { v: 'ad', l: '📣 광고 문의' },
-  { v: 'partnership', l: '🤝 제휴 제안' },
-  { v: 'store', l: '🏪 매장 입점' },
-  { v: 'supply', l: '📦 상품 공급' },
-  { v: 'other', l: '💬 기타' },
+  { v: 'ad', l: '광고 문의' },
+  { v: 'partnership', l: '제휴 제안' },
+  { v: 'store', l: '매장 입점' },
+  { v: 'supply', l: '상품 공급' },
+  { v: 'other', l: '기타' },
 ]
 
 const inputCls = 'w-full h-12 rounded-xl border border-gray-200 dark:border-[#2C2F35] bg-white dark:bg-[#1D1F29] px-4 text-[15px] text-gray-900 dark:text-white placeholder:text-gray-400 dark:placeholder:text-gray-500 focus:outline-none focus:border-gray-900 dark:focus:border-white'

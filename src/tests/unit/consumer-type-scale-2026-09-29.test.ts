@@ -198,7 +198,7 @@ describe('소비자 — 디스플레이 스케일 일곱 단계', () => {
       }
     }
     // 대상이 0이면 통과가 아니라 실패다 — 경로가 낡아 조용히 비는 것을 막는다.
-    expect(seen, `디스플레이 토큰을 ${seen}개밖에 못 찾았다 — 이 검사가 헛돌고 있다`).toBeGreaterThan(120)
+    expect(seen, `디스플레이 토큰을 ${seen}개밖에 못 찾았다 — 이 검사가 헛돌고 있다`).toBeGreaterThan(80) // 🔁 2026-12-22 장식 이모지(34·48px)를 걷어 114개가 됐다
     expect([...new Set(bad)], `스케일 밖 디스플레이 크기:\n${[...new Set(bad)].join('\n')}`).toEqual([])
   })
 

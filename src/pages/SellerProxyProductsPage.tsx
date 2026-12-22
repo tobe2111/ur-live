@@ -1,5 +1,5 @@
 /**
- * 🛡️ 2026-05-28 (대행 등록 승인 — docs/SERVICE_MODEL.md §6):
+ * 🛡️ 2026-05-28 (대신 올린 이용권 승인 — docs/SERVICE_MODEL.md §6):
  *   크리에이터/에이전시가 우리 매장 공구를 대행 등록 (is_active=0, registration_approved=0).
  *   매장 사장님이 검토 후 승인 → 공개 / 거부 → 삭제.
  *
@@ -37,12 +37,12 @@ export default function SellerProxyProductsPage() {
   const load = () => refetch()
 
   async function act(id: number, action: 'approve' | 'reject') {
-    if (action === 'reject' && !(await confirmDialog({ message: '이 대행 등록을 거부(삭제)할까요?', danger: true }))) return
+    if (action === 'reject' && !(await confirmDialog({ message: '이 이용권을 거절할까요? 올린 내용이 지워져요.', danger: true }))) return
     setBusy(id)
     try {
       const res = await api.post(`/api/seller/analytics/proxy-products/${id}/${action}`, {})
       if (res.data?.success) {
-        toast.success(action === 'approve' ? '승인됨 — 공개되었습니다' : '거부됨')
+        toast.success(action === 'approve' ? '승인했어요. 이제 손님에게 보여요' : '거절했어요')
         refetch()
       } else {
         toast.error(res.data?.error || '처리 실패')
@@ -55,13 +55,13 @@ export default function SellerProxyProductsPage() {
   }
 
   return (
-    <SellerLayout title="대행 등록 승인">
-      <SEO title="대행 등록 승인 - 유어딜" description="크리에이터가 대행 등록한 공구 검토" url="/seller/proxy-products" />
+    <SellerLayout title="대신 올린 이용권 승인">
+      <SEO title="대신 올린 이용권 승인 - 유어딜" description="대신 올린 이용권 확인" url="/seller/proxy-products" />
 
         <div className="max-w-3xl mx-auto px-4 py-4">
           <div className="bg-white border border-rule rounded-xl p-3 text-xs text-gray-700 leading-relaxed">
-            크리에이터·에이전시가 우리 매장을 대신해 등록한 공구입니다. 내용을 확인하고 승인하면 공개돼요.
-            정산은 항상 우리 매장으로 들어옵니다.
+            다른 사람이 우리 가게를 대신해 올린 이용권이에요. 확인하고 승인하면 손님에게 보여요.
+            판매한 돈은 언제나 우리 가게로 들어와요.
           </div>
         </div>
 
@@ -69,7 +69,7 @@ export default function SellerProxyProductsPage() {
           {loading ? (
             <div className="text-center py-12 text-gray-400 text-sm">로딩 중...</div>
           ) : items.length === 0 ? (
-            <div className="text-center py-16 text-gray-400 text-sm">대기 중인 대행 등록이 없습니다.</div>
+            <div className="text-center py-16 text-gray-400 text-sm">확인할 이용권이 없어요.</div>
           ) : (
             items.map((p) => (
               <div key={p.id} className="bg-white rounded-xl border border-gray-200 p-4">
@@ -87,10 +87,10 @@ export default function SellerProxyProductsPage() {
                 </div>
                 <div className="flex gap-2 mt-3">
                   <button onClick={() => act(p.id, 'approve')} disabled={busy === p.id} className="ur-btn ur-btn-md ur-btn-primary flex-1">
-                    승인 (공개)
+                    승인하고 공개
                   </button>
                   <button onClick={() => act(p.id, 'reject')} disabled={busy === p.id} className="px-4 py-2 border border-gray-300 text-gray-600 text-sm font-bold rounded-lg disabled:opacity-50">
-                    거부
+                    거절
                   </button>
                 </div>
               </div>

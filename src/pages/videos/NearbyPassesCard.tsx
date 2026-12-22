@@ -26,7 +26,7 @@ export default function NearbyPassesCard({ feed, regionSi, style }: { feed: Feed
     <div style={style} className="absolute inset-x-0 bottom-3 z-20" data-testid="shorts-nearby-rail">
       <div className="ur-np-in">
         <div className="flex items-center justify-between px-4 pb-2 text-white">
-          <span className="truncate text-[13px] font-medium [text-shadow:0_1px_4px_rgba(0,0,0,.5)]">📍 {picks.label}</span>
+          <span className="truncate text-[13px] font-medium [text-shadow:0_1px_4px_rgba(0,0,0,.5)]">{picks.label}</span>
           <Link to={picks.more} className="shrink-0 inline-flex items-center gap-1 text-[13px] text-white/85 active:opacity-70">
             전체 <ChevronRight size={14} aria-hidden="true" />
           </Link>

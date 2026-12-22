@@ -388,7 +388,7 @@ export default function SellerInfluencerDealsPage() {
                             {d.proof_status === 'submitted'
                               ? t('seller.influencerDeals.proofSubmitted', { defaultValue: '콘텐츠 인증 제출됨 — 검토 필요' })
                               : d.proof_status === 'rejected'
-                                ? t('seller.influencerDeals.proofRejectedLabel', { defaultValue: '↩︎ 인증 반려됨 — 재제출 대기' })
+                                ? t('seller.influencerDeals.proofRejectedLabel', { defaultValue: '︎ 인증 반려됨 — 재제출 대기' })
                                 : t('seller.influencerDeals.proofPending', { defaultValue: '콘텐츠 게시·링크 제출 대기 중' })}
                             {d.proof_url && (
                               <>

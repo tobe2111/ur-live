@@ -16,6 +16,8 @@ import { formatNumber } from '@/utils/format'
 import { Gift, RefreshCw, Dice5, ShieldCheck, Lock } from 'lucide-react'
 import { confirmDialog, promptDialog } from '@/components/ui/confirm-dialog'
 import { DateInput } from '@/components/ui/date-input'
+import { Select } from '@/components/ui/select'
+import { useApiQuery } from '@/hooks/queries/useApiQuery'
 
 interface Campaign {
   id: number; title: string; status: string; slots: number
@@ -36,6 +38,8 @@ export default function SellerExperienceCampaignsPage() {
   const [report, setReport] = useState<Report | null>(null)
   const [form, setForm] = useState({ product_id: '', title: '', description: '', slots: '3', apply_end: '', mission: '' })
   const [creating, setCreating] = useState(false)
+  const productsQ = useApiQuery<Array<{ id: number; name: string }>>(['seller', 'bundle-products'], '/api/seller/products', { enabled, select: (r: any) => (r?.success ? r.data || [] : []) })
+  const myProducts = productsQ.data ?? []
 
   const load = useCallback(async () => {
     setLoading(true)
@@ -61,7 +65,7 @@ export default function SellerExperienceCampaignsPage() {
   }
 
   const create = async () => {
-    if (!form.product_id || !form.title.trim()) { toast.error(t('seller.expCampaigns.required', { defaultValue: '상품 ID·제목은 필수입니다' })); return }
+    if (!form.product_id || !form.title.trim()) { toast.error(t('seller.expCampaigns.required', { defaultValue: '드릴 이용권과 제목을 정해 주세요' })); return }
     setCreating(true)
     try {
       await api.post('/api/seller-experience-campaigns', {
@@ -111,8 +115,12 @@ export default function SellerExperienceCampaignsPage() {
           <div className="bg-white rounded-[var(--dash-radius,16px)] border border-gray-200 p-5 mt-4 mb-5">
             <h3 className="text-[14px] font-bold text-gray-900 mb-3">{t('seller.expCampaigns.newTitle', { defaultValue: '새 체험 캠페인' })}</h3>
             <div className="grid grid-cols-2 lg:grid-cols-3 gap-3">
-              <label className="text-[12px] text-gray-600">{t('seller.expCampaigns.productId', { defaultValue: '제공 이용권 상품 ID' })}
-                <input value={form.product_id} onChange={e => setForm(f => ({ ...f, product_id: e.target.value.replace(/\D/g, '') }))} inputMode="numeric" className="mt-1 w-full px-3 py-2 border border-gray-200 rounded-xl text-[13px] text-gray-900" placeholder={t('seller.expCampaigns.productIdPh', { defaultValue: '내 상품 ID' })} />
+              {/* 🎟️ 2026-12-22 — 숫자(상품 ID)를 직접 적게 하던 칸. 사장님은 그 숫자를 볼 곳이 없다 → 내 이용권에서 고른다. */}
+              <label className="text-[12px] text-gray-600 col-span-2 lg:col-span-3">{t('seller.expCampaigns.productId', { defaultValue: '드릴 이용권' })}
+                <Select value={form.product_id} onChange={e => setForm(f => ({ ...f, product_id: e.target.value }))} className="mt-1 w-full px-3 py-2 border border-gray-200 rounded-xl text-[13px] text-gray-900 bg-white">
+                  <option value="">{t('seller.expCampaigns.productIdPh', { defaultValue: '내 이용권에서 고르기' })}</option>
+                  {myProducts.map(p => <option key={p.id} value={String(p.id)}>{p.name}</option>)}
+                </Select>
               </label>
               <label className="text-[12px] text-gray-600">{t('seller.expCampaigns.slots', { defaultValue: '모집 인원' })}
                 <input value={form.slots} onChange={e => setForm(f => ({ ...f, slots: e.target.value.replace(/\D/g, '') }))} inputMode="numeric" className="mt-1 w-full px-3 py-2 border border-gray-200 rounded-xl text-[13px] text-gray-900" />

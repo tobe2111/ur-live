@@ -49,7 +49,6 @@ export default function HostInvitePage() {
   if (error || !data) {
     return (
       <div className="min-h-screen bg-[#11141C] text-white flex flex-col items-center justify-center px-4 text-center">
-        <p className="text-[48px] mb-3">😢</p>
         <p className="text-[15px] mb-2">{error}</p>
         <Link to="/" className="mt-5 px-6 py-3 bg-brand rounded-xl font-bold">홈으로</Link>
       </div>
@@ -78,7 +77,7 @@ export default function HostInvitePage() {
           )}
           <p className="text-[12px] text-gray-400">@{data.host_handle}</p>
           <p className="text-[15px] font-bold">{data.host_name} 님이 초대했어요</p>
-          {data.note && <p className="text-[15px] text-gray-300 mt-2 px-6">💬 {data.note}</p>}
+          {data.note && <p className="text-[15px] text-gray-300 mt-2 px-6">{data.note}</p>}
         </header>
 
         {/* 상품 카드 */}
@@ -117,11 +116,11 @@ export default function HostInvitePage() {
                   onClick={handleJoin}
                   className="w-full py-3 bg-brand hover:bg-brand-dark text-white text-[15px] font-bold rounded-xl"
                 >
-                  🎉 공구 참여하기
+                  공구 참여하기
                 </button>
               ) : (
                 <div className="w-full py-3 bg-[#1D1F29] text-gray-500 text-center text-[15px] font-bold rounded-xl">
-                  {data.status === 'achieved' ? '🎉 달성 완료' : '⏰ 마감되었어요'}
+                  {data.status === 'achieved' ? '달성 완료' : '마감되었어요'}
                 </div>
               )}
             </div>

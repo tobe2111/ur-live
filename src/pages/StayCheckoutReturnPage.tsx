@@ -110,7 +110,7 @@ export default function StayCheckoutReturnPage() {
         {state === 'success' && (
           <>
             <OkIcon className="w-12 h-12 text-emerald-500 mx-auto mb-5" />
-            <p className="text-[16px] font-semibold text-gray-900">예약이 확정되었습니다 🎉</p>
+            <p className="text-[16px] font-semibold text-gray-900">예약이 확정되었습니다 </p>
             {amountDone > 0 && (
               <p className="text-[13px] text-gray-600 mt-1">결제 금액: ₩{formatNumber(amountDone)}</p>
             )}
