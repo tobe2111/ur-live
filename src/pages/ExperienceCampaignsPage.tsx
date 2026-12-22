@@ -91,7 +91,7 @@ export default function ExperienceCampaignsPage() {
                     </div>
                     {c.description && <p className="text-[12px] text-ink-soft mt-2 line-clamp-2">{c.description}</p>}
                     <button type="button" disabled={applied || applying === c.id} onClick={() => void apply(c.id)}
-                      className={`mt-3 w-full py-2 rounded-xl text-[13px] font-medium ${applied ? 'bg-gray-100 dark:bg-white/5 text-ink-soft' : 'bg-brand text-white'}`}>
+                      className={`mt-3 w-full py-2 rounded-xl text-[13px] font-medium ${applied ? 'bg-surface border border-line text-ink-soft' : 'bg-brand text-white'}`}>
                       {applied ? <span className="flex items-center justify-center gap-1"><OkIcon className="w-4 h-4" />응모 완료</span> : applying === c.id ? '응모 중…' : '무료 응모하기'}
                     </button>
                   </div>

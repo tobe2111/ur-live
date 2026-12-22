@@ -70,9 +70,9 @@ export default [
   {
     name: '블로그목록첫화면 — 칩 순서를 바꾼다',
     file: 'src/shared/blog-page.ts',
-    find: '  return [...new Set(posts.flatMap(p => parseBlogTags(p.tags)))]',
-    replace: '  return [...new Set(posts.flatMap(p => parseBlogTags(p.tags)))].sort()',
+    find: '  return (many.length ? many : all).slice(0, BLOG_TAG_MAX).map(([t]) => t)',
+    replace: '  return (many.length ? many : all).slice(0, BLOG_TAG_MAX).map(([t]) => t).sort()',
     test: T,
-    why: '서버와 화면의 칩 순서가 갈리면 마운트 때 칩이 뒤섞여 보인다(화면도 같은 함수를 쓰므로 정렬은 둘 다 바뀐다 — 시험은 처음 나온 순을 고정).',
+    why: '서버와 화면의 칩 순서가 갈리면 마운트 때 칩이 뒤섞여 보인다(화면도 같은 함수를 쓰므로 정렬은 둘 다 바뀐다 — 시험은 글이 많은 순을 고정).',
   },
 ]

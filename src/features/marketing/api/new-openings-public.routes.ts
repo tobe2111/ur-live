@@ -60,9 +60,10 @@ app.get('/', publicCache(300), async (c) => {
     `SELECT ${SIDO_SQL} AS k, COUNT(*) AS n FROM store_prospects WHERE ${base} GROUP BY k ORDER BY n DESC LIMIT 60`)
     .bind(cutoff).all<{ k: string; n: number }>().catch(() => null))?.results || [])
   const names = region ? tokens[region] || [] : []
+  const inSido = names.map(() => '?').join(', ') // d1-bind-ok: 한 시·도의 표기 몇 가지뿐(위 LIMIT 60 이 상한)
   const rows = region && !names.length ? [] : (await DB.prepare(
     `SELECT biz_name, category, uptae, region, addr_road, apv_perm_ymd FROM store_prospects
-     WHERE ${base}${names.length ? ` AND ${SIDO_SQL} IN (${names.map(() => '?').join(', ')})` : ''} ORDER BY apv_perm_ymd DESC, id DESC LIMIT ?`)
+     WHERE ${base}${names.length ? ` AND ${SIDO_SQL} IN (${inSido})` : ''} ORDER BY apv_perm_ymd DESC, id DESC LIMIT ?`)
     .bind(cutoff, ...names, limit).all<Record<string, unknown>>().catch(() => null))?.results || []
   // 공개 리스트 캐시 패턴(브라우저 짧게 / CDN 길게) — 익명 트래픽이 D1 에 닿지 않게.
   c.header('Cache-Control', 'public, max-age=60')
