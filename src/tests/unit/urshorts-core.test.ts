@@ -345,7 +345,7 @@ describe('셀러 입력칸 — 소유권이 전부다', () => {
  * 되돌리려면 PUBLIC_SQL 의 WHERE 에 그 한 줄을 복원하면 된다.
  */
 describe('허락은 기록이지 노출 조건이 아니다', () => {
-  const R = code('src/features/urshorts/api/urshorts.routes.ts')
+  const R = code('src/features/urshorts/api/urshorts.routes.ts') + code('src/features/urshorts/api/urshorts-table.ts') // 표 준비는 2026-12-23 옆 파일로 옮겼다
 
   it('공개 쿼리가 consent 를 요구하지 않는다', () => {
     const sql = R.slice(R.indexOf('const PUBLIC_SQL'), R.indexOf('urshortsRoutes.get'))
