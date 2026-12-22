@@ -17,6 +17,7 @@ import { checkStoreInfluencerPct } from '@/worker/utils/broker-share' // 🎯 20
 import { registerAdminPayoutRoutes } from './marketing/payouts'
 import { registerCollabCodeRoutes } from './marketing/collab-codes'; import { registerTaxIdRoutes } from './marketing/tax-id'; import { registerOverseasPayeeRoutes } from './marketing/overseas' // 🪪 주민번호(간이지급명세서) · 🌍 해외 거주 소개자
 import { resolveCommissionPayoutDay } from '@/shared/commission-payout-day'
+import { notifyDeal } from './marketing/deal-notify' // 🔔 2026-12-22 단계가 바뀌면 상대에게 알린다
 
 // 🛡️ 2026-05-20: Hono `c.get('user'/'seller')` 가 ContextVariableMap 미선언으로 'never' 가 됨.
 //   각 미들웨어 (requireAuth/requireSeller) 가 ctx 에 박는 형태를 Variables 로 명시.
@@ -373,6 +374,7 @@ sellerApp.post('/deals/propose', async (c) => {
        created_at = datetime('now'),
        responded_at = NULL`
   ).bind(sellerId, influencerId, pct, body.ends_at || null, body.message || null, requiresProof, requiresProof ? 'pending' : null).run()
+  await notifyDeal(c.env.DB, 'seller_proposed', { sellerId, influencerId })
   return c.json({ success: true })
 })
 
@@ -390,6 +392,7 @@ influencerApp.post('/deals/:id/submit-proof', async (c) => {
        AND status = 'proposed' AND COALESCE(proof_status,'') IN ('pending','rejected')`
   ).bind(url, dealId, userId).run().catch(() => null)
   if (!r || !r.meta?.changes) return c.json({ success: false, error: '제출 가능한 제안이 없습니다' }, 404)
+  await notifyDeal(c.env.DB, 'proof_submitted', dealId)
   return c.json({ success: true })
 })
 
@@ -423,6 +426,7 @@ sellerApp.post('/deals/:id/approve-proof', async (c) => {
        WHERE id = ? AND seller_id = ? AND requires_content_proof = 1 AND proof_status = 'submitted'`
     ).bind(dealId, sellerId).run().catch(() => null)
     if (!r || !r.meta?.changes) return c.json({ success: false, error: '승인 가능한 제출이 없습니다' }, 404)
+    await notifyDeal(c.env.DB, 'proof_approved', dealId)
     return c.json({ success: true, status: 'active' })
   }
   const r = await c.env.DB.prepare(
@@ -430,6 +434,7 @@ sellerApp.post('/deals/:id/approve-proof', async (c) => {
      WHERE id = ? AND seller_id = ? AND proof_status = 'submitted'`
   ).bind(dealId, sellerId).run().catch(() => null)
   if (!r || !r.meta?.changes) return c.json({ success: false, error: '반려 가능한 제출이 없습니다' }, 404)
+  await notifyDeal(c.env.DB, 'proof_rejected', dealId)
   return c.json({ success: true, status: 'rejected' })
 })
 
@@ -454,7 +459,8 @@ sellerApp.post('/deals/:id/respond', async (c) => {
      WHERE id = ? AND seller_id = ? AND status = 'proposed' AND proposed_by = 'influencer'
        AND COALESCE(requires_content_proof, 0) = 0`
   ).bind(newStatus, dealId, sellerId).run()
-  if (!result.meta?.changes) return c.json({ success: false, error: 'not found or already responded' }, 404)
+  if (!result.meta?.changes) return c.json({ success: false, error: '이미 처리했거나 없는 제안이에요' }, 404)
+  await notifyDeal(c.env.DB, newStatus === 'active' ? 'seller_accepted' : 'seller_rejected', dealId)
   return c.json({ success: true, status: newStatus })
 })
 
@@ -481,6 +487,7 @@ influencerApp.post('/deals/propose', async (c) => {
   if (upsert.meta.changes === 0) {
     return c.json({ success: false, error: '매장의 조건부(콘텐츠 인증) 제안이 진행 중입니다 — 정산 페이지에서 링크를 제출해주세요' }, 409)
   }
+  await notifyDeal(c.env.DB, 'influencer_proposed', { sellerId, influencerId: userId })
   return c.json({ success: true })
 })
 

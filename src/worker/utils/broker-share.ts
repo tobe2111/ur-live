@@ -60,10 +60,10 @@ export function validateBrokerTerms(input: { broker_share_pct?: unknown; influen
     return { ok: false, error: `중개사 몫은 0 ~ ${BROKER_SHARE_PCT_MAX}% 사이여야 해요` }
   }
   if (cap !== null && (!Number.isFinite(cap) || cap < 0 || cap > INFLUENCER_CAP_PCT_MAX)) {
-    return { ok: false, error: `인플루언서 커미션 상한은 0 ~ ${INFLUENCER_CAP_PCT_MAX}% 사이여야 해요` }
+    return { ok: false, error: `소개비 상한은 0 ~ ${INFLUENCER_CAP_PCT_MAX}% 사이여야 해요` }
   }
   if (share + (cap ?? 0) > BROKER_TERMS_SUM_MAX) {
-    return { ok: false, error: `중개사 몫과 인플루언서 상한의 합이 ${BROKER_TERMS_SUM_MAX}% 를 넘을 수 없어요` }
+    return { ok: false, error: `중개사 몫과 소개비 상한의 합이 ${BROKER_TERMS_SUM_MAX}% 를 넘을 수 없어요` }
   }
   return { ok: true, sharePct: Math.round(share * 100) / 100, capPct: cap === null ? null : Math.round(cap * 100) / 100 }
 }
@@ -95,15 +95,15 @@ export function validateInfluencerDealPct(
   const pct = Number(raw)
   const belowMin = opts.allowZero ? pct < 0 : pct <= 0
   if (!Number.isFinite(pct) || belowMin || pct > DEAL_PCT_MAX) {
-    return { ok: false, error: `커미션 % 은 0 ~ ${DEAL_PCT_MAX} 사이여야 해요` }
+    return { ok: false, error: `소개비는 0 ~ ${DEAL_PCT_MAX} 사이여야 해요` }
   }
   const cap = Number(terms.influencerCapPct) > 0 ? Number(terms.influencerCapPct) : null
   if (cap != null && pct > cap) {
-    return { ok: false, error: `이 매장의 인플루언서 커미션 상한은 ${cap}% 예요 — 상한은 매장 요율에서 바꿀 수 있어요` }
+    return { ok: false, error: `이 매장의 소개비 상한은 ${cap}% 예요 — 상한은 매장 요율에서 바꿀 수 있어요` }
   }
   const share = Number(terms.sharePct) > 0 ? Number(terms.sharePct) : 0
   if (share > 0 && pct + share > BROKER_TERMS_SUM_MAX) {
-    return { ok: false, error: `이 매장은 중개사 몫이 ${share}% 라 인플루언서 커미션은 최대 ${influencerPctCeiling(terms)}% 예요` }
+    return { ok: false, error: `이 매장은 중개사 몫이 ${share}% 라 소개비는 최대 ${influencerPctCeiling(terms)}% 예요` }
   }
   return { ok: true, pct: Math.round(pct * 100) / 100 }
 }
