@@ -52,7 +52,7 @@ interface Product {
 
 const CAT_LABELS: Record<string, string> = {
   meal_voucher: '식사',
-  beauty_voucher: '뷰티',
+  beauty_voucher: '미용',
   health_voucher: '헬스',
   pet_voucher: '반려',
   stay_voucher: '숙박',

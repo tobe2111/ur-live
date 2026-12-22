@@ -4920,7 +4920,7 @@
     "finish": "시작하기",
     "saving": "저장 중...",
     "catMealVoucher": "맛집 이용권",
-    "catBeautyVoucher": "뷰티",
+    "catBeautyVoucher": "미용",
     "catHealthVoucher": "헬스·웰니스",
     "catFashion": "패션",
     "catBeautyProduct": "화장품",
@@ -6322,7 +6322,7 @@
     "voucher": {
       "all": "전체",
       "meal": "식사",
-      "beauty": "뷰티·헬스",
+      "beauty": "미용",
       "health": "헬스",
       "pet": "반려",
       "stay": "숙소",

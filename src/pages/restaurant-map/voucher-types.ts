@@ -39,7 +39,7 @@ export const MAP_VOUCHER_DEFS: MapVoucherDef[] = MAP_VOUCHER_LABELS.map((d) => (
 export const MAP_EMPTY_MSG: Record<MapVoucherType, string> = {
   all: '딜을 찾지 못했어요',
   meal_voucher: '맛집을 찾지 못했어요',
-  beauty_voucher: '뷰티·헬스를 찾지 못했어요',
+  beauty_voucher: '미용을 찾지 못했어요',
   stay_voucher: '숙소를 찾지 못했어요',
   home_voucher: '이사·청소 업체를 찾지 못했어요',
   etc_voucher: '해당 딜을 찾지 못했어요',

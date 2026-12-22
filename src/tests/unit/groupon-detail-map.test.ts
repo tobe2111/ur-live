@@ -130,16 +130,15 @@ describe('/map — 지도 위 컨트롤이 왼쪽 리스트 상단으로 (PC)', 
    *   (잘림 방지), 대표가 카카오맵처럼 한 줄을 원했다. 알약으로는 400px 에 7개가 안 들어가므로
    *   모양 자체를 [아이콘 위 · 라벨 아래] 7칸 그리드로 바꿨다. ⇒ **줄바꿈으로 되돌아가면 실패**다.
    */
-  it('패널 칩은 한 줄 7칸 그리드다 (줄바꿈 금지 — 카카오맵식)', () => {
+  it('패널 칩은 한 줄 8칸 그리드다 (줄바꿈 금지 — 카카오맵식)', () => {
     const s = code(TOPBAR)
-    expect(s).toMatch(/panel \? 'grid grid-cols-7/)
+    expect(s).toMatch(/panel \? 'grid grid-cols-8/)
     expect(s).not.toMatch(/panel \? 'flex-wrap'/)
   })
 
   it('좁은 칸에서 긴 라벨이 잘리지 않게 짧은 라벨을 쓴다', () => {
-    // 칸당 ~53px 라 '뷰티·헬스'(5자)는 잘린다. SSOT 에 shortLabel 을 두고 패널에서만 쓴다
-    // (지도 오버레이는 폭이 넓어 긴 라벨 유지 — 카테고리 이름 자체를 줄이는 게 아니다).
-    expect(code('src/pages/restaurant-map/voucher-labels.ts')).toMatch(/shortLabel: '뷰티'/)
+    // 2026-12-22 이름을 홈과 같은 '미용' 으로 맞춰 긴 라벨이 없어졌다 — 남은 라벨이 전부 두 글자인지 본다.
+    for (const m of code('src/pages/restaurant-map/voucher-labels.ts').matchAll(/defaultLabel: '([^']+)'/g)) expect(m[1].length, m[1]).toBeLessThanOrEqual(2)
     expect(code(TOPBAR)).toMatch(/panel && v\.shortLabel \? v\.shortLabel :/)
   })
 

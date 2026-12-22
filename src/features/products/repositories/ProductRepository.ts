@@ -453,7 +453,7 @@ export class ProductRepository {
     //   **부분매칭 + SQL 랭킹**으로 간다. 왜 그게 이 규모에서 이상적인지는 `search-query.ts` 머리말 참조
     //   (요약: 라이브 FTS 는 porter 토크나이저라 단어 *안쪽*을 못 잡고, trigram 으로 바꾸면 2글자
     //    검색어가 통째로 죽으며, FTS 인덱스엔 **매장명이 아예 없다**).
-    const { where, rank, whereParams, rankParams } = buildSearchClause(query, expandSynonyms, 'p')
+    const { where, rank, whereParams, rankParams, strong, strongParams } = buildSearchClause(query, expandSynonyms, 'p')
     if (!where) return []
 
     const params: any[] = []
@@ -488,8 +488,9 @@ export class ProductRepository {
     //   랭킹·매장명까지 2026-09-03 재작성 전체가 라이브에서 한 번도 돈 적이 없다.
     // 🏪 2026-12-22 (대표 "데모는 항상 후순위"): 지금 살 수 있는 입점 매장이 먼저, 견본은 그 뒤. 지도·숙소 목록과 같은 규칙.
     //   종전엔 동네 이름으로 찾으면 입점 매장이 견본 뒤로 밀렸다(전주 5번째 · 숙소 21개 중 21번째).
-    sql += ` ORDER BY (CASE WHEN ${demoSlugSql('p')} THEN 1 ELSE 0 END), _rank DESC, COALESCE(p.sold_count,0) DESC, COALESCE(p.avg_rating,0) DESC, p.id DESC LIMIT ? OFFSET ?`
-    params.push(limit, offset)
+    // 🎯 같은 날 고침: 설명 글에만 걸린 상품은 입점이어도 맨 뒤다('커피' 1등이 커피머신 있는 독채 숙소였다).
+    sql += ` ORDER BY (CASE WHEN NOT ${strong} THEN 2 WHEN ${demoSlugSql('p')} THEN 1 ELSE 0 END), _rank DESC, COALESCE(p.sold_count,0) DESC, COALESCE(p.avg_rating,0) DESC, p.id DESC LIMIT ? OFFSET ?`
+    params.push(...strongParams, limit, offset)
 
     try {
       const result = await this.db.prepare(sql).bind(...params).all<Product>();
