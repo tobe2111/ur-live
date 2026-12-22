@@ -33,6 +33,7 @@ export const GUEST_CLS = {
   walletUse: 'ur-gp-use shrink-0 inline-flex items-center h-8 px-3 rounded-full bg-brand text-white text-[13px] font-medium',
   /** 1 · 2 · 3 단계 — 혜택 목록(아이콘 상자 4줄)을 대신한다. */
   steps: 'mt-5 grid grid-cols-3 divide-x divide-rule border-y border-rule',
+  stepsNote: 'mt-2 text-center text-[12px] text-gray-500 dark:text-gray-400',
   step: 'px-1 py-3 text-center',
   stepNum: 'ur-gp-num block text-[12px] font-medium text-brand-text',
   stepText: 'block mt-1 text-[13px] font-medium leading-snug text-gray-900 dark:text-white',
@@ -79,6 +80,8 @@ export const GUEST_COPY = {
     ],
     use: '사용',
     steps: [['할인가로', '미리 사고'], ['가게에서', 'QR 보여주면 끝'], ['안 쓰면', '100% 자동환불']],
+    /** 자동 환불의 예외 — 환불 정책(`refund-policy-content.ts`)이 말하는 둘. 약속 바로 아래에 붙인다(2026-12-22). */
+    refundNote: '숙소 이용권과 교환권은 자동환불에서 빠져요',
   },
   shop: {
     title: '유어샵',

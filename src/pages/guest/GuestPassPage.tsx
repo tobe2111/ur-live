@@ -80,6 +80,7 @@ export default function GuestPassPage() {
         <p className={GUEST_CLS.sub}>{t('guest.pass.sub', { defaultValue: c.sub })}</p>
         <GuestTicket />
         <GuestSteps steps={steps} />
+        <p className={GUEST_CLS.stepsNote}>{t('guest.pass.refundNote', { defaultValue: c.refundNote })}</p>
       </section>
 
       <section ref={shelfRef} className="mt-8 ur-gp-shelf">
