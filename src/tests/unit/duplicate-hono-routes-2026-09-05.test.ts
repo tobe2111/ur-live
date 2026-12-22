@@ -13,7 +13,8 @@
  */
 import { describe, it, expect } from 'vitest'
 import { execFileSync } from 'node:child_process'
-import { readFileSync, writeFileSync } from 'node:fs'
+import { readFileSync } from 'node:fs'
+import { withRepoCopy } from '../helpers/repo-copy'
 
 const GUARD = 'scripts/check-duplicate-hono-routes.mjs'
 const run = () => {
@@ -33,16 +34,13 @@ describe('서버 라우트 중복 가드', () => {
 
   it('중복을 심으면 **실제로** 빨간불이 된다 (헛도는 가드가 아니다)', () => {
     const F = 'src/features/seller/api/seller-orders.routes.ts'
-    const original = readFileSync(F, 'utf8')
-    try {
-      writeFileSync(F, original + "\nsellerOrdersRoutes.get('/products/:id', async (c) => c.json({ ok: true }));\n")
-      const r = run()
+    withRepoCopy(['src', 'scripts'], (repo) => {
+      expect(repo.run(GUARD, '-s').code, '사본이 원래 빨갛다 — 아래 판정이 무의미해진다').toBe(0)
+      repo.write(F, repo.read(F) + "\nsellerOrdersRoutes.get('/products/:id', async (c) => c.json({ ok: true }));\n")
+      const r = repo.run(GUARD, '-s')
       expect(r.code).toBe(1)
       expect(r.out).toContain('/products/:id')
-    } finally {
-      writeFileSync(F, original)
-    }
-    expect(run().code).toBe(0)   // 복원 확인 — 다음 테스트를 오염시키지 않는다
+    })
   })
 
   it('수신자가 라우터가 아닌 호출은 안 잡는다 (c.get(\'user\') 오탐 방지)', () => {

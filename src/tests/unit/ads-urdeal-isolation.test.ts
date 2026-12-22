@@ -8,10 +8,9 @@
  * 뜨는지**(실행) 둘 다 본다. ②가 없으면 규칙이 주석으로만 남아도 초록불이다.
  */
 import { describe, it, expect } from 'vitest'
-import { readFileSync, writeFileSync, mkdtempSync, copyFileSync } from 'fs'
+import { readFileSync } from 'fs'
 import { execFileSync } from 'child_process'
-import { tmpdir } from 'os'
-import { join } from 'path'
+import { withRepoCopy } from '../helpers/repo-copy'
 
 const GUARD = 'scripts/check-ads-urdeal-isolation.mjs'
 const BASELINE = 'scripts/ads-urdeal-shared-tables.json'
@@ -61,34 +60,24 @@ describe('가드가 실제로 실패할 수 있다 (실행 검증)', () => {
   })
 
   it('🩸 동결 목록에서 한 줄만 빼도 빨간불이 뜬다', () => {
-    const orig = readFileSync(BASELINE, 'utf8')
-    const bak = join(mkdtempSync(join(tmpdir(), 'adsiso-')), 'b.json')
-    copyFileSync(BASELINE, bak)
-    try {
-      const j = JSON.parse(orig) as { tables: string[]; lanes: string[] }
+    withRepoCopy(['src', 'scripts', 'migrations'], (repo) => {
+      const j = JSON.parse(repo.read(BASELINE)) as { tables: string[]; lanes: string[] }
       j.tables = j.tables.filter((t) => t !== 'gov_notices') // 유어딜 DB 에 있는 실제 유어애즈 테이블
-      writeFileSync(BASELINE, JSON.stringify(j, null, 2))
-      const r = runGuard()
+      repo.write(BASELINE, JSON.stringify(j, null, 2))
+      const r = repo.run(GUARD, '-s')
       expect(r.code, '동결에서 뺐는데도 통과했다 = R2 래칫이 헛돈다').not.toBe(0)
       expect(r.out).toContain('gov_notices')
-    } finally {
-      copyFileSync(bak, BASELINE)
-    }
+    })
   })
 
   it('🩸 유어딜 cron 동결 목록을 비우면 빨간불이 뜬다', () => {
-    const orig = readFileSync(BASELINE, 'utf8')
-    const bak = join(mkdtempSync(join(tmpdir(), 'adsiso-')), 'b.json')
-    copyFileSync(BASELINE, bak)
-    try {
-      const j = JSON.parse(orig) as { tables: string[]; lanes: string[] }
+    withRepoCopy(['src', 'scripts', 'migrations'], (repo) => {
+      const j = JSON.parse(repo.read(BASELINE)) as { tables: string[]; lanes: string[] }
       j.lanes = []
-      writeFileSync(BASELINE, JSON.stringify(j, null, 2))
-      const r = runGuard()
+      repo.write(BASELINE, JSON.stringify(j, null, 2))
+      const r = repo.run(GUARD, '-s')
       expect(r.code, 'cron 동결이 비었는데도 통과했다 = R3 이 헛돈다').not.toBe(0)
       expect(r.out).toContain('outreach-email-drain') // 이름 귀속이 맞는지도 함께 본다
-    } finally {
-      copyFileSync(bak, BASELINE)
-    }
+    })
   })
 })

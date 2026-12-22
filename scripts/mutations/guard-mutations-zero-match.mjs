@@ -26,4 +26,12 @@ export default [
     test: TEST,
     why: '반대 방향의 사고 — 너무 넓게 잡으면 정상 사용까지 막아 아무도 이 모드를 안 쓰게 된다.',
   },
+  {
+    name: '[검사기] 다른 문제를 먼저 보고하고 끝나 0건이 또 초록불이 된다',
+    file: RUNNER,
+    find: 'if (ONLY && onlyMatched === 0 && mapOk === 0) {',
+    replace: 'if (!problems.length && ONLY && onlyMatched === 0 && mapOk === 0) {',
+    test: TEST,
+    why: '2026-12-22 — 시험끼리 부딪힌 찰나에 이 구멍으로 판정이 갈려 라이브 배포가 막혔다.',
+  },
 ]
