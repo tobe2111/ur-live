@@ -9,7 +9,8 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
 import { readFileSync } from 'node:fs'
 import { render, screen, fireEvent, cleanup, renderHook } from '@testing-library/react'
-import StartSteps, { useStartStep } from '@/pages/user-profile/seller-section/StartSteps'
+import StartSteps from '@/pages/user-profile/seller-section/StartSteps'
+import { useStartStep } from '@/pages/user-profile/seller-section/start-step-slot'
 import MoneyPath, { moneyReach } from '@/pages/user-profile/seller-section/MoneyPath'
 import AgencyStorePlate from '@/pages/agency-console/AgencyStorePlate'
 import type { StoreSummaryRow } from '@/pages/user-profile/useMyStores'
@@ -43,6 +44,10 @@ describe('① 시작하기 카드', () => {
     expect(renderHook(() => useStartStep(null)).result.current).toBe(2)
     expect(renderHook(() => useStartStep(row({ life_credits: 0 }))).result.current).toBeNull()
     expect(renderHook(() => useStartStep(null)).result.current).toBeNull()
+  })
+  it('카드는 필요한 가게에서만 받는다 — 마이 첫 화면에 싣지 않는다', () => {
+    expect(code('src/pages/user-profile/seller-section/start-step-slot.tsx')).toContain("lazy(() => import('./StartSteps'))")
+    expect(code('src/pages/user-profile/SellerSection.tsx')).not.toMatch(/from '\.\/seller-section\/StartSteps'/)
   })
   it('판 적이 없을 때만 매출·주문·정산 줄을 접는다 — 3단계(팔림)부터는 다 보인다', () => {
     expect(code('src/pages/user-profile/SellerSection.tsx')).toMatch(/const early = startStep === 1 \|\| startStep === 2\s/)

@@ -127,8 +127,8 @@ export default [
   {
     name: '🧲 판정을 SellerSection 이 다시 한다 (시트 봉투가 정적으로 붙는다)',
     file: SECTION,
-    find: "import PendingOrders from './seller-section/PendingOrders'",
-    replace: "import PendingOrders from './seller-section/PendingOrders'\nimport { canOpenInSheet } from './seller-section/tool-pages'",
+    find: "import StoreThumb from './seller-section/StoreThumb'",
+    replace: "import StoreThumb from './seller-section/StoreThumb'\nimport { canOpenInSheet } from './seller-section/tool-pages'",
     test: TEST,
     why:
       '같은 판정이 두 곳에 있으면 반드시 갈린다 — 시트는 "열 수 있다" 고 보고 호출부는 "없다" 고 보는 날이 온다. ' +

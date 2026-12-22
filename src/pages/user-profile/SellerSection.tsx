@@ -28,8 +28,7 @@
 import { Suspense, lazy, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
 import { Link } from 'react-router-dom'
 import { ChevronDown, ChevronRight, Loader2, Search } from 'lucide-react'
-// 🎨 2026-09-28: 판매 도구 여덟 칸의 뜻 아이콘. lucide 로 남긴 넷은 전부 **조작**이다
-//    (펼치기·이동·로딩·검색) — 어느 앱에서나 같은 모양이라 직접 그릴 값이 없다.
+// 🎨 2026-09-28: 판매 도구의 뜻 아이콘. lucide 로 남긴 넷은 전부 **조작**이다(펼치기·이동·로딩·검색).
 import {
   OrdersIcon, WonCoinIcon, TicketStubIcon, ChartIcon,
 } from '@/components/icons/urdeal-icons'
@@ -45,15 +44,14 @@ import { writeReservedHeight } from './seller-reserve'
 import { storeStatusNote, useRecordSellerStatus } from './seller-section/store-status-note'
 import { useSellerWork } from './seller-section/useSellerWork'
 import { useToolDeepLink } from './seller-section/useToolDeepLink' // 🚪 대시보드 깊은 링크 → 시트(2026-10-12)
-import PendingOrders from './seller-section/PendingOrders'; import { leaveAfterClose } from './seller-section/sheet-history'
+import { leaveAfterClose } from './seller-section/sheet-history'
 import StoreThumb from './seller-section/StoreThumb'
-import StartSteps, { useStartStep } from './seller-section/StartSteps' // 🚀 첫 손님 전 할 일 셋(2026-12-23)
+import { StartStepsSlot, useStartStep } from './seller-section/start-step-slot' // 🚀 첫 손님 전 할 일 셋(2026-12-23)
 import StoreNotifButton from './seller-section/StoreNotifications'
 import { useAgencyPresence } from './useAgencyPresence' // 🗂️ 에이전시면 '정산' → '매장 정산'(2026-11-03)
 import TodayRevenueCount from './seller-section/TodayRevenueCount' // 🎬 오늘 매출 0원부터 올라가기 — 숫자 한 칸만 다시 그린다(2026-11-04)
 // 🧾 2026-09-28: 묶음 라벨·줄은 손님 쪽 목록과 **같은 부품**이다(`list-grammar`).
-//   종전엔 이 파일 안에 `GroupLabel`/`ToolRow` 가 따로 있었고, 손님 쪽은 또 다른 문법이라
-//   같은 화면에 목록 문법이 두 벌이었다 — 대표 *"허술해"*(09-28)의 실체 중 하나.
+//   (종전엔 한 화면에 목록 문법이 두 벌 — 대표 *"허술해"* 의 실체 중 하나.)
 import { LIST_PLATE_CLS, ROW_SHELL_CLS, ROW_LABEL_CLS, ListRow as ToolRow } from './list-grammar'
 
 /**
@@ -68,6 +66,7 @@ import { LIST_PLATE_CLS, ROW_SHELL_CLS, ROW_LABEL_CLS, ListRow as ToolRow } from
  * 배경 스피너를 띄우지 않는다(누른 직후 화면이 깜빡이는 것보다 낫다).
  */
 const StoreSwitchSheet = lazy(() => import('./StoreSwitchSheet'))
+const PendingOrders = lazy(() => import('./seller-section/PendingOrders')) // 확인할 주문이 있을 때만
 const PayoutSheet = lazy(() => import('./seller-section/PayoutSheet'))
 const AllToolsSheet = lazy(() => import('./seller-section/AllToolsSheet'))
 const PinSheet = lazy(() => import('./seller-section/PinSheet'))
@@ -350,7 +349,7 @@ export default function SellerSection({ state }: { state: MyStoresState }) {
       <div className="px-4">
       {/* 🚀 2026-12-23 (대표 *"네 곳 다 실제 화면으로"*): 첫 손님 전에는 두 칸 대신 지금 할 일 하나. 매출·주문·정산 줄은 팔린 뒤(3단계)부터. */}
       {startStep ? (
-        <StartSteps key={store?.seller_id} step={startStep} busy={entering} storeName={store?.name ?? ''} shopPath={store ? `/s/${encodeURIComponent(store.username || String(store.seller_id))}` : '/'}
+        <StartStepsSlot key={store?.seller_id} step={startStep} busy={entering} storeName={store?.name ?? ''} shopPath={store ? `/s/${encodeURIComponent(store.username || String(store.seller_id))}` : '/'}
           onCreate={() => openVoucherNew(null)} onScan={() => { void enterSeat('/store/scan') }} />
       ) : (
       <div className="grid grid-cols-2 gap-2">
@@ -478,7 +477,9 @@ export default function SellerSection({ state }: { state: MyStoresState }) {
       {(awaiting ? seatId != null : seated) ? (
         awaiting ? null : (
         <>
+          {work.orders.length > 0 && <Suspense fallback={null}>
           <PendingOrders work={work} onDone={onWorkDone} />
+          </Suspense>}
           {/* 🪑 2026-10-07 — "승인 대기" 와 "못 불러왔다" 는 다른 말이다. 종전엔 둘 다 후자로
               보였고(서버가 401 을 주던 시절엔 아예 셀러 로그인으로 튕겼다), 사장님은 자기가
               뭘 잘못한 줄 안다. 할 일이 **기다리는 것뿐**이라면 그렇게 말해야 한다. */}
