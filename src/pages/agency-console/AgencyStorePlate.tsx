@@ -38,6 +38,7 @@ import { LIST_PLATE_CLS } from '@/pages/user-profile/list-grammar'
 import { STORE_SCAN_PATH, ownPathFor } from '@/lib/seller-deep-link'
 import { enterAgencyStore, isMyAgencySeat } from './agency-api'
 import { AGENCY_PLATE_SCOPE_NOTE, isAgencyScreen, type StoreRow } from './agency-stores-model'
+import AgencyRoleMap, { useRoleMap } from './AgencyRoleMap'
 import AgencyDealsRow from './AgencyDealsRow' // 🤝💰 2026-12-14 소개비를 판 위 자기 줄로
 
 const ToolPageSheet = lazy(() => import('@/pages/user-profile/seller-section/ToolPageSheet'))
@@ -81,6 +82,7 @@ export default function AgencyStorePlate({ store, staffId, initialPath, onOpenSa
   const initialOwn = initialPath ? ownPathFor(initialPath) : null
   const [tool, setTool] = useState<'page' | 'voucherNew' | null>(initialOwn === 'voucherNew' ? 'voucherNew' : initialPath ? 'page' : null)
   const [page, setPage] = useState<{ path: string; title: string } | null>(initialPath && !initialOwn ? { path: initialPath, title: '' } : null)
+  const roles = useRoleMap() // 🤝 우리 일 · 사장님 일(2026-12-23) — 이 기기에서 처음이면 열려 있다
   const today = store.today
   const suspended = store.storeStatus === 'suspended'
   const note = store.storeStatus ? AGENCY_STATUS_NOTE[store.storeStatus] : undefined
@@ -104,6 +106,7 @@ export default function AgencyStorePlate({ store, staffId, initialPath, onOpenSa
 
   return (
     <>
+      {roles.shown && !suspended && <AgencyRoleMap onClose={roles.close} />}
       <div className={LIST_PLATE_CLS}>
         {/* 🤝 오늘 숫자 = **이 에이전시가 맡은 이용권** 몫. 매장 전체 매출이 아니라서 매출 분석(매장 전체)으로 보내지 않는다. */}
         <div className="border-b border-rule px-4 pt-4 pb-4 lg:px-5 lg:py-5">
@@ -150,9 +153,10 @@ export default function AgencyStorePlate({ store, staffId, initialPath, onOpenSa
           </button>
         )}
         {!suspended && <AgencyDealsRow sellerId={store.sellerId} storeName={store.name} />}
-        <p className="mt-3 px-1 text-[12px] leading-[1.55] text-gray-500 dark:text-gray-400">
-          {AGENCY_PLATE_SCOPE_NOTE}
-        </p>
+        <button type="button" disabled={suspended} onClick={roles.open} className="mt-2 flex min-h-[44px] w-full items-center justify-between gap-2 px-1 text-left text-[12px] leading-[1.55] text-gray-500 dark:text-gray-400">
+          <span>{AGENCY_PLATE_SCOPE_NOTE}</span>
+          <span className="shrink-0 font-medium text-brand-text">역할 보기</span>
+        </button>
         </div>
       </div>
 

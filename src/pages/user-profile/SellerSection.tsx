@@ -47,6 +47,7 @@ import { useSellerWork } from './seller-section/useSellerWork'
 import { useToolDeepLink } from './seller-section/useToolDeepLink' // 🚪 대시보드 깊은 링크 → 시트(2026-10-12)
 import PendingOrders from './seller-section/PendingOrders'; import { leaveAfterClose } from './seller-section/sheet-history'
 import StoreThumb from './seller-section/StoreThumb'
+import StartSteps, { useStartStep } from './seller-section/StartSteps' // 🚀 첫 손님 전 할 일 셋(2026-12-23)
 import StoreNotifButton from './seller-section/StoreNotifications'
 import { useAgencyPresence } from './useAgencyPresence' // 🗂️ 에이전시면 '정산' → '매장 정산'(2026-11-03)
 import TodayRevenueCount from './seller-section/TodayRevenueCount' // 🎬 오늘 매출 0원부터 올라가기 — 숫자 한 칸만 다시 그린다(2026-11-04)
@@ -99,8 +100,6 @@ const COVERED_BY_SHEET: Record<string, Tool> = {
   '/seller/settlements': 'payout',
   '/seller/group-buy': 'myVouchers', '/seller/orders': 'myOrders', '/seller/analytics': 'myAnalytics', // 🧾 2026-11-03
 }
-
-/** 묶음 한 줄 — 전부 같은 모양이어야 무엇이 있는지 한눈에 읽힌다. */
 
 /** ⚠️ 좌석은 **페이지가 한 번만** 묻고 내려 준다 — 여기서 또 부르면 같은 화면에 두 개의 진실이 생긴다. */
 export default function SellerSection({ state }: { state: MyStoresState }) {
@@ -257,6 +256,8 @@ export default function SellerSection({ state }: { state: MyStoresState }) {
 
   useToolDeepLink({ ready: !loading && store != null, seated, open: (p, own) => { if (own === 'voucherNew') { openVoucherNew(null); return } void openPage(p, '') } })
 
+  const startStep = useStartStep(store) // 🚀 첫 손님 전이면 1~3, 아니면 null(원래 화면)
+
   // 좌석 0곳(= 셀러가 아님) · 실패 → 아무것도 그리지 않는다.
   //   실패를 0 으로 그리면 "오늘 매출 0원" 이라는 거짓말이 된다(머니 표면 룰).
   if (failed) return null
@@ -291,6 +292,7 @@ export default function SellerSection({ state }: { state: MyStoresState }) {
   /** 모르는 값의 자리. 글자는 있고 안 보인다 — 높이가 진짜와 같아진다. */
   const blank = (v: string) => (awaiting ? <span className="invisible">{v}</span> : v)
 
+  const early = startStep === 1 || startStep === 2 // 아직 판 적이 없다 — 매출·주문·정산이 말할 것이 없다
   const note = storeStatusNote(store?.status, store?.cert_status)
 
   return (
@@ -299,15 +301,8 @@ export default function SellerSection({ state }: { state: MyStoresState }) {
       aria-busy={awaiting || undefined}
       className={`ur-content-medium lg:px-5 pt-4 ur-pc-card${awaiting ? ' pointer-events-none' : ''}`}
     >
-      {/* 🔵 2026-09-29 (대표 확정 **안 C**) — **구역 띠를 걷었다.**
-          09-28 의 띠(`w-[3px] bg-brand`)는 *"제목이 붙은 구역이 파는 쪽"* 이라는 이름 E 규칙을 구역
-          전체로 늘린 표시였다. 안 C 는 **모든 구역**에 24px 제목을 주므로 그 규칙이 성립하지 않고,
-          표시자는 **판**(흰 카드 + 파란 사용처리 줄)이 맡는다.
-          그리고 표면 규칙 ②(*"강조색 하나, 자리 셋"*)로도 띠를 남길 수 없다 — 이 구역의 파란 자리는
-          이미 셋이다(사용처리 면 · 확인 대기 숫자 · 받을 돈). 띠가 넷째가 된다.
-          ⚠️ 되살린다면 PC 는 **음수 오프셋**이어야 한다(`lg:-left-3`) — 마이 PC 칸은
-             `.ur-account-pane .ur-content-medium` 이 좌우 패딩을 0 으로 지워서, 양수면 띠가
-             카드 **안쪽**을 세로로 관통한다(2026-09-28 에 하네스로 실측해 고친 결함이다). */}
+      {/* 🔵 2026-09-29 (안 C) 구역 띠(`w-[3px] bg-brand`)를 걷었다 — 표시자는 판이 맡는다(강조색 자리는 셋뿐).
+          ⚠️ 되살린다면 PC 는 음수 오프셋(`lg:-left-3`)이어야 한다 — 양수면 띠가 카드 안쪽을 세로로 관통한다(2026-09-28 실측). */}
       {/* 🏪 2026-10-31 (대표 확정 9번 **B안** — *"B로 해줘. 매장이 여러개라면?"* → 시안 확인 *"그래 그대로 해줘"*):
           구역 머리가 '내 가게' 제목 → **가게 머리줄** [사진 · 이름 ⌄ / 판매 중 N개 · 매장 N곳 · 가게 보기 ›].
           판·구분선을 걷은 화면에서 *"여기가 파는 쪽"* 을 말하는 표시자가 이 줄이다(누구 가게인지가 먼저 보인다).
@@ -344,15 +339,7 @@ export default function SellerSection({ state }: { state: MyStoresState }) {
         )}
       </div>
 
-      {/* 🔵 2026-09-29 (대표 확정 **안 C**) — 판매 구역이 **판 하나**가 됐다.
-          종전엔 [오늘 카드] [파란 사용처리 버튼] [매일 판] [가끔 판] [전체 도구 판] 으로 흰 판이 넷,
-          그 사이 여백이 세 번이었다. 폰 한 화면(844px)에 판매 도구 3줄이 들어가고 손님 메뉴는
-          **0줄**이었다(실측 `out/visual/my-firstscreen.png`).
-          ⇒ 오늘 머리 + 파란 줄 + 도구 여덟 줄을 **한 판**에 담는다. 같은 화면에 판매 5줄 + 손님 3줄이
-            들어오고, 그 판이 곧 *"여기가 파는 쪽"* 이라는 표시자다(종전엔 25px 제목이 하던 일 —
-            안 C 는 모든 구역에 제목을 주므로 제목이 그 일을 못 한다).
-          ⚠️ **PC 도 같은 판이다.** 09-28 의 `lg:flex` [오늘 | 사용처리] 가로 배치를 걷었다 —
-             안 C 의 PC 시안이 세로로 쌓고, "오늘이 머리" 라는 그 결정의 내용은 그대로 지켜진다. */}
+      {/* 🔵 2026-09-29 (안 C) 판매 구역은 **판 하나**다(종전 흰 판 넷 — 폰 한 화면에 손님 메뉴가 0줄이었다). PC 도 같은 판이다. */}
       {/* 🎟️ 2026-10-25 (대표 확정 **안 G** — *"안 G로 하고, 이용권 등록 및 관리로 명칭 바꾸면 되잖아"*):
           **매일 누르는 둘은 판 밖 위에 나란히 두 칸**, 나머지는 위쪽(내 딜 · 이용권 · 쿠폰)과 **같은 목록 판**.
           종전엔 한 판 안에 [28px 오늘 숫자] [옅은 블루 QR 티켓] [진한 블루 줄] [줄 셋] 으로 모양이 넷,
@@ -361,6 +348,11 @@ export default function SellerSection({ state }: { state: MyStoresState }) {
              등록은 **흰 칸**이다(파란 면은 이 구역에 하나뿐). */}
       {/* 🧱 두 칸과 판은 위쪽 판(내 딜 · 이용권 · 쿠폰)과 같은 16px 바깥 여백 안에 선다 — 렌더로 보니 화면 끝까지 붙어 있었다. */}
       <div className="px-4">
+      {/* 🚀 2026-12-23 (대표 *"네 곳 다 실제 화면으로"*): 첫 손님 전에는 두 칸 대신 지금 할 일 하나. 매출·주문·정산 줄은 팔린 뒤(3단계)부터. */}
+      {startStep ? (
+        <StartSteps key={store?.seller_id} step={startStep} busy={entering} storeName={store?.name ?? ''} shopPath={store ? `/s/${encodeURIComponent(store.username || String(store.seller_id))}` : '/'}
+          onCreate={() => openVoucherNew(null)} onScan={() => { void enterSeat('/store/scan') }} />
+      ) : (
       <div className="grid grid-cols-2 gap-2">
         <button
           type="button"
@@ -397,10 +389,15 @@ export default function SellerSection({ state }: { state: MyStoresState }) {
           </span>
         </button>
       </div>
+      )}
 
       <div className="mt-3">
       <div className={LIST_PLATE_CLS}>
+        {startStep !== null && startStep > 1 && (
+          <ToolRow icon={<TicketStubIcon className="w-[18px] h-[18px]" aria-hidden="true" />} label="이용권 등록·관리" busy={entering} onClick={() => openPage('/seller/group-buy', '이용권')} />
+        )}
         {/* 🔢 오늘 = 매출 분석의 입구(2026-09-30 결정 승계). 큰 숫자 카드 → 줄의 오른쪽 값. 숫자가 0 이면 회색. */}
+        {!early && (
         <button
           type="button"
           disabled={entering}
@@ -417,6 +414,7 @@ export default function SellerSection({ state }: { state: MyStoresState }) {
           </span>
           <ChevronRight className="w-4 h-4 shrink-0 text-gray-400" aria-hidden="true" />
         </button>
+        )}
         {note && (
           <p className="text-[13px] leading-[1.55] text-gray-500 dark:text-gray-400 px-4 py-3 border-b border-rule">
             {note}
@@ -428,6 +426,7 @@ export default function SellerSection({ state }: { state: MyStoresState }) {
         ) : (
           <StoreNotifButton variant="row" currentSellerId={store.seller_id} onOpenPage={(p) => { void openPage(p, '') }} />
         )}
+        {!early && (<>
         <ToolRow
           icon={<OrdersIcon className="w-[18px] h-[18px]" aria-hidden="true" />}
           label="주문"
@@ -442,6 +441,7 @@ export default function SellerSection({ state }: { state: MyStoresState }) {
           busy={entering}
           onClick={() => openTool('payout')}
         />
+        </>)}
         {/* 🧹 바로가기는 **하루에 몇 번 여는가**로 남긴다(2026-09-30 ⑥). 나머지는 `전체 도구` 가 같은 시트로 연다. */}
         <ToolRow
           icon={<Search className="w-[18px] h-[18px]" aria-hidden="true" />}
@@ -499,7 +499,7 @@ export default function SellerSection({ state }: { state: MyStoresState }) {
           )}
         </>
         )
-      ) : (
+      ) : early ? null : (
         <button
           type="button"
           disabled={entering}
@@ -591,8 +591,7 @@ export default function SellerSection({ state }: { state: MyStoresState }) {
           페이지가 `stores.length` 로 따로 판정해 선을 그리면 **위에 아무것도 없는 선**이 뜨는 날이 온다
           (판정이 두 곳이면 갈린다 — 이 레포가 반복해 당한 클래스). 같은 렌더에 붙여 두면 갈릴 수가 없다.
           🖥️ 2026-09-28 `lg:hidden`: PC 는 09-28 부터 **두 열**이라 손님 쪽이 아래가 아니라 **옆**에 있다.
-             그 화면에서 이 선은 아무것도 가르지 않고 판매 열 끝에 뜬 유리선으로 보였다(하네스 실측).
-             선을 **지우지는 않는다** — 세로로 흐르는 폰에서는 이 선이 이름 E 의 경계 그 자체다. */}
+             그 화면에서 이 선은 아무것도 가르지 않고 판매 열 끝에 뜬 유리선으로 보였다(하네스 실측). */}
       {/* 🔵 2026-09-29 (안 C): 구역 경계선을 걷었다 — 아래 구역이 **자기 24px 제목**으로 시작하므로
           선이 할 일이 없다(09-28 에는 손님 구역에 제목이 없어서 선이 그 경계를 대신했다). */}
     </div>

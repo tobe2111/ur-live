@@ -1,0 +1,175 @@
+<title>사장님·에이전시 화면 시안</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="claude:search" content="사장님과 에이전시가 쓰는 화면을 덜 헷갈리게 바꾸는 움직이는 시안 네 장입니다. 처음 할 일 3단계, 돈이 들어오는 길, 판매액이 나뉘는 막대, 에이전시와 사장님의 역할 나누기를 폰 화면 모양으로 보여 줍니다. 다시 보기를 누르면 움직임이 처음부터 재생됩니다. 디자인 시안, 모션 목업, UI prototype.">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#E4EDFD,#0C1322);--ink:light-dark(#141821,#F4F6FA);--soft:light-dark(#4F5B70,#A9B4C8);--card:light-dark(#fff,#1D1F29);--page:light-dark(#F8F7FC,#11141C);--rule:light-dark(#E6E8EE,#2C303C);--mute:light-dark(#DCE1EA,#343947);--brand:#1C69EF;--btext:light-dark(#1C69EF,#6BA1F9);--tint:light-dark(#E8F0FE,#1B2B4A)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 'Noto Sans KR',system-ui,sans-serif;overflow-x:clip;word-break:keep-all}
+.band{padding-block:clamp(28px,4vw,56px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.in{max-width:1080px;margin:0 auto}
+h1{font-size:clamp(30px,5vw,46px);line-height:1.15;font-weight:700;margin:0 0 12px;letter-spacing:-.02em;text-wrap:balance}
+h2{font-size:24px;line-height:1.3;font-weight:700;margin:0 0 8px;letter-spacing:-.01em}
+p{margin:0}.lead{max-width:36em;color:var(--soft)}
+.scene{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,390px);gap:clamp(24px,5vw,72px);align-items:center;padding-block:clamp(28px,4vw,48px)}
+.scene+.scene{border-top:1px solid light-dark(#C9D8F3,#22304B)}
+.why{color:var(--soft);max-width:30em}.why b{color:var(--ink);font-weight:600}
+dl{margin:20px 0 0;max-width:30em}dt{font-size:13px;color:var(--soft)}dd{margin:0 0 12px}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;min-height:44px}
+button:focus-visible{outline:3px solid var(--brand);outline-offset:2px}
+.again{margin-top:8px;padding:0 18px;border-radius:12px;background:var(--brand);color:#fff;font-weight:600;font-size:15px}
+.ph{background:var(--page);border-radius:34px;padding:18px 16px 24px;box-shadow:0 0 0 8px light-dark(#1B2130,#05070C),0 24px 48px -18px rgba(20,40,90,.45);width:100%}
+.top{display:flex;align-items:center;gap:10px;height:40px;font-weight:600;font-size:16px;margin-bottom:12px}
+.top svg{width:20px}
+.c{background:var(--card);border-radius:20px;padding:18px}
+.s{font-size:13px;color:var(--soft);line-height:1.5}.n{font-variant-numeric:tabular-nums}
+.big{font-size:28px;font-weight:700;line-height:1.2}
+/* 1 steps */
+.pic{height:150px;margin:14px 0 16px;border-radius:16px;background:var(--tint);position:relative;overflow:hidden}
+.pic svg{position:absolute;inset:0;width:100%;height:100%}
+.bar{height:6px;border-radius:9px;background:var(--mute);margin:10px 0 0;overflow:hidden}.bar i{display:block;height:100%;width:100%;background:var(--brand);border-radius:9px;transform-origin:left;transform:scaleX(var(--p,.05));transition:transform .5s cubic-bezier(.2,.8,.2,1)}
+.tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.tabs button{border-radius:12px;font-size:13px;font-weight:500;padding:8px 4px;color:var(--soft);background:transparent;line-height:1.35}
+.tabs button[aria-pressed=true]{background:var(--tint);color:var(--btext);font-weight:600}
+.go{display:block;width:100%;height:48px;border-radius:14px;background:var(--brand);color:#fff;font-weight:600;font-size:15px;margin-top:14px}
+/* 2 track */
+.track{position:relative;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin:22px 0 4px;text-align:center}
+.track::before,.track::after{content:"";position:absolute;top:13px;left:12.5%;height:4px;border-radius:4px;width:75%;background:var(--mute)}
+.track::after{background:var(--brand);transform-origin:left;transform:scaleX(1)}
+.st{position:relative;z-index:1;font-size:13px;font-weight:600}.st i{display:grid;place-items:center;width:30px;height:30px;margin:0 auto 8px;border-radius:50%;background:var(--brand);box-shadow:0 0 0 4px var(--card)}
+.st i svg{width:16px;stroke:#fff;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.st small{display:block;font-weight:400;font-size:12px;color:var(--soft)}
+.rowl{display:flex;justify-content:space-between;gap:12px;align-items:baseline;padding:13px 0;border-top:1px solid var(--rule)}.rowl b{font-weight:700;white-space:nowrap}
+/* 3 split */
+.seg{display:grid;grid-template-columns:1fr 1fr;background:var(--page);border-radius:12px;padding:4px;margin:14px 0 18px}.seg button{border-radius:9px;font-size:13px;font-weight:600;color:var(--soft);min-height:44px}.seg button[aria-pressed=true]{background:var(--brand);color:#fff}
+.money{display:flex;gap:3px;height:64px}.money i{display:block;height:100%;border-radius:8px;flex:var(--w) 1 0;transition:flex-grow .55s cubic-bezier(.2,.8,.2,1),opacity .3s}
+.k{display:flex;align-items:center;gap:10px;padding:12px 0;border-top:1px solid var(--rule);font-size:15px}.k i{width:12px;height:12px;border-radius:4px;flex:none}.k span{flex:1}.k small{display:block;font-size:12px;color:var(--soft)}.k b{font-weight:700;white-space:nowrap}
+.k.me{font-weight:700}
+.keys{margin-top:14px}
+/* 4 roles */
+.lanes{position:relative;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.lane{background:var(--card);border-radius:18px;padding:16px 14px}
+.lane h3{font-size:15px;font-weight:600;margin:0 0 10px}
+.lane.me{background:var(--brand);color:#fff}
+.lane li{list-style:none;font-size:14px;padding:9px 0;border-top:1px solid var(--rule)}.lane.me li{border-color:rgba(255,255,255,.25)}.lane ul{margin:0;padding:0}
+.flow{position:relative;margin-top:12px;height:128px;border-radius:18px;background:var(--card);overflow:hidden}
+.flow svg{width:100%;height:100%}
+svg text{font-family:inherit}
+/* motion: plays once, final state is the resting state */
+@media(prefers-reduced-motion:no-preference){
+.play .drop{animation:drop .6s cubic-bezier(.2,.9,.3,1.2) both .15s}
+.play .fade{animation:fade .4s both .65s}
+.play .fly{animation:fly .9s cubic-bezier(.3,.7,.2,1) both .15s}
+.play .scan{animation:scan 1.2s ease-in-out both .15s}
+.play .ok{animation:pop .4s cubic-bezier(.2,.9,.3,1.4) both 1.2s}
+.play .track::after{animation:grow 1.8s cubic-bezier(.5,0,.2,1) both .2s}
+.play .st i{animation:pop .35s cubic-bezier(.2,.9,.3,1.4) both;animation-delay:calc(.2s + var(--i)*.55s)}
+.play .rowl{animation:fade .4s both;animation-delay:calc(1.5s + var(--i)*.15s)}
+.play .money i{animation:cut .5s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(.15s + var(--i)*.2s)}
+.play .k{animation:fade .35s both;animation-delay:calc(.35s + var(--i)*.2s)}
+.play .tick{animation:trip 2.6s cubic-bezier(.5,0,.3,1) both .3s}
+.play .p2{animation:fade .3s both 1.5s}.play .p3{animation:fade .3s both 2.7s}
+}
+@keyframes drop{from{transform:translateY(-90px) rotate(-8deg);opacity:0}}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}}
+@keyframes fly{from{transform:translate(-120px,26px) scale(.6);opacity:0}}
+@keyframes scan{0%{transform:translateY(-34px)}50%{transform:translateY(34px)}100%{transform:translateY(0)}}
+@keyframes pop{from{transform:scale(0);opacity:0}}
+@keyframes grow{from{transform:scaleX(0)}}
+@keyframes cut{from{transform:translateY(-14px);opacity:0}}
+@keyframes trip{0%{transform:translateX(-216px)}35%,50%{transform:translateX(-108px)}100%{transform:translateX(0)}}
+@media(max-width:760px){.scene{grid-template-columns:minmax(0,1fr)}.ph{max-width:390px;margin-inline:auto}}
+</style>
+
+<header class="band" style="padding-bottom:0"><div class="in">
+<h1>사장님과 에이전시가 헷갈리던 네 곳, 그림으로 답하기</h1>
+<p class="lead">글로 설명하던 자리를 한 번 움직이고 멈추는 그림으로 바꿨어요. 금액과 가게 이름은 예시예요.</p>
+</div></header>
+
+<main class="band" style="padding-top:12px"><div class="in">
+
+<section class="scene"><div>
+<h2>처음 들어온 사장님: 뭐부터 하지?</h2>
+<p class="why">지금은 이용권이 하나도 없어도 매출 0원, 주문, 정산이 먼저 보여요. <b>첫 손님을 받기 전까지는 할 일 세 가지만</b> 보여 줘요.</p>
+<dl><dt>언제 사라지나</dt><dd>첫 손님 이용권을 사용처리하면 지금의 매출 화면으로 바뀌어요.</dd></dl>
+<button class="again" data-for="s1">움직임 다시 보기</button></div>
+<div class="ph play" id="s1"><div class="top">온기식당</div>
+<div class="c"><div style="display:flex;justify-content:space-between;align-items:baseline"><b style="font-size:20px;font-weight:600">시작하기</b><span class="s n" id="cnt">1 / 3</span></div>
+<div class="bar"><i id="pbar"></i></div>
+<div class="pic" id="pic"></div>
+<b id="st" style="font-size:16px;font-weight:600"></b><p class="s" id="sd"></p>
+<button class="go" id="sb"></button>
+<div class="tabs" id="tabs" style="margin-top:14px"></div></div></div>
+</section>
+
+<section class="scene"><div>
+<h2>사장님 정산: 내 돈이 지금 어디 있지?</h2>
+<p class="why">긴 설명 글과 '송금 대기' 같은 말 대신 <b>돈이 지나가는 길</b>을 보여 주고, 단계마다 얼마가 있는지 적어요.</p>
+<dl><dt>규칙은 그대로</dt><dd>사용한 다음 주 목요일, 늦어도 그다음 주 목요일에 입금돼요.</dd></dl>
+<button class="again" data-for="s2">움직임 다시 보기</button></div>
+<div class="ph play" id="s2"><div class="top"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M15 5l-7 7 7 7"/></svg>정산</div>
+<div class="c"><p class="s">12월 24일 (목)에 들어와요</p><p class="big n">178,000<span style="font-size:15px">원</span></p>
+<div class="track">
+<div class="st" style="--i:0"><i><svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="12" rx="2"/><path d="M3 10h18"/></svg></i>결제<small>손님</small></div>
+<div class="st" style="--i:1"><i><svg viewBox="0 0 24 24"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg></i>사용<small>QR 찍기</small></div>
+<div class="st" style="--i:2"><i><svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg></i>모으기<small>월요일</small></div>
+<div class="st" style="--i:3"><i><svg viewBox="0 0 24 24"><path d="M4 10l8-6 8 6M6 10v8M12 10v8M18 10v8M4 20h16"/></svg></i>입금<small>목요일</small></div></div>
+<div style="margin-top:16px"><div class="rowl" style="--i:0"><span>아직 안 쓴 이용권<span class="s" style="display:block">손님이 쓰면 넘어와요</span></span><b class="n">89,000원</b></div>
+<div class="rowl" style="--i:1"><span>이번 목요일 입금</span><b class="n" style="color:var(--btext)">178,000원</b></div>
+<div class="rowl" style="--i:2"><span>지금까지 받은 돈</span><b class="n">1,246,000원</b></div></div></div></div>
+</section>
+
+<section class="scene"><div>
+<h2>에이전시 수익: 팔리면 누가 얼마 받지?</h2>
+<p class="why">숫자 표 대신 <b>만 원이 네 조각으로 나뉘는 막대</b>예요. 인플루언서 링크로 팔린 경우와 아닌 경우를 눌러서 비교해요.</p>
+<dl><dt>예시 조건</dt><dd>에이전시 수수료 5%, 소개비까지 합쳐 최대 15%로 정한 매장이에요.</dd></dl>
+<button class="again" data-for="s3">움직임 다시 보기</button></div>
+<div class="ph play" id="s3"><div class="top"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M15 5l-7 7 7 7"/></svg>수익</div>
+<div class="c"><p class="s">이용권 하나가 팔리면</p><p class="big n">10,000<span style="font-size:15px">원</span></p>
+<div class="seg"><button id="l1" aria-pressed="true">인플루언서 링크로</button><button id="l0" aria-pressed="false">링크 없이</button></div>
+<div class="money" id="money" aria-hidden="true"></div><div class="keys" id="keys"></div></div></div>
+</section>
+
+<section class="scene"><div>
+<h2>에이전시 매장 화면: 이건 누가 하는 일이지?</h2>
+<p class="why">지금은 "주문·정산·사용처리는 사장님 화면에서 해요"라는 작은 글 한 줄뿐이에요. <b>우리 일과 사장님 일을 나란히</b> 놓고, 이용권 한 장이 넘어가는 순서를 보여 줘요.</p>
+<dl><dt>어디에 나오나</dt><dd>매장을 처음 맡은 날 한 번. 그 뒤엔 매장 이름 옆 '역할 보기'로 다시 열어요.</dd></dl>
+<button class="again" data-for="s4">움직임 다시 보기</button></div>
+<div class="ph play" id="s4"><div class="top">온기식당</div>
+<div class="lanes"><div class="lane me"><h3>우리가 해요</h3><ul><li>이용권 등록</li><li>판매 내역 보기</li><li>소개비 정하기</li></ul></div>
+<div class="lane"><h3>사장님이 해요</h3><ul><li>손님 QR 찍기</li><li>주문과 환불</li><li>정산 계좌</li></ul></div></div>
+<div class="flow"><svg viewBox="0 0 340 128" role="img" aria-label="우리가 이용권을 올리면 손님이 사고, 사장님이 QR을 찍어요">
+<path d="M62 46H278" stroke="var(--mute)" stroke-width="4" stroke-linecap="round"/>
+<g fill="var(--mute)"><circle cx="62" cy="46" r="7"/><circle cx="170" cy="46" r="7"/><circle cx="278" cy="46" r="7"/></g>
+<g class="tick"><path d="M252 30h52a4 4 0 0 1 4 4v7a5 5 0 0 0 0 10v7a4 4 0 0 1-4 4h-52a4 4 0 0 1-4-4v-7a5 5 0 0 0 0-10v-7a4 4 0 0 1 4-4z" fill="var(--brand)"/><path d="M290 34v24" stroke="#fff" stroke-width="2" stroke-dasharray="3 4"/><path d="M258 42h20M258 50h13" stroke="#fff" stroke-width="3" stroke-linecap="round"/></g>
+<g font-size="13" font-weight="600" text-anchor="middle" fill="var(--ink)"><text x="62" y="92">우리가 등록</text><text class="p2" x="170" y="92">손님이 구매</text><text class="p3" x="278" y="92">사장님이 QR</text></g>
+<g font-size="12" text-anchor="middle" fill="var(--soft)"><text x="62" y="111">사진, 가격</text><text class="p2" x="170" y="111">바로 결제</text><text class="p3" x="278" y="111">정산 시작</text></g>
+</svg></div></div>
+</section>
+</div></main>
+
+<script>{
+const $=s=>document.querySelector(s);
+const ticket=(x,y,c='drop')=>`<g class="${c}"><g transform="translate(${x} ${y})"><path d="M4 0h112a6 6 0 0 1 6 6v16a9 9 0 0 0 0 18v16a6 6 0 0 1-6 6H4a6 6 0 0 1-6-6V40a9 9 0 0 0 0-18V6a6 6 0 0 1 6-6z" fill="#fff"/><path d="M86 6v50" stroke="#C9D8F3" stroke-width="2" stroke-dasharray="4 5"/><rect x="14" y="14" width="46" height="8" rx="4" fill="#141821"/><rect x="14" y="30" width="32" height="6" rx="3" fill="#B9C3D6"/><rect x="14" y="42" width="54" height="8" rx="4" fill="#1C69EF"/></g></g>`;
+const shop=`<path d="M0 122h326v28H0z" fill="#1C69EF" opacity=".14"/><rect x="88" y="104" width="150" height="26" rx="6" fill="#1C69EF"/><path d="M88 110h150" stroke="#0F4DB8" stroke-width="5"/>`;
+const phone=(x,inner)=>`<rect x="${x}" y="14" width="78" height="150" rx="14" fill="#141821"/><rect x="${x+5}" y="19" width="68" height="150" rx="10" fill="#fff"/>${inner}`;
+const qr=(x,y)=>{let o='';for(let i=0;i<49;i++){const a=i%7,b=i/7|0,corner=(a<3&&b<3)||(a>3&&b<3)||(a<3&&b>3);if(corner?!((a%4==1)&&(b%4==1)):(i*7%5<2))o+=`<rect x="${x+a*8}" y="${y+b*8}" width="8" height="8"/>`}return `<g fill="#141821">${o}</g>`};
+const S=[
+['이용권 올리기','사진, 이름, 가격만 넣으면 돼요','이용권 올리기',`${shop}${ticket(103,38)}`],
+['손님에게 링크 보내기','카톡이나 인스타에 붙여 넣으면 바로 살 수 있어요','링크 복사',phone(38,`<rect x="50" y="34" width="44" height="8" rx="4" fill="#B9C3D6"/><rect x="50" y="50" width="54" height="20" rx="6" fill="#1C69EF"/>`)+phone(210,`<rect x="222" y="34" width="36" height="8" rx="4" fill="#B9C3D6"/>`)+`<path d="M126 92q42-36 78-24" fill="none" stroke="#1C69EF" stroke-width="3" stroke-dasharray="2 8" stroke-linecap="round"/><g class="fly"><rect x="221" y="54" width="56" height="58" rx="8" fill="#FEE500"/><rect x="227" y="60" width="44" height="26" rx="5" fill="#1C69EF"/><rect x="227" y="93" width="34" height="6" rx="3" fill="#141821"/></g>`],
+['손님 QR 찍기','손님이 보여 주는 QR을 찍으면 끝. 돈은 자동으로 들어와요','사용처리 열기',`<rect x="113" y="20" width="100" height="110" rx="14" fill="#fff"/>${qr(135,47)}<path d="M100 40V24a12 12 0 0 1 12-12h16M198 12h16a12 12 0 0 1 12 12v16M226 110v16a12 12 0 0 1-12 12h-16M128 138h-16a12 12 0 0 1-12-12v-16" fill="none" stroke="#1C69EF" stroke-width="5" stroke-linecap="round"/><rect class="scan" x="106" y="73" width="114" height="4" rx="2" fill="#1C69EF"/><g class="ok" style="transform-origin:248px 112px"><circle cx="248" cy="112" r="20" fill="#1C69EF"/><path d="M239 112l7 7 12-13" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></g>`]];
+const replay=el=>{el.classList.remove('play');void el.offsetWidth;el.classList.add('play')};
+const step=i=>{const s=S[i];$('#st').textContent=s[0];$('#sd').textContent=s[1];$('#sb').textContent=s[2];$('#cnt').textContent=(i+1)+' / 3';$('#pbar').style.setProperty('--p',(i+1)/3);$('#pic').innerHTML=`<svg viewBox="0 0 326 150" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${s[3]}</svg>`;[...$('#tabs').children].forEach((b,k)=>b.setAttribute('aria-pressed',k===i));replay($('#s1'));cur=i};
+let cur=0;
+$('#tabs').innerHTML=['올리기','보내기','찍기'].map(t=>`<button>${t}</button>`).join('');
+[...$('#tabs').children].forEach((b,i)=>b.onclick=()=>step(i));$('#sb').onclick=()=>step((cur+1)%3);
+const C=[['사장님','#8FA3C4',8000,9000],['인플루언서','#F5A524',1000,0],['우리 에이전시','#1C69EF',500,500],['유어딜','#46536B',500,500]],N=['','링크로 팔린 건에만','맡은 이용권이 팔릴 때마다','카드 수수료 포함, 부가세 별도'];
+$('#money').innerHTML=C.map((c,i)=>`<i style="background:${c[1]};--i:${i}"></i>`).join('');
+$('#keys').innerHTML=C.map((c,i)=>`<div class="k${i===2?' me':''}" style="--i:${i}"><i style="background:${c[1]}"></i><span>${c[0]}${N[i]?`<small>${N[i]}</small>`:''}</span><b class="n"></b></div>`).join('');
+const split=k=>{C.forEach((c,i)=>{const v=c[2+k];$('#money').children[i].style.setProperty('--w',v?v/500:0);$('#money').children[i].style.opacity=v?1:0;$('#keys').children[i].querySelector('b').textContent=v.toLocaleString('ko-KR')+'원'});$('#l1').setAttribute('aria-pressed',!k);$('#l0').setAttribute('aria-pressed',!!k)};
+$('#l1').onclick=()=>split(0);$('#l0').onclick=()=>split(1);split(0);step(0);
+document.querySelectorAll('.again').forEach(b=>b.onclick=()=>replay($('#'+b.dataset.for)));
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){replay(e.target);io.unobserve(e.target)}}),{threshold:.4});
+document.querySelectorAll('.ph').forEach(p=>io.observe(p));
+}</script>

@@ -14,7 +14,7 @@
  * ⚠️ 못 보는 것: 실제 화면 모양 · 다크 대비(그려서 봐야 한다) · 라이브 스위치 값.
  */
 import { describe, it, expect, vi, afterEach } from 'vitest'
-import { render, waitFor, cleanup } from '@testing-library/react'
+import { render, waitFor, cleanup, fireEvent } from '@testing-library/react'
 import { readFileSync } from 'node:fs'
 import { stripComments } from '../helpers/source-text'
 import { agencyMoneyExample, agencyMoneySplit, AGENCY_MONEY_EXAMPLE } from '@/shared/agency-money-explainer'
@@ -84,12 +84,14 @@ describe('④ 그려 보기 — 스위치에 따라 문장이 바뀐다', () => 
 
   it('둘 다 꺼짐 → 예시 금액 + "준비 중", "정산해 드려요" 없음', async () => {
     stub({ success: true, urdealFeePct: 5, dealsEnabled: false, payoutEnabled: false })
-    const { getByTestId, queryByText } = render(<AgencyMoneyExplainer />)
+    const { getByTestId, getByText, queryByText } = render(<AgencyMoneyExplainer />)
     await waitFor(() => getByTestId('agency-money-status'))
     const ex = getByTestId('agency-money-example').textContent || ''
     expect(ex).toContain('8,000원')
-    expect(ex).toContain('9,000원')
     expect(ex).toContain('유어딜 수수료 5%')
+    // 🎬 2026-12-23 표 → 막대: 두 경우를 눌러서 바꿔 본다. 소개비 0원 · 사장님 9,000원.
+    fireEvent.click(getByText('링크 없이'))
+    expect(getByTestId('agency-money-example').textContent).toContain('9,000원')
     expect(getByTestId('agency-money-status').textContent).toContain('사장님과 직접 주고받아')
     expect(queryByText(/정산해 드려요/)).toBeNull()
   })

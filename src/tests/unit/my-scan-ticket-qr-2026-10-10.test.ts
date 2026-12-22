@@ -53,8 +53,9 @@ describe('마이 판매 두 칸 — 사용처리(파란 칸) · 이용권 등록
     const iPlate = SELLER.indexOf('<div className={LIST_PLATE_CLS}>')
     expect(iGrid, '두 칸 격자를 못 찾았다').toBeGreaterThan(-1)
     expect(iGrid, '두 칸이 판 안으로 들어갔다').toBeLessThan(iPlate)
-    expect(SELLER.indexOf("enterSeat('/store/scan')"), '사용처리가 격자 밖이다').toBeGreaterThan(iGrid)
-    expect(SELLER.indexOf("enterSeat('/store/scan')"), '사용처리가 판 안이다').toBeLessThan(iPlate)
+    // 🚀 2026-12-23: 첫 손님 전 카드(`StartSteps`)도 계산대를 연다 — 두 칸의 것은 격자 **뒤 첫** 호출이다.
+    expect(SELLER.indexOf("enterSeat('/store/scan')", iGrid), '사용처리가 격자 밖이다').toBeGreaterThan(iGrid)
+    expect(SELLER.indexOf("enterSeat('/store/scan')", iGrid), '사용처리가 판 안이다').toBeLessThan(iPlate)
   })
 
   it('④ 진한 블루 면은 이 구역에 하나다(사용처리)', () => {

@@ -991,6 +991,7 @@ export const COLUMN_REPAIRS: ColumnRepair[] = [
     //   /api/vouchers/my 가 WHERE user_id = ? ORDER BY created_at DESC 매번 실행 →
     //   인덱스 없으면 vouchers 전체 scan. 사용자 N명 × voucher M개 = N*M row scan.
     { desc: 'idx_vouchers_user_created', sql: "CREATE INDEX IF NOT EXISTS idx_vouchers_user_created ON vouchers(user_id, created_at DESC)" },
+    { desc: 'idx_vouchers_order', sql: "CREATE INDEX IF NOT EXISTS idx_vouchers_order ON vouchers(order_id, status)" }, // 주문 → 이용권(2026-12-23 시작 단계 판정)
     // 🛡️ 2026-05-22 P0: orders.commission_rate snapshot 컬럼 ensure — commission 변경 소급 적용 영구 방지.
     //   order.repository.ts createOrder 가 이 컬럼에 seller 의 현재 commission_rate 캡처.
     //   settlement-automation.ts 가 COALESCE(o.commission_rate, seller.rate) 로 우선 사용.

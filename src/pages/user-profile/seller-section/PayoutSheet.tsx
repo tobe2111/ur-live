@@ -19,12 +19,14 @@
  * 실패는 0 이 아니라 "불러오지 못했다" 다(머니 표면 룰).
  */
 import { useEffect, useState } from 'react'
-import { Loader2 } from 'lucide-react'
+import { ChevronDown, Loader2 } from 'lucide-react'
 import { formatNumber } from '@/utils/format'
 import { formatKSTDate } from '@/utils/date'
 import { currentSeatId } from '@/lib/seller-seat'
 import FullPage from './FullPage'
 import { nextUnbatchedPayoutDateKst, nextWeeklySettlementDateKst, STORE_PAYOUT_WHEN } from '@/shared/store-payout-day'
+import { DEFAULT_PAYOUT_MIN_KRW, isLastThursdayOfMonth } from '@/shared/store-payout-min'
+import MoneyPath, { moneyReach } from './MoneyPath'
 import { useCountUp } from '../useCountUp' // 🎬 2026-11-02 시안 3차: 정산 예정 금액이 0원부터 올라간다
 
 /** 'YYYY-MM-DD' → '11월 6일(목)' */
@@ -97,8 +99,17 @@ export default function PayoutSheet({ sellerId, onClose, onFixBank }: {
   const payable = data?.payable ?? 0
   const held = Math.min(payable, Math.max(0, data?.held ?? 0))
   const nextRun = Math.max(0, payable - held)
-  const nextRunShown = useCountUp(data ? nextRun : undefined, { durationMs: 800 }) ?? nextRun
   const scheduled = data?.scheduled_total ?? 0
+  // 🗓️ 맨 위 한 줄 = **다음에 들어올 돈**. 이미 묶인 돈(송금 대기)이 있으면 그 목요일, 없으면 아직 모으는 돈.
+  const coming = scheduled > 0 ? scheduled : nextRun
+  const comingShown = useCountUp(data ? coming : undefined, { durationMs: 800 }) ?? coming
+  const nextRunDate = nextUnbatchedPayoutDateKst(Date.now())
+  // 1만 원이 안 되면 그 목요일에 안 나간다(그달 마지막 목요일은 예외) — 못 지킬 날짜를 적지 않는다.
+  const nextRunGoes = nextRun >= DEFAULT_PAYOUT_MIN_KRW || isLastThursdayOfMonth(nextRunDate)
+  const comingWhen = coming <= 0 ? '다음에 들어올 돈'
+    : hasBank === false ? '계좌를 넣으면 들어와요'
+    : scheduled > 0 ? `${formatPayDate(nextWeeklySettlementDateKst(Date.now()))}에 들어와요`
+    : nextRunGoes ? `${formatPayDate(nextRunDate)}에 들어와요` : '1만 원이 모이면 보내 드려요'
   const sent = data?.sent_total ?? 0
   const holdDays = data?.voucher_paid_days ?? data?.hold_days ?? 0
 
@@ -129,18 +140,13 @@ export default function PayoutSheet({ sellerId, onClose, onFixBank }: {
 
       {data && (
         <div className="px-4 py-4">
-          <p className="text-[13px] font-medium text-gray-500 dark:text-gray-400">다음 정산에 들어갈 돈</p>
+          <p className="text-[13px] font-medium text-gray-500 dark:text-gray-400" data-testid="payout-next-date">{comingWhen}</p>
           <p className="mt-1 text-[28px] font-bold tabular-nums leading-none text-gray-900 dark:text-white">
-            {formatNumber(nextRunShown)}
+            {formatNumber(comingShown)}
             <span className="ml-1 text-[15px] font-bold text-gray-500 dark:text-gray-400">원</span>
           </p>
-          <p className="mt-2 text-[13px] leading-[1.6] text-gray-500 dark:text-gray-400">
-            {/* 📅 매주 목요일(2026-11-03 대표 확정) · 언제 들어오는지는 실제 규칙대로(2026-12-22) — 문구 SSOT `STORE_PAYOUT_WHEN`. */}
-            {STORE_PAYOUT_WHEN}에 자동으로 보내요. 1만 원보다 적으면 다음 주로 넘기고, 그달 마지막 목요일에는 금액과 상관없이 보내요.
-            <span className="block mt-1 font-medium text-gray-900 dark:text-white" data-testid="payout-next-date">
-              입금 예정일 {formatPayDate(nextUnbatchedPayoutDateKst(Date.now()))}
-            </span>
-          </p>
+          {/* 🎬 2026-12-23 — 긴 설명 글 대신 돈이 지나가는 길. 규칙 문장은 아래 '입금 규칙' 에 접어 둔다. */}
+          <MoneyPath reach={moneyReach({ held, nextRun, scheduled })} />
           {data.scope === 'operator' && (
             <p className="mt-2 text-[13px] leading-[1.6] text-gray-500 dark:text-gray-400">
               가게(사장님) 계좌로 들어가는 돈이에요. 함께 일한 뒤의 몫만 보여요.
@@ -157,18 +163,31 @@ export default function PayoutSheet({ sellerId, onClose, onFixBank }: {
                 <dd className="text-[15px] font-bold tabular-nums text-gray-900 dark:text-white">{formatNumber(held)}원</dd>
               </div>
             )}
-            <div className="flex items-baseline justify-between gap-3">
-              <dt className="text-[13px] text-gray-500 dark:text-gray-400">
-                송금 대기
-                {scheduled > 0 && <span className="block text-[12px]">{formatPayDate(nextWeeklySettlementDateKst(Date.now()))} 입금 예정</span>}
-              </dt>
-              <dd className={`text-[15px] font-bold tabular-nums ${scheduled > 0 ? 'text-gray-900 dark:text-white' : 'text-gray-400 dark:text-gray-500'}`}>{formatNumber(scheduled)}원</dd>
-            </div>
+            {scheduled > 0 && nextRun > 0 && (
+              <div className="flex items-baseline justify-between gap-3">
+                <dt className="text-[13px] text-gray-500 dark:text-gray-400">
+                  그다음에 들어올 돈
+                  <span className="block text-[12px]">{nextRunGoes ? `${formatPayDate(nextRunDate)} 입금 예정` : '1만 원이 모이면 보내 드려요'}</span>
+                </dt>
+                <dd className="text-[15px] font-bold tabular-nums text-gray-900 dark:text-white">{formatNumber(nextRun)}원</dd>
+              </div>
+            )}
             <div className="flex items-baseline justify-between gap-3">
               <dt className="text-[13px] text-gray-500 dark:text-gray-400">지금까지 받은 돈</dt>
               <dd className={`text-[15px] font-bold tabular-nums ${sent > 0 ? 'text-gray-900 dark:text-white' : 'text-gray-400 dark:text-gray-500'}`}>{formatNumber(sent)}원</dd>
             </div>
           </dl>
+
+          <details className="group mt-4 border-t border-rule pt-1">
+            <summary className="flex h-11 cursor-pointer list-none items-center justify-between text-[13px] font-medium text-gray-900 dark:text-white [&::-webkit-details-marker]:hidden">
+              입금 규칙
+              <ChevronDown className="h-4 w-4 text-gray-400 transition-transform group-open:rotate-180" aria-hidden="true" />
+            </summary>
+            {/* 📅 매주 목요일(2026-11-03 대표 확정) · 언제 들어오는지는 실제 규칙대로(2026-12-22) — 문구 SSOT `STORE_PAYOUT_WHEN`. */}
+            <p className="pb-2 text-[13px] leading-[1.6] text-gray-500 dark:text-gray-400">
+              {STORE_PAYOUT_WHEN}에 자동으로 보내요. 1만 원보다 적으면 다음 주로 넘기고, 그달 마지막 목요일에는 금액과 상관없이 보내요.
+            </p>
+          </details>
 
           {hasBank === false && (
             <p className="mt-5 pt-4 border-t border-rule text-[13px] leading-[1.6] text-gray-900 dark:text-white">
