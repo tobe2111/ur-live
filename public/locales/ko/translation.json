@@ -6421,6 +6421,7 @@
     "agencyQuestion": "에이전시이신가요?",
     "googleContinue": "Google로 계속하기",
     "agencyLogin": "에이전시 로그인",
+    "heroStore": "사장님 입점 신청, 로그인하면 바로 이어져요",
     "heroTitle2": "우리 동네 가게, 미리 사면 더 싸게",
     "chipPass": "동네 이용권"
   },
@@ -6507,6 +6508,7 @@
     "clicks": "클릭",
     "emptyTitle": "아직 핀이 없어요",
     "emptyOwner": "상품을 둘러보고 + 버튼으로 첫 핀을 추가해보세요",
+    "emptyBrowse": "이용권 둘러보기",
     "emptyOther": "@{{handle}} 의 첫 추천을 기다리는 중",
     "startBrowse": "상품 둘러보기",
     "exploreShop": "쇼핑 둘러보기",

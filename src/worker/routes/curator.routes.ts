@@ -295,10 +295,13 @@ curatorRoutes.get('/:handle', optionalAuth(), async (c) => {
     //   드리프트 0) + KV 300s 캐시라 콜드 비용도 낮음. 실패 시 조용히 생략(클라가 기존 fetch 폴백).
     //   SSR CURATOR 슬롯/edge 캐시에 그대로 실리므로 하드로드는 셀러 데이터까지 0-RTT.
     // 🐢 2026-11-02 — 셀러 공개 페이로드와 셀러 상품 100개는 서로 기다릴 이유가 없다(나란히 · 종전 직렬 2물결).
-    const [linkedSellerPublic, linkedSellerProducts] = linkedSeller?.username ? await Promise.all([
+    let [linkedSellerPublic, linkedSellerProducts] = linkedSeller?.username ? await Promise.all([
       import('../utils/seller-public-payload').then(({ buildSellerPublicPayload }) => buildSellerPublicPayload(c.env, linkedSeller.username) as Promise<Record<string, unknown> | null>).catch(() => null), // additive — 생략 시 클라 폴백 fetch
       linkedSeller.id ? loadLinkedSellerProducts(c.env.DB, Number(linkedSeller.id)) : Promise.resolve(null),
     ]) : [null, linkedSeller?.id ? await loadLinkedSellerProducts(c.env.DB, Number(linkedSeller.id)) : null]
+    // 🛍️ 2026-12-22 가게는 연결됐는데 파는 것이 0개면 담은 이용권을 보여 준다(종전엔 매장 화면이 떠서 담은 것까지 사라져 빈 유어샵이 됐다). 조회 실패(null)는 건드리지 않는다.
+    const showPins = pins.length > 0 && Array.isArray(linkedSellerProducts) && linkedSellerProducts.length === 0
+    if (showPins) { linkedSellerPublic = null; linkedSellerProducts = null }
 
     return c.json({
       success: true,
@@ -326,7 +329,7 @@ curatorRoutes.get('/:handle', optionalAuth(), async (c) => {
       },
       pins: pins ?? [],
       // 🛡️ 2026-05-25 신모델: linked seller 있으면 셀러 공개페이지로 자연 흡수.
-      linked_seller: linkedSeller ? {
+      linked_seller: linkedSeller && !showPins ? {
         id: linkedSeller.id,
         username: linkedSeller.username,
         name: linkedSeller.name,

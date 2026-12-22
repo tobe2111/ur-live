@@ -6169,6 +6169,7 @@
     "agencyQuestion": "¿Eres una agencia?",
     "googleContinue": "Continuar con Google",
     "agencyLogin": "Acceso para agencias",
+    "heroStore": "Registra tu local: inicia sesión y continúa",
     "heroTitle2": "Los locales de tu barrio, más baratos si compras antes",
     "chipPass": "Pases locales"
   },
@@ -6519,6 +6520,7 @@
     "clicks": "clics",
     "emptyTitle": "Aún no hay pines",
     "emptyOwner": "Navega productos y añade tu primer pin con el botón +",
+    "emptyBrowse": "Ver pases",
     "emptyOther": "Esperando la primera recomendación de @{{handle}}",
     "startBrowse": "Ver productos",
     "exploreShop": "Explorar tienda",

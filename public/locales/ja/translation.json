@@ -6169,6 +6169,7 @@
     "agencyQuestion": "エージェンシーの方ですか？",
     "googleContinue": "Googleで続ける",
     "agencyLogin": "エージェンシーログイン",
+    "heroStore": "店舗登録はログイン後すぐに続けられます",
     "heroTitle2": "ご近所のお店、先に買えばもっとお得",
     "chipPass": "ご近所の利用券"
   },
@@ -6519,6 +6520,7 @@
     "clicks": "クリック",
     "emptyTitle": "まだピンがありません",
     "emptyOwner": "商品を見て + ボタンで最初のピンを追加してください",
+    "emptyBrowse": "利用券を見る",
     "emptyOther": "@{{handle}} の最初のおすすめを待っています",
     "startBrowse": "商品を見る",
     "exploreShop": "ショップへ",

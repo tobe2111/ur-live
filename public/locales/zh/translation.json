@@ -6169,6 +6169,7 @@
     "agencyQuestion": "您是代理机构吗？",
     "googleContinue": "使用 Google 继续",
     "agencyLogin": "代理机构登录",
+    "heroStore": "商家入驻，登录后即可继续",
     "heroTitle2": "街坊好店，提前买更便宜",
     "chipPass": "本地使用券"
   },
@@ -6519,6 +6520,7 @@
     "clicks": "点击",
     "emptyTitle": "还没有 Pin",
     "emptyOwner": "浏览商品并通过 + 按钮添加你的第一个 Pin",
+    "emptyBrowse": "浏览优惠券",
     "emptyOther": "等待 @{{handle}} 的第一次推荐",
     "startBrowse": "浏览商品",
     "exploreShop": "探索商店",
