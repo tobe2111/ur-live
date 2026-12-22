@@ -348,7 +348,6 @@ export function registerPublicEndpoints(router: Hono<{ Bindings: Env }>): void {
             const pid = Number(p.id)
             if (!enabledSet.has(pid)) return p
             const rec = cfgById.get(pid) || {}
-            const seed = Math.max(0, parseInt(rec.fcfs_applied_seed || '0', 10) || 0)
             return {
               ...p,
               // 🏷️ 2026-07-05 (대표 "옵션으로 선택") — 오픈 예정형 데모: 카드 '오픈 예정' 배지 + 상세 CTA 분기.
@@ -357,7 +356,7 @@ export function registerPublicEndpoints(router: Hono<{ Bindings: Env }>): void {
                 enabled: true,
                 prelaunch: rec.prelaunch === '1',
                 spots: Math.max(0, parseInt(rec.fcfs_spots || '0', 10) || 0),
-                appliedDisplay: seed + (cntById.get(pid) || 0),
+                appliedDisplay: cntById.get(pid) || 0,
                 deadline: rec.fcfs_deadline || null,
                 // 🎯 2026-07-04 (대표 "데모 항상 후순위"): 클라 '선착순 상위노출' boost 가 데모를
                 //   끌어올리지 않게 demo 플래그 — RestaurantMapPage displayList 가 non-demo 만 boost.

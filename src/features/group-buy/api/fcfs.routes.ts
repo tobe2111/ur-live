@@ -2,8 +2,8 @@
  * 🎯 2026-06-20 (대표 — 선착순 응모 상품): 초기 시딩 전략용 "선착순 N/M명" 상품.
  *
  * 모델: (a) 응모형 — 결제 없음. 운영자가 어드민에서 등록한 (반)시드 공구 상품에 유저가 '지원'.
- *   - 모집정원(spots) / 지원수 시드(appliedSeed) 는 어드민에서 세팅 (product_supply_meta, K-V 사이드테이블).
- *   - 표시 지원수 = appliedSeed + 실제 지원수(fcfs_applications). "선착순 {표시}/{spots}명".
+ *   - 모집정원(spots) 은 어드민에서 세팅 (product_supply_meta, K-V 사이드테이블).
+ *   - 표시 지원수 = **실제 지원수**(fcfs_applications). 2026-12-22 까지 더하던 지어낸 시드는 없앴다(대표 "모두 고쳐줘").
  *   - 상위노출: 일반 공구보다 리스트 상단(클라가 fcfs active 를 앞에 병합).
  *   - 선정: 어드민에서 수동 선택 또는 랜덤 N명 → 선정자 알림(notifications).
  *
@@ -12,7 +12,7 @@
  *          GET  /api/fcfs/:productId              — 단일 config + 표시 지원수
  *   유저:  POST /api/fcfs/:productId/apply        — 지원(1인 1회, 결제 X)  [requireAuth]
  *          GET  /api/fcfs/:productId/me           — 내 지원 상태           [requireAuth]
- *   어드민: PUT  /api/admin/fcfs/:productId        — 선착순 설정(enabled/spots/appliedSeed/deadline)
+ *   어드민: PUT  /api/admin/fcfs/:productId        — 선착순 설정(enabled/spots/deadline)
  *          GET  /api/admin/fcfs/:productId/applicants — 지원자 목록
  *          POST /api/admin/fcfs/:productId/select — 선정(winners[] 또는 count 랜덤) + 알림
  */
@@ -87,12 +87,11 @@ function cryptoShuffle<T>(arr: T[]): T[] {
   return a
 }
 
-interface FcfsConfig { enabled: boolean; spots: number; appliedSeed: number; deadline: string | null }
+interface FcfsConfig { enabled: boolean; spots: number; deadline: string | null }
 function parseConfig(rec: Record<string, string> | undefined): FcfsConfig {
   return {
     enabled: rec?.fcfs_enabled === '1',
     spots: Math.max(0, parseInt(rec?.fcfs_spots || '0', 10) || 0),
-    appliedSeed: Math.max(0, parseInt(rec?.fcfs_applied_seed || '0', 10) || 0),
     deadline: rec?.fcfs_deadline || null,
   }
 }
@@ -167,7 +166,7 @@ publicApp.get('/active', async (c) => {
     for (const p of prods || []) {
       const cfg = parseConfig(byId.get(p.id as number))
       const real = countById.get(p.id as number) || 0
-      out.push({ ...p, fcfs: { ...cfg, prelaunch: (byId.get(p.id as number)?.prelaunch === '1'), appliedDisplay: cfg.appliedSeed + real, realApplied: real } })
+      out.push({ ...p, fcfs: { ...cfg, prelaunch: (byId.get(p.id as number)?.prelaunch === '1'), appliedDisplay: real, realApplied: real } })
     }
     // 🙈 2026-10-12 (대표 "데모인 것을 티내지마"): `is_demo` alias 는 **정렬에만** 쓰고
     //   응답에서는 지운다(`toPublicProductRows` — 데모 SSOT 와 같은 파일).
@@ -187,7 +186,7 @@ publicApp.get('/:productId', publicCache(30), async (c) => {
     const meta = await getSupplyMeta(DB, [productId])
     const cfg = parseConfig(meta.get(productId))
     const real = await realAppliedCount(DB, productId)
-    return c.json({ success: true, data: { ...cfg, appliedDisplay: cfg.appliedSeed + real, realApplied: real } })
+    return c.json({ success: true, data: { ...cfg, appliedDisplay: real, realApplied: real } })
   } catch (err) { return safeError(c, err, '선착순 조회 실패', '[fcfs]') }
 })
 
@@ -227,7 +226,7 @@ userApp.post('/:productId/apply', rateLimit({ action: 'fcfs_apply', max: 10, win
       .bind(productId, userId, applyStatus).run()
     const already = (res.meta?.changes || 0) === 0
     const real = await realAppliedCount(DB, productId)
-    return c.json({ success: true, data: { applied: true, already, appliedDisplay: cfg.appliedSeed + real } })
+    return c.json({ success: true, data: { applied: true, already, appliedDisplay: real } })
   } catch (err) { return safeError(c, err, '응모 처리 실패', '[fcfs]') }
 })
 
@@ -253,12 +252,11 @@ adminApp.put('/:productId', async (c) => {
     const DB = c.env.DB
     const productId = parseInt(c.req.param('productId') || '', 10)
     if (!Number.isFinite(productId)) return c.json({ success: false, error: 'bad id' }, 400)
-    const body = await c.req.json<{ enabled?: boolean; spots?: number; appliedSeed?: number; deadline?: string | null }>()
+    const body = await c.req.json<{ enabled?: boolean; spots?: number; deadline?: string | null }>()
     await ensureFcfsTable(DB)
     await setSupplyMeta(DB, productId, {
       fcfs_enabled: body.enabled ? '1' : '0',
       fcfs_spots: Math.max(0, Math.floor(Number(body.spots) || 0)),
-      fcfs_applied_seed: Math.max(0, Math.floor(Number(body.appliedSeed) || 0)),
       fcfs_deadline: body.deadline || null,
     })
     return c.json({ success: true })
@@ -306,9 +304,9 @@ adminApp.post('/:productId/select', async (c) => {
     //   (slug 'demo-deal-N', seed-demo 시드 — 실매장 딜 아님)은 추첨 선정 전면 차단.
     //   fcfs_applications 행은 전부 **실 유저**라 데모에서 선정하는 순간 실 유저에게
     //   "당첨! 결제하세요" 딥링크 알림이 나가 가짜 딜 결제 사고로 이어짐.
-    //   수동 winners 지정도 동일 차단. 응모수 시드(fcfs_applied_seed) 표시는 불변.
+    //   수동 winners 지정도 동일 차단.
     if (await isDemoProduct(DB, productId)) {
-      return c.json({ success: false, error: '데모 상품은 추첨 선정이 차단되어 있습니다 — 실 유저 당첨 방지 (응모수 시드 표시만 사용)' }, 400)
+      return c.json({ success: false, error: '데모 상품은 추첨 선정이 차단되어 있습니다 — 실 유저 당첨 방지' }, 400)
     }
 
     // 🎲 2026-07-05 (Q9 공정성): 추첨 방식 교체 — SQLite `ORDER BY RANDOM()`(재현/증빙 불가) →

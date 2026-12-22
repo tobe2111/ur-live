@@ -16,6 +16,8 @@
  *   오히려 경쟁률이 보여 응모 동기가 된다. ⚠️ 그러니 되돌릴 때도 **문구 형태가 핵심**이다 —
  *   "N명 모집"·"N명 목표" 같은 표현으로 바꾸면 2026-07-22 의 CS 문제가 그대로 돌아온다.
  *   정원이 0/미설정이면 종전대로 응모자만 보여준다(없는 숫자를 지어내지 않는다).
+ *
+ * ⭐ 2026-12-22 (대표 "모두 고쳐줘"): 응모자 수는 **실제 응모만**이다. 아직 0명이면 숫자를 빼고 정원만 말한다.
  */
 import { formatNumber } from '@/utils/format'
 import type { FcfsInfo } from './useFcfs'
@@ -23,7 +25,8 @@ import type { FcfsInfo } from './useFcfs'
 export default function FcfsBadge(
   { info, className = '', variant = 'inline' }: { info: FcfsInfo; className?: string; variant?: 'inline' | 'overlay' },
 ) {
-  const applied = formatNumber(info.appliedDisplay)
+  const count = Math.max(0, Number(info.appliedDisplay) || 0)
+  const applied = formatNumber(count)
   const spots = Math.max(0, Number(info.spots) || 0)
   // ⏳ 마감 임박 — deadline 이 실제 24h 내일 때만(먼 마감에 '임박' 오표기 방지 · 대표 UI P1).
   const deadlineNear = (() => {
@@ -44,24 +47,27 @@ export default function FcfsBadge(
     return (
       <span className={`inline-flex items-center gap-1 rounded-full bg-amber-100 dark:bg-amber-400/10 px-2.5 py-1 text-[12px] font-medium leading-none text-amber-800 dark:text-amber-300 ${className}`}>
         <span>오픈 예정</span>
-        <span className="opacity-40">·</span>
-        <span className="font-medium">{applied}명 사전응모</span>
+        {count > 0 && <><span className="opacity-40">·</span><span className="font-medium">{applied}명 사전응모</span></>}
       </span>
     )
   }
 
+  if (count === 0 && spots === 0) return null
   // 🎯 추첨 응모 현황 — 사진 위(overlay)면 소프트 글래스 알약, 아니면 조용한 라인(A안).
   if (variant === 'overlay') {
     return (
       <span className={`inline-flex items-center gap-1 rounded-full bg-black/55 backdrop-blur-sm px-2 py-1 text-[12px] font-medium leading-none text-white shadow-sm ${className}`}>
-        {spots > 0 && <><span className="font-medium">{spots}</span>명 뽑기 <span className="opacity-50">·</span> </>}
-        <span className="font-medium animate-fcfs-spark">{applied}</span>명 응모
+        {spots > 0 && <><span className="font-medium">{spots}</span>명 뽑기</>}
+        {spots > 0 && count > 0 && <span className="opacity-50">·</span>}
+        {count > 0 && <><span className="font-medium animate-fcfs-spark">{applied}</span>명 응모</>}
       </span>
     )
   }
   return (
     <span className={`inline-flex items-center gap-1 text-[12px] text-gray-400 dark:text-gray-500 ${className}`}>
-      {spots > 0
+      {count === 0
+        ? <span>추첨으로 <b className="font-medium text-gray-900 dark:text-white">{spots}명</b> 뽑아요</span>
+        : spots > 0
         ? <span><b className="font-medium text-gray-900 dark:text-white">{spots}명</b> 뽑는데 <b className="font-medium text-gray-900 dark:text-white animate-fcfs-spark">{applied}명</b> 응모 중</span>
         : <span>지금 <b className="font-medium text-gray-900 dark:text-white animate-fcfs-spark">{applied}명</b> 응모 중</span>}
       {deadlineNear && <span className="font-medium text-brand-text">· 마감 임박</span>}

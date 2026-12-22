@@ -1297,17 +1297,12 @@ adminProductsRoutes.post('/dongnedeal/seed-demo', cors(), async (c) => {
     // 🎯 2026-07-01 (대표 요청): 데모 딜을 추첨 응모(fcfs)로 — 정원 대비 지원수가 이미 넘치게(30/5, 10/3 …).
     //   삽입 후 last_row_id 로 product_supply_meta 에 fcfs 설정 기록 → 기존 fcfs UI 가 "선착순 {seed}/{spots}명" 표시.
     // 🎛️ 2026-07-04 (대표 "지원자 수 조절 + 각각 기간 설정 — 지금은 데모만"): 시드 옵션 —
-    //   fcfsDays(마감 N일 후, 1~60, 기본 7) + applicantsMin/Max(표시 지원자 수 랜덤 범위, 미지정 시 템플릿값).
+    //   fcfsDays(마감 N일 후, 1~60, 기본 7).
     //   개별 수정은 DealList 의 추첨 설정(PUT /api/admin/fcfs/:id)으로.
     const { setSupplyMeta } = await import('../../../worker/utils/product-supply-meta');
-    const optB = body as { fcfsDays?: unknown; applicantsMin?: unknown; applicantsMax?: unknown };
+    const optB = body as { fcfsDays?: unknown };
     const fcfsDays = Math.max(1, Math.min(60, Math.round(Number(optB.fcfsDays)) || 7));
     const fcfsDeadline = new Date(Date.now() + fcfsDays * 24 * 60 * 60 * 1000).toISOString();
-    const aMinRaw = Math.round(Number(optB.applicantsMin));
-    const hasApplicantRange = Number.isFinite(aMinRaw) && aMinRaw > 0;
-    const aMin = hasApplicantRange ? Math.min(aMinRaw, 5000) : 0;
-    const aMax = hasApplicantRange ? Math.min(Math.max(Math.round(Number(optB.applicantsMax)) || aMin, aMin), 5000) : 0;
-    const pickApplicants = (tplSeed: number) => hasApplicantRange ? aMin + Math.floor(Math.random() * (aMax - aMin + 1)) : tplSeed;
     let seeded = 0;
     let realPhotos = 0;
     let placed = 0;
@@ -1424,14 +1419,13 @@ adminProductsRoutes.post('/dongnedeal/seed-demo', cors(), async (c) => {
             }
           }
         }
-        // 추첨 응모 설정 — 정원 3~8 랜덤, 표시 지원자 = 정원×3~6배(범위 지정 시 그 랜덤).
+        // 추첨 응모 설정 — 정원 3~8 랜덤.
         const pid = Number((res as { meta?: { last_row_id?: number } })?.meta?.last_row_id ?? 0);
         if (pid > 0) {
           const spots = 3 + Math.floor(Math.random() * 6);
           await setSupplyMeta(DB, pid, {
             fcfs_enabled: '1',
             fcfs_spots: spots,
-            fcfs_applied_seed: pickApplicants(spots * (3 + Math.floor(Math.random() * 4))),
             fcfs_deadline: fcfsDeadline,
             demo_biz: t.pq,  // 📊 수요 인사이트 그룹핑 키(업종별 실응모 집계)
             ...(isPrelaunch ? { prelaunch: '1' } : {}),  // 🏷️ 오픈 예정형 표시(소비자 배지·CTA 분기)

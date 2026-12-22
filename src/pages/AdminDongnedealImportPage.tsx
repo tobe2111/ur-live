@@ -121,8 +121,6 @@ export default function AdminDongnedealImportPage() {
   const [seedFcfsDays, setSeedFcfsDays] = useState(7)
   // 🏷️ 2026-07-05 (대표 "옵션으로 선택할 수 있게"): 실상품형 vs 오픈 예정·사전 응모형(리뷰 미부착·구매 대신 응모).
   const [seedMode, setSeedMode] = useState<'live' | 'prelaunch'>('live')
-  const [seedApplicantsMin, setSeedApplicantsMin] = useState('')
-  const [seedApplicantsMax, setSeedApplicantsMax] = useState('')
   const sidoRegion = findRegionByKey(seedSido)
   // 💰 2026-07-05 (대표 "최대한 이상적으로"): 업종별 가격 밴드 보정(배율) 편집기.
   const [bandsOpen, setBandsOpen] = useState(false)
@@ -202,8 +200,6 @@ export default function AdminDongnedealImportPage() {
         setCleaning(false)
         return
       }
-      const aMin = parseInt(seedApplicantsMin, 10)
-      const aMax = parseInt(seedApplicantsMax, 10)
       // 🚑 2026-07-04 (대표 "데모 생성 오류"): 기본 axios timeout 15s < 생성 소요 → 요청당 5분 명시.
       // 🧩 2026-07-05 (실측 — 24개 한 요청이면 realPhotos 0): Cloudflare 요청당 외부호출 한도(50)에
       //   걸려 사진 다운로드가 전멸 → **8개씩 나눠 순차 호출**(각 요청이 한도를 새로 받음). 실측 검증:
@@ -217,8 +213,6 @@ export default function AdminDongnedealImportPage() {
           count: Math.min(CHUNK, seedCount - done),
           mode: seedMode === 'prelaunch' ? 'prelaunch' : undefined,
           fcfsDays: seedFcfsDays,
-          applicantsMin: Number.isFinite(aMin) && aMin > 0 ? aMin : undefined,
-          applicantsMax: Number.isFinite(aMax) && aMax > 0 ? aMax : undefined,
         }, { ...h, timeout: 300000 })
         seededSum += Number(r.data?.seeded ?? 0)
         photoSum += Number(r.data?.realPhotos ?? 0)
@@ -420,8 +414,6 @@ export default function AdminDongnedealImportPage() {
                   <option value={14}>마감 14일</option>
                   <option value={30}>마감 30일</option>
                 </Select>
-                <input value={seedApplicantsMin} onChange={(e) => setSeedApplicantsMin(e.target.value.replace(/\D/g, ''))} placeholder="지원자↓" maxLength={4} className="w-[70px] px-2 py-2 border border-gray-200 rounded-lg text-sm text-gray-900" title="표시 지원자 수 최소(비우면 기본)" />
-                <input value={seedApplicantsMax} onChange={(e) => setSeedApplicantsMax(e.target.value.replace(/\D/g, ''))} placeholder="지원자↑" maxLength={4} className="w-[70px] px-2 py-2 border border-gray-200 rounded-lg text-sm text-gray-900" title="표시 지원자 수 최대" />
                 <button onClick={seedDemo} disabled={cleaning} className="px-3 py-2 rounded-lg text-sm font-semibold bg-gray-100 text-gray-600 hover:bg-gray-200 disabled:opacity-50">{cleaning ? '생성 중…' : '데모 채우기'}</button>
                 {/* 🧭 대표 "재시드 버튼이 어딨어?"(2026-08-31) — 이 버튼이 생성+정비를 겸하는데 이름이 "채우기"라 못 찾는다. */}
                 {seedCategory === 'stay_voucher' && <span className="text-[12px] text-gray-500">← 기존 숙소 소개 문구·사진·시설도 함께 정비돼요</span>}
