@@ -25,6 +25,7 @@
  *     서버가 `청구액 = 총액 − 딜` 로 역산해(`derivePartialDeal`) 게이트·최소카드액·잔액을
  *     다시 본 다음 원자 CAS 로 뺀다. 여기 값이 위조돼도 서버가 거절한다.
  */
+import { useState } from 'react'
 import { MIN_CARD_AMOUNT } from '@/shared/pay-summary'
 
 export interface DealUseCardProps {
@@ -37,6 +38,12 @@ export interface DealUseCardProps {
   onChange: (next: number) => void
   /** 위젯이 준비되기 전엔 못 바꾼다(금액을 다시 넘길 상대가 아직 없다). */
   disabled?: boolean
+  /**
+   * 🪙 2026-12-21 (대표 "화면 전체 더 쉽게" 2번): 구매 창에서 이미 고른 사람에게 같은 질문을 큰 카드로 또 하지 않는다.
+   *   `true` 면 **한 줄**("딜 사용 N딜 · 변경")로 시작하고, [변경]을 누르면 종전 카드가 그대로 펼쳐진다.
+   *   여기서 고칠 수 있다는 2026-09-19 C안의 약속은 그대로다 — 기본 모양만 접혔다. 값·계산·상한은 무변경.
+   */
+  startCollapsed?: boolean
 }
 
 /** 이 결제에서 딜로 낼 수 있는 상한 — 서버 상한과 최소 카드액 중 더 빡빡한 쪽. */
@@ -52,13 +59,35 @@ export function clampDealUse(raw: string | number, cap: number): number {
   return Math.max(0, Math.min(cap, n))
 }
 
-export default function DealUseCard({ goodsAmount, dealMax, value, onChange, disabled }: DealUseCardProps) {
+export default function DealUseCard({ goodsAmount, dealMax, value, onChange, disabled, startCollapsed = false }: DealUseCardProps) {
+  const [open, setOpen] = useState(!startCollapsed)
   const cap = dealUseCap(goodsAmount, dealMax)
   // 서버가 쓸 딜이 없다고 했으면(게이트 OFF·잔액 0·총액이 최소카드액뿐) 아무것도 그리지 않는다.
   if (cap <= 0) return null
 
   const used = clampDealUse(value, cap)
   const atMax = used === cap
+
+  if (!open) {
+    return (
+      <section className="rounded-2xl px-5 py-4 flex items-center justify-between gap-3">
+        <span className="text-[15px] text-ink">
+          딜 사용{' '}
+          {used > 0
+            ? <b className="tabular-nums text-brand-text">{used.toLocaleString('ko-KR')}딜</b>
+            : <span className="text-ink-faint">안 함</span>}
+        </span>
+        <button
+          type="button"
+          disabled={disabled}
+          onClick={() => setOpen(true)}
+          className="shrink-0 text-[13px] font-medium text-brand-text underline-offset-2 hover:underline disabled:opacity-50"
+        >
+          변경
+        </button>
+      </section>
+    )
+  }
 
   return (
     <section className="rounded-2xl p-5">

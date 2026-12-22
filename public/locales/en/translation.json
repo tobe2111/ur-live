@@ -7369,6 +7369,7 @@
     "dealUsed": "Deal {{amount}}",
     "cardPaid": "Card {{amount}} won",
     "viewVouchers": "View my vouchers",
+    "viewQr": "Show QR now",
     "noteUseQr": "Show the QR or code at the store to use it.",
     "noteAutoRefund": "If unused, you'll get a 100% automatic refund after it expires.",
     "noteStoreRefund": "If the store can't serve you, we'll refund you right away.",

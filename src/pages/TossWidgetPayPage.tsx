@@ -355,13 +355,15 @@ export default function TossWidgetPayPage() {
         </section>
 
         {/* 🪙 2026-09-19 대표 확정 "C안" — 딜 사용은 자기 카드로. 서버가 쓸 딜이 0 이라고 하면 안 뜬다.
-            상세 페이지에서 미리 고른 값이 초기값이고, 여기서 최종 조절한다. 근거: pay/DealUseCard.tsx */}
+            상세 페이지에서 미리 고른 값이 초기값이고, 여기서 최종 조절한다. 근거: pay/DealUseCard.tsx
+            🪙 2026-12-21 (대표 "화면 전체 더 쉽게" 2번): 구매 창에서 이미 골랐으니 한 줄로 접혀 시작한다([변경]으로 펼침). */}
         <DealUseCard
           goodsAmount={goodsAmount}
           dealMax={summary.dealMax ?? summary.dealUsed ?? 0}
           value={dealUsed}
           onChange={setDealUsed}
           disabled={state !== 'ready'}
+          startCollapsed
         />
 
         {/* 결제 위젯 mount points
