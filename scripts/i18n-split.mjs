@@ -171,8 +171,14 @@ export function splitTranslation(obj, used, refs) {
  *   ③ 그 기본값이 전부 ko 값과 **같다** ④ 템플릿 접두어(`x.${…}`)나 조상 키 언급에 걸리지 않는다.
  *   하나라도 어긋나면 남긴다(보수적 — 키 이름이 화면에 뜨는 쪽이 훨씬 나쁘다). 다른 언어(en 등)는 손대지 않는다.
  */
-export const KO_DEFAULT_ONLY_NS = ['pass', 'passBuy', 'wallet', 'voucher', 'map']
+export const KO_DEFAULT_ONLY_NS = ['pass', 'passBuy', 'wallet', 'voucher', 'map', 'faq']
 const DV_CALL_RE = /\b(?:t|tr)\(\s*'([A-Za-z][\w.]*)'\s*,\s*\{\s*defaultValue:\s*'((?:[^'\\]|\\.)*)'/g
+/**
+ * ❓ 2026-12-24: 질문·답 데이터(`concept-content.ts` CONCEPT_FAQ)도 기본값이다. `FAQPage` 가 `t(f.key, { defaultValue: f.question })` ·
+ *   `t(…'.a', { defaultValue: f.answer })` 로 그린다. 답 네 개를 더했더니 **모든 화면**이 받는 ko 파일이 그만큼 늘어 실행 비용 예산에 걸렸다.
+ *   글이 ko 값과 다르면 아래 대조(③)가 남겨 둔다.
+ */
+const FAQ_ROW_RE = /\bkey:\s*'(faq\.q\d+)'[^\n]*?\bquestion:\s*'((?:[^'\\]|\\.)*)'\s*,\s*answer:\s*'((?:[^'\\]|\\.)*)'/g
 
 function getPath(obj, key) {
   if (Object.prototype.hasOwnProperty.call(obj, key)) return obj[key]
@@ -195,6 +201,11 @@ export function collectDefaultValueUses(root) {
     for (const m of s.matchAll(ANY_KEY_RE)) { const k = m[1]; if (k.endsWith('.')) prefixes.add(k.slice(0, -1)); else literal.set(k, (literal.get(k) || 0) + 1) }
     for (const m of s.matchAll(ANY_TEMPLATE_RE)) prefixes.add(m[1].replace(/\.$/, ''))
     for (const m of s.matchAll(DV_CALL_RE)) { const arr = dv.get(m[1]) || []; arr.push(m[2].replace(/\\'/g, "'")); dv.set(m[1], arr) }
+    for (const m of s.matchAll(FAQ_ROW_RE)) {
+      const a = m[1].replace('.q', '.a') // 답 키는 소스에 문자열로 안 나온다(질문 키에서 만든다) — 한 번 언급된 것으로 센다
+      literal.set(a, (literal.get(a) || 0) + 1)
+      for (const [k, v] of [[m[1], m[2]], [a, m[3]]]) dv.set(k, [...(dv.get(k) || []), v.replace(/\\'/g, "'")])
+    }
   }
   return { literal, dv, prefixes }
 }

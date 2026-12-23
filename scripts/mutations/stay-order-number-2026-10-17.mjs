@@ -11,7 +11,7 @@ export default [
   {
     name: '🏨 숙소 예약이 지난 날짜 체크인을 다시 받는다',
     file: 'src/features/group-buy/api/stays-public.routes.ts',
-    find: "      if (checkIn < kstToday()) return c.json({ success: false, error: '지난 날짜는",
+    find: "      const closed = stayCheckInClosed(checkIn); if (closed) return c.json({ success: false, error: closed }",
     replace: "      if (false) return c.json({ success: false, error: '지난 날짜는",
     test: 'src/tests/unit/stay-order-number-2026-10-17.test.ts',
     why: '어제 체크인을 결제까지 받으면 쓸 수 없는 숙박권을 판다',

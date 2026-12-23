@@ -59,7 +59,7 @@ describe('숙소 첫 검색 조기 출발', () => {
     expect(hook).toMatch(/const early = takeStaysEarly\(qs\)/)
     expect(hook).toMatch(/\.catch\(viaApi\)/)
     const page = stripComments(readFileSync('src/pages/StaysSearchPage.tsx', 'utf8'))
-    expect(page).toMatch(/function todayIso\(\) \{ return kstYmd\(0\) \}/)
+    expect(page).toMatch(/function todayIso\(\) \{ return stayYmd\(0\) \}/)
     expect(page).not.toMatch(/new Date\(\)\.toISOString\(\)\.slice\(0, 10\)/)
   })
 })

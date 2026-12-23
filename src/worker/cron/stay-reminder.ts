@@ -2,7 +2,8 @@
  * 🛡️ 2026-05-18: 숙소 예약 D-1 / D-day 자동 알림.
  *   2026-05-18 (refund-alimtalk-impl PR): 실제 알림톡 발송 연결.
  *
- * 매일 09:00 KST 실행:
+ * 🕘 2026-12-23 두 번으로 나눴다: 당일 안내는 아침 9시 20분, 전날 안내는 저녁 6시 40분(한국 시간).
+ *   종전엔 둘 다 저녁 6시 40분이라 '오늘 체크인' 이 입실 시각(보통 오후 3~4시)이 지난 뒤에 갔다.
  *   - D-1: 게스트에 내일 체크인 안내 + 체크인 코드 사전 안내
  *   - D-day: 게스트에 오늘 체크인 + 코드, 호스트에 도착 예정
  *
@@ -11,6 +12,7 @@
  */
 import { sendTextNotice } from '../../lib/text-notice'
 import { sensConfigured } from '../../lib/ncp-sens'
+import { kstYmd } from '../../shared/stays-early'
 type Env = {
   DB: D1Database;
 }
@@ -22,6 +24,8 @@ type Booking = {
   room_name: string | null;
   seller_phone: string | null;
   check_in_time: string | null;
+  address: string | null;
+  address_detail: string | null;
   reminder_d1_sent_at: string | null;
   reminder_dday_sent_at: string | null;
 }
@@ -36,9 +40,9 @@ async function ensureReminderColumns(DB: D1Database): Promise<void> {
   reminderColsEnsured.add(DB)
 }
 
-export async function runStayReminderCron(env: Env): Promise<{ d1_sent: number; dday_sent: number; alimtalk_sent: number; alimtalk_failed: number }> {
-  const today = new Date().toISOString().slice(0, 10)
-  const tomorrow = new Date(Date.now() + 86400000).toISOString().slice(0, 10)
+export async function runStayReminderCron(env: Env, which: 'today' | 'tomorrow', now: number = Date.now()): Promise<{ d1_sent: number; dday_sent: number; alimtalk_sent: number; alimtalk_failed: number }> {
+  const isToday = which === 'today'
+  const day = kstYmd(isToday ? 0 : 1, now)
 
   // 🛡️ 2026-06-12: dedup 컬럼 — 본 cron 은 '0 9'/'0 0' 두 트리거에서 실행돼
   //   기존엔 같은 예약에 하루 2번 알림(인앱+알림톡 중복)이 나갔음.
@@ -51,15 +55,15 @@ export async function runStayReminderCron(env: Env): Promise<{ d1_sent: number; 
             b.reminder_d1_sent_at, b.reminder_dday_sent_at,
             p.name as product_name, r.name as room_name,
             s.phone as seller_phone,
-            psi.check_in_time
+            psi.check_in_time, psi.address, psi.address_detail
        FROM stay_bookings b
        LEFT JOIN products p ON p.id = b.product_id
        LEFT JOIN product_stay_rooms r ON r.id = b.room_id
        LEFT JOIN sellers s ON s.id = b.seller_id
        LEFT JOIN product_stay_info psi ON psi.product_id = b.product_id
       WHERE b.status = 'confirmed'
-        AND b.check_in_date IN (?, ?)`
-  ).bind(today, tomorrow).all<Booking>().catch(() => ({ results: [] as Booking[] }))
+        AND b.check_in_date = ?`
+  ).bind(day).all<Booking>().catch(() => ({ results: [] as Booking[] }))
 
   let d1Sent = 0
   let ddaySent = 0
@@ -71,22 +75,19 @@ export async function runStayReminderCron(env: Env): Promise<{ d1_sent: number; 
   const alimtalkConfigured = sensConfigured(env as unknown as Record<string, unknown>)
 
   for (const b of (rows.results || [])) {
-    const isToday = b.check_in_date === today
     // 🛡️ 2026-06-12: dedup — 같은 타입 reminder 는 booking 당 1회만.
     if (isToday && b.reminder_dday_sent_at) continue
     if (!isToday && b.reminder_d1_sent_at) continue
     try {
       // 1. notifications 테이블 INSERT (어플 내 알림).
       await env.DB.prepare(
-        `INSERT INTO notifications (user_id, user_type, type, title, message, created_at)
-         SELECT b2.user_id, 'user', ?, ?, ?, datetime('now')
+        `INSERT INTO notifications (user_id, user_type, type, title, message, link, created_at)
+         SELECT b2.user_id, 'user', ?, ?, ?, '/my-stays', datetime('now')
            FROM stay_bookings b2 WHERE b2.id = ?`
       ).bind(
         isToday ? 'stay_check_in_today' : 'stay_check_in_tomorrow',
-        isToday ? `오늘 체크인 — ${b.product_name}` : `내일 체크인 — ${b.product_name}`,
-        isToday
-          ? `체크인 코드: ${b.check_in_code || '-'} · 체크인 ${b.check_in_time || '15:00'}`
-          : `${b.room_name} · 체크인 ${b.check_in_time || '15:00'}`,
+        isToday ? '오늘 체크인이에요' : '내일 체크인이에요',
+        [`${b.product_name || '숙소'}, ${b.check_in_time || '15:00'}부터 입실`, [b.address, b.address_detail].filter(Boolean).join(' '), '눌러서 입실 안내를 확인하세요'].filter(Boolean).join('. '),
         b.id,
       ).run().catch(() => { /* notifications 테이블 없으면 silent */ })
 

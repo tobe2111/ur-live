@@ -32,7 +32,7 @@ export async function runVisitEveReminder(env: { DB: D1Database }, now: number =
       `INSERT INTO notifications (user_id, user_type, type, title, message, link, created_at)
        VALUES (?, 'user', ?, ?, ?, '/my-vouchers', datetime('now'))`,
     ).bind(r.user_id, `visit_eve_${r.voucher_id}`, '📅 내일 방문 예약이 있어요',
-      `${r.restaurant_name || '매장'} · ${visitWhenLabel(r.visit_date, r.visit_time)} — ${r.product_name || '이용권'}. 매장에서 QR 을 보여주세요.`).run().catch(() => null)
+      `${r.restaurant_name || '매장'} · ${visitWhenLabel(r.visit_date, r.visit_time)}. ${r.product_name || '이용권'}, 매장에서 QR 을 보여주세요.`).run().catch(() => null)
     sent++
   }
   return { sent }

@@ -84,6 +84,6 @@ describe('지난 날짜 체크인은 막는다', () => {
   })
 
   it('단건·다객실 두 경로 모두 오늘보다 이른 체크인을 거절한다', () => {
-    expect(SRC.match(/checkIn < kstToday\(\)/g)?.length).toBe(2)
+    expect(SRC.match(/const closed = stayCheckInClosed\(checkIn\); if \(closed\) return c\.json/g)?.length).toBe(2) // 날짜 판정 자체는 stay-notice-2026-12-23 이 시각별로 돌린다
   })
 })

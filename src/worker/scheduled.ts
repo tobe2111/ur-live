@@ -390,12 +390,17 @@ export async function handleCronScheduled(
       const { runDataFreshness } = await import('./cron/data-freshness')
       return runDataFreshness(env)
     }))
+    // 🏨 2026-12-23 숙소 '오늘 체크인' 안내는 입실 전에 가야 한다(전날 안내는 아래 저녁 슬롯). 매일 09:20 KST.
+    ctx.waitUntil(slotCron('20 0 * * *')('stay-reminder-today', async () => {
+      const { runStayReminderCron } = await import('./cron/stay-reminder')
+      await runStayReminderCron(env as { DB: D1Database }, 'today')
+    }))
   }
 
   if (cron === '*/5 * * * *' && slotOpen({ minute: 40, hour: 9 })) {
     ctx.waitUntil(slotCron('40 9 * * *')('stay-reminder', async () => {
       const { runStayReminderCron } = await import('./cron/stay-reminder')
-      await runStayReminderCron(env as { DB: D1Database })
+      await runStayReminderCron(env as { DB: D1Database }, 'tomorrow')
     }))
     // 🛡️ 2026-05-21 Phase B-2: 자체 예약 D-1 reminder (KST 18시).
     ctx.waitUntil(slotCron('40 9 * * *')('appointment-reminder', () => handleAppointmentReminder(env)))

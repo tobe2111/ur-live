@@ -18,7 +18,7 @@ import SEO from '@/components/SEO'
 import { CONSUMER_SURFACE_SEO } from '@/shared/seo/consumer-surfaces'
 import { Search, SlidersHorizontal, X } from 'lucide-react'
 import { useStaysSearch } from '@/hooks/queries/useStaysSearch'
-import { kstYmd } from '@/shared/stays-early'
+import { stayYmd } from '@/shared/stays-early'
 import { STAYS_LIST, stayCardHref, stayDateChipLabel, onlyOneShown } from '@/shared/stays-list'
 import { Select } from '@/components/ui/select'
 import { stayListPrice } from '@/shared/stay-list-price'
@@ -57,8 +57,8 @@ const PROPERTY_TYPE_LABELS: Record<string, string> = {
 }
 
 // 📅 2026-10-15: 한국 시간 — 종전 toISOString()(UTC)은 한국 0~9시에 체크인을 어제로 잡았다(shared/stays-early.ts).
-function todayIso() { return kstYmd(0) }
-function tomorrowIso() { return kstYmd(1) }
+function todayIso() { return stayYmd(0) }
+function tomorrowIso() { return stayYmd(1) }
 
 function buildQs(filters: Record<string, string | number>): string {
   const qs = new URLSearchParams()
@@ -74,10 +74,11 @@ export default function StaysSearchPage() {
   const [picking, setPicking] = useState<'date' | 'guest' | null>(null)
 
   const gridShown = useRef(false) // 🎬 14차 ⑤ — 첫 결과는 움직이지 않는다
+  const pastLink = (params.get('check_in') || '9') < todayIso() // 지난 날(오후 4시 뒤의 오늘 포함)이 붙은 링크는 첫날로
   const [filters, setFilters] = useState({
     region: params.get('region') || '',
-    check_in: params.get('check_in') || todayIso(),
-    check_out: params.get('check_out') || tomorrowIso(),
+    check_in: (!pastLink && params.get('check_in')) || todayIso(),
+    check_out: (!pastLink && params.get('check_out')) || tomorrowIso(),
     guests: Number(params.get('guests')) || 2,
     property_type: params.get('property_type') || '',
     // 🛡️ 2026-05-18: 판매 모드 필터 — 'date' (날짜 지정) / 'voucher' (기간 무관) / '' (전체).

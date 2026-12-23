@@ -19,9 +19,18 @@ export function kstYmd(offsetDays = 0, now: number = Date.now()): string {
   return new Date(now + KST + offsetDays * DAY).toISOString().slice(0, 10)
 }
 
+/** 오늘 밤 예약을 받는 마지막 시각(한국 시간, 시). 대표 확정 2026-12-23: 오후 4시 — 늦게 팔리면 숙소가 준비를 못 하고, 임박한 예약은 환불도 안 된다. */
+export const STAY_SAME_DAY_CUTOFF_HOUR = 16
+const CUTOFF_SHIFT = (24 - STAY_SAME_DAY_CUTOFF_HOUR) * 3600000
+
+/** 지금 예약할 수 있는 **첫 체크인 날**(offsetDays 뒤). 오후 4시가 지나면 내일부터다. 숙소 화면과 예약 서버가 같이 쓴다. */
+export function stayYmd(offsetDays = 0, now: number = Date.now()): string {
+  return kstYmd(offsetDays, now + CUTOFF_SHIFT)
+}
+
 /** 아무 조건 없는 `/stays` 진입의 검색 질의 — 화면 `buildQs(filters)` 와 같은 순서·같은 기본값. */
 export function defaultStaysQs(now: number = Date.now()): string {
-  return `check_in=${kstYmd(0, now)}&check_out=${kstYmd(1, now)}&guests=2&sort=recent`
+  return `check_in=${stayYmd(0, now)}&check_out=${stayYmd(1, now)}&guests=2&sort=recent`
 }
 
 type Early = { qs: string; p: Promise<unknown> }

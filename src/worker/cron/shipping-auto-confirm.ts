@@ -31,7 +31,7 @@ export async function runShippingAutoConfirm(DB: D1Database): Promise<{ auto_del
     try {
       const { notifyUser } = await import('../../lib/notifications')
       await notifyUser(DB, String(o.user_id), 'order_status', '📦 배송완료로 처리했어요',
-        `주문 ${o.order_number || o.id} — 발송 ${days}일이 지나 배송완료로 바꿨어요. 아직 못 받으셨으면 주문 내역에서 문의하거나 반품을 신청해 주세요.`, '/my-orders')
+        `주문 ${o.order_number || o.id}: 발송 ${days}일이 지나 배송완료로 바꿨어요. 아직 못 받으셨으면 주문 내역에서 문의하거나 반품을 신청해 주세요.`, '/my-orders')
     } catch { /* 알림 실패는 상태 변경을 되돌리지 않는다 */ }
   }
 

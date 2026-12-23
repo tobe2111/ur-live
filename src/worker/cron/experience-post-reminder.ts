@@ -100,7 +100,7 @@ export async function runExperiencePostReminder(env: Env): Promise<{ notified: n
          VALUES (?, 'user', ?, ?, ?, ?, datetime('now'))`
       ).bind(
         r.user_id, notifType,
-        `📣 체험 미션 리마인드 — ${campaignName}`,
+        `📣 체험 글을 올릴 때예요: ${campaignName}`,
         `당첨 후 48시간이 지났어요${where}. ${missionLine ? `미션: ${missionLine}` : '방문 후 콘텐츠 게시를 잊지 마세요!'}`,
         '/my-vouchers',
       ).run().catch(() => { /* table/컬럼 없으면 silent */ })

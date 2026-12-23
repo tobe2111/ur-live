@@ -548,7 +548,7 @@ export async function handleExpiredVoucherRefunds(env: Env) {
                 VALUES (?, 'user', 'refund', '이용권 만료 환불', ?, datetime('now'), 0)
               `).bind(
                 voucher.user_id,
-                `이용권 유효기간이 지나 ${refundAmount.toLocaleString('ko-KR')}원을 환불했습니다 — 카드 환불은 영업일 기준 3~5일 소요 (${voucher.product_name})`
+                `이용권 유효기간이 지나 ${refundAmount.toLocaleString('ko-KR')}원을 환불했습니다. 카드 환불은 영업일 기준 3~5일 걸려요 (${voucher.product_name})`
               ).run();
             } catch (e) { if (env.ENVIRONMENT !== 'production') console.warn('[auto-settlement toss notif]', e); }
             await notifyExpiredRefund(env, DB, { voucherId: voucher.id, userId: voucher.user_id, productName: voucher.product_name, amount: refundAmount, via: 'card' })

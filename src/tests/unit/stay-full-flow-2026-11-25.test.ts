@@ -13,7 +13,7 @@
  * 못 막는 것: 진짜 카드사 응답(부분 취소 한도 · 지연) · 화면 · 실제 cron 시각. 시간에 기대는 판정(임박 취소 환불율)은
  * 응답이 돌려준 남은 시간으로 기대값을 계산한다 — 하루 중 언제 돌려도 같다.
  */
-import { describe, it, expect } from 'vitest'
+import { describe, it, expect, vi } from 'vitest'
 import { Hono } from 'hono'
 import { writeFileSync } from 'node:fs'
 import { d1, openLiveSchema, insert, q, q1, userToken, sellerToken, makeCtx, stubOutbound, makeReport, SECRET } from '../helpers/live-d1'
@@ -34,6 +34,8 @@ import { ensureAgencyConsoleTables } from '@/features/agency-console/api/agency-
 import { issueAgencyStaffToken } from '@/features/agency-console/api/agency-session'
 import { sign } from 'hono/jwt'
 
+// 오늘 밤은 오후 4시까지만 팔린다(2026-12-23). 이 흐름은 '오늘 체크인' 이 필요해서 마감만 끈다 — 안 그러면 저녁에 돌릴 때만 빨개진다. 마감은 stay-notice 시험이 본다.
+vi.mock('@/shared/stays-early', async (orig) => { const m = await orig<typeof import('@/shared/stays-early')>(); return { ...m, stayYmd: m.kstYmd } })
 const OUT = process.env.STAY_REPORT || '' // 돌린 기록을 파일로도 받고 싶을 때
 
 describe('숙박 전체 흐름 — 사장님 · 유저 · 에이전시 (로컬 시험 환경)', () => {
@@ -99,6 +101,8 @@ describe('숙박 전체 흐름 — 사장님 · 유저 · 에이전시 (로컬 �
       R.check(`${label}: 숙소 정보 저장`, i.status === 200, fail(i))
       const r = await call('POST', `/api/seller/stays/${id}/rooms`, sTok, { name: '오션뷰', display_order: 0, base_guests: 2, max_guests: 2, base_price_weekday: 80000, base_price_weekend: 120000, total_inventory: 2 })
       R.check(`${label}: 객실 추가`, r.status === 200 || r.status === 201, fail(r))
+      // 영업신고 확인(2026-12-24 0시부터 새 숙소에 적용 — shared/stay-permit.ts). 이 시험이 보는 것은 그 뒤의 흐름이라 확인된 숙소로 둔다.
+      raw.prepare("INSERT OR REPLACE INTO product_supply_meta (product_id, key, value) VALUES (?, 'stay_permit_status', 'verified')").run(id)
       return { id, roomId: Number((r.data as { room_id?: number }).room_id) }
     }
     const noValidity = await call('POST', '/api/seller/products', sTok, productBody('유효기간 없는 숙박권'))
@@ -382,6 +386,7 @@ describe('숙박 전체 흐름 — 사장님 · 유저 · 에이전시 (로컬 �
     R.check('에이전시 자리로 숙소 정보(판매 방식·유효기간) 저장', ci2.status === 200, fail(ci2))
     const cr = await call('POST', `/api/seller/stays/${cId}/rooms`, seatTok, { name: '스탠다드', display_order: 0, base_guests: 2, max_guests: 2, base_price_weekday: 60000, base_price_weekend: 90000, total_inventory: 1 })
     R.check('에이전시 자리로 객실 추가', cr.status === 200 || cr.status === 201, fail(cr))
+    raw.prepare("INSERT OR REPLACE INTO product_supply_meta (product_id, key, value) VALUES (?, 'stay_permit_status', 'verified')").run(cId)
     const orphan = q1<{ n: number }>(raw, 'SELECT COUNT(*) n FROM product_stay_rooms WHERE product_id = ?', cId)?.n
     R.note(`에이전시가 만든 상품 ${cId}: 객실 ${orphan}개 · 숙소 정보 ${q1(raw, 'SELECT product_id FROM product_stay_info WHERE product_id = ?', cId) ? '있음' : '없음'} · 에이전시 표식 ${q1(raw, 'SELECT agency_id FROM agency_products WHERE product_id = ?', cId) ? '있음' : '없음'}`)
     const seatList = await call('GET', '/api/seller/stays-bookings', seatTok)
