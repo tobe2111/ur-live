@@ -14,6 +14,7 @@ import { readFileSync } from 'node:fs'
 import { stripComments } from '../helpers/source-text'
 import { buildVouchersPcFirstScreen, buildVouchersFirstScreen, vouchersPcFirstScreenGuardScript } from '@/worker/utils/vouchers-first-screen'
 import { buildCuratorFirstScreen } from '@/worker/utils/curator-ssr-body'
+import { VOUCHERS_TOP_GUEST_TEXT } from '@/shared/vouchers-top-row'
 import { VOUCHERS_PC_FS, VOUCHERS_PC_COPY, VOUCHERS_PC_CARDS, VOUCHERS_PC_ABOVE_FOLD, VOUCHERS_PC_IMG_W } from '@/shared/vouchers-pc-first-screen'
 import { PC_HOME_FS } from '@/shared/pc-home-first-screen'
 import { firstScreenApplies } from '@/worker/utils/css-first-boot'
@@ -41,7 +42,7 @@ describe('① 교환권 PC 클래스 = React 원본', () => {
     expect(PAGE).toContain("'교환권'} - 인기 브랜드 기프티콘을 딜로 즉시 구매")
     expect(CARD).toContain(`width: ${VOUCHERS_PC_IMG_W}, format: 'auto'`); expect(CARD).toContain('sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 300px"')
     expect(PAGE).toContain('aboveFold={idx < 8}'); expect(VOUCHERS_PC_ABOVE_FOLD).toBe(8)
-    expect(BAL).toContain(VOUCHERS_PC_COPY.balance); expect(GIFT).toContain(`defaultValue: '${VOUCHERS_PC_COPY.gift}'`)
+    expect(BAL).toContain('{VOUCHERS_TOP_GUEST_TEXT}'); expect(VOUCHERS_PC_COPY.balance).toBe(VOUCHERS_TOP_GUEST_TEXT); expect(GIFT).toContain(`defaultValue: '${VOUCHERS_PC_COPY.gift}'`)
   })
 })
 
@@ -63,7 +64,7 @@ describe('② 교환권 PC 본문', () => {
     const imgs = Array.from(root.querySelectorAll('img'))
     expect(imgs.filter((i) => i.getAttribute('loading') === 'eager').length).toBe(VOUCHERS_PC_ABOVE_FOLD)
     expect(imgs.every((i) => i.getAttribute('fetchpriority') === 'low')).toBe(true)
-    expect(root.textContent).toContain('커피/음료 교환권'); expect(root.textContent).toContain('20+')
+    expect(root.textContent).toContain('커피/음료 교환권'); expect(root.textContent, '전체 수를 모르면 20+ 라고 적지 않는다').not.toContain('20+')
     expect(root.textContent).toContain(VOUCHERS_PC_COPY.sort)
     expect(html).toContain('min-height:34dvh'); expect(html.indexOf('LOADER')).toBeGreaterThan(html.indexOf('</div>'))
     const guard = vouchersPcFirstScreenGuardScript('n')

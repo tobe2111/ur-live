@@ -6,8 +6,8 @@ export default [
   {
     name: '생활 — 구매 경로가 손으로 적은 옛 목록으로 돌아간다(생활 이용권 구매가 404)',
     file: 'src/features/group-buy/api/group-buy.routes.ts',
-    find: "seller_id, group_buy_tiers FROM products WHERE id = ? AND is_active = 1 AND (category IN (${VOUCHER_CATEGORY_SQL_IN}) OR deal_only = 1)",
-    replace: "seller_id, group_buy_tiers FROM products WHERE id = ? AND is_active = 1 AND (category IN ('meal_voucher','beauty_voucher','stay_voucher','etc_voucher','health_voucher','pet_voucher','activity_voucher') OR deal_only = 1)",
+    find: "seller_id, group_buy_tiers, deal_only FROM products WHERE id = ? AND is_active = 1 AND (category IN (${VOUCHER_CATEGORY_SQL_IN}) OR deal_only = 1)",
+    replace: "seller_id, group_buy_tiers, deal_only FROM products WHERE id = ? AND is_active = 1 AND (category IN ('meal_voucher','beauty_voucher','stay_voucher','etc_voucher','health_voucher','pet_voucher','activity_voucher') OR deal_only = 1)",
     test: T,
     why: '화면엔 생활 이용권이 뜨는데 구매를 누르면 "상품을 찾을 수 없습니다" — 에러 로그 0.',
   },

@@ -1,3 +1,4 @@
+import { VOUCHERS_TOP_GUEST_TEXT } from './vouchers-top-row'
 /**
  * 🖥️ 교환권 목록(`/vouchers`) **PC(lg+) 서버 첫 화면** 의 클래스·문구 (2026-11-09 대표 승인 — "가장 이상적으로 진행").
  *
@@ -54,7 +55,7 @@ export const VOUCHERS_PC_FS = {
   cardStrike: 'text-[12px] ml-1 leading-none line-through text-gray-300 dark:text-gray-600',
   cardSold: 'mt-1 text-[12px] text-gray-400 dark:text-gray-500',
 } as const
-export const VOUCHERS_PC_COPY = { balance: '딜을 모으면 더 싸게 살 수 있어요', balanceCta: '모으는 방법 ', gift: '내 교환권', sort: '낮은 가격순' } as const
+export const VOUCHERS_PC_COPY = { balance: VOUCHERS_TOP_GUEST_TEXT, balanceCta: '모으는 방법 ', gift: '내 교환권', sort: '낮은 가격순' } as const
 /** `VoucherCard` 사진 폭·sizes · 첫 화면 카드 수(3열 2줄 = 6 ~ 5열 2줄 = 10 → 10) · 앞 8장 eager(`aboveFold={idx < 8}`) */
 export const VOUCHERS_PC_IMG_W = 300
 export const VOUCHERS_PC_IMG_SIZES = '(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 300px'

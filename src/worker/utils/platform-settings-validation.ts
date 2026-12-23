@@ -128,6 +128,9 @@ const SETTING_VALIDATORS: Record<string, Validator> = {
   //   read-site: cron/influencer-payout.ts (성숙 시점). 기본 OFF = 종전 현금 경로.
   gb_pricing_enabled: boolStr,                 // 🔌 공구가 청구 킬스위치(기본 ON — 'false' 만 끔). gb-order-pricing
   gb_engine_enabled: boolStr,                // gb-marketplace:26 / gb-proposals:27 / seller-orders:1285
+  exchange_voucher_card_enabled: boolStr,    // 💳 교환권 카드 구매 (exchange-card.ts). 켜기 전 S-XCARD
+  exchange_voucher_card_test_user: optionalText(20), // 스위치 전에 시험 결제할 계정 id
+  kt_alpha_purchase_discount_pct: optionalText(5),  // KT 매입 할인율(%) — 남는 돈 계산. 숫자가 아니면 0 으로 읽는다
   voucher_deal_payment_enabled: boolStr,     // 💰 이용권 딜 결제 (group-buy.routes join). ⚠️ 켜기 전 influencer_deal_bonus_pct=0 — 보너스 20% > 이용권 마진 5~10% 라 팔릴수록 적자
   // 🪙 2026-09-07: 담기 적립(어필리에이트) 프로그램 스위치. read-site 는 **행 부재 = 꺼짐**으로 읽는다
   //   (affiliate-credit.ts:139 지급 · affiliate-program.ts:33 표시 — 둘이 같은 키를 본다).

@@ -40,6 +40,7 @@ import { SortMenu } from '@/components/ui/sort-menu'
 import { SORT_OPTIONS, type SortKey } from './vouchers/constants'
 import ShoppingGrid from './vouchers/ShoppingGrid'
 import { priceDisplay } from '@/shared/price-display'
+import { voucherShownTotal } from './vouchers/voucher-count'
 
 interface BrandSummary {
   brand_name: string
@@ -269,6 +270,7 @@ export default function VouchersPage({ embedded = false }: { embedded?: boolean 
 
   // 현재 선택된 카테고리의 브랜드 list.
   const currentSection = sections.find(s => s.category === category)
+  const shownTotal = voucherShownTotal({ sections, category, brand, loaded: products.length, hasMore })
   const currentBrands = currentSection?.brands || []
   // 🏭 2026-06-04 (사용자 요청): 커피/음료 브랜드 우선순위. 나머지는 원본 순서 유지.
   const orderedBrands = useMemo(() => {
@@ -492,9 +494,8 @@ export default function VouchersPage({ embedded = false }: { embedded?: boolean 
             <div className="flex items-center justify-between gap-2 mb-5">
               <h2 className="text-[16px] font-semibold text-gray-900 dark:text-white flex items-center gap-2 min-w-0">
                 <span className="truncate">{brand ? brand : category ? category : '전체'} 교환권</span>
-                {/* 🐛 2026-08-17 (UX 전수검사 P1): 로드분 개수를 총계 자리에 그대로 쓰면 "커피/음료 775개"
-                    카테고리가 "20"으로 읽힌다 — 더 있으면 `20+` 로 표기(정확한 총계 API 없음). */}
-                <span className="text-[15px] font-medium text-gray-400 dark:text-gray-500 shrink-0">{hasMore ? `${products.length}+` : products.length}</span>
+                {/* 🔢 2026-12-23: 로드분(20)이 아니라 왼쪽 메뉴와 같은 실제 개수(`voucher-count.ts`). 모르면 비운다. */}
+                <span className="text-[15px] font-medium text-gray-400 dark:text-gray-500 shrink-0">{shownTotal}</span>
                 {brand && (
                   <button
                     onClick={() => setBrand('')}
@@ -672,7 +673,7 @@ export default function VouchersPage({ embedded = false }: { embedded?: boolean 
           <h2 className="text-[16px] font-semibold text-gray-900 dark:text-white flex items-baseline gap-2 min-w-0">
             <span className="truncate">{brand ? brand : category ? category : '전체'} 교환권</span>
             {!loading && products.length > 0 && (
-              <span className="text-[15px] text-gray-500 dark:text-gray-400 shrink-0">{hasMore ? `${products.length}+` : products.length}</span>
+              <span className="text-[15px] text-gray-500 dark:text-gray-400 shrink-0">{shownTotal}</span>
             )}
             {brand && (
               <button

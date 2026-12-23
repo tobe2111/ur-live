@@ -1,5 +1,5 @@
 import { DEAL_SHORT_MESSAGE } from '@/shared/deal-earn-hint'
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { voucherDetailTitle } from '@/shared/seo/detail-title'
 import { InfoIcon } from '@/components/icons/urdeal-icons'
 import { DEFAULT_QTY_CAP } from '@/shared/purchase-cap-default'
@@ -15,7 +15,6 @@ import { cfImage, cfSrcSet, cfImageOnError } from '@/utils/cf-image'
 import { toast } from '@/hooks/useToast'
 import { formatNumber } from '@/utils/format'
 import { getVoucherShortLabel } from '@/shared/constants/voucher-categories'
-import { formatPhone } from '@/utils/format-phone'
 import { useInvalidateMyVouchers, useBalance } from '@/hooks/queries'
 import { isLoggedInSync } from '@/utils/auth'
 import { confirmDialog } from '@/components/ui/confirm-dialog'
@@ -27,6 +26,8 @@ import { pickSeedDetail } from './group-buy/seed-detail'
 import { getProductFlow, FLOW_CONFIG } from '@/shared/product-flow'
 import { priceDisplay } from '@/shared/price-display'
 import { useSafeBack } from '@/hooks/useSafeBack'
+import { startExchangeCardPay } from './vouchers/exchange-card-pay'
+import PhoneRegisterModal from './vouchers/PhoneRegisterModal'
 
 /**
  * 🛡️ 2026-05-23: 교환권 전용 detail 페이지.
@@ -65,6 +66,7 @@ interface VoucherProduct {
   max_per_person?: number
   qty_cap?: number  // 🧾 실효 상한 — 서버(`purchase-cap.ts`)가 정한다
   min_review_level?: number
+  card_payable?: boolean  // 💳 카드로도 살 수 있는 교환권(서버 판정)
 }
 
 /**
@@ -167,6 +169,8 @@ export default function VoucherDetailPage() {
   const [showPhoneModal, setShowPhoneModal] = useState(false)
   const [phoneInput, setPhoneInput] = useState('')
   const [phoneConsent, setPhoneConsent] = useState(false)
+  /** 번호를 저장한 뒤 이어서 할 일(딜 교환 · 카드 결제 중 방금 누른 것). */
+  const retryRef = useRef<(() => Promise<void>) | null>(null)
 
   // 🧭 2026-06-10 (유어샵 적립): 핀 리다이렉트 ?aff= → affiliate_ref 저장 (물리 ?ref= 와 동일 키)
   // 🧭 2026-07-11 (감사 §R2): ?ref=(인플 share_url) fallback — GroupBuyDetailPage 와 정합. aff 우선.
@@ -206,7 +210,29 @@ export default function VoucherDetailPage() {
     return () => { cancelled = true }
   }, [id, qc])
 
+  // 💳 2026-12-23 (대표 "교환권은 카드로도 살 수 있게 해줘") — 되는 상품에만 서버가 `card_payable` 을 준다. `?card=1` 은 시험 계정용(판정은 서버).
+  const canPayByCard = product?.card_payable === true || (typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('card') === '1')
+  async function handleCardPay() {
+    if (!product) return
+    if (!isLoggedInSync()) {
+      localStorage.setItem('loginReturnUrl', `${window.location.pathname}${window.location.search}`)
+      navigate('/login')
+      return
+    }
+    setExchanging(true)
+    retryRef.current = handleCardPay
+    try {
+      const r = await startExchangeCardPay({ product, quantity })
+      if (r.kind === 'pay') navigate(r.to)
+      else if (r.kind === 'phone') setShowPhoneModal(true)
+      else toast.error(r.message)
+    } finally {
+      setExchanging(false)
+    }
+  }
+
   async function handleExchange() {
+    retryRef.current = handleExchange
     if (!product) return
     const total = product.price * quantity
     // 🧾 2026-11-03 대표 *"굳이 저 곱하기 수식이 필요한가 싶어"* — 수식(1장 × 1,300딜 = 1,300딜)을 걷고 낼 금액만.
@@ -284,7 +310,7 @@ export default function VoucherDetailPage() {
       toast.success('전화번호 저장 완료')
       setShowPhoneModal(false)
       // 자동 retry
-      handleExchange()
+      void retryRef.current?.()
     } catch (err) {
       // 🛡️ React #31 — server 가 { error: { code, message } } 반환 시 string 만 추출.
       const e = err as { response?: { data?: { error?: string | { message?: string } } } }
@@ -506,64 +532,24 @@ export default function VoucherDetailPage() {
               {exchanging ? '교환 중…' : `${formatNumber(total)}딜로 교환하기`}
             </button>
           </div>
+          {canPayByCard && (
+            <button
+              type="button"
+              onClick={handleCardPay}
+              disabled={exchanging}
+              className="mt-2 w-full h-11 rounded-2xl border border-brand text-brand-text text-[15px] font-bold disabled:opacity-50"
+            >
+              카드로 {formatNumber(total)}원 결제하기
+            </button>
+          )}
         </div>
       </div>
 
-      {/* 🛡️ 2026-05-24: KT Alpha 상품 phone 미등록 시 입력 모달 */}
       {showPhoneModal && (
-        <div className="fixed inset-0 z-[10100] flex items-end sm:items-center justify-center p-4 ur-veil" onClick={() => setShowPhoneModal(false)}>
-          <div className="ur-glass ur-pop-card w-full max-w-sm p-5 overflow-hidden ur-dialog-in" onClick={(e) => e.stopPropagation()}>
-            <h3 className="text-[15px] font-bold text-gray-900 dark:text-white mb-2">휴대폰 번호 등록</h3>
-            <p className="text-[12px] text-gray-600 dark:text-gray-300 mb-5">
-              기프티쇼 교환권은 휴대폰 MMS 로 발송됩니다.<br/>
-              발송 받을 번호를 입력해주세요.
-            </p>
-            <input
-              type="tel" inputMode="numeric" maxLength={13}
-              value={phoneInput}
-              onChange={(e) => setPhoneInput(formatPhone(e.target.value))}
-              onKeyDown={(e) => { if (e.key === 'Enter') savePhoneAndRetry(phoneInput) }}
-              placeholder="010-1234-5678"
-              className="w-full px-3 py-2 border border-gray-300 rounded-lg text-[15px] text-gray-900 dark:text-white mb-3"
-              autoFocus
-            />
-
-            {/* 🛡️ 2026-05-24: 개인정보보호법 — 수집·이용 동의 + 보유기간 명시. */}
-            <label className="flex items-start gap-2 mb-3 cursor-pointer">
-              <input
-                type="checkbox"
-                checked={phoneConsent}
-                onChange={(e) => setPhoneConsent(e.target.checked)}
-                className="mt-1 w-4 h-4 accent-gray-900"
-              />
-              <span className="text-[12px] text-gray-700 dark:text-gray-200 leading-relaxed">
-                <b>휴대폰 번호 수집·이용에 동의</b>합니다 (필수)
-                <br/>
-                <span className="text-gray-500 dark:text-gray-400">
-                  · 수집 항목: 휴대폰 번호<br/>
-                  · 이용 목적: 기프티쇼 교환권 MMS 발송 / 알림톡 발송<br/>
-                  · 보유 기간: 회원 탈퇴 시까지 (탈퇴 후 즉시 파기)
-                </span>
-              </span>
-            </label>
-
-            <div className="grid grid-cols-2 gap-2">
-              <button
-                onClick={() => { setShowPhoneModal(false); setPhoneConsent(false) }}
-                className="py-2 border border-gray-200 rounded-lg text-[15px] font-bold text-gray-700 dark:text-gray-200"
-              >
-                취소
-              </button>
-              <button
-                onClick={() => savePhoneAndRetry(phoneInput)}
-                disabled={!phoneInput || !phoneConsent}
-                className="py-2 bg-brand text-white rounded-lg text-[15px] font-bold disabled:opacity-40"
-              >
-                저장 후 교환
-              </button>
-            </div>
-          </div>
-        </div>
+        <PhoneRegisterModal
+          phone={phoneInput} setPhone={setPhoneInput} consent={phoneConsent} setConsent={setPhoneConsent}
+          onClose={() => setShowPhoneModal(false)} onSave={() => savePhoneAndRetry(phoneInput)}
+        />
       )}
     </div>
   )

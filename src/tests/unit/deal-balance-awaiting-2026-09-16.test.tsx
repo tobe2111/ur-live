@@ -53,13 +53,13 @@ describe('① 로그인한 사람은 숫자가 오기 전에도 같은 카드를
 describe('② 비로그인은 종전대로 — "당신은 0" 상자로 시작하지 않는다', () => {
   it('🔴 로그인 아니면 아직 모를 때도 한 줄 바다 (2026-09-01 에 고친 실수를 되살리지 않는다)', () => {
     const el = draw({ balance: null })
-    expect(el.textContent).toContain('딜을 모으면 더 싸게 살 수 있어요')
+    expect(el.textContent).toContain('딜을 모아서 살 수 있어요')
     expect(el.textContent).not.toContain('내 딜 잔액')
   })
 
   it('잔액 0 도 한 줄 바다', () => {
     const el = draw({ balance: 0, loggedIn: true })
-    expect(el.textContent).toContain('딜을 모으면 더 싸게 살 수 있어요')
+    expect(el.textContent).toContain('딜을 모아서 살 수 있어요')
   })
 })
 

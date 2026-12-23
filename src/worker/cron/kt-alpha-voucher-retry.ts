@@ -144,6 +144,12 @@ export async function handleKtAlphaVoucherRetry(env: Env): Promise<void> {
           AND COALESCE(retry_count, 0) < ${MAX_RETRY}
           AND created_at >= datetime('now', '-${RECENT_DAYS} days')
           AND recipient_phone GLOB '01[0-9]*'
+          AND NOT EXISTS ( -- 💸 2026-12-23 발송 실패로 환불받은 주문에 쿠폰이 다시 나가면 공짜 쿠폰이 된다
+            SELECT 1 FROM orders ro
+             WHERE voucher_orders.external_order_id LIKE 'u%-%'
+               AND ro.id = CAST(SUBSTR(voucher_orders.external_order_id, 2, INSTR(voucher_orders.external_order_id, '-') - 2) AS INTEGER)
+               AND (ro.status IN ('REFUNDED', 'CANCELLED') OR COALESCE(ro.refunded_amount, 0) > 0)
+          )
           AND (
             last_retry_at IS NULL OR
             datetime(last_retry_at, '+' || (1 << COALESCE(retry_count, 0)) || ' hours') < datetime('now')
