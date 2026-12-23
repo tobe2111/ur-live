@@ -24,8 +24,17 @@ beforeEach(() => {
   get.mockResolvedValue({ data: { data: { documents: [{ y: '35.15', x: '129.16' }] } } })
   ;(window as unknown as { daum: unknown }).daum = { Postcode: class { constructor(o: { oncomplete: Done }) { complete = o.oncomplete } embed() {} } }
 })
-// 닫힐 때 우리가 쌓은 이력 칸을 되돌린다 — jsdom 은 그 소식을 다음 틱에 보내므로 기다렸다 다음 시험으로 간다.
-afterEach(async () => { cleanup(); await new Promise((r) => setTimeout(r, 30)) })
+/**
+ * 뒤로가기 소식(popstate)은 jsdom 에서 늦게 온다. 정한 시간만큼 자면 컴퓨터가 바쁠 때 소식보다 먼저 판정한다
+ * (2026-12-24 올리기 전 검사가 그렇게 흔들렸다). 소식이 **온 뒤** 이어 간다.
+ */
+const afterPop = async (fn: () => void) => {
+  const came = new Promise((r) => window.addEventListener('popstate', r, { once: true }))
+  act(fn) // 먼저 반영한다 — 닫히는 창은 이때 이력을 되돌리고, 그래야 소식이 온다
+  await act(async () => { await came; await new Promise((r) => setTimeout(r, 5)) }) // 5: 훅이 다음 틱에 칸을 다시 쌓는 몫
+}
+// 열린 채 끝난 검색은 닫히며 이력 칸을 되돌린다. 그 소식이 다음 시험으로 넘어가지 않게 받고 끝낸다.
+afterEach(async () => { if (screen.queryByRole('dialog')) await afterPop(cleanup); else cleanup() })
 
 function Host({ onCoords, onZip, start = '', ...p }: { start?: string; detail?: boolean; needZip?: boolean; disabled?: boolean; onCoords?: (c: unknown) => void; onZip?: (z?: string) => void }) {
   const [v, setV] = useState(start)
@@ -82,19 +91,18 @@ describe('공용 주소 칸', () => {
   })
   it('뒤로가기 · Esc · 닫기는 검색만 닫는다 — 아래 배송지 폼은 그대로', async () => {
     const outer = vi.fn()
-    const tick = () => act(async () => { await new Promise((r) => setTimeout(r, 30)) })
     function Form() { useBackButton(true, () => outer()); return <Host /> }
     window.addEventListener('keydown', outer)
     render(<Form />)
     const open = () => fireEvent.click(screen.getByTestId('address-field'))
-    open(); act(() => { window.history.back() }); await tick()
+    open(); await afterPop(() => window.history.back())
     expect(screen.queryByRole('dialog')).toBeNull()
-    open(); act(() => { window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' })) }); await tick()
+    open(); await afterPop(() => { window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' })) })
     expect(screen.queryByRole('dialog')).toBeNull()
-    open(); fireEvent.click(screen.getByRole('button', { name: '닫기' })); await tick()
+    open(); await afterPop(() => { fireEvent.click(screen.getByRole('button', { name: '닫기' })) })
     expect(screen.queryByRole('dialog')).toBeNull()
     expect(outer).not.toHaveBeenCalled()
-    act(() => { window.history.back() }); await tick()
+    await afterPop(() => window.history.back())
     expect(outer).toHaveBeenCalledTimes(1) // 그다음 뒤로가기는 폼 차례
     window.removeEventListener('keydown', outer)
   })
@@ -110,7 +118,7 @@ describe('공용 주소 칸', () => {
     const back = vi.fn()
     function Steps() { useBackButton(true, back); return null }
     render(<Steps />)
-    for (let i = 0; i < 2; i++) { act(() => { window.history.back() }); await act(async () => { await new Promise((r) => setTimeout(r, 40)) }) }
+    for (let i = 0; i < 2; i++) await afterPop(() => window.history.back())
     expect(back).toHaveBeenCalledTimes(2)
   })
   it('검색을 못 불러오면 직접 적는다 — 배송지는 우편번호 5자리까지', async () => {
