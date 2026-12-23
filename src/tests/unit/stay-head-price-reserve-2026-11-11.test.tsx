@@ -37,6 +37,7 @@ describe('가격 줄 자리 예약', () => {
   })
   it('가격 줄의 실제 모양이 예약 높이의 근거와 같다(mt-3 · 13px 라벨 · 24px 가격)', () => {
     const card = readFileSync('src/pages/stay-detail/StayHeadCard.tsx', 'utf8')
-    expect(card).toContain('<div className="mt-3">\n          <div className="text-[13px] text-gray-500 dark:text-gray-400">{priceLabel}</div>\n          <div className="text-[24px] font-bold')
+    // 2026-12-23 정가는 라벨과 **같은 줄**(할인율은 가격과 같은 줄) — 줄 수가 늘면 예약한 68px 가 어긋난다.
+    expect(card).toMatch(/<div className="mt-3">\n          <div className="text-\[13px\] text-gray-500 dark:text-gray-400">\{priceLabel\}[^\n]*<\/div>\n          <div className="text-\[24px\] font-bold/)
   })
 })

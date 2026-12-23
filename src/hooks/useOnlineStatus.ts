@@ -25,6 +25,9 @@ import { useState, useEffect, useRef } from 'react';
  *     · `offline`  — 브라우저도 오프라인(`navigator.onLine === false`)이고 probe 도 실패 → "인터넷 연결이 끊겼어요"
  *     · `unstable` — 브라우저는 온라인인데 probe 가 **연속 두 번**(사이 4초) 실패 → "연결이 원활하지 않아요"(한 번 늦은 것으론 안 띄운다)
  *     · `ok`
+ *   🩸 2026-12-23 (대표 "진짜 문제가 있어서야?"): 헛울림 둘을 막았다. ① 앱을 나가 있는 동안 멈춘 확인은 돌아오는 순간
+ *     시간 초과로 끝난다 → 화면이 가려졌던 확인은 버린다. ② 탭 복귀는 visibilitychange·focus 가 같이 와서 확인 둘이 겹쳤고,
+ *     먼저 성공한 뒤에 늦은 쪽이 배너를 띄웠다 → 새 확인이 시작되면 옛 확인의 결과는 버린다.
  *   그리고 `ok` 로 돌아오는 순간, 그 사이 못 받은 사진(`<img>` 이 끝났는데 크기 0)을 한 번 다시 부른다.
  *   같은 클래스의 선례: keyboard-viewport 의 stuck 방지 워치독(2026-06-22).
  */
@@ -86,21 +89,29 @@ export function useConnectionState(): ConnectionState {
   // ① 이벤트는 "확인 신호" — 실제 판정은 probe 가 한다.
   useEffect(() => {
     let alive = true;
+    let run = 0;
 
     const verify = async () => {
+      const mine = ++run;
+      let hidden = document.hidden;
+      const markHidden = () => { if (document.hidden) hidden = true; };
+      document.addEventListener('visibilitychange', markHidden);
+      try { await check(() => !alive || mine !== run || hidden); } finally { document.removeEventListener('visibilitychange', markHidden); }
+    };
+    const check = async (stale: () => boolean) => {
       const ok = await probeConnectivity();
-      if (!alive) return;
+      if (stale()) return;
       if (ok) { setState('ok'); return; }
       if (typeof navigator !== 'undefined' && navigator.onLine === false) { setState('offline'); return; }
       // 브라우저는 온라인이라는데 우리 서버가 늦다 — 한 번으로는 띄우지 않고 4초 뒤 다시 본다.
       await new Promise((r) => setTimeout(r, UNSTABLE_CONFIRM_MS));
-      if (!alive) return;
+      if (stale()) return;
       const again = await probeConnectivity();
-      if (alive) setState(again ? 'ok' : (typeof navigator !== 'undefined' && navigator.onLine === false ? 'offline' : 'unstable'));
+      if (!stale()) setState(again ? 'ok' : (typeof navigator !== 'undefined' && navigator.onLine === false ? 'offline' : 'unstable'));
     };
 
     // online 이벤트: 즉시 낙관적 복구(배너부터 걷어내고), probe 는 워치독이 이어서 확인.
-    const handleOnline = () => { if (alive) setState('ok'); };
+    const handleOnline = () => { run++; if (alive) setState('ok'); };
     // offline 이벤트: 곧바로 믿지 않는다 — 확인 후에만 배너.
     const handleOffline = () => { void verify(); };
     const handleVisible = () => { if (!document.hidden) void verify(); };

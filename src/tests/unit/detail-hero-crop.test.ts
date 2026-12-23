@@ -34,12 +34,12 @@ const CFIMG = 'src/utils/cf-image.ts'
 const HERO_SSOT = 'src/shared/detail-hero-image.ts'
 
 describe('히어로 프레임과 크롭은 한 벌이다', () => {
-  it('모바일 프레임이 3:2 로 고정돼 있다', () => {
+  it('모바일 프레임은 `DETAIL_HERO_ASPECT` 하나다', () => {
     const s = code(read(GALLERY))
     const at = s.indexOf('scrollSnapType')
     expect(at, '모바일 슬라이더를 못 찾았다 — 앵커가 낡았다').toBeGreaterThan(0)
     const win = s.slice(Math.max(0, at - 300), at)
-    expect(win, '모바일 히어로 프레임이 3:2 가 아니다').toContain("aspectRatio: '3/2'")
+    expect(win, '모바일 히어로 프레임이 SSOT 를 안 쓴다').toContain("aspectRatio: DETAIL_HERO_ASPECT")
   })
 
   it('히어로 URL 이 채우기(cover) + 자동 크롭(auto)을 함께 요청한다', () => {
@@ -64,7 +64,7 @@ describe('히어로 프레임과 크롭은 한 벌이다', () => {
 
   it('모바일 슬라이드가 heroUrl 을 쓴다 (옛 bg() 로 되돌아가지 않았다)', () => {
     const s = code(read(GALLERY))
-    const at = s.indexOf("aspectRatio: '3/2'")
+    const at = s.indexOf("aspectRatio: DETAIL_HERO_ASPECT")
     const win = s.slice(at, at + 800)
     expect(win, '슬라이드가 크롭 없는 경로로 되돌아갔다').toContain('heroUrl(src, DETAIL_HERO_MOBILE_WIDTH)')
   })

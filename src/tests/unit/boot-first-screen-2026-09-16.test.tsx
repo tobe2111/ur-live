@@ -72,7 +72,7 @@ describe('① 서버 마크업과 클라 상수가 같은 id 를 쓴다', () => 
     const html = buildDetailFirstScreen(SEED, LOADER)
     const close = html.indexOf('</div>' + LOADER.replace('100dvh', '34dvh'))
     expect(close, '로더가 래퍼 밖에 있어야 한다').toBeGreaterThan(0)
-    expect(html.slice(0, close)).toContain('aspect-ratio:3/2')
+    expect(html.slice(0, close)).toContain('aspect-ratio:4/3')
   })
 })
 

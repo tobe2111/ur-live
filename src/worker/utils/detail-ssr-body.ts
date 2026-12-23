@@ -51,7 +51,7 @@
  * - 마운트 전에는 눌러도 아무 일도 안 난다(사진은 배경이라 링크가 아니다 — 원래 그렇다).
  */
 import {
-  DETAIL_HERO_MOBILE_WIDTH,
+  DETAIL_HERO_ASPECT, DETAIL_HERO_MOBILE_WIDTH,
   DETAIL_MOBILE_THUMBS,
   DETAIL_MOBILE_THUMB_CLS, DETAIL_THUMB_PLACEHOLDER,
   DETAIL_MOBILE_THUMB_RATIO,
@@ -300,7 +300,7 @@ export function buildDetailFirstScreen(ssrPayload: string, loaderHtml: string, s
 
     const hero =
       '<div class="relative lg:hidden">' +
-        '<div class="scrollbar-hide" style="display:flex;overflow-x:auto;aspect-ratio:3/2;scroll-snap-type:x mandatory">' +
+        `<div class="scrollbar-hide" style="display:flex;overflow-x:auto;aspect-ratio:${DETAIL_HERO_ASPECT};scroll-snap-type:x mandatory">` +
           // 🔎 2026-10-11 (대표 "허가 — 진행"): 배경이 아니라 **진짜 <img>**. 구글 이미지는 CSS 배경을
           //   못 보므로, 종전엔 이 사진이 목록 페이지(제목이 일반적인)에만 귀속되고 정작 제목이
           //   이용권 명칭인 이 상세 페이지엔 못 붙었다. React(`DetailGallery` 모바일 슬라이드)와

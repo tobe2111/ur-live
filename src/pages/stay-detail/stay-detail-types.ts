@@ -6,6 +6,9 @@
 export interface StayDetail {
   id: number
   name: string
+  /** 기본 1박 값과 그 정가 — 짝일 때만 쓴다(`shared/stay-list-price`). */
+  price?: number | null
+  original_price?: number | null
   restaurant_name?: string | null  // 🏨 숙소명(오퍼명 name 과 별도) — h1 우선
   description: string
   image_url?: string

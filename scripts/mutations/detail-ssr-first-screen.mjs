@@ -19,12 +19,12 @@ export default [
     why: 'preload·서버 마크업·슬라이드가 같은 URL 이라야 재사용된다. 한 글자만 달라도 버려지고 다시 받는다(2026-09-02 에 실제로 세 벌을 받고 있었다).',
   },
   {
-    name: '🖼️ 서버 히어로 프레임이 3:2 를 벗어난다 (마운트 때 사진이 튄다)',
+    name: '🖼️ 서버 히어로 프레임이 갤러리와 갈린다 (마운트 때 사진이 튄다)',
     file: BODY,
-    find: 'aspect-ratio:3/2;scroll-snap-type',
+    find: 'aspect-ratio:${DETAIL_HERO_ASPECT};scroll-snap-type',
     replace: 'aspect-ratio:1/1;scroll-snap-type',
     test: TEST,
-    why: '갤러리가 3:2 로 그리는데 서버가 1:1 이면 React 마운트 순간 사진 높이가 바뀐다 — 대표가 금지한 "로딩 화면 2~3개" 의 정체.',
+    why: '갤러리가 4:3 으로 그리는데 서버가 1:1 이면 React 마운트 순간 사진 높이가 바뀐다 — 대표가 금지한 "로딩 화면 2~3개" 의 정체.',
   },
   {
     name: '🖼️ 빵부스러기 클래스가 컴포넌트와 갈린다 (한 줄이 튄다)',

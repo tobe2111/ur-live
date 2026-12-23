@@ -45,7 +45,7 @@
  * - 마운트 전에 눌러도 아무 일도 안 난다(사진은 링크가 아니다 — 화면도 그렇다).
  */
 import {
-  DETAIL_HERO_MOBILE_WIDTH,
+  DETAIL_HERO_ASPECT, DETAIL_HERO_MOBILE_WIDTH,
   detailGalleryImages, STAY_GALLERY_MAX,
   detailHeroMobileUrl,
 } from '../../shared/detail-hero-image'
@@ -118,7 +118,7 @@ export function buildStayDetailFirstScreen(ssrPayload: string, loaderHtml: strin
     // 🖼️ `DetailGallery` 모바일 슬라이드와 같은 구조. ⚠️ scrim 없음(숙소는 `badges` 를 안 넘긴다).
     const hero =
       '<div class="relative lg:hidden">' +
-        '<div class="scrollbar-hide" style="display:flex;overflow-x:auto;aspect-ratio:3/2;scroll-snap-type:x mandatory">' +
+        `<div class="scrollbar-hide" style="display:flex;overflow-x:auto;aspect-ratio:${DETAIL_HERO_ASPECT};scroll-snap-type:x mandatory">` +
           '<div class="flex items-center justify-center text-[60px]"' +
             // ⚠️ position 은 **인라인** — 절대배치 <img> 의 포함 블록은 구조 요건이라 유틸 클래스에 맡기지 않는다.
             ` style="position:relative;flex:0 0 100%;scroll-snap-align:center;background-color:#1D1F29;` +

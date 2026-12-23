@@ -34,7 +34,7 @@ export function cancellationLabel(policy?: string | null): string {
 }
 
 export default function StayBookingPanel({
-  modeTabs, selector, rooms, roomsLoading, cartQty, setCartQty, guests, nights, cancellation, saleMode, onBook, raffle,
+  modeTabs, selector, rooms, roomsLoading, cartQty, setCartQty, guests, nights, cancellation, saleMode, onBook, listPriceOf, raffle,
 }: {
   modeTabs: React.ReactNode
   selector: React.ReactNode
@@ -48,6 +48,8 @@ export default function StayBookingPanel({
   /** 🏨 2026-12-02 결제 전 '기간 지나면 이용 완료' 안내의 문장 갈래 */
   saleMode?: 'date' | 'voucher'
   onBook: () => void
+  /** 그 객실 총액의 정가. 모르면 null. */
+  listPriceOf?: (room: PanelRoom) => number | null
   /** 🎯 2026-10-27: 추첨 상품(당첨 전)이면 예약 대신 응모 — 폰 하단 바·이용권 상자와 같은 `useFcfsDetail` 값. */
   raffle?: { label: string; caption?: string; disabled: boolean; onApply: () => void } | null
 }) {
@@ -85,7 +87,7 @@ export default function StayBookingPanel({
                   {tooMany && r.available ? ` · 최대 ${r.max_guests}인까지` : ''}
                 </p>
                 <p className="text-[15px] font-bold text-gray-900 dark:text-white mt-1 tabular-nums">
-                  {formatNumber(r.total_price)}원 <span className="text-[12px] font-normal text-gray-500 dark:text-gray-400">{r.nights}박</span>
+                  {formatNumber(r.total_price)}원 {r.available && listPriceOf?.(r) ? <s className="text-[12px] font-normal text-gray-500 dark:text-gray-400">{formatNumber(listPriceOf(r) || 0)}원</s> : null} <span className="text-[12px] font-normal text-gray-500 dark:text-gray-400">{r.nights}박</span>
                 </p>
               </div>
               <div className="flex items-center gap-1 h-9 px-2 rounded-[10px] border border-rule-strong shrink-0">
