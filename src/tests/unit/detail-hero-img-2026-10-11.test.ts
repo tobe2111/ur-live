@@ -43,7 +43,7 @@ describe('① 서버 첫 화면 — 진짜 <img> 로 그린다', () => {
 
   it('히어로를 그린다(빈 문자열이면 아래 단언이 전부 무의미해진다)', () => {
     expect(html.length).toBeGreaterThan(200)
-    expect(html).toContain('aspect-ratio:3/2')
+    expect(html).toContain('aspect-ratio:4/3')
   })
 
   it('`<img>` 가 있고 alt 가 이용권 명칭이다 — 구글이 사진과 이름을 묶는 유일한 신호', () => {

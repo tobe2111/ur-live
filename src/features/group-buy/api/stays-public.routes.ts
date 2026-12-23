@@ -69,7 +69,7 @@ staysPublicRoutes.get('/stays/search', cors(), async (c) => {
     const sort = c.req.query('sort') || 'recent' // recent / price_asc / price_desc / rating
 
     let sql = `
-      SELECT p.id, p.name, p.image_url, p.seller_id, p.dominant_color, ${STAY_BOOKABLE_SQL} AS bookable,
+      SELECT p.id, p.name, p.image_url, p.seller_id, p.dominant_color, p.price, p.original_price, ${STAY_BOOKABLE_SQL} AS bookable,
              psi.property_type, psi.star_rating, psi.region_sido, psi.region_sigungu,
              psi.address, psi.latitude, psi.longitude, psi.amenities,
              (SELECT MIN(base_price_weekday) FROM product_stay_rooms r WHERE r.product_id = p.id AND r.is_active = 1) as price_from,
@@ -178,7 +178,7 @@ staysPublicRoutes.get('/stays/:productId', cors(), publicCache(120), async (c) =
     //   seedDemoReviews 가 products.avg_rating/review_count 갱신)로 폴백 → 카드·상세 평점 일치.
     const product = await c.env.DB.prepare(
       `SELECT p.id, p.name, p.description, p.image_url, p.is_active, p.seller_id,
-              p.restaurant_name, p.images, p.detail_images,
+              p.restaurant_name, p.images, p.detail_images, p.price, p.original_price,
               psi.*,
               s.name as seller_name,
               COALESCE(

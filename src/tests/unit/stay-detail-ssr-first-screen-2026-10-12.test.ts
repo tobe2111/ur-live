@@ -58,10 +58,10 @@ describe('🖼️ ① 히어로 — 화면이 실제로 그리는 것과 같은 
 
   it('프레임 3:2 · 바탕 #1D1F29 · cover — 갤러리의 모바일 슬라이드와 같은 값', () => {
     const gal = readCode('src/pages/group-buy/DetailGallery.tsx')
-    expect(gal).toContain("aspectRatio: '3/2'")
+    expect(gal).toContain("aspectRatio: DETAIL_HERO_ASPECT")
     expect(gal).toContain("backgroundColor: '#1D1F29'")
     const html = buildStayDetailFirstScreen(seed(), LOADER)
-    expect(html).toContain('aspect-ratio:3/2')
+    expect(html).toContain('aspect-ratio:4/3')
     expect(html).toContain('background-color:#1D1F29')
     expect(html, 'object-fit 이 빠지면 사진이 늘어난다').toContain('object-fit:cover')
     expect(html, 'position 은 인라인이어야 한다 — 절대배치 <img> 의 포함 블록은 구조 요건이다')

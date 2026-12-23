@@ -22,6 +22,7 @@ import { kstYmd } from '@/shared/stays-early'
 import { STAYS_LIST, stayCardHref, stayDateChipLabel } from '@/shared/stays-list'
 import { Select } from '@/components/ui/select'
 import { DateInput } from '@/components/ui/date-input'
+import { stayListPrice } from '@/shared/stay-list-price'
 const injectMotionCss = (id: string, css: string) => { if (typeof document !== 'undefined' && !document.getElementById(id)) document.head.appendChild(Object.assign(document.createElement('style'), { id, textContent: css })) } // 움직임 CSS 를 이 부품이 불러올 때 한 번 꽂는다 — 공유 모듈로 빼면 묶음기가 화면마다 청크를 하나 더 만든다(2026-11-02 실측)
 // 🎬 2026-11-03 15차 ⑨ — 지역·숙소 종류 칩은 생길 때 톡 튀고, × 로 뺄 때 작아지며 사라진다.
 // 🎬 2026-11-03 14차 ⑤ — 조건을 바꿔 결과가 새로 오면 카드가 위에서부터 차례로 떠오른다(첫 화면은 그대로 — 사진이 늦게 보이면 안 된다).
@@ -216,7 +217,7 @@ export default function StaysSearchPage() {
                   p={{
                     id: s.id,
                     name: s.name,
-                    price: s.price_from ?? 0,
+                    price: s.price_from ?? 0, original_price: stayListPrice(s.price_from, 1, s) ?? undefined,
                     image_url: s.image_url || '',
                     category: 'stay_voucher',
                     // 📍 상세와 같은 SSOT — 카드가 "강원 속초시" 라 해 놓고 상세가 "양양군" 이면

@@ -18,12 +18,12 @@ export default [
     why: '브라우저는 URL 이 한 글자만 달라도 preload 를 안 쓴다(2026-09-02 에 111KB 를 그렇게 버렸다).',
   },
   {
-    name: '🏨 프레임이 3:2 가 아니다 — 마운트 때 사진 높이가 바뀐다',
+    name: '🏨 프레임이 갤러리와 다르다 — 마운트 때 사진 높이가 바뀐다',
     file: BUILDER,
-    find: 'aspect-ratio:3/2',
+    find: 'aspect-ratio:${DETAIL_HERO_ASPECT}',
     replace: 'aspect-ratio:1/1',
     test: TEST,
-    why: '갤러리(`aspectRatio: \'3/2\'`)와 갈리면 사진이 130px 길어졌다 줄어들며 아래 전부를 민다.',
+    why: '갤러리(`DETAIL_HERO_ASPECT`)와 갈리면 사진이 130px 길어졌다 줄어들며 아래 전부를 민다.',
   },
   {
     name: '🏨 히어로 래퍼를 빼먹는다 — 풀블리드(-mx-4 -mt-5)가 깨진다',

@@ -9,7 +9,7 @@ import { useTranslation } from '@/lib/i18n-lite'
 // 📦 2026-11-02: 크게 보기(폰)는 누를 때만 받는다 — 상세 첫 화면 무게 예산(surface-budgets)을 넘겼다(+1.6KB).
 const DetailLightboxMobile = lazy(() => import('./DetailLightboxMobile'))
 import {
-  DETAIL_DESKTOP_QUERY, DETAIL_HERO_DESKTOP_WIDTH, DETAIL_HERO_MOBILE_WIDTH, DETAIL_THUMB_WIDTH,
+  DETAIL_DESKTOP_QUERY, DETAIL_HERO_ASPECT, DETAIL_HERO_DESKTOP_WIDTH, DETAIL_HERO_MOBILE_WIDTH, DETAIL_THUMB_WIDTH,
   DETAIL_PC_HERO_RATIO_MULTI, DETAIL_PC_HERO_RATIO_SINGLE, DETAIL_PC_THUMB_RATIO,
   detailCropUrl, detailHeroMobileUrl, detailPlainUrl,
   DETAIL_MOBILE_THUMBS, DETAIL_MOBILE_THUMB_CLS, DETAIL_MOBILE_THUMB_RATIO, DETAIL_MOBILE_THUMB_ROW_CLS, DETAIL_THUMB_PLACEHOLDER,
@@ -206,6 +206,8 @@ export default function DetailGallery({ images: rawImages, alt, badges, fallback
    *   **자를 위치는 `gravity=auto`** 로 Cloudflare 가 피사체를 찾게 한다. 비율이 제각각인 게
    *   그때부터 문제가 아니게 된다 — 라이브 실측으로 동작 확인(center 대비 다른 곳을 자른다).
    *
+   * 📐 2026-12-23 대표 "사진 세로부분이 좀 짧은 느낌?" → **4:3**(`DETAIL_HERO_ASPECT`). 자르는 방식은 그대로다.
+   *
    * ⚠️ 프레임을 딜마다 바꾸지 않는다. 높이가 딜마다 다르면 목록→상세가 덜컹거리고 CLS 가 생긴다.
    * ⚠️ PC(대형/썸네일)는 **아직 그대로**다 — 그쪽은 프로브 `<img>` 와 URL 을 공유해 트래픽 0 을
    *   유지하는 구조라(아래 주석), 옵션을 한쪽만 바꾸면 요청이 두 배가 된다. 별도로 다룬다.
@@ -304,7 +306,7 @@ export default function DetailGallery({ images: rawImages, alt, badges, fallback
           1280 폭 큰 사진 뒤에 960 폭 폰 히어로가 또 내려왔다 — 상세마다 수백 KB 낭비). PC 블록(아래)은 배경 이미지라 폰에선 안 받는다. */}
       {!isDesktop && (
       <div className={`relative lg:hidden overflow-hidden`}>
-        <div ref={galRef} onScroll={onGalScroll} className="scrollbar-hide" style={{ display: 'flex', overflowX: 'auto', aspectRatio: '3/2', scrollSnapType: 'x mandatory' }}>
+        <div ref={galRef} onScroll={onGalScroll} className="scrollbar-hide" style={{ display: 'flex', overflowX: 'auto', aspectRatio: DETAIL_HERO_ASPECT, scrollSnapType: 'x mandatory' }}>
           {(has ? images : ['']).map((src, i) => {
             // 💰 보이는 장면 ±1 만 받는다. 이전엔 5장을 한꺼번에 요청해(각 136~220KB, 콜드 2~4s)
             //    첫 사진이 나머지 넷과 대역폭을 나눴다 — 카드(`DealCardMedia` seen 집합)와 같은 원칙.

@@ -42,9 +42,9 @@ describe('① 히어로 — 화면이 실제로 그리는 것과 같은 URL·같
     expect(html).toContain(expected)
   })
 
-  it('🔴 프레임 3:2 — 갤러리의 `aspectRatio: \'3/2\'` 와 같은 값', () => {
-    expect(readCode('src/pages/group-buy/DetailGallery.tsx')).toContain("aspectRatio: '3/2'")
-    expect(buildDetailFirstScreen(seed(), LOADER)).toContain('aspect-ratio:3/2')
+  it('🔴 프레임 4:3 — 갤러리의 `DETAIL_HERO_ASPECT` 와 같은 값', () => {
+    expect(readCode('src/pages/group-buy/DetailGallery.tsx')).toContain("aspectRatio: DETAIL_HERO_ASPECT")
+    expect(buildDetailFirstScreen(seed(), LOADER)).toContain('aspect-ratio:4/3')
   })
 
   it('슬라이드 바탕색·채우기가 갤러리와 같다 (다르면 사진 도착 전후로 톤이 바뀐다)', () => {
@@ -87,7 +87,7 @@ describe('② 빵부스러기 — 클래스와 라벨이 컴포넌트와 같다'
   it('카테고리를 모르면 경로가 아니다 — 컴포넌트처럼 안 그린다', () => {
     const html = buildDetailFirstScreen(seed({ category: null }), LOADER)
     expect(html).not.toContain('<nav')
-    expect(html).toContain('aspect-ratio:3/2')   // 사진은 그대로 그린다
+    expect(html).toContain('aspect-ratio:4/3')   // 사진은 그대로 그린다
   })
 })
 
@@ -173,7 +173,7 @@ describe('③-2 제목 위에 per-user 블록이 남아 있으면 안 된다', (
     expect(page).toContain("searchParams.get('ref')")
     const withRef = buildDetailFirstScreen(seed(), LOADER, '?ref=42')
     expect(withRef).not.toContain('<h1 ')
-    expect(withRef).toContain('aspect-ratio:3/2')     // 히어로는 그대로(09-15 동작)
+    expect(withRef).toContain('aspect-ratio:4/3')     // 히어로는 그대로(09-15 동작)
     const noRef = buildDetailFirstScreen(seed(), LOADER, '?utm_source=kakao')
     expect(noRef).toContain('<h1 ')
   })
@@ -194,7 +194,7 @@ describe('③-3 감싸는 노드가 페이지와 같은 표면을 들고 다닌�
 
   it('로더가 사진 **아래**에 남고, 화면 높이를 다 먹지 않는다', () => {
     const html = buildDetailFirstScreen(seed(), LOADER)
-    expect(html.indexOf('urdeal.')).toBeGreaterThan(html.indexOf('aspect-ratio:3/2'))
+    expect(html.indexOf('urdeal.')).toBeGreaterThan(html.indexOf('aspect-ratio:4/3'))
     expect(html).not.toContain('min-height:100dvh')
     expect(html).toContain('min-height:34dvh')
   })

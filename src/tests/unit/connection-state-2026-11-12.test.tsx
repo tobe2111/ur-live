@@ -39,6 +39,29 @@ describe('연결 상태 띠', () => {
     expect(container.textContent).toBe(CONNECTION_COPY.unstable)
     expect(container.textContent).not.toContain('끊겼')
   })
+  it('🔴 앱을 나가 있던 동안 멈춘 확인은 버린다 (2026-12-23 헛울림 ①)', async () => {
+    let hidden = false
+    Object.defineProperty(document, 'hidden', { configurable: true, get: () => hidden })
+    const { container } = render(<OfflineBanner />)
+    fails = 2
+    await act(async () => { window.dispatchEvent(new Event('focus')) })
+    hidden = true
+    await act(async () => { document.dispatchEvent(new Event('visibilitychange')) })
+    await flush(4500)
+    Reflect.deleteProperty(document, 'hidden')
+    expect(container.textContent).toBe('')
+  })
+  it('🔴 겹친 확인 중 옛 것의 실패는 버린다 (2026-12-23 헛울림 ②)', async () => {
+    const pending: Array<{ ok: () => void; no: () => void }> = []
+    vi.stubGlobal('fetch', vi.fn(() => new Promise((res, rej) => { pending.push({ ok: () => res(new Response(null)), no: () => rej(new Error('net')) }) })))
+    const { container } = render(<OfflineBanner />)
+    await act(async () => { window.dispatchEvent(new Event('focus')); window.dispatchEvent(new Event('focus')) })
+    await act(async () => { pending[1].ok(); pending[0].no() })
+    await flush(4100)
+    await act(async () => { pending[2]?.no() })
+    await flush(100)
+    expect(container.textContent).toBe('')
+  })
   it('③ 브라우저도 오프라인일 때만 "끊겼어요"', async () => {
     const { container } = render(<OfflineBanner />)
     onLine = false; fails = 5
