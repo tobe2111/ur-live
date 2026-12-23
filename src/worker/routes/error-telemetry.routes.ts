@@ -23,6 +23,14 @@ export const errorTelemetryRoutes = new Hono<{ Bindings: Env }>()
 //   429 응답은 sendBeacon/fire-and-forget 클라이언트에 무해 (응답 미사용).
 errorTelemetryRoutes.use('/api/_errors/log', rateLimit({ action: 'error-telemetry', max: 60, windowSec: 60 }))
 
+/**
+ * 우리 코드가 낸 것이 아닌 오류 〔2026-12-23 라이브 3주 126건 분류〕 — 남기면 진짜 오류가 묻힌다.
+ *   인스타 앱 내장 브라우저가 닫히며 내는 것 · 메일 보안 검사 로봇 · 내용이 없는 다른 사이트 스크립트 · 개발 서버.
+ */
+export function isForeignError(message: string): boolean {
+  return /Java object is gone|^Object Not Found Matching Id|^Script error\.?$|\/\/localhost:\d/.test(message)
+}
+
 interface ErrorPayload {
   message?: string
   stack?: string
@@ -36,7 +44,7 @@ errorTelemetryRoutes.post('/api/_errors/log', async (c) => {
   try {
     const body = await c.req.json<ErrorPayload>().catch(() => ({} as ErrorPayload))
     const message = String(body.message || '').slice(0, 500)
-    if (!message) return c.body(null, 204)
+    if (!message || isForeignError(message)) return c.body(null, 204)
 
     const stack = body.stack ? String(body.stack).slice(0, 2000) : null
     const url = String(body.url || '').slice(0, 300)

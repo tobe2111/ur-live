@@ -29,6 +29,6 @@ export function isNonLoginToken(payload: unknown): boolean {
  */
 export async function verifyLogin(token: string, secret: string, alg: 'HS256' = 'HS256'): Promise<Record<string, unknown>> {
   const payload = (await honoVerify(token, secret, alg)) as Record<string, unknown>
-  if (isNonLoginToken(payload)) throw new Error('not a login token')
+  if (isNonLoginToken(payload)) throw Object.assign(new Error('not a login token'), { name: 'JwtTokenInvalid' })
   return payload
 }

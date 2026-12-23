@@ -2,6 +2,8 @@
  * 파일 업로드 보안 유틸리티
  */
 
+import { safeRandomUUID } from './safe-uuid'
+
 // 허용된 이미지 MIME 타입
 // NOTE: SVG is intentionally excluded because SVG files can embed JavaScript
 // (XSS risk when served inline). If SVG support is ever re-added, it must be
@@ -73,7 +75,7 @@ export function validateUploadFile(
 export function generateSecureFilename(originalFilename: string): string {
   const ext = originalFilename.split('.').pop()?.toLowerCase() || 'jpg';
   const timestamp = Date.now();
-  const randomId = crypto.randomUUID().substring(0, 8);
+  const randomId = safeRandomUUID().substring(0, 8);
   
   return `upload_${timestamp}_${randomId}.${ext}`;
 }
