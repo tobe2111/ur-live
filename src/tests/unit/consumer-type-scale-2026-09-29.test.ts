@@ -230,7 +230,9 @@ describe('소비자 — 디스플레이 스케일 일곱 단계', () => {
         }
       }
     }
-    expect(seen, '96px 초과가 하나도 없다 — 이 검사가 헛돌고 있다(있었으면 앵커를 재조준할 것)').toBeGreaterThan(0)
+    // 🎨 2026-12-23: 마지막 그래픽(소개 화면 워터마크)이 사라져 지금은 0개다. 대신 정규식이 살아 있는지를 직접 본다.
+    expect(seen).toBe(0)
+    expect('text-[100px] font-bold'.match(/text-\[([0-9.]+)px\]/)?.[1]).toBe('100')
     expect(bad, `글자가 그래픽 예외로 샜다:\n${bad.join('\n')}`).toEqual([])
   })
 
