@@ -149,8 +149,10 @@ describe('③ 막다른 길을 없앤다', () => {
   })
   it('상품 조회·결제 누름을 화면이 보내고 서버가 받는다', () => {
     const d = R('src/pages/GroupBuyDetailPage.tsx')
+    const stay = R('src/pages/StayDetailPage.tsx') // 🏨 2026-12-23 숙소도 같은 두 단계를 센다
     for (const e of ['product_viewed', 'buy_clicked']) {
       expect(d).toContain(`trackFunnel('${e}'`)
+      expect(stay).toContain(`trackFunnel('${e}'`)
       expect(R('src/features/analytics/api/funnel.routes.ts')).toContain(`'${e}',`)
     }
   })

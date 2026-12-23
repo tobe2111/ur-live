@@ -36,7 +36,7 @@ import { peekWarmStay, stayDetailRequest } from './stays/stay-detail-warm'
 import { type StayDetail, type AvailRoom, todayIso, tomorrowIso } from './stay-detail/stay-detail-types'; import { BookingModal, MultiBookingModal } from './stay-detail/StayBookingModals' // 🏨 합치기 1단계 — 분리
 import { useSafeBack } from '@/hooks/useSafeBack'
 import { storeAffiliateRef } from '@/utils/affiliate-track'; import { readAffiliateRef } from '@/utils/affiliate-ref-store'
-import { useProductViewBeacon } from '@/hooks/useProductViewBeacon'
+import { useProductViewBeacon } from '@/hooks/useProductViewBeacon'; import { trackFunnel } from '@/lib/funnel'
 import { splitStayIntro } from './stay-detail/stay-intro-sections' // 🏡 2026-12-21 소개 탭 — 부품은 아래 lazy(화면 아래쪽 · 첫 화면 무게 예산)
 import SellThisCard from '@/components/seeding/SellThisCard' // 🏨 ③ 이용권 상세와 같은 '팔아보기' 한 줄
 
@@ -106,6 +106,9 @@ export default function StayDetailPage() {
   // 🛡️ 2026-05-19: 다객실 한 결제 — 객실 ID → 수량 map.
   const [cartQty, setCartQty] = useState<Record<number, number>>({})
   const [multiBookingOpen, setMultiBookingOpen] = useState(false)
+  // 🛒 2026-12-23: 이용권과 같은 두 단계를 센다 — 숙소는 조회도 예약 누름도 안 세어져 손님이 어디서 그만두는지 안 보였다.
+  useEffect(() => { if (productId > 0) trackFunnel('product_viewed', { p: productId }) }, [productId])
+  useEffect(() => { if (bookingOpen || multiBookingOpen) trackFunnel('buy_clicked', { p: productId }) }, [bookingOpen, multiBookingOpen, productId])
 
   // 🛡️ 2026-05-18: 인플 referral — URL ?ref=USER_ID 유지.
   const referrerId = params.get('ref') || params.get('aff') || readAffiliateRef()?.ref || '' // 🏨 ③ 유어샵 담기(?aff)·24시간 저장값도 — 이용권과 같은 꼬리표
