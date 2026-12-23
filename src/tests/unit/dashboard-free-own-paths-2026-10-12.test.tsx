@@ -154,7 +154,7 @@ describe('⑥ 깊은 링크도 전용 길로', () => {
     expect(ownPathFor('/seller/meal-voucher/new?copyFrom=3')).toBe('voucherNew')
   })
   it('마이·콘솔이 ?tool= 의 등록을 전용 길로 받는다(마이 사장님=한 화면 · 콘솔=VoucherNewSheet)', () => {
-    expect(SELLER).toContain("open: (p, own) => { if (own === 'voucherNew') { openVoucherNew(null); return } void openPage(p, '') }")
+    expect(SELLER).toContain("open: (p, own) => { if (own === 'voucherNew' && !wantsDetailedVoucher(p)) { openVoucherNew(null); return } void openPage(p, '') }")
     expect(PLATE).toContain("initialOwn === 'voucherNew' ? 'voucherNew'")
     expect(code('src/pages/user-profile/seller-section/useToolDeepLink.ts')).toContain('open(path, ownPathFor(path))')
   })

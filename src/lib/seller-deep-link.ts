@@ -34,6 +34,16 @@ export function ownPathFor(path: string): OwnPath | null {
   return Object.prototype.hasOwnProperty.call(OWN_PATH, base) ? OWN_PATH[base] : null
 }
 
+/**
+ * 🔁 2026-12-24 — 종류(`category`)나 복사할 이용권(`copyFrom`)을 들고 온 등록 주소인가. 그렇다면 **자세한 등록 화면**이 답이다.
+ *   마이의 등록은 간단한 한 화면(`/store/first-voucher`)인데, 그 화면의 '숙박 이용권 만들기'·'더 자세히 등록하기'가 이 주소로 온다.
+ *   구분하지 않으면 간단 화면 → 마이 → 간단 화면으로 돌아 숙박·생활 이용권을 아예 못 올린다(12-21 ~ 12-24 라이브).
+ */
+export function wantsDetailedVoucher(path: string): boolean {
+  const q = new URLSearchParams(path.split('?')[1] || '')
+  return ownPathFor(path) === 'voucherNew' && (q.has('category') || q.has('copyFrom'))
+}
+
 /** 홈류는 그 첫 화면으로, 계산대는 전용 전체화면으로, 나머지는 `?tool=` 로. */
 function toolRedirect(base: string, pathname: string, search: string): string {
   if (HOME_LIKE.has(pathname)) return base

@@ -38,6 +38,7 @@ injectMotionCss('ur-m-scansweep', `@keyframes ur-scan-sweep { from { transform: 
 import { formatNumber } from '@/utils/format'
 import { currentSeatId, onSeatChange, switchSeat } from '@/lib/seller-seat'
 import { clearMyReturn, withMyReturn } from '@/lib/seller-return'
+import { wantsDetailedVoucher } from '@/lib/seller-deep-link'
 import { toast } from '@/hooks/useToast'
 import type { MyStoresState } from './useMyStores'
 import { writeReservedHeight } from './seller-reserve'
@@ -252,7 +253,7 @@ export default function SellerSection({ state }: { state: MyStoresState }) {
     setTool('page')
   }
 
-  useToolDeepLink({ ready: !loading && store != null, seated, open: (p, own) => { if (own === 'voucherNew') { openVoucherNew(null); return } void openPage(p, '') } })
+  useToolDeepLink({ ready: !loading && store != null, seated, open: (p, own) => { if (own === 'voucherNew' && !wantsDetailedVoucher(p)) { openVoucherNew(null); return } void openPage(p, '') } })
 
   const startStep = useStartStep(store) // 🚀 첫 손님 전이면 1~3, 아니면 null(원래 화면)
 

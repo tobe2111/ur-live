@@ -35,7 +35,7 @@ import { ChevronRight, Loader2, Plus } from 'lucide-react'
 import { formatNumber } from '@/utils/format'
 import { toast } from '@/hooks/useToast'
 import { LIST_PLATE_CLS } from '@/pages/user-profile/list-grammar'
-import { STORE_SCAN_PATH, ownPathFor } from '@/lib/seller-deep-link'
+import { STORE_SCAN_PATH, ownPathFor, wantsDetailedVoucher } from '@/lib/seller-deep-link'
 import { enterAgencyStore, isMyAgencySeat } from './agency-api'
 import { isAgencyScreen, type StoreRow } from './agency-stores-model'
 import AgencyRoleMap, { useRoleMap } from './AgencyRoleMap'
@@ -75,7 +75,7 @@ export default function AgencyStorePlate({ store, staffId, initialPath, onOpenSa
   // 🚪 깊은 링크가 이용권 등록이면 대시보드 화면 대신 **등록 시트**로 연다(마이와 같은 판정 — `OWN_PATH`).
   //   🤝 에이전시가 열 수 있는 화면만 받는다 — 매장 전체 화면 주소가 오면 무시하고 판으로 연다.
   if (initialPath && !isAgencyScreen(initialPath)) initialPath = undefined
-  const initialOwn = initialPath ? ownPathFor(initialPath) : null
+  const initialOwn = initialPath && !wantsDetailedVoucher(initialPath) ? ownPathFor(initialPath) : null
   const [tool, setTool] = useState<'page' | 'voucherNew' | null>(initialOwn === 'voucherNew' ? 'voucherNew' : initialPath ? 'page' : null)
   const [page, setPage] = useState<{ path: string; title: string } | null>(initialPath && !initialOwn ? { path: initialPath, title: '' } : null)
   const roles = useRoleMap() // 🤝 우리 일 · 사장님 일(2026-12-23) — 이 기기에서 처음이면 열려 있다

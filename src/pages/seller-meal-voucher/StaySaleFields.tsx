@@ -6,10 +6,8 @@
  * 규칙·문구의 SSOT 는 `shared/stay-sale-mode` — 서버(`/stays/:id/info`)가 같은 판정을 다시 한다.
  */
 import { STAY_SALE_MODES, STAY_VALIDITY_OPTIONS, STAY_USE_NOTE_MAX, sellsStayVoucher, type StaySaleMode } from '@/shared/stay-sale-mode'
+import { stayChip } from './stay-chip'
 
-const PICK = 'py-2 rounded-lg border-2 text-xs font-bold'
-const ON = 'border-brand bg-brand-tint text-brand-text'
-const OFF = 'border-gray-200 text-gray-700'
 
 /** 등록 위저드와 수정 화면(체크인·정책 탭)이 같은 부품을 쓴다 — 값은 부모가 들고 바뀐 것만 올려 준다. */
 export default function StaySaleFields({ mode, validityDays, note, onChange }: {
@@ -20,13 +18,13 @@ export default function StaySaleFields({ mode, validityDays, note, onChange }: {
 }) {
   const hint = STAY_SALE_MODES.find((m) => m.value === mode)?.hint
   return (
-    <div className="space-y-3" data-stay-sale>
+    <div className="space-y-5" data-stay-sale>
       <div>
-        <p className="text-sm font-medium text-gray-700 mb-1">판매 방식</p>
+        <p className="text-sm font-medium text-gray-700 mb-2">판매 방식</p>
         <div className="grid grid-cols-3 gap-2">
           {STAY_SALE_MODES.map((m) => (
             <button key={m.value} type="button" aria-pressed={mode === m.value} onClick={() => onChange({ mode: m.value })}
-              className={`${PICK} ${mode === m.value ? ON : OFF}`}>
+              className={stayChip(mode === m.value)}>
               {m.label}
             </button>
           ))}
@@ -36,16 +34,15 @@ export default function StaySaleFields({ mode, validityDays, note, onChange }: {
 
       {sellsStayVoucher(mode) && (
         <div>
-          <p className="text-sm font-medium text-gray-700 mb-1">유효기간 <span className="text-tone-bad">*</span></p>
+          <p className="text-sm font-medium text-gray-700 mb-2">유효기간 <span className="text-tone-bad">*</span></p>
           <div className="grid grid-cols-3 gap-2">
             {STAY_VALIDITY_OPTIONS.map((o) => (
               <button key={o.days} type="button" aria-pressed={validityDays === o.days} onClick={() => onChange({ validityDays: o.days })}
-                className={`${PICK} ${validityDays === o.days ? ON : OFF}`}>
+                className={stayChip(validityDays === o.days)}>
                 {o.label}
               </button>
             ))}
           </div>
-          <p className="mt-1 text-[12px] text-gray-500">손님이 산 날부터 이 기간 안에 날짜를 잡아 이용해요.</p>
         </div>
       )}
 
@@ -54,7 +51,6 @@ export default function StaySaleFields({ mode, validityDays, note, onChange }: {
           onChange={(e) => onChange({ note: e.target.value })}
           placeholder="예: 12/24~25, 설·추석 연휴는 이용할 수 없어요. 예약은 이용 3일 전까지 전화로 잡아 주세요"
           className="mt-1 w-full px-3 py-2.5 border border-gray-300 rounded-lg text-sm text-gray-900 focus:border-brand focus:outline-none" />
-        <span className="text-[12px] font-normal text-gray-500">손님이 사기 전에 상세 화면에서 봐요.</span>
       </label>
     </div>
   )
