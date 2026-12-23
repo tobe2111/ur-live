@@ -38,7 +38,7 @@ describe('마이 위쪽 안 3', () => {
 
   it('③ 줄의 값에는 단위가 붙는다', () => {
     expect(phone).toContain("row(WalletIcon, '내 딜', DEAL_PATH, balance, '딜')")
-    expect(phone).toContain("row(TicketStubIcon, '내 이용권', '/my-vouchers', voucher, '장')")
+    expect(phone).toContain("row(TicketStubIcon, '내 이용권', '/my-vouchers', voucher, '장'")
     expect(phone).toContain("row(CouponIcon, '쿠폰', '/my-coupons', coupon, '장')")
     expect(phone).toMatch(/\{unit\}/)
   })

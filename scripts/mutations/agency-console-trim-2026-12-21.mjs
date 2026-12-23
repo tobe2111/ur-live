@@ -22,11 +22,11 @@ export default [
     why: '매장이 하나인 에이전시가 오늘 매출을 두 번 본다.',
   },
   {
-    name: '[에이전시 콘솔 정리] 매장 판 아래 설명이 두 줄로 돌아간다',
-    file: 'src/pages/agency-console/agency-stores-model.ts',
-    find: "  '주문·정산·사용처리는 사장님 화면에서 해요.'",
-    replace: "  '우리가 맡은 이용권만 보여요. 이 매장의 다른 이용권과 주문·정산·사용처리는 사장님 화면에서 해요.'",
+    name: '[에이전시 콘솔 정리] 매장 판 아래에 설명 문장이 돌아온다',
+    file: 'src/pages/agency-console/AgencyStorePlate.tsx',
+    find: '>역할 보기</button>',
+    replace: '>주문·정산·사용처리는 사장님 화면에서 해요. 역할 보기</button>',
     test: TEST,
-    why: '매장 판마다 두 줄 설명이 붙는다.',
+    why: '대표가 부연설명을 빼라고 했다. 같은 말을 역할 판이 이미 한다.',
   },
 ]

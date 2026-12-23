@@ -123,7 +123,7 @@ export default function AgencySection({ stacked = false, headless = false, ownSe
               <>
                 {/* 💸 2026-12-21 '수익' 한 줄 — 정산(유어딜 지급이 켜졌을 때만)과 '돈은 이렇게 나뉘어요'(2026-12-13 대표, 늘 연다)를 한 시트로. */}
                 <FlatRow icon={<WonCoinIcon className="h-[18px] w-[18px]" aria-hidden="true" />} label="수익"
-                  hint={payouts?.enabled ? payoutRowHint(payouts) : '수수료와 소개비'} urgent={!!payouts?.enabled && (payouts.balance?.available ?? 0) > 0}
+                  hint={payouts?.enabled ? payoutRowHint(payouts) : undefined} urgent={!!payouts?.enabled && (payouts.balance?.available ?? 0) > 0}
                   onClick={() => setSheet(payouts?.enabled ? 'payout' : 'money')} />
                 <FlatRow icon={<PeopleIcon className="h-[18px] w-[18px]" aria-hidden="true" />} label="직원" hint={staff ? `${staff.length}명` : undefined} onClick={() => setSheet('staff')} />
                 {canManage && <FlatRow icon={<InfoIcon className="h-[18px] w-[18px]" aria-hidden="true" />} label="에이전시 정보" onClick={() => setSheet('info')} />}

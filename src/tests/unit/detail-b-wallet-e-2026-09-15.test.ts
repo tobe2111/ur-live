@@ -166,7 +166,8 @@ describe('지갑 안 E — 급한 한 장만 펴고 나머지는 한 줄', () =>
     const row = readCode('src/pages/my-vouchers/WalletRow.tsx')
     // 🦦 2026-10-09: 기준값을 `URGENT_DAYS` 상수로 뺐다(지갑 위 만료 임박 줄과 같은 값을 쓰게) — 값은 그대로 2.
     expect(row, '임박 판정이 사라졌다').toMatch(/d\s*<=\s*URGENT_DAYS/)
-    expect(row, '임박 기준이 2일이 아니다').toMatch(/export const URGENT_DAYS = 2\b/)
+    // 🔁 2026-12-23 — 기준은 `my-vouchers/expiry.ts` 로 옮겼다(마이의 '내 이용권' 줄도 같은 값을 쓴다).
+    expect(readCode('src/pages/my-vouchers/expiry.ts'), '임박 기준이 2일이 아니다').toMatch(/export const URGENT_DAYS = 2\b/)
     expect(row, '임박 강조가 사라졌거나 툴킷 색으로 돌아갔다').toContain('text-tone-bad')
   })
 

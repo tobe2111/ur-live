@@ -21,8 +21,8 @@ export default [
   {
     name: '🗂️ 탭 — 손님 목록이 에이전시 탭에도 선다(다시 섞인다)',
     file: PAGE,
-    find: '      {showMe && <ShoppingGroup counts={counts} head={isPc ? undefined : <MyStats voucher={counts.voucher} coupon={counts.coupon} />} />}',
-    replace: '      <ShoppingGroup counts={counts} head={isPc ? undefined : <MyStats voucher={counts.voucher} coupon={counts.coupon} />} />',
+    find: '      {showMe && <ShoppingGroup counts={counts} head={isPc ? undefined : <MyStats voucher={counts.voucher} voucherSoon={counts.voucherSoon} coupon={counts.coupon} />} />}',
+    replace: '      <ShoppingGroup counts={counts} head={isPc ? undefined : <MyStats voucher={counts.voucher} voucherSoon={counts.voucherSoon} coupon={counts.coupon} />} />',
     test: TEST,
     why: '대표가 "어지러워" 라고 한 손님/에이전시 섞임이 되살아난다.',
   },

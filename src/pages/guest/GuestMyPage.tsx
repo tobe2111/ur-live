@@ -54,7 +54,6 @@ export default function GuestMyPage() {
     dark: t('guest.my.themeDark', { defaultValue: '다크' }),
   }[mode]
 
-  const lockedHint = t('guest.my.lockedHint', { defaultValue: GUEST_COPY.my.lockedHint })
   const locked = [
     { icon: <WalletIcon size={ROW_ICON} />, label: t('guest.my.statDeal', { defaultValue: GUEST_COPY.my.locked[0] }) },
     { icon: <CouponIcon size={ROW_ICON} />, label: t('guest.my.statPass', { defaultValue: GUEST_COPY.my.locked[1] }) },
@@ -80,7 +79,7 @@ export default function GuestMyPage() {
 
       <div className="mt-5" data-motion="draw">
         {locked.map((r) => (
-          <ListRow key={r.label} icon={r.icon} label={r.label} hint={lockedHint} onClick={() => startGuestKakaoLogin('/user/profile')} />
+          <ListRow key={r.label} icon={r.icon} label={r.label} onClick={() => startGuestKakaoLogin('/user/profile')} />
         ))}
       </div>
 

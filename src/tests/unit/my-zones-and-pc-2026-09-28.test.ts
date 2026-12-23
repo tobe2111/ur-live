@@ -175,7 +175,7 @@ describe('PC 1안 — 오늘이 머리', () => {
     expect(iBand, 'PC 머리 띠를 못 찾았다').toBeGreaterThan(-1)
     expect(iBand, '머리 띠가 2열 안으로 들어갔다 — 한쪽 칸에만 뜬다').toBeLessThan(iCols)
     expect(PAGE.match(/<MyStats /g)?.length, '숫자 줄이 폰에 두 번 섰거나 사라졌다').toBe(1)
-    expect(PAGE).toContain('<ShoppingGroup counts={counts} head={isPc ? undefined : <MyStats voucher={counts.voucher} coupon={counts.coupon} />} />')
+    expect(PAGE).toContain('<ShoppingGroup counts={counts} head={isPc ? undefined : <MyStats voucher={counts.voucher} voucherSoon={counts.voucherSoon} coupon={counts.coupon} />} />')
   })
 
   it('🔴 이 시험이 헛돌지 않는다 — 대상이 실제로 읽혔다', () => {

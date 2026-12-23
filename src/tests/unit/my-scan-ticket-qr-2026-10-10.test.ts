@@ -45,7 +45,7 @@ describe('마이 판매 두 칸 — 사용처리(파란 칸) · 이용권 등록
     const b = scanButton()
     expect(b, 'QR 그림이 사라졌다').toContain('<QrScanIcon')
     expect(b, '그림이 바코드로 그려졌다').not.toMatch(/바코드|barcode/i)
-    expect(b, '안내 문구가 QR 을 말하지 않는다').toMatch(/QR/)
+    // ✂️ 2026-12-23 대표 "부연설명을 넣어달라는거 아니야" — 'QR' 글자는 뺐다. 그림이 말한다(위 검사).
   })
 
   it('③ 두 칸은 판 밖에서 나란히 선다 — 판 안의 줄이 아니다', () => {

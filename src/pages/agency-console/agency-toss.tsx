@@ -15,7 +15,9 @@ export const AgencyRowStyle = createContext<'flat' | 'toss'>('flat')
 export const useAgencyRowStyle = () => useContext(AgencyRowStyle)
 
 /** 판 하나 — 흰 면(다크는 한 톤 위) · 모서리 16(체계 `rounded-2xl` — 토스는 24 지만 shape-lock 체계 안 값) · 안쪽 여백은 줄이 갖는다. */
-export const TOSS_CARD_CLS = 'rounded-2xl bg-surface px-5 py-2'
+// 📱 2026-12-23 — 폰은 면을 빼고 왼쪽 끝을 머리·설정과 맞춘다. 화면 바탕이 흰색이 된 뒤(2026-11-01) 이 판은 라이트에서 안 보이면서 내용만
+//   16px 안으로 밀었고, 다크에선 매장 판을 한 번 더 감싸 상자 안에 상자가 됐다. PC 는 판 그대로다.
+export const TOSS_CARD_CLS = 'rounded-2xl bg-surface px-5 py-2 max-lg:bg-transparent max-lg:px-1'
 
 export function TossCard({ title, children, testId }: { title?: ReactNode; children: ReactNode; testId?: string }) {
   return (

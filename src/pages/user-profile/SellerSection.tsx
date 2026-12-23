@@ -367,10 +367,7 @@ export default function SellerSection({ state }: { state: MyStoresState }) {
               ? <Loader2 className="w-6 h-6 animate-spin" aria-hidden="true" />
               : <QrScanIcon size={28} aria-hidden="true" />}
           </span>
-          <span className="min-w-0">
-            <span className="block text-[15px] font-bold truncate">사용처리</span>
-            <span className="block text-[12px] text-white/85 truncate">손님 QR 찍기</span>
-          </span>
+          <span className="min-w-0 text-[15px] font-bold truncate">사용처리</span>
         </button>
         <button
           type="button"
@@ -379,12 +376,9 @@ export default function SellerSection({ state }: { state: MyStoresState }) {
           className="min-w-0 flex items-center gap-2 h-16 px-3 rounded-2xl bg-surface shadow-lift text-left active:opacity-70 disabled:opacity-60"
         >
           <span className="shrink-0 text-brand-text"><TicketStubIcon className="w-6 h-6" aria-hidden="true" /></span>
-          <span className="min-w-0">
-            {/* 📏 '등록 및 관리' 는 390px 에서 두 줄이 된다(시안 실측) — 가운뎃점으로 붙여 한 줄에 둔다. */}
-            <span className="block text-[15px] font-bold text-gray-900 dark:text-white whitespace-nowrap truncate">이용권 등록·관리</span>
-            {/* 🔢 '판매 중 N개' 는 가게 이름 아래 한 곳이 말한다 — 여기까지 적으면 같은 숫자가 한 뼘 안에 두 번 선다(2026-12-23). */}
-            <span className="block text-[12px] text-gray-500 dark:text-gray-400 truncate">올리기, 가격 고치기</span>
-          </span>
+          {/* 📏 '등록 및 관리' 는 390px 에서 두 줄이 된다(시안 실측) — 가운뎃점으로 붙여 한 줄에 둔다.
+              ✂️ 두 칸 다 이름만 있다(2026-12-23 대표 *"최대한 심플하고 쉽게 … 부연설명을 넣어달라는거 아니야"*). 판매 중 개수는 가게 이름 아래가 말한다. */}
+          <span className="min-w-0 text-[15px] font-bold text-gray-900 dark:text-white whitespace-nowrap truncate">이용권 등록·관리</span>
         </button>
       </div>
       )}
@@ -408,7 +402,7 @@ export default function SellerSection({ state }: { state: MyStoresState }) {
             <span className={`text-[15px] font-bold ${(store?.today_revenue ?? 0) > 0 ? 'text-gray-900 dark:text-white' : 'text-gray-400 dark:text-gray-500'}`}>
               {awaiting ? <span className="invisible">{formatNumber(undefined)}</span> : <TodayRevenueCount value={store?.today_revenue} resetKey={store?.seller_id ?? null} />}
             </span>
-            <span className={awaiting ? 'invisible' : ''}>원 · 주문 {formatNumber(store?.today_orders)}건</span>
+            <span className={awaiting ? 'invisible' : ''}>원</span>
           </span>
           <ChevronRight className="w-4 h-4 shrink-0 text-gray-400" aria-hidden="true" />
         </button>
@@ -428,7 +422,7 @@ export default function SellerSection({ state }: { state: MyStoresState }) {
         <ToolRow
           icon={<OrdersIcon className="w-[18px] h-[18px]" aria-hidden="true" />}
           label="주문"
-          hint={waiting > 0 ? `확인 대기 ${formatNumber(waiting)}건` : '지난 주문 · 환불'}
+          hint={waiting > 0 ? `확인 대기 ${formatNumber(waiting)}건` : undefined}
           accent={waiting > 0}
           busy={entering}
           onClick={() => openPage('/seller/orders', '주문')}
@@ -436,7 +430,6 @@ export default function SellerSection({ state }: { state: MyStoresState }) {
         <ToolRow
           icon={<WonCoinIcon className="w-[18px] h-[18px]" aria-hidden="true" />}
           label={agencyOn ? '매장 정산' : '정산'}
-          hint="매주 자동 입금"
           busy={entering}
           onClick={() => openTool('payout')}
         />

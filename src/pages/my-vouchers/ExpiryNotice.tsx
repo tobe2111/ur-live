@@ -11,7 +11,7 @@
  *   · 유달이는 이 화면의 **한 마리**다(빈 지갑일 땐 이 줄이 안 뜨므로 겹치지 않는다).
  */
 import Udal from '@/components/mascot/Udal'
-import { daysLeftOf, URGENT_DAYS } from './WalletRow'
+import { daysLeftOf, URGENT_DAYS } from './expiry'
 import type { Voucher } from './types'
 // 🎬 2026-11-02 시안 9차 "곧 끝나는 이용권"(대표 "다 해주고") — 열 때 빨간 D-N 표시만 한 번 살짝 흔들린다.
 //   줄 전체를 흔들지 않는 이유: 이 줄엔 유달이가 있다(대표 "유달이 움직이는건 더 쓰지 말자").

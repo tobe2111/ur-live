@@ -17,7 +17,7 @@
 import { describe, it, expect, vi } from 'vitest'
 import { readFileSync } from 'node:fs'
 import { render, screen } from '@testing-library/react'
-import { pickStore, isAgencyScreen, AGENCY_PLATE_SCOPE_NOTE, type StoreRow } from '@/pages/agency-console/agency-stores-model'
+import { pickStore, isAgencyScreen, type StoreRow } from '@/pages/agency-console/agency-stores-model'
 import { isMyAgencySeat } from '@/pages/agency-console/agency-api'
 import { storeRowHint } from '@/pages/agency-console/AgencyStoresPanel'
 import AgencyStorePlate from '@/pages/agency-console/AgencyStorePlate'
@@ -147,9 +147,9 @@ describe('⑤ 🤝 판은 자기 이용권만 — 매장 전체 도구는 없다
       expect(src).not.toMatch(/navigate\('\/seller'\)/)
     }
   })
-  it('왜 주문·정산이 없는지 판이 직접 말한다', () => {
-    expect(plate).toContain('{AGENCY_PLATE_SCOPE_NOTE}')
-    expect(AGENCY_PLATE_SCOPE_NOTE).toMatch(/사장님/)
+  it('왜 주문·정산이 없는지는 역할 판이 말한다(2026-12-23 — 문장 대신 역할 보기)', () => {
+    expect(plate).toContain('<AgencyRoleMap')
+    expect(plate).toContain('역할 보기')
   })
 })
 

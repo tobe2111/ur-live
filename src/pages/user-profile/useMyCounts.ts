@@ -17,12 +17,15 @@ import type { MyCounts } from './types'
 import { useMyVouchers } from '@/hooks/queries'
 import { useWishlist } from '@/hooks/queries/useWishlist'
 import { useMyCoupons } from '@/hooks/queries/useMyCoupons'
+import { daysLeftOf, URGENT_DAYS } from '@/pages/my-vouchers/expiry'
 import { isGifticonVoucher, isStoreVoucher, isUsableWalletItem } from '@/shared/voucher-wallet'
 
 export function useMyCounts(): MyCounts {
   const { data: vouchers } = useMyVouchers()
   const { data: wishlist } = useWishlist()
   const { data: coupons } = useMyCoupons()
+
+  const soon = (vouchers ?? []).filter(v => isStoreVoucher(v) && isUsableWalletItem(v)).map(daysLeftOf).filter((d): d is number => d !== null && d <= URGENT_DAYS)
 
   // 🎟️ 2026-08-31 (지갑 분리): 한 배열에 섞여 오는 것을 지갑별로 나눠 센다 — 마이의 두 행이
   //   각자 목적지(/my-vouchers · /my-gifticons)의 실제 개수와 일치해야 한다.
@@ -36,6 +39,7 @@ export function useMyCounts(): MyCounts {
     //   🔴 `isUsableWalletItem` 을 여기서 풀어 쓰지 말 것: 지갑(`MyVouchersPage`·`MyGifticonsPage`)이
     //      같은 함수를 쓰고 있어야 다시 갈리지 않는다(2026-05-27 사고의 한 칸 아래 처방).
     voucher: vouchers ? vouchers.filter(v => isStoreVoucher(v) && isUsableWalletItem(v)).length : null,
+    voucherSoon: soon.length ? Math.min(...soon) : null,
     gifticon: vouchers ? vouchers.filter(v => isGifticonVoucher(v) && isUsableWalletItem(v)).length : null,
   }
 }
