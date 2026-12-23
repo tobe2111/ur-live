@@ -9,6 +9,7 @@ import SEO from '@/components/SEO'
 import BrandLoader from '@/components/brand/BrandLoader'
 import SiteFooter from '@/components/main/SiteFooter'
 import { CONSUMER_SURFACE_SEO } from '@/shared/seo/consumer-surfaces'
+import { cfImage, cfImageOnError } from '@/utils/cf-image'
 import { FEED_PC_GRID } from '@/shared/deal-card-grid'
 import GroupBuyFeedCard from '@/pages/main-home/GroupBuyFeedCard'
 import { PET_BUSAN_PATH, PET_CLS as C, PET_COPY as T, PET_SEED_PATH, parsePetPlaces, petConditions, petMapHref, petMeta, petThin, type PetPlacesResp } from '@/shared/pet-places-page'
@@ -68,8 +69,9 @@ export default function PetBusanPage() {
                   <div className={C.name}>{p.name}</div>
                   <div className={C.meta}>{petMeta(p)}</div>
                   {petConditions(p).map((x) => <div key={x} className={C.cond}>{x}</div>)}
+                  <a href={petMapHref(p)} target="_blank" rel="noopener noreferrer" className={C.map}>{T.map}</a>
                 </div>
-                <a href={petMapHref(p)} target="_blank" rel="noopener noreferrer" className={C.map}>{T.map}</a>
+                {p.img && <img src={cfImage(p.img, { width: 160 })} onError={(e) => cfImageOnError(e.currentTarget, p.img)} alt="" width={80} height={80} loading="lazy" className={C.img} />}
               </div>
             ))}
           </div>

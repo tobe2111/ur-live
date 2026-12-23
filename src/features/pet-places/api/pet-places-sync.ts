@@ -38,6 +38,7 @@ export const PET_TABLES = [
       animals TEXT,
       need TEXT,
       etc TEXT,
+      img TEXT,
       active INTEGER NOT NULL DEFAULT 1,
       listed_at TEXT NOT NULL,
       checked_at TEXT
@@ -65,7 +66,13 @@ export function cleanText(v: string, max = 120): string | null {
 }
 export const guOf = (addr: string): string | null => /^부산\S*\s+(\S+[구군])(?:\s|$)/.exec(addr.trim())?.[1] ?? null
 
-export interface ListRow { id: string; kind: string; name: string; gu: string | null; addr: string; lat: number | null; lng: number | null }
+export interface ListRow { id: string; kind: string; name: string; gu: string | null; addr: string; lat: number | null; lng: number | null; img: string | null }
+/** 쓸 수 있는 사진만: 공공누리 1유형(출처표시, `Type1`). `Type3` 은 변경 금지라 잘라 쓰는 목록 사진에 못 쓴다. 표시가 없으면 안 쓴다. */
+export function photoOf(o: Raw): string | null {
+  if (field(o, 'cpyrhtDivCd') !== 'Type1') return null
+  const u = (field(o, 'firstimage') || field(o, 'firstimage2')).trim().replace(/^http:/, 'https:')
+  return /^https:\/\/([a-z0-9-]+\.)*visitkorea\.or\.kr\/[^\s"'<>]+$/i.test(u) ? u : null
+}
 /** 목록 응답 → 싣는 종류의 부산 장소. `foreign` 은 부산이 아닌 줄 수. */
 export function parseList(body: unknown): { total: number; count: number; foreign: number; rows: ListRow[] } | null {
   const b = (body as { response?: { header?: { resultCode?: unknown }; body?: { totalCount?: unknown; items?: { item?: unknown } | string } } })?.response
@@ -80,7 +87,7 @@ export function parseList(body: unknown): { total: number; count: number; foreig
     if (!/^\d+$/.test(id) || !name || !kind || !addr) continue
     const lat = Number(field(o, 'mapy')), lng = Number(field(o, 'mapx'))
     const ok = lat > 33 && lat < 39 && lng > 124 && lng < 132
-    rows.push({ id, kind, name, gu: guOf(addr), addr, lat: ok ? lat : null, lng: ok ? lng : null })
+    rows.push({ id, kind, name, gu: guOf(addr), addr, lat: ok ? lat : null, lng: ok ? lng : null, img: photoOf(o) })
   }
   return { total: Number(b.body.totalCount) || 0, count: items.length, foreign, rows }
 }
@@ -156,9 +163,9 @@ export async function runPetPlacesSync(env: { DB: D1Database; PUBLIC_DATA_SERVIC
       rows.push(...p.rows); seen += p.count
       whole = !p.count || seen >= p.total
     }
-    const put = DB.prepare(`INSERT INTO pet_places (content_id, area, kind, name, gu, addr, lat, lng, listed_at) VALUES (?, 'busan', ?, ?, ?, ?, ?, ?, ?)
-      ON CONFLICT(content_id) DO UPDATE SET kind = excluded.kind, name = excluded.name, gu = excluded.gu, addr = excluded.addr, lat = excluded.lat, lng = excluded.lng, listed_at = excluded.listed_at`)
-    for (let i = 0; i < rows.length; i += 50) await DB.batch(rows.slice(i, i + 50).map((r) => put.bind(r.id, r.kind, r.name, r.gu, r.addr, r.lat, r.lng, stamp)))
+    const put = DB.prepare(`INSERT INTO pet_places (content_id, area, kind, name, gu, addr, lat, lng, img, listed_at) VALUES (?, 'busan', ?, ?, ?, ?, ?, ?, ?, ?)
+      ON CONFLICT(content_id) DO UPDATE SET kind = excluded.kind, name = excluded.name, gu = excluded.gu, addr = excluded.addr, lat = excluded.lat, lng = excluded.lng, img = excluded.img, listed_at = excluded.listed_at`)
+    for (let i = 0; i < rows.length; i += 50) await DB.batch(rows.slice(i, i + 50).map((r) => put.bind(r.id, r.kind, r.name, r.gu, r.addr, r.lat, r.lng, r.img, stamp)))
     if (whole && rows.length) await DB.prepare(`DELETE FROM pet_places WHERE area = 'busan' AND listed_at != ?`).bind(stamp).run()
     st = { ...st, listed_at: rows.length ? now : 0 }
     if (!rows.length) return done('EMPTY', 60 * 60_000)

@@ -69,6 +69,7 @@ const SUPPORTED_HOSTS = new Set([
 //   변경: 외부 도메인은 worker proxy (/api/image/resize) 경유 — cf.image transform + 1년 immutable cache.
 //         첫 요청만 worker, edge cache hit 이후 worker 호출 0 (무료 한도 안전).
 const EXTERNAL_PROXY_HOSTS = new Set([
+  'tong.visitkorea.or.kr', // 🐶 2026-12-23 관광공사 장소 사진(부산 애견 동반)
   'firebasestorage.googleapis.com',
   'img.youtube.com',
   'i.ytimg.com',   // 유튜브가 같은 썸네일을 이 호스트로도 준다 — 한쪽만 등재하면 다른 쪽이 원본으로 샌다

@@ -1202,6 +1202,7 @@ export const AUX_TABLE_REPAIRS: Array<{ name: string; sql: string }> = [
         animals TEXT,
         need TEXT,
         etc TEXT,
+        img TEXT,
         active INTEGER NOT NULL DEFAULT 1,
         listed_at TEXT NOT NULL,
         checked_at TEXT

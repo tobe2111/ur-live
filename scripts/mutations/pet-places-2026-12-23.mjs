@@ -10,4 +10,5 @@ export default [
   { name: '애견동반: 장소 이름을 그대로 HTML 로 넣는다', file: F, find: '${esc(p.name)}', replace: '${p.name}', test: T, why: '밖에서 온 글자가 화면 코드가 된다.' },
   { name: '애견동반: 빈 화면도 검색에 내보낸다', file: 'src/shared/pet-places-page.ts', find: '!!r && Number(r.total || 0) < PET_INDEX_MIN', replace: 'false', test: T, why: '빈 안내 화면이 색인된다.' },
   { name: '애견동반: 앱이 시드를 안 읽는다', file: 'src/pages/PetBusanPage.tsx', find: 'useState<PetPlacesResp | null>(readSeed)', replace: 'useState<PetPlacesResp | null>(null)', test: T, why: '서버가 그린 화면이 사라졌다 다시 뜬다.' },
+  { name: '애견동반: 변경 금지 사진도 쓴다', file: C, find: "if (field(o, 'cpyrhtDivCd') !== 'Type1') return null", replace: '', test: T, why: '저작권 조건을 어기고 잘라 쓴다.' },
 ]

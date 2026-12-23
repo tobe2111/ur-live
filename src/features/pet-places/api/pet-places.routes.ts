@@ -20,7 +20,7 @@ app.get('/', publicCache(300), async (c) => {
   const gu = (c.req.query('gu') || '').trim().slice(0, 10)
   const [gus, places, deals, state] = await Promise.all([
     DB.prepare(`SELECT gu AS k, COUNT(*) AS n FROM pet_places WHERE ${LIVE} AND gu IS NOT NULL GROUP BY gu ORDER BY n DESC, gu`).all<{ k: string; n: number }>(),
-    DB.prepare(`SELECT content_id AS id, name, kind, gu, addr, lat, lng, scope, animals, need, etc FROM pet_places
+    DB.prepare(`SELECT content_id AS id, name, kind, gu, addr, lat, lng, scope, animals, need, etc, img FROM pet_places
        WHERE ${LIVE}${gu ? ' AND gu = ?' : ''} ORDER BY scope IS NULL, animals IS NULL, name LIMIT ?`).bind(...(gu ? [gu] : []), gu ? 200 : 60).all<PetPlace>(),
     // 우리가 파는 것: 매장이 직접 올린(판매자 있는) 부산 상품 가운데 이름에 애견 동반이 드러난 것.
     DB.prepare(`SELECT p.id, p.name, p.category, p.price, p.original_price, p.image_url, p.restaurant_name, p.restaurant_address FROM products p

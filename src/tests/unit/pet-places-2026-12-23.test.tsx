@@ -21,6 +21,7 @@ import { cleanText, guOf, parseDetail, parseList, PET_STATE_KEY, PET_TABLES, run
 import { petPlacesRoutes } from '@/features/pet-places/api/pet-places.routes'
 import { buildPetPlacesFirstScreen, PET_FS_ROWS } from '@/worker/utils/pet-places-first-screen'
 import { parsePetPlaces, petMapHref, petThin, petThinPath, PET_SEED_PATH } from '@/shared/pet-places-page'
+import { cfImage } from '@/utils/cf-image'
 import { AUX_TABLE_REPAIRS } from '@/worker/routes/repair-schema/aux-tables'
 import { firstScreenApplies, criticalSurfaceOf } from '@/worker/utils/css-first-boot'
 import { routeSurface } from '@/shared/route-surface'
@@ -76,6 +77,18 @@ describe('관광공사 응답 읽기', () => {
   })
 })
 
+describe('사진', () => {
+  const pic = (cpyrhtDivCd: string, firstimage = 'http://tong.visitkorea.or.kr/cms/a.jpg') => parseList(listBody([item('1', { cpyrhtDivCd, firstimage })]))!.rows[0].img
+  it('🔴 출처만 적으면 되는 사진만 쓴다(변경 금지 · 표시 없음 · 다른 서버는 안 쓴다)', () => {
+    expect(pic('Type1')).toBe('https://tong.visitkorea.or.kr/cms/a.jpg')
+    expect([pic('Type3'), pic(''), pic('Type1', ''), pic('Type1', 'https://evil.example/visitkorea.or.kr/a.jpg')]).toEqual([null, null, null, null])
+  })
+  it('줄여 받는 길에 그 서버가 양쪽 다 있다(한쪽만이면 사진이 안 뜬다)', () => {
+    expect(cfImage('https://tong.visitkorea.or.kr/cms/a.jpg', { width: 160 })).toContain('/api/image/resize')
+    expect(readFileSync('src/worker/index.ts', 'utf8')).toContain("ALLOWED_HOSTS = ['tong.visitkorea.or.kr'")
+  })
+})
+
 describe('수집', () => {
   it('목록을 받고 조건까지 채운다 · 쉬는 동안엔 요청 0', async () => {
     const { db, DB } = d1(); api(() => listBody([item('1'), item('2')]), OKDETAIL)
@@ -110,7 +123,7 @@ describe('수집', () => {
 const SEED = {
   success: true, total: 40, state: 'OK', gus: [{ k: '영도구', n: 30 }, { k: '중구', n: 10 }],
   deals: [{ id: 3126, name: '[플레이가비] 애견동반 1박', category: 'stay_voucher', price: 144000, original_price: 160000, image_url: 'https://media.ur-team.com/a.jpg', restaurant_name: '플레이가비', restaurant_address: '부산 영도구 목련길 48' }, { id: 3123, name: '찜질방', category: 'etc_voucher', price: 28000, original_price: null, image_url: null, restaurant_name: null, restaurant_address: null }],
-  places: Array.from({ length: 20 }, (_, i) => ({ id: String(i), name: i === 1 ? '<b>곳</b> & 숲' : `곳${i}`, kind: '관광지', gu: i === 2 ? null : '영도구', addr: '부산 영도구 1', lat: i === 3 ? null : 35.1, lng: 129, scope: i === 4 ? null : '전 구역 동반 가능', animals: '10kg 이하', need: i % 2 ? '목줄 착용' : null, etc: i === 6 ? '실외 자리만' : null })),
+  places: Array.from({ length: 20 }, (_, i) => ({ id: String(i), name: i === 1 ? '<b>곳</b> & 숲' : `곳${i}`, kind: '관광지', gu: i === 2 ? null : '영도구', addr: '부산 영도구 1', lat: i === 3 ? null : 35.1, lng: 129, scope: i === 4 ? null : '전 구역 동반 가능', animals: '10kg 이하', need: i % 2 ? '목줄 착용' : null, etc: i === 6 ? '실외 자리만' : null, img: i % 2 ? null : `https://tong.visitkorea.or.kr/cms/${i}.jpg` })),
 }
 const json = JSON.stringify(SEED), LOADER = '<div style="min-height:100dvh">L</div>'
 /** 딜 카드는 공용 카드라 그 시험이 따로 본다. 여기서는 우리가 그린 줄만 견준다. */

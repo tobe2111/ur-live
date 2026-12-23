@@ -12,7 +12,7 @@ export const PET_INDEX_MIN = 5
 /** 관광공사 관광타입 가운데 싣는 것. 숙박(32)은 영업신고를 확인하지 않은 곳을 소개하게 되므로, 축제(15)는 날짜가 지나므로 뺀다. */
 export const PET_KINDS: Readonly<Record<string, string>> = { '12': '관광지', '14': '문화시설', '28': '레포츠', '38': '쇼핑', '39': '음식점' }
 
-export interface PetPlace { id: string; name: string; kind: string; gu: string | null; addr: string | null; lat: number | null; lng: number | null; scope: string | null; animals: string | null; need: string | null; etc: string | null }
+export interface PetPlace { id: string; name: string; kind: string; gu: string | null; addr: string | null; lat: number | null; lng: number | null; scope: string | null; animals: string | null; need: string | null; etc: string | null; img?: string | null }
 /** 공용 딜 카드(`GroupBuyFeedCard` · 서버 `cardHtml`)가 읽는 칸 이름 그대로. */
 export interface PetDeal { id: number; name: string; category: string; price: number; original_price: number | null; image_url: string | null; restaurant_name: string | null; restaurant_address: string | null }
 export interface PetPlacesResp { success: boolean; total: number; places: PetPlace[]; gus: Array<{ k: string; n: number }>; deals: PetDeal[]; state?: string }
@@ -26,7 +26,7 @@ export const PET_COPY = {
   all: '전체',
   map: '지도 보기',
   empty: '장소 목록을 준비하고 있어요. 곧 구별로 볼 수 있어요.',
-  source: '장소 정보 출처는 한국관광공사 반려동물 동반여행 서비스입니다.',
+  source: '장소 정보와 사진의 출처는 한국관광공사 반려동물 동반여행 서비스입니다.',
 } as const
 
 export const PET_CLS = {
@@ -45,12 +45,14 @@ export const PET_CLS = {
   chipOn: 'bg-brand text-white border-brand',
   chipOff: 'bg-surface text-ink-soft border-line',
   list: 'mt-2 grid grid-cols-1 lg:grid-cols-2 lg:gap-x-8',
-  row: 'flex items-start justify-between gap-3 py-4 border-b border-rule',
+  row: 'flex items-start justify-between gap-4 py-4 border-b border-rule',
   rowBody: 'min-w-0',
   name: 'text-[15px] font-medium text-gray-900 dark:text-white',
   meta: 'mt-1 text-[12px] text-gray-500 dark:text-gray-400',
   cond: 'mt-1 text-[13px] text-gray-700 dark:text-gray-200 leading-relaxed',
-  map: 'shrink-0 py-1 text-[13px] font-medium text-brand',
+  map: 'mt-1 inline-block py-1 text-[13px] font-medium text-brand',
+  /** 사진은 오른쪽에 둔다. 없는 곳이 섞여도 글자 왼쪽 줄이 안 흔들린다. 크기가 정해져 있어 늦게 와도 안 밀린다. */
+  img: 'w-20 h-20 shrink-0 rounded-lg object-cover bg-wash',
   empty: 'mt-4 text-[15px] text-gray-500 dark:text-gray-400',
   source: 'mt-8 text-[12px] text-gray-500 dark:text-gray-400',
 } as const

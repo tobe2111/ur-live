@@ -5,6 +5,7 @@
  */
 import { PET_CLS as C, PET_COPY as T, parsePetPlaces, petConditions, petMapHref, petMeta, type PetPlace } from '../../shared/pet-places-page'
 import { FEED_PC_GRID } from '../../shared/deal-card-grid'
+import { cfImage } from '../../utils/cf-image'
 import { cardHtml } from './home-first-screen'
 import { pcTopNavBlockHtml } from './pc-topnav-first-screen'
 
@@ -14,7 +15,8 @@ const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replac
 function row(p: PetPlace): string {
   return `<div class="${C.row}"><div class="${C.rowBody}"><div class="${C.name}">${esc(p.name)}</div><div class="${C.meta}">${esc(petMeta(p))}</div>` +
     petConditions(p).map((x) => `<div class="${C.cond}">${esc(x)}</div>`).join('') +
-    `</div><a href="${esc(petMapHref(p))}" target="_blank" rel="noopener noreferrer" class="${C.map}">${T.map}</a></div>`
+    `<a href="${esc(petMapHref(p))}" target="_blank" rel="noopener noreferrer" class="${C.map}">${T.map}</a></div>` +
+    (p.img ? `<img src="${esc(cfImage(p.img, { width: 160 }))}" alt="" width="80" height="80" loading="lazy" class="${C.img}">` : '') + `</div>`
 }
 
 export function buildPetPlacesFirstScreen(seedJson: string | null, loaderHtml: string, pcPath?: string): string {
