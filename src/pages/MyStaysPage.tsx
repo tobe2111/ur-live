@@ -20,6 +20,8 @@ import { cfImage, cfImageOnError } from '@/utils/cf-image'
 import { useMyStays, type MyBooking } from '@/hooks/queries/useMyStays'
 import BrandLoader from '@/components/brand/BrandLoader'
 import { cancelQuoteLine } from './my-stays/cancel-quote'
+import StayArrival, { splitStays } from './my-stays/StayArrival'
+import { stayDateText } from '@/shared/stay-day-prices'
 import StayVoucherContact, { stayVoucherExpired, StayBookingContact, stayBookingContactOpen } from './my-stays/StayVoucherContact'
 const injectMotionCss = (id: string, css: string) => { if (typeof document !== 'undefined' && !document.getElementById(id)) document.head.appendChild(Object.assign(document.createElement('style'), { id, textContent: css })) } // 움직임 CSS 를 이 부품이 불러올 때 한 번 꽂는다 — 공유 모듈로 빼면 묶음기가 화면마다 청크를 하나 더 만든다(2026-11-02 실측)
 // 🎬 2026-11-02 10차 ⑧ — 별을 고르면 그 별까지 하나씩 통통 튀며 채워진다(별 안쪽만 다시 그려 버튼 포커스는 그대로).
@@ -31,6 +33,7 @@ const STATUS_LABELS: Record<string, { label: string; color: string }> = {
   checked_in: { label: '체크인 완료', color: 'bg-tone-ok-bg text-tone-ok' },
   checked_out: { label: '이용 완료', color: 'bg-tone-info-bg text-tone-info' },
   cancelled: { label: '취소됨', color: 'bg-gray-100 text-gray-500 dark:bg-[#1D1F29] dark:text-gray-400' },
+  expired: { label: '결제 안 함', color: 'bg-gray-100 text-gray-500 dark:bg-white/[0.06] dark:text-gray-400' }, // 🩸 결제 없이 시간이 지난 예약(cron/stay-pending-expire). 이름표가 없어 'expired' 가 그대로 보였다
   no_show: { label: '이용 처리(미방문)', color: 'bg-tone-bad-bg text-tone-bad' },
   refunded: { label: '환불됨', color: 'bg-tone-warn-bg text-tone-warn' },
   dispute: { label: '분쟁 중', color: 'bg-tone-warn-bg text-tone-warn' },
@@ -41,6 +44,7 @@ export default function MyStaysPage() {
   // 🛡️ 2026-06-01 Tier2: 수동 페칭 → React Query (예약 목록 캐싱). cancel/review 후 refetch.
   // 🛡️ 2026-07-02: isError 분기 — 훅이 캐시 없는 실패를 throw 하게 바뀜(빈 예약 위장 방지).
   const { data: bookings = [], isLoading: loading, isError, refetch } = useMyStays()
+  const { active, past } = splitStays(bookings)
   const [reviewModalFor, setReviewModalFor] = useState<MyBooking | null>(null)
 
   function token() {
@@ -100,12 +104,15 @@ export default function MyStaysPage() {
           </div>
         ) : (
           <div className="space-y-3">
-            {bookings.map((b) => {
+            {[{ title: '다가오는 예약', list: active }, { title: '지난 예약', list: past }].filter((g) => g.list.length).map((g) => (<section key={g.title}>
+            <h2 className="mb-2 text-[16px] font-semibold text-gray-900 dark:text-white">{g.title}</h2>
+            <div className="divide-y divide-rule">
+            {g.list.map((b) => {
               const st = STATUS_LABELS[b.status] || { label: b.status, color: 'bg-gray-100 text-gray-600 dark:bg-[#1D1F29] dark:text-gray-300' }
               const canCancel = ['confirmed', 'pending'].includes(b.status)
-              const canReview = b.status === 'checked_out'
+              const canReview = b.status === 'checked_out' && !Number(b.reviewed)
               return (
-                <div key={b.id} className="rounded-xl p-4">
+                <div key={b.id} className="py-5">
                   <div className="flex items-start gap-3">
                     <Link to={`/stays/${b.product_id}`} className="w-20 h-20 shrink-0 rounded-lg overflow-hidden bg-gray-100 dark:bg-[#1D1F29]">
                       {b.image_url ? <img src={cfImage(b.image_url, { width: 200, quality: 82, format: 'auto' }) || b.image_url} alt={b.product_name} className="w-full h-full object-cover" onError={(e) => cfImageOnError(e.currentTarget, b.image_url)} /> : null}
@@ -129,7 +136,7 @@ export default function MyStaysPage() {
                       ) : (<>
                         <div className="flex items-center gap-1 text-[12px] text-gray-700 dark:text-gray-300 mt-1">
                           <Calendar className="w-3 h-3" />
-                          <span>{b.check_in_date} ~ {b.check_out_date}</span>
+                          <span>{stayDateText(b.check_in_date)} ~ {stayDateText(b.check_out_date)}</span>
                           <span className="text-gray-400 dark:text-gray-500">({b.nights}박 · {b.guest_count}명)</span>
                         </div>
                         {stayBookingContactOpen(b.status, b.check_out_date) && <StayBookingContact phone={b.store_phone} productName={b.product_name} checkIn={b.check_in_date} kakao={b.store_kakao_chat} />}
@@ -145,8 +152,12 @@ export default function MyStaysPage() {
                         </div>
                       )}
                       <div className="flex items-center justify-between mt-2 pt-2 border-t border-gray-100 dark:border-[#2C2F35]">
-                        <p className="text-[15px] font-bold text-gray-900 dark:text-white">₩{formatNumber(b.total_amount)}</p>
-                        <div className="flex gap-1">
+                        <p className="text-[15px] font-bold text-gray-900 dark:text-white">{formatNumber(b.total_amount)}원</p>
+                        <div className="flex gap-1 items-center">
+                          {b.status === 'pending' && Number(b.order_id) > 0 && (
+                            <Link to={`/checkout?order_id=${b.order_id}&stay=1`} className="px-3 py-1 bg-brand text-white text-[12px] font-medium rounded">결제하기</Link>
+                          )}
+                          {b.status === 'checked_out' && !!Number(b.reviewed) && <span className="text-[12px] text-gray-500 dark:text-gray-400">리뷰를 남겼어요</span>}
                           {canCancel && (
                             <button onClick={() => cancel(b)} className="px-2 py-1 bg-gray-100 dark:bg-white/[0.06] text-gray-600 dark:text-gray-300 text-[12px] font-medium rounded hover:bg-gray-200 dark:hover:bg-white/[0.1]">
                               <XIcon className="w-3 h-3 inline mr-1" />취소
@@ -161,9 +172,11 @@ export default function MyStaysPage() {
                       </div>
                     </div>
                   </div>
+                  <StayArrival b={b} />
                 </div>
               )
             })}
+            </div></section>))}
           </div>
         )}
       </div>
@@ -185,12 +198,13 @@ function ReviewModal({ booking, token, onClose, onSubmitted }: {
 }) {
   const [submitting, setSubmitting] = useState(false)
   const [ratings, setRatings] = useState({
-    overall: 5, cleanliness: 5, location: 5, service: 5, facility: 5, value: 5,
+    overall: 0, cleanliness: 0, location: 0, service: 0, facility: 0, value: 0, // 처음부터 별 다섯을 채워 두지 않는다. 손님이 고른 점수만 보낸다
   })
   const [title, setTitle] = useState('')
   const [comment, setComment] = useState('')
 
   async function submit() {
+    if (!ratings.overall) { toast.error('전체 평점을 골라 주세요'); return }
     if (comment.trim().length < 10) { toast.error('코멘트는 10자 이상 입력해주세요'); return }
     setSubmitting(true)
     try {
@@ -217,7 +231,7 @@ function ReviewModal({ booking, token, onClose, onSubmitted }: {
         <span className="text-[12px] text-gray-600 dark:text-gray-300">{label}</span>
         <div className="flex gap-1">
           {[1, 2, 3, 4, 5].map((n) => (
-            <button key={n} onClick={() => onChange(n)} type="button">
+            <button key={n} onClick={() => onChange(n)} type="button" aria-label={`${label.replace(' *', '')} ${n}점`} className="p-1">
               <span key={n <= val ? `on${val}` : 'off'} className={n <= val ? 'ur-star-pick' : 'inline-block'} style={{ '--sn': n - 1 } as React.CSSProperties}>
                 <StarIcon filled={n <= val} className={`w-4 h-4 ${n <= val ? 'text-amber-400 fill-amber-400' : 'text-gray-300 dark:text-gray-600'}`} />
               </span>
@@ -237,7 +251,8 @@ function ReviewModal({ booking, token, onClose, onSubmitted }: {
         </div>
         <div className="p-5 space-y-3">
           <div className="bg-gray-50 dark:bg-white/[0.04] rounded-lg p-3 space-y-1">
-            <StarRow label="전체 평점" val={ratings.overall} onChange={(n) => setRatings({ ...ratings, overall: n })} />
+            <StarRow label="전체 평점 *" val={ratings.overall} onChange={(n) => setRatings({ ...ratings, overall: n })} />
+            <p className="pt-2 text-[12px] text-gray-500 dark:text-gray-400">아래는 고르지 않아도 돼요</p>
             <StarRow label="청결도" val={ratings.cleanliness} onChange={(n) => setRatings({ ...ratings, cleanliness: n })} />
             <StarRow label="위치" val={ratings.location} onChange={(n) => setRatings({ ...ratings, location: n })} />
             <StarRow label="서비스" val={ratings.service} onChange={(n) => setRatings({ ...ratings, service: n })} />

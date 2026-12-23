@@ -1,12 +1,12 @@
 /** 🏨 예약 창의 두 칸 (2026-12-23): 현장에서 따로 내는 돈 · 반려견 정보. 규칙은 `stay-guide.ts`. */
 import { onsiteFeeLines } from './stay-guide'
 
-export function StayOnsiteFee({ texts }: { texts: Array<string | null | undefined> }) {
+export function StayOnsiteFee({ texts, title = '위 금액 말고 숙소에서 따로 내는 돈이 있어요' }: { texts: Array<string | null | undefined>; title?: string }) {
   const lines = onsiteFeeLines(...texts)
   if (!lines.length) return null
   return (
     <div data-stay-onsite-fee className="text-[13px] leading-[1.5]">
-      <p className="font-medium text-gray-900 dark:text-white">위 금액 말고 숙소에서 따로 내는 돈이 있어요</p>
+      <p className="font-medium text-gray-900 dark:text-white">{title}</p>
       {lines.map((l) => <p key={l} className="mt-1 text-gray-600 dark:text-gray-300">{l}</p>)}
     </div>
   )

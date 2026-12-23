@@ -156,7 +156,8 @@ staysPublicRoutes.get('/stays/my-bookings', cors(), async (c) => {
     // 🛡️ 2026-05-18: voucher 모드는 check_in_date 가 NULL — created_at 으로 fallback.
     const rows = await c.env.DB.prepare(
       `SELECT b.*, p.name as product_name, r.name as room_name, p.image_url, p.restaurant_phone as store_phone, (SELECT s.kakao_chat_url FROM sellers s WHERE s.id = p.seller_id) as store_kakao_chat,
-              psi.cancellation_policy
+              psi.cancellation_policy, psi.address as stay_address, psi.address_detail as stay_address_detail, psi.check_in_time, psi.check_out_time, psi.check_in_instructions, psi.house_rules,
+              EXISTS (SELECT 1 FROM stay_booking_reviews rv WHERE rv.booking_id = b.id) as reviewed
          FROM stay_bookings b
          LEFT JOIN products p ON p.id = b.product_id
          LEFT JOIN product_stay_rooms r ON r.id = b.room_id
@@ -169,6 +170,7 @@ staysPublicRoutes.get('/stays/my-bookings', cors(), async (c) => {
     // 💬 2026-12-21 취소 확인창용 — 지금 취소하면 돌아갈 금액(취소 라우트와 같은 계산). 취소할 수 있는 예약에만.
     const { stayCancelQuote } = await import('./stay-cancel-amount')
     for (const b of list) {
+      if (!['confirmed', 'checked_in'].includes(String(b.status))) b.stay_address_detail = null // 🔐 상세 주소(동·호)는 확정된 손님에게만
       if (['confirmed', 'pending'].includes(String(b.status))) b.cancel_quote = stayCancelQuote(b as unknown as Parameters<typeof stayCancelQuote>[0], b.cancellation_policy as string | null)
     }
     return c.json({ success: true, data: list })
