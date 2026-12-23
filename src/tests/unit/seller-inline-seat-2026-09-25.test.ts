@@ -186,12 +186,11 @@ describe('단계 2 — 일감은 좌석에 앉아야 그리고, 보내기 전에
 
   it('일감 블록은 seated 일 때만 그린다', () => {
     /**
-     * 🔁 2026-10-01 재조준: 기다리는 동안 껍데기를 그리게 되면서 분기가
-     *   `{(awaiting ? seatId != null : seated) ? (` 로 바뀌었다. **불변식은 그대로다** —
-     *   데이터가 온 뒤(`!awaiting`)의 판정은 여전히 `seated` 하나이고, 그 가지만 일감을 그린다.
+     * 🔁 2026-12-23 재조준: 좌석 없는 쪽의 '주문 확인' 카드가 없어져 가지가 하나가 됐다. **불변식은 그대로다** —
+     *   판정은 `seated` 하나이고, 그 가지만 일감을 그린다.
      */
     const code = stripComments(SECTION)
-    const at = code.indexOf(': seated) ? (')
+    const at = code.indexOf('{seated && (')
     expect(at, 'seated 분기가 없으면 좌석 없는 사람에게 빈 목록을 그린다').toBeGreaterThan(0)
     const branch = code.slice(at, at + 600)
     expect(branch).toContain('<PendingOrders')

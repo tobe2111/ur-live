@@ -79,7 +79,9 @@ describe('🧹 마이 정돈 (2026-11-02)', () => {
     const g = R('src/pages/user-profile/list-grammar.tsx')
     expect(g.match(/mt-5 mb-1 px-4/g)?.length).toBe(2) // 📏 2026-11-03 공백 체계에 24 가 없어 20 — 32 는 11-02 '공백이 많다' 로 되돌아간다
     expect(g).not.toMatch(/mt-(6|8) mb-1 px-4/)
-    expect(R('src/pages/user-profile/MyStats.tsx')).toMatch(/px-4 min-h-\[48px\] py-2 text-left border-b/)
+    // 🔁 2026-12-23 — 숫자 줄이 손으로 적던 클래스 대신 목록 문법(`ROW_SHELL_CLS` · 48px)을 쓴다.
+    expect(R('src/pages/user-profile/MyStats.tsx')).toContain('const rowCls = `${ROW_SHELL_CLS} ')
+    expect(g).toMatch(/ROW_GEOM_CLS = [^\n]*min-h-\[48px\]/)
   })
 
   it("⑤ 구역 이름은 '마이 딜' (화면·ko 번역)", () => {

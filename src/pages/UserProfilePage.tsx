@@ -371,8 +371,6 @@ export default function UserProfilePage() {
           onBell={bell.open}
           sellerSeats={sellerSeats}
         />
-      ) : showMe ? (
-        <MyStats voucher={counts.voucher} coupon={counts.coupon} />
       ) : null}
 
       {/* 🎬 2026-11-02 시안 마이 "구역 차례 등장"(대표 "다 해주고") — 하루 첫 방문에만 구역이 위에서부터 차례로 올라온다(CSS 는 MyStats). */}
@@ -439,7 +437,6 @@ export default function UserProfilePage() {
       {/* 🎟️ 2026-09-02 (대표 "매장 계산대는 셀러 계정이라면 위에 있어야하지 않을까"): 최상단으로.
           손님 앞에서 QR 을 찍는 동작이라 **하루에 가장 많이 누르는 버튼**인데, 그동안 로그아웃·탈퇴
           바로 위(페이지 최하단)에 있어 매번 끝까지 스크롤해야 했다. 셀러 계정에서만 뜬다. */}
-      <div className="ur-content-medium px-5 lg:px-8 pt-4">
         {/* 🎟️ 2026-07-06 (대표 — 계산대 스캔을 셀러 대시보드 말고 메인에서): 사업자 유저 '매장 계산대'
             강조 카드. 손님 이용권 QR 스캔 = 매일 수십 번 쓰는 계산대 동선 → 최상단·큰 카드로 노출.
             🎟️ 2026-09-25 (설계 §18 단계 3): 평소엔 "내 가게" 섹션의 브랜드 줄이 이 자리를 대신한다
@@ -451,6 +448,7 @@ export default function UserProfilePage() {
             응답이 오면 사라져(하네스 실측 — `사라짐: ["매장 계산대", …]`), 손님 줄 전체가 **+336px**
             밀렸다. 이 카드는 주석이 말하듯 *폴백*이다 — "아직 모른다" 는 "없다" 가 아니다. */}
         {showAgency && !!localStorage.getItem('seller_token') && !sellerSeats.loading && sellerSeats.stores.length === 0 && (
+          <div className="ur-content-medium px-5 lg:px-8 pt-4">
           <button
             type="button"
             onClick={() => navigate('/store/scan')}
@@ -464,8 +462,8 @@ export default function UserProfilePage() {
               <span className="block text-[12px] text-white/75 dark:text-gray-900/70 mt-1">{t('userProfile.storeCheckoutDesc', { defaultValue: '손님 이용권 QR을 스캔해 바로 사용 처리' })}</span>
             </span>
           </button>
+          </div>
         )}
-      </div>
 
       {/* 🗑️ 2026-09-30 — **동네 리뷰어 레벨 카드를 마이에서 뺐다** (대표 *"동네 리뷰어 lv.1 이건
           지금 없어도 되지 않나? 마이에서?"* → *"동네 리뷰어 lv.1 은 빼줘"*).
@@ -489,7 +487,9 @@ export default function UserProfilePage() {
           종전엔 어느 구역에도 속하지 않은 채 떠 있었고, 사장님 화면에선 '내 가게' 판과 '내가 산 것' 제목
           사이에 끼어 있었다. 산 이용권의 기록이니 '내가 산 것' 이 그 집이다.
           PC 는 `AccountPcPane` 의 '곧 쓸 이용권' 카드 안에 이미 있어 여기서 또 그리지 않는다(두 번 서면 안 된다). */}
-      {showMe && <ShoppingGroup counts={counts} />}
+      {/* 🧭 2026-12-23 산 것은 전부 이 구역 하나 — 폰은 내 딜·내 이용권 줄도 여기 맨 앞에 선다(종전엔 '내 가게' 위에 따로 있어
+          사장님 화면에서 산 것이 위아래로 갈렸다). PC 는 머리 띠가 그 숫자를 갖는다. */}
+      {showMe && <ShoppingGroup counts={counts} head={isPc ? undefined : <MyStats voucher={counts.voucher} coupon={counts.coupon} />} />}
 
       {/* 🗑️ 2026-09-30 — **수익 · 추천 구역을 마이에서 뺐다** (대표 *"수익 추천은 지금은 아예
           마이에서 안보여도 될 것 같아"*).

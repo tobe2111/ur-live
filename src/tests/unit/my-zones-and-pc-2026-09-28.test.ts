@@ -168,11 +168,14 @@ describe('PC 1안 — 오늘이 머리', () => {
     expect(iToday, '오늘 매출 앞에 다른 줄이 끼었다').toBeLessThan(firstRowEnd)
   })
 
-  it('🔴 숫자 한 줄이 페이지 맨 위에 있다 (2열 래퍼 밖)', () => {
-    const iStats = PAGE.indexOf('<MyStats ')
+  // 🔁 2026-12-23 재조준 — PC 는 숫자 한 줄이 여전히 맨 위(머리 띠)다. 폰은 '마이 딜' 목록 맨 앞 줄로 옮겼다(산 것을 한 구역에).
+  it('🔴 숫자는 PC 머리 띠(2열 래퍼 밖)와 폰 마이 딜 맨 앞, 두 자리뿐이다', () => {
+    const iBand = PAGE.indexOf('<AccountPcBand')
     const iCols = PAGE.indexOf("'ur-account-cols ur-account-cols--split'")
-    expect(iStats, 'MyStats 를 못 찾았다').toBeGreaterThan(-1)
-    expect(iStats, '숫자 줄이 2열 안으로 들어갔다 — 한쪽 칸에만 뜬다').toBeLessThan(iCols)
+    expect(iBand, 'PC 머리 띠를 못 찾았다').toBeGreaterThan(-1)
+    expect(iBand, '머리 띠가 2열 안으로 들어갔다 — 한쪽 칸에만 뜬다').toBeLessThan(iCols)
+    expect(PAGE.match(/<MyStats /g)?.length, '숫자 줄이 폰에 두 번 섰거나 사라졌다').toBe(1)
+    expect(PAGE).toContain('<ShoppingGroup counts={counts} head={isPc ? undefined : <MyStats voucher={counts.voucher} coupon={counts.coupon} />} />')
   })
 
   it('🔴 이 시험이 헛돌지 않는다 — 대상이 실제로 읽혔다', () => {

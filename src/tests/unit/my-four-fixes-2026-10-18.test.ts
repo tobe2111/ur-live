@@ -33,7 +33,7 @@ function fnBody(src: string, name: string): string {
 describe('①② 이용권 현황 바는 어느 구역에도 없다', () => {
   it('폰 구역·페이지·PC 카드 어디에도 없다', () => {
     for (const src of [SHOP, PAGE, PANE]) expect(src).not.toContain('OrderStatusBar')
-    expect(PAGE).toContain('<ShoppingGroup counts={counts} />')
+    expect(PAGE).toContain('<ShoppingGroup counts={counts} head=')
   })
 })
 

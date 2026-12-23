@@ -35,13 +35,15 @@
  */
 import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { ChevronRight } from 'lucide-react'
+import { ChevronRight, type LucideIcon } from 'lucide-react'
 import api from '@/lib/api'
 import { formatNumber } from '@/utils/format'
 import { readCache, writeCache } from '@/hooks/queries/localCache'
 import { getUserIdSync } from '@/utils/auth'
 import { TOPUP_DISABLED } from '@/shared/feature-flags'
 import { COUPON_ENTRY_VISIBLE } from '@/shared/consumer-entry-visibility'
+import { CouponIcon, TicketStubIcon, WalletIcon } from '@/components/icons/urdeal-icons'
+import { ROW_LABEL_CLS, ROW_SHELL_CLS, rowIcon } from './list-grammar'
 // 🎬 2026-11-02 시안 7차 "내 딜 늘어남"(대표 "7차도 다 해주고") — 화면을 보는 동안 잔액이 늘면(적립·선물) 숫자 위로 "+N딜" 이 떠올랐다 사라진다.
 //   처음 읽은 값·줄어든 값에는 안 뜬다. 숫자 자체는 그대로 바뀐다(지어내지 않는다).
 const injectMotionCss = (id: string, css: string) => { if (typeof document !== 'undefined' && !document.getElementById(id)) document.head.appendChild(Object.assign(document.createElement('style'), { id, textContent: css })) } // 움직임 CSS 를 이 부품이 불러올 때 한 번 꽂는다 — 공유 모듈로 빼면 묶음기가 화면마다 청크를 하나 더 만든다(2026-11-02 실측)
@@ -189,16 +191,15 @@ export default function MyStats({ voucher, coupon, inline = false }: {
   )
 
   /*
-   * 📋 2026-10-25 (대표 확정 **위쪽 안 3** — *"위쪽 안 3 으로 하되, 곧 쓸 이용권은 빼주고"*):
-   * 폰은 숫자 세 칸이 아니라 **목록 판 하나**다 — [내 딜 · 이용권 · 쿠폰 · (충전 딜 환급)].
-   * 종전 세 칸은 숫자가 같은 무게로 나란히 서서 무엇이 무엇인지 라벨을 다시 읽어야 했고, 환급 상태는
-   * 칸 밖 회색 한 줄 + 테두리 알약이라 **버튼처럼 보이는 상태 문구**였다(대표 *"분산되고 복잡해 보여"*).
-   * ⇒ 줄의 오른쪽 값에는 **단위를 붙인다**(`111,500딜`) — 칸이 아니라 줄이라 390px 에서도 잘릴 폭이 없다
+   * 📋 폰은 숫자 칸이 아니라 **'마이 딜' 목록의 맨 앞 줄들**이다 — [내 딜 · 내 이용권 · (쿠폰)] 다음에 교환권·숙소·찜이 이어진다.
+   * 🔁 2026-12-23 대표 *"가게 사장님 … 헷갈릴만한 부분들 개선이 필요해"* — 종전(2026-10-25 위쪽 안 3)엔 이 줄들이 화면 맨 위에
+   *    따로 있어, 사장님 화면에서 **산 것이 '내 가게' 위와 아래로 갈렸다.** 게다가 맨 위 '이용권 0장'(산 것) 바로 아래
+   *    '이용권 등록·관리 0개'(파는 것)가 서서 같은 낱말이 두 뜻이었다. ⇒ 산 것은 전부 '마이 딜' 한 구역에 있고, 이름은 형제 줄과
+   *    같은 '내 이용권' 이다. 줄 모양은 `list-grammar` 의 것을 그대로 쓴다(아이콘 자리·높이가 옆 줄과 같다).
+   * ⇒ 줄의 오른쪽 값에는 **단위를 붙인다**(`111,500딜`) — 줄이라 390px 에서도 잘릴 폭이 없다
    *    (2026-09-30 의 '단위 금지' 는 97px 칸이 원인이었다. PC 띠(`inline`)는 여전히 칸이라 그 규칙 그대로다).
-   * 🔵 표면 규칙 ⑦ 의 *"판은 파는 쪽에만"* 은 이 판 하나를 **대표 승인으로** 예외로 둔다 — 위쪽 안 3 이 곧 이 판이다.
-   *    판매 구역은 여전히 판 + 파란 사용처리 칸이 표시자라 구분이 사라지지 않는다.
    */
-  const rowCls = 'w-full flex items-center gap-3 px-4 min-h-[48px] py-2 text-left border-b border-rule last:border-b-0 active:opacity-70'
+  const rowCls = `${ROW_SHELL_CLS} group transition-colors active:bg-black/[0.04] dark:active:bg-white/[0.05]`
   const valueOf = (v: number | null | undefined, unit: string) => (
     v === undefined ? (
       /* 아직 안 왔다 — 숫자를 지어내지 않는다. 같은 높이 자리만. */
@@ -211,10 +212,11 @@ export default function MyStats({ voucher, coupon, inline = false }: {
       </span>
     )
   )
-  const row = (label: string, to: string, v: number | null | undefined, unit: string, up = to === DEAL_PATH ? gain : null) => (
+  const row = (Icon: LucideIcon, label: string, to: string, v: number | null | undefined, unit: string, up = to === DEAL_PATH ? gain : null) => (
     <Link to={to} className={rowCls}>
-      <span className="flex-1 min-w-0 text-[15px] font-medium text-gray-900 dark:text-white truncate">{label}</span>
-      <span className="relative">
+      <span className="shrink-0 text-gray-500 dark:text-gray-400">{rowIcon(Icon)}</span>
+      <span className={ROW_LABEL_CLS}>{label}</span>
+      <span className="relative shrink-0">
         {up && <span key={up.k} className="ur-gain text-[13px] font-medium text-brand-text">+{formatNumber(up.n)}{unit}</span>}
         {valueOf(v, unit)}
       </span>
@@ -222,20 +224,18 @@ export default function MyStats({ voucher, coupon, inline = false }: {
     </Link>
   )
   return (
-    <div className="ur-content-medium px-5 lg:px-5">
-      <div className="rounded-2xl bg-surface shadow-lift overflow-hidden">
-        {row('내 딜', DEAL_PATH, balance, '딜')}
-        {row('이용권', '/my-vouchers', voucher, '장')}
-        {COUPON_ENTRY_VISIBLE && row('쿠폰', '/my-coupons', coupon, '장')}
-        {/* 🗑️ 2026-11-02 대표 *"충전 딜 환급 … 아예 없애달라는 뜻이야"* — 마이에서 환급 줄·버튼을 없앴다(폰·PC).
-            환급 신청 화면(`RefundSheet`)은 탈퇴 화면에 그대로 있다. */}
-        {showNote && freeBalance > 0 ? (
-          /* 💸 무상(리워드) 딜은 사용은 자유지만 **현금 환급 제외**(약관) — 누를 곳이 없으니 줄이 아니라 글이다. */
-          <p className="px-4 py-3 text-[12px] text-gray-500 dark:text-gray-400">
-            무상 리워드 {formatNumber(freeBalance)}딜 포함 (리워드 딜은 환급 대상이 아니에요)
-          </p>
-        ) : null}
-      </div>
-    </div>
+    <>
+      {row(WalletIcon, '내 딜', DEAL_PATH, balance, '딜')}
+      {/* 🗑️ 2026-11-02 대표 *"충전 딜 환급 … 아예 없애달라는 뜻이야"* — 마이에서 환급 줄·버튼을 없앴다(폰·PC).
+          환급 신청 화면(`RefundSheet`)은 탈퇴 화면에 그대로 있다. */}
+      {showNote && freeBalance > 0 ? (
+        /* 💸 무상(리워드) 딜은 사용은 자유지만 **현금 환급 제외**(약관) — 누를 곳이 없으니 줄이 아니라 '내 딜' 바로 아래 글이다. */
+        <p className="pl-[46px] pr-4 pb-2 text-[12px] text-gray-500 dark:text-gray-400">
+          무상 리워드 {formatNumber(freeBalance)}딜 포함 (리워드 딜은 환급 대상이 아니에요)
+        </p>
+      ) : null}
+      {row(TicketStubIcon, '내 이용권', '/my-vouchers', voucher, '장')}
+      {COUPON_ENTRY_VISIBLE && row(CouponIcon, '쿠폰', '/my-coupons', coupon, '장')}
+    </>
   )
 }

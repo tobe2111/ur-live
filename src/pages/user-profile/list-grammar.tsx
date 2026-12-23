@@ -172,7 +172,7 @@ export const ROW_LABEL_CLS = 'flex-1 min-w-0 text-[15px] font-medium text-gray-9
 // 🎬 2026-11-02 시안 마이 "줄 누름 반응"(대표 "다 해주고") — 누르는 순간 줄이 옅게 어두워지고 화살표가 살짝 앞으로 간다(종전: 줄 전체가 흐려짐).
 const ROW_CLS = `${ROW_SHELL_CLS} group transition-colors active:bg-black/[0.04] dark:active:bg-white/[0.05] disabled:opacity-50`
 
-export function ListRow({ icon, label, hint, count, busy, onClick, to, testId }: {
+export function ListRow({ icon, label, hint, accent, count, busy, onClick, to, testId }: {
   icon: React.ReactNode
   label: string
   /**
@@ -181,6 +181,8 @@ export function ListRow({ icon, label, hint, count, busy, onClick, to, testId }:
    * (길면 잘리고, 잘린 설명은 없느니만 못하다). 숫자는 `count` 가 따로 있다.
    */
   hint?: string
+  /** 지금 손이 필요한 값(확인 대기 N건)일 때만 — 오른쪽 값이 브랜드 블루가 된다. */
+  accent?: boolean
   /**
    * 오른쪽 값. `undefined`/`null` 이면 아예 안 그린다 — **아직 모르는 것을 0 이라고 말하지 않는다**
    * (2026-09-16 잔액 카드에서 값을 치르고 배운 규칙).
@@ -213,7 +215,7 @@ export function ListRow({ icon, label, hint, count, busy, onClick, to, testId }:
           {count}
         </span>
       ) : hint ? (
-        <span className="min-w-0 text-[13px] text-gray-500 dark:text-gray-400 truncate">{hint}</span>
+        <span className={`min-w-0 text-[13px] truncate ${accent ? 'font-medium text-brand-text' : 'text-gray-500 dark:text-gray-400'}`}>{hint}</span>
       ) : null}
       <ChevronRight className="w-4 h-4 shrink-0 text-gray-400 transition-transform duration-150 group-active:translate-x-0.5 motion-reduce:transition-none" aria-hidden="true" />
     </>

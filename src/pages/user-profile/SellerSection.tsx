@@ -290,6 +290,8 @@ export default function SellerSection({ state }: { state: MyStoresState }) {
   /** 모르는 값의 자리. 글자는 있고 안 보인다 — 높이가 진짜와 같아진다. */
   const blank = (v: string) => (awaiting ? <span className="invisible">{v}</span> : v)
 
+  /** 확인을 기다리는 주문 수 — 좌석에 앉아 있으면 실제 목록, 아니면 요약이 준 값(좌석 없이도 보인다). */
+  const waiting = seated ? work.orders.length : store?.pending ?? 0
   const early = startStep === 1 || startStep === 2 // 아직 판 적이 없다 — 매출·주문·정산이 말할 것이 없다
   const note = storeStatusNote(store?.status, store?.cert_status)
 
@@ -380,10 +382,8 @@ export default function SellerSection({ state }: { state: MyStoresState }) {
           <span className="min-w-0">
             {/* 📏 '등록 및 관리' 는 390px 에서 두 줄이 된다(시안 실측) — 가운뎃점으로 붙여 한 줄에 둔다. */}
             <span className="block text-[15px] font-bold text-gray-900 dark:text-white whitespace-nowrap truncate">이용권 등록·관리</span>
-            {/* 오른쪽 값은 모르면 안 그린다 — 줄 높이는 같은 자리의 투명 글자가 잡는다(도착해도 안 밀린다). */}
-            <span className={`block text-[12px] text-gray-500 dark:text-gray-400 tabular-nums truncate${store?.active_products == null ? ' invisible' : ''}`}>
-              {store?.active_products != null && store.active_products > 0 ? `판매 중 ${formatNumber(store.active_products)}개` : '아직 0개'}
-            </span>
+            {/* 🔢 '판매 중 N개' 는 가게 이름 아래 한 곳이 말한다 — 여기까지 적으면 같은 숫자가 한 뼘 안에 두 번 선다(2026-12-23). */}
+            <span className="block text-[12px] text-gray-500 dark:text-gray-400 truncate">올리기, 가격 고치기</span>
           </span>
         </button>
       </div>
@@ -428,7 +428,8 @@ export default function SellerSection({ state }: { state: MyStoresState }) {
         <ToolRow
           icon={<OrdersIcon className="w-[18px] h-[18px]" aria-hidden="true" />}
           label="주문"
-          hint={work.orders.length > 0 ? `확인 대기 ${formatNumber(work.orders.length)}건` : '지난 주문 · 환불'}
+          hint={waiting > 0 ? `확인 대기 ${formatNumber(waiting)}건` : '지난 주문 · 환불'}
+          accent={waiting > 0}
           busy={entering}
           onClick={() => openPage('/seller/orders', '주문')}
         />
@@ -468,12 +469,10 @@ export default function SellerSection({ state }: { state: MyStoresState }) {
           ⚠️ **마이를 여는 것만으로 좌석을 발급하지 않는다**(`startDashboardSession` 이 단일 세션을
           갱신해 다른 기기의 대시보드를 끊는다). 사람이 펼치는 순간에만 앉는다 —
           오늘 숫자는 좌석 없이도 보이므로, 앉지 않은 사람도 "볼 것" 은 다 본다. */}
-      {/* 🪑 기다리는 중엔 **좌석 토큰**으로 가른다 — `seatId` 는 동기라 첫 프레임에 이미 안다.
-          ⚠️ 이 줄이 없으면 껍데기가 늘 '주문 확인' 버튼(60px)을 그리고, 좌석에 앉은 사람은
-             도착 순간 그 60px 이 사라지며 손님 줄이 위로 당겨진다(2026-10-01 실측 −60px —
-             빈 칸 예약으로 이미 0 이던 **재방문까지** 나빠졌다). 측정이 그걸 잡았다. */}
-      {(awaiting ? seatId != null : seated) ? (
-        awaiting ? null : (
+      {/* 🧹 2026-12-23 — 좌석이 없을 때 여기 떠 있던 '주문 확인' 카드를 없앴다. 위 '주문' 줄이 같은 화면으로 가고,
+          기다리는 건수도 그 줄이 말한다(좌석이 없으면 요약이 준 `store.pending`). 기다리는 동안(`store` 없음)엔
+          아무것도 안 그리므로 도착해도 높이가 안 바뀐다. */}
+      {seated && (
         <>
           <PendingOrders work={work} onDone={onWorkDone} />
           {/* 🪑 2026-10-07 — "승인 대기" 와 "못 불러왔다" 는 다른 말이다. 종전엔 둘 다 후자로
@@ -481,11 +480,11 @@ export default function SellerSection({ state }: { state: MyStoresState }) {
               뭘 잘못한 줄 안다. 할 일이 **기다리는 것뿐**이라면 그렇게 말해야 한다. */}
           {work.pendingApproval ? (
             <p className="mt-2 px-4 text-[12px] text-gray-500 dark:text-gray-400">
-              매장 승인 대기 중이에요 — 승인되면 주문이 여기에 보여요.
+              매장 승인 대기 중이에요. 승인되면 주문이 여기에 보여요.
             </p>
           ) : work.agencyScoped ? (
             <p className="mt-2 px-4 text-[12px] text-gray-500 dark:text-gray-400" data-agency-scoped-note>
-              에이전시로 들어와 있어 매장 주문은 사장님 화면에서만 보여요. 맡은 이용권은 아래 '전체 도구'에서 관리해요.
+              에이전시로 들어와 있어 매장 주문은 사장님 화면에서만 보여요. 맡은 이용권은 위 '전체 도구'에서 관리해요.
             </p>
           ) : work.failed && (
             /* 🩸 2026-12-20 현정 보고 — "잠시 후 다시 열어 주세요" 만으로는 무엇을 누를지 몰랐다. 바로 다시 부르는 버튼을 준다. */
@@ -495,21 +494,6 @@ export default function SellerSection({ state }: { state: MyStoresState }) {
             </p>
           )}
         </>
-        )
-      ) : early ? null : (
-        <button
-          type="button"
-          disabled={entering}
-          onClick={() => enterSeat()}
-          className="w-full flex items-center gap-2 mt-3 px-4 h-12 rounded-2xl bg-surface shadow-lift text-left active:opacity-70 disabled:opacity-50"
-        >
-          <span className="flex-1 min-w-0 text-[15px] font-medium text-gray-900 dark:text-white truncate">
-            {awaiting ? <span className="invisible">주문 확인</span> : `주문 확인${store.pending > 0 ? ` ${formatNumber(store.pending)}건` : ''}`}
-          </span>
-          {entering
-            ? <Loader2 className="w-4 h-4 shrink-0 animate-spin text-gray-400" aria-hidden="true" />
-            : <ChevronRight className="w-4 h-4 shrink-0 text-gray-400" aria-hidden="true" />}
-        </button>
       )}
 
       {/* ⏳ 시트는 전부 lazy 다 — 폴백이 `null` 인 이유는 머리말에 적었다(누른 직후 깜빡임 방지).
