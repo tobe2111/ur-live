@@ -58,6 +58,7 @@ export default function GroupBuyConfirmPaymentPage() {
    */
   const isDealOnly = params.get('deal') === '1'
   const isCart = params.get('cart') === '1'
+  const isGift = params.get('gift') === '1'
   const productId = Number(params.get('productId') || 0)
   const qty = Math.max(1, Number(params.get('qty') || 1))
 
@@ -98,6 +99,7 @@ export default function GroupBuyConfirmPaymentPage() {
           trackFunnel('payment_succeeded', { type: 'group_buy' }) // 🆕 퍼널 계측 (이용권 결제 완료)
           fireAffiliateTrack(r.data?.data?.order_id, Number(productId), undefined) // 큐레이터 적립 (fail-soft)
           invalidateVouchers()
+          if (isGift) navigate('/my-gifticons', { replace: true }) // 🎁 교환권은 매장 티켓이 아니라 교환권 보관함으로
         } else {
           setErrorMsg(r.data?.error || t('passBuy.paymentFailed', { defaultValue: '결제 처리 실패' }))
           setState('error')
@@ -141,7 +143,7 @@ export default function GroupBuyConfirmPaymentPage() {
             <p className="text-[15px] text-gray-500 dark:text-gray-400 mt-3 leading-relaxed">{errorMsg}</p>
             <p className="text-[12px] text-gray-400 dark:text-gray-500 mt-3">{t('passBuy.contactSupport', { defaultValue: '고객센터에 문의해주세요.' })}<br/>{t('passBuy.paymentRef', { defaultValue: '결제 정보: {{ref}}', ref: orderId.slice(0, 20) })}</p>
             <button
-              onClick={() => navigate(isCart ? '/cart' : `/pass/${productId}`)}
+              onClick={() => navigate(isCart ? '/cart' : isGift ? `/vouchers/${productId}` : `/pass/${productId}`)}
               className="mt-8 px-6 py-3 bg-brand text-white rounded-full text-[15px] font-bold active:opacity-80"
             >
               {isCart ? t('passBuy.backToCart', { defaultValue: '장바구니로 돌아가기' }) : t('passBuy.backToProduct', { defaultValue: '상품 페이지로 돌아가기' })}

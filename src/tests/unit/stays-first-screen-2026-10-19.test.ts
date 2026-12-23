@@ -35,7 +35,8 @@ describe('① 같은 상수 — 화면과 워커', () => {
       expect(page, k).toContain(`STAYS_LIST.${k}`)
     }
     const cur = code('src/pages/stays/StayCurations.tsx')
-    for (const k of ['row', 'cell', 'curations', 'rowTitle'] as const) expect(cur, k).toContain(`STAYS_LIST.${k}`)
+    for (const k of ['row', 'curations', 'rowTitle'] as const) expect(cur, k).toContain(`STAYS_LIST.${k}`)
+    expect(cur, '칸 모양').toContain('stayCellClass(') // 2026-12-23 한 곳뿐인 줄은 넓은 칸
     expect(cur).toContain('stayCardHref(')
   })
   it('큐레이션 규칙도 한 벌(화면은 공용 모듈을 다시 내보낸다)', () => {

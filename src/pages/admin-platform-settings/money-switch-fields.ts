@@ -186,6 +186,20 @@ export const COMMISSION_BUDGET_FIELDS: MoneySwitchField[] = [
     key: 'agency_signup_bonus_monthly_budget_krw', label: '에이전시 signup 보너스 월 예산 (원, 0=무제한)', default: '0',
     hint: '₩30,000 정액 보너스의 월 상한',
   },
+  // 💳 2026-12-23: 교환권을 카드로도(대표 승인). 판정은 exchange-card.ts.
+  {
+    key: 'exchange_voucher_card_enabled', label: '교환권 카드 구매', default: 'false',
+    options: [{ value: 'false', label: 'OFF (교환권은 딜로만)' }, { value: 'true', label: 'ON (남는 돈이 있는 교환권만 카드로도)' }],
+    hint: '켜기 전에: (1) KT 에 카드 판매가 되는지 확인 (2) 아래 KT 매입 할인율 입력 (3) KT 비즈머니 충전 (4) 대표 계정으로 시험 결제. 한 번 5만원 · 하루 10만원 한도, 상품권류는 제외.',
+  },
+  {
+    key: 'kt_alpha_purchase_discount_pct', label: 'KT 매입 할인율 (%)', default: '0',
+    hint: 'KT 표시가보다 몇 % 싸게 사는지. 카드 수수료(기본 2.75%)보다 커야 교환권이 카드로 팔린다. 0 이면 대부분 안 팔린다.',
+  },
+  {
+    key: 'exchange_voucher_card_test_user', label: '교환권 카드 시험 계정 (회원 번호)', default: '3',
+    hint: '이 회원만 스위치가 꺼져 있어도 교환권 상세 주소 뒤에 ?card=1 을 붙여 시험 결제할 수 있다. 비우면 아무도 못 한다.',
+  },
   // 💰 2026-08-31: 이용권을 딜로도 살 수 있게 (대표 방향 — 상품 마진 대신 현금 출구에 마진).
   //   ⚠️ 이 키가 없으면 게이트를 **켤 방법 자체가 없다** — `ops-gate-reachable` 테스트가 그걸 막았다.
   {

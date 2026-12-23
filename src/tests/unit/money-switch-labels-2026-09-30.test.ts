@@ -55,6 +55,7 @@ const KEYS_AT_CLEANUP = [
   'toss_payouts_enabled', // 💸 2026-11-03 토스 지급대행(결재 2026-11-03-settlement-structure) — 새 손잡이
   'payout_auto_approve_max_krw', // ✅ 2026-11-25 소액 자동 승인 상한 — 새 손잡이
   'agency_influencer_deals_enabled', // 🤝💰 2026-11-11 에이전시 인플루언서 소개비(결재 2026-11-11 ⑤) — 새 손잡이
+  'exchange_voucher_card_enabled', 'exchange_voucher_card_test_user', 'kt_alpha_purchase_discount_pct', // 💳 2026-12-23 교환권 카드 구매(결정 2026-12-23-exchange-voucher-card) — 새 손잡이
   'shipping_referral_enabled', // 📦 2026-12-13 택배 주문 소개비(결재 2026-12-13-shipping-referral-exclusive-price) — 새 손잡이
 ]
 

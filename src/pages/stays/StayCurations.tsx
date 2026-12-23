@@ -26,7 +26,7 @@ import { useEffect, useRef } from 'react'
 import { Link } from 'react-router-dom'
 import GroupBuyFeedCard from '@/pages/main-home/GroupBuyFeedCard'
 import { stayRegionLabel } from '@/shared/stay-address'
-import { STAYS_LIST, buildStayCurations, stayCardHref, type StaySearchItem } from '@/shared/stays-list'
+import { STAYS_LIST, STAY_SOLO_IMG_W, stayCellClass, buildStayCurations, stayCardHref, type StaySearchItem } from '@/shared/stays-list'
 
 // 🏨 2026-10-19 큐레이션 규칙·치수 클래스는 `shared/stays-list.ts` 로 옮겼다 — 워커 첫 화면이 같은 것을 쓴다.
 export { buildStayCurations, type StayCurationRow } from '@/shared/stays-list'
@@ -86,7 +86,7 @@ export function StayCardRow({
   return (
     <div className={STAYS_LIST.row} onScroll={onRailScroll}>
       {items.map((s, i) => (
-        <div key={s.id} className={STAYS_LIST.cell} data-sc style={{ '--i': Math.min(i, 5) } as React.CSSProperties} onPointerMove={onTiltMove} onPointerLeave={onTiltLeave}>
+        <div key={s.id} className={stayCellClass(items.length)} data-sc style={{ '--i': Math.min(i, 5) } as React.CSSProperties} onPointerMove={onTiltMove} onPointerLeave={onTiltLeave}>
           <GroupBuyFeedCard
             p={{
               id: s.id,
@@ -102,6 +102,7 @@ export function StayCardRow({
             /* ⚡ 2026-10-17 첫 화면 첫 줄의 첫 장만 먼저 받는다 — 전부 lazy 였을 때 느린 회선 lazy 여백이
                커서 사진 15장이 같은 순간에 출발했고, 맨 위 사진(LCP)이 회선을 나눠 쓰느라 ~5초에 떴다(라이브). */
             aboveFold={firstAboveFold && i === 0}
+            {...(items.length === 1 ? { imgWidth: STAY_SOLO_IMG_W } : {})}
             /* 🔗 날짜·인원을 이어 보낸다 — 빠지면 상세가 오늘 날짜로 다시 잡아 요금이 달라진다. */
             to={stayCardHref(s.id, checkIn, checkOut, guests)}
           />

@@ -24,7 +24,7 @@
 import { cardHtml, escText } from './home-first-screen'
 import { pcTopNavBlockHtml } from './pc-topnav-first-screen'
 import { stayRegionLabel } from '../../shared/stay-address'
-import { STAYS_LIST, STAYS_CHIPS, STAYS_ICON, buildStayCurations, stayCardHref, stayDateChipLabel, type StaySearchItem } from '../../shared/stays-list'
+import { STAYS_LIST, STAYS_CHIPS, STAYS_ICON, buildStayCurations, stayCardHref, stayCellClass, STAY_SOLO_IMG_W, stayDateChipLabel, type StaySearchItem } from '../../shared/stays-list'
 
 /** 아이콘 자리 — lucide·유어딜 아이콘은 preflight 로 `display:block` 이므로 같은 크기의 block 칸이다. */
 const iconSlot = (px: number) => `<span class="block shrink-0" style="width:${px}px;height:${px}px" aria-hidden="true"></span>`
@@ -72,7 +72,7 @@ export function buildStaysFirstScreen(seedJson: string, loaderHtml: string, chec
 
   // 카드 — `StayCardRow` 가 `GroupBuyFeedCard` 에 넘기는 값과 같은 매핑. 줄마다 첫 장만 eager 는 **첫 줄**만(화면과 같다).
   const rowHtml = (row: (typeof rows)[number], ri: number) => row.items.map((s, i) =>
-    `<div class="${STAYS_LIST.cell}">` +
+    `<div class="${stayCellClass(row.items.length)}">` +
       cardHtml({
         id: s.id,
         name: s.name,
@@ -82,7 +82,7 @@ export function buildStaysFirstScreen(seedJson: string, loaderHtml: string, chec
         restaurant_address: stayRegionLabel(s.region_sido, s.region_sigungu, s.address),
         avg_rating: s.avg_rating ?? undefined,
         review_count: s.review_count ?? undefined,
-      }, ri === 0 && i === 0, stayCardHref(s.id, checkIn, checkOut, guests)) +
+      }, ri === 0 && i === 0, stayCardHref(s.id, checkIn, checkOut, guests), false, row.items.length === 1 ? STAY_SOLO_IMG_W : undefined) +
     `</div>`,
   ).join('')
   const sections = rows.map((row, ri) => `<section>` +

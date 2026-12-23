@@ -22,6 +22,7 @@ import type { Env } from '@/worker/types/env'
 import { cacheGet } from '@/worker/utils/cache'
 import { normalizeKakaoPlaceUrl } from '@/shared/kakao-place-url'
 import { buildDetailMeta } from './detail-meta-enrich'
+import { isExchangeCardOpen } from './exchange-card'
 import { demoSlugSql, isDemoSlug, toPublicProductRows } from '@/shared/constants/demo-products'
 import { safeError } from '@/worker/utils/safe-error'
 import { productDetailCols, productDetailColsHealed, withColumnPruning } from '@/shared/db/product-columns'
@@ -604,11 +605,12 @@ export function registerPublicEndpoints(router: Hono<{ Bindings: Env }>): void {
     // 🎟️ meta 파생값 묶음(메뉴·한도·실효상한·장소URL·레벨·오픈예정·온누리) — `detail-meta-enrich.ts`
     const { menu, max_per_person, qty_cap, kakao_place_url, min_review_level, prelaunch, onnuri_merchant, creator_titles, call_booking, unusable_dates, unusable_weekdays, open_dates, fcfs_enabled, fcfs_deadline, fcfs_alert } =
       await buildDetailMeta(DB, id, metaMap, (product as { seller_id?: number }).seller_id, { name: (product as { restaurant_name?: string | null }).restaurant_name, address: (product as { restaurant_address?: string | null }).restaurant_address })
+    const card_payable = Number((product as { deal_only?: number | null }).deal_only) === 1 && await isExchangeCardOpen(DB, id)
 
     return c.json({
       success: true,
       data: {
-        ...product,
+        ...product, ...(card_payable ? { card_payable: true } : {}),
         // 🛑 2026-12-23 판매를 내린 상품(is_active=0)은 '마감' 으로 알린다. 구매 API 는 이미 막지만 화면이 몰라서 '구매하기' 를 그대로 보여 줬다.
         ...(Number((product as { is_active?: number | null }).is_active ?? 1) === 0 ? { group_buy_status: 'expired', search_hidden: true } : {}),
         group_buy_tiers: parsedTiers,  // string → array (호환: 클라이언트 useMemo 가 둘 다 handle)
