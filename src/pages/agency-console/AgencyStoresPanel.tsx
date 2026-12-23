@@ -16,6 +16,7 @@ import AgencyStorePlate from './AgencyStorePlate'
 import AgencySalesSheet from './AgencySalesSheet'
 import { AgencyRegisterStoreCard } from './AgencyRegisterStoreCard'
 import { ROW_LABEL_CLS } from '@/pages/user-profile/list-grammar'
+import { readReservedHeight, writeReservedHeight } from '@/pages/user-profile/seller-reserve'
 import { MailIcon, StoreIcon } from '@/components/icons/urdeal-icons'
 import { AgencyRowStyle, AgencyTodayCard, TossCard, TossTile, TOSS_CARD_CLS, useAgencyRowStyle } from './agency-toss'
 
@@ -46,9 +47,12 @@ export function storeRowHint(r: StoreRow): { text: string; urgent: boolean } {
   return { text: '', urgent: false }
 }
 
+/** 잰 값이 없을 때(처음 온 기기)의 매장 판 높이. */
+const PLATE_FIRST_PX = 464
 type AgencySheet = 'picker' | 'requests' | 'register' | 'notifs' | 'sales' | null
 
-export function AgencyStoresPanel({ onExpired, staffId, agencyRows, trailingRows, stacked = false, toolParam, ownSellerIds, toss = false, staffCount = null, onInviteStaff, mineSlot }: {
+export function AgencyStoresPanel({ onExpired, staffId, agencyRows, trailingRows, stacked = false, toolParam, ownSellerIds, toss = false, staffCount = null, onInviteStaff, mineSlot, onStoresReady }: {
+  onStoresReady?: () => void
   /**
    * 🏪 2026-12-07 에이전시 직원 피드백 *"제 프로필 눌렀을 때 바로 휴일도로 안 넘어가서 좀 불편"* — 폰 '에이전시' 탭은
    *   이 사람의 '내 가게' 판이 맨 위였고, 고른 맡은 매장(휴일도)은 그 아래로 한 화면 밀려 있었다. 이제 **고른 매장 판이
@@ -92,6 +96,15 @@ export function AgencyStoresPanel({ onExpired, staffId, agencyRows, trailingRows
    */
   const firstRun = toss && !error && rows !== null && active.length === 0 && canManage
   const [sheet, setSheet] = useState<AgencySheet>(null)
+  // 📐 2026-12-23 매장이 오기 전엔 지난번에 잰 높이만큼 자리를 잡는다 — 작은 '불러오는 중…' 이 큰 판으로 바뀌며 아래가 통째로 밀렸다(밀림 0.54).
+  const plateRef = useRef<HTMLElement | null>(null)
+  const [reserved] = useState(() => readReservedHeight('agency') || PLATE_FIRST_PX)
+  useEffect(() => {
+    if (rows === null || error) return
+    onStoresReady?.()
+    const id = requestAnimationFrame(() => { if (plateRef.current) writeReservedHeight(plateRef.current.offsetHeight, 'agency') })
+    return () => cancelAnimationFrame(id)
+  }, [rows, error, picked?.sellerId, onStoresReady])
   // 🗑️ 2026-11-03 대표 *"마이페이지에 에이전시 측에서 볼 때 위젯 코드 만드는 홈페이지에 넣기는 빼줘"* —
   //   '홈페이지에 넣기' 줄과 그 줄이 쓰던 번호(`readAgencyProfile().agency.id`)를 걷었다. 위젯 자체(`/embed`)는 그대로다.
   const [busyId, setBusyId] = useState<number | null>(null)
@@ -285,10 +298,10 @@ export function AgencyStoresPanel({ onExpired, staffId, agencyRows, trailingRows
 
       {/* 🏪 내 가게 판 — 고른 매장 판(같은 order-1, DOM 이 앞) 바로 아래. 아래 섹션 뒤에 둔다. */}
       {/* ── 오른쪽(PC) / 위(폰) — 고른 매장의 판 ──────────────────── */}
-      <section aria-label={picked ? `${picked.name} 판매` : '맡은 매장'} className={`${coveredByMine || firstRun ? 'hidden' : stacked ? 'order-1 min-w-0' : 'order-1 lg:order-2 min-w-0 flex-1'}${toss ? ` ${TOSS_CARD_CLS} py-4` : ''}`}>
+      <section ref={plateRef} style={rows === null && !error ? { minHeight: reserved } : undefined} aria-label={picked ? `${picked.name} 판매` : '맡은 매장'} className={`${coveredByMine || firstRun ? 'hidden' : stacked ? 'order-1 min-w-0' : 'order-1 lg:order-2 min-w-0 flex-1'}${toss ? ` ${TOSS_CARD_CLS} py-4` : ''}`}>
         {/* 🔗 2026-11-02 대표 확정 버튼 ① — 매장 영입 입구는 **마이 머리** 하나다(`AgencyInviteButton`).
             종전엔 이 자리에 큰 카드 + 빈 칸 안 버튼으로 두 번 있었다. ('홈페이지에 넣기' 줄은 2026-11-03 대표 지시로 걷었다.) */}
-        <div className="flex items-center gap-2">
+        <div className="flex min-h-[34px] items-center gap-2">
           {/* 🖥️ PC 는 매장 이름이 제목이다(왼쪽 목록이 고르기를 맡는다). 폰은 '맡은 매장' + 고르기 칩. */}
           {!stacked && <h2 className="hidden lg:block min-w-0 truncate text-[16px] font-semibold text-gray-500 dark:text-gray-400">{picked?.name ?? '맡은 매장'}</h2>}
           <h2 className={stacked ? 'text-[13px] font-medium text-gray-500 dark:text-gray-400' : 'lg:hidden text-[16px] font-semibold text-gray-500 dark:text-gray-400'}>맡은 매장</h2>
@@ -313,7 +326,12 @@ export function AgencyStoresPanel({ onExpired, staffId, agencyRows, trailingRows
               <button type="button" onClick={load} className="mt-5 h-10 rounded-xl bg-brand px-4 text-[15px] font-medium text-white">다시 시도</button>
             </div>
           ) : rows === null ? (
-            <div className="rounded-2xl bg-white dark:bg-[#1D1F29] p-6 shadow-lift"><p className="text-[13px] text-gray-500 dark:text-gray-400">불러오는 중…</p></div>
+            // 글자 대신 판 모양 — 머리 한 줄 + 숫자 자리 + 줄 셋.
+            <div className="px-4" role="status" aria-label="불러오는 중" data-testid="agency-plate-loading">
+              <div className="h-10 w-32 animate-pulse rounded-lg bg-wash" />
+              <div className="mt-5 h-[88px] animate-pulse rounded-xl bg-wash" />
+              {[0, 1, 2].map((i) => <div key={i} className="mt-5 h-6 w-3/5 animate-pulse rounded-lg bg-wash" />)}
+            </div>
           ) : picked ? (
             // 🔑 매장이 바뀌면 판을 새로 세운다 — 열려 있던 시트·좌석 대기 상태가 다음 매장으로 새지 않게.
             <AgencyStorePlate

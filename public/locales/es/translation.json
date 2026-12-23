@@ -5424,7 +5424,6 @@
     "mapErrorTitle": "No se puede cargar el mapa",
     "mapErrorSub": "Consulta los restaurantes en la hoja de abajo",
     "mapLoading": "Cargando mapa...",
-    "sdkLoading": "Cargando SDK de Kakao Maps",
     "searchPlaceholder": "Busca por nombre o zona del restaurante",
     "recentSearch": "Búsquedas recientes",
     "nearMe": "Cerca de mí",

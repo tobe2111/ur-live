@@ -5424,7 +5424,6 @@
     "mapErrorTitle": "Impossible de charger la carte",
     "mapErrorSub": "Consultez les restaurants dans la feuille ci-dessous",
     "mapLoading": "Chargement de la carte...",
-    "sdkLoading": "Chargement du SDK Kakao Maps",
     "searchPlaceholder": "Rechercher par nom ou zone",
     "recentSearch": "Recherches récentes",
     "nearMe": "Près de moi",

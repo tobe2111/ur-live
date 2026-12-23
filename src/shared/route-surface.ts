@@ -15,7 +15,7 @@
  */
 export type RouteSurface =
   | 'home' | 'homePc' | 'gbDetail' | 'voucherDetail' | 'product'
-  | 'guestUShop' | 'guestMy' | 'guestPass'
+  | 'guestUShop' | 'guestMy' | 'guestPass' | 'my'
   | 'cart' | 'search' | 'faq' | 'stays' | 'stayDetail' | 'region'
   | 'linkshop' | 'vouchers' | 'browse' | 'map' | 'urshorts' | 'blog' | 'blogPost' | 'life' | 'lifePro' | 'login' | 'lifeRequest' | 'about' | 'partners' | 'influencer' | 'newOpenings' | 'areaReport' | 'refund' | 'terms'
 
@@ -39,7 +39,7 @@ export function routeSurface(pathname: string, mobileUa: boolean, authed: boolea
   if (/^\/vouchers\/\d+(?:[/?#]|$)/.test(p)) return 'voucherDetail'
   if (/^\/products\/\d+(?:[/?#]|$)/.test(p)) return 'product'
   if (p === '/u/me' && !authed) return 'guestUShop'
-  if (p === '/user/profile') return authed ? null : 'guestMy'
+  if (p === '/user/profile') return authed ? 'my' : 'guestMy' // 📸 2026-12-23 로그인한 마이도 — 페이지 코드가 엔트리 뒤에야 출발했다(2.1초)
   if (p === '/my-vouchers') return authed ? null : 'guestPass'
   if (p === '/cart') return 'cart'
   if (p === '/search') return 'search'

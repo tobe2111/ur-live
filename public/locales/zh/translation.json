@@ -5424,7 +5424,6 @@
     "mapErrorTitle": "无法加载地图",
     "mapErrorSub": "请在下方滑出查看餐厅",
     "mapLoading": "正在加载地图...",
-    "sdkLoading": "Kakao Maps SDK 加载中",
     "searchPlaceholder": "按名称或地区搜索餐厅",
     "recentSearch": "最近搜索",
     "nearMe": "附近",

@@ -21,6 +21,7 @@ import RoleCtaGrid from './user-profile/RoleCtaGrid'
 import ShoppingGroup from './user-profile/ShoppingGroup'
 import SellerSwitchInline from './user-profile/SellerSwitchInline'
 import SellerSection from './user-profile/SellerSectionLazy'
+export { sellerSectionReady } from './user-profile/SellerSectionLazy'
 import MyAgencyZone from './user-profile/MyAgencyZone'
 import { MY_TAB_DEFAULT, type MyTab } from './user-profile/my-role-tab'
 import { useAgencyPresence } from './user-profile/useAgencyPresence'
@@ -28,6 +29,7 @@ import { useToolDeepLinkFallback } from './user-profile/seller-section/useToolDe
 import SettingsGroup from './user-profile/SettingsGroup'
 import { useMyCounts } from './user-profile/useMyCounts'
 import { useMyStores } from './user-profile/useMyStores'
+import { useMySnapshot } from './user-profile/useMySnapshot'
 import { readReservedHeight } from './user-profile/seller-reserve'
 import ThemeToggleSection from '@/components/settings/ThemeToggleSection'
 import LanguageSection from '@/components/settings/LanguageSection'
@@ -83,6 +85,9 @@ export default function UserProfilePage() {
   const { user, isAuthReady } = authStore()
 
   const [userName, setUserName] = useState('')
+  // 📸 마지막에 본 내 화면을 먼저 띄우고, 이 화면이 다 자라면 바꾼다(2026-12-23 — shared/my-snapshot.ts)
+  const pageRef = useRef<HTMLDivElement | null>(null)
+  const { fromSnapshot } = useMySnapshot(pageRef, !sellerSeats.loading && !sellerSeats.failed && !!userName && myTab === MY_TAB_DEFAULT)
   const [profileImage, setProfileImage] = useState<string | undefined>(() => getUserProfileImage() || undefined)
   const hasProcessedToken = useRef(false)
   // 🛡️ 2026-05-24: 프로필 편집 모달 — /account/settings 에서 흡수.
@@ -230,7 +235,7 @@ export default function UserProfilePage() {
           표면 언어가 이제 같다.
        ⚠️ `min-h-screen`(=100vh)은 모바일에서 주소창을 포함해 실제 보이는 영역보다 크다
           (CLAUDE.md 모바일 뷰포트 룰) → `min-h-[100dvh]`. */
-    <div className="bg-warm dark:bg-[#11141C] flex flex-col min-h-[100dvh] pb-7">
+    <div ref={pageRef} className="bg-warm dark:bg-[#11141C] flex flex-col min-h-[100dvh] pb-7">
       <SEO title={t('userProfile.docTitle')} description={t('userProfile.seoDesc')} url="/user/profile" noindex />
       <h1 className="sr-only">{t('nav.mypage', { defaultValue: '마이페이지' })}</h1>
 
@@ -373,7 +378,7 @@ export default function UserProfilePage() {
       ) : null}
 
       {/* 🎬 2026-11-02 시안 마이 "구역 차례 등장"(대표 "다 해주고") — 하루 첫 방문에만 구역이 위에서부터 차례로 올라온다(CSS 는 MyStats). */}
-      <div className={`${hasSeats ? 'ur-account-cols ur-account-cols--split' : 'ur-account-cols'}${introToday ? ' ur-my-intro' : ''}`}>
+      <div className={`${hasSeats ? 'ur-account-cols ur-account-cols--split' : 'ur-account-cols'}${introToday && !fromSnapshot ? ' ur-my-intro' : ''}`}>
       <div className="ur-account-col min-w-0">
 
       {/* 🖥️ 판매는 **넓은 쪽**(1.25)에 산다 — 시안 `PcFull1` 과 같은 자리다.

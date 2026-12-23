@@ -38,7 +38,7 @@ describe('②④⑤ 배선', () => {
   })
   it('워커: 첫 화면 CSS 는 firstScreenApplies 일 때만 넣는다 · 라우트 청크 rel 도 같은 cssFirst', () => {
     const w = readRaw('src/worker/index.ts')
-    expect(w).toContain("applyCssFirstBoot(new HTMLRewriter(), nonce, cssFirst, firstScreenApplies(url.pathname, c.req.header('user-agent') || '', authed) ? criticalCssFor(url.pathname) : '')")
+    expect(w).toContain("applyCssFirstBoot(new HTMLRewriter(), nonce, cssFirst, firstScreenApplies(viewPath, c.req.header('user-agent') || '', authed) ? criticalCssFor(viewPath) : '')")
     expect(w).toContain('<link rel="${routePreloadRel(cssFirst)}" crossorigin href=')
   })
   it('로더는 자기 <style> 을 들고 있어 앱 CSS 없이 그려진다', () => {

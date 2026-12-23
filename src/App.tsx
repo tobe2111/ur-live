@@ -95,7 +95,7 @@ const MyReturnsPage = lazy(() => import('./pages/MyReturnsPage'))
 const UMeRedirectPage = lazyPage(() => import('./pages/UMeRedirectPage')); registerRoutePreload('uMe', UMeRedirectPage.load)
 // 🔧 2026-09-28 (대표 확정 e3): 유어샵 관리 화면 — 유어샵은 손님 화면 하나뿐, 고치는 일은 전부 여기.
 const UShopManagePage = lazy(() => import('./pages/UShopManagePage'))
-const UserProfilePage = lazyPage(() => import('./pages/UserProfilePage')); registerRoutePreload('my', UserProfilePage.load)
+const UserProfilePage = lazyPage(() => import('./pages/UserProfilePage').then((m) => m.sellerSectionReady().then(() => m))); registerRoutePreload('my', UserProfilePage.load); registerBootPage('my', UserProfilePage.load)
 const WishlistPage = lazy(() => import('./pages/WishlistPage'))
 const ShippingDealsPage = lazy(() => import('./pages/ShippingDealsPage')) // 📦 2026-12-12 배송 공구
 const MyVouchersPage = lazyPage(() => import('./pages/MyVouchersPage')); registerRoutePreload('myVouchers', MyVouchersPage.load)

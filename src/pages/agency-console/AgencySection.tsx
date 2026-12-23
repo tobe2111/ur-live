@@ -43,7 +43,9 @@ export async function confirmAgencyLogout(): Promise<boolean> {
   return true
 }
 
-export default function AgencySection({ stacked = false, headless = false, ownSellerIds, onSessionEnd, toss = false, hideLogout = false, mineSlot }: {
+export default function AgencySection({ stacked = false, headless = false, ownSellerIds, onSessionEnd, toss = false, hideLogout = false, mineSlot, onStoresReady }: {
+  /** 📸 매장 판까지 다 그려졌다 — 마이가 마지막 화면을 적어도 되는 때(2026-12-23). */
+  onStoresReady?: () => void
   /** 🏪 2026-12-07 폰 '에이전시' 탭 — 이 사람의 '내 가게' 판. 고른 맡은 매장 판 **아래**에 선다(`AgencyStoresPanel`). 로딩·오류 중에도 사라지지 않는다. */
   mineSlot?: ReactNode
   /** 페이지가 로그아웃을 맨 아래에 따로 둘 때(에이전시 전용 마이 — 2026-11-04 대표 안 A). */
@@ -118,6 +120,7 @@ export default function AgencySection({ stacked = false, headless = false, ownSe
             stacked={stacked}
             ownSellerIds={ownSellerIds}
             toolParam={AGENCY_TOOL_PARAM}
+            onStoresReady={onStoresReady}
             toss={toss}
             agencyRows={(
               <>

@@ -63,6 +63,7 @@ interface UseKakaoMapParams {
   dataReady?: boolean
   /** 🗺️ 2026-10-15 첫 화면에서 시트가 가리는 아래 높이(px, 모바일 peek). 0 이면 미룰 것 없음(PC). — releaseHiddenBottom 주석. */
   hiddenBottomPx?: number
+  startAt?: Restaurant | null // 내 위치가 없을 때 지도를 여는 매장 = 목록 첫 줄
 }
 
 export function useKakaoMap({
@@ -79,7 +80,7 @@ export function useKakaoMap({
   sheetSnap = 'peek',
   serverClusters = null,
   dataReady = true,
-  hiddenBottomPx = 0,
+  hiddenBottomPx = 0, startAt = null,
 }: UseKakaoMapParams) {
   const mapRef = useRef<HTMLDivElement>(null)
   const mapInstance = useRef<any>(null)
@@ -104,6 +105,8 @@ export function useKakaoMap({
   //   기존엔 initMap 의존성에 mapLevel 이 있어 zoom_changed→setMapLevel→initMap 재실행→fit 재호출로
   //   매 줌마다 setLevel(5)/setBounds 가 사용자 줌을 원위치시켜 "줌이 안 먹는" 근본 원인이었음.
   const didInitialFit = useRef(false)
+  const startAtRef = useRef(startAt); startAtRef.current = startAt // 📐 2026-12-23 지도 첫 자리 = 목록 첫 줄. 다르면 지도가 서는 순간 읽던 목록이 갈아 끼워진다(locks/loading/2026-12-23-map-start-first-row)
+  const startOf = (list: Restaurant[]) => startAtRef.current ?? list[0]
 
   const [sdkLoaded, setSdkLoaded] = useState(false)
   const [sdkError, setSdkError] = useState(false)
@@ -224,7 +227,7 @@ export function useKakaoMap({
     const center = (userLoc && Number.isFinite(userLoc.lat) && Number.isFinite(userLoc.lng))
       ? new window.kakao.maps.LatLng(userLoc.lat, userLoc.lng)
       : withCoords.length > 0
-      ? new window.kakao.maps.LatLng(withCoords[0].restaurant_lat, withCoords[0].restaurant_lng)
+      ? new window.kakao.maps.LatLng(startOf(withCoords).restaurant_lat, startOf(withCoords).restaurant_lng)
       : new window.kakao.maps.LatLng(37.5665, 126.978)
 
     if (!mapInstance.current) {
@@ -492,7 +495,7 @@ export function useKakaoMap({
         }
         didInitialFit.current = true
       } else if (withCoords.length >= 1) {
-        mapInstance.current.setCenter(new window.kakao.maps.LatLng(withCoords[0].restaurant_lat, withCoords[0].restaurant_lng))
+        mapInstance.current.setCenter(new window.kakao.maps.LatLng(startOf(withCoords).restaurant_lat, startOf(withCoords).restaurant_lng))
         mapInstance.current.setLevel(withCoords.length > 1 ? 7 : 5)
         didInitialFit.current = true
       } else if (kakaoPlaces.length > 0 && userLoc) {

@@ -215,7 +215,7 @@ describe('⑤ 홈은 폰/PC 를 나눈다', () => {
   it('워커가 UA 로 고른다', () => {
     const w = readFileSync('src/worker/index.ts', 'utf8')
     // 🧭 2026-10-15: 판정은 공용 함수(shared/route-surface) — 워커는 UA 를 그 함수에 넘긴다.
-    expect(w).toContain("const chunkSurface = routeSurface(url.pathname, isMobileUserAgent(c.req.header('user-agent')), authed)")
+    expect(w).toContain("const chunkSurface = routeSurface(viewPath, isMobileUserAgent(c.req.header('user-agent')), authed)")
     expect(routeSurface('/', true, false)).toBe('home')
     expect(routeSurface('/', false, false)).toBe('homePc')
   })

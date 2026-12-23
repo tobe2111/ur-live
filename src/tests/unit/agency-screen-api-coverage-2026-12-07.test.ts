@@ -182,7 +182,7 @@ describe('🏪 폰 에이전시 탭 — 고른 맡은 매장 판이 먼저 (2026
   const HEAD = readCode('src/pages/user-profile/AgencyHead.tsx')
 
   it('내 가게 판(mineSlot)은 고른 매장 판 섹션 **뒤**, 같은 order-1 이라 DOM 순서대로 그 아래에 선다', () => {
-    const plate = PANEL.indexOf('<section aria-label={picked ?')
+    const plate = PANEL.indexOf('aria-label={picked ? `${picked.name} 판매`')
     const mine = PANEL.indexOf('data-testid="agency-mine-slot"')
     expect(plate).toBeGreaterThan(0)
     expect(mine).toBeGreaterThan(PANEL.indexOf('</section>', plate))

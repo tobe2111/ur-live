@@ -11,6 +11,7 @@
 export const AGENCY_TOKEN_KEY = 'agency_console_token'
 export const PROFILE_KEY = 'agency_console_profile'
 /** 카카오로 이은 로그인을 그 손님에게 묶는 자리 — 정본은 `lib/agency-presence.ts`. */
+import { MY_SNAP_KEY } from '@/shared/my-snapshot'
 import { AGENCY_KAKAO_UID_KEY, clearAgencyOptOut } from '@/lib/agency-presence'
 import { takeAgencyWarm } from './agency-warm'
 
@@ -82,6 +83,7 @@ export function refreshStoredAgencyProfile(p: { staff: AgencyStaffInfo; agency: 
 }
 
 export function clearAgencySession(): void {
+  try { localStorage.removeItem(MY_SNAP_KEY) } catch { /* 막힘 */ } // 📸 마이 마지막 화면
   for (const s of stores()) {
     try { s.removeItem(AGENCY_TOKEN_KEY); s.removeItem(PROFILE_KEY); s.removeItem(AGENCY_KAKAO_UID_KEY) } catch { /* 무시 */ }
   }
