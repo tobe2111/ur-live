@@ -45,6 +45,8 @@ export default function DashboardActions({
 }) {
   const [open, setOpen] = useState(false)
   const boxRef = useRef<HTMLDivElement>(null)
+  // 📱 2026-12-23: ⋯ 가 화면 왼쪽에 있으면 메뉴를 오른쪽으로 편다 — 늘 왼쪽으로 펴서 폰에서 글자가 화면 밖으로 잘렸다.
+  const [toRight, setToRight] = useState(false)
 
   useEffect(() => {
     if (!open) return
@@ -70,7 +72,7 @@ export default function DashboardActions({
         <div ref={boxRef} className="relative">
           <button
             type="button"
-            onClick={() => setOpen((o) => !o)}
+            onClick={() => { setToRight((boxRef.current?.getBoundingClientRect().right ?? 999) < 220); setOpen((o) => !o) }}
             aria-haspopup="menu"
             aria-expanded={open}
             aria-label="더 보기"
@@ -81,7 +83,7 @@ export default function DashboardActions({
           {open && (
             <div
               role="menu"
-              className="absolute right-0 top-[calc(100%+6px)] z-[10500] min-w-[200px] overflow-hidden rounded-xl border border-gray-200 bg-white py-1 shadow-[0_12px_32px_rgba(0,0,0,0.12)]"
+              className={`absolute ${toRight ? 'left-0' : 'right-0'} top-[calc(100%+6px)] z-[10500] min-w-[200px] overflow-hidden rounded-xl border border-gray-200 bg-white py-1 shadow-[0_12px_32px_rgba(0,0,0,0.12)]`}
             >
               {overflow.map((it) => (
                 <button
