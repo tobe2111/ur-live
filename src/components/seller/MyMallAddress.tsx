@@ -72,7 +72,7 @@ export default function MyMallAddress() {
           <button
             type="button"
             onClick={() => setForm((f) => ({ ...f, open: true }))}
-            className="mt-2.5 rounded-lg bg-brand px-3.5 py-2 text-[12.5px] font-bold text-white"
+            className="ur-btn ur-btn-md ur-btn-primary mt-3"
           >
             내 가게 열기 신청
           </button>
@@ -101,7 +101,7 @@ export default function MyMallAddress() {
               type="button"
               disabled={form.busy || !form.slug.trim() || !form.name.trim()}
               onClick={submit}
-              className="w-full rounded-lg bg-brand py-2.5 text-[13px] font-bold text-white disabled:opacity-50"
+              className="ur-btn ur-btn-md ur-btn-block ur-btn-primary"
             >
               {form.busy ? '신청 중…' : '신청하기'}
             </button>
