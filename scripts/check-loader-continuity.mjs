@@ -215,7 +215,13 @@ function checkChunkSurfaceSync() {
   if (!worker || !surf || !gen) return ['chunk-surface: 파일 누락']
   const errs = []
   if (!/const chunkSurface = routeSurface\(/.test(worker)) errs.push('chunk-surface: 워커가 routeSurface() 를 부르지 않음 — 판정이 두 벌이 된다')
-  const genKeys = [...gen.matchAll(/^\s{2}([A-Za-z]+):\s*\[/gm)].map((m) => m[1])
+  // 📸 2026-12-23 `MY_DEVICE_ROUTES` 는 주소가 아니라 **기기의 로그인 상태**로 고르는 표라 판정 함수에 없다. 대신 같은 불변식(죽은 맵 금지)을
+  //   그 표가 쓰이는 자리에 건다 — 키마다 워커가 `MY_DEVICE_CHUNKS.<키>` 를 실제로 실어야 한다.
+  const device = gen.match(/export const MY_DEVICE_ROUTES = \{[\s\S]*?\n\}/)?.[0] ?? ''
+  for (const [, k] of device.matchAll(/^\s{2}([A-Za-z]+):\s*\[/gm)) {
+    if (!worker.includes(`MY_DEVICE_CHUNKS.${k}`)) errs.push(`chunk-surface: 마이 기기 청크 '${k}' 를 워커가 안 싣는다 — 죽은 맵`)
+  }
+  const genKeys = [...gen.replace(device, '').matchAll(/^\s{2}([A-Za-z]+):\s*\[/gm)].map((m) => m[1])
   if (genKeys.length < 10) errs.push(`chunk-surface: 생성기 표면 키를 ${genKeys.length}개밖에 못 읽음 — 파서가 낡았다(헛도는 가드 차단)`)
   // ⚠️ `return` 줄에서만 센다 — 타입 목록(RouteSurface)에도 같은 이름이 있어, 전체에서 세면 판정 줄을 지워도 통과한다(주입으로 확인).
   const returned = new Set([...surf.matchAll(/return [^\n]*/g)].flatMap((m) => [...m[0].matchAll(/'([A-Za-z]+)'/g)].map((x) => x[1])))

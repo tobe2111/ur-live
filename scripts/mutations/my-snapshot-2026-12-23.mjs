@@ -33,4 +33,9 @@ export default [
     file: 'src/shared/stores/useTheme.ts', find: "window.matchMedia('(min-width: 1024px)').matches", replace: "window.matchMedia('(min-width: 0px)') !== null", test: TEST,
     why: '흰색 → 회색 → 흰색. 로딩이 뜨는 모든 화면이 번쩍인다.',
   },
+  {
+    name: '[마이 첫 화면] 사장님 구역 코드를 워커가 안 싣는다(죽은 맵)',
+    file: 'src/worker/index.ts', find: 'owner: MY_DEVICE_CHUNKS.owner, ', replace: '', test: 'scripts/check-loader-continuity.mjs',
+    why: '빌드는 표를 만들지만 아무도 안 받는다 — 사장님 가게 칸이 다시 늦게 뜬다.',
+  },
 ]
