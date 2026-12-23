@@ -100,6 +100,16 @@ describe('첫 화면을 무겁게 하지 않는다', () => {
   const guide = readFileSync('src/pages/pc-home/PcUdalGuide.tsx', 'utf8')
   it('유달이 코드는 나중에 받고, 움직임 줄이기를 지킨다', () => {
     expect(finder).toMatch(/lazy\(\(\) => import\('\.\/PcUdalGuide'\)\)/)
+    expect(finder).toMatch(/\{guide && <Suspense/)
+    expect(finder).toContain('requestIdleCallback(() => setReady(true)')
     expect(guide).toContain('prefers-reduced-motion: reduce')
+  })
+})
+
+describe('숙소 값은 "부터" 로 말한다', () => {
+  it('홈 카드(`/1박~`)와 같은 표기 — 날짜마다 값이 달라 물결이 빠지면 틀린 가격이 된다', () => {
+    for (const f of ['src/pages/main-home/GroupBuyFeedCard.tsx', 'src/pages/pc-home/PcStayFeature.tsx', 'src/pages/pc-home/PcUdalGuide.tsx']) {
+      expect(readFileSync(f, 'utf8'), f).toContain('/1박~</span>')
+    }
   })
 })

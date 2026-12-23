@@ -38,10 +38,10 @@ export default function PcStayFeature() {
         </h2>
         <p className="mt-5 text-[24px] font-bold tabular-nums text-gray-900 dark:text-white">
           {pd.discount > 0 && <span className="text-sale">{pd.discount}% </span>}
-          {formatNumber(pd.price)}원
+          {formatNumber(pd.price)}원<span className="text-[16px] font-medium text-gray-500 dark:text-gray-400">/1박~</span>
           {pd.showOriginal && <s className="ml-2 text-[13px] font-normal text-gray-400 dark:text-gray-500">{formatNumber(pd.originalPrice)}원</s>}
         </p>
-        <p className="mt-1 text-[15px] text-gray-500 dark:text-gray-400">1박 기준</p>
+        <p className="mt-1 text-[15px] text-gray-500 dark:text-gray-400">날짜에 따라 값이 달라요</p>
         <Link to={to} className="mt-8 inline-flex h-12 items-center rounded-xl bg-brand px-8 text-[16px] font-bold text-white hover:bg-brand/90 transition-colors">날짜 고르기</Link>
       </div>
     </section>

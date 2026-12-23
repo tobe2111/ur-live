@@ -265,7 +265,7 @@ function Deal({ deal: p, hideDiscount }: { deal: GuideDeal; hideDiscount?: boole
         <span className="mt-1 block text-[15px] font-bold tabular-nums text-gray-900 dark:text-white">
           {hideDiscount
             ? pd.showOriginal && <s className="font-normal text-gray-500 dark:text-gray-400">{formatNumber(pd.originalPrice)}원</s>
-            : <>{pd.discount > 0 && <span className="text-sale">{pd.discount}% </span>}{formatNumber(pd.price)}원</>}
+            : <>{pd.discount > 0 && <span className="text-sale">{pd.discount}% </span>}{formatNumber(pd.price)}원{isStay(p) && <span className="text-[13px] font-medium text-gray-500 dark:text-gray-400">/1박~</span>}</>}
         </span>
       </span>
     </Link>

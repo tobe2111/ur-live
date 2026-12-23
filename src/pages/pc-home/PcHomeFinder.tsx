@@ -11,6 +11,20 @@ import PcHomeLocationBar, { type HomeRegion } from './PcHomeLocationBar'
 
 const PcUdalGuide = lazy(() => import('./PcUdalGuide'))
 
+/** 첫 화면이 다 서고 브라우저가 한가해지면 true — 유달이는 꾸밈이라 목록·찾기 판과 자리를 다투지 않는다. */
+function useIdleReady() {
+  const [ready, setReady] = useState(false)
+  useEffect(() => {
+    if (typeof requestIdleCallback === 'function') {
+      const h = requestIdleCallback(() => setReady(true), { timeout: 2500 })
+      return () => cancelIdleCallback(h)
+    }
+    const t = window.setTimeout(() => setReady(true), 1200)
+    return () => window.clearTimeout(t)
+  }, [])
+  return ready
+}
+
 /**
  * 🔎 PC 홈 맨 위 — 고른 지역의 그림 + 찾기 판 + 종류 다섯 (2026-12-24 대표 확정 "시안 1로 하고" → 윗부분 "2번으로 하고").
  *
@@ -38,6 +52,7 @@ export default function PcHomeFinder({ region, onRegionChange, onLocate, located
   useEffect(() => { rememberHomeScene(scene) }, [scene?.slug]) // eslint-disable-line react-hooks/exhaustive-deps
   const { data: stats = [] } = useRegionStats()
   const count = countForScene(stats, scene)
+  const guide = useIdleReady()
   return (
     <>
       <div className={F.top}>
@@ -46,7 +61,7 @@ export default function PcHomeFinder({ region, onRegionChange, onLocate, located
         </div>
         <div className={F.topInner}>
           {/* 🦦 찾기 판 위의 유달이 — 코드는 화면이 선 뒤에 받는다(첫 화면 무게 0). 늦게 와도 자리를 밀지 않는다(absolute). */}
-          <Suspense fallback={null}><PcUdalGuide scene={scene} count={count} nearKey={nearKey} /></Suspense>
+          {guide && <Suspense fallback={null}><PcUdalGuide scene={scene} count={count} nearKey={nearKey} /></Suspense>}
           <form className={F.finder} role="search" aria-label="이용권 찾기" onSubmit={(e) => { e.preventDefault(); onSearch({ category: cat, price: band }) }}>
             <p className={F.finderTitle}>{pcFinderTitle(scene?.label)}</p>
             <p className={F.finderSub}>{T.sub}</p>
