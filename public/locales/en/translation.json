@@ -5548,7 +5548,6 @@
     "updateNow": "Update now",
     "photoChange": "Change photo",
     "photoUploading": "Uploading…",
-    "photoHint": "Photos are resized automatically",
     "photoTooBig": "That photo is too large. Please pick another one",
     "photoUpdated": "Profile photo updated",
     "photoFailed": "Couldn't change the photo"

@@ -46,7 +46,7 @@ export default [
   {
     name: '🐢 마이 PC — 좌석 조회 중 지난번 값을 안 써서 폭이 다시 튐',
     file: 'src/pages/UserProfilePage.tsx',
-    find: 'sellerSeats.loading ? sellerSeats.stores.length > 0 || readReservedHeight() > 0 : sellerSeats.stores.length > 0',
+    find: 'sellerSeats.loading ? sellerSeats.stores.length > 0 || ownerSectionShown || readReservedHeight() > 0 : sellerSeats.stores.length > 0',
     // ⚠️ 바꾼 글자가 정상 코드에 이미 있으면(예: 'sellerSeats.stores.length > 0') 잔재 검사가 "주입이 남았다" 로 오판한다.
     replace: 'sellerSeats.loading ? false : sellerSeats.stores.length > 0',
     test: 'src/tests/unit/my-pc-plan5-2026-10-11.test.ts',

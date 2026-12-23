@@ -9,6 +9,11 @@ const TEST = 'src/tests/unit/my-pc-plan5-2026-10-11.test.ts'
 
 export default [
   {
+    name: '[PC 마이 첫 방문] 사장님인데 한 칸으로 섰다가 두 칸으로 쪼개진다',
+    file: 'src/pages/UserProfilePage.tsx', find: ' || ownerSectionShown || readReservedHeight() > 0', replace: ' || readReservedHeight() > 0',
+    test: 'src/tests/unit/my-pc-plan5-2026-10-11.test.ts', why: '처음 온 기기엔 잰 높이가 없어 화면 폭이 통째로 바뀐다(밀림 0.51).',
+  },
+  {
     name: '🖥️ PC 본문 폭 수리를 되돌린다 (`width: 100%` 제거 → 실측 644px)',
     file: 'src/index.css',
     find: `    width: 100%;

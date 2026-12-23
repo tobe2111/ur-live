@@ -204,7 +204,7 @@ describe('⚙️ 설정 — 한 벌을 자리만 바꿔 건다', () => {
   it('🔴 `pcSplit` 가 좌석 수를 본다 — `isPc` 만이면 설정이 본문보다 먼저 그려진다', () => {
     // 좌석 0곳이면 `ur-account-cols` 는 평범한 블록이라 두 칸이 그냥 세로로 이어진다.
     expect(PAGE).toMatch(/const pcSplit = isPc && hasSeats/)
-    expect(PAGE).toMatch(/const hasSeats = sellerSeats\.loading \? sellerSeats\.stores\.length > 0 \|\| readReservedHeight\(\) > 0 : sellerSeats\.stores\.length > 0/)
+    expect(PAGE).toMatch(/const hasSeats = sellerSeats\.loading \? sellerSeats\.stores\.length > 0 \|\| ownerSectionShown \|\| readReservedHeight\(\) > 0 : sellerSeats\.stores\.length > 0/)
   })
 
   it('🔴 그 짝인 CSS 조건이 그대로다 — 한쪽만 바뀌면 조용히 어긋난다', () => {

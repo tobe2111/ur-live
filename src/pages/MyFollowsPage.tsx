@@ -153,7 +153,7 @@ export default function MyFollowsPage() {
                           aria-label={`${opt.label} 알림 ${f[opt.key] ? '끄기' : '켜기'}`}
                           aria-pressed={f[opt.key]}
                         >
-                          <span className={`absolute top-0.5 w-5 h-5 rounded-full bg-white dark:bg-[#11141C] shadow transition-[transform,width] duration-300 ease-[cubic-bezier(.3,1.3,.5,1)] motion-reduce:transition-none group-active:w-[25px] ${f[opt.key] ? 'translate-x-[18px] group-active:translate-x-[13px]' : 'translate-x-0.5'}`} />
+                          <span className={`absolute top-0.5 w-5 h-5 rounded-full bg-white dark:bg-white shadow transition-[transform,width] duration-300 ease-[cubic-bezier(.3,1.3,.5,1)] motion-reduce:transition-none group-active:w-[25px] ${f[opt.key] ? 'translate-x-[18px] group-active:translate-x-[13px]' : 'translate-x-0.5'}`} />
                         </button>
                       </label>
                     ))}
