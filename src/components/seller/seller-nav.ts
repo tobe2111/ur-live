@@ -165,7 +165,7 @@ export const SELLER_SEARCH_ONLY: { path: string; labelKey: string; fallback: str
   { path: '/seller/bookings', labelKey: 'seller.nav.appointments', fallback: '예약 관리', icon: BarChart3, group: '주문·고객' },
   { path: '/seller/ledger', labelKey: 'seller.nav.ledger', fallback: '돈 들어온 기록', icon: Receipt, group: '수익' },
   { path: '/seller/voucher-orders', labelKey: 'seller.nav.voucherOrders', fallback: '교환권 발송 이력', icon: Gift, group: '수익' },
-  { path: '/seller/marketing', labelKey: 'seller.nav.marketing', fallback: '소개 파트너 차단', icon: Megaphone, group: '주문·고객' },
+  { path: '/seller/marketing', labelKey: 'seller.nav.marketing', fallback: '소개 받기', icon: Megaphone, group: '주문·고객' },
   { path: '/seller/instagram-dm', labelKey: 'seller.nav.instagramDm', fallback: '인스타 자동 DM', icon: Megaphone, group: '주문·고객' },
   // 🧹 2026-12-22 대표 *"불필요하게 있는 것들까지 모두 개선"* — 광고 슬롯·알림톡 채널 추가·매장 현황·실시간 현황을 뺐다(화면째 철거, 옛 주소는 이동).
 ]

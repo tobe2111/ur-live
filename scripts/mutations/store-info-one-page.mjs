@@ -74,8 +74,8 @@ export default [
   {
     name: 'store-info: 셀러 프로필에 소개 칸을 되살린다',
     file: 'src/pages/SellerProfileEditPage.tsx',
-    find: '        <div className="space-y-6">',
-    replace: '        <div className="space-y-6">{formData.bio}',
+    find: '        <SellerPinSetup />',
+    replace: '        <SellerPinSetup />{formData.bio}',
     test: TEST,
     why: '같은 값을 두 화면에서 고칠 수 있으면 반드시 한쪽이 낡는다 — 그게 이 통합의 이유다.',
   },

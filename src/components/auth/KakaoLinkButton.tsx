@@ -10,11 +10,9 @@
  */
 
 import { useEffect, useState, useCallback } from 'react'
-import { AlertIcon } from '@/components/icons/urdeal-icons'
 import { useTranslation } from '@/lib/i18n-lite'
 import api from '@/lib/api'
 import { toast } from '@/hooks/useToast'
-import { Loader2, Unlink } from 'lucide-react'
 import { confirmDialog, promptDialog } from '@/components/ui/confirm-dialog'
 
 interface Props {
@@ -91,61 +89,22 @@ export function KakaoLinkButton({ role }: Props) {
     } finally { setWorking(false) }
   }
 
-  if (loading) {
-    return (
-      <div className="bg-gray-50 dark:bg-[#1D1F29] rounded-xl p-4 flex items-center gap-2 text-[15px] text-gray-500 dark:text-gray-400">
-        <Loader2 className="w-4 h-4 animate-spin" /> {t('kakaoLink.checkingStatus', { defaultValue: '연동 상태 확인 중...' })}
-      </div>
-    )
-  }
-
-  if (status?.linked && status.user) {
-    return (
-      <div className="bg-tone-ok-bg rounded-xl p-4 flex items-center gap-3">
-        {status.user.profile_image ? (
-          <img src={status.user.profile_image} alt="" className="w-10 h-10 rounded-full" loading="lazy" />
-        ) : (
-          <div className="w-10 h-10 rounded-full bg-yellow-300 flex items-center justify-center text-[16px] font-semibold text-gray-900 dark:text-gray-900" aria-hidden="true">{(status.user.name || 'K').slice(0, 1)}</div>
-        )}
-        <div className="flex-1 min-w-0">
-          <p className="text-[12px] text-tone-ok font-medium">{t('kakaoLink.linkedStatus', { defaultValue: '✓ 카카오 계정 연동됨' })}</p>
-          <p className="text-[15px] text-gray-900 dark:text-white font-medium truncate">{status.user.name}</p>
-          {status.user.email && <p className="text-[12px] text-gray-500 truncate">{status.user.email}</p>}
-        </div>
-        <button onClick={unlink} disabled={working}
-          className="text-[12px] text-red-600 hover:text-red-800 flex items-center gap-1 px-2 py-1">
-          {working ? <Loader2 className="w-3 h-3 animate-spin" /> : <Unlink className="w-3 h-3" />}
-          {t('kakaoLink.unlinkBtn', { defaultValue: '해제' })}
-        </button>
-      </div>
-    )
-  }
-
-  // 미연동 상태
+  // 🧹 2026-12-24: 상자 안의 상자(제목·혜택·버튼·안내 두 줄)였다. 줄 하나로 — 연결됐는지, 누르면 무엇이 되는지만 보인다.
+  const linked = !!status?.linked
   return (
-    <div className="bg-gray-50 dark:bg-[#1D1F29] border border-line rounded-xl p-4 space-y-3">
-      <div className="flex items-start gap-2">
-        <div className="flex-1 min-w-0">
-          <p className="text-[15px] font-bold text-gray-900 dark:text-white">{t('kakaoLink.title')}</p>
-          <p className="text-[12px] text-gray-600 mt-1 leading-relaxed">
-            {t('kakaoLink.benefit', { defaultValue: '연동하면 비밀번호 없이 카카오로 바로 들어와요.' })}
-          </p>
-        </div>
-      </div>
-
-      <button onClick={startLink} disabled={working}
-        className="w-full py-2 bg-[#FEE500] hover:bg-[#FDD800] disabled:opacity-50 text-[#3C1E1E] font-bold text-[15px] rounded-xl flex items-center justify-center gap-2">
-        {working ? <Loader2 className="w-4 h-4 animate-spin" /> : null}
-        {working ? t('kakaoLink.processing') : t('kakaoLink.connectCta')}
-      </button>
-
-      <div className="flex items-start gap-2 text-[12px] text-gray-500">
-        <AlertIcon className="w-3 h-3 shrink-0 mt-1" />
-        <span>
-          {t('kakaoLink.emailStillUsable', { defaultValue: '이메일 로그인도 그대로 쓸 수 있어요.' })}{' '}
-          {t('kakaoLink.unlinkHint')}
+    <div className="flex min-h-[64px] items-center gap-3 border-b border-rule">
+      <span className="min-w-0 flex-1">
+        <span className="block text-[15px] font-medium text-ink">{t('kakaoLink.title')}</span>
+        <span className="block truncate text-[13px] text-ink-soft">
+          {loading ? t('kakaoLink.checkingStatus') : linked ? status?.user?.name || t('kakaoLink.linkedStatus') : t('kakaoLink.benefit')}
         </span>
-      </div>
+      </span>
+      {!loading && (
+        <button type="button" onClick={linked ? unlink : startLink} disabled={working}
+          className={`min-h-[44px] shrink-0 pl-3 text-[15px] font-medium disabled:opacity-40 ${linked ? 'text-ink-soft' : 'text-brand-text'}`}>
+          {working ? t('kakaoLink.processing') : linked ? t('kakaoLink.unlinkBtn') : t('kakaoLink.connectCta')}
+        </button>
+      )}
     </div>
   )
 }

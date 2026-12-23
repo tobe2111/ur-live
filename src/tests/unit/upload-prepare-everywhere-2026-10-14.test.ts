@@ -25,7 +25,6 @@ const PHOTO_SITES = [
   'src/pages/product-detail/ProductReviews.tsx',
   'src/pages/seller-store-info/ImageField.tsx',
   'src/components/seller/PhotoGalleryEditor.tsx',
-  'src/pages/SellerProfileEditPage.tsx',
   'src/pages/admin/banners/BannerMediaUpload.tsx',
   'src/pages/user-profile/profile-edit/ProfileEditSheet.tsx',
   'src/pages/my-vouchers/ReviewBonusButton.tsx',

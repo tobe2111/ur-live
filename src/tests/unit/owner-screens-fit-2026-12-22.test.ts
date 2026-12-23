@@ -18,7 +18,7 @@ describe('사장님 화면이 폰에 맞는다', () => {
   })
   it('단골이 없으면 한 번만 말한다', () => {
     const s = read('src/pages/SellerFollowersPage.tsx')
-    expect(s).toContain('{data.total === 0 ? (')
+    expect(s).toContain('data.total === 0 ? (')
     expect(s.match(/아직 단골이 없어요/g)?.length).toBeLessThanOrEqual(2)
     expect(s).toContain('analyticsQ.refetch()')
   })

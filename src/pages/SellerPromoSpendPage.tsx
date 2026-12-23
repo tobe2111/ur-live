@@ -1,294 +1,92 @@
 /**
- * 🔍 셀러(매장) — promo 지출(소개비) 투명성 조회 (read-only, 2026-07-10)
- *   설계 SSOT: docs/design/vendor-commission-passthrough.md §4.3 🔒 불변원칙 #1 (투명성):
- *   매장은 자기 promo 지출(누구에게 얼마·어느 딜)을 항상 조회 가능 — 완전위임형이어도.
- *   백엔드: src/features/seller/api/seller-promo-spend.routes.ts
- *     GET /api/seller/promo-spend?months=N (1..12)
- *
- * ⚠️ 재원 프레이밍은 응답 funding.owner_funded 로 게이트 (필수 요구사항):
- *   - owner_funded=true  → "매장 promo 지출 (매장 95% 안 재원 — 유어딜 5% 무관)" + 원장 debit 합계
- *   - owner_funded=false → "소개비 내역" + 중립 안내(현재 플랫폼 부담 — 재원 전환 전)
- *   platform 재원(현행 라이브 기본)인 동안 owner-펀딩 문구는 절대 노출하지 않는다.
+ * 💸 소개비 내역 (2026-07-10 신설 · 2026-12-24 단순화)
+ *   얼마 나갔는지 · 누구에게 · 무엇이 팔려서, 이 순서로만 본다. 최근 1년을 한 번에 보여 주므로 기간을 고르지 않는다.
+ *   종전엔 기간 칩·새로고침·상태별 합계 칸·표가 0건일 때도 서 있었다.
+ *   백엔드: src/features/seller/api/seller-promo-spend.routes.ts (가게가 낸 것만 센다)
  */
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import NextStep from '@/pages/owner-kit/NextStep'
 import { useTranslation } from '@/lib/i18n-lite'
 import SellerLayout from '@/components/SellerLayout'
-import { DashboardPageHeader, DashboardLoading } from '@/components/dashboard'
+import { DashboardLoading } from '@/components/dashboard'
 import { useApiQuery } from '@/hooks/queries/useApiQuery'
-import { Receipt, RefreshCw, Users } from 'lucide-react'
-import { formatWon, formatNumber, safeNum } from '@/utils/format'
+import { formatNumber } from '@/utils/format'
 import { formatKSTDate } from '@/utils/date'
 
-// ─── 응답 shape (seller-promo-spend.routes.ts GET / 와 1:1) ──────────────────
-interface PromoSpendRow {
-  id: number
-  order_id: number | null
-  product_id: number | null
-  product_name: string | null
-  commission: number
-  status: string | null
-  created_at: string
-  referrer_id: string
-  referrer_name: string | null
-  referrer_handle: string | null
-}
-interface StatusTotal { status: string; total: number; cnt: number }
-interface RecipientTotal {
-  referrer_id: string
-  referrer_name: string | null
-  referrer_handle: string | null
-  total: number
-  cnt: number
-}
-interface PromoSpendData {
-  months: number
-  rows: PromoSpendRow[]
-  totals_by_status: StatusTotal[]
-  recipients: RecipientTotal[]
-  funding: {
-    funding_source: string // 'platform'(현행 기본) | 'owner'
-    owner_funded: boolean
-    ledger_debit_sum: number
-    label: string
-  }
-}
+interface Person { person_id: string; name: string | null; handle: string | null }
+interface Row extends Person { id: string; product_name: string | null; amount: number; state: 'pending' | 'paid' | 'canceled'; created_at: string }
+interface Data { rows: Row[]; recipients: Array<Person & { total: number; cnt: number }>; total: number; count: number }
 
-const MONTH_OPTIONS = [1, 3, 6, 12]
+const STATE = { pending: '곧 나가요', paid: '줬어요', canceled: '환불로 취소' } as const
+const nameOf = (p: Person) => p.name || (p.handle ? `@${p.handle}` : '이름을 안 적은 손님')
+
+const injectMotionCss = (id: string, css: string) => { if (typeof document !== 'undefined' && !document.getElementById(id)) document.head.appendChild(Object.assign(document.createElement('style'), { id, textContent: css })) }
+// 🎬 사람마다 받은 몫만큼 막대가 자란다. 누가 많이 팔아 줬는지 숫자를 비교하지 않아도 보인다.
+injectMotionCss('ur-m-payshare', `@keyframes ur-payshare { from { transform: scaleX(0); } to { transform: none; } }.ur-payshare { transform-origin: left; animation: ur-payshare .5s cubic-bezier(.2,.8,.2,1) both; }@media (prefers-reduced-motion: reduce) { .ur-payshare { animation: none; } }`)
 
 export default function SellerPromoSpendPage() {
   const { t } = useTranslation()
   const navigate = useNavigate()
-  const [months, setMonths] = useState(3)
-
-  const q = useApiQuery<PromoSpendData | null>(
-    ['seller', 'promo-spend', months], '/api/seller/promo-spend',
-    { params: { months }, select: (r: any) => (r?.success ? r.data : null) },
-  )
-  const data = q.data ?? null
-  const rows = data?.rows ?? []
-  const totalsByStatus = data?.totals_by_status ?? []
-  const recipients = data?.recipients ?? []
-  // ⚠️ 게이트: 응답으로 owner 재원이 확인될 때만 owner 프레이밍 — 미로드/platform 은 항상 중립.
-  const ownerFunded = data?.funding?.owner_funded === true
-
-  const grandTotal = totalsByStatus.reduce((sum, s) => sum + safeNum(s.total), 0)
-  const grandCount = totalsByStatus.reduce((sum, s) => sum + safeNum(s.cnt), 0)
-
-  // affiliate_earnings status 라벨 (pending/holding/granted/refunded — affiliate-credit.ts)
-  function statusLabel(status: string | null): string {
-    const s = status || 'pending'
-    if (s === 'pending') return t('seller.promoSpend.statusPending', { defaultValue: '지급 대기' })
-    if (s === 'holding') return t('seller.promoSpend.statusHolding', { defaultValue: '보류' })
-    if (s === 'granted') return t('seller.promoSpend.statusGranted', { defaultValue: '지급 확정' })
-    if (s === 'refunded') return t('seller.promoSpend.statusRefunded', { defaultValue: '환불로 취소' })
-    return s
-  }
-  function statusCls(status: string | null): string {
-    const s = status || 'pending'
-    if (s === 'granted') return 'bg-white text-tone-ok border-rule'
-    if (s === 'refunded') return 'bg-white text-tone-bad border-rule'
-    if (s === 'holding') return 'bg-white text-tone-warn border-rule'
-    return 'bg-gray-100 text-gray-600 border-gray-200'
-  }
-
-  function recipientLabel(name: string | null, handle: string | null, id: string): string {
-    const base = name || t('seller.promoSpend.unknownRecipient', { defaultValue: '(알 수 없음)' })
-    return handle ? `${base} @${handle}` : `${base} · ${id}`
-  }
-
-  const pageTitle = ownerFunded
-    ? t('seller.promoSpend.titleOwner', { defaultValue: '소개비 내역' })
-    : t('seller.promoSpend.titlePlatform', { defaultValue: '소개비 내역' })
+  const [who, setWho] = useState<string | null>(null)
+  const q = useApiQuery<Data | null>(['seller', 'promo-spend'], '/api/seller/promo-spend', { select: (r: any) => (r?.success ? r.data : null) })
+  const data = q.data
+  const top = Math.max(1, ...(data?.recipients ?? []).map((r) => r.total))
+  const rows = (data?.rows ?? []).filter((r) => !who || r.person_id === who)
 
   return (
-    <SellerLayout title={pageTitle}>
-      <div className="mx-auto max-w-5xl space-y-4">
-        <DashboardPageHeader
-          title={
-            ownerFunded
-              ? `${t('seller.promoSpend.titleOwner', { defaultValue: '소개비 내역' })} (${t('seller.promoSpend.ownerNote', { defaultValue: '가게가 내는 소개비' })})`
-              : t('seller.promoSpend.titlePlatform', { defaultValue: '소개비 내역' })
-          }
-          subtitle={t('seller.promoSpend.subtitle', { defaultValue: '누구에게, 어떤 이용권으로, 얼마가 나갔는지 보여요' })}
-          icon={<Receipt className="h-5 w-5" />}
-        />
-
-        {/* 재원 프레이밍 — owner 확인 시에만 owner 문구, 그 외(현행 platform)는 중립 고지 */}
-        {ownerFunded ? (
-          <div className="rounded-[var(--dash-radius,16px)] border border-rule bg-white px-4 py-3">
-            <p className="text-xs font-bold text-tone-ok">
-              {t('seller.promoSpend.ownerBanner', { defaultValue: '이 소개비는 가게 매출에서 나가요. 유어딜 수수료와는 따로예요.' })}
-            </p>
-            <p className="mt-1 text-[11px] text-tone-ok">
-              {t('seller.promoSpend.ledgerDebit', { defaultValue: '매출에서 나간 합계' })}:{' '}
-              <strong>{formatWon(data?.funding?.ledger_debit_sum)}</strong>
-            </p>
-          </div>
-        ) : grandCount > 0 && ( // 나간 소개비가 없으면 '유어딜이 냈어요' 도 할 말이 아니다
-          <div className="rounded-[var(--dash-radius,16px)] border border-gray-200 bg-gray-50 px-4 py-3">
-            <p className="text-xs leading-relaxed text-gray-600">
-              {t('seller.promoSpend.platformNotice', { defaultValue: '지금까지의 소개비는 유어딜이 냈어요.' })}
-            </p>
-          </div>
-        )}
-
-        {/* 기간 선택 (1/3/6/12개월) */}
-        <div className="rounded-[var(--dash-radius,16px)] border border-gray-200 bg-white p-4">
-          <div className="flex flex-wrap items-center gap-2">
-            <span className="text-xs font-bold text-gray-700">
-              {t('seller.promoSpend.period', { defaultValue: '조회 기간' })}
-            </span>
-            {MONTH_OPTIONS.map((m) => (
-              <button
-                key={m}
-                type="button"
-                onClick={() => setMonths(m)}
-                className={`rounded-full px-3.5 py-1.5 text-xs font-bold transition-colors ${
-                  months === m
-                    ? 'bg-brand-tint text-brand-text'
-                    : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
-                }`}
-              >
-                {t('seller.promoSpend.monthsOption', { defaultValue: '{{n}}개월', n: m })}
-              </button>
-            ))}
-            <button
-              type="button"
-              onClick={() => q.refetch()}
-              className="ml-auto inline-flex items-center gap-1 rounded-full border border-gray-200 bg-white px-2.5 py-1 text-[11px] font-bold text-gray-600 hover:bg-gray-50"
-            >
-              <RefreshCw className="h-3 w-3" />
-              {t('common.refresh', { defaultValue: '새로고침' })}
-            </button>
-          </div>
-        </div>
-
-        {q.isLoading ? (
-          <DashboardLoading />
-        ) : q.isError ? (
-          <div className="rounded-[var(--dash-radius,16px)] border border-rule bg-white p-6 text-center">
-            <p className="text-sm font-bold text-tone-bad">
-              {t('seller.promoSpend.loadFailed', { defaultValue: '소개비 내역을 불러오지 못했어요' })}
-            </p>
-            <p className="mt-1 text-xs text-tone-bad">
-              {t('seller.promoSpend.loadFailedDesc', { defaultValue: '네트워크 상태를 확인한 뒤 다시 시도해주세요.' })}
-            </p>
-            <button
-              type="button"
-              onClick={() => q.refetch()}
-              className="ur-btn ur-btn-sm ur-btn-secondary mt-3 gap-1.5"
-            >
-              <RefreshCw className="h-3.5 w-3.5" />
-              {t('seller.promoSpend.retry', { defaultValue: '재시도' })}
-            </button>
-          </div>
-        ) : rows.length === 0 && recipients.length === 0 ? (
-          <div className="rounded-[var(--dash-radius,16px)] border border-gray-200 bg-white">
-            <NextStep
-              title={t('seller.promoSpend.empty', { defaultValue: '이 기간에 나간 소개비가 없어요' })}
-              desc={t('seller.promoSpend.emptyDesc', { defaultValue: '누가 내 이용권을 소개해서 팔리면 여기에 나와요.' })}
-              action={{ label: t('seller.promoSpend.goDeals', { defaultValue: '소개비 협업 시작하기' }), onClick: () => navigate('/seller/influencer-deals') }}
-            />
-          </div>
+    <SellerLayout title={t('seller.promoSpend.titleOwner', { defaultValue: '소개비 내역' })}>
+      <div className="mx-auto max-w-xl">
+        {q.isLoading ? <DashboardLoading /> : !data ? (
+          <p className="py-12 text-center text-[15px] text-ink-soft">{t('seller.promoSpend.loadFailed', { defaultValue: '소개비 내역을 불러오지 못했어요' })}{' '}
+            <button type="button" onClick={() => { void q.refetch() }} className="font-medium text-brand-text">다시 불러오기</button></p>
+        ) : data.rows.length === 0 ? (
+          <NextStep
+            title={t('seller.promoSpend.empty', { defaultValue: '아직 나간 소개비가 없어요' })}
+            desc={t('seller.promoSpend.emptyDesc', { defaultValue: '누가 내 이용권을 소개해서 팔리면 여기에 나와요.' })}
+            action={{ label: t('seller.promoSpend.goDeals', { defaultValue: '소개비 협업 시작하기' }), onClick: () => navigate('/seller/influencer-deals') }}
+          />
         ) : (
           <>
-            {/* 상태별 합계 */}
-            <div className="rounded-[var(--dash-radius,16px)] border border-gray-200 bg-white p-4">
-              <h2 className="mb-3 text-sm font-bold text-gray-900">
-                {t('seller.promoSpend.totalsTitle', { defaultValue: '상태별 합계' })}
-              </h2>
-              <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-                <div className="rounded-xl border border-gray-200 bg-gray-50 p-3">
-                  <p className="text-[10px] font-bold text-gray-500">
-                    {t('seller.promoSpend.grandTotal', { defaultValue: '전체 합계' })}
-                  </p>
-                  <p className="mt-1 text-lg font-extrabold text-gray-900">{formatWon(grandTotal)}</p>
-                  <p className="text-[10px] text-gray-400">
-                    {t('seller.promoSpend.itemsCount', { defaultValue: '{{n}}건', n: formatNumber(grandCount) })}
-                  </p>
-                </div>
-                {totalsByStatus.map((s) => (
-                  <div key={s.status} className="rounded-xl border border-gray-200 bg-white p-3">
-                    <span className={`inline-block rounded-full border px-2 py-0.5 text-[10px] font-bold ${statusCls(s.status)}`}>
-                      {statusLabel(s.status)}
-                    </span>
-                    <p className="mt-1.5 text-lg font-extrabold text-gray-900">{formatWon(s.total)}</p>
-                    <p className="text-[10px] text-gray-400">
-                      {t('seller.promoSpend.itemsCount', { defaultValue: '{{n}}건', n: formatNumber(s.cnt) })}
-                    </p>
-                  </div>
-                ))}
-              </div>
-            </div>
+            <p className="pb-5">
+              <span className="block text-[13px] text-ink-soft">최근 1년</span>
+              <span className="block text-[28px] font-bold leading-[1.2] tabular-nums text-ink">{formatNumber(data.total)}원</span>
+            </p>
 
-            {/* 수령인별 집계 — §4.3 투명성의 핵심 ("누구에게 얼마") */}
-            <div className="overflow-hidden rounded-[var(--dash-radius,16px)] border border-gray-200 bg-white">
-              <div className="flex items-center gap-2 border-b border-gray-100 px-4 py-3">
-                <Users className="h-4 w-4 text-gray-500" />
-                <h2 className="text-sm font-bold text-gray-900">
-                  {t('seller.promoSpend.recipientsTitle', { defaultValue: '받은 사람별' })} ({formatNumber(recipients.length)})
-                </h2>
-              </div>
-              <div className="overflow-x-auto">
-                <table className="w-full text-left">
-                  <thead>
-                    <tr className="border-b border-gray-100 text-[10px] font-bold text-gray-400">
-                      <th className="px-4 py-2">{t('seller.promoSpend.recipient', { defaultValue: '받은 사람' })}</th>
-                      <th className="px-4 py-2 text-right">{t('seller.promoSpend.total', { defaultValue: '합계' })}</th>
-                      <th className="px-4 py-2 text-right">{t('seller.promoSpend.count', { defaultValue: '건수' })}</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-gray-100">
-                    {recipients.map((r) => (
-                      <tr key={r.referrer_id}>
-                        <td className="px-4 py-2.5 text-sm font-medium text-gray-900">
-                          {recipientLabel(r.referrer_name, r.referrer_handle, r.referrer_id)}
-                        </td>
-                        <td className="px-4 py-2.5 text-right text-sm font-bold text-gray-900">{formatWon(r.total)}</td>
-                        <td className="px-4 py-2.5 text-right text-xs text-gray-500">{formatNumber(r.cnt)}</td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            </div>
-
-            {/* 행 단위 내역 */}
-            <div className="overflow-hidden rounded-[var(--dash-radius,16px)] border border-gray-200 bg-white">
-              <div className="border-b border-gray-100 px-4 py-3">
-                <h2 className="text-sm font-bold text-gray-900">
-                  {t('seller.promoSpend.rowsTitle', { defaultValue: '지출 내역' })} ({formatNumber(rows.length)})
-                </h2>
-              </div>
-              {rows.length === 0 ? (
-                <p className="px-4 py-6 text-center text-xs text-gray-400">
-                  {t('seller.promoSpend.empty', { defaultValue: '이 기간에 나간 소개비가 없어요' })}
-                </p>
-              ) : (
-                <div className="divide-y divide-gray-100">
-                  {rows.map((row) => (
-                    <div key={row.id} className="flex flex-wrap items-center gap-3 px-4 py-3">
-                      <div className="min-w-[160px] flex-1">
-                        <p className="truncate text-sm font-medium text-gray-900">
-                          {row.product_name || `${t('seller.promoSpend.product', { defaultValue: '딜/상품' })} #${row.product_id ?? '-'}`}
-                        </p>
-                        <p className="mt-0.5 text-[11px] text-gray-500">
-                          {recipientLabel(row.referrer_name, row.referrer_handle, row.referrer_id)}
-                          {' · '}
-                          {formatKSTDate(row.created_at)}
-                        </p>
-                      </div>
-                      <span className={`rounded-full border px-2 py-0.5 text-[10px] font-bold ${statusCls(row.status)}`}>
-                        {statusLabel(row.status)}
+            {data.recipients.length > 0 && (
+              <ul className="border-t border-rule py-2" aria-label="받은 사람">
+                {data.recipients.map((r) => (
+                  <li key={r.person_id} className="-mx-2">
+                    <button type="button" aria-pressed={who === r.person_id} onClick={() => setWho(who === r.person_id ? null : r.person_id)}
+                      className={`w-full rounded-xl px-2 py-3 text-left ${who === r.person_id ? 'bg-brand-tint' : ''}`}>
+                      <span className="flex items-baseline gap-3">
+                        <span className="min-w-0 flex-1 truncate text-[15px] font-medium text-ink">{nameOf(r)}</span>
+                        <span className="shrink-0 text-[13px] text-ink-soft">{formatNumber(r.cnt)}건</span>
+                        <span className="shrink-0 text-[15px] font-bold tabular-nums text-ink">{formatNumber(r.total)}원</span>
                       </span>
-                      <p className="w-24 text-right text-sm font-bold text-gray-900">{formatWon(row.commission)}</p>
-                    </div>
-                  ))}
-                </div>
-              )}
-            </div>
+                      <span className="mt-2 block h-1 overflow-hidden rounded-full bg-wash" aria-hidden="true">
+                        <span className="ur-payshare block h-full rounded-full bg-brand" style={{ width: `${Math.max(2, (r.total / top) * 100)}%` }} />
+                      </span>
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            )}
+
+            <ul className="divide-y divide-rule border-t border-rule" aria-label="나간 소개비">
+              {rows.map((r) => (
+                <li key={r.id} className="flex min-h-[64px] items-center gap-3 py-3">
+                  <span className="min-w-0 flex-1">
+                    <span className="block truncate text-[15px] font-medium text-ink">{r.product_name || '지워진 이용권'}</span>
+                    <span className="block truncate text-[13px] text-ink-soft">{nameOf(r)} · {formatKSTDate(r.created_at)}</span>
+                  </span>
+                  <span className="shrink-0 text-right">
+                    <span className={`block text-[15px] font-bold tabular-nums ${r.state === 'canceled' ? 'text-ink-soft line-through' : 'text-ink'}`}>{formatNumber(r.amount)}원</span>
+                    <span className="block text-[13px] text-ink-soft">{STATE[r.state]}</span>
+                  </span>
+                </li>
+              ))}
+            </ul>
           </>
         )}
       </div>
