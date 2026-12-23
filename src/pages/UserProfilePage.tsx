@@ -173,12 +173,13 @@ export default function UserProfilePage() {
    *   종전엔 조회가 끝나기 전까지 "가게 없음"(820px 한 칸)으로 그렸다가 도착하면 두 칸으로 **폭이 확 바뀌었다**
    *   (실사용 기록: `div.ur-account-pane` 폭 519→909 · 602→1050, 2.7~3.3초). 판매 구역이 지난 렌더에서 잰 높이
    *   (`seller-reserve.ts`)가 있으면 지난번에 가게가 있었다는 뜻이다. 조회가 끝나면 늘 실제 값으로 돌아간다.
+   * 📐 2026-12-23 처음 온 기기엔 잰 높이가 없다 — 사장님 로그인(`ownerSectionShown`)이면 처음부터 두 칸이다(PC 첫 방문 밀림 0.51 → 0).
    */
   /** '사장님 · 내 가게' 제목 — `SellerSectionLazy` 가 판을 세우는 조건과 같다(조회 중엔 셀러 토큰, 끝나면 매장 수). */
   const ownerSectionShown = sellerSeats.loading
     ? (() => { try { return !!localStorage.getItem('seller_token') } catch { return false } })()
     : !sellerSeats.failed && sellerSeats.stores.length > 0
-  const hasSeats = sellerSeats.loading ? sellerSeats.stores.length > 0 || readReservedHeight() > 0 : sellerSeats.stores.length > 0
+  const hasSeats = sellerSeats.loading ? sellerSeats.stores.length > 0 || ownerSectionShown || readReservedHeight() > 0 : sellerSeats.stores.length > 0
 
   /**
    * 🎗️ 2026-10-11 **안 5** — PC 에서 두 열로 쪼개는가. 설정 구역의 자리를 이 값이 정한다.

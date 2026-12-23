@@ -74,6 +74,7 @@ export default function ProfileEditSheet({ onClose, initialName, onNameChange }:
   onNameChange: (name: string) => void
 }) {
   const { t } = useTranslation()
+  const [accountEmail] = useState(() => { try { return localStorage.getItem('user_email') || '' } catch { return '' } })
   const [me, setMe] = useState<Me | undefined>(undefined)
   const [image, setImage] = useState(() => getUserProfileImage() || '')
   const [photoChanged, setPhotoChanged] = useState(false) // 🎬 새로 고른 사진일 때만 커지며 들어온다
@@ -277,9 +278,7 @@ export default function ProfileEditSheet({ onClose, initialName, onNameChange }:
                 <input type="file" accept="image/*" className="hidden" disabled={uploading}
                   onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ''; if (f) void uploadPhoto(f) }} />
               </label>
-              <p className="mt-2 text-[12px] text-gray-500 dark:text-gray-400 truncate">
-                {(() => { const hint = t('accountSettings.photoHint', { defaultValue: '사진은 자동으로 줄여 올립니다' }); try { return localStorage.getItem('user_email') || hint } catch { return hint } })()}
-              </p>
+              {accountEmail && <p className="mt-2 text-[12px] text-gray-500 dark:text-gray-400 truncate">{accountEmail}</p>}
             </div>
           </div>
 

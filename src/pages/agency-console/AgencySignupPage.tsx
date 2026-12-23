@@ -135,13 +135,13 @@ export default function AgencySignupPage() {
             placeholder="예: 성수 마케팅랩" className={inputCls} />
         </Field>
         {kind === 'business' && (
-          <Field label="사업자등록번호" hint="숫자 10자리. 하이픈은 있어도 없어도 돼요.">
+          <Field label="사업자등록번호">
             <input required inputMode="numeric" value={bizNo} onChange={(e) => setBizNo(formatBizNo(e.target.value))} maxLength={12} disabled={busy}
               placeholder="123-45-67890" className={inputCls} />
           </Field>
         )}
         {via === 'email' && (<>
-        <Field label="대표 이메일" hint="로그인 아이디가 돼요. 직원은 나중에 각자 이메일로 초대해요.">
+        <Field label="대표 이메일" hint="로그인 아이디가 돼요.">
           <input type="email" required autoComplete="username" value={email} onChange={(e) => setEmail(e.target.value)} disabled={busy}
             placeholder="name@company.com" className={inputCls} />
         </Field>
