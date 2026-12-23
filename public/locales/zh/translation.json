@@ -7278,8 +7278,6 @@
       "photoOrdinal": "[TODO:zh] {{n}}번째 사진"
     },
     "toast": {
-      "payFailedWithMsg": "[TODO:zh] 결제가 완료되지 않았어요 — {{msg}}{{code}}",
-      "payFailed": "[TODO:zh] 결제가 완료되지 않았어요. 다시 시도해주세요.",
       "invalidId": "[TODO:zh] 잘못된 ID",
       "networkError": "[TODO:zh] 네트워크 오류",
       "voucherIssued": "[TODO:zh] 교환권 발급 완료",

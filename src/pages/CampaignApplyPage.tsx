@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { useParams } from 'react-router-dom'
+import { Link, useParams } from 'react-router-dom'
 import api from '@/lib/api'
 import SEO from '@/components/SEO'
 import { getSignupCampaign, CAMPAIGN_PLATFORMS, CAMPAIGN_CATEGORIES } from '@/shared/campaign-signup'
@@ -64,8 +64,9 @@ export default function CampaignApplyPage() {
     return (
       <div className="force-light-theme min-h-[100dvh] bg-gray-50 flex items-center justify-center px-4">
         <div className="text-center">
-          <div className="text-[16px] font-semibold text-gray-900">진행 중인 캠페인이 아닙니다</div>
-          <p className="mt-2 text-[15px] text-gray-600">링크를 다시 확인해주세요.</p>
+          <div className="text-[16px] font-semibold text-gray-900">끝난 캠페인이에요</div>
+          <p className="mt-2 text-[15px] text-gray-600">지금 살 수 있는 이용권을 둘러보세요.</p>
+          <Link to="/" className="mt-5 inline-flex h-12 items-center justify-center rounded-xl bg-brand px-6 text-[15px] font-medium text-white active:opacity-90">이용권 둘러보기</Link>
         </div>
       </div>
     )

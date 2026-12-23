@@ -7274,8 +7274,6 @@
       "photoOrdinal": "{{n}}번째 사진"
     },
     "toast": {
-      "payFailedWithMsg": "결제가 완료되지 않았어요 — {{msg}}{{code}}",
-      "payFailed": "결제가 완료되지 않았어요. 다시 시도해주세요.",
       "invalidId": "잘못된 ID",
       "networkError": "네트워크 오류",
       "voucherIssued": "교환권 발급 완료",

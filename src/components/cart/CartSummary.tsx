@@ -55,11 +55,12 @@ export const CartSummary = React.memo(function CartSummary({
     <div>
       {/* Subtotal / shipping / discount rows */}
       <div className="space-y-2">
+        {/* 🧮 2026-12-23: 아래 '할인' 줄을 빼면 결제예정금액이 되도록 **정가 합**을 적는다. 종전엔 깎인 값을 적고 또 뺐다(7,500 − 7,000 = 7,500). */}
         {/* 카드로 낼 상품 — 교환권만 담겼으면 이 줄은 0 이라 뜨지 않는다. */}
         {!dealOnly && (
           <div className="flex justify-between text-[13px]">
             <span className="text-gray-500 dark:text-gray-400">{t('cart.subtotal', { count: totalItems, defaultValue: '상품금액 ({{count}}개)' })}</span>
-            <span className="text-gray-900 dark:text-white font-medium tabular-nums">{fmt(subtotal)}{won}</span>
+            <span className="text-gray-900 dark:text-white font-medium tabular-nums">{fmt(subtotal + savedAmount)}{won}</span>
           </div>
         )}
         {/* 🏷️ 딜로 낼 것(교환권)은 **따로** 센다 — 원과 더하면 없는 금액이 된다. */}

@@ -28,6 +28,7 @@ import { getProductFlow, FLOW_CONFIG } from '@/shared/product-flow'
 import { priceDisplay } from '@/shared/price-display'
 import { useSafeBack } from '@/hooks/useSafeBack'
 import { startExchangeCardPay } from './vouchers/exchange-card-pay'
+import PayFailNotice, { usePayFail } from '@/components/payments/PayFailNotice'
 import PhoneRegisterModal from './vouchers/PhoneRegisterModal'
 
 /**
@@ -144,6 +145,7 @@ function VoucherNotice({ text }: { text: string }) {
 export default function VoucherDetailPage() {
   const { id } = useParams<{ id: string }>()
   const navigate = useNavigate()
+  const payFailed = usePayFail()
   const goBack = useSafeBack('/vouchers')
   const invalidateVouchers = useInvalidateMyVouchers()
   const qc = useQueryClient()
@@ -498,6 +500,7 @@ export default function VoucherDetailPage() {
         style={{ paddingBottom: 'max(0.75rem, env(safe-area-inset-bottom))' }}
       >
         <div className="ur-content-narrow lg:max-w-[1000px] px-5 pt-3">
+          <PayFailNotice {...payFailed} className="mb-3" />
           {/* 🎨 보유 딜 + 교환 후 잔액 (로그인 시) */}
           {loggedIn && (
             <div className="flex items-center justify-between bg-[#F6F7F9] dark:bg-[#1D1F29] rounded-xl px-4 py-2 mb-3">

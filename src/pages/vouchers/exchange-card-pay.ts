@@ -21,7 +21,7 @@ export async function startExchangeCardPay({ product, quantity }: {
     const params = new URLSearchParams({
       orderId, amount: String(amount), orderName, clientKey,
       successUrl: `/group-buy/confirm-payment?gift=1&productId=${product.id}&qty=${quantity}`,
-      failUrl: `/vouchers/${product.id}`,
+      failUrl: `/vouchers/${product.id}?fail=1`,
     })
     appendPaySummary(params, { image: product.image_url || undefined, merchant: product.restaurant_name || undefined, qty: quantity })
     return { kind: 'pay', to: `/pay/widget?${params.toString()}` }

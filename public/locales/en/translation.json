@@ -7278,8 +7278,6 @@
       "photoOrdinal": "Photo {{n}}"
     },
     "toast": {
-      "payFailedWithMsg": "Payment wasn't completed — {{msg}}{{code}}",
-      "payFailed": "Payment wasn't completed. Please try again.",
       "invalidId": "Invalid ID",
       "networkError": "Network error",
       "voucherIssued": "Voucher issued",

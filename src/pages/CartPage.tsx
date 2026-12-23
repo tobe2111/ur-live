@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback, useMemo, useRef, lazy, Suspense } from 'react'
-import { BagIcon, StoreIcon } from '@/components/icons/urdeal-icons'
+import { BagIcon, BoxIcon, StoreIcon } from '@/components/icons/urdeal-icons'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { useTranslation } from '@/lib/i18n-lite'
 import SEO from '@/components/SEO'
@@ -12,13 +12,10 @@ import { EmptyCart } from '@/components/cart/EmptyCart'
 import { CartCtaButton } from '@/components/cart/CartCtaButton'
 import { ChevronRight, X } from 'lucide-react'
 // 📦 2026-10-19 — 합배송 표시는 유어딜 상자(BoxIcon). lucide `PackageCheck` 하나가 아이콘 묶음(br 10KB)을 장바구니 첫 화면에 끌고 왔다.
-import { BoxIcon } from '@/components/icons/urdeal-icons'
-import type { CartItem } from '@/types/cart'
-import { getCartItemPrice } from '@/types/cart'
+import PayFailNotice, { usePayFail } from '@/components/payments/PayFailNotice'
+import { getCartItemPrice, type CartItem } from '@/types/cart'
 import { getNoShippingKind, isNoShippingProduct } from '@/shared/product-flow'
-import { routeCartCheckout } from './cart/voucher-checkout'
-import { computeCartTotals } from './cart/cart-totals'
-import { cartCta } from './cart/cart-cta'
+import { routeCartCheckout } from './cart/voucher-checkout'; import { computeCartTotals } from './cart/cart-totals'; import { cartCta } from './cart/cart-cta'
 import { formatNumber } from '@/utils/format'
 import { hasConsumerSession } from '@/utils/auth'
 import CustomModal from './cart/CustomModal'
@@ -88,6 +85,7 @@ function CartPageContent() {
   const { t } = useTranslation()
   const navigate = useNavigate()
   const [searchParams, setSearchParams] = useSearchParams()
+  const payFailed = usePayFail()
   // 🎯 React Query 훅 사용 (refetchOnMount로 항상 최신 데이터 가져오기)
   const { data: cartData, isLoading: loading } = useCart()
   const updateQuantityMutation = useUpdateCartQuantity()
@@ -564,6 +562,7 @@ function CartPageContent() {
                 mixedHint={cta.hint}
                 noShipping={cartItems.length > 0 && cartItems.every(isNoShippingItem)}
               />
+              <PayFailNotice {...payFailed} className="hidden lg:flex mt-5" />
               <CartCtaButton onClick={handleCheckout} disabled={cta.disabled} className="hidden lg:block mt-5" label={cta.label} />
             </aside>
           </main>
@@ -572,6 +571,7 @@ function CartPageContent() {
           {/* 🛡️ 2026-05-04: PC xl+ 사이드바 (224px) 우측부터 시작하도록 xl:left-56 추가. */}
           <div className="fixed bottom-0 left-0 right-0 xl:left-56 app-frame-bar z-20 bg-white dark:bg-[#11141C] border-t border-gray-100 dark:border-[#2C2F35] safe-bottom lg:hidden">
             <div className="ur-content-narrow px-5 py-3">
+              <PayFailNotice {...payFailed} className="mb-3" />
               <CartCtaButton onClick={handleCheckout} disabled={cta.disabled} label={cta.label} />
             </div>
           </div>
