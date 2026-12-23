@@ -266,7 +266,7 @@ try {
   for (const [name, path, expect1] of [
     ['B 빠른 공구 등록', '/seller/products/quick', '빠른 공구 등록'],
     // 2026-08-20 대표: 사용자-가시 라벨 반품→환불 (이용권엔 배송 반품이 없다)
-    ['D 환불 요청 큐', '/seller/returns', '환불 요청이에요'],
+    ['D 환불 요청 큐', '/seller/returns', '승인하면 유어딜이 환불해 드려요'],
   ]) {
     const page = await sellerCtx.newPage()
     // 토스트는 몇 초 뒤 사라진다 — 실패 원인(예: "가게가 선택돼 있지 않아요")이 그 안에 있으므로 떠 있던 것을 모아 둔다.
