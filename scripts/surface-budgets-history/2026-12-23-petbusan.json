@@ -1,0 +1,10 @@
+{
+  "date": "2026-12-23",
+  "reason": "새 화면 /pet/busan(부산 애견 동반 안내)을 더했다",
+  "surfaces": [
+    "petBusan"
+  ],
+  "changes": [
+    "petBusan: 기준에 없는 화면 (189.3 KB) — 예산을 갖고 들어와야 한다"
+  ]
+}

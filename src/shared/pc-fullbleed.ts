@@ -96,7 +96,7 @@ const FULLBLEED_PC_PATHS = new Set<string>([
    *       그 가드도 같은 착각 위에 있었다. 지금은 `isFullBleedPcPath('/referral/ABC123')` 로 본다
    *       (`groupon-detail-map.test.ts`). **여기 아래 접두사 목록에 `/referral/` 을 넣지 말 것.**
    */
-  '/experience', '/new-openings', '/gb-market', '/area-report',
+  '/experience', '/new-openings', '/pet/busan', '/gb-market', '/area-report',
   '/interest-list', '/community-group-buy/new', '/referral',
   /**
    * 🧾 2026-09-28 (대표 신고 — *"QR로 찍으려니 별도 이 페이지가 뜨네? 이게 가장 이상적이야?"*,

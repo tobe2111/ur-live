@@ -164,6 +164,7 @@ const AccountDeletedPage = lazy(() => import('./pages/AccountDeletedPage'))
 
 const NotificationsPage = lazy(() => import('./pages/NotificationsPage'))
 const BlogListPage = lazyPage(() => import('./pages/BlogListPage')); registerBootPage('blog', BlogListPage.load)
+const PetBusanPage = lazyPage(() => import('./pages/PetBusanPage')); registerBootPage('petBusan', PetBusanPage.load) // 🐶 부산 애견 동반 안내
 const NewOpeningsPage = lazyPage(() => import('./pages/NewOpeningsPage')); registerBootPage('newOpenings', NewOpeningsPage.load) // 🎉 우리 동네 새 가게(공공 인허가 개업 피드)
 const AreaReportPage = lazyPage(() => import('./pages/AreaReportPage')); registerBootPage('areaReport', AreaReportPage.load) // 📊 상권 리포트(아웃리치 이메일 미끼·SEO)
 // 🗺️ 2026-08-03 지역 허브 + 시/도·시군구 착지 페이지(도시별 색인). 롤백은 REGION_PAGES_ENABLED.
@@ -898,7 +899,7 @@ function AppContent() {
 
             {/* 블로그 */}
             <Route path="/design/variants" element={<DesignVariantsPage />} /><Route path="/blog" element={<BlogListPage />} />
-            <Route path="/new-openings" element={<NewOpeningsPage />} />
+            <Route path="/new-openings" element={<NewOpeningsPage />} /><Route path="/pet/busan" element={<PetBusanPage />} />
             {/* 🗺️ 2026-08-03 지역 페이지 — 라우트는 플래그와 무관하게 유지(플래그 OFF 는 노출·색인만 끔). 색인된 URL 을 404 로 만들면 회수에 수 주. */}
             <Route path="/region" element={<RegionIndexPage />} />
             <Route path="/region/:sido" element={<RegionPage />} />

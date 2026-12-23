@@ -18,6 +18,7 @@ import { settingOn } from '../utils/owner-nudges'
 import { buildLlmsCatalog } from '../../shared/seo/llms-catalog'
 import { REGION_DIGEST_KV_KEY, digestRowsOf } from '../../shared/seo/region-digest'
 import { indexNowKeyPath, isValidIndexNowKey } from '../../shared/seo/indexnow'
+import { PET_INDEX_MIN } from '../../shared/pet-places-page'
 import type { Env } from '@/worker/types/env';
 // 🏠 본진 몰 격리 — 운영자 SaaS 몰 상품이 유어딜 도메인으로 SEO 색인되는 것을 막는다.
 //   색인은 배포로 못 되돌린다(회수 시점의 통제권이 검색엔진에 있음) → 첫 몰 개설보다 먼저 들어가야 하는 가드.
@@ -406,6 +407,10 @@ sitemapRoutes.get('/sitemap.xml', async (c) => {
           // 집계 실패해도 나머지 sitemap 은 정상 발행 — 지역 URL 만 이번 회차에 빠진다.
         }
       }
+
+      // 🐶 부산 애견 동반: 장소가 `PET_INDEX_MIN` 이상 찼을 때만(그 전엔 화면도 noindex). 표가 없으면 제출하지 않는다.
+      const pets = await DB.prepare(`SELECT COUNT(*) AS n FROM pet_places WHERE area = 'busan' AND active = 1 AND checked_at IS NOT NULL AND gu IS NOT NULL`).first<{ n: number }>().catch(() => null);
+      if (Number(pets?.n || 0) >= PET_INDEX_MIN) urls.push({ loc: '/pet/busan', priority: 0.8, changefreq: 'weekly' });
 
       // 블로그 글
       // 🗓️ 2026-10-12: `updated_at` 을 함께 받아 **`lastmod`** 로 낸다 — 종전엔 블로그 22건이

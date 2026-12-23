@@ -57,6 +57,7 @@ export const ROOTS = [
   'src/worker/utils/cart-first-screen.ts', // 🧺 2026-11-10 장바구니 머리줄
   'src/worker/utils/landing-first-screen.ts', // 🧭 2026-11-10 안내 랜딩 셋 머리줄 + 사진 칸
   'src/worker/utils/legal-first-screen.ts', // ⚖️ 2026-11-18 환불·약관 화면 전체
+  'src/worker/utils/pet-places-first-screen.ts', // 🐶 2026-12-23 부산 애견 동반
   'src/worker/utils/new-openings-first-screen.ts', // 🎉 2026-12-23 새 가게 목록
   'src/worker/utils/region-hub-first-screen.ts', // 🗺️ 2026-12-23 지역 목록
   'src/worker/utils/area-report-first-screen.ts', // 📊 2026-12-23 상권 리포트
@@ -191,6 +192,7 @@ export const SURFACE_ROOTS = {
   guest: ['src/worker/utils/guest-first-screen.ts'],
   life: ['src/worker/utils/life-first-screen.ts'],
   region: ['src/worker/utils/region-first-screen.ts'],
+  petBusan: ['src/worker/utils/pet-places-first-screen.ts'], // 🐶 2026-12-23
   newOpenings: ['src/worker/utils/new-openings-first-screen.ts'], // 🎉 2026-12-23
   regionHub: ['src/worker/utils/region-hub-first-screen.ts'], // 🗺️ 2026-12-23
   areaReport: ['src/worker/utils/area-report-first-screen.ts'], // 📊 2026-12-23

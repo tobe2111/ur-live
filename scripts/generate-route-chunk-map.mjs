@@ -91,6 +91,7 @@ export const PRELOAD_ONLY_ROUTES = {
   partners: ['src/pages/PartnersPage.tsx'],
   influencer: ['src/pages/CreatorsPage.tsx'],
   newOpenings: ['src/pages/NewOpeningsPage.tsx'],
+  petBusan: ['src/pages/PetBusanPage.tsx'], // 🐶 2026-12-23 부산 애견 동반
   areaReport: ['src/pages/AreaReportPage.tsx'], // 📊 2026-12-23 상권 리포트
 }
 /**
