@@ -1,10 +1,10 @@
 import { lazy, Suspense, useEffect, useMemo, useState } from 'react'
-import { AlertIcon } from '@/components/icons/urdeal-icons'
 import { ChevronRight } from 'lucide-react'
 import { confirmDialog } from '@/components/ui/confirm-dialog'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { useTranslation } from '@/lib/i18n-lite'
 import SEO from '@/components/SEO'
+import { ListLoadError } from '@/components/ui/list-load-error'
 import api from '@/lib/api'
 import { toast } from '@/hooks/useToast'
 import MobileFooter from '@/components/MobileFooter'
@@ -285,19 +285,7 @@ export default function MyOrdersPage() {
           /* 🛡️ 2026-06-18: 스피너 → 스켈레톤 카드 (CLAUDE.md 첫 페인트 표준) */
           <OrdersSkeleton />
         ) : error ? (
-          /* ✅ UX C5 FIX: 에러 상태 + 재시도 버튼 (리다이렉트 루프 방지) */
-          <div className="flex items-center justify-center py-20">
-            <div className="text-center">
-              <AlertIcon className="w-12 h-12 text-red-500 mx-auto mb-5" />
-              <p className="text-[15px] text-gray-900 dark:text-white mb-5">{error}</p>
-              <button
-                onClick={() => loadData()}
-                className="px-6 py-2 bg-brand hover:bg-brand-dark text-white rounded-xl transition-colors font-medium"
-              >
-                {t('common.retry', { defaultValue: '다시 시도' })}
-              </button>
-            </div>
-          </div>
+          <ListLoadError title="주문 내역을 불러오지 못했어요" onRetry={() => loadData()} className="py-20" />
         ) : (
           <OrdersTab
             orders={orders}

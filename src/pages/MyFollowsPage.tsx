@@ -19,6 +19,7 @@ import SubPageHeader, { SUB_PAGE_CLS } from '@/components/ui/sub-page-header'
 import { LIVE_COMMERCE_SUSPENDED } from '@/shared/feature-flags'
 import { toast } from '@/hooks/useToast'
 import SEO from '@/components/SEO'
+import { ListLoadError } from '@/components/ui/list-load-error'
 import BrandLoader from '@/components/brand/BrandLoader'
 import Udal from '@/components/mascot/Udal'
 import {
@@ -84,16 +85,7 @@ export default function MyFollowsPage() {
           /* 🚑 2026-07-10 로더 통일: Loader2 → BrandLoader */
           <BrandLoader />
         ) : isError ? (
-          <div className="text-center py-20">
-            <p className="text-[15px] font-bold text-gray-900 dark:text-white mb-1">목록을 불러오지 못했어요</p>
-            <p className="text-[12px] text-gray-500 dark:text-gray-400 mb-5">네트워크 상태를 확인한 뒤 다시 시도해주세요</p>
-            <button
-              onClick={() => refetch()}
-              className="px-5 py-2 bg-brand text-white rounded-full text-[15px] font-bold"
-            >
-              다시 시도
-            </button>
-          </div>
+          <ListLoadError title="단골 가게를 불러오지 못했어요" onRetry={() => refetch()} className="py-20" />
         ) : follows.length === 0 ? (
           <div className="text-center py-20">
             {/* 🦦 2026-10-10 (대표 "다 해줘"): 빈 단골 → 갸웃 유달이(아직 찾는 중) */}

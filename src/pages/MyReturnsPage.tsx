@@ -13,6 +13,8 @@ import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useTranslation } from '@/lib/i18n-lite'
 import SEO from '@/components/SEO'
+import SubPageHeader, { SUB_PAGE_CLS } from '@/components/ui/sub-page-header'
+import { ListLoadError } from '@/components/ui/list-load-error'
 import api from '@/lib/api'
 import TrackingModal from '@/components/shipping/TrackingModal'
 import { toast } from '@/hooks/useToast'
@@ -40,29 +42,20 @@ export default function MyReturnsPage() {
   return (
     <>
       <SEO title={t('returns.title', { defaultValue: '내 반품' })} noindex />
-      <div className="min-h-screen bg-white dark:bg-[#11141C] text-gray-900 dark:text-white pb-24">
-        <header className="sticky top-0 z-20 bg-white/95 dark:bg-[#11141C]/95 backdrop-blur border-b border-gray-100 dark:border-[#2C2F35] px-4 py-3">
-          <div className="max-w-3xl mx-auto flex items-center justify-between">
-            <h1 className="text-[16px] font-semibold">{t('returns.title', { defaultValue: '내 반품' })}</h1>
-            <Link to="/my-orders" className="text-[15px] text-gray-600 dark:text-gray-300 hover:underline">
-              {t('returns.backToOrders', { defaultValue: '주문 목록' })}
-            </Link>
-          </div>
-        </header>
+      <div className={`${SUB_PAGE_CLS} text-gray-900 dark:text-white pb-24`}>
+        <SubPageHeader title={t('returns.title', { defaultValue: '내 반품' })} fallback="/my-orders" wideSides right={
+          <Link to="/my-orders" className="text-[13px] text-gray-600 dark:text-gray-300">{t('returns.backToOrders', { defaultValue: '주문 목록' })}</Link>
+        } />
 
         <div className="max-w-3xl mx-auto px-5 py-6">
           {loading ? (
             <p className="text-center text-gray-500 dark:text-gray-400 py-12">{t('common.loading')}</p>
           ) : error ? (
-            <div className="text-center py-12">
-              <p className="text-[15px] text-red-500 mb-5">{error}</p>
-              <button onClick={() => refetch()} className="px-5 py-2 bg-brand text-white rounded-full text-[15px] font-bold">
-                {t('common.retry', { defaultValue: '다시 시도' })}
-              </button>
-            </div>
+          <ListLoadError title="반품 내역을 불러오지 못했어요" onRetry={() => refetch()} className="py-12" />
           ) : returns.length === 0 ? (
             <div className="text-center py-16">
               <p className="text-[15px] text-gray-500 dark:text-gray-400">{t('returns.empty', { defaultValue: '반품 내역이 없습니다' })}</p>
+              <Link to="/my-orders" className="mt-5 inline-flex h-11 items-center rounded-full bg-brand px-6 text-[15px] font-medium text-white active:opacity-90">주문내역 보기</Link>
             </div>
           ) : (
             <div className="space-y-3">

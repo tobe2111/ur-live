@@ -1,10 +1,10 @@
 import { useNavigate } from 'react-router-dom'
-import { BellIcon } from '@/components/icons/urdeal-icons'
 import { useEffect, useRef, useState } from 'react'
 import { safeDate } from '@/utils/safe-date'
 import api from '@/lib/api'
 import { useTranslation } from '@/lib/i18n-lite'
 import SEO from '@/components/SEO'
+import { ListLoadError } from '@/components/ui/list-load-error'
 import BrandLoader from '@/components/brand/BrandLoader'
 import Udal from '@/components/mascot/Udal'
 import SubPageHeader from '@/components/ui/sub-page-header'
@@ -119,11 +119,7 @@ export default function NotificationsPage() {
         {loading ? (
           <BrandLoader />
         ) : error ? (
-          <div className="text-center py-20">
-            <BellIcon className="w-12 h-12 text-gray-600 dark:text-gray-300 mx-auto mb-3" aria-hidden="true" />
-            <p className="text-gray-900 dark:text-white font-bold">{error}</p>
-            <p className="text-[15px] text-gray-600 dark:text-gray-400 mt-1">{t('notifications.retryLater')}</p>
-          </div>
+          <ListLoadError title="알림을 불러오지 못했어요" onRetry={() => refetch()} className="py-20" />
         ) : notifications.length === 0 ? (
           // 🦦 2026-10-09 (대표 확정 시안 ⑤-a "모두 해줘"): 빈 알림함 = 갸웃하는 유달이 + 할 일 하나.
           //   종 아이콘은 "알림이 없다" 만 말하고 끝났다 — 무엇을 하면 소식이 오는지와 그 입구를 준다.

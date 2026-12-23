@@ -12,7 +12,7 @@
 import { createHttp, http, isHttpError, type AxiosError, type InternalRequestConfig as InternalAxiosRequestConfig } from './http-client'; import { isAdminOnlyOutsidePatterns } from './api-admin-paths'; import { isSellerOnlyOutsidePrefix } from './api-seller-paths'
 import { readAffiliateRef, pruneExpiredAffiliateRef } from '@/utils/affiliate-ref-store'; import { readTouch } from '@/utils/touch-store';
 import { ensureCsrfToken } from './csrf-token'
-import { readCookie } from './read-cookie'
+import { readCookie } from './read-cookie'; import { isInlineLoad } from './quiet-load-errors'
 import { type DashboardRole, isDashboardRefreshUrl, dashboardTokenKeys } from './dashboard-token';
 // 🔑 2026-09-23: 토큰 갱신은 `dashboard-refresh.ts` 한 곳 — 401 인터셉터·요청 인터셉터·
 //   `useTokenAutoRefresh` 가 **같은 inflight 락**을 공유해야 회전 토큰 경합이 안 난다.
@@ -725,7 +725,7 @@ api.interceptors.response.use(
     //   - 같은 status+url 30초 디바운스 (5xx 폭주 시 토스트 폭탄 방지)
     //   - 토스트 import 는 동적 (api.ts 가 toast 에 의존하면 순환 가능성)
     const status5xx = error.response?.status
-    if (status5xx && status5xx >= 500 && status5xx < 600 && !isPublicAPI(url)) {
+    if (status5xx && status5xx >= 500 && status5xx < 600 && !isPublicAPI(url) && !isInlineLoad(error.config?.method, url)) {
       const key = `${status5xx}:${url.split('?')[0]}`
       const last = _recent5xx.get(key) ?? 0
       if (Date.now() - last > 30_000) {

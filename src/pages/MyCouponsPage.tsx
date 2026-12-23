@@ -1,12 +1,12 @@
 import { useEffect } from 'react'
-import { AlertIcon } from '@/components/icons/urdeal-icons'
 import Udal from '@/components/mascot/Udal'
 import SubPageHeader, { SUB_PAGE_CLS } from '@/components/ui/sub-page-header'
 import { parseUTCDate } from '@/utils/date'
-import { useNavigate } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import { useTranslation } from '@/lib/i18n-lite'
 import BrandLoader from '@/components/brand/BrandLoader'
 import SEO from '@/components/SEO'
+import { ListLoadError } from '@/components/ui/list-load-error'
 import { requireLogin, isLoggedInSync } from '@/utils/auth'
 import { formatNumber } from '@/utils/format'
 import { useMyCoupons, type Coupon } from '@/hooks/queries/useMyCoupons'
@@ -54,16 +54,7 @@ export default function MyCouponsPage() {
         {loading ? (
           <BrandLoader />  /* 🎯 2026-07-18 로딩 단일화 (헤더 유지 → 인라인) */
         ) : error ? (
-          <div className="flex flex-col items-center justify-center py-20">
-            <AlertIcon className="w-10 h-10 text-red-500 mb-3" />
-            <p className="text-[15px] text-gray-900 dark:text-white mb-5">{error}</p>
-            <button
-              onClick={() => refetch()}
-              className="px-5 py-2 bg-brand text-white text-[13px] font-medium rounded-full"
-            >
-              {t('myCoupons.retry')}
-            </button>
-          </div>
+          <ListLoadError title="쿠폰을 불러오지 못했어요" onRetry={() => refetch()} className="py-20" />
         ) : coupons.length === 0 ? (
           /* 🧹 2026-10-19: 빈 화면이 같은 말을 두 번 했다(제목 "사용 가능한 쿠폰이 없습니다" + 설명 "받은 쿠폰이 없어요").
              설명은 **다음에 할 일**만 말한다 — 다른 빈 화면들과 같이 유달이 + 들림 카드. */
@@ -71,6 +62,7 @@ export default function MyCouponsPage() {
             <Udal mood="empty" size={96} className="block mx-auto mb-5" />
             <h2 className="text-[16px] font-semibold text-gray-900 dark:text-white mb-2">{t('myCoupons.empty')}</h2>
             <p className="text-[13px] text-gray-500 dark:text-gray-400">{t('myCoupons.emptySub')}</p>
+            <Link to="/" className="mt-5 inline-flex h-11 items-center rounded-full bg-brand px-6 text-[15px] font-medium text-white active:opacity-90">이용권 둘러보기</Link>
           </div>
         ) : (
           <div className="space-y-3">
