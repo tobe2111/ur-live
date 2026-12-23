@@ -25,6 +25,7 @@ import { cardHtml, escText } from './home-first-screen'
 import { pcTopNavBlockHtml } from './pc-topnav-first-screen'
 import { stayRegionLabel } from '../../shared/stay-address'
 import { STAYS_LIST, STAYS_CHIPS, STAYS_ICON, buildStayCurations, stayCardHref, stayCellClass, STAY_SOLO_IMG_W, stayDateChipLabel, type StaySearchItem } from '../../shared/stays-list'
+import { stayListPrice } from '../../shared/stay-list-price'
 
 /** 아이콘 자리 — lucide·유어딜 아이콘은 preflight 로 `display:block` 이므로 같은 크기의 block 칸이다. */
 const iconSlot = (px: number) => `<span class="block shrink-0" style="width:${px}px;height:${px}px" aria-hidden="true"></span>`
@@ -76,7 +77,7 @@ export function buildStaysFirstScreen(seedJson: string, loaderHtml: string, chec
       cardHtml({
         id: s.id,
         name: s.name,
-        price: s.price_from ?? 0,
+        price: s.price_from ?? 0, original_price: stayListPrice(s.price_from, 1, s) ?? undefined,
         image_url: s.image_url || '',
         category: 'stay_voucher',
         restaurant_address: stayRegionLabel(s.region_sido, s.region_sigungu, s.address),

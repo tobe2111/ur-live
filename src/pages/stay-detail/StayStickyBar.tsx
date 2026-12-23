@@ -15,13 +15,17 @@
  *   - ⚠️ `app-frame-bar` 미사용 — 이 페이지는 `pc-fullbleed` 등재라 그 클래스를 쓰면 PC 에서 숨는다.
  *   - 팔 수 있는 객실이 하나도 없으면 **바를 안 그린다**(만실 카드가 그 말을 대신한다).
  */
+import { formatNumber } from '@/utils/format'
+import { stayOffPct } from '@/shared/stay-list-price'
 import { BuyBarFrame, BuyBarPrice, BuyBarCta } from '@/components/deal/BuyBar'
 
 export default function StayStickyBar({
-  minPrice, nightsLabel, cartCount, cartTotalQty, cartSubtotal, onClear, onBook, onPickRoom, raffle,
+  minPrice, listPrice = null, nightsLabel, cartCount, cartTotalQty, cartSubtotal, onClear, onBook, onPickRoom, raffle,
 }: {
   /** 팔 수 있는 객실 중 최저 총액. 없으면 null → 바를 안 그린다. */
   minPrice: number | null
+  /** 지금 말하는 금액(담기 전 최저가 · 담은 합계)의 정가. 모르면 null. */
+  listPrice?: number | null
   /** "2박 총액" 처럼 무엇의 값인지 — 기간·이용권 모드에 따라 호출부가 정한다. */
   nightsLabel: string
   cartCount: number
@@ -36,14 +40,17 @@ export default function StayStickyBar({
   const hasCart = cartCount > 0
   if (!hasCart && minPrice == null && !raffle) return null
 
+  const amount = hasCart ? cartSubtotal : (minPrice ?? 0)
+  const label = hasCart ? `${cartCount}종 객실 / ${cartTotalQty}객실` : raffle ? raffle.caption : nightsLabel
   return (
     /* 🩸 2026-10-25: 종전 `z-50` 이라 하단 탭 뒤에 깔렸다 — 이제 틀(`BuyBarFrame`)이 이용권 바와 같은 층을 쓴다.
        🧾 2026-10-27: 틀·가격 칸·주 버튼을 이용권 바와 **같은 부품**으로(대표 "통일할 건 통일"). */
     <BuyBarFrame>
       <div className="flex items-center gap-3">
         <BuyBarPrice
-          caption={hasCart ? `${cartCount}종 객실 / ${cartTotalQty}객실` : raffle ? raffle.caption : nightsLabel}
-          amount={hasCart ? cartSubtotal : (minPrice ?? 0)}
+          caption={listPrice && !raffle ? <>{label} <s>{formatNumber(listPrice)}원</s></> : label}
+          discountPct={raffle ? 0 : stayOffPct(amount, listPrice)}
+          amount={amount}
           suffix={hasCart ? undefined : '부터'}
         />
         {hasCart && (

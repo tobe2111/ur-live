@@ -27,7 +27,7 @@ export interface PickerRoom {
   nights: number
 }
 
-export default function StayRoomPicker({ rooms, loading, guests, nights, selectedId, onSelect, onPickDates, readOnly = false }: {
+export default function StayRoomPicker({ rooms, loading, guests, nights, selectedId, onSelect, onPickDates, listPriceOf, readOnly = false }: {
   rooms: PickerRoom[]
   loading: boolean
   guests: number
@@ -35,6 +35,8 @@ export default function StayRoomPicker({ rooms, loading, guests, nights, selecte
   selectedId: number | null
   onSelect: (room: PickerRoom) => void
   onPickDates: () => void
+  /** 그 객실 총액의 정가. 모르면 null. */
+  listPriceOf?: (room: PickerRoom) => number | null
   /** 주인이 보는 화면 — 자기 객실을 고를 일이 없다(하단은 [관리하기] 바). 목록만 보인다. */
   readOnly?: boolean
 }) {
@@ -67,6 +69,7 @@ export default function StayRoomPicker({ rooms, loading, guests, nights, selecte
                   )}
                 </span>
                 <span className="shrink-0 text-right">
+                  {r.available && listPriceOf?.(r) ? <s className="block text-[12px] text-gray-500 dark:text-gray-400">{formatNumber(listPriceOf(r) || 0)}원</s> : null}
                   <span className="block text-[16px] font-bold text-gray-900 dark:text-white">{formatNumber(r.total_price)}원</span>
                   <span className={`block mt-1 text-[12px] ${on ? 'text-brand-text font-medium' : 'text-gray-500 dark:text-gray-400'}`}>
                     {tooMany ? `최대 ${r.max_guests}명` : on ? (

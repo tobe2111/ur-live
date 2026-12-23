@@ -17,6 +17,7 @@ import FcfsApplyBlock from '@/features/group-buy/FcfsApplyBlock'
 import { useFcfsDetail } from '@/features/group-buy/useFcfsDetail'
 import { SectionTitle, propertyTypeLabel, StayReviews, StayPolicyInfo } from './stay-detail/StayInfoSections'
 import StayRoomPicker from './stay-detail/StayRoomPicker'
+import { stayListPrice } from '@/shared/stay-list-price'
 import SimilarStays from './stay-detail/SimilarStays'
 import DetailGallery from './group-buy/DetailGallery'; import { detailGalleryImages, STAY_GALLERY_MAX } from '@/shared/detail-hero-image'
 import StoreShortsPill from './group-buy/StoreShortsPillLazy'
@@ -211,6 +212,11 @@ export default function StayDetailPage() {
   // 🏨 담기 전 하단 바가 말할 값 — 팔 수 있는 객실 중 최저 총액. 하나도 없으면 null(바 미렌더).
   const sellableRooms = rooms.filter((r) => r.available && r.total_price > 0)
   const minRoomPrice = sellableRooms.length ? Math.min(...sellableRooms.map((r) => r.total_price)) : null
+  // 🏷️ 2026-12-23 (대표 "할인 모습이 안나오네?"): 정가는 기본 1박 값일 때만 — 규칙은 shared/stay-list-price.
+  const listPriceOf = (r: { total_price: number; nights: number }) => stayListPrice(r.total_price, r.nights, stay)
+  const minRoom = sellableRooms.find((r) => r.total_price === minRoomPrice)
+  const minListPrice = minRoom ? listPriceOf(minRoom) : null
+  const cartListPrice = cartItems.length > 0 && cartItems.every((r) => listPriceOf(r)) ? cartItems.reduce((s, r) => s + (listPriceOf(r) || 0) * (cartQty[r.room_id] || 0), 0) : null
   const roomsPriceLabel = isVoucherMode ? `숙소 이용권 ${voucherNights}박` : `${nights}박 총액`
 
   const modeTabs = stay.sale_mode === 'both' ? (
@@ -345,7 +351,7 @@ export default function StayDetailPage() {
         />
         {/* 🏨 2026-11-04 (대표 "왜 서로 다른거야" → "합쳐줘"): 폰 머리 = 이용권 상세와 같은 네 줄
             [유형 · 성급 · 지역] → 제목 → 별점 → 가격. 📱 모바일 전용 — PC 는 위 `DetailTitleHeader`. */}
-        <StayHeadCard stay={stay} name={stay.restaurant_name || stay.name} minPrice={minRoomPrice} priceLabel={roomsPriceLabel} pricePending={!roomsTried} />
+        <StayHeadCard stay={stay} name={stay.restaurant_name || stay.name} minPrice={minRoomPrice} listPrice={minListPrice} priceLabel={roomsPriceLabel} pricePending={!roomsTried} />
 
         {/* 🗑️ 2026-11-04: 옛 '추천 할인 N% 적용' 배너 제거 — 11-03 소개 적립 통일 뒤 예약 생성은 옛 객실 할인을
             언제나 건너뛴다(`unifiedStayReferrer` on 고정). 남겨 두면 주지 않는 할인을 약속한다(이용권 상세도 10-15 에 같은 배너를 걷었다). */}
@@ -362,7 +368,7 @@ export default function StayDetailPage() {
             🖥️ PC(lg+)는 우측 `StayBookingPanel` 의 객실 행이 담당(B안) → 여기 숨김. */}
         <div id="fcfs-apply-block" className="gbd -mx-4 empty:hidden" style={{ background: 'transparent' }}><FcfsApplyBlock productId={productId} /></div>
         <div id="stay-sec-rooms" className={`lg:hidden ${STAY_BAND}`} style={{ scrollMarginTop: 96 }}>
-          <StayRoomPicker rooms={rooms} loading={roomsLoading} guests={guests} nights={nights} readOnly={own}
+          <StayRoomPicker rooms={rooms} loading={roomsLoading} guests={guests} nights={nights} readOnly={own} listPriceOf={listPriceOf}
             selectedId={cartItems[0]?.room_id ?? null}
             onSelect={(r) => setCartQty({ [r.room_id]: 1 })}
             onPickDates={() => document.getElementById('stay-sec-dates')?.scrollIntoView({ behavior: 'smooth', block: 'start' })} />
@@ -453,6 +459,7 @@ export default function StayDetailPage() {
             setCartQty={setCartQty}
             guests={guests}
             nights={isVoucherMode ? voucherNights : nights}
+            listPriceOf={listPriceOf}
             cancellation={cancellationLabel(stay.cancellation_policy)}
             saleMode={isVoucherMode ? 'voucher' : 'date'}
             onBook={() => setMultiBookingOpen(true)}
@@ -481,6 +488,7 @@ export default function StayDetailPage() {
       {/* 🏨 2026-09-14 (안 B): 하단 구매 바 — 담기 전에도 **가격이 보인다**(종전엔 담아야 떴다). */}
       {ownerSheet}{own ? <OwnerManageBar kind="stay" onManage={openManage} /> : <StayStickyBar
         minPrice={minRoomPrice}
+        listPrice={cartItems.length ? cartListPrice : minListPrice}
         nightsLabel={roomsPriceLabel}
         cartCount={cartItems.length}
         cartTotalQty={cartTotalQty}

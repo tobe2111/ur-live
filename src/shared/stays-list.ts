@@ -24,6 +24,9 @@ export interface StaySearchItem {
   address?: string | null
   amenities?: string | null
   price_from?: number | null
+  /** 기본 1박 값과 그 정가 — `stayListPrice` 로만 읽는다. */
+  price?: number | null
+  original_price?: number | null
   max_guests?: number | null
   avg_rating?: number | null
   review_count?: number

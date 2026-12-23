@@ -27,6 +27,7 @@ import { Link } from 'react-router-dom'
 import GroupBuyFeedCard from '@/pages/main-home/GroupBuyFeedCard'
 import { stayRegionLabel } from '@/shared/stay-address'
 import { STAYS_LIST, STAY_SOLO_IMG_W, stayCellClass, buildStayCurations, stayCardHref, type StaySearchItem } from '@/shared/stays-list'
+import { stayListPrice } from '@/shared/stay-list-price'
 
 // 🏨 2026-10-19 큐레이션 규칙·치수 클래스는 `shared/stays-list.ts` 로 옮겼다 — 워커 첫 화면이 같은 것을 쓴다.
 export { buildStayCurations, type StayCurationRow } from '@/shared/stays-list'
@@ -91,7 +92,7 @@ export function StayCardRow({
             p={{
               id: s.id,
               name: s.name,
-              price: s.price_from ?? 0,
+              price: s.price_from ?? 0, original_price: stayListPrice(s.price_from, 1, s) ?? undefined,
               image_url: s.image_url || '',
               category: 'stay_voucher',
               restaurant_address: stayRegionLabel(s.region_sido, s.region_sigungu, s.address),

@@ -16,16 +16,19 @@
  * (가격은 객실 조회 뒤에야 안다 — 서버 시드엔 객실 값이 날짜에 따라 달라 그리지 않는다).
  */
 import { formatNumber } from '@/utils/format'
+import { stayOffPct } from '@/shared/stay-list-price'
 import StarRating from '@/components/deal/StarRating'
 import { STAY_HEAD, staySubLine } from '@/shared/stay-head'
 
 const goTo = (id: string) => document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' })
 
-export default function StayHeadCard({ stay, name, minPrice, priceLabel, pricePending = false }: {
+export default function StayHeadCard({ stay, name, minPrice, listPrice = null, priceLabel, pricePending = false }: {
   stay: { property_type?: string | null; star_rating?: number | null; address?: string | null; region_sido?: string | null; region_sigungu?: string | null; avg_rating?: number | null; review_count?: number | null }
   name: string
   /** 고른 날짜·인원에 팔 수 있는 객실의 최저 총액. 모르면(조회 중·매진) 가격 줄을 안 그린다. */
   minPrice: number | null
+  /** 정가(같은 박수) — 라벨과 **같은 줄**에 둔다: 예약해 둔 68px 가 안 커진다. */
+  listPrice?: number | null
   /** 가격이 무엇의 값인지 — `2박 총액` · `숙소 이용권 1박` */
   priceLabel: string
   /** 객실 조회가 아직 한 번도 안 끝났다 — 가격 줄 자리를 비워 둔다(끝나면 가격이 그 자리에 온다 · 매진이면 접힌다). */
@@ -49,8 +52,8 @@ export default function StayHeadCard({ stay, name, minPrice, priceLabel, pricePe
       {pricePending && !(minPrice != null && minPrice > 0) && <div className={STAY_HEAD.pricePending} aria-hidden="true" />}
       {minPrice != null && minPrice > 0 && (
         <div className="mt-3">
-          <div className="text-[13px] text-gray-500 dark:text-gray-400">{priceLabel}</div>
-          <div className="text-[24px] font-bold tracking-[-.02em] text-gray-900 dark:text-white tabular-nums">{formatNumber(minPrice)}원~</div>
+          <div className="text-[13px] text-gray-500 dark:text-gray-400">{priceLabel}{listPrice ? <s className="ml-2 tabular-nums">{formatNumber(listPrice)}원</s> : null}</div>
+          <div className="text-[24px] font-bold tracking-[-.02em] text-gray-900 dark:text-white tabular-nums">{listPrice ? <span className="mr-2 text-[16px] text-sale">{stayOffPct(minPrice, listPrice)}%</span> : null}{formatNumber(minPrice)}원~</div>
         </div>
       )}
     </div>

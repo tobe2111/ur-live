@@ -27,8 +27,12 @@ import { cfImage } from '../utils/cf-image'
  */
 export const DETAIL_HERO_QUALITY = 75
 
-/** 모바일 히어로 프레임 3:2 (2026-08-31 대표 승인 — 네이버 사진 70장 실측 근거). */
-export const DETAIL_HERO_RATIO = 3 / 2
+/**
+ * 모바일 히어로 프레임 **4:3** (2026-12-23 대표 "사진 세로부분이 좀 짧은 느낌?"). 종전 3:2(2026-08-31).
+ * 가격이 첫 화면에 남는 선에서 키운 값이다(폭 390 에서 260 → 293px). 화면·서버가 `DETAIL_HERO_ASPECT` 를 같이 쓴다.
+ */
+export const DETAIL_HERO_RATIO = 4 / 3
+export const DETAIL_HERO_ASPECT = '4/3'
 /** 모바일 히어로 요청 폭. 430px 프레임 ×2 배율 ≈ 860 → 900. */
 export const DETAIL_HERO_MOBILE_WIDTH = 900
 /** PC 대형 사진 요청 폭(그루폰식 좌 대형). */
@@ -72,7 +76,7 @@ export function detailCropUrl(src: string, w: number, ratio: number): string {
   return cfImage(src, { width: w, height: Math.round(w / ratio), fit: 'cover', gravity: 'auto', format: 'auto', quality: DETAIL_HERO_QUALITY }) || src
 }
 
-/** 모바일 슬라이드 = 3:2 프레임에 채우고(cover) 피사체를 찾아 자른다(gravity=auto). */
+/** 모바일 슬라이드 = `DETAIL_HERO_RATIO` 프레임에 채우고(cover) 피사체를 찾아 자른다(gravity=auto). */
 export function detailHeroMobileUrl(src: string, w: number = DETAIL_HERO_MOBILE_WIDTH): string {
   return detailCropUrl(src, w, DETAIL_HERO_RATIO)
 }
