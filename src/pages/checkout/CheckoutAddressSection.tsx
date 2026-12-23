@@ -3,8 +3,7 @@
  *
  * CheckoutPage에서 분리 (TD-018 final pass):
  *   - 배송지 목록 로드 (useEffect)
- *   - 새 배송지 form 상태 (newAddress, showPostcodePopup, showNewAddressForm)
- *   - Daum Postcode 이펙트
+ *   - 새 배송지 form 상태 (newAddress, showNewAddressForm)
  *   - 저장 핸들러 (handleSaveNewAddress)
  *
  * Props:
@@ -20,18 +19,6 @@ import type { ShippingAddress } from './types'
 import ShippingSection from './ShippingSection'
 import AddressListModal from './AddressListModal'
 import NewAddressFormModal from './NewAddressFormModal'
-
-// Daum Postcode API type (global window.daum)
-declare global {
-  interface Window {
-    daum: {
-      Postcode: new (options: Record<string, unknown>) => {
-        embed: (el: HTMLElement | null) => void
-        open: () => void
-      }
-    }
-  }
-}
 
 interface Props {
   userId: string | null
@@ -54,7 +41,6 @@ export default function CheckoutAddressSection({
   const [addresses, setAddresses] = useState<ShippingAddress[]>([])
   const [showAddressModal, setShowAddressModal] = useState(false)
   const [showNewAddressForm, setShowNewAddressForm] = useState(false)
-  const [showPostcodePopup, setShowPostcodePopup] = useState(false)
   const [newAddress, setNewAddress] = useState({
     recipient_name: '',
     phone: '',
@@ -63,20 +49,6 @@ export default function CheckoutAddressSection({
     address_detail: '',
     is_default: 0,
   })
-
-  // Daum Postcode SDK 로드 (마운트 시 1회)
-  useEffect(() => {
-    const DAUM_SRC = '//t1.kakaocdn.net/mapjsapi/bundle/postcode/prod/postcode.v2.js'
-    const existing = document.querySelector(`script[src="${DAUM_SRC}"]`)
-    let script: HTMLScriptElement | null = null
-    if (!existing) {
-      script = document.createElement('script')
-      script.src = DAUM_SRC
-      script.async = true
-      document.head.appendChild(script)
-    }
-    return () => { if (script && document.head.contains(script)) document.head.removeChild(script) }
-  }, [])
 
   // 배송지 목록 로드
   useEffect(() => {
@@ -97,26 +69,6 @@ export default function CheckoutAddressSection({
       })
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
-
-  // Daum 우편번호 팝업
-  useEffect(() => {
-    if (!showPostcodePopup) return
-    if (!window.daum?.Postcode) return
-    const container = document.getElementById('daum-postcode-container')
-    if (!container) return
-    new window.daum.Postcode({
-      oncomplete: (data: { zonecode: string; roadAddress: string; jibunAddress: string }) => {
-        setNewAddress(prev => ({
-          ...prev,
-          postal_code: data.zonecode,
-          address: data.roadAddress || data.jibunAddress,
-        }))
-        setShowPostcodePopup(false)
-      },
-      width: '100%',
-      height: '100%',
-    }).embed(container)
-  }, [showPostcodePopup])
 
   const handleSaveNewAddress = async () => {
     if (!userId) {
@@ -179,10 +131,7 @@ export default function CheckoutAddressSection({
 
       <NewAddressFormModal
         isOpen={showNewAddressForm}
-        onClose={() => {
-          setShowNewAddressForm(false)
-          setShowPostcodePopup(false)
-        }}
+        onClose={() => setShowNewAddressForm(false)}
         newAddress={{
           recipient_name: newAddress.recipient_name,
           phone: newAddress.phone,
@@ -191,8 +140,6 @@ export default function CheckoutAddressSection({
           address_detail: newAddress.address_detail,
         }}
         setNewAddress={(addr) => setNewAddress(prev => ({ ...prev, ...addr }))}
-        showPostcodePopup={showPostcodePopup}
-        setShowPostcodePopup={setShowPostcodePopup}
         onSave={handleSaveNewAddress}
       />
     </>

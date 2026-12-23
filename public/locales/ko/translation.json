@@ -3298,7 +3298,9 @@
       "listPriceHint": "판매가보다 높게 넣으면 할인율이 표시됩니다. 비우면 할인 표시가 없습니다.",
       "voucherTitle": "이용권 고치기",
       "about": "소개",
-      "photos": "사진"
+      "photos": "사진",
+      "voucherSaved": "이용권을 고쳤어요",
+      "voucherSaveFailed": "고치지 못했어요. 잠시 뒤 다시 눌러 주세요"
     },
     "referral": {
       "title": "소개비",
@@ -7324,5 +7326,12 @@
     "mine": "내 문의",
     "secretHidden": "비밀글이에요",
     "sellerAnswer": "판매자 답변"
+  },
+  "addressField": {
+    "search": "주소 검색",
+    "loading": "주소 검색을 불러오는 중",
+    "manual": "주소를 적어 주세요",
+    "zip": "우편번호 5자리",
+    "detail": "층, 호수"
   }
 }

@@ -3298,7 +3298,9 @@
       "listPriceHint": "Enter a value above the selling price to show a discount. Leave empty for none.",
       "voucherTitle": "Edit voucher",
       "about": "About",
-      "photos": "Photos"
+      "photos": "Photos",
+      "voucherSaved": "Voucher updated",
+      "voucherSaveFailed": "Could not update. Please try again shortly"
     },
     "referral": {
       "title": "Referral earnings",
@@ -7328,5 +7330,12 @@
     "mine": "My question",
     "secretHidden": "This question is private",
     "sellerAnswer": "Seller's answer"
+  },
+  "addressField": {
+    "search": "Search address",
+    "loading": "Loading address search",
+    "manual": "Enter the address",
+    "zip": "5-digit postal code",
+    "detail": "Floor, unit"
   }
 }

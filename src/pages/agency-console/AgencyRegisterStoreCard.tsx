@@ -1,3 +1,5 @@
+import AddressField from '@/components/address/AddressField'
+import type { Coords } from '@/lib/kakao-postcode'
 import { useEffect, useRef, useState } from 'react'
 import { toast } from '@/hooks/useToast'
 import { TERMS_CURRENT_VERSION } from '@/pages/terms/terms-types'
@@ -25,6 +27,7 @@ export function AgencyRegisterStoreCard({ onRegistered, startOpen = false }: {
   const [open, setOpen] = useState(startOpen)
   const [name, setName] = useState('')
   const [address, setAddress] = useState('')
+  const [coords, setCoords] = useState<Coords | null>(null)
   const [phone, setPhone] = useState('')
   const [bno, setBno] = useState('')
   const [agreed, setAgreed] = useState(false)
@@ -51,7 +54,7 @@ export function AgencyRegisterStoreCard({ onRegistered, startOpen = false }: {
     setBusy(true)
     const r = await agencyRequest<{ data: { seller_id: number; owner_claim_code: string | null; owner_claim_url: string | null } }>(
       '/stores/register', { method: 'POST', body: {
-        name: name.trim(), address: address.trim(), manager_phone: digits(phone),
+        name: name.trim(), address: address.trim(), ...(coords || {}), manager_phone: digits(phone),
         ...(bno ? { business_number: digits(bno) } : {}), terms_agreed_version: TERMS_CURRENT_VERSION,
         ...(operator ? { fee_channel: feeChannel } : {}),
       } })
@@ -59,7 +62,7 @@ export function AgencyRegisterStoreCard({ onRegistered, startOpen = false }: {
     if (!r.ok) { toast.error(r.data.error || '등록하지 못했어요.'); return }
     const d = r.data.data
     setDone({ sellerId: d.seller_id, claimCode: d.owner_claim_code, claimUrl: d.owner_claim_url })
-    setName(''); setAddress(''); setPhone(''); setBno(''); setAgreed(false); setFeeChannel('direct')
+    setName(''); setAddress(''); setCoords(null); setPhone(''); setBno(''); setAgreed(false); setFeeChannel('direct')
     onRegistered()
   }
 
@@ -103,9 +106,9 @@ export function AgencyRegisterStoreCard({ onRegistered, startOpen = false }: {
           <label className="block text-[13px] font-medium text-gray-700 dark:text-gray-200">매장명
             <input value={name} onChange={(e) => setName(e.target.value)} maxLength={100} placeholder="예: 유어딜 김밥 성수점" className={FIELD_CLS} />
           </label>
-          <label className="block text-[13px] font-medium text-gray-700 dark:text-gray-200">주소 <span className="font-normal text-gray-400 dark:text-gray-500">(선택)</span>
-            <input value={address} onChange={(e) => setAddress(e.target.value)} maxLength={200} placeholder="도로명 주소" className={FIELD_CLS} />
-          </label>
+          <div className="text-[13px] font-medium text-gray-700 dark:text-gray-200">주소 <span className="font-normal text-gray-400 dark:text-gray-500">(선택)</span>
+            <AddressField detail label="주소" value={address} onChange={(a, zip) => { setAddress(a); if (zip !== undefined) setCoords(null) }} onCoords={setCoords} className={FIELD_CLS} />
+          </div>
           <label className="block text-[13px] font-medium text-gray-700 dark:text-gray-200">사장님 휴대폰
             <input value={phone} onChange={(e) => setPhone(formatPhone(e.target.value))} inputMode="tel" maxLength={13} placeholder="010-0000-0000" className={FIELD_CLS} />
           </label>

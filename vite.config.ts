@@ -566,6 +566,9 @@ export default defineConfig({
           //   ⇒ 홈 미도달 모듈 중 큰 것들을 `app-utils-deferred` 로. 규칙은 **파일 이름 열거**(폴더 규칙은 #1310 에서
           //   두 번 밟은 함정 — 필수 모듈을 같이 삼킨다). 새 모듈이 여기 없으면 종전대로 app-utils 로 간다(안전한 기본).
           //   ⚠️ 이 목록의 모듈이 홈/엔트리 정적 폐쇄에 들어오면 `check-critical-chunks`·`home-chunk-diet` 가 빨강이다.
+          // 📮 2026-12-24 [LOADING_ADDITIVE] 카카오 우편번호 창(불러오기 + 창 하나)은 주소를 적는 화면만 쓴다. 아래 `/src/lib/` 규칙보다 먼저여야
+          //   모든 첫 방문이 받는 app-utils 에 안 섞인다. 생활 이용권은 창만 쓰므로 주소 칸(app-address)과도 나눈다.
+          if (/\/src\/(?:lib\/kakao-postcode|components\/address\/PostcodeBox)\.tsx?$/.test(id)) return 'app-postcode'
           if (/\/src\/(?:lib\/(?:sentry|performance-monitor|web-vitals-report|acquisition|errorHandler|in-app-warning|kakao-touch-shim|read-table-file|supplier-api|seller-auth|biz-favicon|image-compress|shell-sw)|utils\/(?:kakao-login-overlay|courier-tracking|csv-download|currency|format-phone|enter-store|orderIdGenerator|oauth-error-messages)|hooks\/(?:queries\/(?:useMy[A-Za-z]+|useReferral|useAffiliate|useDealHistory|useDigitalLibrary|useAddresses|useBlogPost|useFollowing|useMapProducts)|useChatPoll|useFocusTrap|useProduct|usePersistScroll|useForceLightTheme|usePrefetchProduct))\.tsx?$/.test(id)) return 'app-utils-deferred'
           // 🔁 2026-10-15: Vite 의 동적 import 도우미(`vite/preload-helper`)는 **처음 필요한 청크**로 간다. 하단 탭 미리받기
           //   (`lib/tab-warm.ts`, app-utils)가 들어오자 도우미가 app-shared → app-utils 로 옮겨 app-shared(지역 판정의 동적
@@ -642,6 +645,8 @@ export default defineConfig({
           // 📂 2026-12-23 [LOADING_ADDITIVE] 같은 함정: 접는 칸(`owner-kit/Fold`, 의존 0)을 인스타 자동 DM 부품(components/seller)이 쓰자 셀러 봉투로 딸려 가
           //   에이전시 콘솔이 첫 화면에 셀러 봉투를 받았다(app-routes 목록 +16) → 자기 봉투.
           if (id.includes('/src/pages/owner-kit/Fold')) return 'app-fold'
+          // 📮 2026-12-24 [LOADING_ADDITIVE] 공용 주소 칸 — 손님(배송지)·사장님·에이전시가 같이 쓴다. 셀러 봉투에 섞이면 손님 화면이 딸려 받는다 → 자기 봉투.
+          if (id.includes('/src/components/address/')) return 'app-address'
           if (id.includes('/src/components/seller-layout/')) return 'app-seller-components'
           if (id.includes('/src/components/seller/')) return 'app-seller-components'
           if (id.includes('/src/components/SellerLayout')) return 'app-seller-components'

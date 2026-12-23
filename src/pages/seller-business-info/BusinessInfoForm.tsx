@@ -1,5 +1,6 @@
 import { useTranslation } from '@/lib/i18n-lite'
 import { Loader2 } from 'lucide-react'
+import AddressField from '@/components/address/AddressField'
 import Fold from '@/pages/owner-kit/Fold'
 import type { BusinessInfo, BusinessFormData } from './types'
 
@@ -16,7 +17,7 @@ const INPUT = 'w-full min-h-[48px] rounded-xl border border-gray-300 bg-white px
 const LABEL = 'mb-2 block text-[13px] font-medium text-gray-700'
 
 export default function BusinessInfoForm({
-  businessInfo, formData, editMode, submitting, onSubmit, onChange, onAddressSearch, onEnterEditMode, onCancelEdit, onToggleOnnuri,
+  businessInfo, formData, editMode, submitting, onSubmit, onChange, onAddress, onEnterEditMode, onCancelEdit, onToggleOnnuri,
 }: {
   businessInfo: BusinessInfo | null
   formData: BusinessFormData
@@ -24,7 +25,7 @@ export default function BusinessInfoForm({
   submitting: boolean
   onSubmit: (e: React.FormEvent) => void
   onChange: (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => void
-  onAddressSearch: () => void
+  onAddress: (address: string, zip?: string) => void
   onEnterEditMode: () => void
   onCancelEdit: () => void
   onToggleOnnuri: (v: boolean) => void
@@ -47,13 +48,8 @@ export default function BusinessInfoForm({
 
       <div>
         <span className={LABEL}>{t('seller.businessAddress')}</span>
-        <button type="button" onClick={onAddressSearch} disabled={locked} data-testid="biz-address"
-          className={`${INPUT} flex items-center gap-2 py-2 text-left`}>
-          <span className={`min-w-0 flex-1 ${formData.address ? '' : 'text-gray-400'}`}>
-            {formData.address ? `${formData.postal_code ? `(${formData.postal_code}) ` : ''}${formData.address}` : t('seller.addressSearch')}
-          </span>
-          {!locked && formData.address && <span className="shrink-0 text-[13px] font-medium text-brand-text">{t('common.change', { defaultValue: '바꾸기' })}</span>}
-        </button>
+        <AddressField testId="biz-address" label={t('seller.businessAddress')} value={formData.address} zip={formData.postal_code} disabled={locked}
+          onChange={onAddress} className={`${INPUT} py-2`} />
         {formData.address && (
           <input type="text" name="address_detail" value={formData.address_detail} onChange={onChange} disabled={locked}
             placeholder={t('seller.detailAddress')} aria-label={t('seller.detailAddress')} className={`${INPUT} mt-2`} />

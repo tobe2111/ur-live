@@ -5,11 +5,12 @@
  * 동작:
  *   - token 으로 선물 정보 조회 (인증 불필요)
  *   - 만료/이미 받음 시 안내
- *   - 새 받기: 주소 입력 폼 (postal/address/detail/phone)
+ *   - 새 받기: 주소 입력 폼 (공용 주소 칸/detail/phone)
  *   - 받기 완료 → 셀러가 발송 시 추가 알림
  *
  * 화이트 테마 (쇼핑/결제 페이지) — text-gray-900 dark:text-white 등
  */
+import AddressField from '@/components/address/AddressField'
 import { useEffect, useState } from 'react'
 import { GiftBoxIcon, OkIcon, BadIcon, PinIcon, MessageIcon } from '@/components/icons/urdeal-icons'
 import { Link, useParams } from 'react-router-dom'
@@ -193,19 +194,8 @@ export default function GiftClaimPage() {
               <PinIcon className="w-4 h-4 text-brand-text" /> {t('giftClaim.addressTitle')}
             </h3>
             <div className="space-y-3">
-              <input
-                value={postalCode}
-                onChange={e => setPostalCode(e.target.value)}
-                placeholder={t('giftClaim.postalCode')}
-                className="w-full px-4 py-3 bg-gray-50 dark:bg-[#1D1F29] border border-gray-100 dark:border-[#2C2F35] rounded-xl text-[15px] text-gray-900 dark:text-white placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-brand/40 focus:bg-white dark:focus:bg-[#11141C]"
-              />
-              <input
-                value={address}
-                onChange={e => setAddress(e.target.value)}
-                placeholder={t('giftClaim.addressMain')}
-                required
-                className="w-full px-4 py-3 bg-gray-50 dark:bg-[#1D1F29] border border-gray-100 dark:border-[#2C2F35] rounded-xl text-[15px] text-gray-900 dark:text-white placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-brand/40 focus:bg-white dark:focus:bg-[#11141C]"
-              />
+              <AddressField label={t('giftClaim.addressMain')} value={address} zip={postalCode} onChange={(a, zip) => { setAddress(a); if (zip !== undefined) setPostalCode(zip) }}
+                className="w-full px-4 py-3 bg-gray-50 dark:bg-[#1D1F29] border border-gray-100 dark:border-[#2C2F35] rounded-xl text-[15px] text-gray-900 dark:text-white" />
               <input
                 value={addressDetail}
                 onChange={e => setAddressDetail(e.target.value)}

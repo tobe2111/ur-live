@@ -12,8 +12,8 @@ export default [
   },
   {
     name: '[단순한 입력] 주소 칸을 눌러도 검색이 안 뜬다',
-    file: F,
-    find: 'onClick={onAddressSearch}',
+    file: 'src/components/address/AddressField.tsx',
+    find: 'onClick={() => setOpen(true)}',
     replace: 'onClick={undefined}',
     test: TEST,
     why: '주소를 넣을 방법이 사라진다.',

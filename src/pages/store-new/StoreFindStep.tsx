@@ -11,6 +11,8 @@ import { Search, ChevronRight, X } from 'lucide-react'
 import { PinIcon } from '@/components/icons/urdeal-icons'
 import { toRegisterPlace, type RegisterPlace } from '@/components/seller/StoreRegisterModal'
 import type { KakaoPlace } from '@/components/KakaoMapPicker'
+import AddressField from '@/components/address/AddressField'
+import type { Coords } from '@/lib/kakao-postcode'
 import { AGENCY_SIGNUP_PATH } from '@/shared/agency-copy'
 import { PERSONAL_BROKER_SIGNUP_DISABLED } from '@/shared/feature-flags'
 
@@ -27,6 +29,7 @@ export default function StoreFindStep({ onPick, hasAgency }: { onPick: (p: Regis
   const [manual, setManual] = useState(false)
   const [manualName, setManualName] = useState('')
   const [manualAddr, setManualAddr] = useState('')
+  const [coords, setCoords] = useState<Coords | null>(null)
   const seq = useRef(0)
 
   // 치는 대로 찾는다(두 글자부터, 0.35초 쉬면). 늦게 온 옛 응답이 새 결과를 덮지 않게 순번을 단다.
@@ -54,18 +57,18 @@ export default function StoreFindStep({ onPick, hasAgency }: { onPick: (p: Regis
     return (
       <div className="ur-step-fwd">
         <h1 className="text-[20px] font-semibold tracking-[-0.02em] leading-snug text-gray-900 dark:text-white">가게 이름을 직접 적어 주세요</h1>
-        <p className="mt-2 text-[15px] leading-relaxed text-ink-soft">지도에 없는 가게는 핀이 바로 뜨지 않아요. 카카오맵에 등록되면 다시 고를 수 있어요.</p>
         <label className="mt-8 block">
           <span className="block text-[13px] text-ink-soft mb-2">가게 이름</span>
           <input value={manualName} onChange={(e) => setManualName(e.target.value)} autoFocus maxLength={60}
             className="w-full h-[52px] px-4 rounded-xl border-[1.5px] border-line bg-transparent text-[16px] text-gray-900 dark:text-white placeholder:text-ink-faint focus:border-brand focus:outline-none" />
         </label>
-        <label className="mt-5 block">
-          <span className="block text-[13px] text-ink-soft mb-2">주소 (선택)</span>
-          <input value={manualAddr} onChange={(e) => setManualAddr(e.target.value)} maxLength={120}
-            className="w-full h-[52px] px-4 rounded-xl border-[1.5px] border-line bg-transparent text-[16px] text-gray-900 dark:text-white placeholder:text-ink-faint focus:border-brand focus:outline-none" />
-        </label>
-        <button type="button" disabled={!ok} onClick={() => onPick({ name: manualName.trim(), address: manualAddr.trim() })}
+        <div className="mt-5">
+          <p className="text-[13px] text-ink-soft mb-2">주소 (선택)</p>
+          <AddressField detail label="주소" value={manualAddr} onChange={(a, zip) => { setManualAddr(a); if (zip !== undefined) setCoords(null) }} onCoords={setCoords}
+            className="w-full min-h-[52px] px-4 rounded-xl border-[1.5px] border-line bg-transparent text-[16px] text-gray-900 dark:text-white placeholder:text-ink-faint focus:border-brand focus:outline-none" />
+          {!coords && <p className="mt-2 text-[13px] text-ink-soft">주소를 고르면 지도에 핀이 떠요</p>}
+        </div>
+        <button type="button" disabled={!ok} onClick={() => onPick({ name: manualName.trim(), address: manualAddr.trim(), ...(coords || {}) })}
           className="ur-btn ur-btn-lg ur-btn-primary w-full mt-8 disabled:opacity-40">이 가게로 진행</button>
         <button type="button" onClick={() => setManual(false)} className="w-full h-11 mt-1 text-[15px] text-ink-soft">검색으로 찾기</button>
       </div>

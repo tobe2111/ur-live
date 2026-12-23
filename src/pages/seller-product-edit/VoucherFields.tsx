@@ -6,6 +6,7 @@
  *    게이트를 다시 좁히지 말 것 — 가드: `src/tests/unit/seller-voucher-limit.test.ts`.
  * ⚠️ 라벨은 "식당"이 아니라 "매장"이다. 뷰티·숙박 이용권에 "식당명"은 거짓말이다.
  */
+import AddressField from '@/components/address/AddressField'
 import { useTranslation } from '@/lib/i18n-lite'
 import { DateInput } from '@/components/ui/date-input'
 import { useParams } from 'react-router-dom'
@@ -39,8 +40,9 @@ export default function VoucherFields({
         <input name="restaurant_name" value={formData.restaurant_name} onChange={handleChange} className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm text-gray-900" />
       </div>
       <div>
-        <label className="block text-sm font-medium text-gray-700 mb-1">{t('seller.products.storeAddress', { defaultValue: '매장 주소' })}</label>
-        <input name="restaurant_address" value={formData.restaurant_address} onChange={handleChange} className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm text-gray-900" />
+        <p className="block text-sm font-medium text-gray-700 mb-1">{t('seller.products.storeAddress', { defaultValue: '매장 주소' })}</p>
+        <AddressField detail label={t('seller.products.storeAddress', { defaultValue: '매장 주소' })} value={formData.restaurant_address} className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm text-gray-900"
+          onChange={(v) => handleChange({ target: { name: 'restaurant_address', value: v } } as React.ChangeEvent<HTMLInputElement>)} />
       </div>
       <div>
         <label className="block text-sm font-medium text-gray-700 mb-1">{t('seller.products.storePhone', { defaultValue: '매장 전화번호' })}</label>

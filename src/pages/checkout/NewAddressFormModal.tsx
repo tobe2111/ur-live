@@ -1,9 +1,10 @@
 /**
  * 🛡️ 2026-05-01: TD-018 분할 — CheckoutPage 새 배송지 추가 모달.
  *
- * 수령인 / 연락처 / Daum 우편번호 검색 / 주소 / 상세주소 입력 폼.
+ * 수령인 / 연락처 / 주소(공용 주소 칸) / 상세주소 입력 폼.
  */
 import { useTranslation } from '@/lib/i18n-lite'
+import AddressField from '@/components/address/AddressField'
 import { CustomModal } from '@/components/CustomModal'
 
 interface NewAddress {
@@ -19,13 +20,11 @@ interface Props {
   onClose: () => void
   newAddress: NewAddress
   setNewAddress: (a: NewAddress) => void
-  showPostcodePopup: boolean
-  setShowPostcodePopup: (v: boolean) => void
   onSave: () => void
 }
 
 export default function NewAddressFormModal({
-  isOpen, onClose, newAddress, setNewAddress, showPostcodePopup, setShowPostcodePopup, onSave,
+  isOpen, onClose, newAddress, setNewAddress, onSave,
 }: Props) {
   const { t } = useTranslation()
   return (
@@ -70,51 +69,12 @@ export default function NewAddressFormModal({
         </div>
 
         <div>
-          <label htmlFor="checkout-postal-code" className="block text-[15px] font-medium text-gray-900 dark:text-white mb-2">
-            {t('checkout.newAddress.postalCode', { defaultValue: '우편번호' })} <span className="text-red-500" aria-hidden="true">*</span>
-          </label>
-          <div className="flex gap-2 w-full min-w-0">
-            <input
-              id="checkout-postal-code"
-              type="text"
-              inputMode="numeric"
-              required
-              aria-required="true"
-              value={newAddress.postal_code}
-              readOnly
-              className="flex-1 min-w-0 px-4 py-3 border border-line rounded-2xl bg-gray-50 dark:bg-[#1D1F29] text-[15px] text-gray-600 dark:text-gray-300"
-              placeholder={t('checkout.newAddress.postalCode', { defaultValue: '우편번호' })}
-            />
-            <button
-              type="button"
-              onClick={() => setShowPostcodePopup(true)}
-              className="shrink-0 px-5 py-3 border border-line rounded-2xl text-[15px] font-medium text-gray-500 dark:text-gray-400 hover:bg-gray-50 dark:hover:bg-[#1D1F29] transition-all whitespace-nowrap"
-            >
-              {t('checkout.newAddress.searchAddress', { defaultValue: '주소 검색' })}
-            </button>
-          </div>
-        </div>
-
-        {showPostcodePopup && (
-          <div className="rounded-2xl overflow-hidden border border-line">
-            <div id="daum-postcode-container" style={{ width: '100%', height: '400px' }} />
-          </div>
-        )}
-
-        <div>
-          <label htmlFor="checkout-address" className="block text-[15px] font-medium text-gray-900 dark:text-white mb-2">
+          <p className="block text-[15px] font-medium text-gray-900 dark:text-white mb-2">
             {t('checkout.newAddress.address', { defaultValue: '주소' })} <span className="text-red-500" aria-hidden="true">*</span>
-          </label>
-          <input
-            id="checkout-address"
-            type="text"
-            required
-            aria-required="true"
-            value={newAddress.address}
-            readOnly
-            className="w-full px-4 py-3 border border-line rounded-2xl bg-gray-50 dark:bg-[#1D1F29] text-[15px] text-gray-600 dark:text-gray-300"
-            placeholder={t('checkout.newAddress.addressPlaceholder', { defaultValue: '주소 검색 후 자동 입력됩니다' })}
-          />
+          </p>
+          <AddressField needZip label={t('checkout.newAddress.address', { defaultValue: '주소' })} value={newAddress.address} zip={newAddress.postal_code}
+            onChange={(address, zip) => setNewAddress({ ...newAddress, address, postal_code: zip ?? newAddress.postal_code })}
+            className="w-full px-4 py-3 border border-line rounded-2xl bg-white dark:bg-[#1D1F29] text-[15px] text-gray-900 dark:text-white" />
         </div>
 
         <div>

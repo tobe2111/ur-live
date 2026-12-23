@@ -11,8 +11,12 @@ injectMotionCss('ur-m-rolemap', `@keyframes ur-role-trip { 0% { transform: trans
 
 const KEY = 'ur_agency_roles_seen_v1'
 
+/** 이 그림이 차지하는 높이(폰 실측 242px). 처음 온 기기는 이만큼 자리를 더 잡아야 아래 줄이 안 밀린다. */
+export const ROLE_MAP_PX = 242
+export const roleMapUnseen = () => { try { return localStorage.getItem(KEY) !== '1' } catch { return false } }
+
 export function useRoleMap() {
-  const [shown, setShown] = useState(() => { try { return localStorage.getItem(KEY) !== '1' } catch { return false } })
+  const [shown, setShown] = useState(roleMapUnseen)
   return {
     shown,
     open: () => setShown(true),

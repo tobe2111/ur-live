@@ -3298,7 +3298,9 @@
       "listPriceHint": "填写高于售价的金额即显示折扣率。留空则不显示。",
       "voucherTitle": "修改使用券",
       "about": "介绍",
-      "photos": "照片"
+      "photos": "照片",
+      "voucherSaved": "已修改使用券",
+      "voucherSaveFailed": "修改失败，请稍后重试"
     },
     "referral": {
       "title": "推荐收益",
@@ -7328,5 +7330,12 @@
     "mine": "我的咨询",
     "secretHidden": "私密咨询",
     "sellerAnswer": "卖家回复"
+  },
+  "addressField": {
+    "search": "搜索地址",
+    "loading": "正在加载地址搜索",
+    "manual": "请输入地址",
+    "zip": "5位邮政编码",
+    "detail": "楼层、门牌号"
   }
 }
