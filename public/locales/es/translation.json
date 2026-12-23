@@ -5698,7 +5698,15 @@
     "q15": "[TODO:es] 이용권 유효기간이 지나면 어떻게 되나요?",
     "a15": "[TODO:es] 유효기간 안에 쓰지 않은 이용권은 따로 신청하지 않아도 자동으로 환불되고, 알림으로 알려드립니다. 딜로 결제했으면 딜로, 카드로 결제했으면 카드로 돌아갑니다. 다만 숙소 이용권은 유효기간이 지나면 이용한 것으로 처리되어 환불되지 않습니다.",
     "q16": "[TODO:es] 쓰기 전에 이용권을 환불할 수 있나요?",
-    "a16": "[TODO:es] 사용 전이라면 마이페이지 > 내 이용권에서 그 이용권을 열어 '환불 요청' 을 누르시면 됩니다. 접수 후 확인하여 처리해 드립니다."
+    "a16": "[TODO:es] 사용 전이라면 마이페이지 > 내 이용권에서 그 이용권을 열어 '환불 요청' 을 누르시면 됩니다. 접수 후 확인하여 처리해 드립니다.",
+    "q17": "¿Cómo entro en un alojamiento con autoregistro?",
+    "a17": "Cuando se confirma la reserva, en Mi página > Mis estancias aparecen la dirección, la hora de entrada y las instrucciones del alojamiento. Si es de autoregistro, solo sigue esas instrucciones. Si tienes problemas, puedes llamar o escribir al alojamiento desde la misma pantalla.",
+    "q18": "¿Puedo reservar para esta noche?",
+    "a18": "Las reservas para esta noche se cierran a las 16:00 (hora de Corea). Después podrás elegir a partir de mañana. Las reservas cercanas a la entrada pueden no ser reembolsables, así que revisa antes el aviso de reembolso.",
+    "q19": "¿Cuánto me devuelven si cancelo una estancia?",
+    "a19": "Depende de la política de cada alojamiento y disminuye al acercarse la fecha de entrada. La política se muestra antes de pagar. Cancela en Mi página > Mis estancias, donde verás el importe a devolver antes de confirmar.",
+    "q20": "¿Puedo cambiar las fechas de mi estancia?",
+    "a20": "Todavía no se puede mover una reserva a otras fechas. Cancélala y reserva las nuevas; se aplica la política de reembolso del alojamiento. Si el reembolso fuera menor, contacta con el alojamiento antes de cancelar."
   },
   "checkout": {
     "header": {

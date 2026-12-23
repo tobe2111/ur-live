@@ -22,6 +22,7 @@ import BrandLoader from '@/components/brand/BrandLoader'
 import { cancelQuoteLine } from './my-stays/cancel-quote'
 import StayArrival, { splitStays } from './my-stays/StayArrival'
 import { stayDateText } from '@/shared/stay-day-prices'
+import { stayYmd } from '@/shared/stays-early'
 import StayVoucherContact, { stayVoucherExpired, StayBookingContact, stayBookingContactOpen } from './my-stays/StayVoucherContact'
 const injectMotionCss = (id: string, css: string) => { if (typeof document !== 'undefined' && !document.getElementById(id)) document.head.appendChild(Object.assign(document.createElement('style'), { id, textContent: css })) } // 움직임 CSS 를 이 부품이 불러올 때 한 번 꽂는다 — 공유 모듈로 빼면 묶음기가 화면마다 청크를 하나 더 만든다(2026-11-02 실측)
 // 🎬 2026-11-02 10차 ⑧ — 별을 고르면 그 별까지 하나씩 통통 튀며 채워진다(별 안쪽만 다시 그려 버튼 포커스는 그대로).
@@ -154,7 +155,7 @@ export default function MyStaysPage() {
                       <div className="flex items-center justify-between mt-2 pt-2 border-t border-gray-100 dark:border-[#2C2F35]">
                         <p className="text-[15px] font-bold text-gray-900 dark:text-white">{formatNumber(b.total_amount)}원</p>
                         <div className="flex gap-1 items-center">
-                          {b.status === 'pending' && Number(b.order_id) > 0 && (
+                          {b.status === 'pending' && Number(b.order_id) > 0 && (b.check_in_date || '9') >= stayYmd(0) && (
                             <Link to={`/checkout?order_id=${b.order_id}&stay=1`} className="px-3 py-1 bg-brand text-white text-[12px] font-medium rounded">결제하기</Link>
                           )}
                           {b.status === 'checked_out' && !!Number(b.reviewed) && <span className="text-[12px] text-gray-500 dark:text-gray-400">리뷰를 남겼어요</span>}

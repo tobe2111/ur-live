@@ -5698,7 +5698,15 @@
     "q15": "[TODO:fr] 이용권 유효기간이 지나면 어떻게 되나요?",
     "a15": "[TODO:fr] 유효기간 안에 쓰지 않은 이용권은 따로 신청하지 않아도 자동으로 환불되고, 알림으로 알려드립니다. 딜로 결제했으면 딜로, 카드로 결제했으면 카드로 돌아갑니다. 다만 숙소 이용권은 유효기간이 지나면 이용한 것으로 처리되어 환불되지 않습니다.",
     "q16": "[TODO:fr] 쓰기 전에 이용권을 환불할 수 있나요?",
-    "a16": "[TODO:fr] 사용 전이라면 마이페이지 > 내 이용권에서 그 이용권을 열어 '환불 요청' 을 누르시면 됩니다. 접수 후 확인하여 처리해 드립니다."
+    "a16": "[TODO:fr] 사용 전이라면 마이페이지 > 내 이용권에서 그 이용권을 열어 '환불 요청' 을 누르시면 됩니다. 접수 후 확인하여 처리해 드립니다.",
+    "q17": "Comment entrer dans un hébergement en arrivée autonome ?",
+    "a17": "Une fois la réservation confirmée, Ma page > Mes séjours affiche l'adresse, l'heure d'arrivée et les consignes d'entrée de l'hébergement. En arrivée autonome, suivez simplement ces consignes. En cas de souci, vous pouvez appeler ou écrire à l'hébergement depuis le même écran.",
+    "q18": "Puis-je réserver pour ce soir ?",
+    "a18": "Les réservations pour ce soir ferment à 16 h (heure de Corée). Ensuite, vous pouvez choisir à partir de demain. Une réservation proche de l'arrivée peut ne pas être remboursable, vérifiez donc d'abord l'avis de remboursement.",
+    "q19": "Combien suis-je remboursé si j'annule un séjour ?",
+    "a19": "Cela dépend de la politique de chaque hébergement et diminue à l'approche de l'arrivée. La politique est affichée avant le paiement. Annulez depuis Ma page > Mes séjours, où le montant remboursé est indiqué avant de confirmer.",
+    "q20": "Puis-je changer les dates de mon séjour ?",
+    "a20": "Il n'est pas encore possible de déplacer une réservation. Annulez-la et réservez les nouvelles dates ; la politique de remboursement de l'hébergement s'applique. Si le remboursement est réduit, contactez l'hébergement avant d'annuler."
   },
   "checkout": {
     "header": {

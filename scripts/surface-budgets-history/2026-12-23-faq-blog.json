@@ -1,0 +1,12 @@
+{
+  "date": "2026-12-23",
+  "reason": "자주 묻는 질문에 숙소 예약 네 가지(비대면 입실, 당일 마감, 취소 환불, 날짜 변경) 추가. 이 답은 화면과 검색엔진이 같은 배열을 쓰고, 이번 몫은 app-home 0.5KB다",
+  "surfaces": [
+    "faq",
+    "blog"
+  ],
+  "changes": [
+    "faq: 194.1 → 196.0 KB (+1.9, 허용 1.5) · 늘어난 것: lz-gbDetail-voucherDetail.js +0.9, app-home.js +0.5, index.js +0.3, lz-common.js +0.3",
+    "blog: 195.9 → 198.0 KB (+2.1, 허용 1.5) · 늘어난 것: lz-gbDetail-voucherDetail.js +0.9, app-home.js +0.5, index.js +0.3, lz-common.js +0.3"
+  ]
+}

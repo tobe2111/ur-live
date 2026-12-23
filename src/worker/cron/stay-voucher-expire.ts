@@ -64,12 +64,12 @@ export async function runVoucherExpireCron(env: Env): Promise<{ d30: number; d7:
       // 1. notifications INSERT (앱 내 알림).
       const voucherTypeKr = r.voucher_type === 'weekend' ? '주말권' : '평일권'
       await env.DB.prepare(
-        `INSERT INTO notifications (user_id, user_type, type, title, message, created_at)
-         VALUES (?, 'user', ?, ?, ?, datetime('now'))`
+        `INSERT INTO notifications (user_id, user_type, type, title, message, link, created_at)
+         VALUES (?, 'user', ?, ?, ?, '/my-stays', datetime('now'))`
       ).bind(
         r.user_id, notifType,
-        `🎫 voucher 만료 ${daysLeft}일 남음 — ${r.product_name}`,
-        `${voucherTypeKr} · 코드 ${r.check_in_code || '-'} · 매장 연락 권장`,
+        `숙소 이용권 기한이 ${daysLeft}일 남았어요`,
+        `${r.product_name || '숙소'} ${voucherTypeKr}. 숙소에 연락해 날짜를 잡아 주세요. 기한이 지나면 환불되지 않아요`,
       ).run().catch(() => { /* table 없으면 silent */ })
 
       // 2. 카카오 알림톡 발송 (인프라 설정된 경우만).

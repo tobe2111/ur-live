@@ -3,6 +3,8 @@
  * 이용권 상세가 숙소 예약 모듈을 품을 때(2단계) 같은 타입을 쓴다.
  */
 
+import { stayYmd } from '@/shared/stays-early'
+
 export interface StayDetail {
   id: number
   name: string
@@ -76,5 +78,6 @@ export interface AvailRoom {
 export function kstYmd(offsetDays = 0, now: number = Date.now()): string {
   return new Date(now + 9 * 3600_000 + offsetDays * 86400_000).toISOString().slice(0, 10)
 }
-export function todayIso(): string { return kstYmd(0) }
-export function tomorrowIso(): string { return kstYmd(1) }
+// 🌙 오늘 밤 예약은 오후 4시까지 — 그 뒤엔 내일이 첫날이다(`shared/stays-early.ts` stayYmd).
+export function todayIso(): string { return stayYmd(0) }
+export function tomorrowIso(): string { return stayYmd(1) }

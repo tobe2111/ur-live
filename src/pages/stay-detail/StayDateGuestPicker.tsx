@@ -1,3 +1,4 @@
+import { kstYmd, stayYmd } from '@/shared/stays-early'
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { ChevronRight, ChevronLeft, X } from 'lucide-react'
@@ -199,7 +200,8 @@ export default function StayDateGuestPicker({
   }, [dayPrices])
   const soldOut = useMemo(() => new Set(dayPrices.filter(d => d?.available === false).map(d => d.date)), [dayPrices])
 
-  const today = iso(new Date())
+  const today = stayYmd(0) // 오후 4시가 지나면 오늘 밤은 못 고른다
+  const closedToday = kstYmd(0) < today ? kstYmd(0) : ''
   const base = new Date(); base.setDate(1)
   const phone = open !== 'none' && !isDesktop()
   const months = Array.from({ length: phone ? PHONE_MONTHS : 2 }, (_, i) => { const d = new Date(base); d.setMonth(d.getMonth() + (phone ? 0 : monthOffset) + i); return d })
@@ -311,7 +313,7 @@ export default function StayDateGuestPicker({
                               : 'text-gray-900 dark:text-white group-active:bg-brand-tint'}`}>{parseIso(day).getDate()}</span>
                         </span>
                         {/* 고른 날엔 요금 대신 이름을 단다. 요금은 **서버가 준 날에만** 쓴다 — 없는 값을 지어내지 않는다. */}
-                        {past ? null : isIn || isOut ? (
+                        {past ? (day === closedToday ? <span className="text-[12px] leading-none mt-1 text-gray-400 dark:text-gray-500">마감</span> : null) : isIn || isOut ? (
                           <span className="text-[12px] leading-none mt-1 whitespace-nowrap text-brand-text font-medium">{isIn ? '체크인' : '체크아웃'}</span>
                         ) : outOnly ? (
                           <span className="text-[12px] leading-none mt-1 whitespace-nowrap text-gray-500 dark:text-gray-400">퇴실만</span>

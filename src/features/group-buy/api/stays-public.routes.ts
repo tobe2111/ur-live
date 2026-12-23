@@ -17,7 +17,7 @@ import { safeError } from '../../../worker/utils/safe-error'
 import { rateLimit } from '../../../worker/middleware/rate-limit'
 import { publicCache } from '../../../worker/middleware/edge-cache'
 import { parseSessionCookie } from '../../../worker/utils/session'; import { stayRoomPhotosJson } from '../../../shared/detail-hero-image'
-import { stayOrderNumber, kstToday } from './stay-order-number'; import { unifiedStayReferrer, clawbackStayReferral } from './stay-referral' // 🏨 ③
+import { stayYmd } from '../../../shared/stays-early'; import { stayOrderNumber, stayCheckInClosed } from './stay-order-number'; import { unifiedStayReferrer, clawbackStayReferral } from './stay-referral' // 🏨 ③
 
 type Bindings = { DB: D1Database }
 export const staysPublicRoutes = new Hono<{ Bindings: Bindings }>()
@@ -278,6 +278,7 @@ staysPublicRoutes.get('/stays/:productId/availability', cors(), async (c) => {
       total_inventory: number; amenities: string | null; image_urls: string | null;
     }>().catch(() => ({ results: [] }))
 
+    const firstDay = stayYmd(0) // 🌙 오늘 밤은 오후 4시까지(2026-12-23 대표 확정)
     // 각 객실의 기간 가용 + 가격 계산.
     const result: Array<Record<string, unknown>> = []
     for (const r of (rooms.results || [])) {
@@ -306,7 +307,7 @@ staysPublicRoutes.get('/stays/:productId/availability', cors(), async (c) => {
         const calRow = calMap.get(ds)
         // 🗓️ 2026-12-23: 막힌 날에서 멈추지 않는다 — 멈추면 달력이 그 뒤 요금과 예약된 날을 통째로 잃는다.
         //   남은 수는 다른 예약 앱이 막은 수(ext)를 뺀 값이다.
-        const avail = calRow?.is_blocked ? 0 : Math.max(0, (calRow?.available_count ?? r.total_inventory) - (ext.get(ds) ?? 0))
+        const avail = calRow?.is_blocked || ds < firstDay ? 0 : Math.max(0, (calRow?.available_count ?? r.total_inventory) - (ext.get(ds) ?? 0))
         if (avail <= 0) unavailable = true
         minAvailable = Math.min(minAvailable, avail)
         const price = calRow?.price_override ?? (isWeekend ? r.base_price_weekend : r.base_price_weekday)
@@ -400,7 +401,7 @@ staysPublicRoutes.post('/stays/bookings/create', cors(), rateLimit({ action: 'st
       }
       nights = Math.round((new Date(checkOut).getTime() - new Date(checkIn).getTime()) / 86400000)
       if (nights < 1) return c.json({ success: false, error: '체크아웃은 체크인 이후여야 합니다' }, 400)
-      if (checkIn < kstToday()) return c.json({ success: false, error: '지난 날짜는 예약할 수 없습니다. 날짜를 다시 골라 주세요' }, 400)
+      const closed = stayCheckInClosed(checkIn); if (closed) return c.json({ success: false, error: closed }, 400)
     } else {
       nights = voucherNights
     }
@@ -719,7 +720,7 @@ staysPublicRoutes.post('/stays/bookings/create-multi', cors(), rateLimit({ actio
         }
         nights = Math.round((new Date(checkOut).getTime() - new Date(checkIn).getTime()) / 86400000)
         if (nights < 1) return c.json({ success: false, error: `${room.name}: 체크아웃은 체크인 이후` }, 400)
-        if (checkIn < kstToday()) return c.json({ success: false, error: `${room.name}: 지난 날짜는 예약할 수 없습니다` }, 400)
+        const closed = stayCheckInClosed(checkIn); if (closed) return c.json({ success: false, error: `${room.name}: ${closed}` }, 400)
         if (room.min_nights && nights < room.min_nights) {
           return c.json({ success: false, error: `${room.name}: 최소 ${room.min_nights}박` }, 400)
         }
@@ -913,6 +914,10 @@ staysPublicRoutes.get('/stays/orders/:orderId', cors(), async (c) => {
         WHERE b.order_id = ?
         ORDER BY b.id`
     ).bind(orderId).all<Record<string, unknown>>().catch(() => ({ results: [] }))
+
+    // 🌙 결제를 미뤄 둔 예약으로 마감된 밤을 살 수 없게 — 결제창을 열기 전에 막는다(이미 연 결제는 그대로 끝난다).
+    const late = (bookings.results || []).find((b) => b.status === 'pending' && b.check_in_date && String(b.check_in_date) < stayYmd(0))
+    if (late) return c.json({ success: false, error: stayCheckInClosed(String(late.check_in_date)) }, 409)
 
     return c.json({
       success: true,

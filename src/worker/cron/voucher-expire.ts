@@ -80,7 +80,7 @@ export async function runMealVoucherExpireCron(env: Env): Promise<{ d30: number;
          VALUES (?, 'user', ?, ?, ?, ?, datetime('now'))`
       ).bind(
         r.user_id, notifType,
-        `🎫 이용권 만료 D-${daysLeft} — ${productName}`,
+        `이용권 기한이 ${daysLeft}일 남았어요: ${productName}`,
         `${daysLeft}일 후 만료돼요${where}. 코드 ${r.code} · 지금 사용하세요`,
         '/my-vouchers',
       ).run().catch(() => { /* table/컬럼 없으면 silent */ })
