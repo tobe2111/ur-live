@@ -72,7 +72,7 @@ const UNKNOWN_TITLE = '판매 도구'
 
 /** 번호가 들어간 화면 — 접두로는 목록 이름이 나온다. */
 const NUMBERED_TITLES: Array<[RegExp, string]> = [
-  [/^\/seller\/products\/\d+\/edit$/, '상품 수정'],
+  [/^\/seller\/products\/\d+\/edit$/, '고치기'],
   [/^\/seller\/products\/\d+\/booking-slots$/, '예약 시간'],
 ]
 

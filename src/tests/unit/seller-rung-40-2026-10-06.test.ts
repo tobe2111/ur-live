@@ -150,16 +150,7 @@ describe('📏 잔여 칩·탭·아이콘 버튼 — 박스로 40px (측정: 12 
     expect(comp, 'tap-reach 로 "통일" 하면 카드 overflow 때문에 히트영역이 죽는다').not.toMatch(/tap-reach/)
   })
 
-  it('정산 기간 칩이 min-h-[40px] + 수직 중앙 정렬 (overflow-x-auto 안이라 tap-reach 불가)', () => {
-    const s = code(SETTLE)
-    expect(s, '기간 칩의 40px 보장이 사라졌다').toMatch(/inline-flex min-h-\[40px\] shrink-0 items-center whitespace-nowrap/)
-  })
-
-  it('정산 뷰모드 탭 둘이 min-h-[40px] 를 보장한다', () => {
-    const s = code(SETTLE)
-    const n = (s.match(/flex min-h-\[40px\] items-center gap-1\.5 px-4 py-2/g) || []).length
-    expect(n, `뷰모드 탭의 40px 보장이 ${n}곳만 남았다(둘이어야 한다)`).toBe(2)
-  })
+  // 🧹 2026-12-23 정산 화면의 기간 칩·표/달력 탭 시험 둘 삭제 — 칩과 탭 자체를 걷었다(늘 빈 표를 거르던 칩이었다).
 
   it('🔴 tap-reach 로 "통일" 하지 않았다 — 카드가 overflow-hidden 이라 히트영역이 죽는다', () => {
     expect(code('src/components/dashboard/DashboardCard.tsx'), 'DashboardCard 의 overflow-hidden 이 사라졌다 — 그러면 이 판단의 전제가 바뀐다')

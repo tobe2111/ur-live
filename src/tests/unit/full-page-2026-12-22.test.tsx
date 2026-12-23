@@ -148,7 +148,7 @@ describe('무엇이 보통 화면이고 무엇이 팝업인가', () => {
     expect(s).toMatch(/fixed inset-0 flex flex-col/); expect(s).not.toMatch(/ur-veil|setPointerCapture/)
   })
   it('고치기를 저장하면 온 곳으로 돌아간다 — 늘 상품 목록이 아니다', () => {
-    expect(read('src/pages/SellerProductEditPage.tsx')).toContain("if (done) done(); else navigate('/seller/products')")
+    expect(read('src/pages/SellerProductEditPage.tsx')).toContain("if (done) done(); else navigate(isVoucherCategory(formData.category) ? '/seller/group-buy' : '/seller/products')")
     expect(read(`${MY}seller-section/ToolPageSheet.tsx`)).toContain('<SellerEmbedProvider onDone={at.step > 0 ? back : onClose}>')
   })
 })

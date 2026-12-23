@@ -140,7 +140,8 @@ describe('③ 404 — 길 잃은 사람을 실제로 있는 곳으로 보낸다'
   })
 
   it('하단바 5탭과 같은 곳을 가리킨다', () => {
-    for (const to of ["to: '/'", "to: '/vouchers'", "to: '/map'"]) expect(nf).toContain(to)
+    expect(nf).toContain('to="/"') // 홈은 큰 버튼 하나(2026-12-23 — 같은 곳을 두 번 적지 않는다)
+    for (const to of ["to: '/vouchers'", "to: '/map'"]) expect(nf).toContain(to)
   })
 
   it.each(LOCALES)('🔴 [%s] 폐기 명칭 키가 되살아나지 않았다 (라이브·맛집딜·공동구매)', (l) => {

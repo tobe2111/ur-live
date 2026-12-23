@@ -40,7 +40,6 @@ export default function NewOpeningsPage() {
       <div className={C.wrap}>
         <h1 className={C.h1}>{T.h1}</h1>
         <p className={C.sub}>{T.sub}</p>
-        <p className={C.intro}>{T.intro}</p>
 
         {/* 지역 칩 */}
         {/* 📐 2026-11-10 로딩 밀림(라이브 CLS 0.75) — 응답 전에도 칩 줄 자리(40px)를 잡아 둔다. 칩이 뒤늦게 끼어들며 목록을 80px 밀었다. */}
@@ -63,7 +62,7 @@ export default function NewOpeningsPage() {
         {loading ? (
           <div key="loading" className="py-16 min-h-[100dvh] flex justify-center items-start"><BrandLoader /></div>
         ) : !data || data.openings.length === 0 ? (
-          <div className="py-16 text-center text-gray-400 dark:text-gray-500 text-[15px]">이 지역의 최근 개업 소식이 아직 없어요.</div>
+          <div className="py-16 text-center text-gray-400 dark:text-gray-500 text-[15px]">이 지역은 최근에 문을 연 가게가 없어요</div>
         ) : (
           <div key="list" className={C.list}>
             {data.openings.map((o, i) => (
@@ -74,7 +73,7 @@ export default function NewOpeningsPage() {
                     <div className={C.meta}>{openingMeta(o)}</div>
                     {o.addr_road && <div className={C.addr}>{o.addr_road}</div>}
                   </div>
-                  <span className={`${C.day} ${openingDay(o.apv_perm_ymd) === 'NEW' ? C.dayNew : C.dayOld}`}
+                  <span className={`${C.day} ${openingDay(o.apv_perm_ymd) === '오늘' ? C.dayNew : C.dayOld}`}
                     title={`인허가일 기준${o.apv_perm_ymd ? ` (${o.apv_perm_ymd.slice(4, 6)}.${o.apv_perm_ymd.slice(6, 8)})` : ''}`}>
                     {openingDay(o.apv_perm_ymd)}
                   </span>
@@ -84,7 +83,7 @@ export default function NewOpeningsPage() {
           </div>
         )}
 
-        <p className="mt-8 text-[12px] text-gray-400 dark:text-gray-500">출처는 지방행정 인허가 공공데이터입니다. 상호·업종·주소 등 공개 정보만 표시합니다.</p>
+        <p className="mt-8 max-w-[42em] text-[12px] leading-relaxed text-gray-400 dark:text-gray-500">{T.about} {T.source}</p>
       </div>
     </div>
   )

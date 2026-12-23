@@ -73,13 +73,12 @@ describe('세부 페이지 정리 — 옛 패턴 0 (래칫)', () => {
 })
 
 describe('📱 모바일 특화 (2026-09-15 대표 "모바일로도 특화가 되어야 해") — 폰 전용 분기가 살아 있다', () => {
-  const PAYOUT = read('src/pages/seller-settlements/AutoPayoutSection.tsx')
+  const PAYOUT = read('src/pages/user-profile/seller-section/PayoutSheet.tsx')
   const BIZ = read('src/pages/seller-settlements/BizRegStatusBanner.tsx')
   // 🧹 2026-10-12: 딜 잔액 카드(`DealBalanceCard`)를 걷었다 — 한 번도 적립되지 않는 잔액을 읽어 늘 0원이었다.
-  it('정산 지급 현황 — 폰은 한 줄 타일 셋(grid-cols-3 … sm:hidden), 스탯 카드는 sm 부터', () => {
-    const src = stripComments(PAYOUT)
-    expect(src).toMatch(/className="grid grid-cols-3 gap-2 sm:hidden"/)
-    expect(src).toMatch(/className="hidden gap-3 sm:grid sm:grid-cols-3"/)
+  it('정산 화면은 마이의 정산과 같은 본문을 쓴다 — 같은 돈이 두 말로 적히지 않는다(2026-12-23)', () => {
+    expect(stripComments(SETTLE)).toContain('<PayoutBody data={data} hasBank={hasBank} />')
+    expect(stripComments(PAYOUT)).toContain('export function PayoutBody(')
   })
   it('정산 화면에 이모지·색깔 정보상자가 없다 (🎫 규칙 ⑥) — 상태는 톤 글자 한 곳', () => {
     for (const [name, src] of [['BizReg', BIZ], ['Payout', PAYOUT]] as const) {

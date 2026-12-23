@@ -7,10 +7,14 @@
  * 상품·주문·리뷰는 매장에 그대로 남는다.
  */
 import { useEffect, useState, useCallback } from 'react'
+import { useSearchParams } from 'react-router-dom'
 import SellerLayout from '@/components/SellerLayout'
 import SEO from '@/components/SEO'
 import api from '@/lib/api'
-import { UserPlus, Trash2, ShieldCheck, Loader2, AlertCircle } from 'lucide-react'
+import { Loader2 } from 'lucide-react'
+import SegmentedTabs from '@/components/ui/segmented-tabs'
+import Fold from './owner-kit/Fold'
+import ReachPicture, { type Helper } from './seller-operators/ReachPicture'
 import { formatKSTDate } from '@/utils/date'
 import AgencyLinkCard from './seller-operators/AgencyLinkCard'
 import { alertDialog, confirmDialog } from '@/components/ui/confirm-dialog'
@@ -31,6 +35,10 @@ export default function SellerOperatorsPage() {
   const [error, setError] = useState<string | null>(null)
   const [handle, setHandle] = useState('')
   const [busy, setBusy] = useState(false)
+  // 에이전시 알림·초대에서 오면 그쪽이 열려 있다(`?who=agency`).
+  const [params] = useSearchParams()
+  const [who, setWho] = useState<Helper>(params.get('who') === 'agency' ? 'agency' : 'staff')
+  const [agencies, setAgencies] = useState(0)
 
   const load = useCallback(async () => {
     setLoading(true); setError(null)
@@ -84,103 +92,69 @@ export default function SellerOperatorsPage() {
     <SellerLayout title="직원·에이전시 맡기기">
       <SEO title="직원·에이전시 맡기기 - 유어딜" description="매장 운영 권한 관리" url="/seller/operators" />
 
-      <div className="ur-content-medium space-y-4">
-        <div className="rounded-[var(--dash-radius,16px)] bg-white border border-gray-200 p-5">
-          <div className="flex items-start gap-3 mb-4">
-            <ShieldCheck className="w-5 h-5 text-gray-500 mt-0.5 shrink-0" />
-            <div>
-              <h2 className="text-sm font-bold text-gray-900">직원에게 맡기기</h2>
-              <p className="text-xs text-gray-600 mt-1 leading-relaxed">
-                직원이 이용권과 주문을 함께 관리해요. 판매한 돈은 사장님께만 들어오고, 언제든 끊을 수 있어요.
-              </p>
-            </div>
-          </div>
+      <div className="mx-auto max-w-xl space-y-5">
+        <SegmentedTabs<Helper> ariaLabel="누구에게 맡길까요" value={who} onChange={setWho}
+          items={[
+            { id: 'staff', label: '직원', count: active.length || undefined },
+            { id: 'agency', label: '에이전시', count: agencies || undefined },
+          ]} />
+        <ReachPicture who={who} />
 
+        {/* 둘 다 불러 두고 고른 쪽만 보인다 — 탭 숫자를 처음부터 알고, 오가도 다시 안 받는다. */}
+        <div hidden={who !== 'agency'}><AgencyLinkCard onCount={setAgencies} /></div>
+
+        <div hidden={who !== 'staff'}>
           <form onSubmit={grant} className="flex gap-2">
             <input
               value={handle}
               onChange={e => setHandle(e.target.value)}
+              aria-label="직원 이메일이나 아이디"
               placeholder="직원 이메일이나 아이디"
-              className="min-w-0 flex-1 px-3 py-2 rounded-lg border border-gray-200 text-sm text-gray-900 placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-gray-900/10"
+              className="h-12 min-w-0 flex-1 rounded-xl border border-gray-200 px-4 text-[15px] text-gray-900 placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-gray-900/10"
               maxLength={255}
             />
-            <button
-              type="submit"
-              disabled={busy || !handle.trim()}
-              className="ur-btn ur-btn-md ur-btn-primary shrink-0 whitespace-nowrap flex items-center gap-1.5 disabled:opacity-50 transition"
-            >
-              {busy ? <Loader2 className="w-4 h-4 animate-spin" /> : <UserPlus className="w-4 h-4" />}
-              추가
+            <button type="submit" disabled={busy || !handle.trim()} className="ur-btn ur-btn-lg ur-btn-primary shrink-0 whitespace-nowrap disabled:opacity-50">
+              {busy ? <Loader2 className="h-4 w-4 animate-spin" aria-label="추가하는 중" /> : '추가'}
             </button>
           </form>
-        </div>
 
-        {/* 🏢 2026-10-11 사람 대신 에이전시(대행사)에 맡기기 — 언제든 끊는다. */}
-        <AgencyLinkCard />
-
-        {error && (
-          <div className="rounded-xl bg-white border border-rule p-4 flex items-start gap-2">
-            <AlertCircle className="w-4 h-4 text-tone-bad mt-0.5 shrink-0" />
-            <div className="flex-1">
-              <p className="text-sm text-tone-bad">{error}</p>
-              <button onClick={load} className="text-xs font-semibold text-brand-text underline mt-1">다시 시도</button>
+          {error ? (
+            <div className="mt-5">
+              <p className="text-[13px] text-tone-bad">{error}</p>
+              <button type="button" onClick={load} className="mt-1 min-h-[40px] text-[13px] font-medium text-brand-text">다시 시도</button>
             </div>
-          </div>
-        )}
-
-        <div className="rounded-[var(--dash-radius,16px)] bg-white border border-gray-200 overflow-hidden">
-          <div className="px-5 py-3 border-b border-gray-100">
-            <h3 className="text-sm font-bold text-gray-900">함께하는 직원 {active.length}명</h3>
-          </div>
-          {loading ? (
-            <div className="p-8 flex justify-center"><Loader2 className="w-5 h-5 animate-spin text-gray-400" /></div>
-          ) : active.length === 0 ? (
-            <p className="p-6 text-sm text-gray-500 text-center">아직 없어요. 사장님 혼자 관리하고 있어요.</p>
-          ) : (
-            <ul className="divide-y divide-gray-100">
+          ) : loading ? (
+            <div className="flex justify-center p-8"><Loader2 className="h-5 w-5 animate-spin text-gray-400" /></div>
+          ) : active.length > 0 && (
+            <ul className="mt-3 divide-y divide-rule">
               {active.map(r => {
                 const label = r.user_name || r.user_handle || `사용자 #${r.user_id}`
                 return (
-                  <li key={r.user_id} className="px-5 py-3 flex items-center gap-3">
-                    <div className="flex-1 min-w-0">
-                      <p className="text-sm font-semibold text-gray-900 truncate">{label}</p>
-                      <p className="text-xs text-gray-500 truncate">
-                        {r.user_handle ? `@${r.user_handle}` : r.user_email}
-                        {r.granted_at && ` · ${formatKSTDate(r.granted_at)} 부터`}
-                      </p>
+                  <li key={r.user_id} className="flex min-h-[64px] items-center gap-3">
+                    <div className="min-w-0 flex-1">
+                      <p className="truncate text-[15px] font-medium text-gray-900">{label}</p>
+                      <p className="truncate text-[13px] text-gray-500">{r.user_handle ? `@${r.user_handle}` : r.user_email}</p>
                     </div>
-                    <button
-                      onClick={() => revoke(r.user_id, label)}
-                      className="flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-gray-200 text-gray-600 text-xs font-semibold hover:bg-gray-50 transition"
-                    >
-                      <Trash2 className="w-3.5 h-3.5" />
-                      끊기
-                    </button>
+                    <button type="button" onClick={() => revoke(r.user_id, label)} className="h-10 shrink-0 rounded-lg px-3 text-[13px] font-medium text-gray-600 hover:bg-gray-100">끊기</button>
                   </li>
                 )
               })}
             </ul>
           )}
-        </div>
 
-        {past.length > 0 && (
-          <div className="rounded-[var(--dash-radius,16px)] bg-white border border-gray-200 overflow-hidden">
-            <div className="px-5 py-3 border-b border-gray-100">
-              <h3 className="text-sm font-bold text-gray-900">그만둔 직원 {past.length}명</h3>
-              <p className="text-[11px] text-gray-500 mt-0.5">누가 언제 함께했는지 남겨 둬요.</p>
-            </div>
-            <ul className="divide-y divide-gray-100">
-              {past.map(r => (
-                <li key={r.user_id} className="px-5 py-3">
-                  <p className="text-sm text-gray-600 truncate">{r.user_name || r.user_handle || `사용자 #${r.user_id}`}</p>
-                  <p className="text-xs text-gray-400">
-                    {r.granted_at && formatKSTDate(r.granted_at)} ~ {r.revoked_at && formatKSTDate(r.revoked_at)}
-                  </p>
-                </li>
-              ))}
-            </ul>
-          </div>
-        )}
+          {past.length > 0 && (
+            <Fold title="그만둔 직원" hint={`${past.length}명`} className="mt-3 border-t border-rule">
+              <ul className="divide-y divide-rule">
+                {past.map(r => (
+                  <li key={r.user_id} className="flex items-baseline justify-between gap-3 py-2">
+                    <span className="min-w-0 truncate text-[13px] text-gray-700">{r.user_name || r.user_handle || `사용자 #${r.user_id}`}</span>
+                    <span className="shrink-0 text-[12px] text-gray-500">{r.granted_at && formatKSTDate(r.granted_at)} ~ {r.revoked_at && formatKSTDate(r.revoked_at)}</span>
+                  </li>
+                ))}
+              </ul>
+            </Fold>
+          )}
+        </div>
       </div>
     </SellerLayout>
   )

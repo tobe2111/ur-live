@@ -39,7 +39,7 @@ export default function ProductPhotoField({ category, photos, imageUrl, onPhotos
   }
   return (
     <div>
-      <label className="block text-sm font-medium text-gray-700 mb-2">{t('seller.productImage')}</label>
+      <label className="block text-sm font-medium text-gray-700 mb-2">{t('seller.edit.photos', { defaultValue: '사진' })}</label>
       <PhotoGalleryEditor photos={photos} onChange={onPhotos} />
     </div>
   )

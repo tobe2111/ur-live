@@ -47,14 +47,6 @@ export default [
     why: '폰 주문 화면의 유일한 필터가 35px 로 돌아간다 — 측정으로 0 을 만든 자리가 다시 4가 된다.',
   },
   {
-    name: '잔여눈금 — 정산 기간 칩이 36px 로 환원',
-    file: 'src/pages/SellerSettlementsPage.tsx',
-    find: 'inline-flex min-h-[40px] shrink-0 items-center whitespace-nowrap px-4 py-2',
-    replace: 'shrink-0 whitespace-nowrap px-4 py-2',
-    test: 'src/tests/unit/seller-rung-40-2026-10-06.test.ts',
-    why: 'overflow-x-auto 안이라 tap-reach 로는 못 고치는 자리다 — 박스가 빠지면 되돌릴 방법이 없다.',
-  },
-  {
     name: '잔여눈금 — tap-reach 로 "통일"(카드 overflow 때문에 히트영역이 죽는다)',
     file: 'src/components/ui/segmented-tabs.tsx',
     find: 'inline-flex min-h-[40px] items-center justify-center gap-1',

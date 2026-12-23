@@ -7,6 +7,7 @@ import api from '@/lib/api'
 import { toast } from '@/hooks/useToast'
 import { Button } from '@/components/ui/button'
 import { Loader2, Save, X, Images } from 'lucide-react'
+import Fold from '@/pages/owner-kit/Fold'
 import { apiError, type AutoDmRule, type IgMedia } from './types'
 
 const field = 'w-full rounded-lg border border-gray-200 px-3 py-2 text-sm text-gray-900'
@@ -55,14 +56,26 @@ export default function RuleEditor({ base, rule, connected, onClose, onSaved }: 
       </div>
 
       <div className="space-y-4">
-        <label className="block">
-          <span className="mb-1 block text-sm font-medium text-gray-700">이름 (나만 보는 메모)</span>
-          <input className={field} value={form.name} onChange={(e) => set('name', e.target.value)} placeholder="예: 10월 이용권 이벤트" maxLength={60} />
-        </label>
-
         <div>
           <span className="mb-1 block text-sm font-medium text-gray-700">키워드</span>
           <input className={field} value={form.keywords} onChange={(e) => set('keywords', e.target.value)} placeholder="링크, 정보, 신청" maxLength={300} />
+          <p className="mt-1 text-xs text-gray-400">여러 개면 쉼표로</p>
+        </div>
+
+        <label className="block">
+          <span className="mb-1 block text-sm font-medium text-gray-700">DM 내용</span>
+          <textarea className={`${field} h-28`} value={form.dm_text} onChange={(e) => set('dm_text', e.target.value)} maxLength={900} />
+          <span className="text-xs text-gray-400">{'{username}'} 은 댓글 단 사람의 아이디로 바뀝니다.</span>
+        </label>
+
+        <label className="block">
+          <span className="mb-1 block text-sm font-medium text-gray-700">링크 (DM 맨 끝에 붙음)</span>
+          <input className={field} value={form.link_url} onChange={(e) => set('link_url', e.target.value)} placeholder="https://urdeal.kr/..." maxLength={500} />
+        </label>
+
+        <Fold title="더 정하기" className="border-y border-rule">
+          <div className="space-y-4">
+
           <div className="mt-2 flex gap-3 text-sm text-gray-600">
             <label className="flex items-center gap-1">
               <input type="radio" checked={form.match_mode === 'contains'} onChange={() => set('match_mode', 'contains')} /> 댓글에 포함되면
@@ -71,8 +84,6 @@ export default function RuleEditor({ base, rule, connected, onClose, onSaved }: 
               <input type="radio" checked={form.match_mode === 'exact'} onChange={() => set('match_mode', 'exact')} /> 댓글이 키워드와 똑같을 때만
             </label>
           </div>
-          <p className="mt-1 text-xs text-gray-400">쉼표로 여러 개. 띄어쓰기·기호·이모지는 무시합니다("링크!!" = "링크").</p>
-        </div>
 
         <div>
           <span className="mb-1 block text-sm font-medium text-gray-700">적용 게시물</span>
@@ -100,21 +111,18 @@ export default function RuleEditor({ base, rule, connected, onClose, onSaved }: 
         </div>
 
         <label className="block">
-          <span className="mb-1 block text-sm font-medium text-gray-700">DM 내용</span>
-          <textarea className={`${field} h-28`} value={form.dm_text} onChange={(e) => set('dm_text', e.target.value)} maxLength={900} />
-          <span className="text-xs text-gray-400">{'{username}'} 은 댓글 단 사람의 아이디로 바뀝니다.</span>
-        </label>
-
-        <label className="block">
-          <span className="mb-1 block text-sm font-medium text-gray-700">링크 (DM 맨 끝에 붙음)</span>
-          <input className={field} value={form.link_url} onChange={(e) => set('link_url', e.target.value)} placeholder="https://urdeal.kr/..." maxLength={500} />
-        </label>
-
-        <label className="block">
           <span className="mb-1 block text-sm font-medium text-gray-700">댓글 공개 답글 (선택)</span>
           <textarea className={`${field} h-20`} value={form.public_reply} onChange={(e) => set('public_reply', e.target.value)} maxLength={1000} />
           <span className="text-xs text-gray-400">한 줄에 하나씩. 여러 줄이면 무작위로 골라 답합니다 — 같은 답글 반복은 인스타가 스팸으로 봅니다. 비우면 답글 안 함.</span>
         </label>
+
+        <label className="block">
+          <span className="mb-1 block text-sm font-medium text-gray-700">이름 (나만 보는 메모)</span>
+          <input className={field} value={form.name} onChange={(e) => set('name', e.target.value)} placeholder="예: 10월 이용권 이벤트" maxLength={60} />
+        </label>
+
+          </div>
+        </Fold>
 
         <label className="flex items-center gap-2 text-sm text-gray-700">
           <input type="checkbox" checked={form.is_active} onChange={(e) => set('is_active', e.target.checked)} /> 이 규칙 사용

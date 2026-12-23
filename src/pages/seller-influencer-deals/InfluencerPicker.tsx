@@ -66,15 +66,14 @@ export default function InfluencerPicker({
 
   return (
     <div>
-      <label className="mb-1 block text-xs font-medium text-gray-700">소개 파트너 찾기</label>
-
       <div className="relative mb-2">
         <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400" />
         <input
           value={q}
           onChange={(e) => setQ(e.target.value)}
-          placeholder="닉네임 · 핸들 · 소개글로 검색"
-          className="w-full rounded-lg border border-gray-300 py-2 pl-9 pr-3 text-sm text-gray-900"
+          aria-label="소개해 줄 사람 찾기"
+          placeholder="이름이나 아이디"
+          className="h-12 w-full rounded-xl border border-gray-200 pl-10 pr-4 text-[15px] text-gray-900 placeholder:text-gray-400"
         />
       </div>
 
@@ -82,25 +81,17 @@ export default function InfluencerPicker({
         {[['', '전체'], ...Object.entries(CAT_LABEL)].map(([k, label]) => (
           <button
             key={k || 'all'} type="button" onClick={() => setCat(k)}
-            className={`rounded-full border px-2.5 py-1 text-xs font-medium ${
-              cat === k ? 'border-gray-900 bg-brand-tint text-brand-text' : 'border-gray-200 bg-white text-gray-700'
+            className={`min-h-[36px] rounded-full px-3 text-[13px] font-medium ${
+              cat === k ? 'bg-brand text-white' : 'bg-gray-100 text-gray-700'
             }`}
           >{label}</button>
         ))}
       </div>
 
       {loading && !loaded ? (
-        <p className="py-6 text-center text-xs text-gray-500">불러오는 중...</p>
+        <p className="py-6 text-center text-[13px] text-gray-500">불러오는 중</p>
       ) : rows.length === 0 ? (
-        <div className="rounded-lg bg-gray-50 px-3 py-5 text-center">
-          <p className="text-xs font-medium text-gray-700">
-            {q || cat ? '조건에 맞는 소개 파트너가 없습니다' : '아직 공개된 소개 파트너가 없습니다'}
-          </p>
-          <p className="mt-1 text-[11px] leading-relaxed text-gray-500">
-            소개 파트너가 본인 프로필을 공개해야 여기에 나타납니다.<br />
-            아는 분이 있다면 유어딜 가입 후 <b>마이 → 소개자 프로필 공개</b>를 안내해 주세요.
-          </p>
-        </div>
+        <p className="py-6 text-center text-[13px] text-gray-500">{q || cat ? '맞는 사람이 없어요' : '아직 프로필을 공개한 사람이 없어요. 아는 분께는 코드를 보내 주세요.'}</p>
       ) : (
         <ul className="max-h-72 space-y-1.5 overflow-y-auto">
           {rows.map((r) => {
@@ -109,8 +100,8 @@ export default function InfluencerPicker({
               <li key={r.user_id}>
                 <button
                   type="button" onClick={() => onPick(r)}
-                  className={`flex w-full items-start gap-2.5 rounded-lg border p-2.5 text-left ${
-                    picked ? 'border-gray-900 bg-gray-50' : 'border-gray-200 bg-white hover:bg-gray-50'
+                  className={`flex w-full items-start gap-3 rounded-xl p-2 text-left ${
+                    picked ? 'bg-brand-tint' : 'hover:bg-gray-50'
                   }`}
                 >
                   {r.profile_image
@@ -118,14 +109,14 @@ export default function InfluencerPicker({
                     : <div className="h-9 w-9 shrink-0 rounded-full bg-gray-100" />}
                   <div className="min-w-0 flex-1">
                     <div className="flex items-center gap-1.5">
-                      <span className="truncate text-sm font-bold text-gray-900">{r.name || r.handle || '소개 파트너'}</span>
-                      {r.handle && <span className="shrink-0 text-[11px] text-gray-400">@{r.handle}</span>}
+                      <span className="truncate text-[15px] font-medium text-gray-900">{r.name || r.handle || '이름 없음'}</span>
+                      {r.handle && <span className="shrink-0 text-[12px] text-gray-500">@{r.handle}</span>}
                       {r.has_deal && (
-                        <span className="shrink-0 rounded bg-tone-ok-bg px-1.5 py-0.5 text-[10px] font-bold text-tone-ok">진행 중</span>
+                        <span className="shrink-0 rounded bg-tone-ok-bg px-1.5 py-0.5 text-[12px] font-medium text-tone-ok">진행 중</span>
                       )}
                     </div>
-                    {r.intro && <p className="truncate text-[11px] text-gray-600">{r.intro}</p>}
-                    <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[10px] text-gray-500">
+                    {r.intro && <p className="truncate text-[13px] text-gray-600">{r.intro}</p>}
+                    <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[12px] text-gray-500">
                       {r.followers > 0 && <span className="font-medium">팔로워 {formatNumber(r.followers)}</span>}
                       {r.categories.slice(0, 3).map((k) => <span key={k}>{CAT_LABEL[k] || k}</span>)}
                       {r.regions.slice(0, 2).map((v) => <span key={v}>{v}</span>)}
@@ -136,7 +127,7 @@ export default function InfluencerPicker({
                           <a
                             key={i} href={c.url} target="_blank" rel="noopener noreferrer nofollow"
                             onClick={(e) => e.stopPropagation()}
-                            className="inline-flex items-center gap-0.5 text-[10px] font-medium text-brand-text hover:underline"
+                            className="inline-flex items-center gap-0.5 text-[12px] font-medium text-brand-text hover:underline"
                           >
                             {KIND_LABEL[c.kind] || c.kind}<ExternalLink className="h-2.5 w-2.5" />
                           </a>

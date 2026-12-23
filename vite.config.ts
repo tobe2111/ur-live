@@ -639,6 +639,9 @@ export default defineConfig({
           if (id.includes('/src/shared/seeding') || (id.includes('/src/components/seeding/') && !id.includes('/SellThisCard'))) return 'app-seeding'
           // 🏠 2026-10-26 같은 함정: 업체 소개 페이지 SEO 헬퍼(`life-biz-seo`)가 규칙 없이 묶음기로 가자 교환권 첫 화면 청크가 25→27 로 쪼개졌다 → 자기 봉투.
           if (id.includes('/src/shared/life-biz-seo')) return 'app-life-biz'
+          // 📂 2026-12-23 [LOADING_ADDITIVE] 같은 함정: 접는 칸(`owner-kit/Fold`, 의존 0)을 인스타 자동 DM 부품(components/seller)이 쓰자 셀러 봉투로 딸려 가
+          //   에이전시 콘솔이 첫 화면에 셀러 봉투를 받았다(app-routes 목록 +16) → 자기 봉투.
+          if (id.includes('/src/pages/owner-kit/Fold')) return 'app-fold'
           if (id.includes('/src/components/seller-layout/')) return 'app-seller-components'
           if (id.includes('/src/components/seller/')) return 'app-seller-components'
           if (id.includes('/src/components/SellerLayout')) return 'app-seller-components'

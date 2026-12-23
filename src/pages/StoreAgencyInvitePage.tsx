@@ -160,7 +160,7 @@ export default function StoreAgencyInvitePage() {
           지금부터 에이전시 직원들이 상품·이용권·주문을 관리해요. 정산 계좌와 사업자 정보는 사장님께 그대로 남고,
           셀러 화면의 <b className="font-semibold text-gray-700 dark:text-gray-200">운영자 관리</b>에서 언제든 끊을 수 있어요.
         </p>
-        <Link to="/seller/operators" className="mt-5 inline-flex h-11 items-center rounded-xl bg-brand px-5 text-[15px] font-semibold text-white">운영자 관리 보기</Link>
+        <Link to="/seller/operators?who=agency" className="mt-5 inline-flex h-11 items-center rounded-xl bg-brand px-5 text-[15px] font-semibold text-white">맡긴 에이전시 보기</Link>
       </div>,
     )
   }

@@ -30,11 +30,11 @@ export default [
     why: '그림자 카드가 왼쪽 여백 없이 화면 끝에 붙어 글자가 잘려 보인다.',
   },
   {
-    name: '[사장님 화면 정리] 이용권만 있는 매장이 빈 상품 목록부터 본다',
+    name: '[사장님 화면 정리] 이용권이 상품 목록에 또 나온다',
     file: 'src/pages/SellerProductsPage.tsx',
-    find: "myKind ?? (myOnline.length === 0 && myVouchers.length > 0 ? 'voucher' : 'product')",
-    replace: "myKind ?? 'product'",
+    find: "const displayList = myOnline",
+    replace: "const displayList = products",
     test: TEST,
-    why: "이용권 2개가 있는데 '등록된 상품이 없습니다' 가 먼저 떠서 사장님이 등록이 안 된 줄 안다.",
+    why: "같은 이용권이 두 화면에 다른 모양으로 있어 어디서 고쳐야 하는지 헷갈린다.",
   },
 ]

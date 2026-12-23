@@ -183,7 +183,7 @@ export default function SellerProductEditPage() {
         }
         
         toast.success(t('common.productUpdated')); clearEditDraft(id)
-        if (done) done(); else navigate('/seller/products')
+        if (done) done(); else navigate(isVoucherCategory(formData.category) ? '/seller/group-buy' : '/seller/products')
       }
     } catch (error: unknown) {
       const error_ = error as { response?: { data?: { error?: string; message?: string }; status?: number } };
@@ -255,7 +255,7 @@ export default function SellerProductEditPage() {
   const preview = priceDisplay({ price: Number(formData.price) || 0, original_price: Number(formData.original_price) || 0 })
 
   return (
-    <SellerLayout title={t('seller.productEdit')}>
+    <SellerLayout title={isVoucherCategory(formData.category) ? t('seller.edit.voucherTitle', { defaultValue: '이용권 고치기' }) : t('seller.productEdit')}>
       <div className="mx-auto max-w-5xl space-y-6">
         {/* 🛡️ 2026-04-22 배치 132: SellerLayout 으로 전환 */}
         <DashboardPageHeader
@@ -301,7 +301,7 @@ export default function SellerProductEditPage() {
           {/* Product Name */}
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-2">
-              {t('seller.productName')} <span className="text-tone-bad">*</span>
+              {isVoucherCategory(formData.category) ? t('seller.mealVoucher.voucherNameLabel') : t('seller.productName')} <span className="text-tone-bad">*</span>
             </label>
             <input
               type="text"
@@ -334,7 +334,7 @@ export default function SellerProductEditPage() {
           {/* Description */}
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-2">
-              {t('seller.productDescription')}
+              {isVoucherCategory(formData.category) ? t('seller.edit.about', { defaultValue: '소개' }) : t('seller.productDescription')}
             </label>
             <textarea
               name="description"
@@ -452,7 +452,7 @@ export default function SellerProductEditPage() {
             />
           </div>}
 
-        </form>{id && isShippingDealProduct({ category: formData.category }) && <div className="mt-6"><Suspense fallback={null}><ShippingDealPanel productId={Number(id)} listPrice={Number(formData.price) || 0} /></Suspense></div>}{id && <DeleteProductLink productId={Number(id)} onDeleted={() => { clearEditDraft(id); if (done) done(); else navigate('/seller/products') }} />}
+        </form>{id && isShippingDealProduct({ category: formData.category }) && <div className="mt-6"><Suspense fallback={null}><ShippingDealPanel productId={Number(id)} listPrice={Number(formData.price) || 0} /></Suspense></div>}{id && <DeleteProductLink productId={Number(id)} onDeleted={() => { clearEditDraft(id); if (done) done(); else navigate(isVoucherCategory(formData.category) ? '/seller/group-buy' : '/seller/products') }} />}
       </div>
     </SellerLayout>
   )
