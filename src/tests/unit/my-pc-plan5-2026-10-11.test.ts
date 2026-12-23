@@ -111,7 +111,8 @@ describe('🎗️ 머리 띠 — 사람과 숫자가 한 줄', () => {
   it('PC 에서만 띠를 그리고, 폰은 종전 숫자 줄 그대로다', () => {
     expect(PAGE).toMatch(/\{isPc \? \(\s*<AccountPcBand/)
     // 🗂️ 2026-11-02 안 1 — 폰 숫자 줄은 `showMe`(에이전시 탭이 아닐 때 — 에이전시 로그인이 없으면 늘 참)로만 가린다.
-    expect(PAGE, '폰에서 숫자 한 줄이 사라졌다').toMatch(/\) : showMe \? \(\s*<MyStats voucher=/)
+    // 🔁 2026-12-23 — 그 줄은 '마이 딜' 구역의 맨 앞(`head`)에 선다. PC 는 띠가 갖고 있어 비운다.
+    expect(PAGE, '폰에서 숫자 줄이 사라졌다').toContain('head={isPc ? undefined : <MyStats voucher=')
   })
 
   it('🔢 숫자는 **같은 부품**이다 — 두 호출부가 같은 prop 을 넘긴다', () => {
@@ -180,7 +181,7 @@ describe('🧾 오른쪽 칸 — 판을 걷고 폰과 같은 목록을 쓴다', 
      * ⇒ 조건으로 감싸는 것 자체를 본다 — 줄머리에서 **조건 없이** 렌더돼야 한다.
      */
     expect(PAGE, 'ShoppingGroup 이 조건으로 감싸였다 — 한쪽 기기가 손님 목록을 통째로 잃는다')
-      .toMatch(/\n {6}\{showMe && <ShoppingGroup counts=\{counts\} \/>\}/)
+      .toMatch(/\n {6}\{showMe && <ShoppingGroup counts=\{counts\} head=/)
     // 🗂️ 2026-11-02 안 1 — 허용되는 조건은 `showMe` 하나다. 그리고 `showMe` 는 PC·비에이전시에서 **늘 참**이어야 한다
     //   (`tabbed` 가 `!isPc && 에이전시 로그인` 일 때만 참) — 그래서 위 결함("한쪽 기기가 목록을 잃는다")은 여전히 막힌다.
     expect(PAGE).toContain('const tabbed = !isPc && agencyPresence.on')

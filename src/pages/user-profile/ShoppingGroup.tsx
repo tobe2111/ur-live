@@ -7,6 +7,7 @@
  *      (사람 지칭 '셀러' 제거 — 가게 맥락은 허용).
  *   데이터/라우트/카운트 로직 불변, 표시 그룹핑·라벨만 변경.
  */
+import type { ReactNode } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useTranslation } from '@/lib/i18n-lite'
 import type { LucideIcon } from 'lucide-react'
@@ -36,7 +37,8 @@ type Item = { Icon: LucideIcon; label: string; sub?: string; count?: number | nu
  *   탭이 그대로 갖는다. 같은 구역 안에서 제목 아래 숫자 줄·그 아래 메뉴 줄이 겹쳐 '내가 산 것' 이
  *   제목 층 둘로 읽혔다. 되살리지 말 것 — 같은 화면에 이용권 숫자가 두 줄 선다.
  */
-export default function ShoppingGroup({ counts }: { counts: MyCounts }) {
+/** `head` — 폰에서 목록 맨 앞에 서는 줄(내 딜 · 내 이용권 — `MyStats`). PC 는 그 숫자를 머리 띠가 갖고 있어 비운다. */
+export default function ShoppingGroup({ counts, head }: { counts: MyCounts; head?: ReactNode }) {
   const { t } = useTranslation()
   const navigate = useNavigate()
 
@@ -59,7 +61,7 @@ export default function ShoppingGroup({ counts }: { counts: MyCounts }) {
     //   0 을 적고, 숫자가 없는 '내 이용권'·'쿠폰함' 은 아무것도 안 적어 한 목록이 두 규칙으로 그려졌다.
     //   0 은 들어가 보면 아는 정보라 줄마다 적을 값이 아니다. 조회 실패(null)도 그대로 안 그린다.
     // 🧹 2026-11-02 대표 *"중복도 있고"* · *"확실히 길어지긴 하네 마이 페이지가"* — '내 이용권'·'쿠폰함' 줄을 뺐다.
-    //   맨 위 숫자 줄(`MyStats`)의 '이용권'·'쿠폰' 이 같은 곳(/my-vouchers · /my-coupons)으로 간다.
+    //   이 목록 맨 앞의 숫자 줄(`MyStats` — `head`)이 같은 곳(/my-vouchers · /my-coupons)으로 간다.
     { Icon: GiftBoxIcon, label: t('shopping.gifticon', { defaultValue: '내 교환권' }), count: counts.gifticon || undefined, path: '/my-gifticons' },
     { Icon: StayLineIcon, label: t('shopping.myStays', { defaultValue: '내 숙소 예약' }), path: '/my-stays' },
     // 🏠 2026-10-31 대표 *"견적을 낸 걸 마이페이지나 어디서 봐야하지 않을까?"* — 생활 견적 요청·받은 견적·공유 링크.
@@ -90,6 +92,7 @@ export default function ShoppingGroup({ counts }: { counts: MyCounts }) {
         {t('shopping.sectionTitle', { defaultValue: '마이 딜' })}
       </SectionTitle>
       <div>
+        {head}
         {items.map((item) => (
           <ListRow
             key={item.path}

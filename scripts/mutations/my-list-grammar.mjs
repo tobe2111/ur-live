@@ -25,7 +25,7 @@ export default [
   {
     name: '🔵 오른쪽 값이 다시 제목 아래 설명 줄이 된다',
     file: 'src/pages/user-profile/list-grammar.tsx',
-    find: '        <span className="min-w-0 text-[13px] text-gray-500 dark:text-gray-400 truncate">{hint}</span>',
+    find: "        <span className={`min-w-0 text-[13px] truncate ${accent ? 'font-medium text-brand-text' : 'text-gray-500 dark:text-gray-400'}`}>{hint}</span>",
     replace: '        <span className="block text-[13px] text-gray-500 dark:text-gray-400">{hint}</span>',
     test: TEST,
     why: '설명이 줄 아래로 내려가면 행이 두 줄이 되고, 그게 정확히 09-28 이전 문법이다.',

@@ -5,8 +5,8 @@ export default [
   {
     name: "🧹 마이 넷: 걷은 이용권 현황 바가 '내가 산 것' 에 돌아온다",
     file: 'src/pages/user-profile/ShoppingGroup.tsx',
-    find: '      <div>\n        {items.map((item) => (',
-    replace: '      <OrderStatusBar />\n      <div>\n        {items.map((item) => (',
+    find: '      <div>\n        {head}\n',
+    replace: '      <OrderStatusBar />\n      <div>\n        {head}\n',
     test: TEST,
     why: "맨 위 숫자 줄이 `이용권 N` 을 이미 말한다 — 같은 구역에 이용권 숫자가 두 줄 선다(2026-10-19 걷음).",
   },

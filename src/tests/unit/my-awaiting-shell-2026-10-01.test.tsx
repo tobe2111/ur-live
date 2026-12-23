@@ -126,20 +126,19 @@ describe('④ 껍데기 높이를 예약값으로 적지 않는다', () => {
   })
 })
 
-describe('⑤ 맨 아래 줄은 좌석으로 갈린다', () => {
+describe('⑤ 할 일 자리는 기다리는 동안 비어 있다', () => {
   /**
-   * 🩸 실측이 잡은 것: 껍데기가 늘 '주문 확인' 버튼(60px)을 그렸더니, 좌석에 앉은 사람은 도착
-   *   순간 그 60px 이 사라지며 손님 줄이 위로 당겨졌다 — **빈 칸 예약으로 이미 0 이던 재방문까지
-   *   나빠졌다**(−60px). 좌석은 토큰에서 **동기로** 읽히므로 첫 프레임에 가를 수 있다.
+   * 🔁 2026-12-23 — 좌석 없는 사람에게 뜨던 '주문 확인' 카드(60px)를 없앴다. 종전엔 그 카드 때문에
+   *   껍데기가 좌석을 미리 가려야 했다(틀리면 도착 순간 60px 이 움직였다). 이제 둘 다 아무것도 안 그린다.
    */
-  it('🔴 awaiting 이면 좌석 토큰으로 가른다', () => {
-    expect(SECTION).toContain('{(awaiting ? seatId != null : seated) ? (')
+  it('🔴 좌석에 앉은 가게가 있을 때만 그린다 — 껍데기·좌석 없음은 0px', () => {
+    expect(SECTION).toMatch(/\{seated && \(\s*<>\s*<PendingOrders /)
+    expect(SECTION, '떠 있는 주문 확인 카드가 돌아왔다').not.toMatch(/주문 확인/)
   })
 
-  it('좌석이 있으면 껍데기는 그 자리를 비운다 (`PendingOrders` 는 아직 그릴 것이 없다)', () => {
-    const i = SECTION.indexOf('{(awaiting ? seatId != null : seated) ? (')
-    const body = SECTION.slice(i, i + 200)
-    expect(body).toContain('awaiting ? null : (')
+  it('기다리는 건수는 주문 줄이 말한다 — 좌석이 없으면 요약 값으로', () => {
+    expect(SECTION).toContain('const waiting = seated ? work.orders.length : store?.pending ?? 0')
+    expect(SECTION).toContain('accent={waiting > 0}')
   })
 })
 

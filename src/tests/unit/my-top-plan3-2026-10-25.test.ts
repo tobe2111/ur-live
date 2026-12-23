@@ -21,26 +21,25 @@ const PAGE = read('src/pages/UserProfilePage.tsx')
 const phone = STATS.slice(STATS.indexOf('const rowCls ='))
 
 describe('마이 위쪽 안 3', () => {
-  it('① 폰 위쪽은 목록 판 하나 — 내 딜 · 이용권 · 쿠폰이 같은 판 안에 순서대로', () => {
+  // 🔁 2026-12-23 재조준 — 이 줄들은 화면 맨 위 판이 아니라 '마이 딜' 목록의 맨 앞에 선다(산 것이 '내 가게' 위아래로 갈리지 않게).
+  it('① 폰은 목록 줄 — 내 딜 · 내 이용권 · 쿠폰이 순서대로, 옆 줄과 같은 문법으로', () => {
     expect(phone.length, '폰 경로를 못 찾았다 — 이 검사가 헛돌고 있다').toBeGreaterThan(800)
-    const plate = phone.indexOf('rounded-2xl bg-surface shadow-lift')
-    const d = phone.indexOf("row('내 딜'"), v = phone.indexOf("row('이용권'"), c = phone.indexOf("row('쿠폰'")
-    expect(plate, '목록 판이 없다').toBeGreaterThan(-1)
-    expect(d > plate && v > d && c > v, '세 줄이 판 안에 순서대로 있지 않다').toBe(true)
+    const d = phone.indexOf("'내 딜'"), v = phone.indexOf("'내 이용권'"), c = phone.indexOf("'쿠폰'")
+    expect(d > -1 && v > d && c > v, '세 줄이 순서대로 있지 않다').toBe(true)
+    expect(phone, '줄 모양을 손으로 적었다 — 옆 줄과 갈린다').toContain('ROW_SHELL_CLS')
     expect(phone, '폰이 다시 세 칸 숫자 줄로 돌아갔다').not.toContain('{cells}')
   })
 
   it('② 곧 쓸 이용권 카드는 위쪽에 없다 (대표가 뺐다)', () => {
     expect(STATS).not.toMatch(/곧 쓸 이용권/)
-    const top = PAGE.slice(PAGE.indexOf('<MyStats '), PAGE.indexOf("<div className={sellerSeats.stores.length > 0 ? 'ur-account-cols"))
-    expect(top.length, '위쪽 구역을 못 찾았다').toBeGreaterThan(10)
-    expect(top, '위쪽에 곧 쓸 이용권이 들어왔다').not.toMatch(/곧 쓸|UpcomingVoucher|NextVoucher/)
+    expect(PAGE.length).toBeGreaterThan(5000)
+    expect(PAGE, '폰에 곧 쓸 이용권이 들어왔다').not.toMatch(/곧 쓸|UpcomingVoucher|NextVoucher/)
   })
 
   it('③ 줄의 값에는 단위가 붙는다', () => {
-    expect(phone).toContain("row('내 딜', DEAL_PATH, balance, '딜')")
-    expect(phone).toContain("row('이용권', '/my-vouchers', voucher, '장')")
-    expect(phone).toContain("row('쿠폰', '/my-coupons', coupon, '장')")
+    expect(phone).toContain("row(WalletIcon, '내 딜', DEAL_PATH, balance, '딜')")
+    expect(phone).toContain("row(TicketStubIcon, '내 이용권', '/my-vouchers', voucher, '장')")
+    expect(phone).toContain("row(CouponIcon, '쿠폰', '/my-coupons', coupon, '장')")
     expect(phone).toMatch(/\{unit\}/)
   })
 
@@ -48,12 +47,11 @@ describe('마이 위쪽 안 3', () => {
   it('④ 위쪽 판에 환급 줄이 없다 (대표 2026-11-02)', () => {
     expect(phone, '환급 줄이 다시 생겼다').not.toMatch(/충전 딜|setRefundOpen/)
     // 2026-12-21: 쿠폰 줄은 쇼핑이 숨겨진 동안 감춘다(`COUPON_ENTRY_VISIBLE &&`) — 줄 자체는 셋 그대로다.
-    expect((phone.match(/\{(?:COUPON_ENTRY_VISIBLE && )?row\('/g) ?? []).length, '위쪽 판의 줄이 세 개가 아니다').toBe(3)
+    expect((phone.match(/\{(?:COUPON_ENTRY_VISIBLE && )?row\(/g) ?? []).length, '위쪽 판의 줄이 세 개가 아니다').toBe(3)
   })
 
-  it('⑤ 손님 쪽 판은 이 하나뿐이다 (예외가 번지지 않는다)', () => {
-    expect((STATS.match(/shadow-lift/g) ?? []).length, 'MyStats 안의 판이 하나가 아니다').toBe(1)
-    for (const f of ['ShoppingGroup', 'SettingsGroup', 'RoleCtaGrid']) {
+  it('⑤ 손님 쪽에는 떠 있는 판이 없다 (2026-12-23 — 예외였던 위쪽 판도 목록 줄이 됐다)', () => {
+    for (const f of ['MyStats', 'ShoppingGroup', 'SettingsGroup', 'RoleCtaGrid']) {
       expect(read(`src/pages/user-profile/${f}.tsx`), `${f} 에 판이 생겼다`).not.toMatch(/shadow-lift/)
     }
   })

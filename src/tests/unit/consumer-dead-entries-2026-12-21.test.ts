@@ -30,7 +30,7 @@ describe('꺼진 기능의 입구 (2026-12-21)', () => {
     expect(R('components/main/DesktopTopNav.tsx')).toMatch(/\(CART_ENTRY_VISIBLE \|\| cartCount > 0\) && \(\s*\n\s*<button\s*\n\s*data-cart-icon/)
     const stats = R('pages/user-profile/MyStats.tsx')
     expect(stats).toContain('{COUPON_ENTRY_VISIBLE && <Cell compact={inline} label="쿠폰"')
-    expect(stats).toContain("{COUPON_ENTRY_VISIBLE && row('쿠폰'")
+    expect(stats).toContain("{COUPON_ENTRY_VISIBLE && row(CouponIcon, '쿠폰'")
     expect(R('pages/user-profile/ShoppingGroup.tsx')).toMatch(/LIFE_REQUESTS_ENTRY_VISIBLE \? \[\{ Icon: HomeServiceLineIcon/)
   })
 })

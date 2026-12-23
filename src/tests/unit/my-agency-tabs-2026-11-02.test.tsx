@@ -51,8 +51,7 @@ describe('② 기본은 에이전시', () => {
 
 describe('③ 탭마다 그 역할 것만', () => {
   it('손님 것은 showMe 로', () => {
-    expect(PAGE).toMatch(/showMe \? \(\s*<MyStats /)
-    expect(PAGE).toContain('{showMe && <ShoppingGroup counts={counts} />}')
+    expect(PAGE).toContain('{showMe && <ShoppingGroup counts={counts} head={isPc ? undefined : <MyStats ') // 🔁 2026-12-23 숫자 줄은 이 구역 안
     expect(PAGE).toContain('{showMe && <RoleCtaGrid hasStore={sellerSeats.stores.length > 0} />}')
     expect(PAGE).toContain('{showMe && <RewardAdCard />}')
     expect(PAGE).toContain('{pcSplit || !showMe ? null : settingsBlock}')
