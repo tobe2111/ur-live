@@ -18,7 +18,7 @@
  *   사전 응모·판매가 끝났어요는 창을 열지 않는다(종전 동작 그대로).
  */
 import { useFcfsDetail } from '@/features/group-buy/useFcfsDetail'
-import { useEffect, useState } from 'react'
+import { useEffect, useState, type ReactNode } from 'react'
 import { formatNumber } from '@/utils/format'
 import { Z } from '@/constants/z-index'
 import { FieldCard, FieldRow } from '@/components/ticket/FieldCard'
@@ -43,7 +43,7 @@ export default function DealBottomBar({
   isJoinable, isPrelaunch, buyable, joining,
   quantity, total, setQuantity, maxQty, maxPerPerson, unitPrice, refPrice, discountPct, minReviewLevel,
   dealPlan, dealUse, setDealUse, canPayWithDeal, dealBalance,
-  productId, onJoin, isOwner = false, onManage, summary,
+  productId, onJoin, isOwner = false, onManage, summary, notice,
 }: {
   isJoinable: boolean
   isPrelaunch: boolean
@@ -71,6 +71,8 @@ export default function DealBottomBar({
   onManage?: () => void
   /** 🧾 2026-11-02 결제창 안 A — 창 맨 위 '무엇을 사는가' 한 줄(사진·매장·이름). 없으면 그 줄을 안 그린다. */
   summary?: { name?: string | null; store?: string | null; image?: string | null }
+  /** 💬 결제하다 돌아온 손님에게 하는 말. 바 맨 위에 선다. */
+  notice?: ReactNode
 }) {
   const [open, setOpen] = useState(false)
   // 🧾 닫을 때 내려가는 길 — 배경을 눌러 닫을 때만. 판매가 끝났어요로 바뀌면(아래 effect) 종전처럼 바로 닫는다.
@@ -103,6 +105,7 @@ export default function DealBottomBar({
     <>
     {/* 📱 모바일 전용 하단 바 — PC 는 우측 sticky `DealPurchaseBox`. z 10002 = BottomNav(9999) 위. */}
     <BuyBarFrame>
+        {notice}
         {/* 🗺️ 레벨 전용 배지(서버 게이트의 UX 안내)는 그 자체가 정보라 남긴다 — 값이 있을 때만. */}
         {minReviewLevel && minReviewLevel > 1 ? (
           <div className="mb-2 text-[12px] font-medium whitespace-nowrap" style={{ color: 'var(--gbd-ink)' }}>동네 리뷰어 Lv.{minReviewLevel} 전용</div>

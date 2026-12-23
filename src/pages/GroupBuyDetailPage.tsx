@@ -50,6 +50,7 @@ import { readCache } from '@/hooks/queries/localCache'
 import { pickSeedDetail } from './group-buy/seed-detail'
 import FcfsApplyBlock from '@/features/group-buy/FcfsApplyBlock'
 // 🖥️ 2026-07-19 (대표 승인 — 그루폰식 상세): PC 우측 sticky 구매 박스 + 섹션 추출(파일크기 래칫).
+import PayFailNotice, { usePayFail } from '@/components/payments/PayFailNotice'
 import DealPurchaseBox from './group-buy/DealPurchaseBox'
 import DealMenuList, { type DealMenuItem } from './group-buy/DealMenuList'
 import StoreLocation from './group-buy/StoreLocation'
@@ -161,23 +162,7 @@ export default function GroupBuyDetailPage() {
   //   저장이 사라지면 소개 귀속이 통째로 깨지므로 배너를 되살리든 말든 건드리지 말 것.
   useEffect(() => { storeAffiliateRef(searchParams.get('aff') || searchParams.get('ref')) }, [searchParams])
 
-  // 🛡️ 2026-06-11 (플로우 감사 갭#5): 토스 실패 복귀(?fail=1) 무안내였음 — failUrl 만 만들고
-  //   읽는 코드가 없어 유저가 결제 성패를 모름. 1회 toast + URL 정리(새로고침 중복 방지).
-  useEffect(() => {
-    if (searchParams.get('fail') !== '1') return
-    const rawMsg = searchParams.get('message') || ''
-    const code = searchParams.get('code') || ''
-    const safeMsg = rawMsg.slice(0, 120)
-    toast.error(safeMsg
-      ? t('pass.toast.payFailedWithMsg', { defaultValue: '결제가 완료되지 않았어요 — {{msg}}{{code}}', msg: safeMsg, code: code ? ` (${code})` : '' })
-      : t('pass.toast.payFailed', { defaultValue: '결제가 완료되지 않았어요. 다시 시도해주세요.' }))
-    try {
-      const u = new URL(window.location.href)
-      ;['fail', 'code', 'message', 'orderId'].forEach(k => u.searchParams.delete(k))
-      window.history.replaceState({}, '', u.pathname + (u.search || ''))
-    } catch { /* */ }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [])
+  const payFailed = usePayFail() // 💬 결제하다 돌아온 이유(2026-12-23, 종전 토스트)
   const qc = useQueryClient()
   // 🧭 2026-06-22 (전수조사): 첫 paint 시드 — 홈 카드 prefetch(RQ) / SSR inject / localCache 를 즉시 소비.
   //   시드가 있으면 skeleton 을 건너뛰고 바로 content (axios fetch 는 freshness 보정으로 background 수행).
@@ -825,6 +810,7 @@ export default function GroupBuyDetailPage() {
 
       {/* 🖥️ 우측 sticky 구매 박스 — PC 전용(모바일은 하단 고정 구매바). 상태/핸들러 공유(controlled). */}
       <aside className="hidden lg:block lg:sticky lg:top-[116px] lg:self-start lg:pb-10">
+        <PayFailNotice {...payFailed} className="mb-5" />
         <DealPurchaseBox
           name={detail.name}
           discountPct={displayDiscountPct}
@@ -853,6 +839,7 @@ export default function GroupBuyDetailPage() {
       {/* 🧺 2026-09-15: 하단 결제 바를 `DealBottomBar` 로 분리했다(로직 불변) — 이 파일이 동결선에
           붙어 있어 장바구니 '담기' 한 줄을 넣을 자리가 없었다. 규칙의 처방은 깎기가 아니라 분리다. */}
       <DealBottomBar
+        notice={<PayFailNotice {...payFailed} className="mb-3" />}
         isJoinable={isJoinable} isPrelaunch={isPrelaunch} buyable={buyable} joining={joining}
         quantity={quantity} total={total} setQuantity={setQuantity} maxQty={maxQty} maxPerPerson={detail.max_per_person}
         unitPrice={unitPrice} refPrice={refPrice} discountPct={displayDiscountPct}

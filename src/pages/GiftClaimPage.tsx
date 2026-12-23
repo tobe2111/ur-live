@@ -12,7 +12,7 @@
  */
 import { useEffect, useState } from 'react'
 import { GiftBoxIcon, OkIcon, BadIcon, PinIcon, MessageIcon } from '@/components/icons/urdeal-icons'
-import { useParams, useNavigate } from 'react-router-dom'
+import { Link, useParams } from 'react-router-dom'
 import { useTranslation, Trans } from '@/lib/i18n-lite'
 import BrandLoader from '@/components/brand/BrandLoader'
 import Udal from '@/components/mascot/Udal'
@@ -41,7 +41,6 @@ interface GiftInfo {
 export default function GiftClaimPage() {
   const { t, i18n } = useTranslation()
   const { token } = useParams<{ token: string }>()
-  const navigate = useNavigate()
   const [gift, setGift] = useState<GiftInfo | null>(null)
   const [loading, setLoading] = useState(true)
   const [submitting, setSubmitting] = useState(false)
@@ -100,9 +99,7 @@ export default function GiftClaimPage() {
           <BadIcon className="w-12 h-12 text-gray-300 dark:text-gray-600 mx-auto mb-5" />
           <h1 className="text-[16px] font-semibold text-gray-900 dark:text-white mb-2">{t('giftClaim.notFoundTitle')}</h1>
           <p className="text-[15px] text-gray-500 dark:text-gray-400 mb-8">{t('giftClaim.notFoundDesc')}</p>
-          <button onClick={() => navigate('/')} className="px-6 py-3 bg-brand text-white rounded-full text-[15px] font-bold">
-            {t('common.back')}
-          </button>
+          <Link to="/" className="inline-flex h-12 items-center justify-center rounded-xl bg-brand px-6 text-[15px] font-medium text-white active:opacity-90">이용권 둘러보기</Link>
         </div>
       </div>
     )

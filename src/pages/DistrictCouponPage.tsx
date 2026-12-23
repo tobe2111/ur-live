@@ -8,7 +8,7 @@
  */
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { PinIcon, ReceiptIcon, StoreIcon, WalletIcon } from '@/components/icons/urdeal-icons'
-import { useNavigate, useParams } from 'react-router-dom'
+import { Link, useNavigate, useParams } from 'react-router-dom'
 import api from '@/lib/api'
 import { toast } from '@/hooks/useToast'
 import SEO from '@/components/SEO'
@@ -277,7 +277,10 @@ export default function DistrictCouponPage() {
           </>
         )}
         {!isMy && !campaign && (
-          <div className="py-16 text-center text-[15px] font-bold text-gray-500 dark:text-gray-400">캠페인을 찾을 수 없습니다</div>
+          <div className="py-16 text-center">
+            <p className="text-[16px] font-semibold text-gray-900 dark:text-white">쿠폰 행사를 찾을 수 없어요</p>
+            <Link to="/" className="mt-5 inline-flex h-12 items-center justify-center rounded-xl bg-brand px-6 text-[15px] font-medium text-white active:opacity-90">이용권 둘러보기</Link>
+          </div>
         )}
 
         {/* 내 쿠폰/영수증 (my 뷰 + 랜딩 하단 공용) */}
