@@ -33,11 +33,11 @@ import { useAgentHandoff } from './useAgentHandoff'
 import RollingNumber from '@/components/ui/RollingNumber' // 🎬 2026-11-02 수량이 굴러가며 바뀐다
 import './pay-spin-css' // 🎬 2026-11-02 시안 6차 결제 처리 중 도는 원 — 모바일 바·PC 상자가 같은 CSS 를 한 번만 싣게(같은 청크)
 import { cfImage, cfImageOnError } from '@/utils/cf-image'
+import { PAY_CTA_CLS, payCtaLabel } from '@/shared/pay-cta'
 // 🧾 2026-11-02 결제창 안 A(대표 "다 해주고") — 창이 올라오고(공용 `.ur-sheet-in`/`.ur-sheet-out`, index.css) 줄이 차례로 들어온다 · 아낀 금액 칩은 수량이 바뀔 때 톡.
 const injectMotionCss = (id: string, css: string) => { if (typeof document !== 'undefined' && !document.getElementById(id)) document.head.appendChild(Object.assign(document.createElement('style'), { id, textContent: css })) } // 움직임 CSS 를 이 부품이 불러올 때 한 번 꽂는다 — 공유 모듈로 빼면 묶음기가 화면마다 청크를 하나 더 만든다(2026-11-02 실측)
 injectMotionCss('ur-m-buysheet', `@keyframes ur-buy-row { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }@keyframes ur-buy-pop { 0% { transform: scale(.7); } 60% { transform: scale(1.12); } 100% { transform: none; } }.ur-buy-row { animation: ur-buy-row .3s cubic-bezier(.2,1,.3,1) backwards; animation-delay: calc(80ms + var(--i, 0) * 45ms); }.ur-buy-save { animation: ur-buy-pop .4s cubic-bezier(.3,1.3,.5,1) backwards; }@media (prefers-reduced-motion: reduce){.ur-buy-row,.ur-buy-save{animation:none!important}}`)
 
-const arrow = <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
 
 export default function DealBottomBar({
   isJoinable, isPrelaunch, buyable, joining,
@@ -91,7 +91,7 @@ export default function DealBottomBar({
   // 🎭 2026-10-12 (대표 "데모인 것을 티내지마"): 데모만 '결제하기'·'결제 불가' 를 쓰던 분기 제거 —
   //   라벨만 보고 데모를 판별할 수 있었다. 사유·대체 보호는 `DealPurchaseBox` 머리말에 적었다.
   const verb = '구매하기'
-  const payLabel = allDeal ? `${formatNumber(total)}딜로 결제하기` : `${formatNumber(total)}원 ${verb}`
+  const payLabel = allDeal ? `${formatNumber(total)}딜로 결제하기` : payCtaLabel(total) // 창의 마지막 버튼은 '결제하기'. 바의 '구매하기'(verb)와 같은 말이면 한 단계가 더 남은 것처럼 읽힌다(2026-12-23)
   // 🎯 2026-10-27 (대표 "구매하기 보다 응모하기 … 결제하기 눌렀더니 당첨자만 구매할 수 있다고 뜨고 있어"):
   //   추첨 상품이면 당첨자가 아닌 손님에게 결제 창 대신 **응모**를 한다. 상태는 응모 칸과 공유.
   const fcfs = useFcfsDetail(productId)
@@ -184,10 +184,9 @@ export default function DealBottomBar({
             onClick={() => onJoin()}
             disabled={!isJoinable || joining}
             aria-label={isJoinable ? payLabel : '판매가 끝났어요'}
-            className="w-full h-[52px] border-0 rounded-xl text-[16px] font-semibold flex items-center justify-center gap-2"
-            style={{ background: buyable ? 'var(--gbd-cta-bg)' : 'var(--gbd-sub2)', color: 'var(--gbd-cta-fg)', cursor: buyable ? 'pointer' : 'default' }}
+            className={`w-full ${PAY_CTA_CLS}`}
           >
-            {joining ? <span className="ur-pay-busy"><span className="ur-pay-spin" aria-hidden="true" />처리 중…</span> : <>{payLabel}{arrow}</>}
+            {joining ? <span className="ur-pay-busy"><span className="ur-pay-spin" aria-hidden="true" />처리 중…</span> : payLabel}
           </button>
           {/* 대체물 — 위 고르는 칸이 [전부 딜로] 를 이미 내면 같은 뜻의 버튼을 또 내지 않는다(칸이 안 뜰 때만). */}
           <DealPayButton show={canPayWithDeal && !isPrelaunch && isJoinable && !dealPlan?.can_pay_all_with_deal} joining={joining} dealBalance={dealBalance} onPay={() => onJoin(true)} />

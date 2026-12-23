@@ -4,6 +4,7 @@ import { getTossPayments } from '@/lib/toss-preload'
 import { generateOrderId } from '@/utils/orderIdGenerator'
 import { isFeatureBlocked } from '@/lib/in-app-warning'
 import InAppFeatureBlockedModal from '@/components/InAppFeatureBlockedModal'
+import { PAY_CTA_CLS, payCtaLabel } from '@/shared/pay-cta'
 
 interface TossPaymentWidgetProps {
   userId: string
@@ -307,13 +308,7 @@ export function TossPaymentWidget({
       <button
         onClick={handlePayment}
         disabled={loadingState !== 'ready' || isProcessing}
-        className={`
-          w-full py-4 rounded-lg font-semibold text-white text-[16px] transition-all
-          ${(loadingState !== 'ready' || isProcessing)
-            ? 'bg-gray-300 cursor-not-allowed'
-            : 'bg-brand hover:bg-brand-dark active:bg-brand-dark'
-          }
-        `}
+        className={`w-full ${PAY_CTA_CLS}`} // 💳 2026-12-23 결제 버튼 한 벌(shared/pay-cta)
       >
         {loadingState === 'loading' && (
           <span className="flex items-center justify-center gap-2">
@@ -324,7 +319,7 @@ export function TossPaymentWidget({
         {/* 🧾 2026-09-01: 이 버튼은 error 상태에서 **비활성**이다 — 행동을 약속하는 말을 쓰면 안 된다.
             ('새로고침 필요' 는 지시였는데 누를 수가 없었다. 실제 재시도는 아래 '페이지 새로고침'.) */}
         {loadingState === 'error' && t('payment.errors.systemError', { defaultValue: '지금은 결제할 수 없어요' })}
-        {loadingState === 'ready' && !isProcessing && '결제하기'}
+        {loadingState === 'ready' && !isProcessing && payCtaLabel(totalAmount)}
         {loadingState === 'ready' && isProcessing && (
           <span className="flex items-center justify-center gap-2">
             <span className="animate-spin rounded-full h-5 w-5 border-b-2 border-white"></span>

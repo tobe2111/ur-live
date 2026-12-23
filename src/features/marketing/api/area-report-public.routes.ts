@@ -53,9 +53,14 @@ app.get('/', publicCache(300), async (c) => {
   c.header('Cache-Control', 'public, max-age=60')
   c.header('CDN-Cache-Control', 'public, max-age=900')
 
-  const { regions, tokens } = groupOpeningRegions((await DB.prepare(
+  // 🩹 2026-12-23: 조회 실패를 '0곳' 으로 답하지 않는다. 라이브에서 서울·부산이 잠깐 0곳으로 나왔고(자료는 121·36 그대로),
+  //   그 답이 엣지에 15분 남는다. 실패는 503 + no-store 로 말하면 화면은 다시 받는다.
+  const failed = () => c.json({ success: false, error: '잠시 뒤 다시 시도해 주세요' }, 503, { 'Cache-Control': 'no-store', 'CDN-Cache-Control': 'no-store' })
+  const regionRows = (await DB.prepare(
     `SELECT ${SIDO_SQL} AS k, COUNT(*) AS n FROM store_prospects WHERE ${base} GROUP BY k ORDER BY n DESC LIMIT 60`)
-    .bind(cut90).all<{ k: string; n: number }>().catch(() => null))?.results || [])
+    .bind(cut90).all<{ k: string; n: number }>().catch(() => null))?.results
+  if (!regionRows) return failed()
+  const { regions, tokens } = groupOpeningRegions(regionRows)
   const collect = openingsCollectState((await DB.prepare("SELECT value FROM platform_settings WHERE key = 'ads_openings_stats'")
     .first<{ value: string }>().catch(() => null))?.value)
   if (!region) return c.json({ success: true, regions, collect })
@@ -66,10 +71,11 @@ app.get('/', publicCache(300), async (c) => {
   const bind = [cut90, ...(names.length ? names : [region])]
   const byCategory = (await DB.prepare(
     `SELECT category AS k, COUNT(*) AS opened_90d FROM store_prospects WHERE ${where} GROUP BY category ORDER BY opened_90d DESC`)
-    .bind(...bind).all<{ k: string; opened_90d: number }>().catch(() => null))?.results || []
+    .bind(...bind).all<{ k: string; opened_90d: number }>().catch(() => null))?.results
   const recent = (await DB.prepare(
     `SELECT biz_name, category, uptae, addr_road, apv_perm_ymd FROM store_prospects WHERE ${where} ORDER BY apv_perm_ymd DESC, id DESC LIMIT 10`)
-    .bind(...bind).all<Record<string, unknown>>().catch(() => null))?.results || []
+    .bind(...bind).all<Record<string, unknown>>().catch(() => null))?.results
+  if (!byCategory || !recent) return failed()
   const opened_90d = byCategory.reduce((n, r) => n + Number(r.opened_90d || 0), 0)
   return c.json({ success: true, region, totals: { opened_90d }, byCategory, recent, regions, collect })
 })
