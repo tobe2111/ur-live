@@ -357,7 +357,7 @@ export default function SellerProductEditPage() {
               그래서 뷰티/숙박/기타 이용권은 1인당 한도를 처음부터 끝까지 설정할 수 없었다.
               (서버는 원래 카테고리를 안 가린다 — 막고 있던 건 이 화면뿐이었다.) */}
           {isVoucherCategory(formData.category) && (
-            <Fold title={t('seller.edit.foldStore', { defaultValue: '매장 · 이용 조건' })} className="border-t border-rule">
+            <Fold title={t('seller.edit.foldStore', { defaultValue: '가게 · 이용 조건' })} className="border-t border-rule">
               <VoucherFields formData={formData} onChange={handleChange} />
               {/* 💰 2026-09-05: 등록 화면에만 있던 소개비 레버를 관리 화면에도. */}
               <PromoRateField promoPct={formData.promo_pct} price={Number(formData.price) || 0} category={formData.category}

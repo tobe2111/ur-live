@@ -32,7 +32,7 @@ export default function AgencyMoneyPath({ balance: b, payDay, sent }: { balance:
                 </span>
               </span>
               <span className={`mt-2 block text-[13px] font-medium ${on ? 'text-gray-900 dark:text-white' : 'text-gray-500 dark:text-gray-400'}`}>{s.name}</span>
-              {s.amount !== null && <span className={`block truncate text-[13px] tabular-nums ${on ? 'font-bold text-gray-900 dark:text-white' : 'text-gray-500 dark:text-gray-400'}`}>{formatNumber(s.amount)}원</span>}
+              {s.amount !== null && <span className={`block truncate text-[13px] tabular-nums ${on ? 'font-medium text-gray-900 dark:text-white' : 'text-gray-500 dark:text-gray-400'}`}>{formatNumber(s.amount)}원</span>}
               {s.sub && <span className="block text-[12px] text-gray-500 dark:text-gray-400">{s.sub}</span>}
             </li>
           )
