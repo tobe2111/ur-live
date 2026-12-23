@@ -339,7 +339,8 @@ describe('🔟 10차 (2026-11-02 대표 "모두 다 해줘")', () => {
   })
   it('③ 숙소 달력 — 사이 날짜는 순서대로 칠해지고 끝 날짜·N박이 튄다', () => {
     const s = R('src/pages/stay-detail/StayDateGuestPicker.tsx')
-    expect(s).toContain("inRange ? 'bg-gray-100 dark:bg-white/[0.08] text-gray-900 dark:text-white ur-range-in'")
+    expect(s).toContain('bg-brand-tint ur-range-band') // 2026-12-23: 칸마다 칠하던 것 → 이어서 그려지는 띠
+    expect(s).toContain('animation-delay: calc(var(--rd, 0) * 70ms)')
     expect(s).toContain("'--rd': rd")
     expect(s).toContain('<b key={nights} className="ur-nights-pop')
   })
