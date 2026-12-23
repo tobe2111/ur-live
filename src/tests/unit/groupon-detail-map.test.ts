@@ -145,7 +145,8 @@ describe('/map — 지도 위 컨트롤이 왼쪽 리스트 상단으로 (PC)', 
   it('/map 에서는 헤더의 딜 카테고리를 숨긴다 (좌측 패널과 두 벌 금지)', () => {
     const s = code('src/components/main/DesktopTopNav.tsx')
     expect(s).toMatch(/const hideDealCats = location\.pathname === '\/map'/)
-    expect(s).toMatch(/\{!hideDealCats && DEAL_CATS\.map/)
+    expect(s).toMatch(/const hideCatRow = hideDealCats \|\| activeDealCat === 'all'/) // 2026-12-24 홈 '전체' 도 숨긴다
+    expect(s).toMatch(/\{!hideCatRow && DEAL_CATS\.map/)
     // ⚠️ 서비스 축(홈·교환권·동네딜·유어샵·블로그)까지 지우면 /map 에서 나갈 통로가 없어진다.
     expect(s).toMatch(/categoryItems\.map/)
   })

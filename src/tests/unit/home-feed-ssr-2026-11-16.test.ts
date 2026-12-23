@@ -65,7 +65,8 @@ describe('③④⑤ 화면 소스와 대조 · 배선', () => {
   const page = readFileSync('src/pages/mobile-home/MobileHomePage.tsx', 'utf8')
   it('유어쇼츠 줄 클래스', () => {
     for (const k of ['shortsPanel', 'shortsHead', 'shortsTitle', 'shortsTitleSub', 'shortsRail', 'shortsCard', 'shortsMedia', 'shortsPlay', 'shortsDur', 'shortsScrim', 'shortsStore', 'shortsProduct', 'shortsOriginal', 'shortsPrice', 'shortsMore', 'shortsMoreLabel', 'shortsMoreCount'] as const) expect(rail, k).toContain(HOME_FEED_FS_CLASS[k])
-    expect(rail).toContain(`shrink-0 whitespace-nowrap text-[12px] font-medium text-white/75 underline-offset-4 hover:underline\${waiting ? ' invisible' : ''}`)
+    expect(rail).toContain("all: 'shrink-0 whitespace-nowrap text-[12px] font-medium text-white/75 underline-offset-4 hover:underline'")
+    expect(rail).toContain("${T.all}${waiting ? ' invisible' : ''}")
   })
   it('목록 머리·정렬 알약·칸 클래스 · 첫 렌더 장수 · 순서 함수', () => {
     expect(feed).toContain(HOME_FEED_FS_CLASS.feedHead)

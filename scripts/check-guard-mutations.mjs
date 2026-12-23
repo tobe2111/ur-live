@@ -2353,10 +2353,10 @@ const MUTATIONS = [
       '흰 카드가 되면 위계가 사라지고 화면이 자동 생성된 것처럼 읽힌다.',
   },
   {
-    name: '홈 색면이 다시 리터럴 hex 로 흩어진다(페이지와 히어로가 갈림)',
+    name: 'PC 홈이 다시 어두운 색면으로 돌아간다',
     file: 'src/pages/pc-home/PcHomePage.tsx',
-    find: '<div className="bg-[var(--home-field)] min-h-[100dvh]">',
-    replace: '<div className="bg-[#16181C] min-h-[100dvh]">',
+    find: '<div className="ur-home-flat bg-white dark:bg-warm min-h-[100dvh]">',
+    replace: '<div className="bg-[var(--home-field)] min-h-[100dvh]">',
     test: 'src/tests/unit/home-color-field.test.ts',
     why:
       '색면은 페이지 전체와 히어로 두 군데서 그려진다. 두 값이 다르면 **이음매가 그대로 보이는데** ' +
@@ -2711,7 +2711,7 @@ canvas {
   {
     name: '/map 헤더에 딜 카테고리가 되살아난다(좌측 패널과 두 벌)',
     file: 'src/components/main/DesktopTopNav.tsx',
-    find: '{!hideDealCats && DEAL_CATS.map',
+    find: '{!hideCatRow && DEAL_CATS.map',
     replace: '{DEAL_CATS.map',
     test: 'src/tests/unit/groupon-detail-map.test.ts',
     why:

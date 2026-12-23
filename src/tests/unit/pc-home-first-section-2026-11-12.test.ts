@@ -19,7 +19,6 @@ const RAIL = readFileSync('src/components/home/SectionRail.tsx', 'utf8')
 const WORKER = readFileSync('src/worker/index.ts', 'utf8')
 const prod = (id: number) => ({ id, name: `상품${id}`, restaurant_name: '가게', price: 10000, original_price: 15000, image_url: `https://media.ur-team.com/uploads/p${id}.jpg`, category: 'meal_voucher' })
 const seed = (over: Record<string, unknown> = {}) => JSON.stringify({ success: true, data: [{ id: 1, title: '지금 인기 이용권', subtitle: '많이 산 순', more_href: '/vouchers', products: [prod(1), prod(2), prod(3), prod(4), prod(5)], ...over }] })
-const banners = JSON.stringify({ success: true, data: [{ id: 1, title: '배너', image_url: 'https://media.ur-team.com/uploads/b.jpg', banner_slot: 'strip' }] })
 
 describe('PC 홈 첫 섹션', () => {
   it('① 서버 클래스가 화면 소스에 글자 그대로 있다', () => {
@@ -45,12 +44,14 @@ describe('PC 홈 첫 섹션', () => {
     expect(pcFirstSectionHtml('{')).toBe('')
     expect(pcFirstSectionHtml(seed({ products: [] }))).toBe('')
   })
-  it('③ 배너 다음 · 로더 앞에 들어간다', () => {
-    const html = buildPcHomeFirstScreen(banners, '<div id="LDR" style="min-height:100dvh"></div>', seed())
-    const a = html.indexOf('기획전 배너'); const b = html.indexOf('지금 인기 이용권'); const c = html.indexOf('id="LDR"')
+  it('③ 찾기 창 다음 · 로더 앞에 들어간다. 둘째 섹션은 안 그린다(사이에 숙소 칸이 선다)', () => {
+    const html = buildPcHomeFirstScreen('<div id="LDR" style="min-height:100dvh"></div>', seed())
+    const two = JSON.stringify({ success: true, data: [...JSON.parse(seed()).data, { id: 2, title: '둘째 줄', products: [prod(9)] }] })
+    expect(pcFirstSectionHtml(two)).not.toContain('둘째 줄')
+    const a = html.indexOf('이용권 찾기'); const b = html.indexOf('지금 인기 이용권'); const c = html.indexOf('id="LDR"')
     expect(a).toBeGreaterThan(0); expect(b).toBeGreaterThan(a); expect(c).toBeGreaterThan(b)
   })
   it('④ 워커가 섹션 시드를 넘긴다', () => {
-    expect(WORKER).toContain('buildPcHomeFirstScreen(homeBannersPayload, urdealLoaderHtml, ssrExtraPayload, homeShortsPayload)') // 2026-11-16 넷째 인자: 유어쇼츠 시드(첫 섹션 아래)
+    expect(WORKER).toContain('buildPcHomeFirstScreen(urdealLoaderHtml, ssrExtraPayload, ')
   })
 })

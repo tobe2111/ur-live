@@ -72,10 +72,12 @@ describe('두 색면이 같은 토큰을 읽는다', () => {
     expect(s, '좌우 페이드까지 사라졌다(대표 요청 "양쪽 그라데이션")').toMatch(/linear-gradient\(90deg, transparent 0%/)
   })
 
-  it('PC 홈 페이지 색면도 같은 토큰이다', () => {
-    expect(code(read(PC)), '페이지 색면이 히어로와 갈렸다 — 이음매가 보인다').toMatch(
-      /bg-\[var\(--home-field\)\]/,
-    )
+  // 🔁 2026-12-24 대표 확정 "시안 1" — PC 홈은 어두운 색면을 걷고 밝은 바탕으로 갔다(2026-08-19 색면을 대체).
+  it('PC 홈은 색면이 아니라 밝은 바탕 위 평면이다', () => {
+    const pc = code(read(PC))
+    expect(pc).not.toContain('--home-field')
+    expect(pc).toContain('className="ur-home-flat bg-white dark:bg-warm min-h-[100dvh]"')
+    expect(read(CSS)).toMatch(/\.ur-home-flat \.ur-home-panel \{ background: transparent; box-shadow: none;/)
   })
 
   it('색면 자리에 hex 리터럴이 되살아나지 않았다', () => {

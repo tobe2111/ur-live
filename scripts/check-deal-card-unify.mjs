@@ -67,6 +67,8 @@ const ALLOW = {
   'src/pages/my-orders/OrderDetailModal.tsx': '주문 상세의 품목 줄 — 카드가 아니다',
   // 2026-12-23: 이미 산 숙소의 예약 내역(날짜·상태·취소·QR)이다. 고르라고 권하는 딜 카드가 아니다.
   'src/pages/MyStaysPage.tsx': '내 숙소 예약 내역 줄 — 카드가 아니다',
+  // 2026-12-24: 마스코트 대사 속 이용권 한 줄(한 번에 하나, 380px 말풍선). 고르는 목록이 아니고 주소는 canonicalDetailPath 로 같다.
+  'src/pages/pc-home/PcUdalGuide.tsx': '유달이 말풍선 속 한 줄 — 카드 목록이 아니다',
   'src/pages/checkout/StayCheckout.tsx': '결제 요약 줄 — 카드가 아니다',
   // 목록이 아니라 **초대받은 그 공구 하나**의 요약 + 참여 흐름이다(결제 요약과 같은 부류).
   'src/pages/ReferralPage.tsx': '초대 링크의 단일 공구 요약 — 카드 목록이 아니다',

@@ -172,7 +172,33 @@ function writeRailHint(n: number) {
   try { localStorage.setItem(RAIL_HINT_KEY, String(n)) } catch { /* 저장 불가 브라우저 — 매번 예약한다 */ }
 }
 
-export default function UrShortsRail() {
+/**
+ * 🎨 두 벌 — `ink`(폰 홈: 어두운 판, 2026-09-08 대표 확정) · `plain`(PC 홈: 흰 바탕 위 판 없음, 2026-12-24 대표 확정 시안 1).
+ *   카드 안(사진 위 글자)은 같다. 갈리는 것은 제목 줄과 끝 타일뿐이다.
+ */
+const RAIL_TONE = {
+  ink: {
+    panel: 'ur-home-panel ur-panel-ink',
+    head: 'mb-3 flex items-end justify-between gap-3',
+    title: 'text-[16px] font-semibold tracking-tight text-white',
+    sub: 'ml-2 text-[12px] font-normal text-white/60',
+    all: 'shrink-0 whitespace-nowrap text-[12px] font-medium text-white/75 underline-offset-4 hover:underline',
+    end: 'grid shrink-0 snap-start place-items-center gap-2 rounded-[10px] border border-dashed border-white/20 text-center text-brand-text',
+    endCount: 'mt-[2px] block text-[12px] font-normal text-white/55',
+  },
+  plain: {
+    panel: 'ur-home-panel',
+    head: 'mb-5 flex items-end justify-between gap-3',
+    title: 'text-[24px] font-semibold tracking-[-.02em] text-gray-900 dark:text-white',
+    sub: 'mt-1 block text-[13px] font-normal tracking-normal text-gray-500 dark:text-gray-400',
+    all: 'shrink-0 whitespace-nowrap text-[13px] text-gray-500 dark:text-gray-400 underline-offset-4 hover:underline',
+    end: 'grid shrink-0 snap-start place-items-center gap-2 rounded-[10px] border border-dashed border-rule-strong text-center text-brand-text',
+    endCount: 'mt-[2px] block text-[12px] font-normal text-gray-500 dark:text-gray-400',
+  },
+} as const
+
+export default function UrShortsRail({ tone = 'ink' }: { tone?: keyof typeof RAIL_TONE } = {}) {
+  const T = RAIL_TONE[tone]
   const navigate = useNavigate()
   // 🔁 이미 받아 둔 목록이 있으면(다시 마운트된 경우) 첫 렌더부터 그것으로 그린다.
   const [cached] = useState(() => freshRailList()?.items)
@@ -270,14 +296,14 @@ export default function UrShortsRail() {
   if (items.length === 0 && !waiting) return <div ref={setWrapEl} aria-hidden="true" />
 
   return (
-    <section className="ur-home-panel ur-panel-ink" ref={setWrapEl}>
-      <div className="mb-3 flex items-end justify-between gap-3">
+    <section className={T.panel} ref={setWrapEl}>
+      <div className={T.head}>
         {/* 🌑 잉크 패널 위라 글자는 **테마 분기 없이 늘 밝다**(위 .ur-panel-ink 주석).
             흰 알파를 쓰는 이유: 회색 토큰은 라이트 토큰으로 읽혀 짝(dark:)을 요구받는데,
             여기엔 짝지을 라이트 상태가 아예 없다. */}
-        <h3 className="text-[16px] font-semibold tracking-tight text-white">
+        <h3 className={T.title}>
           유어쇼츠
-          <span className="ml-2 text-[12px] font-normal text-white/60">
+          <span className={T.sub}>
             눌러서 보고 바로 구매
           </span>
         </h3>
@@ -286,7 +312,7 @@ export default function UrShortsRail() {
             아예 없었다(대표 신고). 카드를 누르는 것은 그대로 뷰어다 — 그건 보러 가는 동작이다. */}
         <Link
           to={URSHORTS_BROWSE_PATH}
-          className={`shrink-0 whitespace-nowrap text-[12px] font-medium text-white/75 underline-offset-4 hover:underline${waiting ? ' invisible' : ''}`}
+          className={`${T.all}${waiting ? ' invisible' : ''}`}
           tabIndex={waiting ? -1 : undefined}
           aria-hidden={waiting || undefined}
         >
@@ -331,13 +357,13 @@ export default function UrShortsRail() {
           {/* 끝까지 민 사람은 이미 관심이 있다. 그 자리에 문을 둔다. */}
           {!waiting && <Link
             to={URSHORTS_BROWSE_PATH}
-            className="grid shrink-0 snap-start place-items-center gap-2 rounded-[10px] border border-dashed border-white/20 text-center text-brand-text"
+            className={T.end}
             style={{ width: URSHORTS_CARD_W, height: URSHORTS_CARD_H }}
           >
             <span>
               <ChevronRight size={24} className="mx-auto" />
               <span className="mt-1 block text-[12px] font-medium">전체 보기</span>
-              <span className="mt-[2px] block text-[12px] font-normal text-white/55">
+              <span className={T.endCount}>
                 {items.length}편
               </span>
             </span>

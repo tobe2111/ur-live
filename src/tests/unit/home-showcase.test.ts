@@ -217,8 +217,8 @@ describe('③ 되돌리기 — 플래그 하나로 전부 꺼진다', () => {
     //    말고는 없다). 되돌리기 규칙이 지배하는 건 **편성 콘텐츠**(①섹션·③배너)이고, 히어로의
     //    편성 콘텐츠(어드민 배너)는 없으면 기본값으로 그려진다 — 아래 별도 항목이 그걸 고정한다.
     const renders: number[] = []
-    // 🧩 2026-10-14 시안 4: PC 편성 콘텐츠 = 큰 배너(`PcHeroBanners`) + 가로 배너(`HomeBannerStrip wide`).
-    for (const comp of ['PcHeroBanners', 'HomeSections', 'HomeBannerStrip']) {
+    // 🧩 2026-10-14 시안 4: PC 편성 콘텐츠 = 섹션 + 가로 배너(`HomeBannerStrip wide`). 큰 배너는 2026-12-24 시안 1 이 걷었다.
+    for (const comp of ['HomeSections', 'HomeBannerStrip']) {
       const re = new RegExp(`<${comp}\\b`, 'g')
       for (let m = re.exec(page); m; m = re.exec(page)) renders.push(m.index)
     }

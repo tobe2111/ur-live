@@ -30,13 +30,14 @@ export function pcTopNavRowsHtml(activePath: string, opts: { hideDealCats?: bool
     (on ? `<span aria-hidden="true" class="${TN.dot}"></span>` : '') + '</a>'
   const services = PC_TOPNAV_SERVICES.map((x) => item(x.label, x.path, topNavActive(x.path, activePath))).join('')
   const onHome = activePath === '/'
-  const cats = DEAL_CAT_LABELS.map(({ key, label }) => item(label, key === 'home_voucher' ? '/life' : key === 'all' ? '/' : `/?category=${key}`, onHome && key === 'all')).join('')
+  const cats = DEAL_CAT_LABELS.map(({ key, label }) => item(label, key === 'home_voucher' ? '/life' : key === 'all' ? '/' : `/?category=${key}`, false)).join('')
   const row1 = `<div class="${TN.row1}"><a href="/" class="${TN.logoLink}">${PC_LOGO}</a>` +
     `<form action="/search" method="get" class="${TN.searchForm}"><div class="relative"><span class="${TN.searchIcon}" aria-hidden="true">${SEARCH_SVG}</span>` +
     `<input type="search" name="q" placeholder="${esc(PC_TOPNAV_SEARCH_PLACEHOLDER)}" class="${TN.searchInput}">` +
     `<button type="submit" aria-label="검색" class="${TN.searchBtn}">${SEARCH_SVG}</button></div></form><div class="${TN.right}"></div></div>`
   // 🗺️ 지도(/map)는 앱이 딜 카테고리와 구분선을 숨긴다(`hideDealCats`) — 같은 모양이어야 마운트 때 안 바뀐다.
-  const tail = opts.hideDealCats ? '' : `<span aria-hidden="true" class="${TN.sep}"></span>${cats}`
+  //   홈 '전체' 도 숨긴다 — 바로 아래 찾기 창 밑에 같은 종류 버튼이 크게 있다(2026-12-24 시안 1).
+  const tail = opts.hideDealCats || onHome ? '' : `<span aria-hidden="true" class="${TN.sep}"></span>${cats}`
   const row2 = `<div class="${TN.row2Wrap}"><div class="${TN.row2Inner}"><nav aria-label="카테고리" class="${TN.row2Nav}">${services}${tail}</nav></div></div>`
   return row1 + '\u0000' + row2
 }

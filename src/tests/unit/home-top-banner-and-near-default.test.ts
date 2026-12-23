@@ -49,17 +49,16 @@ describe('① 상단 띠 배너 자리(strip)', () => {
     expect(parseBannerSlot('')).toBeNull()
   })
 
-  it('두 홈 모두 strip 배너를 그린다 — PC 는 맨 위, 모바일은 첫 섹션 뒤(2026-11-02 안 1)', () => {
+  it('strip 배너는 폰 홈 첫 섹션 뒤에 나온다 · PC 홈은 가로 전체(wide) 자리만 (2026-12-24 시안 1)', () => {
     const m = codeOnly(read('src/pages/mobile-home/MobileHomePage.tsx'))
     // 🏠 2026-11-02 대표 확정(모바일 안 1) — 모바일은 strip 배너를 첫 섹션 **뒤**(midBanner 자리)에 그린다.
     expect(m, '모바일: strip 배너 미배선').toMatch(/midBanner=\{<><HomeBannerStrip variant="strip" \/>/)
     expect(m).toMatch(/<HomeSections\s+bareFirst/)
-    // 🧩 2026-10-14 시안 4: PC 는 같은 strip 배너를 `PcHeroBanners`(큰 1 + 작은 2)로 그리고, 그것이 맨 위다.
+    // 🔎 2026-12-24 대표 "시안 1로 하고": PC 맨 위는 찾기 창이다. 어드민이 PC 에 배너를 낼 길(wide)은 남긴다.
     const pc = codeOnly(read('src/pages/pc-home/PcHomePage.tsx'))
-    const hero = pc.indexOf('<PcHeroBanners')
-    expect(hero, 'PC: 큰 배너 미배선').toBeGreaterThan(-1)
-    expect(hero).toBeLessThan(pc.indexOf('<HomeSections'))
-    expect(codeOnly(read('src/pages/pc-home/PcHeroBanners.tsx'))).toContain("useHomeBanners('strip')")
+    expect(pc).not.toContain('variant="strip"')
+    expect(pc).toContain('<HomeBannerStrip variant="wide" />')
+    expect(pc.indexOf('<PcHomeFinder')).toBeLessThan(pc.indexOf('<HomeSections'))
   })
 
   it('등록된 배너가 없으면 아무것도 안 그린다 (대표 확정 "안 올리면 아예 안 보이게")', () => {

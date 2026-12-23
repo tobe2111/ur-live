@@ -86,6 +86,11 @@ export function homeHeroCookieValue(hero: RegionHero | null): string {
   return hero?.slug ?? HOME_HERO_NONE
 }
 
+/** 고른 그림을 쿠키로 남긴다(폰 홈 · PC 홈 공용). 막혀 있으면 서버는 전국 그림을 그린다. */
+export function rememberHomeScene(hero: RegionHero | null): void {
+  try { document.cookie = `${HOME_HERO_COOKIE}=${homeHeroCookieValue(hero)}; Path=/; Max-Age=31536000; SameSite=Lax` } catch { /* 쿠키 막힘 */ }
+}
+
 export function regionHeroFromCookieHeader(header: string | null | undefined): RegionHero | null {
   const m = (header || '').match(new RegExp(`(?:^|;\\s*)${HOME_HERO_COOKIE}=([a-z0-9-]{1,32})`))
   if (!m) return NATIONAL_HERO()

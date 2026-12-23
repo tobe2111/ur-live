@@ -7,6 +7,9 @@ export function stripStorePrefix(title?: string | null, store?: string | null): 
   const t = (title || '').trim()
   const s = (store || '').trim()
   if (!t || !s || s.length < 2) return t
+  // 🏷️ 2026-12-24 `[플레이가비] 부산 영도 …` 처럼 대괄호로 감싼 매장명도 같은 중복이다(카드에 매장명이 두 번 보였다).
+  const br = t.match(/^\[\s*([^\]]+?)\s*\]\s*/)
+  if (br && br[1].toLowerCase() === s.toLowerCase()) return t.slice(br[0].length).trim() || t
   if (!t.toLowerCase().startsWith(s.toLowerCase())) return t
   const rest = t.slice(s.length).replace(/^[\s\-–—·:|,]+/, '').trim()
   return rest || t

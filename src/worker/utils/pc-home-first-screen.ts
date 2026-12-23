@@ -1,64 +1,44 @@
 /**
- * 🖥️ PC 홈(`/`)의 **서버가 그리는 첫 화면** (2026-11-09 대표 "1~4번 모두 진행" 의 ③).
+ * 🖥️ PC 홈(`/`)의 **서버가 그리는 첫 화면** (2026-11-09 처음 · 2026-12-24 대표 "시안 1" 로 새로 짬).
  *
- * ## 왜
- * 라이브 실측(1440px · 데스크톱 UA): first-paint 1.5초 · 첫 글자 **2.25초**. 폰 홈은 2026-10-08 부터 서버가 첫 화면을
- * 그리는데 PC 홈은 `#root` 가 로더뿐이라 앱이 켜질 때까지 색면도 배너도 없었다. 그런데 배너 전체 시드
- * (`__SSR_INITIAL_HOMEBANNERS__`, 2026-11-09 #2243)가 **이미 같은 HTML 에 와 있다** — 그릴 재료가 있는데 안 그리고 있었다.
- *
- * ## 무엇을 그리나 — 어긋날 수 없는 것만
- *   1. 상단 네비 **높이만**(`PC_HOME_FS.topnav*`) — 글리프·검색창은 안 그린다(두 벌이 갈리는 클래스). `warmDesktopChrome` 이
- *      네비 코드를 첫 렌더 전에 받아 두므로 마운트 때 그 자리에 바로 선다(높이 68+1+44).
- *   2. 색면 + 큰 배너 1 · 작은 배너 2 — `PcHeroBanners` 와 **같은 상수**(shared/pc-home-first-screen)로 같은 사진 주소.
- *      큰 자리엔 보이는 한 장만 그린다(React 는 모든 장을 겹쳐 두지만 상자 크기는 같다).
- *   그 아래는 로더(아직 오는 중이라는 정직한 신호). 섹션 줄·지역 4칸·목록은 안 그린다.
+ * 그리는 것 — 어긋날 수 없는 것만:
+ *   1. 상단 네비(`pcTopNavRowsHtml`) — 홈 '전체' 에서는 종류 메뉴를 뺀다(바로 아래 종류 다섯과 같은 버튼).
+ *   2. 지역 그림 · 찾기 판 · 종류 다섯 — `PcHomeFinder` 와 같은 상수. 자료가 필요 없어 언제나 그린다.
+ *      지역 이름과 그림은 쿠키로 안다(그림 쿠키는 폰 홈과 같은 `ur_home_hero`). 없으면 전국.
+ *   3. 첫 어드민 섹션 한 줄. 그 아래(숙소 칸 · 둘째 섹션 · 지역 · 유어쇼츠)는 로더.
+ * 안 그리는 것: 유달이 · 종류 아이콘(같은 크기 빈칸) — 번들 그림이라 서버가 주소를 모른다. 자리는 안 밀린다.
  *
  * ## 못 보는 것
- *   - 프로모 바(`/api/promo-bar`, 어드민이 켜면 네비 위에 띠) — 지금 라이브는 꺼져 있다. 켜지면 그 높이만큼 한 번 민다.
- *   - 가로 768 미만의 데스크톱 UA — `hidden md:block` 이라 아무것도 안 그린다(로더만). `HomeRoute` 의 분기와 같은 경계.
+ *   - 프로모 바(`/api/promo-bar`, 어드민이 켜면 네비 위에 띠) — 켜지면 그 높이만큼 한 번 민다.
+ *   - 가로 768 미만의 데스크톱 UA — `hidden md:block` 이라 아무것도 안 그린다. `HomeRoute` 의 분기와 같은 경계.
  */
-import { cfImage } from '../../utils/cf-image'
-import { resolveBannerLink } from '../../components/home/banner-link'
-import { PC_HOME_FS as F, PC_HERO_IMG, pcHeroBannersFromPayload, type PcHeroBanner } from '../../shared/pc-home-first-screen'
+import { PC_HOME_FS as F, PC_FINDER_COPY as T, PC_HOME_CATS, pcFinderTitle, PC_SECTION_CLS as SC, PC_SECTION_MAX_CARDS } from '../../shared/pc-home-first-screen'
+import type { RegionHero } from '../../shared/home-region-hero'
 import { escAttr, escText, cardHtml, type SectionsSeed } from './home-first-screen'
-import { PC_SECTION_CLS as SC, PC_SECTION_MAX_CARDS } from '../../shared/pc-home-first-screen'
 import { pcTopNavRowsHtml } from './pc-topnav-first-screen'
 import { HOME_CARD_ABOVE_FOLD, HOME_CARD_IMG_WIDTH_LG } from '../../shared/home-card-image'
 import { isHomeVisibleProduct } from '../../shared/deal-cats'
 import { resolveSectionMoreHref, isDeadEndHref } from '../../components/home/section-more-href'
-import { homeShortsPanelHtml } from './home-feed-first-screen'
-import { bannersOfSlot } from '../../shared/home-strip-banners'
 
-function slideHtml(b: PcHeroBanner, big: boolean): string {
-  const src = b.image_url ? cfImage(b.image_url, big ? PC_HERO_IMG.big : PC_HERO_IMG.small) : ''
-  const link = resolveBannerLink(b.link_url, 'urdeal.kr')
-  const open = link?.kind === 'internal' ? `<a href="${escAttr(link.to)}" class="${F.slide}"${src ? '' : ' style="background:var(--brand-grad)"'}>`
-    : link?.kind === 'external' ? `<a href="${escAttr(link.href)}" target="_blank" rel="noopener noreferrer" class="${F.slide}"${src ? '' : ' style="background:var(--brand-grad)"'}>`
-    : `<div class="${F.slide}"${src ? '' : ' style="background:var(--brand-grad)"'}>`
-  const close = link ? '</a>' : '</div>'
-  const img = src ? `<img src="${escAttr(src)}" alt="" aria-hidden="true" loading="${big ? 'eager' : 'lazy'}" fetchpriority="${big ? 'high' : 'auto'}" decoding="async" class="${F.img}">` +
-    `<div class="${F.grad}" aria-hidden="true"></div>` : ''
-  const title = `<strong class="${F.titleBase} ${big ? F.titleBig : F.titleSmall}">${escText(b.title)}</strong>`
-  const desc = b.description ? `<span class="${F.descBase} ${big ? F.descBig : F.descSmall}">${escText(b.description)}</span>` : ''
-  return open + img + title + desc + close
-}
-
-/** 큰 자리 사진(LCP 후보) — 응답 헤더 preload 용. 없으면 ''. */
-export function pcHomeLcpImage(bannersPayload: string | null | undefined): string {
-  const b = pcHeroBannersFromPayload(bannersPayload)[0]
-  const u = b?.image_url ? cfImage(b.image_url, PC_HERO_IMG.big) : ''
-  return u && u.startsWith('/') && !u.startsWith('//') ? u : ''
+/** 지역 그림 + 찾기 판 + 종류 다섯. 누를 수 있는 것은 링크뿐이다(고르기 창은 앱이 켜진 뒤). */
+export function pcFinderHtml(regionLabel: string, scene: RegionHero | null): string {
+  const cell = (cls: string, label: string, value: string) =>
+    `<div class="${cls}"><span class="${F.finderLabel}">${label}</span><span class="block ${F.finderValue}">${escText(value)}</span></div>`
+  const cats = PC_HOME_CATS.map((c) => `<a href="${escAttr(c.to)}" class="${F.cat}"><span class="w-9 h-9" aria-hidden="true"></span>${c.label}</a>`).join('')
+  const img = scene ? `<img src="${escAttr(scene.src)}" alt="" aria-hidden="true" fetchpriority="high" decoding="async" class="${F.sceneImg}">` : ''
+  return `<div class="${F.top}"><div class="${F.scene}">${img}</div><div class="${F.topInner}"><div class="${F.finder}">` +
+    `<p class="${F.finderTitle}">${escText(pcFinderTitle(scene?.label))}</p><p class="${F.finderSub}">${T.sub}</p>` +
+    `<div class="${F.finderRow}">${cell(F.finderCell, T.region, regionLabel || '전국')}${cell(F.finderCell, T.cat, '전체')}${cell(F.finderCellLast, T.price, T.anyPrice)}` +
+    `<span class="${F.finderBtn} inline-flex items-center">${T.submit}</span></div></div></div></div>` +
+    `<div class="${F.container.replace(' pb-10', '')}"><nav aria-label="이용권 종류" class="${F.cats}">${cats}</nav></div>`
 }
 
 /**
- * `#root` 에 넣을 첫 화면 HTML. strip 배너가 하나도 없으면 ''(호출부가 로더로 폴백 — 무회귀).
- * 노드 id `ur-first-screen` 은 폰 홈·상세와 같다(`lib/boot-first-screen.ts` 가 경로를 안 가리고 이 노드를 들고 간다).
+ * 첫 어드민 섹션 한 줄(제목 · 더보기 · 카드 가로 줄). 화면 `HomeSections`(rail) 와 같은 마크업.
+ *   위치 정렬 섹션(`near`)이 첫째면 그리지 않는다 — 부제가 손님 위치에 달려 서버가 모른다.
+ *   둘째 섹션부터는 안 그린다: 사이에 숙소 칸이 서는데 그 자료가 서버 시드에 없어, 그리면 앱이 켜질 때 밀린다.
  */
-/**
- * 🖥️ 2026-11-12 대표 *"아직 느리네"* — 첫 어드민 섹션 한 줄(제목 · 더보기 · 카드 가로 줄). 화면 `HomeSections`(rail) 와 같은 마크업.
- *   빈 문자열이면 종전대로 로더만(무회귀). 위치 정렬 섹션(`near`)이 첫째면 그리지 않는다 — 부제가 손님 위치에 달려 서버가 모른다.
- */
-export function pcFirstSectionHtml(sectionsSeedJson: string | null | undefined, shortsSeedJson: string | null = null, bannersPayload: string | null = null): string {
+export function pcFirstSectionHtml(sectionsSeedJson: string | null | undefined): string {
   if (!sectionsSeedJson) return ''
   type Sec = { title?: string | null; subtitle?: string | null; near?: boolean; more_href?: string | null; products?: Parameters<typeof cardHtml>[0][] }
   let visible: Sec[]
@@ -68,9 +48,7 @@ export function pcFirstSectionHtml(sectionsSeedJson: string | null | undefined, 
       .map((x) => (Array.isArray(x?.products) ? { ...x, products: x.products.filter(isHomeVisibleProduct) } : x))
       .filter((x) => Array.isArray(x?.products) && x.products.length > 0) as Sec[]
   } catch { return '' }
-  const first = pcSectionHtml(visible[0], true)
-  if (!first) return ''
-  return first + pcBelowFirstHtml(visible[1], shortsSeedJson, bannersPayload)
+  return pcSectionHtml(visible[0], true)
 }
 
 function pcSectionHtml(sec: { title?: string | null; subtitle?: string | null; near?: boolean; more_href?: string | null; products?: Parameters<typeof cardHtml>[0][] } | undefined, isFirst: boolean): string {
@@ -87,33 +65,13 @@ function pcSectionHtml(sec: { title?: string | null; subtitle?: string | null; n
 }
 
 /**
- * 🖥️ 2026-11-16 대표 *"계속 개선"* — 첫 섹션 아래 **유어쇼츠 줄 + 둘째 섹션**도 서버가 그린다. 화면(`HomeSections rail`)은
- *   [첫 섹션 → 유어쇼츠(shortsAfter=0) → inline 배너 → 둘째 섹션] 순서다. 라이브(PC·CPU 4배): 첫 섹션 0.5~0.6s, 그 아래는 2.1~2.7s.
- *   그리지 않는 경우(빈 문자열 — 종전 그대로): 유어쇼츠 시드 없음(줄 높이를 모른다) · 배너 시드 없음 · inline 배너 있음(둘째 섹션 앞에 온다).
- *   둘째 섹션이 위치 정렬이면 유어쇼츠 줄까지만 그린다.
+ * `#root` 에 넣을 첫 화면 HTML. 노드 id `ur-first-screen` 은 폰 홈·상세와 같다(`lib/boot-first-screen.ts` 가 이 노드를 들고 간다).
  */
-function pcBelowFirstHtml(sec2: Parameters<typeof pcSectionHtml>[0], shortsSeedJson: string | null, bannersPayload: string | null): string {
-  const shorts = homeShortsPanelHtml(shortsSeedJson)
-  if (shorts == null || !bannersPayload) return ''
-  let inline = 0
-  try { inline = bannersOfSlot(JSON.parse(bannersPayload), 'inline').length } catch { return '' }
-  return shorts + (inline > 0 ? '' : pcSectionHtml(sec2, false))
-}
-
-export function buildPcHomeFirstScreen(bannersPayload: string | null | undefined, loaderHtml: string, sectionsSeedJson?: string | null, shortsSeedJson: string | null = null): string {
-  const banners = pcHeroBannersFromPayload(bannersPayload)
-  if (banners.length === 0) return ''
-  const n = banners.length
-  const side = n >= 3 ? [1, 2] : n === 2 ? [1] : []
-  const section = `<section aria-roledescription="carousel" aria-label="기획전 배너" class="${F.sectionBase} ${side.length ? F.sectionCols2 : F.sectionCols1}">` +
-    `<div class="${F.bigWrap}"><div class="absolute inset-0">${slideHtml(banners[0], true)}</div></div>` +
-    (side.length ? `<div class="${F.sideGrid} ${side.length === 2 ? F.sideRows2 : F.sideRows1}">` +
-      side.map((k) => `<div class="${F.sideCell}">${slideHtml(banners[k % n], false)}</div>`).join('') + '</div>' : '') +
-    '</section>'
+export function buildPcHomeFirstScreen(loaderHtml: string, sectionsSeedJson?: string | null, regionLabel = '', scene: RegionHero | null = null): string {
   const [navRow1, navRow2] = pcTopNavRowsHtml('/').split('\u0000')
   const body = `<div class="hidden md:block">` +
     `<div class="${F.topnav}"><div class="${F.topnavRow1}">${navRow1}</div><div class="${F.topnavRow2}">${navRow2}</div></div>` +
-    `<div class="${F.field}"><div class="${F.container}">${section}${pcFirstSectionHtml(sectionsSeedJson, shortsSeedJson, bannersPayload ?? null)}${loaderHtml.replace('min-height:100dvh', 'min-height:34dvh')}</div></div>` +
+    `<div class="${F.field}">${pcFinderHtml(regionLabel, scene)}<div class="${F.container} mt-12">${pcFirstSectionHtml(sectionsSeedJson)}${loaderHtml.replace('min-height:100dvh', 'min-height:34dvh')}</div></div>` +
     '</div>'
   return `<div id="ur-first-screen">${body}</div>`
 }

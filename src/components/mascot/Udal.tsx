@@ -14,7 +14,7 @@
  */
 import curious from '@/assets/mascot/udal-curious.webp'
 import wink from '@/assets/mascot/udal-wink.webp'
-import { UDAL_HELLO_SRC } from '@/shared/mascot-art' // 🚪 hello 는 공개 주소 — 서버 첫 화면(로그인 전 마이)이 같은 주소를 그린다(2026-11-09)
+import { UDAL_HELLO_SRC, UDAL_WAVE_SRC, UDAL_PHONE_SRC, UDAL_GIFT_SRC, UDAL_RUN_SRC } from '@/shared/mascot-art' // 🚪 hello 는 공개 주소 — 서버 첫 화면(로그인 전 마이)이 같은 주소를 그린다(2026-11-09)
 import poseStamp from '@/assets/mascot/udal-pose-stamp.webp'
 import poseWallet from '@/assets/mascot/udal-pose-wallet.webp'
 import poseHighfive from '@/assets/mascot/udal-pose-highfive.webp'
@@ -33,6 +33,10 @@ export type UdalMood =
   | 'empty' // 아직 아무것도 없음 (빈 지갑 · 찜 0개)
   | 'oops' // 오류 · 연결 실패 (빠진 케이블)
   | 'tip' // 팁 · 안내
+  | 'wave' // 손 흔들며 첫인사 (PC 홈 안내)
+  | 'phone' // 폰 들고 사용법 설명
+  | 'gift' // 추천 건네기
+  | 'run' // 이용권 들고 달려옴
   | 'showQr' // 이용권 사용 화면 — 직원에게 QR 보여주기
 
 /**
@@ -52,6 +56,10 @@ const ART: Record<UdalMood, Art> = {
   empty: { src: poseEmptyWallet, w: 184, h: 233 },
   oops: { src: poseCable, w: 256, h: 230 },
   tip: { src: wink, w: 359, h: 394, bust: true },
+  wave: { src: UDAL_WAVE_SRC, w: 374, h: 478 },
+  phone: { src: UDAL_PHONE_SRC, w: 380, h: 475 },
+  gift: { src: UDAL_GIFT_SRC, w: 374, h: 479 },
+  run: { src: UDAL_RUN_SRC, w: 204, h: 220 },
   showQr: { src: poseQr, w: 189, h: 238 },
 }
 

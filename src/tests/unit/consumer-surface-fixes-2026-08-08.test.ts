@@ -59,10 +59,13 @@ describe('② 카테고리를 고르면 그 카테고리만 보인다 (PC 홈)',
     // 🧩 2026-10-14 시안 4: [큰 배너·편성 섹션·지역] 으로 바뀌었고 게이트는 그 셋을 함께 감싼다.
     const gate = pc.indexOf("{category === 'all' && (")
     expect(gate, '위 줄이 카테고리 게이트 없이 렌더되고 있다').toBeGreaterThan(-1)
-    const end = pc.indexOf(')}', gate)
-    for (const tag of ['<PcHeroBanners', '<HomeSections', '<PcRegionTiles']) {
+    // 🔎 2026-12-24 시안 1: 게이트가 둘 — [찾기 창] 과 [섹션·지역·유어쇼츠].
+    const gate2 = pc.indexOf("{category === 'all' && (", gate + 1)
+    expect(pc.slice(gate, gate2)).toContain('<PcHomeFinder')
+    const end = pc.indexOf('ur-home-panel !mb-0 flex', gate2)
+    for (const tag of ['<HomeSections', '<PcRegionTiles', '<UrShortsRail']) {
       const at = pc.indexOf(tag)
-      expect(at > gate && at < end, `${tag} 가 게이트 밖에 있다`).toBe(true)
+      expect(at > gate2 && at < end, `${tag} 가 게이트 밖에 있다`).toBe(true)
     }
   })
 

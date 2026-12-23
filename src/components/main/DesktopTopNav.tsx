@@ -194,6 +194,8 @@ export default function DesktopTopNav() {
   const activeDealCat = onHomeSurface
     ? (new URLSearchParams(location.search).get('category') || 'all')
     : ''
+  // 🖥️ 2026-12-24 시안 1 — 홈 '전체' 는 찾기 창 밑에 같은 종류 버튼이 크게 있어 여기선 뺀다(서버 첫 화면과 같은 규칙).
+  const hideCatRow = hideDealCats || activeDealCat === 'all'
 
   const isActivePath = (path: string) => {
     const cur = location.pathname
@@ -482,11 +484,11 @@ export default function DesktopTopNav() {
                 )
               })}
 
-              {!hideDealCats && (
+              {!hideCatRow && (
                 <span aria-hidden="true" className="shrink-0 w-px h-4 mx-2 bg-gray-200 dark:bg-[#2C2F35]" />
               )}
 
-              {!hideDealCats && DEAL_CATS.map(({ key, label, icon: Icon }) => {
+              {!hideCatRow && DEAL_CATS.map(({ key, label, icon: Icon }) => {
                 // 🏠 2026-10-25 대표 "생활 버튼 눌렀는데 왜 여기로 이동되지?" — 생활은 홈 목록 필터가 아니라
                 //   생활 서비스 페이지(`/life` — 견적 요청 + 생활 이용권이 한 화면)로 간다.
                 const isLife = key === 'home_voucher'

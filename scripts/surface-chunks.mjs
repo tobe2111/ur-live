@@ -39,7 +39,8 @@ const NEVER_ENTRY = new Set(['app-utils-deferred'])
 // 📏 2026-11-30 `utils/meta-description-pad`: 이용권 상세·블로그 상세가 함께 쓰는 0.6KB 도우미. 고정하지 않으면 묶음기가
 //   이용권 상세 봉투(lz-gbDetail)에 넣어 블로그 상세가 그 봉투 26KB 를 같이 받았다(화면 무게 예산 실측 203→230KB).
 //   이름은 vite 규칙의 `app-meta-desc`(두 상세만 받는 작은 봉투).
-const PINNED = [/\/src\/shared\/category-palette\./, /\/src\/components\/ui\/date-input\./, /\/src\/utils\/meta-description-pad\./]
+// 🎨 2026-12-24 `icons/category-icons`: PC 홈 종류 줄이 쓰자 묶음기가 PC 홈 봉투에 넣어 블로그가 홈 27KB 를 같이 받았다(예산 실측 198→225KB). vite 규칙 `app-cat-icons`. `ui/select`(app-select)도 같은 이유 — 마이·어드민이 PC 홈을 받았다(221→249KB).
+const PINNED = [/\/src\/components\/ui\/select\./, /\/src\/components\/icons\/category-icons\./, /\/src\/shared\/category-palette\./, /\/src\/components\/ui\/date-input\./, /\/src\/utils\/meta-description-pad\./]
 
 /** 🔒 라이브러리 전용 봉투 — 앱 코드 몇 줄을 **일부러** 라이브러리 옆에 둔 봉투다(`vite.config.ts` 의 `/src/` 규칙).
  *  묶음기가 그 앱 코드를 페이지 봉투로 빼면, 그 봉투가 라이브러리를 **정적으로** 끌고 와 모든 페이지가 받는다
