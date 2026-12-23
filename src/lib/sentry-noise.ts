@@ -1,3 +1,5 @@
+import { isChunkLoadError } from '@/utils/chunk-error'
+
 /**
  * 🔇 2026-09-03 (대표 신고 — 콘솔 `429` + "무슨 에러야") — **Sentry 로 올릴 가치가 없는 이벤트 판정.**
  *
@@ -21,8 +23,6 @@
 
 /** 내장 브라우저(CefSharp) 껍데기가 내는 거절 문장. 숫자·메서드 이름은 매번 다르다(`Id:3, MethodName:update, ParamCount:4`). */
 export const EMBEDDED_BROWSER_REJECTION = /Object Not Found Matching Id:\d+, MethodName:\w+, ParamCount:\d+/
-
-import { isChunkLoadError } from '@/utils/chunk-error'
 
 type SentryLikeFrame = { function?: string; filename?: string; module?: string }
 export type SentryLikeEvent = {
