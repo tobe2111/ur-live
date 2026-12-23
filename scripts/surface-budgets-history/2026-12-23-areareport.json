@@ -1,0 +1,10 @@
+{
+  "date": "2026-12-23",
+  "reason": "상권 리포트(/area-report) 청크를 미리 받게 등재하며 예산을 갖고 들어온다",
+  "surfaces": [
+    "areaReport"
+  ],
+  "changes": [
+    "areaReport: 기준에 없는 화면 (187.8 KB) — 예산을 갖고 들어와야 한다"
+  ]
+}

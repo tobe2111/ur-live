@@ -34,6 +34,7 @@
  *   - nonce 를 단다(CSP `strict-dynamic` — 이 스크립트가 만든 하위 스크립트는 그 신뢰를 물려받는다).
  */
 
+import { AREA_PATH_RE } from '../../shared/area-report-page'
 import { guestTabOf } from './guest-first-screen'
 import { landingPhotoKeyOf } from '../../shared/landing-photo' // 🧭 2026-11-10 안내 랜딩 셋
 import { mySubPageOf } from '../../shared/my-sub-pages'
@@ -61,11 +62,12 @@ import { CRITICAL_CSS, CRITICAL_CSS_HOME, CRITICAL_CSS_SURFACES, CRITICAL_CSS_TO
  * 🖼️ 서버가 **첫 화면을 그리는** 표면인가 — 첫 화면 CSS(`criticalCssFor`)를 인라인할 자격. 폰(+크롤러)만, 단 PC 홈은 예외(2026-11-09 pc-home-first-screen).
  */
 export function firstScreenApplies(pathname: string, ua: string, authed = false): boolean {
-  if (!shouldRenderMobileFirstScreen(ua)) return (pathname === '/' || pathname === '/index.html') || (!authed && guestTabOf(pathname) !== null) || /^\/(?:pass|group-buy)\/\d+\/?$/.test(pathname) || /^\/(?:vouchers|stays)\/\d+\/?$/.test(pathname) || pathname === '/vouchers' || pathname === '/stays' || pathname === '/map' || /^\/blog(?:\/[^/]+)?\/?$/.test(pathname) || (/^\/u\/[^/]+\/?$/.test(pathname) && !/^\/u\/me\/?$/.test(pathname)) || pathname === '/search' || pathname === '/new-openings' || pathname === '/faq' || legalPathOf(pathname) !== null /* ⚖️ 2026-11-18 환불·약관(풀너비 — 네비 + 같은 본문) */ || pathname === '/cart' || (authed && /^\/notifications\/?$/.test(pathname)) || landingPhotoKeyOf(pathname) !== null || /^\/region\/[^/]+(?:\/[^/]+)?\/?$/.test(pathname) /* 🖥️ 2026-11-13 지역 착지 PC(region-first-screen.ts — 네비 + 같은 본문) */ || pathname === '/urshorts' || pathname === '/urshorts/' /* 🖥️ 2026-11-13 유어쇼츠 PC(430 액자 — urshorts-first-screen.ts) */ // 🔎 2026-11-10 검색·❓ FAQ·🧺 장바구니·🔔 알림(세션 있을 때만)은 PC 도 액자 · 🧭 안내 랜딩 셋은 전체화면(폰·PC 같은 본문) // 🖥️ 2026-11-09 PC 홈 첫 화면(홈판 CSS 에 PC 클래스가 있다) · 🔐 로그인 화면은 PC 도 같은 한 열이라 PC 에도 그린다(guest 표면 CSS) · 🎟️ PC 상세(detail-pc-first-screen, 대표 승인)
+  if (!shouldRenderMobileFirstScreen(ua)) return (pathname === '/' || pathname === '/index.html') || (!authed && guestTabOf(pathname) !== null) || /^\/(?:pass|group-buy)\/\d+\/?$/.test(pathname) || /^\/(?:vouchers|stays)\/\d+\/?$/.test(pathname) || pathname === '/vouchers' || pathname === '/stays' || pathname === '/map' || /^\/blog(?:\/[^/]+)?\/?$/.test(pathname) || (/^\/u\/[^/]+\/?$/.test(pathname) && !/^\/u\/me\/?$/.test(pathname)) || pathname === '/search' || pathname === '/new-openings' || /^\/region\/?$/.test(pathname) || AREA_PATH_RE.test(pathname) || pathname === '/faq' || legalPathOf(pathname) !== null /* ⚖️ 2026-11-18 환불·약관(풀너비 — 네비 + 같은 본문) */ || pathname === '/cart' || (authed && /^\/notifications\/?$/.test(pathname)) || landingPhotoKeyOf(pathname) !== null || /^\/region\/[^/]+(?:\/[^/]+)?\/?$/.test(pathname) /* 🖥️ 2026-11-13 지역 착지 PC(region-first-screen.ts — 네비 + 같은 본문) */ || pathname === '/urshorts' || pathname === '/urshorts/' /* 🖥️ 2026-11-13 유어쇼츠 PC(430 액자 — urshorts-first-screen.ts) */ // 🔎 2026-11-10 검색·❓ FAQ·🧺 장바구니·🔔 알림(세션 있을 때만)은 PC 도 액자 · 🧭 안내 랜딩 셋은 전체화면(폰·PC 같은 본문) // 🖥️ 2026-11-09 PC 홈 첫 화면(홈판 CSS 에 PC 클래스가 있다) · 🔐 로그인 화면은 PC 도 같은 한 열이라 PC 에도 그린다(guest 표면 CSS) · 🎟️ PC 상세(detail-pc-first-screen, 대표 승인)
   return pathname === '/' || pathname === '/vouchers' || pathname === '/stays' // 🏨 2026-10-19 숙소 목록도 서버 첫 화면이 생겼다(stays-first-screen.ts)
     || (!authed && guestTabOf(pathname) !== null) // 🚪 2026-10-19 로그인 전 탭 셋 — 세션 쿠키 없을 때만 서버가 그린다(guest-first-screen.ts)
     || /^\/region\/[^/]+(?:\/[^/]+)?\/?$/.test(pathname) // 🗺️ 2026-11-08 지역 착지도 서버 첫 화면(region-first-screen.ts)
     || pathname === '/new-openings' // 🎉 2026-12-23 새 가게 목록(new-openings-first-screen.ts)
+    || /^\/region\/?$/.test(pathname) || AREA_PATH_RE.test(pathname) // 🗺️ 2026-12-23 지역 목록 · 상권 리포트
     || pathname === '/life' || pathname === '/life/' // 🏠 2026-11-08 생활 허브도 서버 첫 화면(life-first-screen.ts)
     || pathname === '/urshorts' || pathname === '/urshorts/' // 🎬 2026-11-09 유어쇼츠 목록도(urshorts-first-screen.ts)
     || pathname === '/map' || pathname === '/map/' // 🗺️ 2026-11-09 지도 껍데기(map-first-screen.ts)
@@ -130,6 +132,8 @@ export function criticalSurfaceOf(pathname: string): string | null {
   if (guestTabOf(p) !== null) return 'guest'
   if (p === '/life') return 'life'
   if (p === '/new-openings') return 'newOpenings'
+  if (p === '/region') return 'regionHub'
+  if (AREA_PATH_RE.test(p)) return 'areaReport'
   if (p === '/urshorts') return 'urshorts'
   if (p === '/map') return 'map'
   if (p === '/search') return 'search'

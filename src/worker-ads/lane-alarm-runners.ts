@@ -431,6 +431,16 @@ export const ALARM_LANES: Record<string, AlarmLane> = {
       return runLocalDataCollect(env)
     },
   },
+  // 🎉 2026-12-23 새로 연 가게(허가일로 하루씩) — `/new-openings`·`/area-report` 의 재료. 받을 날이 없으면 요청 0 으로 끝난다.
+  //   매시간인 이유: 처음 90일을 채우는 동안 한 회차(40요청)로는 이삼일 치뿐이다. 다 채운 뒤엔 하루 한 번만 요청이 나간다.
+  'collect-openings': {
+    runsPerHour: 1,
+    run: async (env) => {
+      if ((env as unknown as { ADS_LOCALDATA_ENABLED?: string }).ADS_LOCALDATA_ENABLED !== 'true') return { skipped: 'gate_off' }
+      const { runOpeningsCollect } = await import('@/features/marketing/api/openings-collect')
+      return runOpeningsCollect(env)
+    },
+  },
   'collect-nps': {
     runsPerHour: 1,
     minIntervalHours: DAILY_INTERVAL_HOURS,   // 📅 하루 1회 — 시각은 안 고른다(위 블록 주석)

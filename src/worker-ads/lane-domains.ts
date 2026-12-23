@@ -106,6 +106,7 @@ export const LANE_DOMAIN: Record<string, AdsDomain> = {
   'collect-hira': 'prospect',
   'collect-localdata': 'prospect',
   'collect-localdata-chain': 'prospect',
+  'collect-openings': 'prospect',
   'collect-store-kakao': 'prospect',
   'enrich-prospects': 'prospect',
 
