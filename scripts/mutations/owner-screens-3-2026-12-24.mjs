@@ -41,4 +41,12 @@ export default [
     test: TEST,
     why: '지난 손님이 맨 앞에 와 다음 손님이 안 보인다.',
   },
+  {
+    name: '[첫 누름] 입력 중 버튼을 누르면 화면이 밀려 빗나간다',
+    file: 'src/pages/StoreClaimPage.tsx',
+    find: ' onMouseDown={keepFocusOnTap}',
+    replace: '',
+    test: 'src/tests/unit/first-tap-while-typing-2026-12-24.test.tsx',
+    why: '가게 이름을 적고 주소 칸이나 진행을 누르면 첫 번째는 아무 일도 안 일어난다.',
+  },
 ]

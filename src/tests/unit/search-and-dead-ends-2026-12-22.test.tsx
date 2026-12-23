@@ -118,7 +118,7 @@ describe('③④ 화면', () => {
     }
   })
   it('입점 첫 화면 제목은 입력칸이 비어 있는 동안 보인다', () => {
-    const page = readCode('src/pages/StoreClaimPage.tsx')
+    const page = readCode('src/pages/store-new/StoreFindStep.tsx')
     expect(page).toMatch(/<h1 className="ur-kb-hide-typed [^"]*">어떤 가게인가요\? 이름으로 찾아보세요<\/h1>/)
     expect(readFileSync('src/index.css', 'utf-8')).toContain('.ur-kb-scope:has(input:focus:not(:placeholder-shown)) .ur-kb-hide-typed { display: none; }')
   })

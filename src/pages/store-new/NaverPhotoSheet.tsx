@@ -3,6 +3,7 @@
  * 여러 장 골라 한 번에 추가한다. 검색어를 바꾸거나(대표 메뉴 이름 등) 매장 사진·메뉴·가게 안으로 좁힌다.
  * ⚠️ 이 사진들은 **남의 블로그 사진일 수 있다** — 고르기 전에 그 사실을 화면에 적는다(자동으로 넣지 않는 이유).
  */
+import { keepFocusOnTap } from '@/lib/keep-focus-on-tap'
 import { useEffect, useState } from 'react'
 import { X, Search } from 'lucide-react'
 import { cfImage, cfImageOnError } from '@/utils/cf-image'
@@ -34,7 +35,7 @@ export default function NaverPhotoSheet({ baseQuery, room, onClose, onAdd }: Pro
 
   return (
     <div className="fixed inset-0 z-[10500] flex items-end justify-center ur-veil p-2" onClick={onClose} role="dialog" aria-modal="true" aria-label="네이버에서 찾은 사진">
-      <div className="ur-kb-scope ur-glass-solid ur-pop-sheet w-full max-w-[480px] h-[85dvh] text-gray-900 dark:text-white flex flex-col overflow-hidden" onClick={(e) => e.stopPropagation()}>
+      <div onMouseDown={keepFocusOnTap} className="ur-kb-scope ur-glass-solid ur-pop-sheet w-full max-w-[480px] h-[85dvh] text-gray-900 dark:text-white flex flex-col overflow-hidden" onClick={(e) => e.stopPropagation()}>
         <div className="flex justify-center pt-2"><span className="w-9 h-1 rounded-full bg-line" /></div>
         {/* ⌨️ 검색어를 치는 동안(키보드)엔 제목 줄을 접어 사진 칸을 남긴다 — `.ur-kb-hide`(index.css, 2026-11-11) */}
         <div className="ur-kb-hide px-5 pt-4 flex items-start justify-between">

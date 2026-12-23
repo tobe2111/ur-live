@@ -52,6 +52,7 @@ import { AGENCY_INVITE_QUERY, isAgencyInviteToken } from '@/shared/agency-store-
 import { useSafeBack } from '@/hooks/useSafeBack'
 import { useUserProfile } from '@/hooks/queries/useUserProfile'
 import StoreFindStep from './store-new/StoreFindStep'
+import { keepFocusOnTap } from '@/lib/keep-focus-on-tap'
 import StoreConfirmStep from './store-new/StoreConfirmStep'
 import StoreTakenPanel from './store-new/StoreTakenPanel'
 import StoreDoneStep from './store-new/StoreDoneStep'
@@ -242,7 +243,7 @@ export default function StoreClaimPage() {
               </div>
             )}
 
-            <div key={step} className={`ur-kb-scope flex-1 min-h-0 flex flex-col px-5 lg:px-0 pt-6 pb-[calc(16px+env(safe-area-inset-bottom,0px))] ${dir < 0 ? 'ur-step-back' : 'ur-step-fwd'}`}>
+            <div key={step} onMouseDown={keepFocusOnTap} className={`ur-kb-scope flex-1 min-h-0 flex flex-col px-5 lg:px-0 pt-6 pb-[calc(16px+env(safe-area-inset-bottom,0px))] ${dir < 0 ? 'ur-step-back' : 'ur-step-fwd'}`}>
               {handoff ? (
                 <BrokerHandoffPanel code={handoff} onDone={() => navigate(MY_PATH, { replace: true })} />
               ) : step === 'done' ? (
@@ -262,14 +263,7 @@ export default function StoreClaimPage() {
                     </p>
                   )}
                   {step === 'find' && (
-                    <>
-                      <div className="ur-kb-hide">
-                        <p className="text-[13px] font-medium text-brand-text lg:hidden">매장 이용권 판매 등록 · 무료</p>
-                      </div>
-                      {/* 🏷️ 2026-12-22 들어오자마자 입력칸이 켜져 제목이 늘 접혀 있었다. 글자를 치기 시작할 때만 접는다. */}
-                      <h1 className="ur-kb-hide-typed mt-2 lg:mt-0 text-[20px] font-semibold tracking-[-0.02em] leading-snug">어떤 가게인가요? 이름으로 찾아보세요</h1>
-                      <StoreFindStep onPick={pick} hasAgency={!!inviteAgency} />
-                    </>
+                    <StoreFindStep onPick={pick} hasAgency={!!inviteAgency} />
                   )}
                   {step === 'confirm' && place && (
                     <>
