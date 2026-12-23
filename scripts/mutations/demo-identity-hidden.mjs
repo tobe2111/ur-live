@@ -85,7 +85,7 @@ export default [
   {
     name: '🙈 구매 박스에 데모 전용 라벨이 되살아난다',
     file: BOX,
-    find: "  const ctaLabel = '구매하기'",
+    find: "  const ctaLabel = '결제하기'",
     replace: "  const ctaLabel = (arguments as unknown as { isDemo?: boolean }).isDemo ? '결제하기' : '구매하기'",
     test: TEST,
     why: '라벨만 보고 데모를 판별할 수 있었다 — 홈 시드 50건 중 48건이 데모다.',
@@ -93,7 +93,7 @@ export default [
   {
     name: '🙈 결제 버튼이 다시 "응모하기" 라고 말한다',
     file: BOX,
-    find: "  const ctaLabel = '구매하기'",
+    find: "  const ctaLabel = '결제하기'",
     replace: "  const ctaLabel = '응모하기'",
     test: 'src/tests/unit/consumer-surface-fixes-2026-08-11.test.ts',
     why: '같은 화면의 무료 `[응모하기]` 와 섞여 결제 오인이 된다 — 2026-08-11 이 막으려 만든 불변식이고, 라벨 통일 뒤에도 그 보호는 살아 있어야 한다(앵커를 결제 동사로 재조준했다).',

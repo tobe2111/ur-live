@@ -7345,7 +7345,7 @@
     "paymentRef": "결제 정보: {{ref}}",
     "backToCart": "장바구니로 돌아가기",
     "backToProduct": "상품 페이지로 돌아가기",
-    "buyWithAmount": "{{amount}}원 구매하기",
+    "buyWithAmount": "{{amount}}원 결제하기",
     "won": "{{amount}}원",
     "savePerPrefix": "1장당",
     "savePerSuffix": "아껴요",

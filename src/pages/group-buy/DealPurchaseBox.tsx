@@ -73,7 +73,8 @@ export default function DealPurchaseBox({
   //   무료와 구분되는 가장 강한 신호다. ⇒ 보호는 유지되고 데모 티만 사라진다.
   //   ⚠️ 그리고 종전 처방은 애초에 반쪽이었다: 실상품에 선착순이 켜지면 같은 오인이 가능한데
   //     그쪽은 `구매하기` 였다. 통일이 **더 정확한** 쪽이다.
-  const ctaLabel = '구매하기'
+  // 💳 2026-12-23 (대표 "PC 이용권 버튼도 결제하기로 맞춰줘"): 이 버튼은 누르면 곧장 결제라 마지막 버튼과 같은 말을 쓴다. 데모·실상품 구분은 없다.
+  const ctaLabel = '결제하기'
   const buyWithAmount = t('passBuy.buyWithAmount', { defaultValue: `{{amount}}원 ${ctaLabel}`, amount: formatNumber(total) })
   // 🪟 2026-09-15 안 3 예외 — **이 박스만 안 2(들림)**. 스크롤을 따라다니며 본문 위에 얹히는
   //   물건이라 정말로 떠 있어야 하고, 체계가 그 자리를 위해 `--lift` 를 정의해 뒀다.

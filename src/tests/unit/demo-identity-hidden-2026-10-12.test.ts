@@ -123,8 +123,8 @@ describe('④ 소비자 화면에 데모만 다른 문구가 없다', () => {
     }
   })
 
-  it('두 부품이 같은 구매 동사를 쓴다', () => {
-    expect(purchaseBox).toMatch(/ctaLabel = '구매하기'/)
+  it('데모와 실상품이 같은 말을 쓴다: PC 상자는 결제하기, 폰 바는 구매하기', () => {
+    expect(purchaseBox).toMatch(/ctaLabel = '결제하기'\n/)
     expect(bottomBar).toMatch(/verb = '구매하기'/)
   })
 

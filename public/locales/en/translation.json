@@ -7349,7 +7349,7 @@
     "paymentRef": "Payment ref: {{ref}}",
     "backToCart": "Back to cart",
     "backToProduct": "Back to product page",
-    "buyWithAmount": "Buy for {{amount}} won",
+    "buyWithAmount": "Pay {{amount}} won",
     "won": "{{amount}} won",
     "savePerPrefix": "Save",
     "savePerSuffix": "per voucher",

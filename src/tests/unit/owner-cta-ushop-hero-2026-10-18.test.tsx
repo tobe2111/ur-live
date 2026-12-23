@@ -81,7 +81,7 @@ describe('② 화면 — 주인에겐 [관리하기]', () => {
   it('PC 상자: 주인이면 결제 버튼이 없다', () => {
     render(<DealPurchaseBox {...common} unitSaving={5000} onBuy={() => {}} onPrelaunchApply={() => {}} isOwner onManage={() => {}} />)
     expect(screen.getByRole('button', { name: '관리하기' })).toBeTruthy()
-    expect(screen.queryByText(/원 구매하기/)).toBeNull()
+    expect(screen.queryByText(/원 (구매|결제)하기/)).toBeNull()
   })
   it('배선: 상세가 localStorage 셀러 번호로 주인을 정하지 않고, 두 자리에 같은 값을 넘긴다', () => {
     const c = readCode('src/pages/GroupBuyDetailPage.tsx')
