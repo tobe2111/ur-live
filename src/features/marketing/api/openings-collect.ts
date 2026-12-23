@@ -21,6 +21,7 @@ import type { Env } from '@/worker/types/env'
 import { ensureProspectSchema, saveProspects, LICENSE_UPJONG, type StoreProspect } from './store-prospects'
 import { fetchLicenseUrl, toProspect } from './localdata-collect'
 import { serviceKeyParam } from './public-data-diag'
+import { envSubreqCap } from './collect-budget'
 import type { FetchBudget } from './influencer-discovery'
 import { adsLeadsDb } from '../../../shared/ads/leads-db'
 
@@ -87,11 +88,12 @@ export interface OpeningsStats {
 export async function runOpeningsCollect(env: Env, nowMs = Date.now()): Promise<OpeningsStats | { skipped: string }> {
   const e = env as unknown as { ADS_LOCALDATA_SERVICE_KEY?: string; ADS_LOCALDATA_ENDPOINT?: string; NTS_API_KEY?: string }
   const DB = adsLeadsDb(env)
-  await ensureProspectSchema(DB)
+  const ddl = await ensureProspectSchema(DB)
   const today = kstYmd(nowMs)
   const key = e.ADS_LOCALDATA_SERVICE_KEY || env.PUBLIC_DATA_SERVICE_KEY || e.NTS_API_KEY || ''
   const base = e.ADS_LOCALDATA_ENDPOINT || 'https://apis.data.go.kr/1741000'
-  const budget: FetchBudget = { left: RUN_REQUESTS, limitHit: false, deadline: Date.now() + RUN_MS }
+  const budget: FetchBudget = { left: Math.max(0, Math.min(RUN_REQUESTS, envSubreqCap(env) - 10) - ddl), /* 10 = 상태·저장 쓰기 몫 */ limitHit: false, deadline: Date.now() + RUN_MS }
+  const allowance = budget.left
   let state: OpeningsState = { seen: {} }
   try {
     const row = await DB.prepare('SELECT value FROM platform_settings WHERE key = ?').bind(STATE_KEY).first<{ value: string }>()
@@ -143,7 +145,7 @@ export async function runOpeningsCollect(env: Env, nowMs = Date.now()): Promise<
   if (!error && newest && newest < shift(today, -10) && due.length === done) error = `STALE: 가장 최근 개업이 ${newest}`
   const stats: OpeningsStats = {
     last_run: new Date(nowMs).toISOString().slice(0, 19).replace('T', ' '), found, saved, days_done: done, days_left: Math.max(0, due.length - done),
-    requests: RUN_REQUESTS - budget.left, newest, diag: { configured: !!key, error, style: state.style },
+    requests: allowance - budget.left, newest, diag: { configured: !!key, error, style: state.style },
   }
   const put = DB.prepare('INSERT OR REPLACE INTO platform_settings (key, value) VALUES (?, ?)')
   await DB.batch([put.bind(STATE_KEY, JSON.stringify(state)), put.bind(STATS_KEY, JSON.stringify(stats))]).catch(() => null)
