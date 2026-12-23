@@ -18,6 +18,7 @@ import { MultiImageUpload } from '@/components/upload/ImageUpload'
 import { formatNumber } from '@/utils/format'
 import CalendarTab from './StayCalendarTab'
 import StayPermitCard from './StayPermitCard'
+import StayIcalTab from './StayIcalTab'
 import { DateInput } from '@/components/ui/date-input'
 import { isAgencySeatToken } from '@/shared/agency-seat-token'
 import StaySaleFields from '../seller-meal-voucher/StaySaleFields'
@@ -83,7 +84,7 @@ interface StayInfo extends StayDetailsValue {
  * 옛 주소 `/seller/stays/:id` 는 이용권 수정으로 보낸다(라우트).
  */
 export default function StayManagePanel({ productId }: { productId: number }) {
-  const [tab, setTab] = useState<'rooms' | 'calendar' | 'info'>('rooms')
+  const [tab, setTab] = useState<'rooms' | 'calendar' | 'ical' | 'info'>('rooms')
   // 🛡️ 2026-06-03 Tier2(대시보드): 수동 페칭 → useApiQuery (product+rooms+calendar 단일 응답).
   const stayQ = useApiQuery<{ product: StayInfo | null; rooms: StayRoom[]; calendar: CalendarRow[] }>(
     ['seller', 'stay-detail', productId], `/api/seller/stays/${productId}`,
@@ -106,20 +107,22 @@ export default function StayManagePanel({ productId }: { productId: number }) {
         {!isAgencySeatToken(localStorage.getItem('seller_token')) && <ShareLinkButton productId={productId} />}
       </div>
       <StayPermitCard productId={productId} />
-      <div className="flex gap-1 border-b border-gray-200">
+      <div className="flex gap-1 overflow-x-auto border-b border-gray-200">
         {[
           { key: 'rooms' as const, label: `객실 (${rooms.length})`, icon: <Bed className="w-4 h-4" /> },
           { key: 'calendar' as const, label: '달력', icon: <Calendar className="w-4 h-4" /> },
+          { key: 'ical' as const, label: '다른 예약 앱', icon: <Link2 className="w-4 h-4" /> },
           { key: 'info' as const, label: '숙소 정보·정책', icon: <Building2 className="w-4 h-4" /> },
         ].map((tb) => (
           <button key={tb.key} type="button" onClick={() => setTab(tb.key)}
-            className={`px-4 py-2 text-sm font-medium border-b-2 transition-colors flex items-center gap-1.5 ${tab === tb.key ? 'border-brand text-brand-text' : 'border-transparent text-gray-500 hover:text-gray-700'}`}>
-            {tb.icon} {tb.label}
+            className={`shrink-0 whitespace-nowrap px-3 py-2 text-sm font-medium border-b-2 transition-colors flex items-center gap-1.5 ${tab === tb.key ? 'border-brand text-brand-text' : 'border-transparent text-gray-500 hover:text-gray-700'}`}>
+            <span className="hidden sm:inline">{tb.icon}</span> {tb.label}
           </button>
         ))}
       </div>
       {tab === 'info' && <InfoTab info={info} productId={productId} onSaved={loadAll} />}
       {tab === 'rooms' && <RoomsTab productId={productId} rooms={rooms} onChanged={loadAll} />}
+      {tab === 'ical' && <StayIcalTab productId={productId} />}
       {tab === 'calendar' && <CalendarTab productId={productId} rooms={rooms} calendar={calendar} onChanged={loadAll} />}
     </section>
   )

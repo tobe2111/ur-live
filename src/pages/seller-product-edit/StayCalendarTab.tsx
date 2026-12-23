@@ -5,6 +5,7 @@ import { toast } from '@/hooks/useToast'
 import api from '@/lib/api'
 import { Calendar, Save, ChevronLeft, ChevronRight, Ban } from 'lucide-react'
 import type { StayRoom, CalendarRow } from './StayManagePanel'
+import { useStayIcal } from './useStayIcal'
 
 // ─── Calendar Tab ─────────────────────────────────────────────────────────
 export default function CalendarTab({ productId, rooms, calendar, onChanged }: {
@@ -17,6 +18,8 @@ export default function CalendarTab({ productId, rooms, calendar, onChanged }: {
   // 📱 2026-12-20 현정 보고 — 폰에는 우클릭이 없어 날짜를 막을 수 없었다. 이제 날짜를 **눌러 고르고**(여러 날 가능)
   // 달력 아래 버튼으로 막기·풀기·가격·잔여 수를 바꾼다. PC·폰이 같은 방법이다.
   const [selected, setSelected] = useState<string[]>([])
+  // 🔗 다른 예약 앱에서 찬 날. 여기서 풀 수 없고(그 앱의 예약이다) 보여 주기만 한다.
+  const external = useStayIcal(productId).data?.blocks ?? []
 
   if (rooms.length === 0) {
     return (
@@ -34,6 +37,9 @@ export default function CalendarTab({ productId, rooms, calendar, onChanged }: {
   // 해당 월 calendar row 인덱싱.
   const calMap = new Map<string, CalendarRow>()
   calendar.filter((c) => c.room_id === room.id).forEach((c) => calMap.set(c.stay_date, c))
+
+  const extBy = new Map<string, string[]>()
+  external.filter((b) => b.room_id === room.id).forEach((b) => extBy.set(b.stay_date, [...(extBy.get(b.stay_date) ?? []), b.label]))
 
   function priceFor(date: Date): number {
     const dow = date.getDay()
@@ -189,6 +195,8 @@ export default function CalendarTab({ productId, rooms, calendar, onChanged }: {
             const price = eff.price_override ?? priceFor(cell)
             const isWeekend = cell.getDay() === 5 || cell.getDay() === 6
             const isSelected = selected.includes(eff.ds)
+            const ext = extBy.get(eff.ds) ?? []
+            const left = eff.available_count - ext.length
             return (
               <button
                 key={i}
@@ -212,9 +220,11 @@ export default function CalendarTab({ productId, rooms, calendar, onChanged }: {
                   <>
                     {eff.is_blocked ? (
                       <div className="text-[8px] font-bold text-tone-bad mt-1">차단</div>
+                    ) : ext.length > 0 && left <= 0 ? (
+                      <div className="mt-1 break-keep text-[8px] font-bold text-gray-600" title={ext.join(', ')}>{ext[0]}</div>
                     ) : (
                       <>
-                        <p className="text-[8px] text-gray-600 mt-0.5">잔 {eff.available_count}</p>
+                        <p className="text-[8px] text-gray-600 mt-0.5">잔 {left}</p>
                         <p className="text-[9px] font-bold text-gray-900">₩{(price / 1000).toFixed(0)}K</p>
                       </>
                     )}
@@ -252,6 +262,7 @@ export default function CalendarTab({ productId, rooms, calendar, onChanged }: {
             </button>
           </div>
         )}
+        {extBy.size > 0 && <p className="text-[12px] text-gray-500 mt-2 px-1">예약 앱 이름이 적힌 날은 그 앱에서 이미 예약됐거나 막힌 날이에요. 그 앱에서 풀면 여기서도 풀려요.</p>}
         <p className="text-[12px] text-gray-500 mt-2 px-1">바꾼 뒤 위의 <b>저장</b>을 눌러야 손님 화면에 반영돼요.</p>
       </div>
     </div>

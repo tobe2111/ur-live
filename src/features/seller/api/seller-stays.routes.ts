@@ -29,12 +29,14 @@ import { insertStayInfo } from './stay-info-insert'
 import { resolveStaySale, cleanStayUseNote } from '@/shared/stay-sale-mode'
 import { STAY_INFO_EDIT_FIELDS, STAY_INFO_JSON_FIELDS } from './stay-info-fields'
 import { isStayCancelPolicy } from '@/shared/stay-cancel-policy'
+import { sellerStayIcalRoutes } from './stay-ical.routes'
 import { sellerStayPermitRoutes, notifyStayPermitNeeded } from './stay-permit.routes'
 
 type Bindings = { DB: D1Database; JWT_SECRET: string }
 type Vars = { sellerId?: number }
 
 export const sellerStaysRoutes = new Hono<{ Bindings: Bindings; Variables: Vars }>()
+sellerStaysRoutes.route('/', sellerStayIcalRoutes) // 🔗 2026-12-23 다른 예약 앱 달력 연결
 sellerStaysRoutes.route('/', sellerStayPermitRoutes) // 🏨 2026-12-23 영업신고 서류
 
 // ─── 공통 헬퍼 — sellerId 추출 + 검증 ────────────────────────────────────

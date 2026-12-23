@@ -13,7 +13,7 @@ const R = (p: string) => readFileSync(p, 'utf8')
 afterEach(() => { vi.useRealTimers() })
 
 const ROOM = { id: 1, name: '독채', base_guests: 2, max_guests: 4, extra_guest_fee: 20000, bed_config: null, base_price_weekday: 100000, base_price_weekend: 150000, base_price_holiday: null, total_inventory: 1, amenities: null, image_urls: null }
-const DB = { prepare: (sql: string) => ({ bind: () => ({ all: async () => ({ results: /FROM product_stay_rooms/.test(sql) ? [ROOM] : [{ stay_date: '2027-01-05', available_count: 1, price_override: null, is_blocked: 1 }] }), first: async () => null }) }) }
+const DB = { prepare: (sql: string) => ({ run: async () => ({ meta: { changes: 0 } }), bind: () => ({ all: async () => ({ results: /FROM product_stay_rooms/.test(sql) ? [ROOM] : /stay_external_blocks/.test(sql) ? [] : [{ stay_date: '2027-01-05', available_count: 1, price_override: null, is_blocked: 1 }] }), first: async () => null }) }) }
 const ask = async (q: string) => ((await (await staysPublicRoutes.request(`/stays/9/availability?${q}`, {}, { DB } as never)).json()) as { data: { rooms: Array<{ available: boolean; total_price: number; dates: Array<{ date: string; price: number; available: number }> }> } }).data.rooms[0]
 
 describe('서버: 객실 조회', () => {

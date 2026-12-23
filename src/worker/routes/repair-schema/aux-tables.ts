@@ -1167,4 +1167,30 @@ export const AUX_TABLE_REPAIRS: Array<{ name: string; sql: string }> = [
     )` },
     { name: 'idx_bulk_email_job_recipients_unique', sql: `CREATE UNIQUE INDEX IF NOT EXISTS idx_bulk_email_job_recipients_unique ON bulk_email_job_recipients(job_id, email)` },
     { name: 'idx_bulk_email_job_recipients_pending', sql: `CREATE INDEX IF NOT EXISTS idx_bulk_email_job_recipients_pending ON bulk_email_job_recipients(job_id, status)` },
+    // 🔗 2026-12-23 숙소 달력 연결. 정의 짝은 `utils/stay-ical.ts` STAY_ICAL_TABLES(시험이 두 벌이 같은지 본다).
+    { name: 'stay_ical_feeds', sql: `CREATE TABLE IF NOT EXISTS stay_ical_feeds (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        product_id INTEGER NOT NULL,
+        room_id INTEGER NOT NULL,
+        label TEXT NOT NULL,
+        url TEXT NOT NULL,
+        last_checked_at TEXT,
+        last_ok_at TEXT,
+        last_error TEXT,
+        fail_count INTEGER NOT NULL DEFAULT 0,
+        created_at TEXT DEFAULT (datetime('now')),
+        UNIQUE (room_id, url)
+      )` },
+    { name: 'stay_external_blocks', sql: `CREATE TABLE IF NOT EXISTS stay_external_blocks (
+        feed_id INTEGER NOT NULL,
+        room_id INTEGER NOT NULL,
+        stay_date TEXT NOT NULL,
+        PRIMARY KEY (feed_id, stay_date)
+      )` },
+    { name: 'idx_stay_external_blocks_room', sql: `CREATE INDEX IF NOT EXISTS idx_stay_external_blocks_room ON stay_external_blocks(room_id, stay_date)` },
+    { name: 'stay_ical_exports', sql: `CREATE TABLE IF NOT EXISTS stay_ical_exports (
+        room_id INTEGER PRIMARY KEY,
+        token TEXT NOT NULL UNIQUE,
+        created_at TEXT DEFAULT (datetime('now'))
+      )` },
 ];

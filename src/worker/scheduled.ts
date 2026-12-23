@@ -230,6 +230,8 @@ export async function handleCronScheduled(
     //   migrations/0277 미적용 환경은 graceful skip — table probe 후 no-op.
     //   응답 path 의 cache fallback 과 함께 동작 (group-buy-public.routes.ts).
     ctx.waitUntil(safeCron('group-buy-feed-cache', () => handleGroupBuyFeedCache(env)));
+    // 🔗 2026-12-23 숙소 달력 연결: 10분 지난 연결부터 몇 개씩 다시 읽는다(연결이 없으면 읽기 1회).
+    ctx.waitUntil(safeCron('stay-ical-sync', async () => (await import('./utils/stay-ical')).runStayIcalSync(env.DB)));
     // 🛡️ 2026-05-23 (Task 3): 5분마다 hot endpoint pre-warm — 배포 후 / cache expire 후
     //   첫 사용자 cold-start 제거. publicCache 가 edge + KV 양쪽 자동으로 채움.
     // ⏱️ 2026-09-02 읽기 다이어트 — 동적 워밍(셀러/상품/큐레이터 12개)은 30분마다, products 정규화 UPDATE 는 하루 1회.

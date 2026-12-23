@@ -31,7 +31,9 @@ const UA = 'Mozilla/5.0 (compatible; ur-live-search-check/1.0; +https://urdeal.k
 const CASES = [
   ['서울', 20, '지역(주소) 검색 — 실측 87'],
   ['부산', 3, '지역(주소) 검색 — 실측 7'],
-  ['숙소', 8, '분류 이름 → 카테고리 — 실측 20'],
+  // 2026-12-23 예시 숙소를 내려 라이브 숙소가 20개 → 1개가 됐다. 숫자를 박으면 그 한 곳이 쉬는 날 모든 배포가 빨개진다.
+  //   그래서 하한을 **지금 숙소 목록에 나온 수**(최대 8)로 잡는다: 목록에 있는 숙소는 검색으로도 나와야 한다.
+  ['숙소', 'STAYS', '분류 이름 → 카테고리 · 숙소 목록과 대조'],
   ['맛집', 20, '분류 이름 → 카테고리 — 실측 72'],
 ]
 const VOUCHER = /_voucher$/
@@ -56,13 +58,25 @@ async function get(q) {
   }
 }
 
+/** 숙소 목록에 나온 수. 못 읽으면 null(통과가 아니라 실패로 센다). */
+async function stayCount() {
+  try {
+    const res = await fetch(`${BASE}/api/group-buy/stays/search?_=${Date.now()}`, { headers: { 'User-Agent': UA }, signal: AbortSignal.timeout(20_000) })
+    const body = await res.json()
+    return res.ok && Array.isArray(body?.data) ? body.data.length : null
+  } catch { return null }
+}
+
 const fails = []
-for (const [q, min, why] of CASES) {
+for (const [q, floor, why] of CASES) {
+  const stays = floor === 'STAYS' ? await stayCount() : 0
+  const min = floor === 'STAYS' ? Math.min(8, stays ?? 0) : floor
   const r = await get(q)
   const rows = Array.isArray(r.body?.data) ? r.body.data : []
   const vouchers = rows.filter((p) => !Number(p.deal_only) && VOUCHER.test(String(p.category || '')))
   const problems = []
   if (r.status !== 200 || !r.body?.success) problems.push(`응답 ${r.status}${r.error ? ' ' + r.error : ''}`)
+  if (stays === null) problems.push('숙소 목록을 못 읽어 대조하지 못했다')
   if (vouchers.length < min) problems.push(`이용권 ${vouchers.length}개 < 하한 ${min}`)
   if (rows.length !== vouchers.length) problems.push(`이용권 아닌 결과 ${rows.length - vouchers.length}개 섞임(scope 가 안 먹는다)`)
   if (r.body?.search_mode !== 'ranked') problems.push(`search_mode=${r.body?.search_mode ?? '없음'} (랭킹 검색이 죽고 옛 검색으로 내려갔거나 필드가 사라졌다)`)

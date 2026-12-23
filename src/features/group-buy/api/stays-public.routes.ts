@@ -7,6 +7,7 @@
  *   - GET /stays/:productId/reviews         — 리뷰 목록
  */
 import { STAY_PERMIT_REQUIRED, stayPermitOkSql } from '../../../shared/stay-permit'
+import { ensureStayIcalTables, externalBlockedByDate, externalBlockedSql, firstClosedNight, refreshRoomsBeforeSale } from '../../../worker/utils/stay-ical'
 import { isStayPermitBlocked } from '../../../worker/utils/stay-permit-gate'
 import { isSearchHidden } from '../../../shared/search-visibility'
 import { isDemoProductForPurchase, DEMO_PURCHASE_ERROR } from '../../../worker/utils/fcfs-gate'; import { swallow } from '../../../worker/utils/swallow'; import { capValidityDays } from '../../../shared/voucher-validity'
@@ -109,6 +110,7 @@ staysPublicRoutes.get('/stays/search', cors(), async (c) => {
 
     // 날짜 가용성 (어느 객실이든 해당 기간 available_count >= 1)
     if (checkIn && checkOut && /^\d{4}-\d{2}-\d{2}$/.test(checkIn) && /^\d{4}-\d{2}-\d{2}$/.test(checkOut)) {
+      await ensureStayIcalTables(c.env.DB)
       sql += `
         AND EXISTS (
           SELECT 1 FROM product_stay_rooms r2 WHERE r2.product_id = p.id AND r2.is_active = 1
@@ -118,8 +120,14 @@ staysPublicRoutes.get('/stays/search', cors(), async (c) => {
                  AND cal.stay_date >= ? AND cal.stay_date < ?
                  AND (cal.available_count <= 0 OR cal.is_blocked = 1)
             )
+            AND NOT EXISTS (
+              SELECT 1 FROM stay_external_blocks xb
+               WHERE xb.room_id = r2.id AND xb.stay_date >= ? AND xb.stay_date < ?
+               GROUP BY xb.stay_date
+              HAVING COUNT(*) >= COALESCE((SELECT c2.available_count FROM product_stay_calendar c2 WHERE c2.room_id = r2.id AND c2.stay_date = xb.stay_date), r2.total_inventory)
+            )
         )`
-      params.push(checkIn, checkOut)
+      params.push(checkIn, checkOut, checkIn, checkOut)
     }
 
     if (sort === 'price_asc') sql += ' ORDER BY price_from ASC NULLS LAST'
@@ -281,6 +289,7 @@ staysPublicRoutes.get('/stays/:productId/availability', cors(), async (c) => {
         stay_date: string; available_count: number; price_override: number | null; is_blocked: number;
       }>().catch(() => ({ results: [] }))
       const calMap = new Map((cal.results || []).map((x) => [x.stay_date, x]))
+      const ext = await externalBlockedByDate(c.env.DB, r.id, checkIn, checkOut) // 🔗 다른 예약 앱에서 찬 밤
 
       // 날짜별 가격/가용 계산.
       let total = 0
@@ -294,7 +303,8 @@ staysPublicRoutes.get('/stays/:productId/availability', cors(), async (c) => {
         const isWeekend = dow === 5 || dow === 6  // 금/토 (체크인 기준)
         const calRow = calMap.get(ds)
         // 🗓️ 2026-12-23: 막힌 날에서 멈추지 않는다 — 멈추면 달력이 그 뒤 요금과 예약된 날을 통째로 잃는다.
-        const avail = calRow?.is_blocked ? 0 : Math.max(0, calRow?.available_count ?? r.total_inventory)
+        //   남은 수는 다른 예약 앱이 막은 수(ext)를 뺀 값이다.
+        const avail = calRow?.is_blocked ? 0 : Math.max(0, (calRow?.available_count ?? r.total_inventory) - (ext.get(ds) ?? 0))
         if (avail <= 0) unavailable = true
         minAvailable = Math.min(minAvailable, avail)
         const price = calRow?.price_override ?? (isWeekend ? r.base_price_weekend : r.base_price_weekday)
@@ -439,6 +449,8 @@ staysPublicRoutes.post('/stays/bookings/create', cors(), rateLimit({ action: 'st
     // 가격 계산 — 모드별 분기.
     let roomTotal = 0
     if (saleMode === 'date') {
+      await refreshRoomsBeforeSale(c.env.DB, [roomId]) // 🔗 다른 앱에서 방금 찬 날을 놓치지 않게
+      const ext = await externalBlockedByDate(c.env.DB, roomId, checkIn, checkOut)
       // 날짜별 가용 + 가격 합산 (캘린더 우선).
       for (let i = 0; i < nights; i++) {
         const d = new Date(new Date(checkIn).getTime() + i * 86400000)
@@ -451,7 +463,7 @@ staysPublicRoutes.post('/stays/bookings/create', cors(), rateLimit({ action: 'st
         ).bind(roomId, ds).first<{ available_count: number; price_override: number | null; is_blocked: number }>()
           .catch(() => null)
         if (cal?.is_blocked) return c.json({ success: false, error: `${ds} 일자 차단됨` }, 400)
-        const avail = cal?.available_count ?? room.total_inventory
+        const avail = (cal?.available_count ?? room.total_inventory) - (ext.get(ds) ?? 0)
         if (avail <= 0) return c.json({ success: false, error: `${ds} 일자 매진` }, 400)
         roomTotal += cal?.price_override ?? (isWeekend ? room.base_price_weekend : room.base_price_weekday)
       }
@@ -722,6 +734,8 @@ staysPublicRoutes.post('/stays/bookings/create-multi', cors(), rateLimit({ actio
       // 가격 계산.
       let roomTotal = 0
       if (saleMode === 'date') {
+        await refreshRoomsBeforeSale(c.env.DB, [room.id])
+        const ext = await externalBlockedByDate(c.env.DB, room.id, checkIn, checkOut)
         for (let i = 0; i < nights; i++) {
           const d = new Date(new Date(checkIn).getTime() + i * 86400000)
           const ds = d.toISOString().slice(0, 10)
@@ -732,7 +746,7 @@ staysPublicRoutes.post('/stays/bookings/create-multi', cors(), rateLimit({ actio
           ).bind(room.id, ds).first<{ available_count: number; price_override: number | null; is_blocked: number }>()
             .catch(() => null)
           if (cal?.is_blocked) return c.json({ success: false, error: `${room.name} ${ds}: 차단됨` }, 400)
-          const avail = cal?.available_count ?? room.total_inventory
+          const avail = (cal?.available_count ?? room.total_inventory) - (ext.get(ds) ?? 0)
           if (avail <= 0) return c.json({ success: false, error: `${room.name} ${ds}: 매진` }, 400)
           roomTotal += cal?.price_override ?? (isWeekend ? room.base_price_weekend : room.base_price_weekday)
         }
@@ -976,6 +990,11 @@ staysPublicRoutes.post('/stays/bookings/confirm', cors(), rateLimit({ action: 's
       return c.json({ success: false, error: '결제 금액 불일치 (변조 의심)' }, 400)
     }
 
+    // 🔗 2026-12-23 카드 승인 전에 날짜가 아직 비었는지 본다(다른 예약 앱 포함). 막혔으면 청구하지 않는다.
+    //   이 결제 키로 이미 승인까지 갔던 재시도는 건너뛴다. 여기서 멈추면 청구된 돈이 남으므로, 아래 재고 부족 → 자동 환불 길이 처리한다.
+    const triedBefore = await c.env.DB.prepare('SELECT 1 AS x FROM payment_key_claims WHERE payment_key = ?').bind(paymentKey).first().catch(() => null)
+    const closed = triedBefore ? null : await firstClosedNight(c.env.DB, allBookings.filter((b) => b.status === 'pending'))
+    if (closed) return c.json({ success: false, error: `${closed} 날짜가 방금 마감됐어요. 결제되지 않았으니 다른 날짜를 골라 주세요`, code: 'STAY_DATE_CLOSED' }, 409)
     // 🛡️ 2026-05-22 옵션 B: toss-gateway 헬퍼 사용 — circuit / idempotency / 에러 표준화.
     // 🛡️ 2026-06-12 (B-1): Toss orderId 는 위젯 결제(requestPayment)와 동일한 'STAY-{orders.id}'.
     //   Toss orderId 최소 6자 요건 — 순수 숫자 orders.id 는 미충족. prefix 표준은 toss-gateway
@@ -1021,6 +1040,7 @@ staysPublicRoutes.post('/stays/bookings/confirm', cors(), rateLimit({ action: 's
     //   마지막 방 동시 예약 시 이중 confirmed (실제 오버부킹). `available_count > 0` 가드 +
     //   meta.changes 검사로 거부 → 부족 시 성공분 롤백 + cancelTossPayment 자동 환불.
     //   voucher 모드 booking(check_in_date NULL)은 달력 미차감 (기존 동작 동일).
+    await ensureStayIcalTables(c.env.DB)
     const secured: Array<{ room_id: number; ds: string }> = []
     let overbooked = false
     for (const b of claimed) {
@@ -1039,7 +1059,7 @@ staysPublicRoutes.post('/stays/bookings/confirm', cors(), rateLimit({ action: 's
         const dec = await c.env.DB.prepare(
           `UPDATE product_stay_calendar
               SET available_count = available_count - 1, updated_at = datetime('now')
-            WHERE room_id = ? AND stay_date = ? AND available_count > 0`
+            WHERE room_id = ? AND stay_date = ? AND available_count > ${externalBlockedSql('product_stay_calendar.room_id', 'product_stay_calendar.stay_date')}`
         ).bind(b.room_id, ds).run().catch(() => null)
         if (dec && (dec.meta?.changes ?? 0) > 0) {
           secured.push({ room_id: b.room_id as number, ds })
