@@ -547,7 +547,7 @@ export default function PaymentSuccessPage() {
               고객센터: 카카오톡 채널 문의
             </p>
             <p className="text-[12px] sm:text-[15px] text-[#86868b] dark:text-gray-500">
-              평일 09:00 - 18:00
+              평일 10:00 - 18:00
             </p>
           </div>
         </div>

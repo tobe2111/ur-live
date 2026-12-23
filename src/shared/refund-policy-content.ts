@@ -73,7 +73,7 @@ export const REFUND_BODY: RefundNode[] = [
       label('사업자등록번호:', ` ${COMPANY.bizRegNo}`),
       label('주소:', ` ${COMPANY.address}`),
       label('이메일:', ' jiwon@ur-team.com'),
-      label('운영시간:', ' 평일 09:00 - 18:00 (주말 및 공휴일 휴무)'))),
+      label('운영시간:', ' 평일 10:00 - 18:00 (주말 및 공휴일 휴무)'))),
 
   el('section', SEC,
     el('h2', H2_5, '이용권 환불'),
@@ -166,7 +166,7 @@ export const REFUND_BODY: RefundNode[] = [
   el('section', SEC,
     el('h2', H2_3, '고객센터 문의'),
     el('div', 'bg-surface rounded-lg p-4 space-y-2',
-      label('운영시간:', ' 평일 09:00 - 18:00 (주말 및 공휴일 휴무)'),
+      label('운영시간:', ' 평일 10:00 - 18:00 (주말 및 공휴일 휴무)'),
       label('이메일:', ' jiwon@ur-team.com'))),
 
   el('div', 'border-t border-rule pt-6 mt-8 text-center space-y-1',

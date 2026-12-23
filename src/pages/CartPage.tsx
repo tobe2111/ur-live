@@ -23,7 +23,7 @@ import BrandLoader from '@/components/brand/BrandLoader'
 import ContinueShoppingLink from '@/components/mall/ContinueShoppingLink'
 import { useSafeBack } from '@/hooks/useSafeBack'
 // ⚡ 2026-10-18: 옵션 변경 창은 열 때만 받는다(정적이면 첫 화면이 상품 봉투·embla 까지 받았다). 가드: cross-envelope-2026-10-18.test.ts
-const OptionSelectModal = lazy(() => import('@/components/OptionSelectModal'))
+const OptionSelectModal = lazy(() => import('@/components/OptionSelectModal')); const ListLoadError = lazy(() => import('@/components/ui/list-load-error').then((m) => ({ default: m.ListLoadError }))) // 실패했을 때만 받는다
 
 // 🛡️ 2026-05-02: TD-018 분할 — CustomModal 을 ./cart/CustomModal 로 추출(그 아이콘도 그 파일로).
 /** 📦 2026-09-01: 배송비 판정은 SSOT 하나로 — 여기와 결제 화면이 갈려 총액이 달랐다(product-flow.ts). */
@@ -87,7 +87,7 @@ function CartPageContent() {
   const [searchParams, setSearchParams] = useSearchParams()
   const payFailed = usePayFail()
   // 🎯 React Query 훅 사용 (refetchOnMount로 항상 최신 데이터 가져오기)
-  const { data: cartData, isLoading: loading } = useCart()
+  const { data: cartData, isLoading: loading, isError, refetch } = useCart()
   const updateQuantityMutation = useUpdateCartQuantity()
   const removeItemMutation = useRemoveFromCart()
   const updateOptionMutation = useUpdateCartOption()
@@ -428,7 +428,7 @@ function CartPageContent() {
 
       {/* Empty State or Cart Items */}
       {cartItems.length === 0 ? (
-        <EmptyCart />
+        isError ? <Suspense fallback={null}><ListLoadError title="장바구니를 불러오지 못했어요" onRetry={() => refetch()} className="py-20" /></Suspense> : <EmptyCart />
       ) : (
         <>
           {/* 🖥️ 2026-07-20 장바구니 PC 2단 — 좌 아이템 + 우 sticky 요약/CTA. 모바일(<lg) 1열+하단바 불변. */}

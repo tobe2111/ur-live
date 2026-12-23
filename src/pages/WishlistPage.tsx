@@ -4,12 +4,12 @@ import { useState, useEffect, useRef } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useTranslation } from '@/lib/i18n-lite'
 import SEO from '@/components/SEO'
+import { ListLoadError } from '@/components/ui/list-load-error'
 import api from '@/lib/api'
 import { toast } from '@/hooks/useToast'
 import { isLoggedInSync, getUserIdSync } from '@/utils/auth'
 import { WalletPageWrapper } from '@/components/wallet/WalletAtoms'
 import SubPageHeader from '@/components/ui/sub-page-header'
-import { walletTokens } from '@/components/wallet/walletTokens'
 import { useTheme } from '@/shared/stores/useTheme'
 import { useWishlist, type WishlistItem } from '@/hooks/queries/useWishlist'
 import { WishlistSortChips, WishlistFlag, WishlistSummaryRail } from './wishlist/WishlistParts'
@@ -67,7 +67,6 @@ const WishlistPage: React.FC = () => {
 
   const { applied } = useTheme()
   const theme = applied === 'dark' ? 'dark' : 'light'
-  const tk = walletTokens[theme]
 
   const summary = summarize(wishlists)
   // 📍 2026-10-14 (대표 확정 가안+나안): 카드에 주소·거리. 위치는 마지막 측위 캐시만 읽는다 —
@@ -88,16 +87,7 @@ const WishlistPage: React.FC = () => {
     return (
       <WalletPageWrapper theme={theme}>
         <SubPageHeader title={t('wishlist.title')} backLabel={t('common.back')} />
-        <div className="text-center py-20">
-          <p className="mb-5" style={{ color: tk.danger }}>{error}</p>
-          {/* 🎫 표면 규칙 ⑥ — 그라디언트 0. 주 행동은 브랜드 블루 면 하나. */}
-          <button
-            onClick={() => refetch()}
-            className="h-11 px-6 rounded-full bg-brand text-white text-[15px] font-medium active:opacity-90"
-          >
-            {t('wishlist.retry')}
-          </button>
-        </div>
+        <ListLoadError title="찜한 상품을 불러오지 못했어요" onRetry={() => refetch()} className="py-20" />
       </WalletPageWrapper>
     )
   }

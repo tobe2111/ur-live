@@ -233,7 +233,7 @@ export default function AddressManagementPage() {
           <button
             onClick={openAddForm}
             data-testid="address-add"
-            className="flex items-center gap-2 px-4 py-2 rounded-full bg-gray-800 text-white text-[13px] font-medium shadow-sm active:scale-[0.97] transition-transform"
+            className="flex items-center gap-2 px-4 py-2 rounded-full bg-brand text-white text-[13px] font-medium active:scale-[0.97] transition-transform"
           >
             <Plus className="w-4 h-4" />
             <span>{t('address.addNew')}</span>
@@ -250,7 +250,7 @@ export default function AddressManagementPage() {
             <p className="text-[13px] text-gray-500 dark:text-gray-400 mb-5">{t('address.emptySub')}</p>
             <button
               onClick={openAddForm}
-              className="inline-flex items-center gap-2 px-5 py-2 rounded-full bg-gray-800 text-white text-[13px] font-medium"
+              className="inline-flex items-center gap-2 px-5 py-2 rounded-full bg-brand text-white text-[13px] font-medium"
             >
               <Plus className="w-4 h-4" />
               {t('address.addNew')}
@@ -288,7 +288,7 @@ export default function AddressManagementPage() {
                           )}
                           <p className="text-[16px] font-semibold text-gray-900 dark:text-white">{address.recipient_name}</p>
                           {isDefault && (
-                            <span className="rounded-full bg-gray-800 text-white px-2 py-1 text-[12px] font-medium tracking-wide">
+                            <span className="rounded-full bg-brand text-white px-2 py-1 text-[12px] font-medium tracking-wide">
                               기본 배송지
                             </span>
                           )}

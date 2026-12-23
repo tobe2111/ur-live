@@ -154,7 +154,7 @@ export default function VoucherDetailPage() {
   //   기본 0)를 staleTime(60s) 동안 fresh 로 간주 → 이 페이지를 직접 진입(잔액 미캐시 브라우저)하면
   //   refetch 없이 0 표시 → '딜 부족' 오표시. 결제 판단 페이지라 PointsChargePage 와 동일하게 fresh
   //   fetch(0s stale + mount 마다 refetch + focus refetch)로 항상 최신 잔액 반영.
-  const { data: balance = 0, isFetching: balanceFetching } = useBalance({ fresh: true })
+  const { data: balance = 0, isFetching: balanceFetching, isError: balanceFailed } = useBalance({ fresh: true })
   // 🚑 2026-07-10 [UNLOCK_LOADING]: 첫 render 에 RQ 캐시(카드 프리페치) > SSR inject 를 동기 시드 —
   //   시드가 있으면 로더 프레임 0 (GroupBuyDetailPage 와 동일). 없으면 기존 로더+fetch fallback.
   const [product, setProduct] = useState<VoucherProduct | null>(() =>
@@ -363,7 +363,7 @@ export default function VoucherDetailPage() {
   const loggedIn = isLoggedInSync()
   const afterBalance = balance - total
   // 🛠️ 첫 조회 중(캐시값 없는 0)엔 '딜 부족' 오표시 금지 — 실제 잔액 확정 전까지 '…' 표시.
-  const balancePending = balanceFetching && balance === 0
+  const balancePending = (balanceFetching || balanceFailed) && balance === 0 // 못 불러온 0 을 '딜 부족' 이라고 하지 않는다
   const dealEnough = loggedIn && !balancePending && afterBalance >= 0
   // 🧹 공급사(KT Alpha) 내부 정책 표기 제거 후 표시 (prod DB 잔존 행도 즉시 정리).
   const cleanDescription = product.description ? stripSupplierPolicy(product.description) : ''

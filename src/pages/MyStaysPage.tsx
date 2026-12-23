@@ -10,6 +10,7 @@ import { toast } from '@/hooks/useToast'
 import { promptDialog } from '@/components/ui/confirm-dialog'
 import api from '@/lib/api'
 import SEO from '@/components/SEO'
+import { ListLoadError } from '@/components/ui/list-load-error'
 import { Calendar, X as XIcon } from 'lucide-react'
 import Udal from '@/components/mascot/Udal'
 import SubPageHeader, { SUB_PAGE_CLS } from '@/components/ui/sub-page-header'
@@ -85,13 +86,7 @@ export default function MyStaysPage() {
           /* 🚑 2026-07-10 로더 통일: 맨 텍스트 → BrandLoader */
           <BrandLoader />
         ) : isError ? (
-          <div className="text-center py-20">
-            <p className="text-[15px] font-bold text-gray-900 dark:text-white mb-1">예약 내역을 불러오지 못했어요</p>
-            <p className="text-[12px] text-gray-500 dark:text-gray-400 mb-5">네트워크 상태를 확인한 뒤 다시 시도해주세요</p>
-            <button onClick={() => refetch()} className="px-5 py-2 bg-brand text-white rounded-full text-[15px] font-bold">
-              다시 시도
-            </button>
-          </div>
+          <ListLoadError title="예약 내역을 불러오지 못했어요" onRetry={() => refetch()} className="py-20" />
         ) : bookings.length === 0 ? (
           /* 🧹 2026-10-19: 다른 빈 화면과 같은 모양 — 유달이 + 들림 카드 + 브랜드 알약. 버튼 글자 안의 "→" 는 뺐다
              (화살표를 글자로 쓰면 아이콘 체계 밖이다). */
