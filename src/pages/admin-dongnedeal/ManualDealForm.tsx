@@ -1,6 +1,7 @@
 // 🧭 2026-07-01 (대표 — "수기로 진짜 매장 올리기"): 동네딜 직접 등록 폼(1건씩).
 //   카카오 매장 검색(`/api/kakao/place/search`)으로 매장명·주소·좌표(x/y)·전화 자동완성 →
 //   POST `/api/admin/dongnedeal/create` (좌표 저장 → 지도에 바로 마커). 라이트 테마(어드민, dark: 미사용).
+import AddressField from '@/components/address/AddressField'
 import { useState, useEffect } from 'react'
 import api from '@/lib/api'
 import { toast } from '@/hooks/useToast'
@@ -284,8 +285,9 @@ export default function ManualDealForm({ onSaved, editDeal, onCancelEdit }: { on
           <input value={f.restaurant_phone} onChange={(e) => set('restaurant_phone', e.target.value)} placeholder="02-000-0000" className={input} />
         </div>
         <div className="sm:col-span-2">
-          <label className={lbl}>주소</label>
-          <input value={f.restaurant_address} onChange={(e) => { set('restaurant_address', e.target.value); setCoord(null) }} placeholder="서울 강남구 봉은사로 …" className={input} />
+          <p className={lbl}>주소</p>
+          <AddressField detail label="주소" value={f.restaurant_address} className={input} onCoords={setCoord}
+            onChange={(a, zip) => { set('restaurant_address', a); if (zip !== undefined) setCoord(null) }} />
         </div>
         <div className="sm:col-span-2">
           <div className="flex items-center gap-3 mb-1">

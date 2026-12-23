@@ -13,6 +13,7 @@ import { agencyRequest, enterAgencyStore, isMyAgencySeat } from './agency-api'
 import AgencyNotificationsSheet, { type AgencyNotification } from './AgencyNotificationsSheet'
 import { useAgencyStores, type StoreRow } from './agency-stores-model'
 import AgencyStorePlate from './AgencyStorePlate'
+import { ROLE_MAP_PX, roleMapUnseen } from './AgencyRoleMap'
 import AgencySalesSheet from './AgencySalesSheet'
 import { AgencyRegisterStoreCard } from './AgencyRegisterStoreCard'
 import { ROW_LABEL_CLS } from '@/pages/user-profile/list-grammar'
@@ -98,12 +99,16 @@ export function AgencyStoresPanel({ onExpired, staffId, agencyRows, trailingRows
   const [sheet, setSheet] = useState<AgencySheet>(null)
   // 📐 2026-12-23 매장이 오기 전엔 지난번에 잰 높이만큼 자리를 잡는다 — 작은 '불러오는 중…' 이 큰 판으로 바뀌며 아래가 통째로 밀렸다(밀림 0.54).
   const plateRef = useRef<HTMLElement | null>(null)
-  const [reserved] = useState(() => readReservedHeight('agency') || PLATE_FIRST_PX)
+  const [reserved] = useState(() => readReservedHeight('agency') || PLATE_FIRST_PX + (roleMapUnseen() ? ROLE_MAP_PX : 0))
   useEffect(() => {
     if (rows === null || error) return
     onStoresReady?.()
-    const id = requestAnimationFrame(() => { if (plateRef.current) writeReservedHeight(plateRef.current.offsetHeight, 'agency') })
-    return () => cancelAnimationFrame(id)
+    const save = () => { if (plateRef.current) writeReservedHeight(plateRef.current.offsetHeight, 'agency') }
+    const id = requestAnimationFrame(save)
+    // 역할 그림을 닫거나 다시 열면 판 높이가 바뀐다 — 그때마다 다시 적어야 다음 방문의 자리가 맞는다.
+    const ro = typeof ResizeObserver === 'undefined' || !plateRef.current ? null : new ResizeObserver(save)
+    if (ro && plateRef.current) ro.observe(plateRef.current)
+    return () => { cancelAnimationFrame(id); ro?.disconnect() }
   }, [rows, error, picked?.sellerId, onStoresReady])
   // 🗑️ 2026-11-03 대표 *"마이페이지에 에이전시 측에서 볼 때 위젯 코드 만드는 홈페이지에 넣기는 빼줘"* —
   //   '홈페이지에 넣기' 줄과 그 줄이 쓰던 번호(`readAgencyProfile().agency.id`)를 걷었다. 위젯 자체(`/embed`)는 그대로다.

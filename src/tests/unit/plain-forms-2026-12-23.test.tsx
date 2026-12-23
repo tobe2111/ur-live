@@ -13,7 +13,7 @@ import { readCode } from '../helpers/source-text'
 afterEach(cleanup)
 const data = { business_number: '', business_name: '', ceo_name: '', business_type: '', business_category: '', postal_code: '', address: '', address_detail: '', mail_order_number: '', phone: '', email: '', onnuri_merchant: false }
 const show = (over: Record<string, unknown> = {}) => {
-  const fn = { onSubmit: vi.fn((e: React.FormEvent) => e.preventDefault()), onChange: vi.fn(), onAddressSearch: vi.fn(), onEnterEditMode: vi.fn(), onCancelEdit: vi.fn(), onToggleOnnuri: vi.fn() }
+  const fn = { onSubmit: vi.fn((e: React.FormEvent) => e.preventDefault()), onChange: vi.fn(), onAddress: vi.fn(), onEnterEditMode: vi.fn(), onCancelEdit: vi.fn(), onToggleOnnuri: vi.fn() }
   const r = render(<BusinessInfoForm businessInfo={null} formData={data} editMode={false} submitting={false} {...fn} {...over} />)
   return { ...r, fn }
 }
@@ -35,10 +35,10 @@ describe('사업자 정보', () => {
     expect(fn.onToggleOnnuri).toHaveBeenCalledWith(true)
   })
   it('주소는 칸 하나 — 누르면 검색, 고르면 상세 주소가 나온다', () => {
-    const { fn, unmount } = show()
+    const { unmount } = show()
     expect(document.querySelector('[name=address_detail]')).toBeNull()
     fireEvent.click(screen.getByTestId('biz-address'))
-    expect(fn.onAddressSearch).toHaveBeenCalledTimes(1)
+    expect(screen.getByRole('dialog', { name: '주소 검색' })).toBeTruthy()
     unmount()
     show({ formData: { ...data, postal_code: '06000', address: '서울 강남구' } })
     expect(screen.getByTestId('biz-address').textContent).toContain('(06000) 서울 강남구')

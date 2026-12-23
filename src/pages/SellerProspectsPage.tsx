@@ -9,6 +9,7 @@
  *   영업자 → 매장 방문 → 이 페이지에서 사전 등록 → 사장님이 가입 → 매출 발생 → commission 활성
  */
 
+import AddressField from '@/components/address/AddressField'
 import { useState } from 'react'
 import { Handshake } from 'lucide-react'
 import api from '@/lib/api'
@@ -259,12 +260,9 @@ export default function SellerProspectsPage() {
                 />
               </div>
               <div>
-                <label className="block text-xs font-bold text-gray-700 mb-1">매장 주소 (선택)</label>
-                <input
-                  value={form.business_address}
-                  onChange={(e) => setForm((f) => ({ ...f, business_address: e.target.value }))}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm bg-white text-gray-900"
-                />
+                <p className="block text-xs font-bold text-gray-700 mb-1">매장 주소 (선택)</p>
+                <AddressField detail label="매장 주소" value={form.business_address} onChange={(a) => setForm((f) => ({ ...f, business_address: a }))}
+                  className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm bg-white text-gray-900" />
               </div>
               <div>
                 <label className="block text-xs font-bold text-gray-700 mb-1">메모 (선택)</label>

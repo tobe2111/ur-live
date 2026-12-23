@@ -27,6 +27,7 @@
  * ## ⚠️ 매장 이름·주소·전화를 고치면 **그 매장의 이용권 전부**가 따라 바뀐다
  * 서버(`store-profile.ts`)가 전파까지 SSOT 다. 그 사실을 저장 버튼이 미리 말한다.
  */
+import AddressField from '@/components/address/AddressField'
 import { useMemo, useState } from 'react'
 import { useSearchParams, Link } from 'react-router-dom'
 import SellerLayout from '@/components/SellerLayout'
@@ -151,7 +152,8 @@ export default function SellerStoreInfoPage() {
                     <input value={form.name} onChange={(e) => set('name', e.target.value)} className={INPUT} />
                   </Field>
                   <Field label="주소">
-                    <input value={form.address} onChange={(e) => set('address', e.target.value)} className={INPUT} />
+                    <AddressField detail label="주소" value={form.address} onChange={(a) => set('address', a)} className={INPUT}
+                      onCoords={(c) => { if (c) { set('lat', String(c.lat)); set('lng', String(c.lng)) } }} />
                     <button type="button" onClick={() => setShowMap((v) => !v)}
                       className="ur-btn ur-btn-md ur-btn-secondary mt-2">
                       <Map className="h-3.5 w-3.5" aria-hidden="true" />

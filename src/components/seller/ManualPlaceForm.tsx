@@ -5,9 +5,11 @@
  * 지원했다. 새 문(`StoreRegisterModal`)은 카카오맵 검색만 있어서, 문을 하나로 합치면 **신규 개업한
  * 사장님이 등록할 길이 사라진다.** 서버(`POST /api/seller/stores`)는 원래 이름만 필수라 그대로 받는다.
  *
- * ⚠️ 좌표·플레이스 id 가 없으므로 그 매장은 지도에 핀이 안 뜬다 — 그 사실을 숨기지 않고 적는다
- *    (숨기면 "등록했는데 지도에 없어요" 가 고장으로 읽힌다). 주소를 적으면 나중에 업체 정보에서 보정된다.
+ * 📮 2026-12-24 주소는 공용 주소 칸(카카오 우편번호)에서 고른다 — 고르면 좌표도 같이 와서 지도에 핀이 뜬다.
+ *    주소를 비우면 핀이 없다. 그 사실은 한 줄로만 말한다(숨기면 "등록했는데 지도에 없어요" 가 고장으로 읽힌다).
  */
+import AddressField from '@/components/address/AddressField'
+import type { Coords } from '@/lib/kakao-postcode'
 import { useState } from 'react'
 import type { RegisterPlace } from './StoreRegisterModal'
 
@@ -17,6 +19,7 @@ export default function ManualPlaceForm({ onDone, onCancel }: {
 }) {
   const [name, setName] = useState('')
   const [address, setAddress] = useState('')
+  const [coords, setCoords] = useState<Coords | null>(null)
   const nameOk = name.trim().length > 0 && name.trim().length <= 100
   const input = 'w-full px-3 py-2 rounded-lg border border-gray-200 text-sm text-gray-900 placeholder:text-gray-400'
   return (
@@ -25,14 +28,14 @@ export default function ManualPlaceForm({ onDone, onCancel }: {
         <span className="block text-[12px] font-bold text-gray-700 mb-1">가게 이름</span>
         <input value={name} onChange={(e) => setName(e.target.value)} maxLength={100} autoFocus placeholder="예: 달빛한스푼" className={input} />
       </label>
-      <label className="block">
-        <span className="block text-[12px] font-bold text-gray-700 mb-1">주소 <span className="font-normal text-gray-400">(선택)</span></span>
-        <input value={address} onChange={(e) => setAddress(e.target.value)} maxLength={200} placeholder="도로명 주소" className={input} />
-      </label>
-      <p className="text-[12px] text-gray-500 leading-relaxed">지도에 없는 가게는 핀이 바로 뜨지 않아요. 카카오맵에 등록되면 업체 정보에서 다시 고를 수 있어요.</p>
+      <div>
+        <p className="block text-[12px] font-bold text-gray-700 mb-1">주소 <span className="font-normal text-gray-400">(선택)</span></p>
+        <AddressField detail label="주소" value={address} onChange={(a, zip) => { setAddress(a); if (zip !== undefined) setCoords(null) }} onCoords={setCoords} className={input} />
+      </div>
+      {!coords && <p className="text-[12px] text-gray-500">주소를 고르면 지도에 핀이 떠요</p>}
       <div className="flex gap-2">
         <button type="button" onClick={onCancel} className="ur-btn ur-btn-md ur-btn-secondary flex-1">지도에서 찾기</button>
-        <button type="button" disabled={!nameOk} onClick={() => onDone({ name: name.trim(), address: address.trim() })}
+        <button type="button" disabled={!nameOk} onClick={() => onDone({ name: name.trim(), address: address.trim(), ...(coords || {}) })}
           className="ur-btn ur-btn-md ur-btn-primary flex-1 disabled:opacity-40">이 가게로 진행</button>
       </div>
     </div>

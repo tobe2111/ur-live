@@ -6,6 +6,7 @@ import SEO from '@/components/SEO'
 import api from '@/lib/api'
 import { Plus, Edit2, Trash2, ChevronLeft } from 'lucide-react'
 import { getUserIdSync } from '@/utils/auth'
+import AddressField from '@/components/address/AddressField'
 import { CustomModal } from '@/components/CustomModal'
 import { toast } from '@/hooks/useToast'
 import { confirmDialog } from '@/components/ui/confirm-dialog'
@@ -48,7 +49,6 @@ export default function AddressManagementPage() {
   // 🛡️ 2026-06-01 Tier2: 수동 페칭 → React Query. CRUD mutation 후 refetch.
   const { data: addresses = [], isLoading: loading, isError, refetch } = useAddresses()
   const [showForm, setShowForm] = useState(false)
-  const [showPostcodePopup, setShowPostcodePopup] = useState(false)
   const [editingId, setEditingId] = useState<number | null>(null)
   const [formData, setFormData] = useState(EMPTY_FORM)
 
@@ -62,41 +62,6 @@ export default function AddressManagementPage() {
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [navigate])
-
-  // ✅ UX H15 FIX: Daum Postcode SDK 1회만 로드 (JSX <script> 중복 등록 방지)
-  useEffect(() => {
-    const DAUM_SRC = '//t1.kakaocdn.net/mapjsapi/bundle/postcode/prod/postcode.v2.js'
-    if (document.querySelector(`script[src="${DAUM_SRC}"]`)) return
-    const s = document.createElement('script')
-    s.src = DAUM_SRC
-    s.async = true
-    document.head.appendChild(s)
-    return () => {
-      s.remove()
-    }
-  }, [])
-
-  // Daum 우편번호 팝업 — 모달 내 embedded 방식
-  useEffect(() => {
-    if (!showPostcodePopup) return
-    const timer = setTimeout(() => {
-      const container = document.getElementById('daum-postcode-container')
-      if (!container) return
-      new (window as unknown as { daum: { Postcode: new (opts: Record<string, unknown>) => { embed: (el: HTMLElement) => void } } }).daum.Postcode({
-        oncomplete: (data: { zonecode: string; roadAddress?: string; jibunAddress?: string }) => {
-          setFormData(prev => ({
-            ...prev,
-            postal_code: data.zonecode,
-            address: data.roadAddress || data.jibunAddress || ''
-          }))
-          setShowPostcodePopup(false)
-        },
-        width: '100%',
-        height: '400px',
-      }).embed(container)
-    }, 100)
-    return () => clearTimeout(timer)
-  }, [showPostcodePopup])
 
   async function handleSaveAddress() {
     if (!formData.recipient_name || !formData.phone || !formData.address) {
@@ -150,7 +115,6 @@ export default function AddressManagementPage() {
   function openAddForm() {
     setFormData({ ...EMPTY_FORM, is_default: addresses.length === 0 })
     setEditingId(null)
-    setShowPostcodePopup(false)
     setShowForm(true)
   }
 
@@ -168,13 +132,11 @@ export default function AddressManagementPage() {
       entry_method: (address.entry_method as EntryMethod) ?? 'free',
     })
     setEditingId(address.id)
-    setShowPostcodePopup(false)
     setShowForm(true)
   }
 
   function closeForm() {
     setShowForm(false)
-    setShowPostcodePopup(false)
     setEditingId(null)
     setFormData(EMPTY_FORM)
   }
@@ -201,7 +163,6 @@ export default function AddressManagementPage() {
   return (
     <div className="min-h-screen bg-white dark:bg-[#11141C] pb-20">
       <SEO title={t('address.seoTitle')} description={t('address.seoDesc')} url="/mypage/addresses" noindex />
-      {/* ✅ UX H15 FIX: Daum Postcode script는 useEffect에서 1회만 로드 */}
 
       {/* Header */}
       <div className="sticky top-0 md:top-14 z-40 bg-white/90 dark:bg-[#11141C]/90 backdrop-blur border-b border-gray-100 dark:border-[#2C2F35]">
@@ -395,46 +356,12 @@ export default function AddressManagementPage() {
           </div>
 
           <div>
-            <label htmlFor="addr-postal-code" className="block text-[15px] font-medium text-gray-900 dark:text-white mb-2">
-              {t('address.postalCode')} <span className="text-red-500">*</span>
-            </label>
-            <div className="flex gap-2 w-full min-w-0">
-              <input
-                id="addr-postal-code"
-                type="text"
-                value={formData.postal_code}
-                readOnly
-                className="flex-1 min-w-0 px-4 py-3 border border-gray-300 dark:border-[#3A3A3A] rounded-2xl bg-gray-50 dark:bg-[#1D1F29] text-[15px] text-gray-600 dark:text-gray-300"
-                placeholder={t('address.postalPlaceholder')}
-              />
-              <button
-                type="button"
-                onClick={() => setShowPostcodePopup(true)}
-                className="shrink-0 px-5 py-3 border border-gray-300 dark:border-[#3A3A3A] rounded-2xl text-[15px] font-medium text-gray-700 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-[#1D1F29] transition-all whitespace-nowrap"
-              >
-                주소 검색
-              </button>
-            </div>
-          </div>
-
-          {showPostcodePopup && (
-            <div className="rounded-2xl overflow-hidden border border-line">
-              <div id="daum-postcode-container" style={{ width: '100%', height: '400px' }}></div>
-            </div>
-          )}
-
-          <div>
-            <label htmlFor="addr-address" className="block text-[15px] font-medium text-gray-900 dark:text-white mb-2">
+            <p className="block text-[15px] font-medium text-gray-900 dark:text-white mb-2">
               {t('address.address')} <span className="text-red-500">*</span>
-            </label>
-            <input
-              id="addr-address"
-              type="text"
-              value={formData.address}
-              readOnly
-              className="w-full px-4 py-3 border border-gray-300 dark:border-[#3A3A3A] rounded-2xl bg-gray-50 dark:bg-[#1D1F29] text-[15px] text-gray-600 dark:text-gray-300"
-              placeholder={t('address.addressPlaceholder')}
-            />
+            </p>
+            <AddressField needZip label={t('address.address')} value={formData.address} zip={formData.postal_code}
+              onChange={(address, zip) => setFormData((p) => ({ ...p, address, postal_code: zip ?? p.postal_code }))}
+              className="w-full px-4 py-3 border border-gray-300 dark:border-[#3A3A3A] rounded-2xl bg-white dark:bg-[#1D1F29] text-[15px] text-gray-900 dark:text-white" />
           </div>
 
           <div>

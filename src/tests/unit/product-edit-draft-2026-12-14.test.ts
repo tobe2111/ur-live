@@ -68,6 +68,6 @@ describe('상품 수정 임시저장', () => {
     const p = readFileSync('src/pages/SellerProductEditPage.tsx', 'utf8')
     expect(p).toMatch(/setFormData\(applyEditDraft\(id, \{/)
     expect(p).toMatch(/useEditDraftAutosave\(id, formData,/)
-    expect(p).toMatch(/toast\.success\(t\('common\.productUpdated'\)\); clearEditDraft\(id\)/)
+    expect(p).toMatch(/toast\.success\([^\n]*'common\.productUpdated'\)\); clearEditDraft\(id\)/) // 이용권은 '이용권을 고쳤어요'(2026-12-24)
   })
 })

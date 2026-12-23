@@ -52,7 +52,7 @@ export default [
   },
   {
     name: '🔗 주소 검색창이 React 글자를 다시 지운다',
-    file: 'src/pages/life/request/AddressSheet.tsx',
+    file: 'src/components/address/PostcodeBox.tsx',
     find: '      setReady(true)\n',
     replace: '      box.current.innerHTML = \'\'\n      setReady(true)\n',
     test: 'src/tests/unit/life-address-sheet-2026-10-25.test.tsx',

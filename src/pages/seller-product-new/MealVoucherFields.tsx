@@ -1,3 +1,5 @@
+import { useState } from 'react'
+import AddressField from '@/components/address/AddressField'
 import { useTranslation } from '@/lib/i18n-lite'
 import type { ProductFormData } from './types'
 import { DateInput } from '@/components/ui/date-input'
@@ -8,6 +10,7 @@ interface Props {
 
 export default function MealVoucherFields({ onChange }: Props) {
   const { t } = useTranslation()
+  const [address, setAddress] = useState('')
 
   return (
     <div className="bg-white border border-rule rounded-xl p-4 space-y-3">
@@ -19,8 +22,8 @@ export default function MealVoucherFields({ onChange }: Props) {
       </div>
       <div>
         <label className="block text-sm font-medium text-gray-700 mb-1">{t('seller.products.restaurantAddress')}</label>
-        <input name="restaurant_address" onChange={onChange} placeholder={t('seller.products.restaurantAddressPlaceholder')}
-          className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm text-gray-900" />
+        <AddressField detail label={t('seller.products.restaurantAddress')} value={address} className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm text-gray-900"
+          onChange={(v) => { setAddress(v); onChange({ target: { name: 'restaurant_address', value: v } } as React.ChangeEvent<HTMLInputElement>) }} />
       </div>
       <div>
         <label className="block text-sm font-medium text-gray-700 mb-1">{t('seller.products.restaurantPhone')}</label>

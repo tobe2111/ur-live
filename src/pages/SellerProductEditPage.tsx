@@ -182,13 +182,13 @@ export default function SellerProductEditPage() {
           toast.error(t('common.productSavedOptionsFailed'))
         }
         
-        toast.success(t('common.productUpdated')); clearEditDraft(id)
+        toast.success(isVoucherCategory(formData.category) ? t('seller.edit.voucherSaved', { defaultValue: '이용권을 고쳤어요' }) : t('common.productUpdated')); clearEditDraft(id)
         if (done) done(); else navigate(isVoucherCategory(formData.category) ? '/seller/group-buy' : '/seller/products')
       }
     } catch (error: unknown) {
       const error_ = error as { response?: { data?: { error?: string; message?: string }; status?: number } };
       if (import.meta.env.DEV) console.error('Failed to update product:', error)
-      setError(error_.response?.data?.error || t('common.productUpdateFailed'))
+      setError(error_.response?.data?.error || (isVoucherCategory(formData.category) ? t('seller.edit.voucherSaveFailed', { defaultValue: '고치지 못했어요. 잠시 뒤 다시 눌러 주세요' }) : t('common.productUpdateFailed')))
     } finally {
       setSubmitting(false)
     }

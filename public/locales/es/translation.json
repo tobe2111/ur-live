@@ -2577,7 +2577,9 @@
       "listPriceHint": "Introduce un valor superior al precio de venta para mostrar un descuento. Déjalo vacío para no mostrarlo.",
       "voucherTitle": "Editar vale",
       "about": "Descripción",
-      "photos": "Fotos"
+      "photos": "Fotos",
+      "voucherSaved": "Vale actualizado",
+      "voucherSaveFailed": "No se pudo actualizar. Inténtalo de nuevo en un momento"
     },
     "referral": {
       "title": "Ingresos por recomendación",
@@ -7328,5 +7330,12 @@
     "mine": "Mi pregunta",
     "secretHidden": "Pregunta privada",
     "sellerAnswer": "Respuesta del vendedor"
+  },
+  "addressField": {
+    "search": "Buscar dirección",
+    "loading": "Cargando la búsqueda",
+    "manual": "Escribe la dirección",
+    "zip": "Código postal de 5 dígitos",
+    "detail": "Piso, puerta"
   }
 }

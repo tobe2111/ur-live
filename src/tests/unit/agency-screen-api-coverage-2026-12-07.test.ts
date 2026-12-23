@@ -55,7 +55,6 @@ const BLOCKED_ON_PURPOSE: Record<string, string> = {
  */
 const NO_SEAT_TOKEN: Record<string, string> = {
   '/api/naver/image/search': '헤더 없이 `api.get` — 셀러 토큰은 `/api/seller/` 등에만 자동으로 붙는다(lib/api.ts).',
-  '/api/kakao/place/address': '맨 `fetch` — 헤더 없음.',
   '/api/kakao/place/search': '맨 `fetch` — 헤더 없음(KakaoMapPicker).',
   '/api/group-buy/commission-rate': '헤더 없이 `useApiQuery` — 공개 요율 읽기.',
   '/api/upload/business-cert': '헤더 없이 `api.post` — 매장 등록(사람 기준) 창이고 좌석 토큰을 안 싣는다.',

@@ -108,7 +108,6 @@ export default function SellerBusinessInfoPage() {
   const [bizRegSubmitting, setBizRegSubmitting] = useState(false)
 
   useEffect(() => {
-    loadDaumPostcodeScript()
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
@@ -226,18 +225,6 @@ export default function SellerBusinessInfoPage() {
     }
   }
 
-  function loadDaumPostcodeScript() {
-    // 🛡️ 2026-05-06: 페이지 재방문 시 중복 append 방지 (id 로 idempotent).
-    const SCRIPT_ID = 'daum-postcode-v2'
-    if (document.getElementById(SCRIPT_ID)) return
-    // 이미 로드된 경우도 확인 — window.daum.Postcode 존재하면 스킵
-    if ((window as { daum?: { Postcode?: unknown } }).daum?.Postcode) return
-    const script = document.createElement('script')
-    script.id = SCRIPT_ID
-    script.src = 'https://t1.kakaocdn.net/mapjsapi/bundle/postcode/prod/postcode.v2.js'
-    script.async = true
-    document.head.appendChild(script)
-  }
 
   const businessInfoQ = useApiQuery<any>(['seller', 'business-info'], '/api/seller/business-info', { select: (r: any) => (r?.success ? r.data : null) })
   const loading = businessInfoQ.isLoading
@@ -358,22 +345,6 @@ export default function SellerBusinessInfoPage() {
     })
   }
 
-  function openAddressSearch() {
-    if (!window.daum || !window.daum.Postcode) {
-      toast.info(t('seller.addressSearchLoading'))
-      return
-    }
-
-    new window.daum.Postcode({
-      oncomplete: function(data: { zonecode: string; address: string; roadAddress?: string; jibunAddress?: string }) {
-        setFormData({
-          ...formData,
-          postal_code: data.zonecode,
-          address: data.address
-        })
-      }
-    }).open()
-  }
 
   if (loading) {
     return (
@@ -441,7 +412,7 @@ export default function SellerBusinessInfoPage() {
             onSubmit={handleSubmit}
             onChange={handleChange}
             onToggleOnnuri={(v) => setFormData(f => ({ ...f, onnuri_merchant: v }))}
-            onAddressSearch={openAddressSearch}
+            onAddress={(address, zip) => setFormData((p) => ({ ...p, address, postal_code: zip ?? p.postal_code }))}
             onEnterEditMode={() => setEditMode(true)}
             onCancelEdit={() => {
               setEditMode(false)

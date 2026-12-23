@@ -7,6 +7,7 @@
  * - 없으면: 카카오맵 검색이 1단계의 주역. 선택 즉시 이름/주소/전화/좌표/플레이스 링크 자동입력.
  * - 아래 수동 필드는 항상 수정 가능(자동입력은 출발점이지 감옥이 아니다).
  */
+import AddressField from '@/components/address/AddressField'
 import { isSeatableStoreStatus } from '@/shared/seller-status'
 import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from '@/lib/i18n-lite'
@@ -115,32 +116,6 @@ export default function StoreStep({ form, update, onApplyContext, onPlaceSelect,
     } finally {
       setSwitching(null)
     }
-  }
-
-  function openKakaoAddress() {
-    // 다음 우편번호 서비스 (주소 검색 팝업) — external Kakao SDK, window cast acceptable
-    const w = window as unknown as { daum?: { Postcode: new (opts: { oncomplete: (data: { roadAddress: string; jibunAddress: string }) => void }) => { open: () => void } } }
-    if (!w.daum?.Postcode) {
-      const script = document.createElement('script')
-      script.src = 'https://t1.kakaocdn.net/mapjsapi/bundle/postcode/prod/postcode.v2.js'
-      script.onload = () => openKakaoAddress()
-      document.head.appendChild(script)
-      return
-    }
-    new w.daum.Postcode({
-      oncomplete: async (data) => {
-        const addr = data.roadAddress || data.jibunAddress
-        update('restaurant_address', addr)
-        try {
-          const res = await fetch(`/api/kakao/place/address?query=${encodeURIComponent(addr)}`)
-          const result: { data?: { documents?: { y: string; x: string }[] } } = await res.json()
-          if (result.data?.documents?.[0]) {
-            update('restaurant_lat', result.data.documents[0].y)
-            update('restaurant_lng', result.data.documents[0].x)
-          }
-        } catch { /* ignore geocoding failure */ }
-      }
-    }).open()
   }
 
   return (
@@ -289,21 +264,10 @@ export default function StoreStep({ form, update, onApplyContext, onPlaceSelect,
 
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-1">{t('seller.mealVoucher.addressLabel')}</label>
-            <div className="flex gap-2 min-w-0">
-              <input
-                value={form.restaurant_address}
-                onChange={e => update('restaurant_address', e.target.value)}
-                placeholder={t('seller.mealVoucher.addressPlaceholder')}
-                className="flex-1 min-w-0 px-3 py-2.5 border border-gray-300 rounded-lg text-sm text-gray-900 focus:border-brand focus:outline-none"
-              />
-              <button
-                type="button"
-                onClick={() => openKakaoAddress()}
-                className="shrink-0 whitespace-nowrap px-3 py-2.5 bg-gray-100 text-gray-700 rounded-lg text-xs font-medium active:scale-95"
-              >
-                {t('seller.mealVoucher.postalCode')}
-              </button>
-            </div>
+            <AddressField detail label={t('seller.mealVoucher.addressLabel')} value={form.restaurant_address}
+              onChange={(a) => update('restaurant_address', a)}
+              onCoords={(c) => { if (c) { update('restaurant_lat', String(c.lat)); update('restaurant_lng', String(c.lng)) } }}
+              className="w-full px-3 py-2.5 border border-gray-300 rounded-lg text-sm text-gray-900 focus:border-brand focus:outline-none" />
           </div>
 
           <div className="grid grid-cols-2 gap-4">

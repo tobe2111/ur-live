@@ -57,7 +57,7 @@ describe('취소 정책 문구 SSOT', () => {
 describe('숙소 정보 칸', () => {
   it('수정 화면에 소개·시설·취소 정책·위치가 있다', () => {
     const f = read('src/pages/seller-product-edit/StayDetailsFields.tsx')
-    for (const k of ['description_full', 'StayAmenityPicker', 'cancellation_policy', 'custom_cancellation_text', '/api/kakao/place/address', 'latitude']) expect(f).toContain(k)
+    for (const k of ['description_full', 'StayAmenityPicker', 'cancellation_policy', 'custom_cancellation_text', '<AddressField', 'onCoords', 'latitude']) expect(f).toContain(k)
     expect(read('src/pages/seller-product-edit/StayManagePanel.tsx')).toContain('<StayDetailsFields')
   })
   it('셀러 수정·어드민 대리 입력이 같은 목록을 쓰고 그 목록에 네 칸이 있다', () => {

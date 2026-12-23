@@ -63,6 +63,9 @@ const LIGHT_ISLAND_COVERAGE: Record<string, { by: string; why: string }> = {
    * ⚠️ 이 가드가 실제로 열지는 못한다 — 둘 다 로그인(첫 이용권은 매장 좌석까지)이 필요하다. 판정은 기기에서 다크로 열어 보는 것.
    */
   'src/pages/store-new/StoreConfirmStep.tsx': { by: '/store/new', why: '② 확인 화면의 카카오맵 칸(타일이 늘 밝다)' },
+  // 📮 2026-12-24 — 주소 검색 창은 바닥이 카카오 우편번호 창(늘 흰 iframe)이라 머리까지 밝게 맞춘다. 가드는 이 창을 못 연다(눌러야 뜬다).
+  'src/components/address/PostcodeBox.tsx': { by: '/store/new', why: '카카오 우편번호 창 자체 — 늘 밝은 iframe 이라 바닥과 불러오는 글자도 밝은 값' },
+  'src/components/address/AddressSearch.tsx': { by: '/store/new', why: '주소 검색 창 — 안이 카카오 우편번호(늘 밝다)라 창 전체를 밝게 고정' },
   'src/components/voucher/ScannableQr.tsx': { by: '/my-vouchers', why: 'QR 은 테마가 아니라 규격 — 둘레가 검정이 되면 스캐너가 경계를 못 찾는다' },
 
   /**

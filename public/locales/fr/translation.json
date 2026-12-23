@@ -2577,7 +2577,9 @@
       "listPriceHint": "Saisissez un montant supérieur au prix de vente pour afficher une remise. Laissez vide pour ne rien afficher.",
       "voucherTitle": "Modifier le bon",
       "about": "Présentation",
-      "photos": "Photos"
+      "photos": "Photos",
+      "voucherSaved": "Bon mis à jour",
+      "voucherSaveFailed": "Modification impossible. Réessayez dans un instant"
     },
     "referral": {
       "title": "Revenus de recommandation",
@@ -7328,5 +7330,12 @@
     "mine": "Ma question",
     "secretHidden": "Question privée",
     "sellerAnswer": "Réponse du vendeur"
+  },
+  "addressField": {
+    "search": "Rechercher l'adresse",
+    "loading": "Chargement de la recherche",
+    "manual": "Saisissez l'adresse",
+    "zip": "Code postal à 5 chiffres",
+    "detail": "Étage, porte"
   }
 }

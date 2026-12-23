@@ -5,9 +5,7 @@
  * 그래서 등록 때 값(소개 3줄 · 시설 빈칸 · 기본 취소 정책 · 좌표 없음 → 지도 '로딩 중')이 그대로 손님 화면에 남았고,
  * 에이전시도 사장님도 고칠 방법이 없었다. 저장은 `StayManagePanel` 의 [저장] 하나가 한다(이 부품은 값만 바꾼다).
  */
-import { useState } from 'react'
-import api from '@/lib/api'
-import { toast } from '@/hooks/useToast'
+import AddressField from '@/components/address/AddressField'
 import StayAmenityPicker from '../seller-meal-voucher/StayAmenityPicker'
 import { STAY_CANCEL_POLICIES } from '@/shared/stay-cancel-policy'
 import { Select } from '@/components/ui/select'
@@ -34,22 +32,7 @@ export function parseAmenityList(v: unknown): string[] {
 }
 
 export default function StayDetailsFields({ value, onChange }: { value: StayDetailsValue; onChange: (patch: Partial<StayDetailsValue>) => void }) {
-  const [locating, setLocating] = useState(false)
   const hasCoords = Number.isFinite(Number(value.latitude)) && Number(value.latitude) !== 0
-
-  async function locate() {
-    const q = (value.address || '').trim()
-    if (!q) { toast.error('주소를 먼저 적어 주세요'); return }
-    setLocating(true)
-    try {
-      const r = await api.get('/api/kakao/place/address', { params: { query: q } })
-      const doc = r.data?.data?.documents?.[0]
-      const lat = Number(doc?.y), lng = Number(doc?.x)
-      if (!Number.isFinite(lat) || !Number.isFinite(lng)) { toast.error('이 주소로 위치를 찾지 못했어요. 도로명 주소로 다시 적어 주세요'); return }
-      onChange({ latitude: lat, longitude: lng })
-      toast.success(`위치를 찾았어요: ${doc.address_name || q} — [저장]을 눌러야 반영돼요`)
-    } catch { toast.error('위치 찾기에 실패했어요. 잠시 뒤 다시 눌러 주세요') } finally { setLocating(false) }
-  }
 
   return (
     <div className="space-y-4 pt-2" data-stay-details-fields>
@@ -77,16 +60,10 @@ export default function StayDetailsFields({ value, onChange }: { value: StayDeta
       </div>
 
       <div>
-        <label className={LABEL}>주소 · 지도 위치</label>
-        <div className="flex gap-2">
-          <input value={value.address || ''} onChange={(e) => onChange({ address: e.target.value, latitude: null, longitude: null })}
-            placeholder="도로명 주소" className={INPUT} />
-          <button type="button" onClick={locate} disabled={locating}
-            className="ur-btn ur-btn-md ur-btn-secondary shrink-0 disabled:opacity-50">{locating ? '찾는 중' : '위치 찾기'}</button>
-        </div>
-        <p className={`mt-1 text-[12px] ${hasCoords ? 'text-gray-500' : 'text-sale'}`}>
-          {hasCoords ? `지도 위치 있음 (${Number(value.latitude).toFixed(5)}, ${Number(value.longitude).toFixed(5)})` : '지도 위치가 없어요 — [위치 찾기]를 눌러 주세요. 없으면 손님 화면 지도가 안 떠요'}
-        </p>
+        <p className={LABEL}>주소</p>
+        <AddressField detail label="주소" value={value.address || ''} className={INPUT} onChange={(address, zip) => onChange(zip === undefined ? { address } : { address, latitude: null, longitude: null })}
+          onCoords={(c) => onChange({ latitude: c?.lat ?? null, longitude: c?.lng ?? null })} />
+        {!!value.address && !hasCoords && <p className="mt-1 text-[12px] text-sale">지도에 안 보이는 주소예요. 다시 골라 주세요</p>}
       </div>
     </div>
   )

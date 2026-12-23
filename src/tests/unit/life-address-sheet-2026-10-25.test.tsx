@@ -26,7 +26,7 @@ describe('주소 시트', () => {
     onError.mockRestore()
   })
   it('검색창을 붙이는 칸의 내용을 직접 지우지 않는다', () => {
-    const src = readFileSync('src/pages/life/request/AddressSheet.tsx', 'utf8').replace(/\/\/.*$/gm, '')
+    const src = readFileSync('src/components/address/PostcodeBox.tsx', 'utf8').replace(/\/\/.*$/gm, '')
     expect(src).not.toMatch(/\.innerHTML\s*=/)
   })
 })
