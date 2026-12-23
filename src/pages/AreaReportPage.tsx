@@ -5,39 +5,32 @@ import { sellerEntryPath } from '@/utils/seller-entry'
  *   "사장님 동네 리포트" 링크 목적지이자 매장 사장 SEO 유입 미끼. 하단 입점 CTA.
  *   화이트 테마(+dark) · /area-report/:region? · 연락처 미노출(공개 필드만).
  */
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import api from '@/lib/api'
 import SEO from '@/components/SEO'
 import { resolveConsumerSurfaceSeo } from '@/shared/seo/consumer-surfaces'
 import BrandLoader from '@/components/brand/BrandLoader'
-import { formatNumber } from '@/utils/format'
+import { AREA_CLS as C, AREA_COPY as T, AREA_KIND_LABEL, areaNum, areaRecentMeta, areaSeedPath, areaTitle, parseArea, type AreaResp } from '@/shared/area-report-page'
 
-interface CatRow { k: string; opened_90d: number }
-interface Recent { biz_name: string; category: string | null; uptae: string | null; addr_road: string | null; apv_perm_ymd: string | null }
-interface Resp {
-  success: boolean; region?: string
-  totals?: { opened_90d: number }
-  byCategory?: CatRow[]; recent?: Recent[]; regions: Array<{ k: string; n: number }>
+/** 서버가 문서에 실은 첫 응답. 이 지역 것이 아니면 null 이고 종전처럼 요청한다. */
+function readSeed(region: string): AreaResp | null {
+  return typeof document === 'undefined' ? null : parseArea(document.getElementById('__SSR_INITIAL_AREA__')?.textContent, region)
 }
-
-/** 인허가 업종 이름 → 손님이 쓰는 말. */
-const KIND_LABEL: Record<string, string> = { 일반음식점: '식당', 휴게음식점: '카페·간식', 미용업: '미용' }
-const fmtYmd = (y: string | null) => y && y.length === 8 ? `${y.slice(0, 4)}.${y.slice(4, 6)}.${y.slice(6, 8)}` : ''
 
 export default function AreaReportPage() {
   const { region: regionParam } = useParams<{ region?: string }>()
   const navigate = useNavigate()
   const region = (regionParam || '').trim()
-  const [data, setData] = useState<Resp | null>(null)
-  const [loading, setLoading] = useState(true)
+  const [data, setData] = useState<AreaResp | null>(() => readSeed(region))
+  const [loading, setLoading] = useState(data === null)
+  const seeded = useRef(data !== null)
 
   useEffect(() => {
+    if (seeded.current) { seeded.current = false; return } // 서버가 준 첫 응답을 그대로 쓴다
     let alive = true
     setLoading(true)
-    const p = new URLSearchParams()
-    if (region) p.set('region', region)
-    api.get(`/api/public/area-report?${p.toString()}`)
+    api.get(areaSeedPath(region))
       .then(r => { if (alive && r.data?.success) setData(r.data) })
       .catch(() => { /* 빈 상태 폴백 */ })
       .finally(() => { if (alive) setLoading(false) })
@@ -50,20 +43,18 @@ export default function AreaReportPage() {
   const seo = resolveConsumerSurfaceSeo(path, '', 'https://urdeal.kr')
 
   return (
-    <div className="min-h-[100dvh] bg-white dark:bg-[#0A0A0A]">
+    <div className={C.page}>
       <SEO title={seo?.title ?? '우리 동네 상권 리포트'} description={seo?.description ?? ''} url={path} noindex={seo?.noindex} />
-      <div className="ur-content-medium px-5 lg:px-8 py-6">
-        <h1 className="text-[16px] lg:text-[20px] font-semibold text-gray-900 dark:text-white">{region ? `${region} 상권 리포트` : '우리 동네 상권 리포트'}</h1>
-        <p className="mt-1 text-[15px] text-gray-500 dark:text-gray-400">최근 90일 동안 새로 문을 연 식당·카페·미용 가게를 지역별로 보여 드립니다. 공공 인허가 데이터 기반이고 무료입니다.</p>
+      <div className={C.wrap}>
+        <h1 className={C.h1}>{areaTitle(region)}</h1>
+        <p className={C.sub}>{T.sub}</p>
 
-        {/* 지역 선택 칩 */}
+        {/* 지역 선택 칩. 오기 전에는 같은 높이의 빈 칸 */}
+        {!data && loading && <div className={C.chipsHold} aria-hidden="true" />}
         {(data?.regions?.length || 0) > 0 && (
-          <div className="mt-5 flex gap-2 overflow-x-auto pb-1">
+          <div className={C.chips}>
             {data!.regions.map(r => (
-              <button key={r.k} onClick={() => navigate(`/area-report/${encodeURIComponent(r.k)}`)}
-                className={`shrink-0 px-3 py-2 rounded-full text-[12px] font-medium border ${region === r.k ? 'bg-brand text-white border-brand dark:border-white' : 'bg-white text-gray-600 border-gray-200 dark:bg-[#121212] dark:text-gray-300 dark:border-[#2A2A2A]'}`}>
-                {r.k}
-              </button>
+              <button key={r.k} type="button" onClick={() => navigate(`/area-report/${encodeURIComponent(r.k)}`)} className={`${C.chip} ${region === r.k ? C.chipOn : C.chipOff}`}>{r.k}</button>
             ))}
           </div>
         )}
@@ -71,32 +62,25 @@ export default function AreaReportPage() {
         {loading ? (
           <div className="py-16 flex justify-center"><BrandLoader /></div>
         ) : !region ? (
-          <p className="mt-8 text-[15px] text-gray-500 dark:text-gray-400">위에서 지역을 고르면 새로 연 가게가 나옵니다.</p>
+          <p className={C.pick}>{T.pick}</p>
         ) : !data?.byCategory?.length ? (
-          <div className="py-16 text-center text-gray-400 dark:text-gray-500 text-[15px]">최근 90일 안에 새로 연 가게가 아직 없어요.</div>
+          <div className="py-16 text-center text-gray-400 dark:text-gray-500 text-[15px]">{T.none}</div>
         ) : (
           <>
             {/* 요약: 말할 수 있는 숫자 하나(새로 연 곳). 영업 중·폐업 수는 수집이 일부라 뺐다(2026-12-23). */}
-            <p className="mt-8 text-[20px] font-bold text-ink">최근 90일, 새로 연 가게 <span className="text-brand-text tabular-nums">{formatNumber(data.totals?.opened_90d || 0)}곳</span></p>
-            <dl className="mt-3 divide-y divide-rule">
+            <p className={C.total}>{T.total}<span className={C.totalNum}>{areaNum(data.totals?.opened_90d)}곳</span></p>
+            <dl className={C.dl}>
               {data.byCategory.map(r => (
-                <div key={r.k} className="flex items-center justify-between py-3 text-[15px]">
-                  <dt className="text-ink">{KIND_LABEL[r.k] ?? r.k}</dt>
-                  <dd className="font-medium text-ink tabular-nums">{formatNumber(r.opened_90d)}곳</dd>
-                </div>
+                <div key={r.k} className={C.row}><dt className={C.dt}>{AREA_KIND_LABEL[r.k] ?? r.k}</dt><dd className={C.dd}>{areaNum(r.opened_90d)}곳</dd></div>
               ))}
             </dl>
 
-            {/* 최근 개업 */}
             {(data.recent?.length || 0) > 0 && (
-              <div className="mt-5">
-                <h2 className="text-[15px] font-bold text-gray-900 dark:text-white">최근 개업</h2>
-                <ul className="mt-2 space-y-2">
+              <div className={C.recentBox}>
+                <h2 className={C.recentH2}>{T.recent}</h2>
+                <ul className={C.recentUl}>
                   {data.recent!.map((r, i) => (
-                    <li key={i} className="text-[12px] text-gray-600 dark:text-gray-300">
-                      <span className="font-medium text-gray-900 dark:text-white">{r.biz_name}</span>
-                      <span className="text-gray-400 dark:text-gray-500"> · {[r.uptae || r.category, fmtYmd(r.apv_perm_ymd)].filter(Boolean).join(' · ')}</span>
-                    </li>
+                    <li key={i} className={C.recentLi}><span className={C.recentName}>{r.biz_name}</span><span className={C.recentMeta}>{areaRecentMeta(r)}</span></li>
                   ))}
                 </ul>
               </div>

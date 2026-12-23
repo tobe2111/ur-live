@@ -167,7 +167,7 @@ const AccountDeletedPage = lazy(() => import('./pages/AccountDeletedPage'))
 const NotificationsPage = lazy(() => import('./pages/NotificationsPage'))
 const BlogListPage = lazyPage(() => import('./pages/BlogListPage')); registerBootPage('blog', BlogListPage.load)
 const NewOpeningsPage = lazyPage(() => import('./pages/NewOpeningsPage')); registerBootPage('newOpenings', NewOpeningsPage.load) // 🎉 우리 동네 새 가게(공공 인허가 개업 피드)
-const AreaReportPage = lazy(() => import('./pages/AreaReportPage')) // 📊 상권 리포트(아웃리치 이메일 미끼·SEO)
+const AreaReportPage = lazyPage(() => import('./pages/AreaReportPage')); registerBootPage('areaReport', AreaReportPage.load) // 📊 상권 리포트(아웃리치 이메일 미끼·SEO)
 // 🗺️ 2026-08-03 지역 허브 + 시/도·시군구 착지 페이지(도시별 색인). 롤백은 REGION_PAGES_ENABLED.
 const RegionIndexPage = lazyPage(() => import('./pages/region/RegionIndexPage')); registerBootPage('region', RegionIndexPage.load)
 const RegionPage = lazyPage(() => import('./pages/region/RegionPage')); registerBootPage('region', RegionPage.load)

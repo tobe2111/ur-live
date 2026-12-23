@@ -18,6 +18,7 @@ import {
   BLOG_DETAIL, BLOG_COVER, blogMarkdownHtml, blogCoverTopic, blogCoverBg, blogCoverInk,
   blogDateLabel, blogReadMin, blogHasToc, parseBlogTags,
   blogCoverSrc,
+  blogCta,
 } from '../../shared/blog-page'
 
 const esc = (s: unknown) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;')
@@ -56,7 +57,7 @@ export function buildBlogDetailFirstScreen(ssrPayload: string | null | undefined
         `<a href="/blog" aria-label="블로그 검색" class="${BLOG_DETAIL.iconBtn}">${iconSlot(16)}</a>` +
         `<button type="button" aria-label="공유" class="${BLOG_DETAIL.iconBtn}">${iconSlot(16)}</button>` +
         `<a href="/" class="${BLOG_DETAIL.homeLink}">${iconSlot(16)}유어딜 홈</a>` +
-        `<a href="/store/new" class="${BLOG_DETAIL.cta}">내 가게 등록</a>` +
+        `<a href="${blogCta(tags).href}" class="${BLOG_DETAIL.cta}">${blogCta(tags).label}</a>` +
       `</div>` +
     `</div></header>`
 

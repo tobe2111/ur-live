@@ -181,7 +181,7 @@ export const SURFACE_COPY: Readonly<Record<string, SurfaceCopy>> = {
       '출처는 지방행정 인허가 공공데이터입니다. 모은 범위 안의 집계라 실제보다 적을 수 있습니다.',
       '유어딜 입점은 입점비·고정비 없이, 팔릴 때만 수수료.',
     ],
-    source: ['src/pages/AreaReportPage.tsx'],
+    source: ['src/pages/AreaReportPage.tsx', 'src/shared/area-report-page.ts'],
   },
   '/region': {
     lines: [
@@ -189,7 +189,7 @@ export const SURFACE_COPY: Readonly<Record<string, SurfaceCopy>> = {
       '지역을 골라 우리 동네 딜을 확인해보세요',
       '시/도를 고르면 그 지역에서 지금 진행 중인 이용권과 동네딜을 모아 보여드립니다. 식당·카페·뷰티·숙소를 한 화면에서 비교할 수 있어요.',
     ],
-    source: ['src/pages/region/RegionIndexPage.tsx'],
+    source: ['src/pages/region/RegionIndexPage.tsx', 'src/shared/region-hub-page.ts'],
   },
   '/join': {
     lines: [

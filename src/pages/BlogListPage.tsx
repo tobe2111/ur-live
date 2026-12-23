@@ -10,7 +10,7 @@ import { CoverImg } from '@/features/blog/BlogCover'
 const injectMotionCss = (id: string, css: string) => { if (typeof document !== 'undefined' && !document.getElementById(id)) document.head.appendChild(Object.assign(document.createElement('style'), { id, textContent: css })) } // 움직임 CSS 를 이 부품이 불러올 때 한 번 꽂는다 — 공유 모듈로 빼면 묶음기가 화면마다 청크를 하나 더 만든다(2026-11-02 실측)
 // 🎬 2026-11-03 15차 ⑤ — 태그를 고르면 칩이 톡 눌리고, 태그·검색·쪽이 바뀌면 글 줄이 차례로 떠오른다(서버가 그린 첫 목록은 그대로).
 injectMotionCss('ur-m-bloglist', `@keyframes ur-bl-up { from { opacity: 0; transform: translateY(10px); } }@keyframes ur-bl-pop { 0% { transform: scale(.92); } 60% { transform: scale(1.05); } 100% { transform: none; } }.ur-bl-rows > *:nth-child(-n+6) { animation: ur-bl-up .35s cubic-bezier(.2,.9,.3,1) backwards; }.ur-bl-rows > *:nth-child(2) { animation-delay: 50ms; }.ur-bl-rows > *:nth-child(3) { animation-delay: 100ms; }.ur-bl-rows > *:nth-child(4) { animation-delay: 150ms; }.ur-bl-rows > *:nth-child(5) { animation-delay: 200ms; }.ur-bl-rows > *:nth-child(6) { animation-delay: 250ms; }.ur-bl-chip-on { animation: ur-bl-pop .3s cubic-bezier(.3,1.3,.5,1); }@media (prefers-reduced-motion: reduce){.ur-bl-rows > *,.ur-bl-chip-on{animation:none!important}}`)
-import { BLOG_LIST, BLOG_PER_PAGE, BLOG_FEATURED, BLOG_SEARCH_PLACEHOLDER, blogPageNums, blogAllTags } from '@/shared/blog-page'
+import { BLOG_LIST, BLOG_PER_PAGE, BLOG_FEATURED, BLOG_SEARCH_PLACEHOLDER, blogPageNums, blogAllTags, blogCta } from '@/shared/blog-page'
 import { BLOG_LIST_DESCRIPTION } from '@/shared/seo/blog-list-seo'
 
 interface BlogPost {
@@ -118,8 +118,8 @@ export default function BlogListPage() {
             <Link to="/" className={BLOG_LIST.home}>
               <HomeIcon className="w-4 h-4" /><span className={BLOG_LIST.homeText}>유어딜 홈</span>
             </Link>
-            <Link to="/store/new" className={BLOG_LIST.cta}>
-              내 가게 등록
+            <Link to={blogCta().href} className={BLOG_LIST.cta}>
+              {blogCta().label}
             </Link>
           </div>
         </div>

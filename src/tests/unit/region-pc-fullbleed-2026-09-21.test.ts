@@ -71,7 +71,8 @@ describe('③ 지역 페이지가 PC 전제 마크업을 갖는다', () => {
   })
 
   it('RegionIndexPage 허브가 PC 에서 3열로 펼쳐진다', () => {
-    expect(visible(REGION_INDEX)).toContain('lg:grid-cols-3')
+    expect(visible('src/shared/region-hub-page.ts')).toContain('lg:grid-cols-3') // 2026-12-23 치수가 서버 첫 화면과 한 벌이 됐다
+    expect(visible(REGION_INDEX)).toContain('C.grid')
   })
 })
 

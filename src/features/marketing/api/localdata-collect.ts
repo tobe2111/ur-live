@@ -172,7 +172,7 @@ async function maybeProbeVariant(opts: {
 }
 
 /** 인허가 1페이지 조회(URL 을 그대로 받는다 — 형태 후보 프로브와 같은 경로를 쓰기 위해). */
-async function fetchLicenseUrl(url: string, budget?: FetchBudget): Promise<{ items: RawLicense[]; count: number; msg?: string }> {
+export async function fetchLicenseUrl(url: string, budget?: FetchBudget): Promise<{ items: RawLicense[]; count: number; msg?: string }> {
   // ⚠️ 2026-07-28 수리: 예전엔 실패 시 `{items:[],count:0}` 만 반환해 **원인을 통째로 삼켰다** →
   //   stats 의 error 가 항상 undefined → 5회 실행 0건인데 화면상 "정상 0건"과 구분 불가(진단 실명).
   //   franchise-collect 가 이미 지키는 룰("실패 원인을 삼키지 않는다")을 이 레인에도 적용.

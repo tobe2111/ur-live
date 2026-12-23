@@ -16,6 +16,7 @@
 import {
   BLOG_LIST, BLOG_COVER, blogCoverSrc, BLOG_PER_PAGE, BLOG_FEATURED, BLOG_SEARCH_PLACEHOLDER,
   blogPageNums, blogAllTags, blogCoverTopic, blogCoverBg, blogCoverInk, parseBlogTags,
+  blogCta,
 } from '../../shared/blog-page'
 import { buildBlogListBody } from '../../features/blog/api/blog-ssr-body'
 
@@ -88,7 +89,7 @@ export function buildBlogListFirstScreen(seedJson: string | null | undefined): s
   const bar =
     `<div class="${BLOG_LIST.bar}"><div class="${BLOG_LIST.barInner}"><a href="/blog" class="${BLOG_LIST.logo}">유어딜 블로그</a>` +
     `<div class="${BLOG_LIST.actions}"><a href="/" class="${BLOG_LIST.home}">${iconSlot(16)}<span class="${BLOG_LIST.homeText}">유어딜 홈</span></a>` +
-    `<a href="/store/new" class="${BLOG_LIST.cta}">내 가게 등록</a></div></div></div>`
+    `<a href="${blogCta().href}" class="${BLOG_LIST.cta}">${blogCta().label}</a></div></div></div>`
 
   const list = `<section class="${BLOG_LIST.listSection}"><h3 class="${BLOG_LIST.listTitle}">전체 아티클</h3><div class="${BLOG_LIST.rows}">${rows}</div>${pager}</section>`
   const crawl = buildBlogListBody(seedJson ?? null)

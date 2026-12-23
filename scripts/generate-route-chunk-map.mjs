@@ -90,6 +90,7 @@ export const PRELOAD_ONLY_ROUTES = {
   partners: ['src/pages/PartnersPage.tsx'],
   influencer: ['src/pages/CreatorsPage.tsx'],
   newOpenings: ['src/pages/NewOpeningsPage.tsx'],
+  areaReport: ['src/pages/AreaReportPage.tsx'], // 📊 2026-12-23 상권 리포트
 }
 // head 링크 스팸 방지 캡(핵심 큰 청크 우선 — closure 순서 = 페이지 청크 → 공유 청크).
 // 🗺️ 2026-10-19 (대표 *"지도랑 블로그도 상세히"*) 10 → 16: 이 목록은 그 페이지의 **정적 import 폐쇄**라 잘린 청크도
