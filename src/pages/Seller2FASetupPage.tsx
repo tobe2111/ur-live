@@ -19,6 +19,7 @@ import SellerLayout from '@/components/SellerLayout'
 import BrandLoader from '@/components/brand/BrandLoader'
 import { DashboardPageHeader } from '@/components/dashboard'
 import { confirmDialog } from '@/components/ui/confirm-dialog'
+import { copyText } from '@/lib/copy-text'
 
 export default function Seller2FASetupPage() {
   const navigate = useNavigate()
@@ -152,7 +153,7 @@ export default function Seller2FASetupPage() {
               <div className="flex items-center gap-2 bg-gray-50 rounded-lg p-3">
                 <code className="flex-1 text-sm font-mono text-gray-900 break-all">{setupData.secret}</code>
                 <button
-                  onClick={() => { navigator.clipboard.writeText(setupData.secret); toast.success('복사됨') }}
+                  onClick={() => { copyText(setupData.secret).then(() => toast.success('복사됨'), () => toast.error('복사하지 못했어요')) }}
                   className="p-2 hover:bg-gray-200 rounded-lg shrink-0"
                   aria-label="글자 복사"
                 >

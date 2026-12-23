@@ -12,6 +12,7 @@ import { confirmDialog } from '@/components/ui/confirm-dialog'
 import { formatKSTDate, parseUTCDate } from '@/utils/date'
 import { Select } from '@/components/ui/select'
 import { DateInput } from '@/components/ui/date-input'
+import { copyText } from '@/lib/copy-text'
 
 interface Coupon {
   id: number; code: string; name: string; type: string; value: number
@@ -125,8 +126,7 @@ export default function AdminCouponsPage() {
   }
 
   function copyCode(code: string) {
-    navigator.clipboard.writeText(code)
-    toast.success(`${code} 복사됨`)
+    copyText(code).then(() => toast.success(`${code} 복사됨`), () => toast.error('복사하지 못했어요'))
   }
 
   function openSegmentModal(couponId: number) {

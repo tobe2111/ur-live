@@ -12,6 +12,7 @@ import { toast } from '@/hooks/useToast'
 import { getSellerToken } from '@/lib/seller-auth'
 import { formatKSTShort } from '@/utils/date'
 import { confirmDialog } from '@/components/ui/confirm-dialog'
+import { copyText } from '@/lib/copy-text'
 
 interface Link { key: string; key_masked: string; user_name: string | null; linked_at: string | null; last_used_at: string | null }
 
@@ -47,7 +48,7 @@ export default function KakaoBotLinkCard() {
   async function copyUtterance() {
     if (!issued) return
     try {
-      await navigator.clipboard.writeText(t('seller.kakaoBot.utterance', { defaultValue: '연결 {{code}}', code: issued }))
+      await copyText(t('seller.kakaoBot.utterance', { defaultValue: '연결 {{code}}', code: issued }))
       toast.success(t('seller.kakaoBot.copied', { defaultValue: '복사했어요' }))
     } catch { /* 클립보드 미지원 — 화면의 숫자를 보고 입력 */ }
   }

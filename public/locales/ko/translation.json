@@ -5910,7 +5910,6 @@
       "change": "변경",
       "select": "선택",
       "pleaseSelect": "배송지를 선택해주세요",
-      "requiredForPayment": "배송지를 선택하셔야 결제가 가능합니다.",
       "defaultBadge": "기본"
     },
     "address": {

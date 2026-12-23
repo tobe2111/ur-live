@@ -7,6 +7,7 @@ import { useApiQuery } from '@/hooks/queries/useApiQuery'
 import { AlertTriangle, Copy, TrendingUp } from 'lucide-react'
 import { toast } from '@/hooks/useToast'
 import { PLATFORMS, AUDIENCE_LABEL, type FunnelRow } from './types'
+import { copyText } from '@/lib/copy-text'
 
 interface FunnelResponse {
   rows: FunnelRow[]
@@ -14,7 +15,7 @@ interface FunnelResponse {
 }
 
 function copy(text: string) {
-  navigator.clipboard?.writeText(text).then(() => toast.success('복사했습니다')).catch(() => toast.error('복사하지 못했습니다'))
+  copyText(text).then(() => toast.success('복사했습니다')).catch(() => toast.error('복사하지 못했습니다'))
 }
 
 export default function SocialFunnelPanel() {

@@ -13,6 +13,7 @@ import { toast } from '@/hooks/useToast'
 import { confirmDialog } from '@/components/ui/confirm-dialog'
 import { KeyRound } from 'lucide-react'
 import Fold from '../owner-kit/Fold'
+import { copyText } from '@/lib/copy-text'
 
 const LABEL = 'mb-1 block text-[13px] font-medium text-gray-700'
 const FIELD = 'w-full rounded-xl border border-gray-200 px-4 py-3 text-[15px] text-gray-900 placeholder:text-gray-400'
@@ -84,7 +85,7 @@ export default function CollabCodesSection({ headers, open, onOpen, onCount, oth
   }
 
   async function copy(text: string, what: string) {
-    try { await navigator.clipboard.writeText(text); toast.success(`${what}를 복사했어요`) } catch { toast.error('복사에 실패했어요') }
+    try { await copyText(text); toast.success(`${what}를 복사했어요`) } catch { toast.error('복사에 실패했어요') }
   }
 
   const live = codes.filter((c) => !c.revoked_at)

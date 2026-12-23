@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import api from '@/lib/api'
 import { toast } from '@/hooks/useToast'
+import { copyText } from '@/lib/copy-text'
 
 /**
  * 📣 모집 전환 버튼 (2026-07-27 — 수집 풀의 실질 가치화).
@@ -38,7 +39,7 @@ ${link}
 관심 있으시면 여기서 신청해주세요(1분): ${link}
 
 신청해두시면 ${name}님 채널과 맞는 매장 협찬 제안이 있을 때 우선 안내드립니다.`
-      await navigator.clipboard?.writeText(msg).catch(() => null)
+      await copyText(msg).catch(() => null)
       const what = r.data.mode === 'join' ? '가입 안내' : '모집 안내'
       toast.success(`${what} 복사됨 — ${hasEmail ? '메일·' : ''}인스타 DM·블로그 댓글로 전달하세요 (전환은 통계에 자동 집계)`)
     } catch (e: unknown) {

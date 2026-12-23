@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from 'react'
 import { toast } from '@/hooks/useToast'
 import { TERMS_CURRENT_VERSION } from '@/pages/terms/terms-types'
 import { agencyRequest } from './agency-api'
+import { copyText } from '@/lib/copy-text'
 import { formatBizNo } from '@/utils/format-kr' // 🔢 사업자등록번호 000-00-00000 자동 하이픈(2026-11-03 대표 — 모든 입력란)
 import { formatPhone } from '@/utils/format-phone' // 📞 휴대폰 000-0000-0000 자동 하이픈(2026-11-03 대표)
 
@@ -67,7 +68,7 @@ export function AgencyRegisterStoreCard({ onRegistered, startOpen = false }: {
   }
 
   async function copy(text: string) {
-    try { await navigator.clipboard.writeText(text); toast.success('복사했어요.') } catch { codeRef.current?.select(); toast.info('선택해 두었어요. 길게 눌러 복사해 주세요.') }
+    try { await copyText(text); toast.success('복사했어요.') } catch { codeRef.current?.select(); toast.info('선택해 두었어요. 길게 눌러 복사해 주세요.') }
   }
 
   return (

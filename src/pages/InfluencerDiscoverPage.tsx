@@ -33,7 +33,7 @@ import { useApiQuery } from '@/hooks/queries/useApiQuery'
 import { getUserIdSync } from '@/utils/auth'
 import SubPageHeader, { SUB_PAGE_CLS } from '@/components/ui/sub-page-header'
 import { ListLoadError } from '@/components/ui/list-load-error'
-import { copyTextToClipboard } from '@/components/ui/copy-text-button'
+import { copyTextToClipboard } from '@/lib/copy-text'
 import BrandLoader from '@/components/brand/BrandLoader'
 
 interface Product {

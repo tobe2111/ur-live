@@ -19,6 +19,7 @@ import type { HomeVoucher } from '../seller-page/useSellerHome'
 import GroupBuyOpenPanel from './GroupBuyOpenPanel'
 import BrandWideToggle from './BrandWideToggle'
 import CallBookingToggle from './CallBookingToggle'
+import { copyText } from '@/lib/copy-text'
 // 🏬 2026-10-17 프랜차이즈 — 지점이 둘 이상일 때만 쓰는 시트라 눌렀을 때 받는다.
 const BranchCopySheet = lazy(() => import('./BranchCopySheet'))
 
@@ -106,8 +107,7 @@ export default function VoucherRow({ v, stat, commissionRate, onChanged }: Props
     const url = v.store_owner_token
       ? `${window.location.origin}/store/stats/${v.id}?t=${v.store_owner_token}`
       : `${window.location.origin}/store/stats/${v.id}`
-    navigator.clipboard.writeText(url)
-    toast.success(t('seller.groupBuy.linkCopied'))
+    copyText(url).then(() => toast.success(t('seller.groupBuy.linkCopied')), () => toast.error(t('common.copyFailed', { defaultValue: '복사하지 못했어요' })))
   }
 
   // 🗑️ 2026-09-15: 삭제된 이용권은 **복구 하나만** 할 수 있다. 판매 스위치·편집·펼침(재발행·알림톡·삭제)은

@@ -22,6 +22,7 @@ const errText = (e: unknown): string => {
 import { useSafeBack } from '@/hooks/useSafeBack'
 import { formatKST } from '@/utils/date'
 import { confirmDialog } from '@/components/ui/confirm-dialog'
+import { copyText } from '@/lib/copy-text'
 
 interface KeyRow {
   id: number
@@ -88,7 +89,7 @@ export default function ApiKeysPage() {
   const copyFresh = async () => {
     if (!fresh) return
     try {
-      await navigator.clipboard.writeText(fresh.key)
+      await copyText(fresh.key)
       setCopied(true)
     } catch {
       setCopied(false)

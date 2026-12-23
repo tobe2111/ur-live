@@ -426,7 +426,7 @@ describe('1️⃣2️⃣ 12차 (2026-11-02 대표 "1,9,10번")', () => {
   })
   it('⑨ 공유 버튼 — 링크를 **복사했을 때만** 체크가 뜬다(카카오 공유가 열리면 안 뜬다)', () => {
     const s = R('src/components/KakaoShareButton.tsx')
-    expect(s).toMatch(/await navigator\.clipboard\.writeText\(fullUrl\)\n\s*toast\.success\('링크가 복사되었습니다'\)\n\s*return true/)
+    expect(s).toMatch(/await copyText\(fullUrl\)\n\s*toast\.success\('링크가 복사되었습니다'\)\n\s*return true/)
     expect(s).toContain('{isCircle && copied ? (')
     // 🔁 2026-11-04 재조준 — 카카오로 **보냈으면** 체크 없음, 못 보냈을 때(예외든 false 든)만 일반 공유로(share-cards-2026-11-04).
     expect(s).toContain('try { sent = await shareKakao(title, description, imageUrl, fullUrl, buttonText, commerce, secondaryButtonText) } catch { sent = false }')

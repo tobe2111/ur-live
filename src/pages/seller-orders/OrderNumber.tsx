@@ -11,6 +11,7 @@ import { useState } from 'react'
 import { useTranslation } from '@/lib/i18n-lite'
 import { Check, Copy } from 'lucide-react'
 import { shortOrderNo } from '@/shared/order-number-display'
+import { copyText } from '@/lib/copy-text'
 // 🎬 2026-11-02 시안 7차 "번호 복사"(대표 "7차도 다 해주고") — 복사되면 번호 칸이 옅은 파랑으로 한 번 칠해졌다 빠지고, 체크가 톡 박힌다.
 //   시안의 '한 칸씩 스침'은 번호가 한 덩어리 글자라 칸이 없어 한 번 칠하기로 했다.
 const injectMotionCss = (id: string, css: string) => { if (typeof document !== 'undefined' && !document.getElementById(id)) document.head.appendChild(Object.assign(document.createElement('style'), { id, textContent: css })) } // 움직임 CSS 를 이 부품이 불러올 때 한 번 꽂는다 — 공유 모듈로 빼면 묶음기가 화면마다 청크를 하나 더 만든다(2026-11-02 실측)
@@ -31,7 +32,7 @@ export function OrderNumber({ value, copyable = false }: Props) {
 
   const copy = () => {
     // 클립보드가 막힌 환경(비-HTTPS·권한 거부)에서도 화면이 거짓말하지 않게 성공했을 때만 체크 표시.
-    navigator.clipboard?.writeText(value).then(() => {
+    copyText(value).then(() => {
       setCopied(true)
       setTimeout(() => setCopied(false), 1500)
     }).catch(() => { /* 복사 실패 — 전체 번호는 아래에 그대로 보이니 손으로 옮길 수 있다 */ })

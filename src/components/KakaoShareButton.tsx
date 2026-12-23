@@ -8,6 +8,7 @@ import { useEffect, useState } from 'react'
 import { isKorea } from '@/shared/config/region'
 import { useTranslation } from '@/lib/i18n-lite'
 import { buildCommerce, commercePayload, feedPayload, sendKakaoShare, shareViaKakao } from '@/lib/kakao-share'
+import { copyText } from '@/lib/copy-text'
 const injectMotionCss = (id: string, css: string) => { if (typeof document !== 'undefined' && !document.getElementById(id)) document.head.appendChild(Object.assign(document.createElement('style'), { id, textContent: css })) } // 움직임 CSS 를 이 부품이 불러올 때 한 번 꽂는다 — 공유 모듈로 빼면 묶음기가 화면마다 청크를 하나 더 만든다(2026-11-02 실측)
 // 🎬 2026-11-02 12차 ⑨ — 링크가 **복사됐을 때** 동그란 공유 버튼의 그림이 체크로 바뀌었다 돌아온다(버튼에서 눌렸다는 게 보인다).
 //   ⚠️ 한국에선 이 버튼이 카카오톡 공유 창을 연다 — 체크는 카카오가 실패해 링크 복사로 넘어갔을 때(또는 해외)만 뜬다.
@@ -69,7 +70,7 @@ async function shareNative(title: string, description: string, fullUrl: string):
     await navigator.share({ title, text: description, url: fullUrl })
     return false
   }
-  await navigator.clipboard.writeText(fullUrl)
+  await copyText(fullUrl)
   toast.success('링크가 복사되었습니다')
   return true
 }

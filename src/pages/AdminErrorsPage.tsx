@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { copyTextToClipboard } from '@/lib/copy-text'
 import api from '@/lib/api'
 import { useApiQuery } from '@/hooks/queries/useApiQuery'
 import AdminLayout from '@/components/AdminLayout'
@@ -39,29 +40,6 @@ interface GroupedError {
   rows: ErrorRow[]
 }
 
-// 클립보드 복사 (fallback 포함 — 구형 브라우저/비HTTPS 대비).
-async function copyText(text: string): Promise<boolean> {
-  try {
-    if (navigator.clipboard?.writeText) {
-      await navigator.clipboard.writeText(text)
-      return true
-    }
-  } catch { /* fallthrough */ }
-  try {
-    const ta = document.createElement('textarea')
-    ta.value = text
-    ta.style.position = 'fixed'
-    ta.style.opacity = '0'
-    document.body.appendChild(ta)
-    ta.select()
-    const ok = document.execCommand('copy')
-    document.body.removeChild(ta)
-    return ok
-  } catch {
-    return false
-  }
-}
-
 export default function AdminErrorsPage() {
   const [hours, setHours] = useState(1)
   const [expanded, setExpanded] = useState<Set<string>>(new Set())
@@ -89,7 +67,7 @@ export default function AdminErrorsPage() {
   }
 
   async function doCopy(key: string, text: string) {
-    const ok = await copyText(text)
+    const ok = await copyTextToClipboard(text)
     if (ok) {
       setCopiedKey(key)
       window.setTimeout(() => setCopiedKey(k => (k === key ? null : k)), 1500)

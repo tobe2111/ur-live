@@ -7,6 +7,7 @@ import { useEffect, useState } from 'react'
 import api from '@/lib/api'
 import { toast } from '@/hooks/useToast'
 import { formatNumber } from '@/utils/format'
+import { copyText } from '@/lib/copy-text'
 
 interface Briefing {
   store: { id: number; biz_name: string; category: string | null; region: string | null; addr_road: string | null; phone: string | null; email: string | null; apv_perm_ymd: string | null }
@@ -37,7 +38,7 @@ export default function OpeningBriefingModal({ prospectId, onClose }: { prospect
 
   const copyScript = async () => {
     if (!b?.script) return
-    try { await navigator.clipboard.writeText(b.script); toast.success('멘트가 복사되었습니다') }
+    try { await copyText(b.script); toast.success('멘트가 복사되었습니다') }
     catch { toast.error('복사 실패 — 텍스트를 직접 선택해 주세요') }
   }
 
@@ -94,7 +95,7 @@ export default function OpeningBriefingModal({ prospectId, onClose }: { prospect
               <div className="flex items-center justify-between mb-1">
                 <div className="text-xs font-semibold text-gray-700">이메일 초안 <span className="font-normal text-gray-400">(상권 리포트 링크 포함)</span></div>
                 <div className="flex gap-1.5">
-                  <button onClick={async () => { try { await navigator.clipboard.writeText(`${b.email_subject}\n\n${b.email_body}`); toast.success('이메일 초안 복사됨') } catch { toast.error('복사 실패') } }}
+                  <button onClick={async () => { try { await copyText(`${b.email_subject}\n\n${b.email_body}`); toast.success('이메일 초안 복사됨') } catch { toast.error('복사 실패') } }}
                     className="px-2.5 py-1 rounded-lg border border-gray-300 bg-white text-gray-600 text-xs">복사</button>
                   {b.store.email && (
                     <a href={`mailto:${b.store.email}?subject=${encodeURIComponent(b.email_subject)}&body=${encodeURIComponent(b.email_body)}`}

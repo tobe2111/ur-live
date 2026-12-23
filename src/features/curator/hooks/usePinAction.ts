@@ -15,6 +15,7 @@ import { useState, useCallback } from 'react'
 import { useAuthStore } from '@/client/stores/auth.store'
 import { curatorApi } from '@/features/curator/api/curator-api'
 import { toast } from '@/hooks/useToast'
+import { copyText } from '@/lib/copy-text'
 
 const PENDING_PIN_KEY = 'pending_pin_product_id'
 const HANDLE_TOAST_SHOWN_KEY = 'curator_handle_first_shown'
@@ -65,7 +66,7 @@ async function copyShareLink(productId: number, handle: string | null | undefine
   try {
     const origin = typeof window !== 'undefined' ? window.location.origin : 'https://urdeal.kr'
     const shareUrl = handle ? `${origin}/u/${handle}/p/${productId}` : `${origin}/products/${productId}?ref=${userId}`
-    await navigator.clipboard.writeText(shareUrl)
+    await copyText(shareUrl)
     return true
   } catch { return false /* 클립보드 차단 환경 */ }
 }

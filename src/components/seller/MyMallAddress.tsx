@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import api from '@/lib/api'
+import { copyText } from '@/lib/copy-text'
 
 /**
  * 🏪 **"내 가게 주소"** — 운영자가 자기 링크를 알게 한다 (2026-08-12)
@@ -130,7 +131,7 @@ export default function MyMallAddress() {
         <button
           type="button"
           onClick={() => {
-            navigator.clipboard?.writeText(`https://${url}`).then(
+            copyText(`https://${url}`).then(
               () => { setCopied(true); setTimeout(() => setCopied(false), 1800) },
               () => { /* 클립보드 거부 — 주소는 위에 그대로 보인다 */ },
             )

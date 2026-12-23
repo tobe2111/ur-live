@@ -2,6 +2,7 @@ import { useState } from 'react'
 import api from '@/lib/api'
 import { toast } from '@/hooks/useToast'
 import { promptDialog } from '@/components/ui/confirm-dialog'
+import { copyText } from '@/lib/copy-text'
 
 /**
  * 🔗 리드별 협찬 추적링크 (2026-07-27 — "성과 기반 매칭"을 말이 아닌 데이터로).
@@ -26,7 +27,7 @@ export default function TrackLinkButton({ leadId }: { leadId: number }) {
       if (!r.data?.success) { toast.error(r.data?.error || '추적링크 생성 실패'); return }
       try { localStorage.setItem(LAST_TARGET_KEY, url) } catch { /* quota — 무해 */ }
       const short = `${window.location.origin}/l/${r.data.code}`
-      await navigator.clipboard?.writeText(short).catch(() => null)
+      await copyText(short).catch(() => null)
       toast.success(r.data.created
         ? `추적링크 생성·복사됨 — ${short} (제안 메시지에 넣어 보내세요)`
         : `기존 추적링크 복사됨 — ${short} · 현재 ${r.data.click_count}클릭`)

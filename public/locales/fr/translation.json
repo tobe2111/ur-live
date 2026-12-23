@@ -5711,7 +5711,6 @@
       "change": "Modifier",
       "select": "Sélectionner",
       "pleaseSelect": "Veuillez sélectionner une adresse",
-      "requiredForPayment": "Une adresse est requise pour payer.",
       "defaultBadge": "Par défaut"
     },
     "address": {

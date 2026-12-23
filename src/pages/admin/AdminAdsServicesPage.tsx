@@ -6,6 +6,7 @@ import { toast } from '@/hooks/useToast'
 import { formatNumber } from '@/utils/format'
 import { confirmDialog } from '@/components/ui/confirm-dialog'
 import { Select } from '@/components/ui/select'
+import { copyText } from '@/lib/copy-text'
 
 /**
  * 🆕 2026-07-02 유어애즈 마케팅 서비스몰 운영 (/admin/ads-services).
@@ -140,7 +141,7 @@ export default function AdminAdsServicesPage() {
                           <div className="mt-1 flex flex-wrap gap-1.5">
                             {isMatch && <a href={`/admin/influencer-pool?q=${encodeURIComponent(region)}&category=${encodeURIComponent(cat)}&store=${encodeURIComponent(store)}`} target="_blank" rel="noreferrer" className="px-2 py-0.5 rounded bg-tone-info-bg text-tone-info text-[11.5px] font-semibold">인플루언서 풀에서 이행 →</a>}
                             {isOutreach && <a href={`/admin/partner-pool?q=${encodeURIComponent(region || cat)}`} target="_blank" rel="noreferrer" className="px-2 py-0.5 rounded bg-tone-info-bg text-tone-info text-[11.5px] font-semibold">파트너 풀에서 이행 →</a>}
-                            <button onClick={() => { navigator.clipboard?.writeText(upsell).then(() => toast.success('유어딜 업셀 문구 복사됨 — 이행 완료 안내에 붙여 보내세요')) }}
+                            <button onClick={() => { copyText(upsell).then(() => toast.success('유어딜 업셀 문구 복사됨 — 이행 완료 안내에 붙여 보내세요'), () => toast.error('복사하지 못했어요')) }}
                               className="px-2 py-0.5 rounded bg-tone-ok-bg text-tone-ok text-[11.5px] font-semibold" title="이행 완료 시 사장님께: 협찬→유어딜 입점 깔때기">유어딜 업셀 문구</button>
                             <button onClick={() => outreachStats(o.id)} disabled={busy === o.id}
                               className="px-2 py-0.5 rounded bg-tone-info-bg text-tone-info text-[11.5px] font-semibold disabled:opacity-50" title="주문 생성 이후 이메일 아웃리치 발송/개봉/회신(풀 전체 기간 근사)">발송 성과</button>

@@ -9,10 +9,11 @@ import { Button } from '@/components/ui/button'
 import { confirmDialog } from '@/components/ui/confirm-dialog'
 import { Copy, Loader2, Save, AlertTriangle } from 'lucide-react'
 import { apiError, type AutoDmAppConfig } from '@/components/seller/instagram-autodm/types'
+import { copyText } from '@/lib/copy-text'
 
 function CopyRow({ label, value }: { label: string; value: string }) {
   const copy = async () => {
-    try { await navigator.clipboard.writeText(value); toast.success(`${label} 복사됨`) } catch { toast.error('복사하지 못했습니다') }
+    try { await copyText(value); toast.success(`${label} 복사됨`) } catch { toast.error('복사하지 못했습니다') }
   }
   return (
     <div className="flex items-center gap-2">

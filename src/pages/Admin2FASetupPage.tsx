@@ -13,6 +13,7 @@ import { toast } from '@/hooks/useToast'
 import AdminLayout from '@/components/AdminLayout'
 import { DashboardPageHeader } from '@/components/dashboard'
 import { confirmDialog } from '@/components/ui/confirm-dialog'
+import { copyText } from '@/lib/copy-text'
 
 export default function Admin2FASetupPage() {
   const navigate = useNavigate()
@@ -138,7 +139,7 @@ export default function Admin2FASetupPage() {
               <p className="text-xs text-gray-500 mb-2">또는 코드 직접 입력:</p>
               <div className="flex items-center gap-2 bg-gray-50 rounded-lg p-3">
                 <code className="flex-1 text-sm font-mono break-all">{setupData.secret}</code>
-                <button onClick={() => { navigator.clipboard.writeText(setupData.secret); toast.success('복사됨') }} className="p-2 hover:bg-gray-200 rounded-lg" aria-label="복사">
+                <button onClick={() => { copyText(setupData.secret).then(() => toast.success('복사됨'), () => toast.error('복사하지 못했어요')) }} className="p-2 hover:bg-gray-200 rounded-lg" aria-label="복사">
                   <Copy className="w-4 h-4 text-gray-600" />
                 </button>
               </div>

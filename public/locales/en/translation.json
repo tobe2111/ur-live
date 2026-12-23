@@ -5711,7 +5711,6 @@
       "change": "Change",
       "select": "Select",
       "pleaseSelect": "Please select a shipping address",
-      "requiredForPayment": "A shipping address is required to complete payment.",
       "defaultBadge": "Default"
     },
     "address": {

@@ -4,6 +4,7 @@
 import { useEffect, useState } from 'react'
 import api from '@/lib/api'
 import { toast } from '@/hooks/useToast'
+import { copyText } from '@/lib/copy-text'
 
 interface Draft { subject: string; body: string; sms: string; register_url: string; store: { biz_name: string; email?: string | null; phone?: string | null } }
 
@@ -19,7 +20,7 @@ export default function ProposalModal({ prospectId, email, phone, onClose }: { p
     return () => { alive = false }
   }, [prospectId])
   const copy = async (text: string, what: string) => {
-    try { await navigator.clipboard.writeText(text); toast.success(`${what} 복사됨`) } catch { toast.error('복사 실패 — 직접 선택해 주세요') }
+    try { await copyText(text); toast.success(`${what} 복사됨`) } catch { toast.error('복사 실패 — 직접 선택해 주세요') }
   }
   return (
     <div className="fixed inset-0 z-[10500] bg-black/40 flex items-center justify-center p-4" onClick={onClose}>

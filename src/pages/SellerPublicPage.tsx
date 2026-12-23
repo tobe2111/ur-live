@@ -34,6 +34,7 @@ import { fetchSellerPublicShared } from './seller-public/seller-public-fetch'
 import { isVoucherCategory } from '@/shared/constants/voucher-categories'
 import { ushopMetaDescription } from '@/shared/seo/ushop-description'
 import { SELLER_PUBLIC_PRODUCTS_CAP } from '@/shared/seller-public-products'
+import { copyText } from '@/lib/copy-text'
 
 // 🛡️ 2026-05-02: TD-018 분할 — types / FollowButton / StreamCard 를
 //   ./seller-public/ 디렉토리로 추출.
@@ -150,7 +151,7 @@ export default function SellerPublicPage({ sellerIdOverride, curator, sellerNume
   // 🧹 2026-07-20 (대표 — "추천템 필요없음"): 사업자 유어샵 = 본인 상품이 주인공(2026-06-18 타겟 포지셔닝).
   //   하단 추천(핀) opt-in 섹션 + 토글 제거. (추천 적립 동선은 소개 콘솔/CuratorEarningsPage 에서 유지.)
   const copyLink = async () => {
-    try { await navigator.clipboard.writeText(window.location.href); toast.success(t('seller.linkCopiedToast', { defaultValue: '링크가 복사되었어요' })) } catch { /* ignore */ }
+    try { await copyText(window.location.href); toast.success(t('seller.linkCopiedToast', { defaultValue: '링크가 복사되었어요' })) } catch { toast.error(t('common.copyFailed', { defaultValue: '복사하지 못했어요' })) }
   }
 
   // 셀러 본인인지 확인 (편집 버튼 표시용) — seller 로드 후 id/username 비교

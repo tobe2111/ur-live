@@ -15,6 +15,7 @@
  *     />
  *   )}
  */
+import { copyTextToClipboard } from '@/lib/copy-text'
 import { useEffect, useState } from 'react'
 import { X, ExternalLink, Copy, Check } from 'lucide-react'
 import { useTranslation } from '@/lib/i18n-lite'
@@ -61,19 +62,9 @@ export default function InAppFeatureBlockedModal({ feature, onClose, onAlternati
   }, [])
 
   const handleCopy = async () => {
-    try {
-      await navigator.clipboard.writeText(window.location.href)
-      setCopied(true)
-      setTimeout(() => setCopied(false), 2000)
-    } catch {
-      // fallback
-      const ta = document.createElement('textarea')
-      ta.value = window.location.href
-      document.body.appendChild(ta)
-      ta.select()
-      try { document.execCommand('copy'); setCopied(true); setTimeout(() => setCopied(false), 2000) } catch { /* */ }
-      document.body.removeChild(ta)
-    }
+    if (!(await copyTextToClipboard(window.location.href))) return
+    setCopied(true)
+    setTimeout(() => setCopied(false), 2000)
   }
 
   const handleOpen = () => {

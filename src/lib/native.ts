@@ -7,6 +7,7 @@
 
 import { Capacitor } from '@capacitor/core'
 import { swallow } from '@/shared/utils/swallow'
+import { copyText } from './copy-text'
 
 /** 네이티브 앱인지 여부 */
 export const isNative = () => Capacitor.isNativePlatform()
@@ -183,7 +184,7 @@ export async function nativeShare(opts: { title: string; text?: string; url: str
     if (navigator.share) {
       return navigator.share(opts)
     }
-    navigator.clipboard.writeText(opts.url)
+    await copyText(opts.url)
     return
   }
   try {
