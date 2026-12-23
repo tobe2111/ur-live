@@ -328,7 +328,7 @@ export default function RestaurantMapPage({ home = false, mode = 'map' }: { home
     favorites,
     sheetSnap,
     serverClusters: aggClusters, dataReady: !loading,  // 🗺️ 첫 목록 뒤에 지도 생성(타일 한 벌 — useKakaoMap)
-    hiddenBottomPx: isLgNow() ? 0 : SHEET_PEEK_VISIBLE_PX - SHEET_CORNER_PX,  // 🗺️ 시트에 가려진 타일은 안 받는다(useKakaoMap)
+    startAt: displayList.find((r) => r.restaurant_lat && r.restaurant_lng), hiddenBottomPx: isLgNow() ? 0 : SHEET_PEEK_VISIBLE_PX - SHEET_CORNER_PX,  // 🗺️ 시트에 가려진 타일은 안 받는다(useKakaoMap)
   })
   // 📍 2026-09-09 (대표 확정 "안 R1"): 시트의 "이 지역"을 지금 보는 화면의 실제 이름으로(동탄6동 …).
   const viewportRegion = useViewportRegion({ mapInstance, enabled: mode === 'map' && sdkLoaded })
@@ -726,10 +726,7 @@ export default function RestaurantMapPage({ home = false, mode = 'map' }: { home
               <p className="text-[12px] text-gray-400 dark:text-gray-500 mt-1">{t('restaurantMap.mapErrorSub')}</p>
             </>
           ) : (
-            <>
-              <p className="text-[15px] text-gray-500 dark:text-gray-400 font-medium">{t('restaurantMap.mapLoading', { defaultValue: '지도를 불러오는 중...' })}</p>
-              <p className="text-[12px] text-gray-400 dark:text-gray-500 mt-1">{t('restaurantMap.sdkLoading', { defaultValue: '카카오맵 SDK 로딩 중' })}</p>
-            </>
+            <p className="text-[15px] text-gray-500 dark:text-gray-400 font-medium">{t('restaurantMap.mapLoading', { defaultValue: '지도를 불러오는 중...' })}</p>
           )}
         </div>
       )}
