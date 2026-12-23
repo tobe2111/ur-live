@@ -15,7 +15,7 @@ export default [
   },
   {
     name: '[취소 정책] 펜션형을 시각 차로 센다(KST 새벽에 하루 어긋남)',
-    file: 'src/features/group-buy/api/stay-cancel-amount.ts',
+    file: 'src/shared/stay-cancel-quote.ts',
     find: '    const todayKst = Math.floor((now + 9 * 3600000) / 86400000)',
     replace: '    const todayKst = Math.floor(now / 86400000)',
     test: TEST,
@@ -23,7 +23,7 @@ export default [
   },
   {
     name: '[취소 정책] 펜션형 분기가 빠져 환불 0',
-    file: 'src/features/group-buy/api/stay-cancel-amount.ts',
+    file: 'src/shared/stay-cancel-quote.ts',
     find: "  if (policy === 'pension') {",
     replace: "  if (policy === 'pension_off') {",
     test: TEST,

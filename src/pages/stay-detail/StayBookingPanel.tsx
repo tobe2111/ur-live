@@ -25,6 +25,7 @@ export interface PanelRoom {
   available: boolean
   available_count: number
   total_price: number
+  extra_guest_fee?: number
   nights: number
 }
 
@@ -85,6 +86,7 @@ export default function StayBookingPanel({
                 <p className="text-[12px] text-gray-500 dark:text-gray-400 mt-1">
                   기준 {r.base_guests} / 최대 {r.max_guests} · {r.available ? `잔여 ${r.available_count}` : '매진'}
                   {tooMany && r.available ? ` · 최대 ${r.max_guests}인까지` : ''}
+                  {!tooMany && (r.extra_guest_fee || 0) > 0 && guests > r.base_guests ? ` · 추가 ${guests - r.base_guests}명 요금 포함` : ''}
                 </p>
                 <p className="text-[15px] font-bold text-gray-900 dark:text-white mt-1 tabular-nums">
                   {formatNumber(r.total_price)}원 {r.available && listPriceOf?.(r) ? <s className="text-[12px] font-normal text-gray-500 dark:text-gray-400">{formatNumber(listPriceOf(r) || 0)}원</s> : null} <span className="text-[12px] font-normal text-gray-500 dark:text-gray-400">{r.nights}박</span>

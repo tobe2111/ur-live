@@ -21,7 +21,7 @@ export default [
   {
     name: '🛏️E 1실을 골라도 여러 객실 창으로 간다',
     file: 'src/pages/StayDetailPage.tsx',
-    find: 'if (cartItems.length === 1 && cartTotalQty === 1) { setSelectedRoom(cartItems[0]); setBookingOpen(true) } else ',
+    find: 'if (picked.length === 1 && cart[picked[0].room_id] === 1) { setSelectedRoom(picked[0]); setBookingOpen(true) } else ',
     replace: '',
     test: TEST,
     why: '단일 객실은 단일 예약 경로(create)를 타야 한다 — 여러 객실 경로로 새면 결제 흐름이 바뀐다.',

@@ -95,7 +95,7 @@ export default function GuestIdentityFields({
   }
 
   return (
-    <>
+    <div className="space-y-3">
       <div>
         <label className="block text-[12px] font-medium text-gray-700 dark:text-gray-300 mb-1">{nameLabel} *</label>
         <input value={value.guest_name} onChange={set('guest_name')} className="w-full px-3 py-2 bg-surface border border-gray-300 dark:border-[#2C2F35] rounded-lg text-[15px] text-gray-900 dark:text-white" />
@@ -108,6 +108,6 @@ export default function GuestIdentityFields({
         <label className="block text-[12px] font-medium text-gray-700 dark:text-gray-300 mb-1">이메일</label>
         <input type="email" value={value.guest_email} onChange={set('guest_email')} className="w-full px-3 py-2 bg-surface border border-gray-300 dark:border-[#2C2F35] rounded-lg text-[15px] text-gray-900 dark:text-white" />
       </div>
-    </>
+    </div>
   )
 }

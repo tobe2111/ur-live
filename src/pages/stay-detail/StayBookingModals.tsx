@@ -11,6 +11,8 @@ import { formatNumber } from '@/utils/format'
 import { PeopleIcon, CouponIcon } from '@/components/icons/urdeal-icons'
 import GuestIdentityFields, { type GuestIdentity } from './GuestIdentityFields'
 import type { StayDetail, AvailRoom } from './stay-detail-types'
+import StayRefundNotice from './StayRefundNotice'
+import { stayDateText } from '@/shared/stay-day-prices'
 import { stayAutoCompleteNotice } from '@/shared/stay-auto-complete-notice'
 
 // 🎬 2026-11-04 (대표 "모션그래픽들 … 숙소 이용권에도 다 적용" → "응 다 해줘"): 이용권 구매 창(`DealBottomBar`)과 **같은 움직임** —
@@ -20,10 +22,12 @@ const injectMotionCss = (id: string, css: string) => { if (typeof document !== '
 injectMotionCss('ur-m-buysheet', `@keyframes ur-buy-row { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }@keyframes ur-buy-pop { 0% { transform: scale(.7); } 60% { transform: scale(1.12); } 100% { transform: none; } }.ur-buy-row { animation: ur-buy-row .3s cubic-bezier(.2,1,.3,1) backwards; animation-delay: calc(80ms + var(--i, 0) * 45ms); }.ur-buy-save { animation: ur-buy-pop .4s cubic-bezier(.3,1.3,.5,1) backwards; }@media (prefers-reduced-motion: reduce){.ur-buy-row,.ur-buy-save{animation:none!important}}`)
 const row = (i: number) => ({ className: 'ur-buy-row', style: { '--i': i } as React.CSSProperties })
 
-export function BookingModal({ stay, room, checkIn, checkOut, guests, nights, saleMode, voucherType, voucherNights, referrerId, onClose }: {
+export function BookingModal({ stay, room, checkIn, checkOut, guests, nights, saleMode, voucherType, voucherNights, referrerId, onClose, onLogin }: {
   stay: StayDetail; room: AvailRoom; checkIn: string; checkOut: string; guests: number; nights: number;
   saleMode: 'date' | 'voucher'; voucherType: 'weekday' | 'weekend'; voucherNights: number; referrerId: string;
   onClose: () => void
+  /** 로그인이 풀려 있으면 고른 객실을 들고 로그인으로 간다. */
+  onLogin: () => void
 }) {
   const navigate = useNavigate()
   const [submitting, setSubmitting] = useState(false)
@@ -63,14 +67,13 @@ export function BookingModal({ stay, room, checkIn, checkOut, guests, nights, sa
         { headers: token ? { Authorization: `Bearer ${token}` } : undefined })
       if (res.data?.success) {
         const { order_id } = res.data.data
-        toast.success('예약 생성됨 — 결제로 이동')
         navigate(`/checkout?order_id=${order_id}&stay=1`)
       }
     } catch (err: unknown) {
       const ax = err as { response?: { data?: { error?: string }; status?: number } }
       if (ax.response?.status === 401) {
         toast.error('로그인이 필요합니다')
-        navigate(`/login?returnUrl=${encodeURIComponent(window.location.pathname + window.location.search)}`)
+        onLogin()
       } else {
         toast.error(ax.response?.data?.error || '예약 실패')
       }
@@ -87,7 +90,7 @@ export function BookingModal({ stay, room, checkIn, checkOut, guests, nights, sa
         <div className="p-5 space-y-3">
           <div {...row(0)}><div className="bg-gray-50 dark:bg-white/[0.04] rounded-lg p-3 text-[12px]">
             {saleMode === 'date' ? (
-              <p className="flex justify-between"><span className="text-gray-500 dark:text-gray-400">기간</span><span className="font-medium">{checkIn} → {checkOut} ({nights}박)</span></p>
+              <p className="flex justify-between"><span className="text-gray-500 dark:text-gray-400">기간</span><span className="font-medium">{stayDateText(checkIn)} ~ {stayDateText(checkOut)}, {nights}박</span></p>
             ) : (
               <>
                 <p className="flex justify-between"><span className="text-gray-500 dark:text-gray-400">숙소 이용권</span><span className="font-medium">{voucherType === 'weekday' ? '평일권 (월-목)' : '주말권 (금-토)'} × {voucherNights}박</span></p>
@@ -97,7 +100,7 @@ export function BookingModal({ stay, room, checkIn, checkOut, guests, nights, sa
             <p className="flex justify-between mt-1"><span className="text-gray-500 dark:text-gray-400">인원</span><span className="font-medium">{guests}명</span></p>
             {/* 🗑️ 2026-11-04 옛 '추천 할인 -N%' 줄 제거 — 소개 적립 통일(11-03) 뒤 예약 생성은 옛 객실 할인을 언제나 건너뛰고
                 **객실 총액**을 받는다. 할인가를 보여 주면 결제 금액과 다르다(이용권 상세·숙소 배너도 같은 이유로 걷었다). */}
-            <p className="flex justify-between mt-2 pt-2 border-t border-gray-200 dark:border-white/10"><span className="text-gray-500 dark:text-gray-400">총 결제 금액</span><span className="ur-buy-save font-bold text-brand ">₩{formatNumber(room.total_price)}</span></p>
+            <p className="flex justify-between mt-2 pt-2 border-t border-gray-200 dark:border-white/10"><span className="text-gray-500 dark:text-gray-400">총 결제 금액</span><span className="ur-buy-save font-bold text-brand ">{formatNumber(room.total_price)}원</span></p>
           </div></div>
           {/* 🧍 아는 것은 묻지 않는다 — 사유·규칙은 `./stay-detail/GuestIdentityFields` 머리주석. */}
           <div {...row(1)}><GuestIdentityFields
@@ -109,11 +112,12 @@ export function BookingModal({ stay, room, checkIn, checkOut, guests, nights, sa
             <textarea value={form.special_request} onChange={(e) => setForm({ ...form, special_request: e.target.value })} rows={3} placeholder="예) 늦은 체크인 / 유아 침구 요청" className="w-full px-3 py-2 bg-surface border border-rule-strong rounded-lg text-[15px] text-gray-900 dark:text-white resize-none" />
           </div>
           {/* 🏨 2026-12-02 대표 — 결제 직전에 알린다(서버 `cron/stay-no-show.ts` 와 짝). */}
+          <StayRefundNotice policy={stay.cancellation_policy} checkIn={checkIn} saleMode={saleMode} />
           <p data-stay-auto-complete-note className="text-[12px] leading-[1.5] text-gray-500 dark:text-gray-400">{stayAutoCompleteNotice(saleMode)}</p>
-          <div className="ur-buy-row flex gap-2" style={{ '--i': 3 } as React.CSSProperties}>
+          <div className="ur-buy-row sticky bottom-0 -mx-5 -mb-5 px-5 py-4 flex gap-2 bg-warm border-t border-line" style={{ '--i': 3 } as React.CSSProperties}>
             <button onClick={onClose} disabled={submitting} className="flex-1 py-3 bg-gray-100 dark:bg-white/[0.06] text-gray-700 dark:text-white text-[15px] font-medium rounded-lg hover:bg-gray-200 dark:hover:bg-white/[0.1] disabled:opacity-50">취소</button>
             <button onClick={submit} disabled={submitting} className="flex-1 py-3 bg-brand text-white text-[15px] font-bold rounded-lg hover:bg-brand-dark disabled:opacity-50">
-              {submitting ? '예약 중...' : '결제로 →'}
+              {submitting ? '예약 중...' : '결제하러 가기'}
             </button>
           </div>
         </div>
@@ -124,12 +128,12 @@ export function BookingModal({ stay, room, checkIn, checkOut, guests, nights, sa
 
 // 🛡️ 2026-05-19: 다객실 묶음 결제 모달.
 export function MultiBookingModal({
-  stay, rooms, cartQty, checkIn, checkOut, guests, nights, saleMode, voucherType, voucherNights, referrerId, onClose,
+  stay, rooms, cartQty, checkIn, checkOut, guests, nights, saleMode, voucherType, voucherNights, referrerId, onClose, onLogin,
 }: {
   stay: StayDetail; rooms: AvailRoom[]; cartQty: Record<number, number>;
   checkIn: string; checkOut: string; guests: number; nights: number;
   saleMode: 'date' | 'voucher'; voucherType: 'weekday' | 'weekend'; voucherNights: number;
-  referrerId: string; onClose: () => void
+  referrerId: string; onClose: () => void; onLogin: () => void
 }) {
   const navigate = useNavigate()
   const [submitting, setSubmitting] = useState(false)
@@ -187,15 +191,14 @@ export function MultiBookingModal({
       const res = await api.post('/api/group-buy/stays/bookings/create-multi', payload,
         { headers: token ? { Authorization: `Bearer ${token}` } : undefined })
       if (res.data?.success) {
-        const { order_id, items_count } = res.data.data
-        toast.success(`${items_count}객실 묶음 예약 생성 — 결제로 이동`)
+        const { order_id } = res.data.data
         navigate(`/checkout?order_id=${order_id}&stay=1&multi=1`)
       }
     } catch (err: unknown) {
       const ax = err as { response?: { data?: { error?: string }; status?: number } }
       if (ax.response?.status === 401) {
         toast.error('로그인이 필요합니다')
-        navigate(`/login?returnUrl=${encodeURIComponent(window.location.pathname + window.location.search)}`)
+        onLogin()
       } else {
         toast.error(ax.response?.data?.error || '예약 실패')
       }
@@ -214,15 +217,15 @@ export function MultiBookingModal({
             {cartEntries.map(({ room, qty }) => (
               <div key={room.room_id} className="flex justify-between">
                 <span className="text-gray-600 dark:text-gray-300">{room.name} × {qty}</span>
-                <span className="font-medium">₩{formatNumber(room.total_price * qty)}</span>
+                <span className="font-medium">{formatNumber(room.total_price * qty)}원</span>
               </div>
             ))}
             <div className="border-t border-gray-200 dark:border-white/10 mt-2 pt-2 flex justify-between">
               <span className="text-gray-500 dark:text-gray-400">총 결제 금액</span>{/* 🗑️ '할인 전' 표기 제거 — 옛 소개 할인은 통일 뒤 언제나 0 */}
-              <span className="ur-buy-save font-bold text-brand ">₩{formatNumber(cartSubtotal)}</span>
+              <span className="ur-buy-save font-bold text-brand ">{formatNumber(cartSubtotal)}원</span>
             </div>
             {saleMode === 'date' ? (
-              <p className="text-[12px] text-gray-500 dark:text-gray-400 mt-1">기간: {checkIn} → {checkOut} ({nights}박)</p>
+              <p className="text-[12px] text-gray-500 dark:text-gray-400 mt-1">기간: {stayDateText(checkIn)} ~ {stayDateText(checkOut)}, {nights}박</p>
             ) : (
               <p className="text-[12px] text-gray-500 dark:text-gray-400 mt-1">숙소 이용권 {voucherType === 'weekday' ? '평일권' : '주말권'} × {voucherNights}박</p>
             )}
@@ -242,11 +245,12 @@ export function MultiBookingModal({
               **사실을 새로 알려 주지도 않았다.** 인원 자동 분배도 마찬가지 — 객실별 최대 인원은 고를 때
               이미 정해졌다. ⚠️ 되살릴 거면 사용자 말로 쓸 것(예: "선택한 기간으로 함께 예약됩니다"). */}
           {/* 🏨 2026-12-02 대표 — 결제 직전에 알린다(서버 `cron/stay-no-show.ts` 와 짝). */}
+          <StayRefundNotice policy={stay.cancellation_policy} checkIn={checkIn} saleMode={saleMode} />
           <p data-stay-auto-complete-note className="text-[12px] leading-[1.5] text-gray-500 dark:text-gray-400">{stayAutoCompleteNotice(saleMode)}</p>
-          <div className="ur-buy-row flex gap-2" style={{ '--i': 3 } as React.CSSProperties}>
+          <div className="ur-buy-row sticky bottom-0 -mx-5 -mb-5 px-5 py-4 flex gap-2 bg-warm border-t border-line" style={{ '--i': 3 } as React.CSSProperties}>
             <button onClick={onClose} disabled={submitting} className="flex-1 py-3 bg-gray-100 dark:bg-white/[0.06] text-gray-700 dark:text-white text-[15px] font-medium rounded-lg hover:bg-gray-200 dark:hover:bg-white/[0.1] disabled:opacity-50">취소</button>
             <button onClick={submit} disabled={submitting} className="flex-1 py-3 bg-brand text-white text-[15px] font-bold rounded-lg hover:bg-brand-dark disabled:opacity-50">
-              {submitting ? '예약 중...' : `결제로 → ₩${formatNumber(cartSubtotal)}`}
+              {submitting ? '예약 중...' : '결제하러 가기'}
             </button>
           </div>
         </div>

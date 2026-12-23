@@ -51,6 +51,6 @@ describe('④ PC 상자', () => {
   })
   it('페이지가 PC 패널에도 추첨 값을 넘긴다', () => {
     const page = readCode('src/pages/StayDetailPage.tsx')
-    expect(page).toMatch(/onBook=\{\(\) => setMultiBookingOpen\(true\)\}\s*raffle=\{fcfs\.gate/)
+    expect(page).toMatch(/onBook=\{startBooking\}\s*raffle=\{fcfs\.gate/)
   })
 })
