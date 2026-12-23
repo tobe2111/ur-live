@@ -243,7 +243,7 @@ export default function IntroducePage() {
         <div className={`${wrap} py-12 text-[12px] text-ink-soft leading-relaxed`}>
           <UrDealLogo size={19} />
           <p className="mt-5 text-[12px]"><b className="font-medium">유어팀</b> · 대표: 정지원 · 사업자등록번호: 479-09-02930</p>
-          <p className="text-[12px]">부산광역시 금정구 놀이마당로 26, 1402호(청룡동, 금정산롯데인벤스84) · 고객센터 평일 09:00~18:00</p>
+          <p className="text-[12px]">부산광역시 금정구 놀이마당로 26, 1402호(청룡동, 금정산롯데인벤스84) · 고객센터 평일 10:00~18:00</p>
           <div className="mt-3 flex flex-wrap gap-3">
             <button onClick={() => navigate('/terms')} className="min-h-[44px]">이용약관</button>
             <button onClick={() => navigate('/privacy')} className="min-h-[44px] font-bold">개인정보처리방침</button>

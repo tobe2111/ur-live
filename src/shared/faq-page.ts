@@ -49,7 +49,7 @@ export const FAQ_COPY = {
   supportTitle: '도움이 더 필요하신가요?',
   supportDesc: '궁금한 사항이 해결되지 않았다면 연락주세요.',
   supportHours: '운영시간',
-  supportHoursValue: '평일 09:00 - 18:00',
+  supportHoursValue: '평일 10:00 - 18:00',
   supportEmail: '이메일',
   /** 고객센터 주소 — 종전 화면 문구 그대로(값은 FAQPage 에서 옮겨 왔다). */
   supportEmailValue: 'jiwon@ur-team.com',
