@@ -80,12 +80,13 @@ const PRODUCT_ONE = /^\/api\/seller\/products\/(\d+)(?:\/([a-z-]+))?$/
  *   예약 목록·체크인·사용 처리(`/stays/bookings/*` · `/stays/:id/bookings` · `/stays-bookings`)는 **열지 않는다** —
  *   손님 연락처가 실려 있고 사용 처리는 매장이 하는 일이다. 숫자가 아닌 둘째 마디는 이 식에 안 걸린다.
  */
-const STAY_ONE = /^\/api\/seller\/stays\/(\d+)(?:\/(info|rooms|calendar|permit)(?:\/(\d+))?)?$/
+const STAY_ONE = /^\/api\/seller\/stays\/(\d+)(?:\/(info|rooms|calendar|permit|ical)(?:\/(\d+))?)?$/
 const STAY_METHODS: Record<string, { one: string[]; child?: string[] }> = {
   '': { one: ['GET', 'PUT'] },
   info: { one: ['POST'] },
   rooms: { one: ['POST'], child: ['PUT', 'DELETE'] },
   calendar: { one: ['GET', 'PUT'] },
+  ical: { one: ['GET', 'POST', 'PUT'], child: ['DELETE'] }, // 🔗 2026-12-23 다른 예약 앱 달력 연결(날짜만, 손님 정보 없음)
   permit: { one: ['GET', 'POST'] }, // 🏨 2026-12-23 영업신고 서류. 숙소 등록을 대신하는 에이전시가 함께 올린다(확인은 어드민)
 }
 

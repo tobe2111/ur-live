@@ -245,7 +245,7 @@ import { pointsRoutes } from '../features/points/api/points.routes';
 // import { shortsRoutes } from '../features/shorts/api/shorts.routes';
 import { groupBuyRoutes } from '../features/group-buy/api/group-buy.routes';
 // 🛡️ 2026-05-18: 숙소 공구 (stay_voucher) 사용자 측 public — PR 1 Foundation.
-import { staysPublicRoutes } from '../features/group-buy/api/stays-public.routes';
+import { staysPublicRoutes } from '../features/group-buy/api/stays-public.routes'; import { stayIcalExportRoutes } from '../features/group-buy/api/stay-ical-export.routes';
 import prelaunchRoutes from '../features/group-buy/api/prelaunch.routes';
 // 🗺️ 2026-08-03 (대표 — 도시별 페이지 + 구글 색인): 지역별 딜 집계(페이지·인덱스·sitemap 공용 SSOT).
 import { regionsRoutes } from '../features/group-buy/api/regions.routes';
@@ -1940,7 +1940,7 @@ app.route('/api/points', pointsRoutes);
 // ── 공동구매 & 바우처 ──
 app.route('/api/group-buy', groupBuyRoutes);
 app.route('/api/vouchers', groupBuyRoutes);
-app.route('/api/group-buy', staysPublicRoutes); // 🛡️ 2026-05-18: 숙소 공구 사용자 측 (PR 1 Foundation).
+app.route('/api/group-buy', staysPublicRoutes); app.route('/api/stay-ical', stayIcalExportRoutes); // 🛡️ 2026-05-18: 숙소 공구 사용자 측 (PR 1 Foundation).
 app.route('/api/group-buy', prelaunchRoutes); // 🌱 2026-09-24 (대표 문서 ⑤ "공개예정 페이지"): 오픈 예정 모아보기 — **잠긴 피드 라우트 무접촉**.
 // 🗺️ 2026-08-03: 지역별 딜 집계 — `/region/*` 페이지·지역 인덱스·sitemap 이 같은 숫자를 보게 하는 SSOT.
 app.route('/api/regions', regionsRoutes);

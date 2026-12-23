@@ -5,9 +5,11 @@
 ## 한 것
 1. 예시 숙박권 내리기: `worker/utils/hide-demo-stays.ts`. 배포 뒤 수리(`repair-schema`)와 매일 정리 cron 이 같은 함수를 부른다. 결과는 배포 로그의 `backfill:hide-demo-stays (N건)`.
 2. 영업신고 확인: 규칙 `shared/stay-permit.ts`, 결제 문 `worker/utils/stay-permit-gate.ts`, 사장님 `StayPermitCard`, 어드민 `/admin/stays` 영업신고 확인 탭.
+3. 달력 연결(iCal 양방향): 형식 `shared/ical.ts`, 규칙 `worker/utils/stay-ical.ts`, 화면 `StayIcalTab`, 내보내기 `/api/stay-ical/<표>.ics`, 5분 cron `stay-ical-sync`.
 
 ## 남은 것
-- 달력 연결(iCal)은 다음 PR.
+- 진짜 에어비앤비 계정으로 양쪽 연결 확인(`docs/STAGING_CHECKLIST.md` S-STAYICAL). 이 환경에서는 가짜 달력으로만 돌렸다.
+- 잠긴 옛 결제 길(`payment.routes.ts`)의 숙소 재고 차감은 다른 앱 막힘을 보지 않는다. 지금 숙소 결제는 `/stays/bookings/confirm` 으로만 간다.
 - 상품 3126(규칙 전부터 판매)의 서류 확인은 사람이 한다.
 
 ## 이어받는 세션의 첫 액션 (대표가 이 작업을 이어서 하라고 했을 때만)
