@@ -11,10 +11,10 @@ describe('사장님 화면이 폰에 맞는다', () => {
   it('넓은 사진 칸은 버튼을 아래로 둔다(옆에 두면 화면 밖이다)', () => {
     expect(read('src/pages/seller-store-info/ImageField.tsx')).toContain("aspect === 'wide' ? 'flex flex-col items-start gap-2'")
   })
-  it('쿠폰·체험단 시트가 제 이름을 갖는다', () => {
+  it('체험단·후기 인증 시트가 제 이름을 갖는다', () => {
     const s = read('src/pages/user-profile/seller-section/ToolPageSheet.tsx')
-    expect(s).toContain("{ path: '/seller/coupons', label: '쿠폰' }")
     expect(s).toContain("{ path: '/seller/experience-campaigns', label: '체험단' }")
+    expect(s).toContain("{ path: '/seller/review-verifications', label: '후기 인증' }")
   })
   it('단골이 없으면 한 번만 말한다', () => {
     const s = read('src/pages/SellerFollowersPage.tsx')

@@ -32,7 +32,8 @@ export default function SellOwnProductsCTA() {
     })
   }, [])
 
-  if (loading) return null
+  // 📏 자리를 먼저 잡는다 — 늦게 끼어들어 아래 글을 밀었다(2026-12-23 라이브 실측 0.014).
+  if (loading) return <div className="h-24" aria-hidden="true" data-testid="sell-cta-hold" />
 
   const st = sellerStatus?.status
   const hasSeller = !!sellerStatus?.has_seller

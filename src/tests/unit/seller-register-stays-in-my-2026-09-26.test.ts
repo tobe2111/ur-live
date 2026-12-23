@@ -21,9 +21,7 @@ const NEWSHEET = readCode('src/pages/user-profile/seller-section/VoucherNewSheet
 // 🧹 2026-10-01 철거: `StaysSheet`·`VoucherSheet` 는 내려갔다(대시보드 화면의 폰용 사본이었다).
 //    숙소는 이제 `/seller/stays` 가 `ToolPageSheet` 로 열린다 — 아래 묶음 3 참조.
 const NAV = readCode('src/components/seller/seller-nav.ts')
-const FLAGS = readCode('src/shared/feature-flags.ts')
 // ⚠️ `readCode` 는 **주석을 지운다** — 근거는 주석에 적혀 있으므로 그 검사만 원문을 읽는다.
-const FLAGS_RAW = readRaw('src/shared/feature-flags.ts')
 const ROUTES = readCode('src/routes/seller.routes.tsx')
 
 describe('0. 검사 대상이 실재한다', () => {
@@ -113,26 +111,14 @@ describe('3. 🏨 숙소 — 접혀 있지만 되돌릴 수 있다', () => {
   })
 })
 
-describe('4. 🎫 쿠폰 — 메뉴에서 내리되 되돌릴 수 있게', () => {
-  it('nav 에서 플래그로 가린다', () => {
-    expect(stripComments(FLAGS)).toMatch(/export const SELLER_COUPONS_HIDDEN = true/)
-    expect(stripComments(NAV)).toMatch(/SELLER_COUPONS_HIDDEN \? \[\] : \[navFromGroup\('\/seller\/coupons'\)\]/)
+describe('4. 🎫 쿠폰·할인 코드·묶음 — 2026-12-23 화면 철거', () => {
+  // 할인 코드는 손님이 넣을 칸이 없었고, 쿠폰은 이용권 결제에 쓸 수 없었고, 묶음은 만든 가게가 없었다.
+  //   옛 주소는 남아 있어야 한다 — 북마크가 404 가 되지 않게 할인을 정하는 화면(이용권)으로 보낸다.
+  it.each([['coupons', '/seller/group-buy'], ['promo-codes', '/seller/group-buy'], ['bundles', '/seller/products']])('/seller/%s 는 %s 로 간다', (from, to) => {
+    expect(stripComments(ROUTES)).toContain(`<Route path="/seller/${from}" element={<Navigate to="${to}" replace />} />`)
   })
 
-  it('🔴 라우트·페이지는 **지우지 않는다** — 되돌릴 수 있어야 한다', () => {
-    // 판단 근거는 "지금 안 쓴다"(셀러 생성 0건)이지 "영원히 틀렸다" 가 아니다.
-    // 🩸 처음엔 `toContain('/seller/coupons')` 로 썼는데 `/seller/coupons-removed` 도 그걸 **포함**해
-    //   경로를 바꿔도 초록이었다(주입 러너가 잡았다) — 닫는 따옴표까지 앵커한다.
-    expect(stripComments(ROUTES), '라우트를 지우면 플래그를 false 로 해도 안 돌아온다')
-      .toMatch(/path="\/seller\/coupons"/)
-  })
-
-  it('실측 근거가 플래그 옆에 적혀 있다', () => {
-    // 숫자 없이 숨기면 다음 세션이 왜 숨겼는지 모르고 되살린다.
-    const at = FLAGS_RAW.indexOf('export const SELLER_COUPONS_HIDDEN')
-    expect(at, '플래그 선언을 못 찾았다').toBeGreaterThan(0)
-    const doc = FLAGS_RAW.slice(Math.max(0, at - 2600), at)
-    expect(doc, '근거(셀러 생성 0건)가 선언 위에 없다').toMatch(/셀러가 만든 쿠폰은 0건/)
-    expect(doc, '되돌리는 법이 없다').toMatch(/false/)
+  it('메뉴·탭·검색에 다시 올라오지 않는다', () => {
+    for (const s of [NAV, readCode('src/components/seller/seller-tab-groups.ts')]) expect(stripComments(s)).not.toMatch(/seller\/(coupons|promo-codes|bundles)/)
   })
 })

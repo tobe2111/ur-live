@@ -73,7 +73,7 @@ vi.mock('@/lib/api', () => ({
 describe('④ 주문 시트', () => {
   it('날짜별 판 · 상태 배지 · 처리 대기엔 [주문 확인]', async () => {
     const { default: MyOrdersSheet } = await import('@/pages/user-profile/my-sales/MyOrdersSheet')
-    withQuery(<MyOrdersSheet onClose={() => {}} />)
+    withQuery(<MyOrdersSheet onClose={() => {}} onVouchers={() => {}} />)
     // 처리 대기가 있으니 자동으로 그 탭이 열린다 — 할 일만 보인다
     expect(await screen.findByText('선물세트 ×2')).toBeTruthy()
     expect(screen.queryByText('등심돈까스')).toBeNull()

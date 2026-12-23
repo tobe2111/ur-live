@@ -9302,8 +9302,8 @@ canvas {
   },
   {
     name: '🎛️ 셀러 표면에 원시 주 버튼이 다시 들어온다',
-    file: 'src/pages/SellerBundlesPage.tsx',
-    find: 'className="ur-btn ur-btn-md ur-btn-block ur-btn-primary"',
+    file: 'src/pages/SellerNotifyFollowersPage.tsx', // 2026-12-23 묶음 상품 화면 철거 — 같은 모양(바로 위가 비교 연산자)의 자리로 옮겼다
+    find: 'className="ur-btn ur-btn-lg ur-btn-block ur-btn-primary"',
     replace: 'className="w-full py-3 bg-gray-900 text-white rounded-xl"',
     test: 'scripts/check-dashboard-button-system.mjs',
     why:

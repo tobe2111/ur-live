@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { useTranslation } from '@/lib/i18n-lite'
-import { useNavigate } from 'react-router-dom'
+import { Navigate, useNavigate } from 'react-router-dom'
 import api from '@/lib/api'
 import { useApiQuery } from '@/hooks/queries/useApiQuery'
 import { isVoucherCategory } from '@/shared/constants/voucher-categories'
@@ -37,7 +37,7 @@ export default function SellerProductsPage() {
   const [showBulkUpload, setShowBulkUpload] = useState(false)
   // 🔗 2026-07-02 (대표 #2 — 온라인 상품 판매 ↔ 이용권 철저 분리): '내 상품' 안에서 종류 구분.
   // 🎟️ 2026-12-21 — 고르기 전엔 **가진 쪽**을 보여 준다. 이용권만 있는 매장이 '등록된 상품이 없습니다' 부터 보던 것을 고쳤다(미리보기 실측).
-  const { data: hasMall = false } = useApiQuery<boolean>(['seller', 'gb-mall'], '/api/seller/gb/mall', { select: (r: any) => !!r?.linked })
+  const { data: hasMall = false, isFetched: mallKnown } = useApiQuery<boolean>(['seller', 'gb-mall'], '/api/seller/gb/mall', { select: (r: any) => !!r?.linked })
   const [myKind, setMyKind] = useState<'product' | 'voucher' | null>(null)
   // 🛡️ 2026-06-03 Tier2(대시보드): 수동 Promise.allSettled → useApiQuery 2개(transform 은 select 에서).
   const productsQ = useApiQuery<Product[]>(['seller', 'products-mine'], '/api/seller/products', {
@@ -121,6 +121,10 @@ export default function SellerProductsPage() {
   function formatPrice(price: number) {
     return formatNumber(price)
   }
+
+  // 🎟️ 2026-12-23: 이용권만 파는 가게에는 '상품' 목록이 '이용권' 목록과 똑같은 것을 다른 모양으로 한 번 더 보여 줬다.
+  //   물건(택배 상품)이 하나도 없고 몰도 없으면 이용권 화면 하나로 간다.
+  if (productsQ.isSuccess && mallKnown && !hasMall && myOnline.length === 0 && myVouchers.length > 0) return <Navigate to="/seller/group-buy" replace />
 
   return (
     <SellerLayout title={t('seller.nav.products')}>

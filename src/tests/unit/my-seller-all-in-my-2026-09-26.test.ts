@@ -492,10 +492,4 @@ describe('⑪ 시트에서 열리는 화면이 폰 폭을 견딘다', () => {
     expect(c.match(/divide-y divide-rule/g)?.length ?? 0).toBeGreaterThanOrEqual(2)
   })
 
-  it('쿠폰 폼 입력이 폰에서 1열이다 (placeholder 가 잘리지 않게)', () => {
-    const c = readCode('src/pages/SellerCouponsPage.tsx')
-    expect(c.match(/grid-cols-1 sm:grid-cols-3/g)?.length ?? 0,
-      '두 줄 모두 접혀야 한다 — 한 줄만 고치면 나머지가 조용히 잘린다').toBeGreaterThanOrEqual(2)
-    expect(c, '조건 없는 3열이 돌아왔다').not.toMatch(/className="grid grid-cols-3 gap-3"/)
-  })
 })

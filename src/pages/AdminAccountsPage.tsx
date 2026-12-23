@@ -290,7 +290,7 @@ export default function AdminAccountsPage() {
             <div className="flex gap-2 mt-5">
               <button onClick={() => setShowCreate(false)} className="flex-1 py-2.5 bg-gray-100 text-gray-700 text-sm font-medium rounded-lg">{t('common.cancel')}</button>
               <button onClick={createAdmin} disabled={saving} className="ur-btn ur-btn-md ur-btn-primary flex-1 disabled:opacity-50">
-                {saving ? t('common.creating') : t('seller.coupons.createBtn')}
+                {saving ? t('common.creating') : t('common.create', { defaultValue: '만들기' })}
               </button>
             </div>
           </div>

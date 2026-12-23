@@ -138,7 +138,7 @@ export default function UShopManagePage() {
           <ListRow icon={rowIco(PeopleIcon)} label={t('ushop.manageAgencyJoin', { defaultValue: '에이전시로 일하기' })} hint={t('ushop.manageAgencyJoinHint', { defaultValue: '매장 대신 운영' })} to="/agency/signup" />
         </ListPlate>
         <div className="mt-8"><SectionTitle>{t('ushop.manageMyStore', { defaultValue: '내 가게' })}</SectionTitle></div>
-        <div className="mt-3 px-4"><Suspense fallback={null}><SellOwnProductsCTA /></Suspense></div>
+        <div className="mt-3 px-4"><Suspense fallback={<div className="h-24" aria-hidden="true" />}><SellOwnProductsCTA /></Suspense></div>
 
         <p className="px-4 pt-8 text-[12px] text-gray-400 dark:text-gray-500 leading-[1.7]">
           {t('ushop.manageFootDeal', { defaultValue: '소개비는 협업을 맺은 매장의 이용권에만 붙어요.' })}

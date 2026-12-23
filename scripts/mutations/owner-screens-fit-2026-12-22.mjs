@@ -9,9 +9,9 @@ export default [
     why: '사진 칸이 폭을 다 써서 [사진 올리기] 가 폰 화면 밖으로 나간다 — 사장님이 배너를 올릴 수 없다.',
   },
   {
-    name: '[사장님 화면 맞춤] 쿠폰 화면 이름이 사라진다',
+    name: '[사장님 화면 맞춤] 체험단 화면 이름이 사라진다',
     file: 'src/pages/user-profile/seller-section/ToolPageSheet.tsx',
-    find: "  { path: '/seller/coupons', label: '쿠폰' },\n",
+    find: "  { path: '/seller/experience-campaigns', label: '체험단' },\n",
     replace: '',
     test: T,
     why: "머리가 '판매 도구' 로 떨어져 지금 어느 화면인지 알 수 없다.",

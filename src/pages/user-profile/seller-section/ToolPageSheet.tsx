@@ -55,14 +55,11 @@ const TAB_TITLES = [
   { path: '/seller/stays', label: '숙소' },
   { path: '/seller/stays/bookings', label: '숙소 예약' },
   { path: '/seller/products', label: '상품' },
-  { path: '/seller/coupons', label: '쿠폰' },
-  { path: '/seller/promo-codes', label: '할인 코드' },
   { path: '/seller/experience-campaigns', label: '체험단' },
   { path: '/seller/review-verifications', label: '후기 인증' },
   // 2026-12-23 세 역할 화면 전수 점검 — 머리가 '판매 도구'·'상품' 이라 지금 무엇을 하는 화면인지 알 수 없던 곳들.
   { path: '/seller/products/new', label: '상품 등록' },
   { path: '/seller/products/quick', label: '빠른 공구' },
-  { path: '/seller/bundles', label: '묶음 상품' },
   { path: '/seller/inventory', label: '재고' },
   { path: '/seller/notify-followers', label: '단골에게 알림' },
   { path: '/seller/prospects', label: '매장 영입' },
@@ -70,6 +67,8 @@ const TAB_TITLES = [
   { path: '/seller/2fa', label: '2단계 인증' },
   { path: '/seller/profile', label: '로그인과 보안' },
 ]
+
+const UNKNOWN_TITLE = '판매 도구'
 
 /** 번호가 들어간 화면 — 접두로는 목록 이름이 나온다. */
 const NUMBERED_TITLES: Array<[RegExp, string]> = [
@@ -93,7 +92,7 @@ export function titleForPath(items: { path: string; label: string }[], path: str
   const prefix = items
     .filter((it) => !HOME_LIKE.has(it.path) && base.startsWith(`${it.path}/`))
     .sort((a, b) => b.path.length - a.path.length)[0]
-  return prefix ? prefix.label : '판매 도구'
+  return prefix ? prefix.label : UNKNOWN_TITLE
 }
 
 /**
@@ -208,7 +207,11 @@ export default function ToolPageSheet({ path, title, onClose, onLeave, under }: 
   const back = useCallback(() => { backRef.current?.() }, [])
   const { commandItems } = useSellerNavModel()
   // 탭 묶음의 **첫 탭**(숙소 `/seller/stays` 등)은 ⌘K 색인에 안 들어간다(형제만 넣는다) — 머리 이름엔 필요하다.
-  const shownTitle = tabOnly(title || titleForPath([...commandItems, ...TAB_TITLES], path))
+  // 🏷️ 2026-12-23: 안에서 **다른 화면으로 옮겨 갔으면** 머리도 그 화면 이름이다(이용권 목록인데 머리는 '상품' 으로 남아 있었다). 모르는 화면이면 처음 이름을 그대로 둔다.
+  const names = [...commandItems, ...TAB_TITLES]
+  const here = at.key.split(/[?#]/)[0]
+  const moved = here !== path.split(/[?#]/)[0] ? titleForPath(names, here) : UNKNOWN_TITLE
+  const shownTitle = tabOnly(moved !== UNKNOWN_TITLE ? moved : title || titleForPath(names, path))
 
   return (
     <FullPage title={shownTitle} onClose={onClose} onBack={at.step > 0 ? back : undefined} step={at.step} pageKey={at.key}

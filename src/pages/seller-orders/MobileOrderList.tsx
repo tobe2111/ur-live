@@ -20,6 +20,8 @@
  *   9시간 어긋난다(`check-utc-date-parse`). 픽업일(`pickup_date`)이 있으면 "사용 예정" 한 줄로 보여 준다.
  */
 import { useEffect, useMemo, useRef, useState } from 'react'
+import { useNavigate } from 'react-router-dom'
+import NextStep from '@/pages/owner-kit/NextStep'
 import { shortOrderNo } from '@/shared/order-number-display'
 import { useTranslation } from '@/lib/i18n-lite'
 import SegmentedTabs from '@/components/ui/segmented-tabs'
@@ -52,6 +54,7 @@ export default function MobileOrderList({ orders, onSelect, onConfirm, confirmin
   confirming?: boolean
 }) {
   const { t } = useTranslation()
+  const navigate = useNavigate()
   /** null = 아직 사장님이 안 골랐다 → 할 일이 있는 탭으로 자동(아래 `auto`). */
   const [picked, setPicked] = useState<Tab | null>(null)
   const DOW = [t('seller.settlements.sun'), t('seller.settlements.mon'), t('seller.settlements.tue'), t('seller.settlements.wed'), t('seller.settlements.thu'), t('seller.settlements.fri'), t('seller.settlements.sat')]
@@ -122,9 +125,12 @@ export default function MobileOrderList({ orders, onSelect, onConfirm, confirmin
         items={TABS.filter((tb) => tb.show).map((tb) => ({ id: tb.id, label: tb.label, count: tb.n != null && tb.n > 0 ? tb.n : undefined }))}
       />
 
-      {groups.length === 0 && (
-        <p className="py-16 text-center text-[14px] font-bold text-gray-500">{t('seller.ordersM3.none', { defaultValue: '해당하는 주문이 없어요' })}</p>
-      )}
+      {/* 👉 2026-12-23 빈 화면에서 끝나지 않게 — 주문이 하나도 없으면 이용권으로, 이 칸만 비었으면 전체로. */}
+      {groups.length === 0 && (orders.length === 0
+        ? <NextStep title={t('seller.ordersM3.firstTitle', { defaultValue: '아직 주문이 없어요' })} desc={t('seller.ordersM3.firstDesc', { defaultValue: '이용권이 팔리면 여기에 바로 보여요' })}
+            action={{ label: t('seller.ordersM3.goVouchers', { defaultValue: '내 이용권 보기' }), onClick: () => navigate('/seller/group-buy') }} />
+        : <NextStep title={t('seller.ordersM3.none', { defaultValue: '여기에는 주문이 없어요' })}
+            action={{ label: t('seller.ordersM3.showAll', { defaultValue: '전체 주문 보기' }), onClick: () => setTab('all') }} />)}
 
       <StageMemo groups={groups} st={st} store={prevStage} />
       {groups.map(([key, g]) => (

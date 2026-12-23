@@ -564,7 +564,7 @@ export default function SellerSection({ state }: { state: MyStoresState }) {
       {/* 🧾 2026-11-03 마이용 판매 시트 — 닫으면 연 곳으로 · 깊은 화면(고치기·더 보기)·등록은 닫으면 이 시트로 돌아온다. */}
       {(tool === 'myVouchers' || tool === 'myOrders' || tool === 'myAnalytics') && (
         <MySalesSheets which={tool} under={under} onClose={() => { const back = pageFrom; setPageFrom(null); setTool(back) }}
-          onDeep={(p, t, from) => openRawPage(p, t, from)} onNew={(from) => openVoucherNew(from)} />
+          onDeep={(p, t, from) => openRawPage(p, t, from)} onNew={(from) => openVoucherNew(from)} onVouchers={(from) => { setPageFrom(from); setTool('myVouchers') }} />
       )}
       {/* ↩️ 닫으면 **전체 도구로** 돌아온다 — 도구를 하나 보고 다음 도구를 보는 흐름이 끊기지 않게. */}
       {tool === 'page' && page && (

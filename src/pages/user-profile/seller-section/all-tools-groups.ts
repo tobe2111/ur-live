@@ -35,8 +35,30 @@ export const ALL_TOOLS_HINTS: Record<string, string> = {
   '/seller/influencer-deals': '팔아 줄 사람 찾기',
 }
 
+/**
+ * 🔎 사장님이 실제로 치는 말 → 그 일을 하는 화면. 메뉴 이름을 몰라도 찾게 한다.
+ *   🩸 2026-12-23 실측: '할인'·'상품'·'계좌'·'QR' 을 치면 "찾는 도구가 없어요" 가 나왔다. 할인은 이용권의 손님 결제가로 정한다.
+ */
+export const ALL_TOOLS_WORDS: Record<string, string> = {
+  '/seller/group-buy': '할인 쿠폰 가격 상품 메뉴 재고 수정 품절',
+  '/seller/meal-voucher/new': '상품 메뉴 추가 올리기 할인',
+  '/seller/settlements': '계좌 통장 입금 돈 수수료',
+  '/seller/analytics': '통계 판매 돈',
+  '/seller/bookings': '휴무 휴일 날짜 달력 숙소',
+  '/seller/scan': 'qr 큐알 바코드 핀 pin 계산',
+  '/seller/returns': '취소 반품',
+  '/seller/store': '사진 전화 주소 위치 영업시간 소개글',
+  '/seller/business-info': '사업자등록증 세금',
+  '/seller/operators': '대행사 알바 권한',
+  '/seller/influencer-deals': '인플루언서 홍보 협업 코드',
+  '/seller/followers': '알림 소식 팔로워',
+  '/seller/guide': '도움말 질문 문의 고객센터',
+}
+
 /** 검색해도 내지 않는다 — 누르면 시트가 닫히기만 하는 옛 대시보드 첫 화면. */
 export const ALL_TOOLS_NEVER = new Set(['/seller'])
+
+export const matchesTool = (path: string, label: string, needle: string) => `${label} ${ALL_TOOLS_WORDS[path] ?? ''}`.toLowerCase().includes(needle)
 
 /** 탭 형제는 색인 라벨이 "묶음 · 탭"(예: "이용권 관리 · 사용처리")이다 — 묶음 제목 아래에선 뒤쪽만 쓴다. */
 export function shortToolLabel(label: string): string {
