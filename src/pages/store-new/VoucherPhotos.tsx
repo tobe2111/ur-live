@@ -67,7 +67,7 @@ export default function VoucherPhotos({ photos, onChange, storeName, storeAddres
     <section className="mt-5" aria-label="이용권 사진">
       <div className="flex items-baseline justify-between">
         <p className="text-[16px] font-semibold">사진 <span className="text-[13px] font-normal text-ink-soft">{photos.length ? `${photos.length} / ${PHOTO_MAX}` : `필수 · 최대 ${PHOTO_MAX}장`}</span></p>
-        <span className="text-[12px] text-ink-soft">{photos.length > 1 ? '사진을 누르면 대표가 돼요' : '첫 장이 대표 사진'}</span>
+        {photos.length > 1 && <span className="text-[12px] text-ink-soft">사진을 누르면 대표가 돼요</span>}
       </div>
 
       <input ref={fileRef} type="file" accept="image/*" multiple className="hidden" data-testid="first-voucher-file"
@@ -92,15 +92,11 @@ export default function VoucherPhotos({ photos, onChange, storeName, storeAddres
         ))}
         {room > 0 && (
           <button type="button" onClick={() => fileRef.current?.click()} data-testid="first-voucher-upload"
-            className={`w-24 h-24 shrink-0 rounded-xl border-[1.5px] border-dashed flex flex-col items-center justify-center gap-1 text-[13px] font-medium ${photos.length ? 'border-line text-ink-soft' : 'border-brand bg-brand-tint text-brand-text'}`}>
+            className={`${photos.length || uploading ? 'w-24' : 'w-full'} h-24 shrink-0 rounded-xl border-[1.5px] border-dashed flex flex-col items-center justify-center gap-1 text-[13px] font-medium ${photos.length ? 'border-line text-ink-soft' : 'border-brand bg-brand-tint text-brand-text'}`}>
             <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z" /><circle cx="12" cy="13" r="3.5" /></svg>
             {photos.length ? '더 올리기' : '내 사진 올리기'}
+            {!photos.length && !uploading && <span className="text-[12px] font-normal text-ink-soft">직접 찍은 사진이 가장 잘 팔려요</span>}
           </button>
-        )}
-        {photos.length === 0 && uploading === 0 && (
-          <div className="flex-1 min-w-[120px] h-24 rounded-xl bg-wash flex items-center justify-center px-3 text-center text-[13px] leading-relaxed text-ink-soft">
-            직접 찍은 메뉴·가게 사진이<br />가장 잘 팔려요
-          </div>
         )}
       </div>
 
@@ -119,7 +115,7 @@ export default function VoucherPhotos({ photos, onChange, storeName, storeAddres
               </button>
             ))}
           </div>
-          <p className="mt-2 text-[12px] leading-relaxed text-ink-soft">다른 사람이 찍은 사진일 수 있어요. 우리 가게 사진인지 확인하고 골라 주세요.</p>
+          <p className="mt-2 text-[12px] leading-relaxed text-ink-soft">우리 가게 사진인지 확인하고 골라 주세요.</p>
         </>
       )}
 

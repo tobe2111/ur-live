@@ -10,17 +10,14 @@ import ProductOptionForm, { ProductOption } from '@/components/ProductOptionForm
 import VoucherFields from '@/pages/seller-product-edit/VoucherFields'; import { isShippingDealProduct } from '@/shared/shipping-deals'
 import ProductPhotoField, { parseProductPhotos } from '@/pages/seller-product-edit/ProductPhotoField'; import { applyEditDraft, useEditDraftAutosave, clearEditDraft } from '@/pages/seller-product-edit/edit-draft' // 💾 2026-12-14 새로고침해도 고친 것(사진 등) 유지
 import ProductShortsField from '@/pages/seller-product-edit/ProductShortsField'
+import DeleteProductLink from '@/pages/seller-product-edit/DeleteProductLink'
+import SaleSwitch from '@/pages/seller-products/SaleSwitch'
+import GuestPreview from '@/pages/owner-kit/GuestPreview'
+import Fold from '@/pages/owner-kit/Fold'
+import { priceDisplay } from '@/shared/price-display'
 import PriceStockFields from '@/pages/seller-product-edit/PriceStockFields'
 import { isVoucherCategory } from '@/shared/constants/voucher-categories'; import LifeSubcatPicker from '@/components/life/LifeSubcatPicker' // 🏠 생활 업종
-import { 
-  Package,
-  Loader2,
-  DollarSign,
-  Box,
-  FileText,
-  Play,
-  Image as ImageIcon
-} from 'lucide-react'
+import { Package, Loader2 } from 'lucide-react'
 import { useSellerEmbedDone } from '@/shared/seller-embed'
 import SellerLayout from '@/components/SellerLayout'
 import BrandLoader from '@/components/brand/BrandLoader'
@@ -255,14 +252,13 @@ export default function SellerProductEditPage() {
     )
   }
 
+  const preview = priceDisplay({ price: Number(formData.price) || 0, original_price: Number(formData.original_price) || 0 })
+
   return (
     <SellerLayout title={t('seller.productEdit')}>
       <div className="mx-auto max-w-5xl space-y-6">
         {/* 🛡️ 2026-04-22 배치 132: SellerLayout 으로 전환 */}
         <DashboardPageHeader
-          title={t('seller.productEdit')}
-          subtitle={t('seller.editProductDesc')}
-          icon={<Package className="h-5 w-5" />}
           actions={
             <>
               {/* 💾 2026-09-21 (대표: "변경사항 저장 버튼은 하단이 아닌 위에다가"): 폼 밖에 있지만
@@ -296,7 +292,12 @@ export default function SellerProductEditPage() {
           </div>
         )}{/* 🏨 2026-12-20 현정 보고 — 숙소는 객실·달력·정책이 본론이라 맨 위로(아래 일반 칸은 공통 정보). */}{formData.category === 'stay_voucher' && <Suspense fallback={null}><StayManagePanel productId={Number(id)} /></Suspense>}
         {/* Form */}
-        <form id={EDIT_FORM_ID} onSubmit={handleSubmit} className="rounded-[var(--dash-radius,16px)] border border-rule bg-white border p-6 space-y-6">
+        <form id={EDIT_FORM_ID} onSubmit={handleSubmit} className="rounded-[var(--dash-radius,16px)] border border-rule bg-white p-4 sm:p-6 space-y-5">
+          {/* 👀 2026-12-23: 할인율 설명 글 대신 적는 대로 바뀌는 손님 화면. 할인율은 소비자 카드와 같은 SSOT. */}
+          <GuestPreview photo={formData.photos[0] || formData.image_url} store={formData.restaurant_name} name={formData.name}
+            price={Number(formData.price) || 0} originalPrice={Number(formData.original_price) || 0}
+            pct={preview.discount} />
+
           {/* Product Name */}
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-2">
@@ -313,6 +314,23 @@ export default function SellerProductEditPage() {
             />
           </div>
 
+          <ProductPhotoField
+            category={formData.category}
+            photos={formData.photos}
+            imageUrl={formData.image_url}
+            onPhotos={(next) => setFormData({ ...formData, photos: next, image_url: next[0] || '' })}
+            onImageUrl={(url) => setFormData({ ...formData, image_url: url })}
+          />
+
+          {/* Price & Stock — 정가 칸 포함(파일크기 래칫 때문에 별도 파일) */}
+          <PriceStockFields
+            price={formData.price}
+            originalPrice={formData.original_price}
+            stock={formData.stock}
+            margin={isVoucherCategory(formData.category)}
+            onChange={handleChange}
+          />
+
           {/* Description */}
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-2">
@@ -328,54 +346,28 @@ export default function SellerProductEditPage() {
             />
           </div>
 
-          {/* Price & Stock — 정가 칸 포함(파일크기 래칫 때문에 별도 파일) */}
-          <PriceStockFields
-            price={formData.price}
-            originalPrice={formData.original_price}
-            stock={formData.stock}
-            margin={isVoucherCategory(formData.category)}
-            onChange={handleChange}
-          />
-
-          {/* 라이브 전용 특가 */}
-          <div className="p-4 bg-white border border-rule rounded-xl">
-            <div className="flex items-center gap-2 mb-3">
-              <input
-                type="checkbox"
-                id="live_price_enabled"
-                checked={formData.live_price_enabled}
-                onChange={e => setFormData({ ...formData, live_price_enabled: e.target.checked })}
-                className="rounded border-rule text-tone-warn"
-              />
-              <label htmlFor="live_price_enabled" className="text-sm font-semibold text-tone-warn">
-                {t('seller.liveOnly')}
-              </label>
-              <span className="text-xs text-tone-warn bg-tone-warn-bg px-2 py-0.5 rounded-full">{t('seller.liveOnlyDuring')}</span>
-            </div>
-            {formData.live_price_enabled && (
-              <div>
-                <input
-                  type="number"
-                  name="live_only_price"
-                  value={formData.live_only_price}
-                  onChange={handleChange}
-                  placeholder={t('seller.liveOnlyPricePlaceholder')}
-                  min="0"
-                  className="w-full px-3 py-2 border border-rule rounded-lg text-gray-900 focus:ring-2 focus:ring-orange-500 bg-white"
-                />
-                <p className="text-xs text-tone-warn mt-1">{t('seller.liveOnlyPriceDesc')}</p>
-              </div>
-            )}
+          {formData.category === 'home_voucher' && <LifeSubcatPicker value={formData.life_subcat} onChange={(v) => setFormData((f) => ({ ...f, life_subcat: v }))} />}
+          <div className="flex min-h-[44px] items-center justify-between gap-3">
+            <span className="text-[15px] font-medium text-gray-900">{t('seller.onSale')}</span>
+            <SaleSwitch on={!!formData.is_active} label={t('seller.onSale')} onClick={() => setFormData((f) => ({ ...f, is_active: !f.is_active }))} />
           </div>
-          <ProductPhotoField
-            category={formData.category}
-            photos={formData.photos}
-            imageUrl={formData.image_url}
-            onPhotos={(next) => setFormData({ ...formData, photos: next, image_url: next[0] || '' })}
-            onImageUrl={(url) => setFormData({ ...formData, image_url: url })}
-          />
-          <ProductShortsField productId={id ? Number(id) : undefined} />
 
+          {/* 이용권 전용 필드 — 🐛 2026-08-22 대표 "1인당 이용권 구매 갯수를 셀러가 설정할 수
+              있도록". 실제 결함은 **이용권 4종 중 식사 하나에서만** 이 블록이 뜬 것이었다.
+              그래서 뷰티/숙박/기타 이용권은 1인당 한도를 처음부터 끝까지 설정할 수 없었다.
+              (서버는 원래 카테고리를 안 가린다 — 막고 있던 건 이 화면뿐이었다.) */}
+          {isVoucherCategory(formData.category) && (
+            <Fold title={t('seller.edit.foldStore', { defaultValue: '매장 · 이용 조건' })} className="border-t border-rule">
+              <VoucherFields formData={formData} onChange={handleChange} />
+              {/* 💰 2026-09-05: 등록 화면에만 있던 소개비 레버를 관리 화면에도. */}
+              <PromoRateField promoPct={formData.promo_pct} price={Number(formData.price) || 0} category={formData.category}
+                onChange={(pct) => setFormData(prev => ({ ...prev, promo_pct: pct }))} />
+            </Fold>
+          )}
+
+          {/* 🧹 가끔 쓰는 것은 한 칸에 접는다. 지금 값은 접혀 있어도 그대로 저장된다. */}
+          <Fold title={t('seller.edit.foldMore', { defaultValue: '더 설정하기' })} className="border-t border-rule">
+            <div className="space-y-6">
           {/* Category Selection */}
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-2">
@@ -408,66 +400,7 @@ export default function SellerProductEditPage() {
             </Select>
           </div>
 
-          {/* 이용권 전용 필드 — 🐛 2026-08-22 대표 "1인당 이용권 구매 갯수를 셀러가 설정할 수
-              있도록". 실제 결함은 **이용권 4종 중 식사 하나에서만** 이 블록이 뜬 것이었다.
-              그래서 뷰티/숙박/기타 이용권은 1인당 한도를 처음부터 끝까지 설정할 수 없었다.
-              (서버는 원래 카테고리를 안 가린다 — 막고 있던 건 이 화면뿐이었다.) */}
-          {formData.category === 'home_voucher' && <LifeSubcatPicker value={formData.life_subcat} onChange={(v) => setFormData((f) => ({ ...f, life_subcat: v }))} />}
-          {isVoucherCategory(formData.category) && (
-            <><VoucherFields formData={formData} onChange={handleChange} />
-              {/* 💰 2026-09-05: 등록 화면에만 있던 소개비 레버를 관리 화면에도. */}
-              <PromoRateField promoPct={formData.promo_pct} price={Number(formData.price) || 0} category={formData.category}
-                onChange={(pct) => setFormData(prev => ({ ...prev, promo_pct: pct }))} /></>
-          )}
-
-          {/* Product Type Selection */}
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-3">
-              {t('seller.productType')} <span className="text-tone-bad">*</span>
-            </label>
-            <div className="space-y-3">
-              <label className={`flex items-start gap-3 p-4 border-2 rounded-lg cursor-pointer transition-all hover:bg-gray-50 ${formData.product_type === 'live' ? 'border-brand bg-brand-tint' : 'border-gray-200'}`}>
-                <input
-                  type="radio"
-                  name="product_type"
-                  value="live"
-                  checked={formData.product_type === 'live'}
-                  onChange={handleChange}
-                  className="mt-1 w-4 h-4 text-gray-700"
-                />
-                <div className="flex-1">
-                  <div className="flex items-center gap-2">
-                    <Play className="w-5 h-5 text-tone-bad" />
-                    <span className="font-semibold text-gray-900">{t('seller.liveOnlyProduct')}</span>
-                  </div>
-                  <p className="text-sm text-gray-600 mt-1">
-                    {t('seller.liveOnlyProductDesc')}
-                  </p>
-                </div>
-              </label>
-
-              <label className={`flex items-start gap-3 p-4 border-2 rounded-lg cursor-pointer transition-all hover:bg-gray-50 ${formData.product_type === 'featured' ? 'border-brand bg-brand-tint' : 'border-gray-200'}`}>
-                <input
-                  type="radio"
-                  name="product_type"
-                  value="featured"
-                  checked={formData.product_type === 'featured'}
-                  onChange={handleChange}
-                  className="mt-1 w-4 h-4 text-gray-700"
-                />
-                <div className="flex-1">
-                  <div className="flex items-center gap-2">
-                    <Package className="w-5 h-5 text-gray-700" />
-                    <span className="font-semibold text-gray-900">{t('seller.featuredProduct')}</span>
-                  </div>
-                  <p className="text-sm text-gray-600 mt-1">
-                    {t('seller.featuredProductDesc')}
-                  </p>
-                </div>
-              </label>
-            </div>
-          </div>
-
+          <ProductShortsField productId={id ? Number(id) : undefined} />
           {/* Detail Images */}
           <div>
             <div className="flex items-center justify-between mb-2">
@@ -476,8 +409,7 @@ export default function SellerProductEditPage() {
                 {t('seller.addImage')}
               </Button>
             </div>
-            
-            {formData.detail_images.length > 0 ? (
+            {formData.detail_images.length > 0 && (
               <div className="space-y-3">
                 {formData.detail_images.map((imageUrl, index) => (
                   <div key={index} className="flex items-start gap-3 p-3 bg-gray-50 rounded-lg border">
@@ -492,7 +424,6 @@ export default function SellerProductEditPage() {
                       />
                     </div>
                     <div className="flex-1 min-w-0">
-                      <p className="text-xs text-gray-500 mb-1">{t('seller.imageIndex', { index: index + 1 })}</p>
                       <p className="text-sm text-gray-700 break-all">{imageUrl}</p>
                     </div>
                     <Button
@@ -505,34 +436,12 @@ export default function SellerProductEditPage() {
                   </div>
                 ))}
               </div>
-            ) : (
-              <div className="p-6 bg-gray-50 rounded-lg border border-dashed border-gray-300 text-center">
-                <ImageIcon className="w-12 h-12 text-gray-400 mx-auto mb-2" />
-                <p className="text-sm text-gray-500">{t('seller.noDetailImages')}</p>
-                <p className="text-xs text-gray-400 mt-1">{t('seller.addDetailImageGuide')}</p>
-              </div>
             )}
-            <p className="text-xs text-gray-500 mt-2">
-              {t('seller.detailImageTip')}
-            </p>
           </div>
 
-          {/* Active Status */}
-          <div>
-            <label className="flex items-center gap-3 cursor-pointer">
-              <input
-                type="checkbox"
-                name="is_active"
-                checked={formData.is_active}
-                onChange={handleChange}
-                className="w-5 h-5 text-gray-700 border-gray-300 rounded focus:ring-blue-500"
-              />
-              <div>
-                <p className="text-sm font-medium text-gray-700">{t('seller.productActivate')}</p>
-                <p className="text-xs text-gray-500">{t('seller.productActivateDesc')}</p>
-              </div>
-            </label>
-          </div>
+              {id && <Suspense fallback={null}><SearchVisibilityPanel productId={Number(id)} /></Suspense>}
+            </div>
+          </Fold>
 
           {/* Product Options — 🎫 이용권·숙소엔 색상·사이즈 옵션이 없다(2026-12-20 현정 보고). 이미 옵션이 있는 옛 상품은 그대로 보인다. */}
           {(!isVoucherCategory(formData.category) || productOptions.length > 0) && <div className="bg-white p-6 rounded-lg border border-gray-200">
@@ -543,21 +452,7 @@ export default function SellerProductEditPage() {
             />
           </div>}
 
-          {/* Help Text */}
-          <div className="pt-4 border-t">
-            <div className="flex items-start gap-2 text-sm text-gray-600">
-              <FileText className="w-4 h-4 mt-0.5 flex-shrink-0" />
-              <div>
-                <p className="font-medium mb-1">{t('common.notices')}</p>
-                <ul className="list-disc list-inside space-y-1 text-xs">
-                  <li>{t('seller.productNameRequired')}</li>
-                  <li>{t('seller.changesAppliedImmediately')}</li>
-                  <li>{t('seller.inactiveProductHidden')}</li>
-                </ul>
-              </div>
-            </div>
-          </div>
-        </form>{id && isShippingDealProduct({ category: formData.category }) && <div className="mt-6"><Suspense fallback={null}><ShippingDealPanel productId={Number(id)} listPrice={Number(formData.price) || 0} /></Suspense></div>}{id && <div className="mt-6"><Suspense fallback={null}><SearchVisibilityPanel productId={Number(id)} /></Suspense></div>}
+        </form>{id && isShippingDealProduct({ category: formData.category }) && <div className="mt-6"><Suspense fallback={null}><ShippingDealPanel productId={Number(id)} listPrice={Number(formData.price) || 0} /></Suspense></div>}{id && <DeleteProductLink productId={Number(id)} onDeleted={() => { clearEditDraft(id); if (done) done(); else navigate('/seller/products') }} />}
       </div>
     </SellerLayout>
   )

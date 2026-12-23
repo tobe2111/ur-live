@@ -17,7 +17,6 @@ type VoucherFormData = {
   restaurant_phone: string
   voucher_terms: string
   voucher_expiry: string
-  group_buy_target: string | number
   max_per_person: string | number
   group_buy_deadline: string
   store_verify_pin: string
@@ -34,8 +33,7 @@ export default function VoucherFields({
   const { id: productId } = useParams<{ id: string }>()
   const handleChange = onChange
   return (
-    <div className="bg-white border border-rule rounded-xl p-4 space-y-3">
-      <h3 className="text-sm font-bold text-tone-warn">{t('seller.products.mealVoucherInfo')}</h3>
+    <div className="space-y-3">
       <div>
         <label className="block text-sm font-medium text-gray-700 mb-1">{t('seller.products.storeName', { defaultValue: '매장명' })}</label>
         <input name="restaurant_name" value={formData.restaurant_name} onChange={handleChange} className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm text-gray-900" />
@@ -54,15 +52,10 @@ export default function VoucherFields({
       </div>
       {/* 🚫📅 2026-11-29 사용 불가 날짜 — 이 칸은 넣고 빼는 즉시 저장된다(상품 저장 버튼과 별개). */}
       <UnusableDatesField productId={Number(productId) || null} />
-      <div className="grid grid-cols-2 gap-3">
-        <div>
-          <label className="block text-sm font-medium text-gray-700 mb-1">{t('seller.products.expiryDate')}</label>
-          <DateInput type="date" name="voucher_expiry" value={formData.voucher_expiry} onChange={handleChange} className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm text-gray-900" />
-        </div>
-        <div>
-          <label className="block text-sm font-medium text-gray-700 mb-1">{t('seller.products.groupBuyTarget')}</label>
-          <input type="number" name="group_buy_target" value={formData.group_buy_target} onChange={handleChange} className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm text-gray-900" />
-        </div>
+      {/* 🧹 2026-12-23: '공구 목표 인원' 칸 제거 — 이용권은 모여서 사는 것이 아니다. 저장된 값은 그대로 보낸다. */}
+      <div>
+        <label className="block text-sm font-medium text-gray-700 mb-1">{t('seller.products.expiryDate')}</label>
+        <DateInput type="date" name="voucher_expiry" value={formData.voucher_expiry} onChange={handleChange} className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm text-gray-900" />
       </div>
       {/* 🎯 2026-07-01 (대표 "결제 최대 한도 갯수 1인 당"): 1인당 구매 수량 제한 (0=무제한). */}
       <div>
@@ -72,8 +65,7 @@ export default function VoucherFields({
             **이미 보유한 이용권(미사용+사용)까지 합쳐** 한도를 넘는지 본다
             (`group-buy.routes.ts /join`). "한 번에 N개"로 읽히면 셀러가 오해한다. */}
         <p className="text-[11px] text-gray-400 mt-1">
-          한 사람이 <b>총 몇 개까지</b> 구매할 수 있는지 (0 = 제한 없음, 최대 99).
-          이미 보유한 이용권까지 합산해 초과 구매를 막습니다.
+          이미 보유한 이용권까지 합쳐서 세요.
         </p>
       </div>
       {/* 🗓️ 2026-09-04 (대표 "마감 개념은 없어"): '판매 마감' 입력 제거. */}

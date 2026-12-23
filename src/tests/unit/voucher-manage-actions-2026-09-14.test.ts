@@ -118,7 +118,9 @@ describe('② 정가(original_price) — 서버는 받고 있었고 화면만 �
   it('🔒 할인율은 입력받지 않고 SSOT 로 계산한다 — 두 칸이 같은 것을 말하면 반드시 갈린다', () => {
     // 🩸 처음엔 `toContain('priceDisplay')` 였는데 **import 줄에 이름이 남아** 있어서
     //   호출을 손계산으로 통째로 바꿔도 초록이었다(주입 검증이 잡았다). ⇒ **호출**을 본다.
-    expect(PRICE_FIELDS).toMatch(/=\s*priceDisplay\(/)
+    // 🔁 2026-12-23: 할인율은 이제 '손님 화면 미리보기' 가 보인다 — 계산은 수정 화면이 SSOT 로 부르고, 미리보기는 받은 값만 그린다.
+    expect(readFileSync('src/pages/SellerProductEditPage.tsx', 'utf8')).toMatch(/const preview =\s*priceDisplay\([\s\S]*pct=\{preview\.discount\}/)
+    expect(readFileSync('src/pages/owner-kit/GuestPreview.tsx', 'utf8')).not.toMatch(/Math\.round|1 - /)
     // 그리고 이 파일 안에서 할인율을 직접 셈하지 않는다 — 변수 이름을 뭘로 짓든.
     expect(PRICE_FIELDS).not.toMatch(/Math\.round\(\(1\s*-/)
   })
