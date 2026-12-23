@@ -13,7 +13,6 @@ import {
   CheckCircle2,
   AlertCircle,
 } from 'lucide-react'
-import { formatKST } from '@/utils/date'
 
 // 🛡️ 2026-05-02: TD-018 분할 — types 를 ./seller-business-info/types 로 추출.
 import type { BusinessInfo, BankInfo } from './seller-business-info/types'
@@ -72,7 +71,6 @@ export default function SellerBusinessInfoPage() {
   const [businessInfo, setBusinessInfo] = useState<BusinessInfo | null>(null)
   const [submitting, setSubmitting] = useState(false)
   const [error, setError] = useState('')
-  const [success, setSuccess] = useState('')
 
   const [editMode, setEditMode] = useState(false)
   const [formData, setFormData] = useState({
@@ -157,7 +155,7 @@ export default function SellerBusinessInfoPage() {
       const url = r.data?.url || r.data?.data?.url
       if (!url) throw new Error('업로드 응답에 URL 없음')
       setBizRegImageUrl(url)
-      toast.success('업로드 완료. "제출" 을 눌러 검증 신청하세요.')
+      toast.success('올렸어요. 제출하기를 눌러 주세요')
     } catch (err: unknown) {
       const ax = err as { response?: { data?: { error?: string } } }
       toast.error(ax.response?.data?.error || '업로드 실패')
@@ -180,7 +178,7 @@ export default function SellerBusinessInfoPage() {
         business_number: formData.business_number || undefined,
       })
       if (r.data?.success) {
-        toast.success('제출 완료. 어드민 검증 후 알림 드립니다.')
+        toast.success('제출했어요. 확인되면 알려 드릴게요')
         setBizRegStatus('pending')
         setBizRegRejectReason('')
       } else {
@@ -260,7 +258,6 @@ export default function SellerBusinessInfoPage() {
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault()
     setError('')
-    setSuccess('')
     setSubmitting(true)
 
     try {
@@ -283,7 +280,6 @@ export default function SellerBusinessInfoPage() {
       const response = await api.post('/api/seller/business-info', formData)
 
       if (response.data.success) {
-        setSuccess(t('seller.businessInfoSaved'))
         toast.success(t('seller.businessInfoSaved'))
         setTimeout(() => {
           loadBusinessInfo()
@@ -396,59 +392,22 @@ export default function SellerBusinessInfoPage() {
         {/* 🛡️ 2026-04-22 배치 128: 디자인 시스템 적용 */}
         <DashboardPageHeader
           title={t('seller.businessInfoManagement')}
-          subtitle={t('seller.businessInfoDesc')}
           icon={<Building2 className="h-5 w-5" />}
         />
 
         {/* Status Banner */}
         {businessInfo && !businessInfo.from_registration && (
-          <div className={`rounded-[var(--dash-radius,16px)] border p-4 ${
-            businessInfo.is_verified
-              ? 'border-rule bg-white'
-              : 'border-rule bg-white'
-          }`}>
-            <div className="flex items-center gap-3">
-              {businessInfo.is_verified ? (
-                <>
-                  <CheckCircle2 className="h-5 w-5 text-tone-ok" />
-                  <div>
-                    <p className="text-sm font-semibold text-tone-ok">{t('seller.verificationApproved')}</p>
-                    <p className="text-xs text-tone-ok">
-                      {businessInfo.verified_at && t('seller.verifiedAt', { date: formatKST(businessInfo.verified_at) })}
-                    </p>
-                  </div>
-                </>
-              ) : (
-                <>
-                  <AlertCircle className="h-5 w-5 text-tone-warn" />
-                  <div>
-                    <p className="text-sm font-semibold text-gray-900">{t('seller.verificationPending')}</p>
-                    <p className="text-xs text-gray-600">{t('seller.verificationPendingDesc')}</p>
-                  </div>
-                </>
-              )}
-            </div>
-          </div>
+          <p className={`flex items-center gap-2 text-[13px] font-medium ${businessInfo.is_verified ? 'text-tone-ok' : 'text-tone-warn'}`}>
+            {businessInfo.is_verified ? <CheckCircle2 className="h-4 w-4 shrink-0" aria-hidden="true" /> : <AlertCircle className="h-4 w-4 shrink-0" aria-hidden="true" />}
+            {t(businessInfo.is_verified ? 'seller.verificationApproved' : 'seller.verificationPending')}
+          </p>
         )}
 
         {/* Error Message */}
         {error && (
-          <div className="rounded-[var(--dash-radius,16px)] border border-rule bg-white p-4">
-            <div className="flex items-center gap-2 text-tone-bad">
-              <AlertCircle className="h-5 w-5" />
-              <p className="text-sm font-medium">{error}</p>
-            </div>
-          </div>
-        )}
-
-        {/* Success Message */}
-        {success && (
-          <div className="rounded-[var(--dash-radius,16px)] border border-rule bg-white p-4">
-            <div className="flex items-center gap-2 text-tone-ok">
-              <CheckCircle2 className="h-5 w-5" />
-              <p className="text-sm font-medium">{success}</p>
-            </div>
-          </div>
+          <p role="alert" className="flex items-center gap-2 text-[15px] font-medium text-tone-bad">
+            <AlertCircle className="h-5 w-5 shrink-0" aria-hidden="true" />{error}
+          </p>
         )}
 
         {/* 탭 — 셋을 같은 폭으로(2026-12-22: 가로로 밀어야 셋째가 보였다). URL ?tab= 동기화 */}
@@ -469,14 +428,7 @@ export default function SellerBusinessInfoPage() {
             이었다 — 매장 등록 때 낸 값은 `sellers` 에, 이 화면은 `seller_business_info` 를 읽는다.
             이제 등록 때 값을 채워 보여 주되, **아직 정식 등록이 아니라는 사실을 숨기지 않는다.** */}
         {activeTab === 'business' && businessInfo?.from_registration && (
-          <div className="mb-3 rounded-xl border border-rule bg-white px-4 py-3">
-            <p className="text-[15px] font-medium text-gray-900">
-              {t('seller.bizFromRegistration', { defaultValue: '매장 등록 때 입력하신 내용을 채워 뒀어요' })}
-            </p>
-            <p className="mt-1 text-[13px] text-gray-600">
-              {t('seller.bizFromRegistrationDesc', { defaultValue: '맞는지 보고 아래 [저장]을 눌러 주세요. 저장해야 등록돼요.' })}
-            </p>
-          </div>
+          <p className="text-[13px] font-medium text-brand-text">{t('seller.bizFromRegistrationDesc', { defaultValue: '저장하면 등록돼요' })}</p>
         )}
 
         {/* Form */}
@@ -537,7 +489,7 @@ export default function SellerBusinessInfoPage() {
         )}
 
         {/* 🍽️ 2026-09-16 영업신고증 — 등록증과 다른 서류다(구청 발급 · 인허가 원장 대조용). */}
-        {activeTab === 'certificate' && <div className="mt-6"><FoodPermitUpload /></div>}
+        {activeTab === 'certificate' && <div className="mt-8"><FoodPermitUpload /></div>}
       </div>
     </SellerLayout>
   )

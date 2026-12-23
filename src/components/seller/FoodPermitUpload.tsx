@@ -22,19 +22,17 @@
  * 사장님이 할 수 있는 일이 없었다. 여기선 처음부터 `compressForDocument`(2MB / 2400px) 를 태운다.
  * 가드: `scripts/mutations/cert-upload-compress.mjs`.
  */
-import { useEffect, useRef, useState, type ChangeEvent } from 'react'
-import { Loader2 } from 'lucide-react'
+import { useEffect, useState, type ChangeEvent } from 'react'
 import api from '@/lib/api'
 import { toast } from '@/hooks/useToast'
 import { compressForDocument } from '@/lib/image-compress'
 import { BUSINESS_CERT_MAX_FILE_BYTES } from '@/shared/upload-limits'
-import { DashboardCard } from '@/components/dashboard'
+import DocPhoto from '@/pages/seller-business-info/DocPhoto'
 
 /** 서버 상한과 같은 값(SSOT) — 압축 후에도 이걸 넘으면 올려 봐야 413 이다. */
 const SERVER_MAX_BYTES = BUSINESS_CERT_MAX_FILE_BYTES
 
 export default function FoodPermitUpload() {
-  const inputRef = useRef<HTMLInputElement | null>(null)
   const [url, setUrl] = useState('')
   const [busy, setBusy] = useState(false)
   const [loaded, setLoaded] = useState(false)
@@ -86,47 +84,13 @@ export default function FoodPermitUpload() {
   }
 
   return (
-    <DashboardCard
-      title="영업신고증"
-      subtitle="구청이 발급한 영업신고증 — 소재지에서 영업해도 된다는 증명입니다 (선택)"
-    >
-      <div className="space-y-4">
-        <input ref={inputRef} type="file" accept="image/jpeg,image/png,image/webp" onChange={onFile} className="hidden" />
-
-        {url && (
-          <div className="rounded-lg border border-gray-200 p-3 bg-gray-50">
-            <a href={url} target="_blank" rel="noopener noreferrer" className="block">
-              <img src={url} alt="영업신고증" className="max-h-64 mx-auto rounded shadow-sm hover:opacity-90 transition-opacity" />
-              <p className="text-[11px] text-brand-text mt-2 text-center hover:underline">원본 크기로 열기 →</p>
-            </a>
-          </div>
-        )}
-
-        <div className="flex items-center gap-3">
-          <button
-            type="button"
-            onClick={() => inputRef.current?.click()}
-            disabled={busy || !loaded}
-            className="ur-btn ur-btn-md ur-btn-secondary disabled:opacity-60"
-          >
-            {busy
-              ? <span className="flex items-center gap-2"><Loader2 className="h-4 w-4 animate-spin" /> 업로드 중…</span>
-              : url ? '다른 이미지로 교체' : '영업신고증 이미지 첨부'}
-          </button>
-          {url && (
-            <button type="button" onClick={() => save('')} className="text-[13px] text-gray-500">삭제</button>
-          )}
-        </div>
-
-        <div className="rounded-lg bg-white border border-rule p-3 text-xs text-gray-700 space-y-1">
-          <p><strong>왜 받나요?</strong></p>
-          <ul className="list-disc list-inside space-y-0.5 ml-1">
-            <li>등록하신 매장 소재지와 서류의 소재지가 같은지 확인합니다</li>
-            <li>관리번호가 공개 인허가 원장에 있으면 확인이 더 빨라집니다</li>
-          </ul>
-          <p className="mt-2">사진이 커도 괜찮아요 — 올리면서 자동으로 줄입니다.</p>
-        </div>
+    <section className="space-y-3">
+      <div className="flex items-baseline justify-between gap-3">
+        <h2 className="text-[16px] font-semibold text-gray-900">영업신고증</h2>
+        {url ? <button type="button" onClick={() => save('')} className="text-[13px] font-medium text-gray-500">삭제</button>
+          : <span className="text-[13px] text-gray-500">선택</span>}
       </div>
-    </DashboardCard>
+      <DocPhoto label="영업신고증" url={url} busy={busy} disabled={!loaded} onFile={onFile} />
+    </section>
   )
 }

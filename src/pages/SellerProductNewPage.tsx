@@ -7,16 +7,7 @@ import { toast } from '@/hooks/useToast'
 import { Button } from '@/components/ui/button'
 import ImageUpload from '@/components/ImageUpload'
 import ProductOptionForm, { ProductOption } from '@/components/ProductOptionForm'
-import {
-  Package,
-  Loader2,
-  Box,
-  FileText,
-  Image as ImageIcon,
-  Tag,
-  X,
-  Camera,
-} from 'lucide-react'
+import { Package, Loader2, X } from 'lucide-react'
 import SellerLayout from '@/components/SellerLayout'
 import { DashboardPageHeader } from '@/components/dashboard'
 import { StickyActionBar } from '@/components/ui/sticky-action-bar'
@@ -33,6 +24,7 @@ import ProductPreviewRail from './seller-product-new/ProductPreviewRail'
 import { Select } from '@/components/ui/select'
 
 const FORM_ID = 'seller-product-new-form'
+const INPUT = 'w-full min-h-[48px] rounded-xl border border-gray-300 bg-white px-4 text-[15px] text-gray-900 focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/20'
 
 export default function SellerProductNewPage() {
   const { t } = useTranslation()
@@ -166,7 +158,6 @@ export default function SellerProductNewPage() {
       <div className="mx-auto max-w-5xl space-y-5">
         <DashboardPageHeader
           title={t('seller.productCreate')}
-          subtitle={t('seller.newProductDesc')}
           icon={<Package className="h-5 w-5" />}
         />
 
@@ -188,193 +179,56 @@ export default function SellerProductNewPage() {
         <form id={FORM_ID} onSubmit={handleSubmit}>
           <div className="grid grid-cols-1 gap-5 lg:grid-cols-[minmax(0,1fr)_340px] lg:items-start">
             {/* ── 좌: 입력 폼 ── */}
-            <div className="space-y-5">
-              {/* 기본 정보 */}
-              <FormSection
-                title={t('seller.products.secBasic', { defaultValue: '기본 정보' })}
-                desc={t('seller.products.secBasicDesc', { defaultValue: '상품명과 소개를 입력하세요' })}
-                icon={<FileText className="h-5 w-5" />}
-              >
-                <div>
-                  <label className="mb-2 block text-sm font-medium text-gray-700">
-                    {t('seller.productName')} <span className="text-tone-bad">*</span>
-                  </label>
-                  <input
-                    type="text"
-                    name="name"
-                    value={formData.name}
-                    onChange={handleChange}
-                    placeholder={t('seller.productNamePlaceholderForm')}
-                    required
-                    className="w-full rounded-lg border border-gray-300 px-4 py-2.5 text-gray-900 focus:border-brand focus:ring-2 focus:ring-blue-500"
-                  />
-                </div>
-                <div>
-                  <label className="mb-2 block text-sm font-medium text-gray-700">
-                    {t('seller.productDescription')}
-                  </label>
-                  <textarea
-                    name="description"
-                    value={formData.description}
-                    onChange={handleChange}
-                    placeholder={t('seller.descriptionPlaceholder')}
-                    rows={3}
-                    className="w-full rounded-lg border border-gray-300 px-4 py-2.5 text-gray-900 focus:border-brand focus:ring-2 focus:ring-blue-500"
-                  />
-                </div>
-                <div>
-                  <label className="mb-2 block text-sm font-medium text-gray-700">
-                    {t('seller.products.longDescription')}
-                  </label>
-                  <textarea
-                    name="long_description"
-                    value={formData.long_description}
-                    onChange={handleChange}
-                    placeholder={t('seller.products.longDescPlaceholder')}
-                    rows={5}
-                    className="w-full rounded-lg border border-gray-300 px-4 py-2.5 text-gray-900 focus:border-brand focus:ring-2 focus:ring-blue-500"
-                  />
-                  <p className="mt-1 text-xs text-gray-400">{t('seller.products.longDescHint')}</p>
-                </div>
+            <div className="space-y-8">
+              <FormSection title={t('seller.products.secImage', { defaultValue: '사진' })}>
+                <ImageUpload value={formData.image_url} onChange={(url) => setFormData({ ...formData, image_url: url })} label="" maxSizeKB={800} variant="compact" />
               </FormSection>
 
-              {/* 가격 · 재고 */}
-              <FormSection
-                title={t('seller.products.secPricing', { defaultValue: '가격 · 재고' })}
-                icon={<Tag className="h-5 w-5" />}
-              >
-                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                  <div>
-                    <label className="mb-2 block text-sm font-medium text-gray-700">
-                      {t('seller.originalPrice')} <span className="text-tone-bad">*</span>
-                    </label>
-                    <div className="relative">
-                      <span className="absolute left-3 top-1/2 -translate-y-1/2 text-sm font-semibold text-gray-400">₩</span>
-                      <input
-                        type="number"
-                        inputMode="numeric"
-                        name="price"
-                        value={formData.price}
-                        onChange={handleChange}
-                        placeholder="30000"
-                        required
-                        min="0"
-                        className="w-full rounded-lg border border-gray-300 py-2.5 pl-8 pr-4 text-gray-900 focus:border-brand focus:ring-2 focus:ring-blue-500"
-                      />
-                    </div>
-                    <p className="mt-1 text-xs text-gray-500">{t('common.enterInWon')}</p>
-                  </div>
+              <FormSection title={t('seller.productName')}>
+                <input type="text" name="name" value={formData.name} onChange={handleChange} required
+                  aria-label={t('seller.productName')} placeholder={t('seller.productNamePlaceholderForm')} className={INPUT} />
+                <textarea name="description" value={formData.description} onChange={handleChange} rows={3}
+                  aria-label={t('seller.productDescription')} placeholder={t('seller.productDescription')} className={`${INPUT} py-3`} />
+              </FormSection>
 
-                  {formData.product_kind === 'physical' ? (
-                    <div>
-                      <label className="mb-2 block text-sm font-medium text-gray-700">
-                        {t('seller.stockQuantity')} <span className="text-tone-bad">*</span>
-                      </label>
-                      <div className="relative">
-                        <Box className="absolute left-3 top-1/2 h-5 w-5 -translate-y-1/2 text-gray-400" />
-                        <input
-                          type="number"
-                          inputMode="numeric"
-                          name="stock"
-                          value={formData.stock}
-                          onChange={handleChange}
-                          placeholder="100"
-                          required
-                          min="0"
-                          className="w-full rounded-lg border border-gray-300 py-2.5 pl-10 pr-4 text-gray-900 focus:border-brand focus:ring-2 focus:ring-blue-500"
-                        />
-                      </div>
-                      <p className="mt-1 text-xs text-gray-500">{t('common.enterInUnits')}</p>
-                    </div>
-                  ) : (
-                    <div className="flex items-center rounded-lg border border-rule bg-white px-4 py-3">
-                      <span className="text-xs text-gray-700">{t('seller.products.digitalUnlimitedStock', { defaultValue: '디지털 상품 — 무한 재고 (자동 999,999)' })}</span>
-                    </div>
-                  )}
-                </div>
-
-                {!LIVE_COMMERCE_SUSPENDED && (
-                  <LivePriceSection
-                    formData={formData}
-                    onChange={handleChange}
-                    onToggle={enabled => setFormData(p => ({ ...p, live_price_enabled: enabled }))}
-                  />
+              <div className="grid grid-cols-2 gap-3">
+                <FormSection title={t('seller.originalPrice')}>
+                  <input type="number" inputMode="numeric" name="price" value={formData.price} onChange={handleChange} required min="0"
+                    aria-label={t('seller.originalPrice')} placeholder="30,000" className={INPUT} />
+                </FormSection>
+                {formData.product_kind === 'physical' && (
+                  <FormSection title={t('seller.stockQuantity')}>
+                    <input type="number" inputMode="numeric" name="stock" value={formData.stock} onChange={handleChange} required min="0"
+                      aria-label={t('seller.stockQuantity')} placeholder="100" className={INPUT} />
+                  </FormSection>
                 )}
+              </div>
+              {!LIVE_COMMERCE_SUSPENDED && (
+                <LivePriceSection formData={formData} onChange={handleChange} onToggle={enabled => setFormData(p => ({ ...p, live_price_enabled: enabled }))} />
+              )}
+
+              <FormSection title={t('common.category')}>
+                <Select name="category" value={formData.category} onChange={handleChange} required className={INPUT}>
+                  {categoryOptions.map(c => <option key={c.value} value={c.value}>{c.label}</option>)}
+                </Select>
+                {formData.category === 'meal_voucher' && <MealVoucherFields onChange={handleChange} />}
               </FormSection>
 
-              {/* 상품 유형 (실물/디지털) */}
-              <FormSection
-                title={t('seller.products.secType', { defaultValue: '상품 유형' })}
-                icon={<Package className="h-5 w-5" />}
-              >
-                <DigitalProductSection
-                  formData={formData}
-                  onChange={handleChange}
-                  onKindChange={(kind, deliveryType, contentFormat) =>
-                    setFormData(p => ({ ...p, product_kind: kind, delivery_type: deliveryType, content_format: contentFormat }))
-                  }
-                />
-              </FormSection>
-
-              {/* 대표 이미지 */}
-              <FormSection
-                title={t('seller.products.secImage', { defaultValue: '대표 이미지' })}
-                icon={<ImageIcon className="h-5 w-5" />}
-                aside={<span className="text-xs text-gray-400">{t('common.optional')}</span>}
-              >
-                <ImageUpload
-                  value={formData.image_url}
-                  onChange={(url) => setFormData({ ...formData, image_url: url })}
-                  label=""
-                  maxSizeKB={800}
-                />
-                <p className="flex items-center gap-1.5 text-xs text-gray-500">
-                  <Camera className="h-3.5 w-3.5" />
-                  {t('seller.products.cameraHint', { defaultValue: '휴대폰에서는 촬영하거나 갤러리에서 선택할 수 있어요' })}
-                </p>
-                <p className="text-xs text-gray-400">{t('seller.productImageOptionalDesc')}</p>
-              </FormSection>
-
-              {/* 카테고리 · 상세 */}
-              <FormSection
-                title={t('seller.products.secCategory', { defaultValue: '카테고리 · 상세' })}
-                icon={<Tag className="h-5 w-5" />}
-              >
-                <div>
-                  <label className="mb-2 block text-sm font-medium text-gray-700">
-                    {t('common.category')} <span className="text-tone-bad">*</span>
-                  </label>
-                  <Select
-                    name="category"
-                    value={formData.category}
-                    onChange={handleChange}
-                    required
-                    className="w-full rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-gray-900 focus:border-brand focus:ring-2 focus:ring-blue-500"
-                  >
-                    {categoryOptions.map(c => (
-                      <option key={c.value} value={c.value}>{c.label}</option>
-                    ))}
-                  </Select>
-                  <p className="mt-1 text-xs text-gray-500">{t('seller.selectCategoryDesc')}</p>
-                </div>
-
-                {formData.category === 'meal_voucher' && (
-                  <MealVoucherFields onChange={handleChange} />
-                )}
-
-              </FormSection>
-
-              {/* 옵션 */}
-              <FormSection
-                title={t('seller.products.secOptions', { defaultValue: '옵션 · 재고 변형' })}
-                icon={<Box className="h-5 w-5" />}
-              >
-                <ProductOptionForm
-                  options={productOptions}
-                  onChange={setProductOptions}
-                  disabled={loading}
-                />
-              </FormSection>
+              {/* 가끔 쓰는 것 — 한 줄씩 접어 둔다. 접혀 있어도 값은 그대로 저장된다. */}
+              <div className="divide-y divide-rule border-y border-rule">
+                <Fold title={t('seller.products.secOptions', { defaultValue: '옵션' })} hint={productOptions.length > 0 ? `${productOptions.length}` : undefined} testId="options-fold">
+                  <ProductOptionForm options={productOptions} onChange={setProductOptions} disabled={loading} />
+                </Fold>
+                <Fold title={t('seller.products.longDescription')} testId="long-desc-fold">
+                  <textarea name="long_description" value={formData.long_description} onChange={handleChange} rows={6}
+                    aria-label={t('seller.products.longDescription')} placeholder={t('seller.products.longDescPlaceholder')} className={`${INPUT} py-3`} />
+                </Fold>
+                <Fold title={t('seller.products.secType', { defaultValue: '상품 유형' })} testId="kind-fold">
+                  <DigitalProductSection formData={formData} onChange={handleChange}
+                    onKindChange={(kind, deliveryType, contentFormat) => setFormData(p => ({ ...p, product_kind: kind, delivery_type: deliveryType, content_format: contentFormat }))} />
+                </Fold>
+                <Fold title="엑셀로 한 번에 올리기" testId="bulk-fold"><BulkUploadTools /></Fold>
+              </div>
 
               {/* PC 인라인 액션 (모바일은 하단 고정 바) */}
               <div className="hidden items-center justify-end gap-3 lg:flex">
@@ -400,20 +254,6 @@ export default function SellerProductNewPage() {
                   )}
                 </Button>
               </div>
-
-              <Fold title="엑셀로 한 번에 올리기" className="rounded-xl bg-white px-4" testId="bulk-fold"><BulkUploadTools /></Fold>
-
-              {/* 유의사항 */}
-              <div className="flex items-start gap-2 rounded-xl border border-gray-200 bg-white p-4 text-sm text-gray-600">
-                <FileText className="mt-0.5 h-4 w-4 flex-shrink-0" />
-                <div>
-                  <p className="mb-1 font-medium">{t('common.notices')}</p>
-                  <ul className="list-inside list-disc space-y-1 text-xs">
-                    <li>{t('seller.productNameRequired')}</li>
-                    <li>{t('seller.productCreateAfterEdit')}</li>
-                  </ul>
-                </div>
-              </div>
             </div>
 
             {/* ── 우: PC 미리보기 레일 (sticky) ── */}
@@ -431,17 +271,10 @@ export default function SellerProductNewPage() {
       >
         <div className="mx-auto flex max-w-6xl gap-3">
           <Button
-            type="button"
-            onClick={() => navigate('/seller/products')}
-            className="flex-1 bg-gray-100 py-3 text-gray-700 hover:bg-gray-200"
-          >
-            {t('common.cancel')}
-          </Button>
-          <Button
             type="submit"
             form={FORM_ID}
             disabled={loading}
-            className="ur-btn ur-btn-lg ur-btn-primary flex-[2]"
+            className="ur-btn ur-btn-lg ur-btn-primary flex-1"
           >
             {loading ? (
               <span className="flex items-center justify-center gap-2">
@@ -449,10 +282,7 @@ export default function SellerProductNewPage() {
                 {t('seller.registering')}
               </span>
             ) : (
-              <span className="flex items-center justify-center gap-1.5">
-                <Package className="h-4 w-4" />
-                {t('seller.productCreate')}
-              </span>
+              t('seller.productCreate')
             )}
           </Button>
         </div>

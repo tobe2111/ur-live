@@ -19,11 +19,8 @@ export default function DigitalProductSection({ formData, onChange, onKindChange
   ]
 
   return (
-    <div className="bg-white border border-rule rounded-lg p-4 space-y-3">
+    <div className="space-y-3">
       <div>
-        <label className="block text-sm font-bold text-gray-700 mb-2">
-          {t('seller.products.productKindLabel', { defaultValue: '상품 유형' })} <span className="text-tone-bad">*</span>
-        </label>
         <div className="grid grid-cols-2 gap-2">
           {kinds.map(opt => (
             <button
@@ -36,7 +33,7 @@ export default function DigitalProductSection({ formData, onChange, onKindChange
               )}
               className={`text-left p-3 rounded-lg border-2 transition-colors ${
                 formData.product_kind === opt.value
-                  ? 'bg-white border-brand ring-2 ring-purple-200'
+                  ? 'bg-brand-tint border-brand'
                   : 'bg-white border-gray-200 hover:border-rule'
               }`}
             >
