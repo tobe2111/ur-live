@@ -128,7 +128,7 @@ export function KakaoLinkButton({ role }: Props) {
         <div className="flex-1 min-w-0">
           <p className="text-[15px] font-bold text-gray-900 dark:text-white">{t('kakaoLink.title')}</p>
           <p className="text-[12px] text-gray-600 mt-1 leading-relaxed">
-            {t('kakaoLink.benefit', { defaultValue: '연동하면 카카오 로그인만으로 접근 가능해요. 비밀번호 관리 부담 ↓ · 보안 ↑' })}
+            {t('kakaoLink.benefit', { defaultValue: '연동하면 비밀번호 없이 카카오로 바로 들어와요.' })}
           </p>
         </div>
       </div>
@@ -142,7 +142,7 @@ export function KakaoLinkButton({ role }: Props) {
       <div className="flex items-start gap-2 text-[12px] text-gray-500">
         <AlertIcon className="w-3 h-3 shrink-0 mt-1" />
         <span>
-          {t('kakaoLink.emailStillUsable', { defaultValue: '기존 이메일/비밀번호 로그인도 계속 사용 가능합니다.' })}
+          {t('kakaoLink.emailStillUsable', { defaultValue: '이메일 로그인도 그대로 쓸 수 있어요.' })}{' '}
           {t('kakaoLink.unlinkHint')}
         </span>
       </div>

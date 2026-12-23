@@ -14,12 +14,13 @@
 
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { Send, Bell, Loader2, Megaphone, AlertCircle, Check } from 'lucide-react'
+import { Send, Bell, Loader2, Megaphone, Check } from 'lucide-react'
 import { LIVE_COMMERCE_SUSPENDED } from '@/shared/feature-flags'
 import api from '@/lib/api'
 import { toast } from '@/hooks/useToast'
 import { getSellerToken, isSellerAuthenticated, redirectToLogin } from '@/lib/seller-auth'
 import SellerLayout from '@/components/SellerLayout'
+import Fold from './owner-kit/Fold'
 import { DashboardPageHeader } from '@/components/dashboard'
 import { confirmDialog } from '@/components/ui/confirm-dialog'
 
@@ -52,10 +53,10 @@ export default function SellerNotifyFollowersPage() {
   const navigate = useNavigate()
   const headers = { Authorization: `Bearer ${getSellerToken()}` }
 
-  const [reason, setReason] = useState<Reason>('new_product')
-  const [title, setTitle] = useState(PRESETS.new_product.title)
-  const [message, setMessage] = useState(PRESETS.new_product.message)
-  const [url, setUrl] = useState(PRESETS.new_product.url)
+  const [reason, setReason] = useState<Reason>('group_buy')
+  const [title, setTitle] = useState(PRESETS.group_buy.title)
+  const [message, setMessage] = useState(PRESETS.group_buy.message)
+  const [url, setUrl] = useState(PRESETS.group_buy.url)
   const [submitting, setSubmitting] = useState(false)
   const [result, setResult] = useState<{ sent: number; total: number } | null>(null)
 
@@ -88,16 +89,16 @@ export default function SellerNotifyFollowersPage() {
         const sent = Number(res.data.data?.sent ?? 0)
         const total = Number(res.data.data?.total_followers ?? 0)
         setResult({ sent, total })
-        toast.success(`${sent}/${total}명에게 발송 완료`)
+        toast.success(`단골 ${sent}명에게 보냈어요`)
       } else {
-        toast.error(res.data?.error || '발송 실패')
+        toast.error(res.data?.error || '보내지 못했어요. 잠시 뒤 다시 눌러 주세요')
       }
     } catch (err) {
       const e = err as { response?: { status?: number; data?: { error?: string } } }
       if (e?.response?.status === 429) {
-        toast.error('너무 자주 발송하지 마세요 (10분에 5회 제한)')
+        toast.error('조금 뒤에 다시 보내 주세요. 10분에 다섯 번까지예요')
       } else {
-        toast.error(e?.response?.data?.error || '발송 실패')
+        toast.error(e?.response?.data?.error || '보내지 못했어요. 잠시 뒤 다시 눌러 주세요')
       }
     } finally {
       setSubmitting(false)
@@ -115,10 +116,9 @@ export default function SellerNotifyFollowersPage() {
 
         {/* 발송 사유 프리셋 */}
         <div className="bg-white rounded-[var(--dash-radius,16px)] p-5 border border-gray-200">
-          <p className="text-sm font-bold text-gray-900 mb-3">발송 종류</p>
+          <p className="text-sm font-bold text-gray-900 mb-3">무엇을 알릴까요</p>
           <div className="grid grid-cols-2 gap-2">
             {([
-              { key: 'new_product', label: '새 상품', desc: '새 상품 소식' },
               { key: 'live_start', label: '라이브', desc: '라이브 시작 알림' },
               { key: 'group_buy', label: '새 이용권', desc: '새 이용권 소식' },
               { key: 'custom', label: '직접 쓰기', desc: '하고 싶은 말' },
@@ -162,14 +162,13 @@ export default function SellerNotifyFollowersPage() {
             />
             <p className="text-[10px] text-gray-400 mt-1">{message.length}/500</p>
           </div>
-          <div>
-            <label className="block text-xs font-bold text-gray-700 mb-1">누르면 열릴 주소 (비워 두면 우리 가게)</label>
+          <Fold title="누르면 열릴 주소" hint={url || '우리 가게'} className="border-t border-rule">
             <input
               value={url} onChange={e => setUrl(e.target.value.slice(0, 200))}
-              placeholder="/pass/123"
+              placeholder="/pass/123" aria-label="누르면 열릴 주소"
               className="w-full px-3 py-2.5 border border-gray-300 rounded-lg text-sm text-gray-900 focus:border-brand focus:outline-none font-mono"
             />
-          </div>
+          </Fold>
         </div>
 
         {/* 미리보기 */}
@@ -189,25 +188,11 @@ export default function SellerNotifyFollowersPage() {
           <div className="bg-white border border-rule rounded-[var(--dash-radius,16px)] p-4 flex items-center gap-3">
             <div className="w-10 h-10 rounded-full bg-brand-tint text-brand-text flex items-center justify-center shrink-0"><Check className="h-5 w-5" /></div>
             <div>
-              <p className="text-sm font-bold text-tone-ok">발송 완료</p>
-              <p className="text-xs text-tone-ok mt-0.5">{result.sent}/{result.total}명에게 보냈어요</p>
+              <p className="text-sm font-bold text-gray-900">보냈어요</p>
+              <p className="text-xs text-gray-500 mt-0.5">단골 {result.total}명 중 {result.sent}명</p>
             </div>
           </div>
         )}
-
-        {/* 발송 안내 */}
-        <div className="bg-white border border-rule rounded-[var(--dash-radius,16px)] p-4 flex gap-3">
-          <AlertCircle className="w-5 h-5 text-tone-warn shrink-0" />
-          <div className="text-xs text-tone-warn space-y-1">
-            <p className="font-bold">보내기 전에</p>
-            <ul className="list-disc pl-4 space-y-0.5">
-              <li>10분에 5번까지 보낼 수 있어요</li>
-              <li>단골로 등록한 손님에게만 가요</li>
-              <li>너무 자주 보내면 단골을 끊을 수 있어요</li>
-              <li>폰 알림을 꺼 둔 손님은 유어딜 알림함에서 봐요</li>
-            </ul>
-          </div>
-        </div>
 
         {/* 발송 버튼 */}
         <button
@@ -216,8 +201,9 @@ export default function SellerNotifyFollowersPage() {
           className="ur-btn ur-btn-lg ur-btn-block ur-btn-primary"
         >
           {submitting ? <Loader2 className="w-4 h-4 animate-spin" /> : <Send className="w-4 h-4" />}
-          {submitting ? '발송 중…' : '단골 모두에게 보내기'}
+          {submitting ? '보내는 중' : '단골 모두에게 보내기'}
         </button>
+        <p className="text-center text-[12px] text-gray-500">단골로 등록한 손님에게만 가요. 10분에 다섯 번까지 보낼 수 있어요.</p>
       </div>
     </SellerLayout>
   )

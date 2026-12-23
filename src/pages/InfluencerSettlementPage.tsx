@@ -13,6 +13,7 @@
  *
  * 🧹 2026-12-22 (대표 *"인플루언서 화면도 정리해줘. 전체적으로 전수조사하듯 봐줘"*): 소개비로 버는 사람의 화면은 **여기 하나**다.
  *   따로 있던 `/influencer/dashboard`(끝난 추천 적립을 약속) · `/my-commissions`(같은 협업을 한 번 더)는 이리로 온다.
+ *   🧭 2026-12-23: 이름이 화면마다 달랐다(매장 소개 정산 · 소개 콘솔 · 추천 수익). **소개비** 하나로 부르고, 옛 두 화면(`/creator` · `/user/affiliate`)도 이리로 온다.
  *   순서는 자주 보는 것부터 — 받을 돈 → 협업 매장(링크·판매) → 최근 소개비 → 받는 곳 → 더 보기.
  */
 
@@ -29,6 +30,7 @@ import DisputeSheet from './influencer-settlement/DisputeSheet'
 import TaxIdSheet from './influencer-settlement/TaxIdSheet'
 import OverseasPayeeSheet, { type OverseasStatus } from './influencer-settlement/OverseasPayeeSheet'
 import DealsAndCodesSection from './influencer-settlement/DealsAndCodesSection'
+import MyLinkSales from './influencer-settlement/MyLinkSales'
 import PublicProfileSheet, { type PublicProfile, type ProfileOptions } from './influencer-settlement/PublicProfileSheet'
 import { formatKSTDate } from '@/utils/date'
 import { formatPrice } from '@/utils/format'
@@ -195,8 +197,8 @@ export default function InfluencerSettlementPage() {
 
   return (
     <div className={`${SUB_PAGE_CLS} pb-20`}>
-      <SEO title="매장 소개 정산 - 유어딜" description="소개비 잔액, 송금 내역, 받을 계좌를 관리해요" url="/influencer/settlement" />
-      <SubPageHeader title="매장 소개 정산" fallback="/u/me/manage" />
+      <SEO title="소개비 - 유어딜" description="소개비 잔액, 송금 내역, 받을 계좌를 관리해요" url="/influencer/settlement" />
+      <SubPageHeader title="소개비" fallback="/u/me/manage" />
 
       {failed && !balance ? (
         <ListLoadError className="px-5 py-20" onRetry={load} />
@@ -229,7 +231,8 @@ export default function InfluencerSettlementPage() {
         </section>
 
         {/* 매장별 링크 · 판매 · 제안 수락 — 일거리는 여기서 받는다 */}
-        <div className="mt-8"><DealsAndCodesSection /></div>
+        <div className="mt-8"><DealsAndCodesSection payDay={commissionPayoutDayLabel(payoutDay)} /></div>
+        <div className="mt-5 px-4 empty:hidden"><MyLinkSales /></div>
 
         {recent.length > 0 && (
           <div className="mt-8">

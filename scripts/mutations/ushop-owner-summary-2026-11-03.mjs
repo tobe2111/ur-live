@@ -4,7 +4,7 @@ export default [
   {
     name: '🧾 유어샵 — 요약 판이 관리 화면에서 빠진다',
     file: 'src/pages/UShopManagePage.tsx',
-    find: '        <div className="mt-3"><OwnerSummaryCard /></div>',
+    find: '        <div className="mt-3 px-4"><OwnerSummaryCard /></div>',
     replace: '',
     test: TEST,
     why: '2026-11-04 대표가 관리 안으로 옮겨 달라고 한 숫자가 어디에도 안 보인다.',

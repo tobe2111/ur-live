@@ -8,7 +8,6 @@ const T_NEW = 'src/tests/unit/ushop-console-refresh-2026-09-29.test.ts'
 const T_TOP = 'src/tests/unit/ushop-top-chrome-2026-09-28.test.ts'
 const ROW = 'src/components/deal/DealRow.tsx'
 const PIN = 'src/pages/curator-page/PinRow.tsx'
-const CONSOLE = 'src/pages/CuratorEarningsPage.tsx'
 const HEADER = 'src/pages/curator-page/CuratorHeader.tsx'
 const MANAGE = 'src/pages/user-profile/profile-edit/ProfileEditSheet.tsx'  // 🔀 2026-10-11 A-2 로 이사
 
@@ -83,35 +82,6 @@ export default [
       '공구 마켓·동네 페이지). 새 슬롯에 기본값이 붙으면 유어샵 하나를 고치려던 변경이 다섯 화면을 ' +
       '같이 바꾼다 — 이 PR 이 "유어샵만" 이라는 전제가 깨진다.',
   },
-  {
-    name: '소개 콘솔 — 이모지를 다시 넣는다',
-    file: CONSOLE,
-    /* 🔧 2026-09-29 재조준(B안 + 규칙 ⑧): 제목 줄에 자간이 붙고 `text-lg` 가 정본 17px 로
-       이행되며 앵커가 두 번 낡았다. 계약은 그대로 — 이모지 0. */
-    find: "<h1 className=\"text-[16px] font-semibold tracking-[-0.02em]\">{t('curator.console.title'",
-    replace: "<h1 className=\"text-[16px] font-semibold tracking-[-0.02em]\">🎤 {t('curator.console.title'",
-    test: T_NEW,
-    why:
-      '확정 디자인 시스템 규칙 ⑥(이모지 0). 이 화면에만 12개가 남아 있어서 다른 화면과 따로 놀았다. ' +
-      '🩸 첫 판에서 내 grep 이 좁아 셋(💰 🟡 📈)을 놓쳤고 **이 시험이 잡았다** — 그래서 시험은 ' +
-      '목록이 아니라 **유니코드 범위**로 센다.',
-  },
-  {
-    /* 🔧 2026-09-29 재조준(B안): 앵커였던 요약 카드가 `EarningsPanel` 로 이사했다.
-       지키는 것은 그대로 — **콘솔의 카드는 테두리 0 + 들림 한 값**. 콘솔에 남아 있는 카드로 옮긴다. */
-    name: '소개 콘솔 — 카드에 테두리를 다시 그린다',
-    file: CONSOLE,
-    find: '<div className="rounded-2xl p-5 mb-3">', // 2026-11-02 A안 평면 재조준
-    replace: '<div className="bg-surface border border-line rounded-xl p-4 mb-3">',
-    test: T_NEW,
-    why: '표면 규칙 ①: 카드는 테두리 0 + 들림(`shadow-lift`) 한 값. 선을 그리면 면이 둘로 안 나뉜다.',
-  },
-  /*
-   * 🔧 2026-09-29 재조준(B안): *"영입 매장 줄에 공구 대행 버튼을 되살린다"* 주입이 여기 있었다.
-   *   매장 목록이 `curator-earnings/PerformancePanel.tsx` 로 이사했고, 같은 불변식을 겨누는 주입이
-   *   `mutations/curator-console-b.mjs` 의 **`콘솔B — 매장 줄에 공구 대행 버튼을 되살린다`** 로 옮겨 갔다.
-   *   같은 것을 두 번 재지 않으려고 여기서는 뺀다 — 커버리지는 줄지 않았다(그 파일이 본다).
-   */
   {
     name: '유어샵 — 마퀴를 되살린다 (순수 검정 띠가 첫인상을 먹는다)',
     file: HEADER,

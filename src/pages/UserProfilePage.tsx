@@ -495,7 +495,7 @@ export default function UserProfilePage() {
           마이에서 안보여도 될 것 같아"*).
           ⚠️ **기능을 지운 게 아니다.** 라우트 넷(`/influencer`, `/creator`, `/user/affiliate`,
           `/influencer/settlement`)과 카드 부품(`EarningsGroup`·
-          `CuratorEarningsCard`·`MyReferralCard`)은 그대로 살아 있다. 그리고 소비자 유입도 남는다 —
+          `MyReferralCard`)은 그대로 살아 있다. 그리고 소비자 유입도 남는다 —
           홈 `DealEarnStrip`(내 추천 링크), `/my-deal-history`, `/referral` 이 같은 곳으로 보낸다
           (2026-07-29 인계가 기록한 인바운드 세 곳 중 둘). 되살릴 때는 이 자리에 한 블록을 되돌리면 된다.
           🔎 왜 지금 뺐나: 이 구역은 **접혀 있었다**. 접힌 채 제목 하나와 줄 하나(`내가 소개한 것`)만

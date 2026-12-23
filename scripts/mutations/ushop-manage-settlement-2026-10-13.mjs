@@ -30,7 +30,7 @@ export default [
   {
     name: '🧾 정산 — 제목을 옛 이름으로',
     file: 'src/pages/InfluencerSettlementPage.tsx',
-    find: '<SubPageHeader title="매장 소개 정산"',
+    find: '<SubPageHeader title="소개비"',
     replace: '<SubPageHeader title="인플루언서 정산"',
     test: T,
     why: '쓰지 않기로 한 이름이 화면 제목에 박힌다.',

@@ -98,7 +98,7 @@ export const SELLER_TAB_GROUPS: SellerTabGroup[] = [
     labelKey: 'seller.nav.discounts', fallback: '할인', icon: Tag,
     tabs: [
       { path: '/seller/coupons', labelKey: 'seller.nav.coupons', fallback: '쿠폰' },
-      { path: '/seller/promo-codes', labelKey: 'seller.nav.promoCodes', fallback: '프로모 코드' },
+      { path: '/seller/promo-codes', labelKey: 'seller.nav.promoCodes', fallback: '할인 코드' },
     ],
   }]),
   {

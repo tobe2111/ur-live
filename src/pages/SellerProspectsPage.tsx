@@ -72,12 +72,12 @@ export default function SellerProspectsPage() {
       const r = await api.post('/api/upload/image', fd, { headers: { 'Content-Type': 'multipart/form-data' } })
       if (r.data?.success && r.data?.url) {
         setForm(f => ({ ...f, proof_image_url: r.data.url }))
-        toast.success('증빙 사진 업로드됨')
+        toast.success('사진을 올렸어요')
       } else {
-        toast.error('업로드 실패')
+        toast.error('사진을 올리지 못했어요')
       }
     } catch (err) {
-      toast.error(err instanceof UploadTooLargeError ? '사진이 너무 커요. 다른 사진을 골라주세요' : '업로드 실패')
+      toast.error(err instanceof UploadTooLargeError ? '사진이 너무 커요. 다른 사진을 골라주세요' : '사진을 올리지 못했어요')
     } finally {
       setUploadingProof(false)
     }
@@ -85,7 +85,7 @@ export default function SellerProspectsPage() {
 
   async function submit() {
     if (!form.contact_phone && !form.contact_email) {
-      toast.error('연락처 (전화 또는 이메일) 중 하나는 필수')
+      toast.error('전화나 이메일 중 하나를 적어 주세요')
       return
     }
     try {
@@ -93,7 +93,7 @@ export default function SellerProspectsPage() {
         ...form,
       })
       if (r.data?.success) {
-        toast.success('매장 사전 등록 완료')
+        toast.success('매장을 등록했어요')
         setShowAdd(false)
         setForm({ store_name: '', contact_name: '', contact_phone: '', contact_email: '', business_address: '', notes: '', proof_image_url: '' })
         load()
@@ -103,7 +103,7 @@ export default function SellerProspectsPage() {
       if (code === 'ALREADY_CLAIMED') {
         toast.error('이미 다른 분이 등록한 매장이에요')
       } else {
-        toast.error(err?.response?.data?.error || '등록 실패')
+        toast.error(err?.response?.data?.error || '등록하지 못했어요. 잠시 뒤 다시 눌러 주세요')
       }
     }
   }
@@ -114,16 +114,16 @@ export default function SellerProspectsPage() {
     try {
       const r = await api.post(`/api/prospects/${id}/invite-link`)
       const path = r.data?.path as string | undefined
-      if (!r.data?.success || !path) { toast.error(r.data?.error || '링크 발급 실패'); return }
+      if (!r.data?.success || !path) { toast.error(r.data?.error || '링크를 만들지 못했어요'); return }
       const url = `${window.location.origin}${path}`
       try {
         await navigator.clipboard.writeText(url)
-        toast.success('가입 링크 복사됨 — 사장님께 카톡 등으로 전달하세요')
+        toast.success('가입 링크를 복사했어요. 사장님께 보내 주세요')
       } catch {
         (await promptDialog({ message: '아래 링크를 복사해 사장님께 전달하세요', prompt: { defaultValue: url } }))
       }
     } catch {
-      toast.error('링크 발급 실패')
+      toast.error('링크를 만들지 못했어요')
     }
   }
 
@@ -141,33 +141,22 @@ export default function SellerProspectsPage() {
   }
 
   return (
-    <SellerLayout
-      title="매장 영입 관리"
-      headerRight={
-        <button onClick={() => setShowAdd(true)} className="ur-btn ur-btn-sm ur-btn-primary">
-          + 매장 사전 등록
-        </button>
-      }
-    >
-      <SEO title="매장 영입 관리 - 유어딜" description="매장 영입 등록" url="/seller/prospects" />
+    <SellerLayout title="매장 영입">
+      <SEO title="매장 영입 - 유어딜" description="매장 영입 등록" url="/seller/prospects" />
 
-        {/* 가이드 */}
-        <div className="max-w-3xl mx-auto px-4 py-4">
-          <div className="bg-white border border-rule rounded-xl p-3 text-xs text-gray-700 leading-relaxed">
-            <strong>이렇게 하세요</strong>
-            <ol className="list-decimal ml-4 mt-1 space-y-0.5">
-              <li>매장 방문 / 미팅 후 "+ 매장 사전 등록" 클릭</li>
-              <li>사장님 전화 또는 이메일 입력 (가입하면 자동으로 연결돼요)</li>
-              <li>사장님이 30일 안에 가입하면 내가 소개한 매장으로 연결돼요</li>
-              <li>첫 판매가 나면 그때부터 6개월 동안 영입 보너스가 쌓여요</li>
-            </ol>
+        {/* 2026-12-23: 등록 버튼이 화면에 없었다(머리줄 자리가 사라진 뒤로 아무도 못 눌렀다) — 본문 맨 위로. */}
+        <div className="mx-auto max-w-3xl">
+          <div className="rounded-xl bg-white p-4">
+            <p className="text-[15px] font-semibold text-gray-900">아는 사장님을 유어딜로 모셔 오세요</p>
+            <p className="mt-1 text-[13px] text-gray-500">연락처를 적고 가입 링크를 보내면, 가입한 매장이 나와 연결돼요.</p>
+            <button type="button" onClick={() => setShowAdd(true)} className="ur-btn ur-btn-lg ur-btn-block ur-btn-primary mt-5" data-testid="prospect-add">매장 등록</button>
           </div>
         </div>
 
         {/* 목록 */}
-        <div className="max-w-3xl mx-auto px-4 space-y-2">
+        <div className="mx-auto max-w-3xl space-y-2">
           {loading ? (
-            <div className="text-center py-12 text-gray-400 text-sm">로딩 중...</div>
+            <div className="py-12 text-center text-[13px] text-gray-500">불러오는 중</div>
           ) : prospects.length === 0 ? (
             <div className="text-center py-16">
               <Handshake className="mx-auto mb-3 h-10 w-10 text-gray-300" />
@@ -196,16 +185,16 @@ export default function SellerProspectsPage() {
                   {p.status === 'converted' && (
                     <div className="mt-2 pt-2 border-t border-gray-100 text-[11px] text-gray-600">
                       {p.first_sale_at ? (
-                        <span className="text-tone-ok font-bold">첫 판매가 나서 보너스가 쌓이고 있어요</span>
+                        <span className="text-tone-ok font-bold">이용권이 팔리고 있어요</span>
                       ) : (
-                        <span>첫 매출 대기 중</span>
+                        <span>아직 판매가 없어요</span>
                       )}
                     </div>
                   )}
                   {p.status === 'visiting' && (
                     <div className="mt-2 flex items-center justify-between gap-2">
                       <span className="text-[10px] text-gray-400">
-                        만료: {p.expires_at ? formatKSTDate(p.expires_at) : '없음'}
+                        {p.expires_at ? `${formatKSTDate(p.expires_at)}까지 가입하면 연결돼요` : ''}
                       </span>
                       <div className="flex items-center gap-3">
                         {/* 🏁 2026-07-02 대리 등록: 사장님은 이 링크로 카카오 로그인+확인만 — 정보 재입력 0 */}
@@ -234,7 +223,7 @@ export default function SellerProspectsPage() {
         {showAdd && (
           <div className="fixed inset-0 z-50 bg-black/50 flex items-end sm:items-center justify-center p-4">
             <div className="bg-white w-full max-w-md rounded-[var(--dash-radius,16px)] p-5 space-y-3">
-              <h2 className="text-lg font-bold text-gray-900">매장 사전 등록</h2>
+              <h2 className="text-[16px] font-semibold text-gray-900">매장 등록</h2>
               <div>
                 <label className="block text-xs font-bold text-gray-700 mb-1">매장명 (선택)</label>
                 <input
@@ -278,18 +267,18 @@ export default function SellerProspectsPage() {
                 />
               </div>
               <div>
-                <label className="block text-xs font-bold text-gray-700 mb-1">영업 메모 (선택)</label>
+                <label className="block text-xs font-bold text-gray-700 mb-1">메모 (선택)</label>
                 <textarea
                   value={form.notes}
                   onChange={(e) => setForm((f) => ({ ...f, notes: e.target.value }))}
                   rows={2}
-                  placeholder="만남 일시 / 미팅 내용 등"
+                  placeholder="만난 날, 나눈 이야기"
                   className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm bg-white text-gray-900 resize-none"
                 />
               </div>
               {/* 🛡️ 2026-05-27 (영업 검증 Layer 3): 매장 방문 증빙 — 간판 / 명함 사진. */}
               <div>
-                <label className="block text-xs font-bold text-gray-700 mb-1">매장 방문 증빙 (권장)</label>
+                <label className="block text-xs font-bold text-gray-700 mb-1">간판이나 명함 사진 (선택)</label>
                 <input
                   type="file"
                   accept="image/*"
@@ -297,10 +286,10 @@ export default function SellerProspectsPage() {
                   className="w-full text-xs text-gray-600 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-brand-tint file:text-brand-text hover:file:bg-brand/20"
                 />
                 {form.proof_image_url && (
-                  <img src={form.proof_image_url} alt="증빙" className="mt-2 w-full h-32 object-cover rounded-lg" />
+                  <img src={form.proof_image_url} alt="올린 사진" className="mt-2 w-full h-32 object-cover rounded-lg" />
                 )}
                 {uploadingProof && <p className="text-[11px] text-gray-400 mt-1">업로드 중...</p>}
-                <p className="text-[11px] text-gray-500 mt-1">간판이나 명함 사진이 있으면 확인이 빨라져요</p>
+                <p className="mt-1 text-[12px] text-gray-500">있으면 확인이 빨라져요</p>
               </div>
               <div className="flex gap-2 pt-2">
                 <button

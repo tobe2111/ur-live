@@ -707,7 +707,7 @@ A. KT Alpha 카탈로그 sync 는 매일 갱신. 신규 브랜드 추가는 KT A
 
 ### 관련 페이지 / API
 - 공개 페이지: \`/u/:handle\`
-- 매장 소개 정산: \`/influencer/settlement\`
+- 소개비: \`/influencer/settlement\`
 - API: \`POST /api/curator/me/pins\`, \`GET /api/curator/me/dashboard\``,
   },
   // 🛡️ 2026-05-25 (migration 0279): 배송 추적

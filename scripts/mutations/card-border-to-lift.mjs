@@ -16,8 +16,9 @@ export default [
     file: 'src/pages/MyLedgerPage.tsx',
     // ⚠️ 같은 카드가 4칸이라 앵커는 **다음 줄까지** 잡아야 유일해진다(러너가 유일성을 요구한다).
     // 2026-11-02 앵커 재조준 — 그 카드는 A안 평면으로 판·그림자가 걷혔다.
-    find: '<div className="rounded-xl p-4">\n              <div className="flex items-center gap-1 text-[12px] text-gray-500"><TrendingUp',
-    replace: '<div className="bg-white rounded-xl p-4 border border-gray-200">\n              <div className="flex items-center gap-1 text-[12px] text-gray-500"><TrendingUp',
+    // 2026-12-23 재조준 — 돈 들어온 기록을 새로 그려 맨 위 판이 섹션이 됐다.
+    find: '<section className="rounded-xl bg-white p-4">\n              <p className="text-[13px] text-gray-500">앞으로 받을 돈',
+    replace: '<section className="bg-white rounded-xl p-4 border border-gray-200">\n              <p className="text-[13px] text-gray-500">앞으로 받을 돈',
     test: TEST,
     why:
       '확정 시스템 규칙 ①(카드 테두리 0). 선을 그리면 면이 둘로 안 나뉘고, 화면마다 ' +

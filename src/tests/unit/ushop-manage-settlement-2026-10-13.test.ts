@@ -58,7 +58,7 @@ describe('유어샵 관리 — 줄마다 할 일 하나', () => {
   })
 })
 
-describe('매장 소개 정산 — 받을 돈이 먼저, 폼은 시트로', () => {
+describe('소개비 — 받을 돈이 먼저, 폼은 시트로', () => {
   const s = code(SETTLE)
 
   it('화면 글자에 쓰지 않기로 한 이름이 없다', () => {
@@ -68,7 +68,7 @@ describe('매장 소개 정산 — 받을 돈이 먼저, 폼은 시트로', () =
   })
 
   it('뒤로 가는 길이 있다', () => {
-    expect(s).toContain('<SubPageHeader title="매장 소개 정산"') // 뒤로 버튼은 공용 머리줄(sub-page-header)이 그린다
+    expect(s).toContain('<SubPageHeader title="소개비"') // 뒤로 버튼은 공용 머리줄(sub-page-header)이 그린다
   })
 
   it('🔴 prompt() 로 묻지 않는다 — 문의는 시트', () => {

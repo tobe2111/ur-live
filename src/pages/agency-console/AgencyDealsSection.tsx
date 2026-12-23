@@ -88,16 +88,15 @@ export default function AgencyDealsSection({ sellerId, onChanged }: { sellerId: 
 
   return (
     <section className="mx-5 mt-5" data-testid="agency-deals">
-      <p className="text-[12px] leading-[1.55] text-gray-500 dark:text-gray-400" data-testid="agency-deals-headroom">
-        {headroom === null
-          ? '우리 수수료와 합쳐 사장님이 동의한 총 마케팅 비용 상한 안이면 바로 적용돼요. 넘으면 사장님 승인 뒤에 적용돼요.'
-          : headroom > 0
-            ? `${headroom}%까지는 바로 적용돼요. 그보다 높으면 사장님 승인 뒤에 적용돼요. (우리 수수료 ${terms!.fee}% · 상한 ${terms!.budget}%)`
-            : '사장님과 정한 마케팅 비용 상한이 없어서, 소개비는 모두 사장님 승인 뒤에 적용돼요.'}
-        {' '}우리가 맡은 이용권에만 붙어요.
+      {/* 🧭 2026-12-23 — 문장 하나로 뭉쳐 있던 것을 '바로 되는 만큼' 과 '아이디가 무엇인지' 둘로. */}
+      <p className="text-[15px] font-medium text-gray-900 dark:text-white" data-testid="agency-deals-headroom">
+        {headroom === null ? '정한 한도 안이면 바로 적용돼요' : headroom > 0 ? `${headroom}%까지는 바로 적용돼요` : '모두 사장님 승인 뒤에 적용돼요'}
+      </p>
+      <p className="mt-1 text-[12px] leading-[1.55] text-gray-500 dark:text-gray-400">
+        {headroom !== null && headroom > 0 ? '더 높으면 사장님 승인 뒤에 적용돼요. ' : ''}우리가 맡은 이용권에만 붙어요.
       </p>
       <form onSubmit={add} className="mt-3 flex gap-2">
-        <input value={handle} onChange={(e) => setHandle(e.target.value)} placeholder="유어샵 아이디" aria-label="유어샵 아이디"
+        <input value={handle} onChange={(e) => setHandle(e.target.value)} placeholder="유어샵 아이디" aria-label="유어샵 아이디" autoCapitalize="none" autoCorrect="off" aria-describedby="agency-handle-help"
           className="h-10 min-w-0 flex-1 rounded-xl bg-gray-50 dark:bg-white/5 px-3 text-[15px] text-gray-900 dark:text-white outline-none" />
         <span className="relative">
           <input value={pct} onChange={(e) => setPct(e.target.value)} type="number" inputMode="decimal" min={0} max={90} step={0.5} placeholder="0" aria-label="소개비 %"
@@ -112,6 +111,7 @@ export default function AgencyDealsSection({ sellerId, onChanged }: { sellerId: 
           {needsOwner ? '사장님께 승인 요청' : '걸기'}
         </button>
       </form>
+      <p id="agency-handle-help" className="mt-2 text-[12px] text-gray-500 dark:text-gray-400">유어샵 주소 urdeal.kr/u/ 뒤의 글자예요</p>
       {needsOwner && (
         <p className="mt-2 text-[12px] leading-[1.55] text-tone-warn" data-testid="agency-deals-over">
           {headroom}%를 넘어서 사장님이 승인해야 붙어요. 승인 전 판매에는 소개비가 나가지 않아요.

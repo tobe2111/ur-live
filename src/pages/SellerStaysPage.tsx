@@ -47,23 +47,18 @@ export default function SellerStaysPage() {
   }, [])
 
   return (
-    <SellerLayout
-      title={t('seller.stays.title', { defaultValue: '숙소 공구' })}
-      headerRight={
-        <Link
-          to="/seller/meal-voucher/new?category=stay_voucher"
-          className="ur-btn ur-btn-sm ur-btn-primary flex items-center gap-1.5"
-        >
-          <Plus className="w-3.5 h-3.5" />
-          {t('seller.stays.create', { defaultValue: '숙소 등록' })}
-        </Link>
-      }
-    >
+    <SellerLayout title={t('seller.stays.title', { defaultValue: '숙소' })}>
       <div className="mx-auto max-w-5xl space-y-6">
         <DashboardPageHeader
           title={t('seller.stays.title', { defaultValue: '숙소 공구' })}
-          subtitle={t('seller.stays.subtitle', { defaultValue: '펜션·호텔·모텔·게스트하우스 — 객실 + 날짜 기반 예약' })}
+          subtitle={t('seller.stays.subtitle', { defaultValue: '객실과 날짜별 예약을 관리해요' })}
           icon={<Building2 className="h-5 w-5" />}
+          /* 2026-12-23: 숙소가 하나라도 있으면 더 등록할 길이 없었다(머리줄 자리가 사라졌다). */
+          actions={stays.length > 0 ? (
+            <Link to="/seller/meal-voucher/new?category=stay_voucher" className="ur-btn ur-btn-md ur-btn-primary flex items-center gap-1" data-testid="stay-add">
+              <Plus className="h-4 w-4" />{t('seller.stays.create', { defaultValue: '숙소 등록' })}
+            </Link>
+          ) : undefined}
         />
 
         {loading ? (

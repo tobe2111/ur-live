@@ -37,6 +37,7 @@ export default function SellerProductsPage() {
   const [showBulkUpload, setShowBulkUpload] = useState(false)
   // 🔗 2026-07-02 (대표 #2 — 온라인 상품 판매 ↔ 이용권 철저 분리): '내 상품' 안에서 종류 구분.
   // 🎟️ 2026-12-21 — 고르기 전엔 **가진 쪽**을 보여 준다. 이용권만 있는 매장이 '등록된 상품이 없습니다' 부터 보던 것을 고쳤다(미리보기 실측).
+  const { data: hasMall = false } = useApiQuery<boolean>(['seller', 'gb-mall'], '/api/seller/gb/mall', { select: (r: any) => !!r?.linked })
   const [myKind, setMyKind] = useState<'product' | 'voucher' | null>(null)
   // 🛡️ 2026-06-03 Tier2(대시보드): 수동 Promise.allSettled → useApiQuery 2개(transform 은 select 에서).
   const productsQ = useApiQuery<Product[]>(['seller', 'products-mine'], '/api/seller/products', {
@@ -149,7 +150,8 @@ export default function SellerProductsPage() {
               }
               overflow={[
                 /* ⚡ 3분 등록 진입점 — 이 링크가 없으면 `/seller/products/quick` 은 아무도 못 찾는 죽은 페이지다. */
-                { label: '빠른 공구', onClick: () => navigate('/seller/products/quick'), icon: <Zap className="h-4 w-4" /> },
+                //   🏪 2026-12-23 공구 전용 가게(몰)가 연결된 매장에만 — 아닌 매장은 눌러도 "가게가 연결되지 않았어요" 로 끝났다.
+                ...(hasMall ? [{ label: '빠른 공구', onClick: () => navigate('/seller/products/quick'), icon: <Zap className="h-4 w-4" /> }] : []),
                 { label: t('seller.bulkUpload'), onClick: () => setShowBulkUpload(true), icon: <Upload className="h-4 w-4" /> },
                 { label: t('seller.bulkTemplateDownload'), onClick: downloadSellerTemplate, icon: <Download className="h-4 w-4" /> },
               ]}

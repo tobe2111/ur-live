@@ -30,7 +30,7 @@ const GROUP_A = ['/terms', '/terms/seller', '/terms/group-buy', '/terms/influenc
 /** B. 사장님·파트너 유입 — `/partners`·`/about`·`/creators` 와 같은 클래스. */
 const GROUP_B = ['/partnership', '/store/new', '/store/find', '/host', '/host/new', '/my-store', '/influencer', '/influencer/rankings']
 /** C. 소비자 탐색 — 대표가 설명을 듣고도 포함을 택했다. */
-const GROUP_C = ['/experience', '/new-openings', '/gb-market', '/area-report', '/area-report/강남구', '/interest-list', '/following', '/community-group-buy/new', '/referral']
+const GROUP_C = ['/experience', '/new-openings', '/gb-market', '/area-report', '/area-report/강남구', '/interest-list', '/community-group-buy/new', '/referral']
 
 describe('① 승인된 3묶음이 전부 PC 풀너비', () => {
   it.each([...GROUP_A, ...GROUP_B, ...GROUP_C].map(p => [p]))('%s', (path) => {
@@ -75,7 +75,7 @@ describe('③ 풀너비로 풀었을 때 깨지던 곳', () => {
 describe('④ 배선 — 판정은 SSOT 한 곳', () => {
   it('세 묶음이 pc-fullbleed 목록에 있다', () => {
     const s = visible('src/shared/pc-fullbleed.ts')
-    for (const p of ['/faq', '/gdpr', '/partnership', '/my-store', '/gb-market', '/following']) {
+    for (const p of ['/faq', '/gdpr', '/partnership', '/my-store', '/gb-market']) {
       expect(s).toContain(`'${p}'`)
     }
     expect(s).toMatch(/FULLBLEED_PC_PREFIXES[\s\S]{0,400}?'\/terms\/'/)

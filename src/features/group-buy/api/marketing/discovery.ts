@@ -16,6 +16,7 @@ import { ensureInfluencerProfileTable, parseChannels, maxFollowers, parseJsonLis
 import { intParam } from '@/shared/pagination'
 import { ALL_VOUCHER_CATEGORY_KEYS } from '@/shared/constants/voucher-categories'
 import { findActiveDealPctsBySeller } from '@/worker/utils/influencer-deal'
+import { demoSlugSql } from '@/shared/constants/demo-products'
 
 type MarketingVars = {
   user?: { id: string | number; email?: string }
@@ -142,15 +143,17 @@ export function registerDiscoveryRoutes(sellerApp: MarketingApp, discoverApp: Ma
     const validCats = [...ALL_VOUCHER_CATEGORY_KEYS]
     const placeholders = cat === 'all' ? validCats.map(() => '?').join(',') : '?'
     const params = cat === 'all' ? validCats : [cat]
+    // 🏪 2026-12-23 — **요청을 받을 사장님이 있는 것만**. 종전엔 예시 이용권(주인 없음)이 150개 가까이 섞여, 누르면
+    //   "판매 중인 이용권이 아니에요" 로 끝났다(실제로 요청할 수 있는 것은 4개뿐이었다).
     const { results } = await DB.prepare(
       `SELECT p.id, p.name, p.price, p.original_price, p.image_url, p.category,
               p.group_buy_target, p.group_buy_current, p.group_buy_deadline, p.group_buy_status,
               p.restaurant_name, p.seller_id, COALESCE(p.referral_disabled, 0) AS referral_disabled,
               s.name AS seller_name, COALESCE(s.marketing_enabled, 1) AS marketing_enabled
        FROM products p
-       LEFT JOIN sellers s ON s.id = p.seller_id
+       JOIN sellers s ON s.id = p.seller_id AND s.status = 'approved'
        WHERE p.category IN (${placeholders}) AND p.is_active = 1
-         AND p.group_buy_status = 'active'
+         AND p.group_buy_status = 'active' AND NOT (${demoSlugSql('p')})
        ORDER BY p.created_at DESC LIMIT 100`
     ).bind(...params).all().catch(() => ({ results: [] as any[] }))
     // 인플 referral 가능한 것만 (marketing_enabled = 1, referral_disabled = 0)

@@ -80,7 +80,6 @@ export default function SellerInfluencersPage() {
       <SEO title="소개 파트너 찾기 - 유어딜 셀러" description="소개 파트너 찾기" noindex />
       <div className="mx-auto max-w-5xl space-y-3">
         <div className="rounded-xl bg-white border border-rule px-4 py-3">
-          <p className="text-[11px] font-bold text-brand">소개 파트너</p>
           <p className="text-sm font-extrabold text-gray-900">내 이용권을 소개해 줄 사람을 찾아 제안해 보세요</p>
           <p className="text-[11px] text-gray-600 mt-0.5">제안을 접수하면 유어딜이 확인하고 그분께 직접 전해 드려요{contactFee > 0 ? ` · 발송 1명당 ${formatNumber(contactFee)}원` : ''}</p>
         </div>
@@ -88,8 +87,8 @@ export default function SellerInfluencersPage() {
         {/* 📣 보낸 제안 현황 (없으면 미렌더) */}
         <SentOutreachList refreshKey={outreachRefresh} />
 
-        {/* 필터 */}
-        <div className="flex flex-wrap items-center gap-2">
+        {/* 필터 — 볼 수 없는 계정에는 고를 것도 보이지 않는다 */}
+        {!blocked && <div className="flex flex-wrap items-center gap-2">
           <Select value={cat} onChange={e => setCat(e.target.value)}
             className="px-2.5 py-1.5 rounded-lg border border-gray-200 text-xs text-gray-700 bg-white">
             <option value="">전체 카테고리</option>
@@ -105,7 +104,7 @@ export default function SellerInfluencersPage() {
             <option value="posts">게시물순</option><option value="comments">댓글순</option><option value="score">추천순</option>
           </Select>
           <span className="text-[11px] text-gray-400 ml-auto">{formatNumber(total)}명</span>
-        </div>
+        </div>}
 
         {/* 리스트 (참고 UI: 프로필 · 팔로워 · 게시물 · 평균 조회 · 평균 댓글) */}
         <div className="rounded-[var(--dash-radius,16px)] bg-white border border-gray-200 overflow-hidden">
@@ -116,10 +115,7 @@ export default function SellerInfluencersPage() {
             <div className="p-8 text-center">
               <p className="text-sm font-bold text-gray-900">{blocked.error}</p>
               {blocked.code === 'ADS_DB_AGENCY_BLOCKED' && (
-                <p className="mt-2 text-xs text-gray-500 leading-relaxed">
-                  등록 유형이 <b>중개(관리 대행)</b>로 되어 있습니다.<br />
-                  매장 사장님 본인 계정이라면 <b>매장 관리</b>에서 등록 유형을 <b>직접</b>으로 바꿔주세요.
-                </p>
+                <p className="mt-2 text-[13px] text-gray-500">사장님 본인이라면 매장 관리에서 등록 유형을 <b>직접</b>으로 바꿔 주세요.</p>
               )}
               {blocked.code === 'ADS_DB_QUOTA_EXCEEDED' && (
                 <p className="mt-2 text-xs text-gray-500">이미 담아 둔 후보로 제안은 계속 보내실 수 있어요.</p>

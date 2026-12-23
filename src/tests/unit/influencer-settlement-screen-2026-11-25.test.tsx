@@ -18,6 +18,7 @@ import { HelmetProvider } from 'react-helmet-async'
 const get = vi.fn()
 vi.mock('@/lib/api', () => ({ default: { get: (...a: unknown[]) => get(...a), put: vi.fn(), post: vi.fn() } }))
 vi.mock('@/pages/influencer-settlement/DealsAndCodesSection', () => ({ default: () => null }))
+vi.mock('@/pages/influencer-settlement/MyLinkSales', () => ({ default: () => null }))
 vi.mock('@/pages/influencer-settlement/PublicProfileSheet', () => ({ default: () => null }))
 vi.mock('@/pages/user-profile/seller-section/Sheet', () => ({
   default: ({ title, children, footer }: { title: string; children: unknown; footer?: unknown }) => <div role="dialog" aria-label={title}>{children as never}{footer as never}</div>,
