@@ -24,8 +24,8 @@ export default function CardPreview({ form }: { form: VoucherForm }) {
     : 0
 
   return (
-    <div className="rounded-xl bg-gray-50 border border-gray-200 p-4">
-      <p className="text-[11px] font-bold text-gray-500 mb-3">
+    <div className="border-t border-rule pt-6">
+      <p className="mb-3 text-[13px] text-gray-500">
         {t('seller.mealVoucher.previewTitle', { defaultValue: '소비자 화면 미리보기' })}
       </p>
       <div className="max-w-[280px] mx-auto rounded-[var(--dash-radius,16px)] overflow-hidden bg-white border border-gray-200">

@@ -5,8 +5,6 @@
  */
 import { useTranslation } from '@/lib/i18n-lite'
 import UnusableDatesField from './UnusableDatesField'
-import { Users } from 'lucide-react'
-import CardPreview from './CardPreview'
 import type { VoucherForm } from './voucher-form'
 import { DateInput } from '@/components/ui/date-input'
 
@@ -21,12 +19,7 @@ export default function SaleSettingsStep({ form, update }: Props) {
 
   return (
     <div className="space-y-4">
-      <div className="bg-white rounded-xl border border-gray-200 p-6">
-        <div className="flex items-center gap-2 mb-4">
-          <Users className="w-5 h-5 text-gray-700" />
-          <h2 className="text-base font-bold text-gray-900">{t('seller.mealVoucher.groupBuySettings')}</h2>
-        </div>
-
+      <div>
         <div className="space-y-4">
           <div className="grid grid-cols-2 gap-4">
             <div>
@@ -47,16 +40,15 @@ export default function SaleSettingsStep({ form, update }: Props) {
                 type="number"
                 value={form.max_per_person || ''}
                 onChange={e => update('max_per_person', Math.max(0, Math.min(99, Number(e.target.value) || 0)))}
-                placeholder="0 = 무제한"
+                placeholder="제한 없음"
                 min={0}
                 max={99}
                 className="w-full px-3 py-2.5 border border-gray-300 rounded-lg text-sm text-gray-900 focus:border-brand focus:outline-none"
               />
-              <p className="text-[11px] text-gray-400 mt-1">0 = 제한 없음, 최대 99</p>
             </div>
           </div>
 
-          <div className="grid grid-cols-2 gap-4">
+          <div>
             {/* 🗓️ 2026-09-04 (대표 "마감 개념은 없어"): '판매 마감' 입력 제거.
                 남겨 두면 "이 시각까지 판매돼요" 가 지켜지지 않는 약속이 된다(마감은 이제 아무것도 안 막는다). */}
             <div>
@@ -104,9 +96,6 @@ export default function SaleSettingsStep({ form, update }: Props) {
           {/* ✂️ 2026-12-21 '고급 설정' 접힘 제거 — 펼쳐도 낡은 '공구가는 단일 가격' 안내 한 장뿐이었다(외부 예약 링크는 2026-11-03 예약 방식으로 이사). */}
         </div>
       </div>
-
-      {/* 최종 미리보기 — 소비자 카드 그대로 */}
-      <CardPreview form={form} />
     </div>
   )
 }

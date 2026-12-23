@@ -1,5 +1,4 @@
 import { useState } from 'react'
-import { Camera } from 'lucide-react'
 import { useTranslation } from '@/lib/i18n-lite'
 import { toast } from '@/hooks/useToast'
 import PhotoGalleryEditor, { PHOTO_MAX } from '@/components/seller/PhotoGalleryEditor'
@@ -60,12 +59,9 @@ export default function VoucherPhotoSection({ form, update, suggestedImages, loa
   }
 
   return (
-    <div className="bg-white rounded-xl border border-gray-200 p-6">
-      <div className="flex items-center gap-2 mb-1">
-        <Camera className="h-4 w-4 text-gray-500" />
-        <h2 className="text-base font-bold text-gray-900">{t('seller.mealVoucher.mainImage')}</h2>
-      </div>
-      <p className="text-[11px] text-gray-500 mb-3">
+    <div className="border-t border-rule pt-6">
+      <h2 className="mb-1 text-[16px] font-semibold text-gray-900">{t('seller.mealVoucher.mainImage')}</h2>
+      <p className="text-[13px] text-gray-500 mb-3">
         {t('seller.mealVoucher.photoLead', { defaultValue: '매장 사진을 가져오거나, 직접 찍은 사진을 올려 주세요. 첫 장이 대표 사진이에요.' })}
       </p>
 

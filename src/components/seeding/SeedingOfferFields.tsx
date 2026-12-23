@@ -17,13 +17,11 @@ export default function SeedingOfferFields({ value, onChange }: { value: Seeding
     if (next.length) set('platforms', next)
   }
   return (
-    <section className="rounded-2xl p-5">
+    <section className="border-t border-rule py-5">
       <label className="flex items-start justify-between gap-3">
         <span>
-          <span className="block text-[15px] font-bold text-ink">인플루언서 무상 체험 제공</span>
-          <span className="mt-1 block text-[13px] text-ink-soft">
-            조건에 맞는 인플루언서가 신청하면 승인할 수 있어요. 방문 후 게시물을 올리는 조건이에요.
-          </span>
+          <span className="block text-[15px] font-bold text-ink">무상 체험 받기</span>
+          <span className="mt-1 block text-[13px] text-ink-soft">와서 써 보고 후기를 올려 줄 사람을 받아요</span>
         </span>
         <input type="checkbox" className="mt-1 h-5 w-5 accent-brand" checked={value.enabled}
           onChange={(e) => set('enabled', e.target.checked)} aria-label="무상 체험 제공" />
