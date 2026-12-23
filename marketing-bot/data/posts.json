@@ -1848,5 +1848,26 @@
     "slot_kst": "19:30",
     "link": "https://urdeal.kr/creators/apply?utm_source=threads&utm_medium=social&utm_campaign=creator-recruit&utm_content=th-20261222",
     "text": "동네 맛집 소개 링크, 어디에 모아둘지 막막할 때 있죠. 카카오 로그인 1분이면 내 유어샵이 자동으로 만들어져요. 시작 비용은 0원. 시작은 프로필 링크에서 하시면 돼요."
+  },
+  {
+    "platform": "threads",
+    "id": "18002733936045137",
+    "reply_id": "18120409562124971",
+    "topic_tag": "식당창업",
+    "hook": "compare",
+    "len": "1",
+    "tformat": "operator",
+    "cta": "merchant:signup",
+    "topic": "대행사에 맡기는 길: 대행사가 등록·운영 대행, 수수료 5%, 대행사는 정산 계좌·사업자 정보 접근 불가, 권한은 언제든 회수",
+    "media": "text",
+    "content_id": "th",
+    "track": "merchant",
+    "series": "myth-fact",
+    "promo": false,
+    "posted_at": "2026-12-23T04:00:40.855Z",
+    "date_kst": "2026-12-23",
+    "slot_kst": "12:30",
+    "link": "https://urdeal.kr/store/new?utm_source=threads&utm_medium=social&utm_campaign=merchant-recruit&utm_content=th-20261223",
+    "text": "대행사에 맡기면 등록과 운영은 대행사가 맡고, 수수료는 5%예요. 정산 계좌와 사업자 정보는 대행사가 볼 수 없게 막아뒀고요. 권한은 언제든 회수할 수 있어요."
   }
 ]

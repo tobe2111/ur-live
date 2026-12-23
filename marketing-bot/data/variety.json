@@ -1047,5 +1047,20 @@
     "topic_tag": "블로그체험단",
     "tformat": "scene",
     "cta": "creator:try"
+  },
+  {
+    "id": "18002733936045137",
+    "platform": "threads",
+    "track": "merchant",
+    "topic": "대행사에 맡기는 길: 대행사가 등록·운영 대행, 수수료 5%, 대행사는 정산 계좌·사업자 정보 접근 불가, 권한은 언제든 회수",
+    "hook": "compare",
+    "series": "myth-fact",
+    "date_kst": "2026-12-23",
+    "len": "1",
+    "slot": "12:30",
+    "media": "text",
+    "topic_tag": "식당창업",
+    "tformat": "operator",
+    "cta": "merchant:signup"
   }
 ]
