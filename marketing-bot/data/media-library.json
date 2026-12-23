@@ -871,9 +871,9 @@
     "audio:happy ukulele": "2026-12-22T17:39:08.017Z",
     "shop owner smartphone": "2026-12-22T17:39:08.017Z",
     "hair salon interior": "2026-12-22T17:39:08.017Z",
-    "audio:lofi chill": "2026-12-17T16:49:50.812Z",
-    "food photography smartphone": "2026-12-16T16:03:43.356Z",
-    "woman filming video phone": "2026-12-16T16:03:43.356Z",
+    "audio:lofi chill": "2026-12-23T17:33:22.380Z",
+    "food photography smartphone": "2026-12-23T17:33:22.380Z",
+    "woman filming video phone": "2026-12-23T17:33:22.380Z",
     "audio:cafe jazz": "2026-12-18T16:27:27.880Z",
     "vlogger cafe": "2026-12-17T16:49:50.812Z",
     "korean food table": "2026-12-17T16:49:50.812Z",
@@ -884,7 +884,7 @@
     "seoul street night": "2026-12-19T15:33:42.758Z",
     "qr code payment phone": "2026-12-19T15:33:42.758Z"
   },
-  "updated_at": "2026-12-22T17:39:08.017Z",
+  "updated_at": "2026-12-23T17:33:22.380Z",
   "rejected": [
     "pixabay-img-5753302",
     "pixabay-img-4807317",
@@ -1019,6 +1019,8 @@
     "pixabay-vid-21723",
     "pixabay-vid-159627",
     "pixabay-vid-1489",
-    "pixabay-vid-58444"
+    "pixabay-vid-58444",
+    "pixabay-vid-63241",
+    "pixabay-vid-222279"
   ]
 }
