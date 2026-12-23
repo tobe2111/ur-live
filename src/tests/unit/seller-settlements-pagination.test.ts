@@ -108,7 +108,7 @@ describe('GET /settlements — authentication', () => {
     expect(res.status).toBe(401);
   });
 
-  it('invalid JWT token → 500 (hono/jwt verify throws)', async () => {
+  it('invalid JWT token → 401 TOKEN_EXPIRED', async () => {
     const db = makeDB();
     const app = buildApp(db);
     const res = await app.request(
@@ -116,11 +116,11 @@ describe('GET /settlements — authentication', () => {
       { headers: { Authorization: 'Bearer not-a-valid-jwt' } },
       { DB: db, JWT_SECRET },
     );
-    // The route catches verify() exceptions and returns 500 with error message
-    expect(res.status).toBe(500);
+    // 2026-12-23: 종전 500 은 결함이었다 — 앱은 401 일 때만 다시 로그인한다(safeError 가 로그인 토큰 오류를 401 로 답한다)
+    expect(res.status).toBe(401);
   });
 
-  it('JWT with wrong secret → 500', async () => {
+  it('JWT with wrong secret → 401', async () => {
     const db = makeDB();
     const app = buildApp(db);
     // Sign with a different secret
@@ -134,7 +134,7 @@ describe('GET /settlements — authentication', () => {
       { headers: { Authorization: `Bearer ${wrongToken}` } },
       { DB: db, JWT_SECRET },
     );
-    expect(res.status).toBe(500);
+    expect(res.status).toBe(401);
   });
 
   it('JWT without seller_id → 403', async () => {
