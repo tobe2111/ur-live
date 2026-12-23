@@ -8,6 +8,7 @@ import api from '@/lib/api'
 import { formatKSTShort } from '@/utils/date'
 import { alertDialog } from '@/components/ui/confirm-dialog'
 import AdminLayout from '@/components/AdminLayout'
+import { copyText } from '@/lib/copy-text'
 
 interface OutreachRow {
   id: number; seller_id: number; seller_name: string | null; product_id: number | null; product_name: string | null
@@ -62,7 +63,7 @@ function AdminInfluencerOutreachPageBody() {
   const copyAll = () => {
     const lines = targets.filter((t) => t.accept_url).map((t) =>
       `${t.name || t.handle} <${t.email || '이메일 없음'}> — 수락링크: ${t.accept_url}`)
-    navigator.clipboard?.writeText(lines.join('\n')).catch(() => {})
+    copyText(lines.join('\n')).catch(() => {})
   }
 
   return (
@@ -135,7 +136,7 @@ function AdminInfluencerOutreachPageBody() {
                             <td className="py-1.5 pr-2 text-gray-700">{(t.subscriber_count || 0).toLocaleString()}</td>
                             <td className="py-1.5 pr-2">
                               {t.accept_url ? (
-                                <button className="text-brand-text underline" onClick={() => navigator.clipboard?.writeText(t.accept_url!).catch(() => {})}>복사</button>
+                                <button className="text-brand-text underline" onClick={() => copyText(t.accept_url!).catch(() => {})}>복사</button>
                               ) : '—'}
                             </td>
                             <td className="py-1.5">{t.invite_status === 'accepted' ? <span className="text-tone-ok font-semibold">수락됨</span> : '대기'}</td>

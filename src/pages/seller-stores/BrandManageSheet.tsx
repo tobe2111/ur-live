@@ -8,6 +8,7 @@ import { useCallback, useEffect, useState } from 'react'
 import api from '@/lib/api'
 import { Check, Copy, Loader2, X } from 'lucide-react'
 import { toast } from '@/hooks/useToast'
+import { copyText } from '@/lib/copy-text'
 
 interface Brand { id: number; slug: string; name: string; seller_ids: number[] }
 interface StoreLite { seller_id: number; name: string }
@@ -58,7 +59,7 @@ export default function BrandManageSheet({ stores, onClose }: { stores: StoreLit
 
   async function copyLink() {
     if (!brand) return
-    try { await navigator.clipboard.writeText(`https://urdeal.kr/brand/${brand.slug}`); toast.success('브랜드 링크를 복사했어요') }
+    try { await copyText(`https://urdeal.kr/brand/${brand.slug}`); toast.success('브랜드 링크를 복사했어요') }
     catch { toast.error('복사하지 못했어요') }
   }
 

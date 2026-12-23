@@ -12,6 +12,7 @@ import ScannableQr from '@/components/voucher/ScannableQr'
 import { toast } from '@/hooks/useToast'
 import { getSellerToken } from '@/lib/seller-auth'
 import { confirmDialog } from '@/components/ui/confirm-dialog'
+import { copyText } from '@/lib/copy-text'
 
 
 interface Device { id: number; name: string; created_at: string; last_used_at: string | null; revoked_at: string | null }
@@ -81,7 +82,7 @@ export default function ScanDeviceManager() {
               (`ScannableQr` SSOT). 종전 132px 는 직원 폰이 찍기엔 작았다. */}
           <ScannableQr value={issued.link} />
           <button
-            onClick={() => { navigator.clipboard?.writeText(issued.link).then(() => toast.success(t('common.copied', { defaultValue: '복사되었습니다' }))) }}
+            onClick={() => { copyText(issued.link).then(() => toast.success(t('common.copied', { defaultValue: '복사되었습니다' })), () => toast.error(t('common.copyFailed', { defaultValue: '복사하지 못했어요' }))) }}
             className="flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-white border border-gray-200 text-[12px] font-bold text-gray-900">
             <Copy className="w-3.5 h-3.5" /> {t('seller.scanDevices.copyLink', { defaultValue: '링크 복사 (카톡으로 보내기)' })}
           </button>

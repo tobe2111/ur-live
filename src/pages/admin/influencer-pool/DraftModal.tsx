@@ -1,5 +1,6 @@
 import { X } from 'lucide-react'
 import { toast } from '@/hooks/useToast'
+import { copyText } from '@/lib/copy-text'
 
 /**
  * ✍ 개인화 제안 초안 뷰어 — 인플루언서 풀 행의 초안(이메일 제목/본문 + DM 버전) 검토·복사·발송 진입.
@@ -16,7 +17,7 @@ interface Props {
 }
 
 function copy(text: string, label: string) {
-  navigator.clipboard?.writeText(text).then(() => toast.success(`${label} 복사됨`)).catch(() => toast.error('복사 실패'))
+  copyText(text).then(() => toast.success(`${label} 복사됨`)).catch(() => toast.error('복사 실패'))
 }
 
 export default function DraftModal({ name, email, draft, onClose, onOpenMail }: Props) {

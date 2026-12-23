@@ -10,12 +10,13 @@
  */
 import { useState } from 'react'
 import { toast } from '@/hooks/useToast'
+import { copyText } from '@/lib/copy-text'
 
 export default function BrokerHandoffPanel({ code, onDone }: { code: string; onDone: () => void }) {
   const link = `${typeof window !== 'undefined' ? window.location.origin : 'https://urdeal.kr'}/store/find?code=${encodeURIComponent(code)}`
   const [copied, setCopied] = useState(false)
   async function copy() {
-    try { await navigator.clipboard.writeText(link); setCopied(true); toast.success('링크를 복사했어요') }
+    try { await copyText(link); setCopied(true); toast.success('링크를 복사했어요') }
     catch { toast.error('복사가 막혔어요 — 아래 링크를 길게 눌러 복사해 주세요') }
   }
   return (

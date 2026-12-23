@@ -10,6 +10,7 @@ import { useAgencyPayoutOn } from '@/hooks/useAgencyPayoutOn'
 import SalesCalendar, { MonthStepper, RunningTotal } from './SalesCalendar'
 import { Guests, QuietHours, WhatSold, WhoSold, useWhoSold } from './SalesParts'
 import StoresSales, { type StoreRow } from './StoresSales'
+import { copyText } from '@/lib/copy-text'
 
 /**
  * 📅 매출 — 매출을 보는 화면은 **여기 하나**다 (2026-12-23 대표 *"매출 분석이랑 운영 요약도 합쳐줘. 더 개선해줘"*).
@@ -96,7 +97,7 @@ function FirstSale({ today, hasVoucher, onNew }: { today: string; hasVoucher: bo
   const month = today.slice(0, 7)
   async function copy() {
     const id = localStorage.getItem('seller_id')
-    try { await navigator.clipboard.writeText(`${window.location.origin}/s/${id}`); toast.success('가게 링크를 복사했어요') } catch { toast.error('복사하지 못했어요') }
+    try { await copyText(`${window.location.origin}/s/${id}`); toast.success('가게 링크를 복사했어요') } catch { toast.error('복사하지 못했어요') }
   }
   return (
     <div data-testid="my-analytics-empty">

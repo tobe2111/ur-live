@@ -24,6 +24,7 @@ import { isAgencySeatToken } from '@/shared/agency-seat-token'
 import StaySaleFields from '../seller-meal-voucher/StaySaleFields'
 import StayDetailsFields, { type StayDetailsValue } from './StayDetailsFields'
 import { isStaySaleMode, resolveStaySale, type StaySaleMode } from '@/shared/stay-sale-mode'
+import { copyText } from '@/lib/copy-text'
 
 export interface StayRoom {
   id: number
@@ -413,7 +414,7 @@ function ShareLinkButton({ productId }: { productId: number }) {
         { headers: token ? { Authorization: `Bearer ${token}` } : undefined })
       const url = r.data?.data?.url
       if (!url) { toast.error('링크 생성 실패'); return }
-      await navigator.clipboard.writeText(url)
+      await copyText(url)
       toast.success('소개 링크를 복사했어요. 소개해 줄 분에게 공유하세요')
     } catch {
       toast.error('링크 복사 실패')

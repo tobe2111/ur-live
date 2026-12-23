@@ -20,6 +20,7 @@ import { toast } from '@/hooks/useToast'
 import { confirmDialog, promptDialog } from '@/components/ui/confirm-dialog'
 import { formatKSTDate } from '@/utils/date'
 import { prepareImageForUpload, UploadTooLargeError } from '@/lib/prepare-upload'
+import { copyText } from '@/lib/copy-text'
 
 interface Prospect {
   id: number
@@ -118,7 +119,7 @@ export default function SellerProspectsPage() {
       if (!r.data?.success || !path) { toast.error(r.data?.error || '링크를 만들지 못했어요'); return }
       const url = `${window.location.origin}${path}`
       try {
-        await navigator.clipboard.writeText(url)
+        await copyText(url)
         toast.success('가입 링크를 복사했어요. 사장님께 보내 주세요')
       } catch {
         (await promptDialog({ message: '아래 링크를 복사해 사장님께 전달하세요', prompt: { defaultValue: url } }))

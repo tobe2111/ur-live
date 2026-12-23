@@ -4,6 +4,8 @@ import api from '@/lib/api'
 import SEO from '@/components/SEO'
 import { getSignupCampaign, CAMPAIGN_PLATFORMS, CAMPAIGN_CATEGORIES } from '@/shared/campaign-signup'
 import { Select } from '@/components/ui/select'
+import { copyText } from '@/lib/copy-text'
+import { toast } from '@/hooks/useToast'
 
 /**
  * 📣 캠페인 인플루언서 모집 신청 (/campaign/:code — 예: /campaign/bangbae).
@@ -57,7 +59,7 @@ export default function CampaignApplyPage() {
 
   async function copyRefLink() {
     if (!refLink) return
-    try { await navigator.clipboard.writeText(refLink); setCopied(true); setTimeout(() => setCopied(false), 2000) } catch { /* 클립보드 미지원 */ }
+    try { await copyText(refLink); setCopied(true); setTimeout(() => setCopied(false), 2000) } catch { toast.error('복사하지 못했어요') }
   }
 
   if (!campaign) {

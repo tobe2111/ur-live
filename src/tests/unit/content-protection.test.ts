@@ -179,7 +179,7 @@ describe('사진 저장 억제 — JS 와 CSS 는 한 쌍이다', () => {
     const qr = code(read('src/pages/my-vouchers/QRModal.tsx'))
     expect(qr).toMatch(/<CopyTextButton text=\{voucher\.restaurant_address\}/)
     expect(qr).toMatch(/<CopyTextButton text=\{voucher\.restaurant_phone\}/)
-    const { copyTextToClipboard } = await import('@/components/ui/copy-text-button')
+    const { copyTextToClipboard } = await import('@/lib/copy-text')
     expect(await copyTextToClipboard('')).toBe(false)
     const wrote: string[] = []
     const prev = Object.getOwnPropertyDescriptor(globalThis, 'navigator')

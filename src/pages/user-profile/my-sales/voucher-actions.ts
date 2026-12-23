@@ -2,6 +2,7 @@ import api from '@/lib/api'
 import { toast } from '@/hooks/useToast'
 import { confirmDialog } from '@/components/ui/confirm-dialog'
 import type { HomeVoucher } from '@/pages/seller-page/useSellerHome'
+import { copyText } from '@/lib/copy-text'
 
 /**
  * 🎟️ 마이 이용권 시트의 동작 — 서버 계약은 셀러 이용권 화면(`seller-group-buy/VoucherRow`)과 **같은 호출**이다.
@@ -41,6 +42,5 @@ export async function resendStoreLink(v: Pick<HomeVoucher, 'id'>): Promise<boole
 
 export function copyStoreLink(v: Pick<HomeVoucher, 'id' | 'store_owner_token'>) {
   const url = `${window.location.origin}/store/stats/${v.id}${v.store_owner_token ? `?t=${v.store_owner_token}` : ''}`
-  void navigator.clipboard?.writeText(url)
-  toast.success('사장님 링크를 복사했어요')
+  copyText(url).then(() => toast.success('사장님 링크를 복사했어요'), () => toast.error('복사하지 못했어요'))
 }

@@ -39,6 +39,7 @@ export default function CheckoutAddressSection({
   const { t } = useTranslation()
 
   const [addresses, setAddresses] = useState<ShippingAddress[]>([])
+  const [noneSaved, setNoneSaved] = useState(false) // 불러왔는데 0곳일 때만 — 못 불러왔으면 목록을 연다
   const [showAddressModal, setShowAddressModal] = useState(false)
   const [showNewAddressForm, setShowNewAddressForm] = useState(false)
   const [newAddress, setNewAddress] = useState({
@@ -57,6 +58,7 @@ export default function CheckoutAddressSection({
         if (r.data.success) {
           const list: ShippingAddress[] = r.data.data
           setAddresses(list)
+          setNoneSaved(list.length === 0)
           onAddressesLoaded?.(list)
           if (!selectedAddress) {
             const def = list.find(a => a.is_default === 1)
@@ -96,6 +98,7 @@ export default function CheckoutAddressSection({
       if (response.data.success) {
         const savedAddress: ShippingAddress = { ...newAddress, id: response.data.data.id }
         setAddresses(prev => [...prev, savedAddress])
+        setNoneSaved(false)
         onAddressSelected(savedAddress)
         setShowNewAddressForm(false)
         setShowAddressModal(false)
@@ -111,7 +114,8 @@ export default function CheckoutAddressSection({
     <>
       <ShippingSection
         selectedAddress={selectedAddress}
-        onOpenAddressModal={() => setShowAddressModal(true)}
+        hasSaved={!noneSaved}
+        onOpenAddressModal={() => (noneSaved ? setShowNewAddressForm(true) : setShowAddressModal(true))}
       />
 
       <AddressListModal

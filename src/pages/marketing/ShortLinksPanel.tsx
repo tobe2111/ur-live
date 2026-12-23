@@ -4,6 +4,7 @@ import { toast } from '@/hooks/useToast'
 import { formatNumber } from '@/utils/format'
 import { confirmDialog } from '@/components/ui/confirm-dialog'
 import PanelError from './PanelError'
+import { copyText } from '@/lib/copy-text'
 
 /**
  * 🆕 2026-07-12 유어애즈 — 무료 단축 링크(/l/{code}) 패널.
@@ -57,7 +58,7 @@ export default function ShortLinksPanel() {
   }
 
   async function copy(text: string) {
-    try { await navigator.clipboard.writeText(text); } catch { /* http/권한 — 무시 */ }
+    try { await copyText(text); } catch { /* http/권한 — 무시 */ }
   }
 
   async function toggleActive(l: LinkRow) {

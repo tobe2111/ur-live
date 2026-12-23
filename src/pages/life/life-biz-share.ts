@@ -5,6 +5,7 @@
  */
 import { toast } from '@/hooks/useToast'
 import { promptDialog } from '@/components/ui/confirm-dialog'
+import { copyText } from '@/lib/copy-text'
 
 export async function shareBizPage(id: number, name: string, extra?: { description?: string | null; imageUrl?: string | null }): Promise<void> {
   const url = `${window.location.origin}/life/biz/${id}`
@@ -21,6 +22,6 @@ export async function shareBizPage(id: number, name: string, extra?: { descripti
   } catch (e) {
     if ((e as { name?: string })?.name === 'AbortError') return
   }
-  try { await navigator.clipboard.writeText(url); toast.success('링크를 복사했어요') }
+  try { await copyText(url); toast.success('링크를 복사했어요') }
   catch { (await promptDialog({ message: '링크를 복사해 주세요', prompt: { defaultValue: url } })) }
 }

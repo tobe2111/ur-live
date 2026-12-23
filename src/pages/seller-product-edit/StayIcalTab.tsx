@@ -7,6 +7,7 @@ import { Select } from '@/components/ui/select'
 import { DashboardLoading } from '@/components/dashboard'
 import { formatKST } from '@/utils/date'
 import { useStayIcal, type IcalRoom } from './useStayIcal'
+import { copyText } from '@/lib/copy-text'
 
 const APPS = ['에어비앤비', '야놀자', '여기어때', '아고다', '부킹닷컴', '네이버', '기타']
 const auth = () => ({ headers: { Authorization: `Bearer ${localStorage.getItem('seller_token')}` } })
@@ -54,7 +55,7 @@ function RoomLink({ productId, room, showName, onChanged }: { productId: number;
   const [busy, setBusy] = useState(false)
 
   async function copy() {
-    try { await navigator.clipboard.writeText(room.export_url); toast.success('유어딜 달력 링크를 복사했어요') } catch { toast.error('복사하지 못했어요. 링크를 길게 눌러 복사해 주세요') }
+    try { await copyText(room.export_url); toast.success('유어딜 달력 링크를 복사했어요') } catch { toast.error('복사하지 못했어요. 링크를 길게 눌러 복사해 주세요') }
   }
   async function add() {
     setBusy(true)

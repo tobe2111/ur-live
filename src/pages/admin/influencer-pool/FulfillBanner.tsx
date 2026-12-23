@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { toast } from '@/hooks/useToast'
+import { copyText } from '@/lib/copy-text'
 
 /**
  * 🎯 서비스몰 주문 이행 컨텍스트 배너 (2026-07-27 대표 운영수칙 ①)
@@ -33,7 +34,7 @@ ${region ? `${region} 지역` : '지역'}에서 ${cat || '로컬'} 콘텐츠를 
           <b>주문 이행 중</b> — 의뢰 매장: <b>{store}</b>{region ? ` · ${region}` : ''}{cat ? ` · ${cat}` : ''}
           <div className="text-[11px] text-gray-700 mt-0.5">발송 명의 규칙: <b>유어애즈 명의 + "의뢰: {store}" 병기</b>(매장 사칭 금지) · 수신거부 문구 필수 — 아래 템플릿에 반영됨</div>
         </div>
-        <button onClick={() => { navigator.clipboard?.writeText(template).then(() => toast.success('협찬 제안 템플릿 복사됨 — 발송 모드에서 붙여넣고 {인플루언서명}만 바꿔 보내세요')) }}
+        <button onClick={() => { copyText(template).then(() => toast.success('협찬 제안 템플릿 복사됨 — 발송 모드에서 붙여넣고 {인플루언서명}만 바꿔 보내세요'), () => toast.error('복사하지 못했어요')) }}
           className="ur-btn ur-btn-sm ur-btn-primary shrink-0">제안 템플릿 복사</button>
       </div>
     </div>

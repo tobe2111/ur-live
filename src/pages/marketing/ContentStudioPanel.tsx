@@ -2,6 +2,7 @@ import { useState, useCallback } from 'react'
 import api from '@/lib/api'
 import { toast } from '@/hooks/useToast'
 import PanelError from './PanelError'
+import { copyText } from '@/lib/copy-text'
 
 /**
  * 🆕 2026-07-02 유어애즈 — AI 콘텐츠 스튜디오.
@@ -31,7 +32,7 @@ interface Gen { type: string; title: string | null; body: string; hashtags: stri
 interface Pack { summary: string; blog: { title: string; body: string } | null; instagram: { caption: string; hashtags: string[] } | null; tiktok: { hook: string; script: string; hashtags: string[] } | null; ad_copy: AdVariant[]; seo: { metaTitle: string; metaDescription: string; keywords: string[] } | null }
 interface LibItem { id: number; type: string; title: string | null; body: string; created_at: string }
 
-const copy = (text: string) => { navigator.clipboard?.writeText(text).then(() => toast.success('복사됨')).catch(() => toast.error('복사 실패')) }
+const copy = (text: string) => { copyText(text).then(() => toast.success('복사됨')).catch(() => toast.error('복사 실패')) }
 const errMsg = (e: unknown, fb: string) => {
   const r = (e as { response?: { data?: { error?: string }; status?: number } })?.response
   return r?.status === 503 ? 'AI 기능은 API 키 설정 후 사용할 수 있습니다' : (r?.data?.error || fb)

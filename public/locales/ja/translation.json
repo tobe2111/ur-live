@@ -5711,7 +5711,6 @@
       "change": "変更",
       "select": "選択",
       "pleaseSelect": "配送先を選択してください",
-      "requiredForPayment": "配送先を選択しないと決済できません。",
       "defaultBadge": "デフォルト"
     },
     "address": {

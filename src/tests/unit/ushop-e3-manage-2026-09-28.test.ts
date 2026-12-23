@@ -75,7 +75,7 @@ describe('e3 — 관리 화면 분리', () => {
   it('공유는 네이티브 시트 우선 · 없으면 링크 복사(자리는 하나)', () => {
     const src = codeOnly(read(PAGE))
     expect(src).toMatch(/nav\.share === 'function'/)
-    expect(src).toContain('clipboard.writeText')
+    expect(src).toContain('copyText(')
   })
 
   it('관리 화면은 소유권을 seller_token 으로 판정하지 않는다', () => {

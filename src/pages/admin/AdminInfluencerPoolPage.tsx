@@ -32,6 +32,7 @@ import PoolFilters from './influencer-pool/PoolFilters'
 import PoolStatCards from './influencer-pool/PoolStatCards'
 import { confirmDialog, promptDialog } from '@/components/ui/confirm-dialog'
 import { Select } from '@/components/ui/select'
+import { copyText } from '@/lib/copy-text'
 import AutoRunLog from './influencer-pool/AutoRunLog' // 🕒 '자동으로 도는가'를 한 표로 — 그 파일 헤더 참조
 /**
  * 🎯 2026-07-20 유어애즈 인플루언서 공용 풀 (/admin/influencer-pool).
@@ -74,8 +75,7 @@ const PLATFORM_LABEL: Record<string, string> = { youtube: '유튜브', naver_blo
 // 🏷️ 목록 필터 옵션. **서버가 분류하는 카테고리는 여기 다 있어야 한다** — 빠지면 그 축으로 수집된
 //   사람들을 화면에서 고를 수 없다(수집은 되는데 안 보이는 반쪽 상태). 유닛이 우선축 누락을 막는다.
 //   '공동구매' 는 2026-07-29 신설(대표 지시) — 이미 자기 팔로워에게 파는 층이라 유어샵 전환 1순위.
-//   '카페' 도 2026-07-29 추가 — 분류기는 만드는데 여기 없어서 **4,675명(풀의 12%)이 화면에서 안 보였다**
-//   (기존 유닛이 *우선 카테고리만* 검사해 놓친 자리 — 이제 분류기 전체 축을 검사한다).
+//   '카페' 도 2026-07-29 추가 — 분류기는 만드는데 여기 없어서 **4,675명(풀의 12%)이 화면에서 안 보였다** 이제 유닛이 분류기 전체 축을 검사한다.
 export const POOL_CATEGORIES = ['공동구매', '체험단', '마케팅대행사', '맛집', '카페', '외식창업', '숙소', '네일', '뷰티', '골프', '푸드', '패션', '여행', '육아', '운동', '반려동물', '리빙', 'IT/재테크', '취미', '자동']
 // 📊 매체별 엑셀 분리 다운로드 — 서버 EXPORT_PLATFORMS 화이트리스트와 같은 키(추가 시 양쪽 갱신).
 
@@ -258,7 +258,7 @@ export default function AdminInfluencerPoolPage() {
   function reachOut(l: Lead) {
     const plan = pickReach(l)
     if (!plan) { toast.error('열 수 있는 연락 채널이 없습니다 (이메일·인스타·URL 없음)'); return }
-    if (plan.channel !== 'email') navigator.clipboard?.writeText(plan.clipboard).then(() => toast.success('DM/쪽지 초안이 복사됐어요 — 붙여넣어 직접 보내세요')).catch(() => {})
+    if (plan.channel !== 'email') copyText(plan.clipboard).then(() => toast.success('DM/쪽지 초안이 복사됐어요 — 붙여넣어 직접 보내세요')).catch(() => {})
     window.open(plan.href, '_blank')
     setChannel(l, plan.channel) // 컨택 채널 기록 + 신규→컨택함 승격
   }
@@ -528,7 +528,7 @@ export default function AdminInfluencerPoolPage() {
                     </td>
                     <td className="px-3 py-2 text-xs">
                       {l.email
-                        ? <button onClick={() => { navigator.clipboard?.writeText(l.email!).then(() => toast.success('이메일 복사됨')) }} title="클릭 시 복사" className="text-brand-text hover:underline break-all text-left">{l.email}</button>
+                        ? <button onClick={() => { copyText(l.email!).then(() => toast.success('이메일 복사됨'), () => toast.error('복사하지 못했어요')) }} title="클릭 시 복사" className="text-brand-text hover:underline break-all text-left">{l.email}</button>
                         : <span className="text-gray-300">—</span>}
                     </td>
                     <td className="px-3 py-2 text-xs text-gray-600">

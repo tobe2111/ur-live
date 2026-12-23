@@ -49,6 +49,7 @@ import UShopQrCard from './curator-page/UShopQrCard'
 import ShopInquiryLinks from './curator-page/ShopInquiryLinks'
 import { priceDisplay } from '@/shared/price-display'
 import { ushopMetaDescription } from '@/shared/seo/ushop-description'
+import { copyText } from '@/lib/copy-text'
 
 // 🛡️ 2026-05-25 (C 옵션 URL 통합): linked seller 있으면 같은 페이지에서 SellerPublicPage 직접 render.
 //   redirect 없음 — URL 그대로 (/u/:handle 유지). lazy chunk — 일반 user 진입 시 chunk fetch 안 함.
@@ -258,7 +259,7 @@ export default function CuratorPage() {
       catch { /* 사용자가 취소했거나 미지원 — 복사로 폴백 */ }
     }
     try {
-      await navigator.clipboard.writeText(fullUrl)
+      await copyText(fullUrl)
       toast.success(t('curator.linkCopied', { defaultValue: '링크가 복사되었어요' }))
       return true // 🎬 2026-11-02 시안 6차 — 복사로 끝났으면 헤더의 공유 버튼이 잠깐 체크로 바뀐다
     } catch { return false }

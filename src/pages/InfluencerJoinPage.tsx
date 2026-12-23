@@ -14,6 +14,8 @@ import { Helmet } from 'react-helmet-async'
 import api from '@/lib/api'
 import BrandLoader from '@/components/brand/BrandLoader'
 import { isLoggedInSync } from '@/utils/auth'
+import { copyText } from '@/lib/copy-text'
+import { toast } from '@/hooks/useToast'
 
 interface Preview { code: string; seller_id: number; seller_name: string | null; address: string | null; commission_pct: number; requires_approval: boolean; label: string | null }
 interface Redeemed { deal_id?: number; status: 'active' | 'proposed'; seller_name: string | null; commission_pct: number; store_link: string; existed: boolean }
@@ -82,7 +84,7 @@ export default function InfluencerJoinPage() {
             <p className="text-[13px] text-gray-500 dark:text-gray-400">내 링크로 팔린 이용권을 손님이 쓰면 소개비가 쌓여요.</p>
             <div className="bg-wash rounded-xl p-3 text-[15px] text-gray-900 dark:text-white break-all">{done.store_link}</div>
             <button className="w-full py-3 rounded-xl bg-brand text-white font-medium"
-              onClick={() => { navigator.clipboard?.writeText(done.store_link).then(() => setCopied(true)).catch(() => {}) }}>
+              onClick={() => { copyText(done.store_link).then(() => setCopied(true), () => toast.error('복사하지 못했어요')) }}>
               {copied ? '복사됐어요' : '링크 복사하기'}
             </button>
             <Link to="/influencer/settlement" className="block text-[15px] font-medium text-brand-text">판매와 소개비 보기</Link>

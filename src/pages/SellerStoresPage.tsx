@@ -18,6 +18,7 @@ import StoreRegisterModal from '@/components/seller/StoreRegisterModal'
 import SellerWithdrawSection from '@/components/seller/SellerWithdrawSection'
 import ReviewBonusCard from '@/components/seller/ReviewBonusCard'
 import { alertDialog, confirmDialog, promptDialog } from '@/components/ui/confirm-dialog'
+import { copyText } from '@/lib/copy-text'
 // 🏬 2026-10-17 프랜차이즈 — 지점 여러 곳 한 번에 등록 · 브랜드로 묶기(눌렀을 때 받는다)
 const BranchBulkRegisterSheet = lazy(() => import('./seller-stores/BranchBulkRegisterSheet'))
 const BrandManageSheet = lazy(() => import('./seller-stores/BrandManageSheet'))
@@ -29,8 +30,8 @@ interface OperableStore {
   has_owner?: boolean; owner_claim_code?: string | null
 }
 
-async function copyText(text: string, what: string) {
-  try { await navigator.clipboard.writeText(text); toast.success(`${what}를 복사했어요`) } catch { toast.error('복사에 실패했어요') }
+async function copyNamed(text: string, what: string) {
+  try { await copyText(text); toast.success(`${what}를 복사했어요`) } catch { toast.error('복사에 실패했어요') }
 }
 
 export default function SellerStoresPage() {
@@ -152,8 +153,8 @@ export default function SellerStoresPage() {
                     <KeyRound className="w-3.5 h-3.5 text-gray-500" />
                     <span className="text-[11px] text-gray-600">사장님께 드릴 코드</span>
                     <span className="font-mono text-[13px] font-bold tracking-wider text-gray-900">{s.owner_claim_code}</span>
-                    <button onClick={() => copyText(s.owner_claim_code!, '코드')} className="inline-flex items-center gap-1 px-2 py-1 rounded-md border border-gray-200 bg-white text-[11px] font-semibold text-gray-700 hover:bg-gray-50"><Copy className="w-3 h-3" /> 코드</button>
-                    <button onClick={() => copyText(`https://urdeal.kr/store/find?code=${s.owner_claim_code!.replace('-', '')}`, '링크')} className="inline-flex items-center gap-1 px-2 py-1 rounded-md border border-gray-200 bg-white text-[11px] font-semibold text-gray-700 hover:bg-gray-50"><Copy className="w-3 h-3" /> 링크</button>
+                    <button onClick={() => copyNamed(s.owner_claim_code!, '코드')} className="inline-flex items-center gap-1 px-2 py-1 rounded-md border border-gray-200 bg-white text-[11px] font-semibold text-gray-700 hover:bg-gray-50"><Copy className="w-3 h-3" /> 코드</button>
+                    <button onClick={() => copyNamed(`https://urdeal.kr/store/find?code=${s.owner_claim_code!.replace('-', '')}`, '링크')} className="inline-flex items-center gap-1 px-2 py-1 rounded-md border border-gray-200 bg-white text-[11px] font-semibold text-gray-700 hover:bg-gray-50"><Copy className="w-3 h-3" /> 링크</button>
                     <span className="basis-full text-[11px] text-gray-500">사장님이 가입할 때 이 코드를 넣으면 사장님 가게로 연결돼요(사업자등록증 확인 뒤 승인). 그 전엔 정산 계좌를 넣을 사람이 없어 정산이 보류돼요.</span>
                   </div>
                 )}

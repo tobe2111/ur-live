@@ -10,32 +10,7 @@
 import { useState } from 'react'
 import { useTranslation } from '@/lib/i18n-lite'
 import { toast } from '@/hooks/useToast'
-
-/** 클립보드에 쓴다 — 권한이 없거나 옛 웹뷰면 임시 입력 칸으로 한 번 더 시도한다. 성공 여부를 돌려준다. */
-export async function copyTextToClipboard(text: string): Promise<boolean> {
-  const value = String(text ?? '')
-  if (!value) return false
-  try {
-    if (typeof navigator !== 'undefined' && navigator.clipboard?.writeText) {
-      await navigator.clipboard.writeText(value)
-      return true
-    }
-  } catch { /* 아래 폴백 */ }
-  try {
-    const ta = document.createElement('textarea')
-    ta.value = value
-    ta.setAttribute('readonly', '')
-    ta.style.position = 'fixed'
-    ta.style.opacity = '0'
-    document.body.appendChild(ta)
-    ta.select()
-    const ok = document.execCommand('copy')
-    document.body.removeChild(ta)
-    return ok
-  } catch {
-    return false
-  }
-}
+import { copyTextToClipboard } from '@/lib/copy-text'
 
 export default function CopyTextButton({
   text, what, className,

@@ -5711,7 +5711,6 @@
       "change": "更改",
       "select": "选择",
       "pleaseSelect": "请选择收货地址",
-      "requiredForPayment": "需要选择收货地址才能支付。",
       "defaultBadge": "默认"
     },
     "address": {

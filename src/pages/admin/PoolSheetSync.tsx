@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import api from '@/lib/api'
 import { toast } from '@/hooks/useToast'
 import { formatKST } from '@/utils/date'
+import { copyText } from '@/lib/copy-text'
 
 /**
  * 📊 **구글 시트 연동** — 파트너 풀·매장후보 풀 공용 패널(2026-11-04).
@@ -112,7 +113,7 @@ export default function PoolSheetSync({ pool }: { pool: 'company' | 'store' }) {
                 <div className="mt-1 flex items-center gap-2">
                   <code className="px-2 py-1 rounded bg-gray-100 text-gray-900 text-[12px] break-all">{st.saEmail || '(서비스계정 미설정)'}</code>
                   {st.saEmail && (
-                    <button onClick={() => { void navigator.clipboard?.writeText(st.saEmail!); toast.success('복사했습니다') }}
+                    <button onClick={() => { copyText(st.saEmail!).then(() => toast.success('복사했습니다'), () => toast.error('복사하지 못했어요')) }}
                       className="text-[13px] text-brand-text">복사</button>
                   )}
                 </div>

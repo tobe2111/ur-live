@@ -4,6 +4,7 @@ import { toast } from '@/hooks/useToast'
 import { feedPayload, sendKakaoShare, shareViaKakao } from '@/lib/kakao-share'
 import { agencyCostBreakdown, agencyInviteCardCopy } from '@/shared/agency-store-invite'
 import { agencyRequest, readAgencyProfile } from './agency-api'
+import { copyText } from '@/lib/copy-text'
 
 interface Invite { url: string; expiresAt?: string; useCount: number }
 
@@ -96,7 +97,7 @@ export function AgencyInviteLinkCard({ canManage = true }: { canManage?: boolean
 
   async function copy(url: string) {
     try {
-      await navigator.clipboard.writeText(url)
+      await copyText(url)
       toast.success('링크를 복사했어요. 사장님께 붙여 넣어 보내 주세요.')
     } catch {
       inputRef.current?.select()

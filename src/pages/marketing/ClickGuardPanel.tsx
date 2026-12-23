@@ -4,6 +4,7 @@ import { toast } from '@/hooks/useToast'
 import { formatNumber } from '@/utils/format'
 import { confirmDialog } from '@/components/ui/confirm-dialog'
 import PanelError from './PanelError'
+import { copyText } from '@/lib/copy-text'
 
 /**
  * 🆕 2026-06-27 유어애즈 — 부정클릭 방지 Phase 1 (탐지·리포트, 차단 0).
@@ -98,7 +99,7 @@ export default function ClickGuardPanel() {
     return `<script src="${origin}/api/ads/clickguard/pixel.js?k=${key}" async></script>`
   }
   function copy(text: string) {
-    navigator.clipboard?.writeText(text).then(() => toast.success('복사됨')).catch(() => toast.error('복사 실패'))
+    copyText(text).then(() => toast.success('복사됨')).catch(() => toast.error('복사 실패'))
   }
   const blockedSet = new Set(blocklist.map(b => b.ip))
 

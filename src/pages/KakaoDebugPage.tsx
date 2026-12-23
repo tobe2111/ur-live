@@ -12,6 +12,7 @@ import { Button } from '@/components/ui/button'
 import { Copy, ExternalLink } from 'lucide-react'
 import { toast } from '@/hooks/useToast'
 import SEO from '@/components/SEO'
+import { copyText } from '@/lib/copy-text'
 
 interface CheckResult {
   name: string
@@ -91,8 +92,7 @@ export default function KakaoDebugPage() {
   }
 
   function copyToClipboard(text: string) {
-    navigator.clipboard.writeText(text)
-    toast.success('클립보드에 복사되었습니다!')
+    copyText(text).then(() => toast.success('클립보드에 복사되었습니다!'), () => toast.error('복사하지 못했어요'))
   }
 
   function getStatusIcon(status: CheckResult['status']) {

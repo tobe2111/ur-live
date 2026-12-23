@@ -405,7 +405,7 @@ describe('⑦ 배선', () => {
   })
 
   it('복사 폴백은 남아 있다 — 한국 밖·PC 는 카카오가 없다', () => {
-    expect(page).toContain('clipboard.writeText')
+    expect(page).toContain('copyText(')
   })
 
   it('워커 og:image 가 SSOT 를 거친다', () => {

@@ -45,6 +45,7 @@ import { storeAffiliateRef, arrivedViaSomeoneElsesRef } from '@/utils/affiliate-
 import { useProductViewBeacon } from '@/hooks/useProductViewBeacon'
 import { effectiveAffiliateRate } from '@/shared/affiliate-rate'; import { priceDisplay } from '@/shared/price-display'; import { useOwnerManage, OwnerManageBar } from '@/components/deal/useOwnerManage'
 import { useSafeBack } from '@/hooks/useSafeBack'
+import { copyText } from '@/lib/copy-text'
 
 // 🛡️ 2026-05-02: TD-018 분할 — ReviewForm/ProductReviews/ReferralSection/AccordionSection 을
 //   ./product-detail/ 로 추출. 미사용 imports (Separator, ProgressiveImage, SharePrompt, toast, Users, Clock, Product type, lucide 일부) 제거.
@@ -334,11 +335,11 @@ export default function ProductDetailPage() {
         // Share was cancelled by user
       })
     } else {
-      navigator.clipboard.writeText(shareUrl).then(() => {
+      copyText(shareUrl).then(() => {
         showToast(isReferralEligible
           ? t('productDetailPage.linkCopiedReferral', { reward: formatNumber(rewardPreview), defaultValue: `링크 복사 완료 — 친구 구매 시 +${formatNumber(rewardPreview)}딜 적립` })
           : t('productDetailPage.linkCopied'), 'success')
-      })
+      }, () => showToast(t('common.copyFailed', { defaultValue: '복사하지 못했어요' }), 'error'))
     }
   }
 
@@ -726,7 +727,7 @@ export default function ProductDetailPage() {
                     const userId = getUserId()
                     const url = `https://urdeal.kr/products/${product.id}?ref=${userId}`
                     // 1) clipboard 복사 (즉시)
-                    try { await navigator.clipboard.writeText(url) } catch { /* fallback 무시 */ }
+                    try { await copyText(url) } catch { /* fallback 무시 */ }
                     // 2) 자동 핀 추가 (idempotent — ALREADY_PINNED graceful)
                     let pinAdded = false
                     try {

@@ -14,13 +14,14 @@ import api from '@/lib/api'
 import { getUserIdSync } from '@/utils/auth'
 import { toast } from '@/hooks/useToast'
 import { curatorApi } from '@/features/curator/api/curator-api'
+import { copyText } from '@/lib/copy-text'
 
 type Deal = number | null | 'loading' // null 로그아웃(묻지 않음), 0 약정 없음, N 은 딜 N%
 
 async function copyLink(productId: number, handle: string | null | undefined, userId: string): Promise<boolean> {
   try {
     const url = handle ? `${window.location.origin}/u/${handle}/p/${productId}` : `${window.location.origin}/products/${productId}?ref=${userId}`
-    await navigator.clipboard.writeText(url)
+    await copyText(url)
     return true
   } catch { return false }
 }

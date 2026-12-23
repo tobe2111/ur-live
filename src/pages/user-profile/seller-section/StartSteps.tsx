@@ -11,6 +11,7 @@ import { Loader2 } from 'lucide-react'
 import { toast } from '@/hooks/useToast'
 import { StartStepPicture } from './start-step-pictures'
 import type { StartStep, StartStepsProps } from './start-step-slot'
+import { copyText } from '@/lib/copy-text'
 
 const STEPS: Record<StartStep, { tab: string; title: string; desc: string; cta: string; later: string; done: string }> = {
   1: { tab: '올리기', title: '이용권 올리기', desc: '사진, 이름, 가격만 넣으면 돼요', cta: '이용권 올리기', later: '', done: '이용권을 올렸어요' },
@@ -22,7 +23,7 @@ async function shareShop(path: string, name: string) {
   const url = `${window.location.origin}${path}`
   try {
     if (navigator.share) { await navigator.share({ title: name, url }); return }
-    await navigator.clipboard.writeText(url)
+    await copyText(url)
     toast.success('가게 링크를 복사했어요')
   } catch (e) {
     if ((e as { name?: string } | null)?.name === 'AbortError') return // 공유 창을 닫았다

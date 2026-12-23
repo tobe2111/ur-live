@@ -11,6 +11,8 @@ import api from '@/lib/api'
 import { isLoggedInSync } from '@/utils/auth'
 import { formatPrice } from '@/utils/format'
 import BrandLoader from '@/components/brand/BrandLoader'
+import { copyText } from '@/lib/copy-text'
+import { toast } from '@/hooks/useToast'
 
 interface Offer {
   seller_name: string; product_name: string | null; product_price: number | null; product_image: string | null
@@ -75,7 +77,7 @@ export default function InfluencerOfferAcceptPage() {
             </div>
             <button
               className="w-full py-3 rounded-xl bg-brand text-white font-medium"
-              onClick={() => { navigator.clipboard?.writeText(trackingUrl).then(() => setCopied(true)).catch(() => {}) }}
+              onClick={() => { copyText(trackingUrl).then(() => setCopied(true), () => toast.error('복사하지 못했어요')) }}
             >{copied ? '복사됐어요' : '링크 복사하기'}</button>
             <Link to="/influencer/settlement" className="block py-2 text-[15px] font-medium text-brand-text">판매와 소개비 보기</Link>
           </div>
