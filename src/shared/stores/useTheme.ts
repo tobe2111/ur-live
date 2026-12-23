@@ -70,7 +70,10 @@ function applyToDocument(applied: AppliedTheme) {
     //   → 프레임 양옆(gutter)을 현재 테마에 직접 동기: 라이트 #e9ebef(은은한 회색·프레임 강조),
     //   다크 #0C0D10(2026-06-17 사용자 선택 — 순흑 #000 은 안쪽 페이지 #11141C 와 똑같아 프레임이 안 떠
     //   보였음. 살짝 밝은 다크그레이로 라이트모드처럼 '액자' 분리감). CSS 규칙(html.dark { })은 FOUC/폴백.
-    if (document.body) document.body.style.backgroundColor = applied === 'dark' ? '#0C0D10' : '#e9ebef'
+    // 📱 2026-12-23 액자는 PC(1024px 이상)에만 있다. 폰에도 이 회색을 칠해서, 로딩이 뜨는 모든 화면이
+    //   흰색 → 회색(앱이 켜질 때) → 흰색(화면이 뜰 때)으로 번쩍였다(라이브 장면별 실측). 폰은 화면과 같은 색.
+    const framed = typeof window.matchMedia === 'function' && window.matchMedia('(min-width: 1024px)').matches
+    if (document.body) document.body.style.backgroundColor = framed ? (applied === 'dark' ? '#0C0D10' : '#e9ebef') : 'var(--bg)'
   } catch { /* SSR */ }
 }
 

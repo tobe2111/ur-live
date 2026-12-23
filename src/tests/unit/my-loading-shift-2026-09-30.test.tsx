@@ -107,7 +107,7 @@ describe('② 예약 높이는 잰 값이다', () => {
 
   it('PC 와 폰이 서로를 덮어쓰지 않는다', () => {
     const KEYS = readCode('src/pages/user-profile/seller-reserve.ts')
-    expect(KEYS).toMatch(/ur_my_seller_h_v1_\$\{pc \? 'pc' : 'mo'\}/)
+    expect(KEYS).toMatch(/ur_my_\$\{who\}_h_v1_\$\{pc \? 'pc' : 'mo'\}/)
   })
 })
 

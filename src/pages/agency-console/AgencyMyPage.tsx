@@ -1,4 +1,4 @@
-import { lazy, Suspense, useCallback, useState } from 'react'
+import { lazy, Suspense, useCallback, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import SEO from '@/components/SEO'
 import { PersonIcon, MessageIcon, EditIcon, LogOutIcon } from '@/components/icons/urdeal-icons'
@@ -11,6 +11,7 @@ import AgencyInviteButton from '@/pages/user-profile/AgencyInviteButton'
 import { readAgencyProfile } from './agency-api'
 import { agencyStaffLoginLabel } from '@/shared/agency-kakao'
 import AgencyAvatar from './AgencyAvatar'
+import { useMySnapshot } from '@/pages/user-profile/useMySnapshot'
 
 // 🔑 비밀번호 바꾸기는 누를 때만 받는다 — 첫 화면 실행 비용(`check-exec-cost`)을 늘리지 않게.
 const AgencyPasswordPanel = lazy(() => import('./AgencyPasswordPanel').then((m) => ({ default: m.AgencyPasswordPanel })))
@@ -35,6 +36,11 @@ export const AGENCY_SUPPORT = { channel: '카카오톡 상담', kakaoChatUrl: 'h
 export default function AgencyMyPage() {
   const navigate = useNavigate()
   const profile = readAgencyProfile()
+  // 📸 마지막에 본 화면 먼저(2026-12-23 — shared/my-snapshot.ts). 매장이 오기 전 화면은 적지 않는다.
+  const pageRef = useRef<HTMLDivElement | null>(null)
+  const [storesReady, setStoresReady] = useState(false)
+  const onStoresReady = useCallback(() => setStoresReady(true), [])
+  useMySnapshot(pageRef, storesReady)
 
   const onSessionEnd = useCallback((why: 'expired' | 'logout') => {
     if (why === 'expired') toast.error('에이전시 로그인이 끝났어요. 다시 로그인해 주세요.')
@@ -52,7 +58,7 @@ export default function AgencyMyPage() {
   const who = profile ? `${profile.staff.name || agencyStaffLoginLabel(profile.staff.email)} · ${profile.staff.role === 'admin' ? '관리자' : '직원'}` : ''
 
   return (
-    <div className="bg-warm dark:bg-[#11141C] min-h-[100dvh] pb-10">
+    <div ref={pageRef} className="bg-warm dark:bg-[#11141C] min-h-[100dvh] pb-10">
       <SEO title="마이 - 유어딜" description="유어딜 에이전시" url="/user/profile" noindex />
       <div className="mx-auto w-full max-w-[720px] lg:max-w-[1040px] lg:px-2">
         <header className="flex items-center gap-3 px-4 pt-5 pb-1">
@@ -67,7 +73,7 @@ export default function AgencyMyPage() {
 
         {/* ✂️ 2026-12-21 미리보기 — 여기 mt-8 과 안쪽 매장 판의 mt-8 이 겹쳐 머리 밑이 한 화면의 1/6 비어 있었다. 안쪽 것 하나만 둔다. */}
         <div>
-          <AgencySection headless toss hideLogout onSessionEnd={onSessionEnd} />
+          <AgencySection headless toss hideLogout onStoresReady={onStoresReady} onSessionEnd={onSessionEnd} />
         </div>
 
         <SectionTitle>설정</SectionTitle>

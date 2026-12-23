@@ -1,0 +1,10 @@
+{
+  "date": "2026-12-23",
+  "reason": "장바구니 +1.6KB 는 이 변경이 아니라 main 의 #2701(결제가 안 된 이유 안내, PayFailNotice)에서 온 것. 허용폭 1.5 경계에 있다가 0.1 이 더해져 드러났다",
+  "surfaces": [
+    "cart"
+  ],
+  "changes": [
+    "cart: 197.3 → 198.9 KB (+1.6, 허용 1.5) · 늘어난 것: lz-gbDetail-voucherDetail.js +1.6"
+  ]
+}

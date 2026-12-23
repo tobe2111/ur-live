@@ -80,7 +80,7 @@ describe('② preloadBootPage — 앱을 붙잡지 않는다', () => {
 describe('③ 표면 판정은 한 함수 — 워커와 앱', () => {
   const worker = readCode('src/worker/index.ts')
   it('워커는 routeSurface 를 부르고 자기 정규식 사슬을 갖지 않는다', () => {
-    expect(worker).toMatch(/const chunkSurface = routeSurface\(url\.pathname, isMobileUserAgent\(c\.req\.header\('user-agent'\)\), authed\)/)
+    expect(worker).toMatch(/const chunkSurface = routeSurface\(viewPath, isMobileUserAgent\(c\.req\.header\('user-agent'\)\), authed\)/)
     expect(worker).not.toMatch(/\? 'gbDetail'/)
   })
   it('앱 부팅도 같은 함수를 쓴다', () => {
@@ -92,7 +92,7 @@ describe('③ 표면 판정은 한 함수 — 워커와 앱', () => {
     ['/vouchers/5', true, false, 'voucherDetail'], ['/vouchers', true, false, 'vouchers'],
     ['/products/9', true, false, 'product'], ['/u/jiwon1228', true, false, 'linkshop'],
     ['/u/me', true, false, 'guestUShop'], ['/u/me', true, true, 'linkshop'],
-    ['/user/profile', true, false, 'guestMy'], ['/user/profile', true, true, null],
+    ['/user/profile', true, false, 'guestMy'], ['/user/profile', true, true, 'my'],
     ['/my-vouchers', true, false, 'guestPass'], ['/my-vouchers', true, true, null],
     ['/stays/3', true, false, 'stayDetail'], ['/region/서울', true, false, 'region'],
     ['/map', true, false, 'map'], ['/checkout', true, false, null],
