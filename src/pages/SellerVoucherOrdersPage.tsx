@@ -160,10 +160,7 @@ export default function SellerVoucherOrdersPage() {
           </div>
         )}
 
-        <div className="bg-white border border-rule rounded-xl p-3 text-[11px] text-gray-700">
-          ℹ️ 발송된 교환권은 MMS 로 받는 휴대폰에 도착합니다. 발송 후 환불 / 취소는 불가능합니다.
-          매장에서 사용 시 코드 또는 바코드를 제시해주세요.
-        </div>
+        <p className="text-[13px] text-ink-soft">보낸 교환권은 취소할 수 없어요</p>
       </div>
     </SellerLayout>
   )

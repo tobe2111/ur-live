@@ -566,14 +566,11 @@ export default function ProductDetailPage() {
               avgRating={reviewSummary?.avg_rating}
             />
             {Number(product.deal_only) === 1 && (
-              <div className="mt-3 bg-amber-50 border border-amber-200 rounded-lg p-3 text-[12px] text-amber-900 space-y-1">
-                <p className="font-bold">ℹ️ 딜 교환 전용 상품 안내</p>
-                <ul className="list-disc list-inside space-y-1 ml-1">
-                  <li>본 상품은 <b>유어딜 딜로만 교환</b> 가능합니다 (카드 결제 불가)</li>
-                  <li>결제 즉시 <b>본인 명의 휴대폰</b>으로 MMS 발송</li>
-                  <li>유효기간 <b>발행일로부터 30일</b>, 환불/취소/연장 불가</li>
-                </ul>
-              </div>
+              <ul className="mt-3 space-y-1 border-y border-rule py-3 text-[13px] text-ink-soft">
+                <li>딜로만 살 수 있어요</li>
+                <li>사면 본인 휴대폰에 문자로 바로 와요</li>
+                <li>받은 날부터 30일 안에 써야 하고, 환불·취소·연장은 안 돼요</li>
+              </ul>
             )}
           </div>
         </div>

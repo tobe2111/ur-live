@@ -41,7 +41,7 @@ export default function PriceStockFields({ price, originalPrice, stock, margin, 
       <div className="grid grid-cols-2 gap-4">
         <div>
           <label className="block text-sm font-medium text-gray-700 mb-2">
-            {t('seller.originalPrice')} <span className="text-tone-bad">*</span>
+            {margin ? t('seller.mealVoucher.sellingPrice') : t('seller.originalPrice')} <span className="text-tone-bad">*</span>
           </label>
           <div className="relative">
             <input
@@ -59,7 +59,7 @@ export default function PriceStockFields({ price, originalPrice, stock, margin, 
 
         <div>
           <label className="block text-sm font-medium text-gray-700 mb-2">
-            {t('seller.stockQuantity')} <span className="text-tone-bad">*</span>
+            {margin ? t('seller.mealVoucher.stockQuantity') : t('seller.stockQuantity')} <span className="text-tone-bad">*</span>
           </label>
           <div className="relative">
             <input
@@ -78,7 +78,7 @@ export default function PriceStockFields({ price, originalPrice, stock, margin, 
 
       <div>
         <label className="block text-sm font-medium text-gray-700 mb-2">
-          {t('seller.edit.listPrice', { defaultValue: '정가 (할인 전 가격)' })}
+          {margin ? t('seller.mealVoucher.originalPrice') : t('seller.edit.listPrice', { defaultValue: '정가 (할인 전 가격)' })}
         </label>
         <div className="relative">
           <input

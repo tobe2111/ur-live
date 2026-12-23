@@ -12,9 +12,8 @@ import { formatNumber } from '@/utils/format'
 
 interface ProductRow { id: number; name: string; price: number; active: boolean; agencyId: number | null }
 
-export default function AgencyAssignList({ agencyId, agencyName, agencyNames, onChanged }: {
+export default function AgencyAssignList({ agencyId, agencyNames, onChanged }: {
   agencyId: number
-  agencyName: string
   /** 다른 에이전시 이름(이미 맡은 이용권 표시용). */
   agencyNames: Map<number, string>
   onChanged: () => void
@@ -63,24 +62,21 @@ export default function AgencyAssignList({ agencyId, agencyName, agencyNames, on
 
   return (
     <div className="mt-3">
-      <p className="text-[12px] leading-[1.55] text-gray-500">
-        {agencyName} 에이전시에 맡긴 이용권은 그 에이전시가 보고 고칠 수 있어요. 옮기거나 돌려받아도 그 전 판매는 원래 맡았던 쪽 성과로 남아요.
-      </p>
       {error && <p className="mt-2 text-[13px] text-tone-bad">{error}</p>}
-      <ul className="mt-2 divide-y divide-gray-100">
+      <ul className="mt-2 divide-y divide-rule">
         {items.map((p) => {
           const mine = p.agencyId === agencyId
           const other = p.agencyId != null && !mine ? (agencyNames.get(p.agencyId) || '다른 에이전시') : null
           return (
             <li key={p.id} className="flex items-center gap-3 py-2">
               <span className="min-w-0 flex-1">
-                <span className="block truncate text-[13px] font-semibold text-gray-900">{p.name}</span>
+                <span className="block truncate text-[13px] font-medium text-gray-900">{p.name}</span>
                 <span className="block text-[12px] text-gray-500">
                   {formatNumber(p.price)}원{!p.active && ' (판매 중지)'}{other && ` / 지금 ${other}`}
                 </span>
               </span>
               <button type="button" disabled={busyId === p.id} onClick={() => assign(p, mine ? null : agencyId)}
-                className={`h-8 shrink-0 rounded-lg px-3 text-[12px] font-semibold disabled:opacity-50 ${mine ? 'bg-gray-100 text-gray-700' : 'bg-brand text-white'}`}>
+                className={`h-10 shrink-0 rounded-lg px-3 text-[13px] font-medium disabled:opacity-50 ${mine ? 'bg-gray-100 text-gray-700' : 'bg-brand text-white'}`}>
                 {mine ? '돌려받기' : other ? '여기로 옮기기' : '맡기기'}
               </button>
             </li>

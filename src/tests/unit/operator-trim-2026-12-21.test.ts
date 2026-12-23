@@ -59,11 +59,12 @@ describe('④ 주문 확인 판 — 평면 · 옆 목록과 같은 여백', () =
   })
 })
 
-describe('⑤ 상품 관리 — 가진 쪽을 먼저', () => {
-  it('고르기 전엔 온라인 상품이 0개고 이용권이 있으면 이용권을 보여 준다', () => {
-    expect(PRODUCTS).toContain("myKind ?? (myOnline.length === 0 && myVouchers.length > 0 ? 'voucher' : 'product')")
+describe('⑤ 상품 관리 — 물건만 (2026-12-23 다시 정리)', () => {
+  it('이용권만 파는 가게는 이용권 화면으로 간다', () => {
+    expect(PRODUCTS).toContain('myOnline.length === 0 && myVouchers.length > 0) return <Navigate to="/seller/group-buy" replace />')
   })
-  it('한쪽이 0개면 구분 칸을 그리지 않는다', () => {
-    expect(PRODUCTS).toContain('{myOnline.length > 0 && myVouchers.length > 0 && (')
+  it('둘 다 있으면 물건만 줄 세우고 이용권은 그 화면으로 잇는다 — 같은 이용권이 두 목록에 있지 않다', () => {
+    expect(PRODUCTS).toContain('const displayList = myOnline')
+    expect(PRODUCTS).toMatch(/myVouchers\.length > 0 && \(\s*<Link to="\/seller\/group-buy"/)
   })
 })

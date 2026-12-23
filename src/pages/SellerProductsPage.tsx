@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { useTranslation } from '@/lib/i18n-lite'
-import { Navigate, useNavigate } from 'react-router-dom'
+import { Link, Navigate, useNavigate } from 'react-router-dom'
 import api from '@/lib/api'
 import { useApiQuery } from '@/hooks/queries/useApiQuery'
 import { isVoucherCategory } from '@/shared/constants/voucher-categories'
@@ -11,7 +11,7 @@ import SellerLayout from '@/components/SellerLayout'
 import SellerProductTabs from '@/components/seller/SellerProductTabs'
 import { DashboardPageHeader, DashboardActions, DashboardEmptyState, DashboardLoading } from '@/components/dashboard'
 import { getSellerId } from '@/lib/seller-auth'
-import { Download, Edit, Eye, EyeOff, Loader2, Package, Plus, ShoppingBag, Ticket, Trash2, Upload, Zap } from 'lucide-react'
+import { ChevronRight, Download, Edit, Eye, EyeOff, Loader2, Package, Plus, Trash2, Upload, Zap } from 'lucide-react'
 import { downloadSellerTemplate } from '@/utils/product-template'
 import ProductRow from './seller-products/ProductRow'
 import BulkUploadModal from '@/components/BulkUploadModal'
@@ -36,9 +36,7 @@ export default function SellerProductsPage() {
   const [deleting, setDeleting] = useState<number | null>(null)
   const [showBulkUpload, setShowBulkUpload] = useState(false)
   // 🔗 2026-07-02 (대표 #2 — 온라인 상품 판매 ↔ 이용권 철저 분리): '내 상품' 안에서 종류 구분.
-  // 🎟️ 2026-12-21 — 고르기 전엔 **가진 쪽**을 보여 준다. 이용권만 있는 매장이 '등록된 상품이 없습니다' 부터 보던 것을 고쳤다(미리보기 실측).
   const { data: hasMall = false, isFetched: mallKnown } = useApiQuery<boolean>(['seller', 'gb-mall'], '/api/seller/gb/mall', { select: (r: any) => !!r?.linked })
-  const [myKind, setMyKind] = useState<'product' | 'voucher' | null>(null)
   // 🛡️ 2026-06-03 Tier2(대시보드): 수동 Promise.allSettled → useApiQuery 2개(transform 은 select 에서).
   const productsQ = useApiQuery<Product[]>(['seller', 'products-mine'], '/api/seller/products', {
     select: (r: any) => (r?.success ? (r.data || []).filter((p: Product & { is_supply_product?: boolean }) => !p.is_supply_product) : []),
@@ -48,8 +46,7 @@ export default function SellerProductsPage() {
   // 🔗 2026-07-02 (#2): 온라인 상품(쇼핑몰) vs 이용권(오프라인 카테고리) 분리 — SSOT isVoucherCategory.
   const myOnline = products.filter(p => !isVoucherCategory(p.category || ''))
   const myVouchers = products.filter(p => isVoucherCategory(p.category || ''))
-  const kind: 'product' | 'voucher' = myKind ?? (myOnline.length === 0 && myVouchers.length > 0 ? 'voucher' : 'product')
-  const displayList = kind === 'voucher' ? myVouchers : myOnline
+  const displayList = myOnline
   const loading = productsQ.isLoading
   const error = productsQ.isError ? t('seller.productListLoadFailed') : ''
   const loadProducts = () => { productsQ.refetch() }
@@ -178,28 +175,12 @@ export default function SellerProductsPage() {
           </div>
         )}
 
-        {/* 🔗 2026-07-02 (대표 #2 — 온라인 상품 ↔ 이용권 철저 분리): '내 상품' 종류 서브탭.
-            온라인 상품(쇼핑몰)이 주인공, 이용권은 부가 채널로 명확히 구분.
-            2026-12-21: 한쪽이 0개면 고를 것이 없으니 구분 칸을 안 그린다(가진 쪽이 바로 보인다). */}
-        {myOnline.length > 0 && myVouchers.length > 0 && (
-          <div className="mb-4 inline-flex gap-1 rounded-xl border border-gray-200 bg-white p-1">
-            <button
-              onClick={() => setMyKind('product')}
-              className={`px-4 py-1.5 text-xs font-semibold rounded-lg transition-colors ${
-                kind === 'product' ? 'bg-brand-tint text-brand-text' : 'text-gray-500 hover:text-gray-900'
-              }`}
-            >
-              <ShoppingBag className="w-4 h-4 inline-block align-[-3px] mr-1" aria-hidden="true" />{t('seller.onlineProductsTab', { defaultValue: '온라인 상품' })} <span className="ml-1 opacity-70">{myOnline.length}</span>
-            </button>
-            <button
-              onClick={() => setMyKind('voucher')}
-              className={`px-4 py-1.5 text-xs font-semibold rounded-lg transition-colors ${
-                kind === 'voucher' ? 'bg-brand-tint text-brand-text' : 'text-gray-500 hover:text-gray-900'
-              }`}
-            >
-              <Ticket className="w-4 h-4 inline-block align-[-3px] mr-1" aria-hidden="true" />{t('seller.vouchersTab', { defaultValue: '이용권' })} <span className="ml-1 opacity-70">{myVouchers.length}</span>
-            </button>
-          </div>
+        {/* 🎟️ 2026-12-23 — 이 화면은 물건만. 이용권은 「이용권」 화면 한 곳에서 고친다(같은 이용권이 두 목록에 다른 모양으로 있었다). */}
+        {myVouchers.length > 0 && (
+          <Link to="/seller/group-buy" className="mb-4 flex min-h-[48px] items-center justify-between border-y border-rule text-[15px] font-medium text-ink">
+            {t('seller.vouchersTab', { defaultValue: '이용권' })}
+            <span className="flex items-center gap-1 text-[13px] text-ink-soft">{myVouchers.length}개<ChevronRight className="h-4 w-4" aria-hidden="true" /></span>
+          </Link>
         )}
 
         {/* Loading */}

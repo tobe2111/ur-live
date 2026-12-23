@@ -62,20 +62,7 @@ export default function SettlementTaxInvoicesSection() {
     }
   }
 
-  // 역발행 세금계산서가 하나도 없으면 섹션 자체를 접어 안내만(사업자 유저 아닌 셀러엔 비어 있음).
-  if (!q.isLoading && items.length === 0) {
-    return (
-      <div className="bg-white rounded-[var(--dash-radius,16px)] border border-gray-200 p-5">
-        <div className="flex items-center gap-2 mb-1.5">
-          <FileText className="w-4 h-4 text-gray-500" />
-          <h3 className="text-sm font-semibold text-gray-900">{t('seller.taxinv.title', { defaultValue: '세금계산서 (역발행)' })}</h3>
-        </div>
-        <p className="text-xs text-gray-500 leading-relaxed">
-          {t('seller.taxinv.emptyDesc', { defaultValue: '사업자 유저 셀러에게 정산금이 입금되면, 유어딜이 매입세금계산서를 역발행해 드립니다. 여기서 승인 한 번이면 발행이 완료됩니다 — 직접 발행하실 필요가 없습니다.' })}
-        </p>
-      </div>
-    )
-  }
+  if (items.length === 0) return null // 없는 것은 안 보여 준다
 
   return (
     <div className="bg-white rounded-[var(--dash-radius,16px)] border border-gray-200 overflow-hidden">

@@ -17,16 +17,16 @@ export function useDealRequests(headers: Record<string, string>) {
 export default function DealRequests({ rows, onPropose }: { rows: DealRequest[]; onPropose: (userId: string) => void }) {
   if (!rows.length) return null
   return (
-    <section className="overflow-hidden rounded-[var(--dash-radius,16px)] border border-gray-200 bg-white">
-      <h2 className="border-b border-gray-100 px-4 py-3 text-sm font-bold text-gray-900">받은 소개비 요청 ({rows.length})</h2>
-      <ul className="divide-y divide-gray-100">
+    <section>
+      <h2 className="text-[13px] font-medium text-ink-soft">받은 요청</h2>
+      <ul className="divide-y divide-rule">
         {rows.map((r) => (
-          <li key={r.user_id} className="flex items-center gap-3 px-4 py-3">
+          <li key={r.user_id} className="flex min-h-[64px] items-center gap-3">
             <div className="min-w-0 flex-1">
-              <p className="truncate text-sm font-medium text-gray-900">{personLabel({ ...r, id: r.user_id })}</p>
-              <p className="mt-0.5 text-[11px] text-gray-500">{formatKSTDate(r.created_at)}</p>
+              <p className="truncate text-[15px] font-medium text-ink">{personLabel({ ...r, id: r.user_id })}</p>
+              <p className="text-[13px] text-ink-soft">{formatKSTDate(r.created_at)}</p>
             </div>
-            <button type="button" onClick={() => onPropose(String(r.user_id))} className="ur-btn ur-btn-sm ur-btn-primary shrink-0">소개비 제안</button>
+            <button type="button" onClick={() => onPropose(String(r.user_id))} className="ur-btn ur-btn-md ur-btn-primary shrink-0">소개비 제안</button>
           </li>
         ))}
       </ul>

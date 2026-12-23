@@ -14,10 +14,12 @@ import { Loader2, RefreshCw, Link2, Power, AlertTriangle } from 'lucide-react'
 import { formatKST } from '@/utils/date'
 import { apiError, type AutoDmStatus } from './types'
 
-export default function ConnectCard({ base, status, returnPath, fromMy = false, onChange }: {
+export default function ConnectCard({ base, status, returnPath, fromMy = false, simple = false, onChange }: {
   base: string; status: AutoDmStatus; returnPath: string
   /** 마이 시트 안에서 열렸나 — 인스타에서 돌아올 때 "마이로 돌아가기" 띠를 붙인다 */
   fromMy?: boolean
+  /** 연결 전이면 버튼 하나만(매장 화면) — 상태 상자는 연결한 뒤에 뜻이 있다. */
+  simple?: boolean
   onChange: () => void
 }) {
   const [cap, setCap] = useState(String(status.daily_cap))
@@ -73,6 +75,17 @@ export default function ConnectCard({ base, status, returnPath, fromMy = false, 
     : !status.sellers_enabled
       ? '지금은 연결과 규칙 준비만 할 수 있어요. 유어딜 쪽 인스타 승인이 끝나면 켜 둔 규칙대로 발송이 시작됩니다.'
       : status.enable_block
+
+  if (simple && !status.connected) {
+    return (
+      <div className="text-center">
+        <button type="button" onClick={connect} disabled={busy !== null || !status.available} className="ur-btn ur-btn-lg ur-btn-primary w-full disabled:opacity-50">
+          {busy === 'connect' && <Loader2 className="mr-1 h-4 w-4 animate-spin" />}{status.available ? '인스타로 연결' : '곧 열려요'}
+        </button>
+        <p className="mt-3 text-[13px] text-gray-500">{status.enable_block || '비즈니스나 크리에이터 계정만 연결돼요'}</p>
+      </div>
+    )
+  }
 
   return (
     <div className="space-y-3">

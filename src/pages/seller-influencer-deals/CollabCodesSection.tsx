@@ -7,12 +7,15 @@
  * 백엔드: `marketing/collab-codes.ts` (`/api/seller-marketing/codes`).
  * ⚠️ `/api/seller-marketing` 은 api 인터셉터가 토큰을 안 넣는다 — 부모가 headers 를 내려준다.
  */
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useState, type ReactNode } from 'react'
 import api from '@/lib/api'
 import { toast } from '@/hooks/useToast'
 import { confirmDialog } from '@/components/ui/confirm-dialog'
-import { KeyRound, Copy, Plus, Ban, Loader2 } from 'lucide-react'
-import { formatKSTDate } from '@/utils/date'
+import { KeyRound } from 'lucide-react'
+import Fold from '../owner-kit/Fold'
+
+const LABEL = 'mb-1 block text-[13px] font-medium text-gray-700'
+const FIELD = 'w-full rounded-xl border border-gray-200 px-4 py-3 text-[15px] text-gray-900 placeholder:text-gray-400'
 
 interface CodeRow {
   code: string; display: string; join_url: string
@@ -21,27 +24,36 @@ interface CodeRow {
   use_count: number; max_uses: number | null
 }
 
-export default function CollabCodesSection({ headers }: { headers: Record<string, string> }) {
+export default function CollabCodesSection({ headers, open, onOpen, onCount, other, panel }: {
+  headers: Record<string, string>
+  open: boolean
+  onOpen: (v: boolean) => void
+  /** 살아 있는 코드 수 — 0 일 때만 부모가 순서 그림을 그린다. */
+  onCount: (n: number) => void
+  /** 나란히 서는 두 번째 버튼(사람 찾기)과 그 칸. */
+  other: ReactNode
+  panel: ReactNode
+}) {
   const [codes, setCodes] = useState<CodeRow[]>([])
   const [cap, setCap] = useState<number | null>(null)
-  const [loading, setLoading] = useState(true)
-  const [open, setOpen] = useState(false)
   const [busy, setBusy] = useState(false)
   const [form, setForm] = useState({ commission_pct: '5', label: '', requires_approval: false, max_uses: '' })
 
   const load = useCallback(async () => {
-    setLoading(true)
     try {
       const r = await api.get('/api/seller-marketing/codes', { headers })
-      if (r.data?.success) { setCodes(r.data.data.codes || []); setCap(r.data.data.influencer_pct_cap ?? null) }
-    } catch { /* 목록이 안 떠도 만들기는 된다 */ } finally { setLoading(false) }
+      if (r.data?.success) {
+        const got: CodeRow[] = r.data.data.codes || []
+        setCodes(got); setCap(r.data.data.influencer_pct_cap ?? null); onCount(got.filter((c) => !c.revoked_at).length)
+      }
+    } catch { /* 목록이 안 떠도 만들기는 된다 */ }
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
   useEffect(() => { void load() }, [load])
 
   async function create() {
     const pct = Number(form.commission_pct)
-    if (!Number.isFinite(pct) || pct <= 0) { toast.error('커미션 % 를 입력해주세요'); return }
+    if (!Number.isFinite(pct) || pct <= 0) { toast.error('소개비 % 를 확인해 주세요'); return }
     setBusy(true)
     try {
       const r = await api.post('/api/seller-marketing/codes', {
@@ -50,7 +62,7 @@ export default function CollabCodesSection({ headers }: { headers: Record<string
       }, { headers })
       if (!r.data?.success) throw new Error(r.data?.error)
       toast.success(`코드 ${r.data.data.display} 를 만들었어요`)
-      setOpen(false); setForm({ commission_pct: '5', label: '', requires_approval: false, max_uses: '' })
+      onOpen(false); setForm({ commission_pct: '5', label: '', requires_approval: false, max_uses: '' })
       await load()
     } catch (e: unknown) {
       const ax = e as { response?: { data?: { error?: string } }; message?: string }
@@ -59,7 +71,7 @@ export default function CollabCodesSection({ headers }: { headers: Record<string
   }
 
   async function revoke(c: CodeRow) {
-    const ok = await confirmDialog({ title: `${c.display} 회수`, message: '이 코드는 더 이상 쓸 수 없게 돼요. 이미 맺어진 딜은 그대로 유지됩니다.', danger: true })
+    const ok = await confirmDialog({ message: `${c.display} 코드를 끌까요?\n\n이미 함께하는 사람은 그대로예요.`, danger: true })
     if (!ok) return
     try {
       const r = await api.post(`/api/seller-marketing/codes/${c.code}/revoke`, {}, { headers })
@@ -67,7 +79,7 @@ export default function CollabCodesSection({ headers }: { headers: Record<string
       await load()
     } catch (e: unknown) {
       const ax = e as { response?: { data?: { error?: string } } }
-      toast.error(ax.response?.data?.error || '회수하지 못했어요')
+      toast.error(ax.response?.data?.error || '코드를 끄지 못했어요')
     }
   }
 
@@ -78,70 +90,66 @@ export default function CollabCodesSection({ headers }: { headers: Record<string
   const live = codes.filter((c) => !c.revoked_at)
 
   return (
-    <div className="rounded-[var(--dash-radius,16px)] border border-gray-200 bg-white">
-      <div className="flex items-center justify-between border-b border-gray-100 px-4 py-3">
-        <h2 className="flex items-center gap-1.5 text-sm font-bold text-gray-900"><KeyRound className="h-4 w-4 text-gray-500" /> 협업 코드 <span className="text-gray-400">{live.length}</span></h2>
-        <button type="button" onClick={() => setOpen((v) => !v)} className="ur-btn ur-btn-sm ur-btn-primary inline-flex items-center gap-1">
-          <Plus className="h-3 w-3" /> {open ? '닫기' : '코드 만들기'}
+    <div>
+      <div className="grid grid-cols-2 gap-2">
+        <button type="button" aria-expanded={open} onClick={() => onOpen(!open)}
+          className={`flex min-h-[52px] items-center justify-center gap-2 rounded-xl px-3 text-[15px] font-medium ${panel ? 'bg-brand-tint text-brand-text' : 'bg-brand text-white'}`}>
+          <KeyRound className="h-5 w-5" aria-hidden="true" />코드 만들기
         </button>
+        {other}
       </div>
-      <p className="px-4 pt-3 text-[11px] leading-relaxed text-gray-600">
-        코드나 링크를 보내면 협업이 시작돼요. 그 사람 링크로 팔릴 때마다 정한 % 를 소개비로 줘요{cap != null && <> (최대 <b className="text-gray-900">{cap}%</b>)</>}.
-      </p>
+      {panel && <div className="mt-5">{panel}</div>}
 
       {open && (
-        <div className="mx-4 mt-3 space-y-3 rounded-xl border border-gray-200 bg-gray-50 p-3">
-          <div className="grid grid-cols-2 gap-2">
-            <label className="block">
-              <span className="mb-1 block text-[11px] font-bold text-gray-700">커미션 %</span>
-              <input type="number" step="0.5" min="0.5" max={cap ?? 90} value={form.commission_pct}
-                onChange={(e) => setForm((f) => ({ ...f, commission_pct: e.target.value }))}
-                className="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900" />
-            </label>
-            <label className="block">
-              <span className="mb-1 block text-[11px] font-bold text-gray-700">라벨 <span className="font-normal text-gray-400">(선택)</span></span>
-              <input value={form.label} maxLength={40} placeholder="예: 유튜버용 · 9월 캠페인"
-                onChange={(e) => setForm((f) => ({ ...f, label: e.target.value }))}
-                className="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 placeholder:text-gray-400" />
-            </label>
-            <label className="block">
-              <span className="mb-1 block text-[11px] font-bold text-gray-700">사용 횟수 상한 <span className="font-normal text-gray-400">(선택)</span></span>
-              <input type="number" min="1" value={form.max_uses} placeholder="비우면 무제한"
-                onChange={(e) => setForm((f) => ({ ...f, max_uses: e.target.value }))}
-                className="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 placeholder:text-gray-400" />
-            </label>
-            <label className="flex items-start gap-2 pt-5">
-              <input type="checkbox" checked={form.requires_approval} onChange={(e) => setForm((f) => ({ ...f, requires_approval: e.target.checked }))} className="mt-0.5 h-4 w-4" />
-              <span className="text-[11px] leading-snug text-gray-700"><b>내가 승인해야 시작</b><br />체크하면 넣은 사람이 '대기'로 들어오고, 아래 딜 목록에서 수락해야 활성돼요.</span>
-            </label>
-          </div>
-          <button type="button" onClick={create} disabled={busy} className="ur-btn ur-btn-md ur-btn-primary w-full disabled:opacity-50">
-            {busy ? '만드는 중…' : '코드 만들기'}
+        <div className="mt-5 space-y-5">
+          <label className="block">
+            <span className={LABEL}>소개비 (%)</span>
+            <input type="number" inputMode="decimal" step="0.5" min="0.5" max={cap ?? 90} value={form.commission_pct}
+              onChange={(e) => setForm((f) => ({ ...f, commission_pct: e.target.value }))} className={FIELD} />
+          </label>
+          <Fold title="더 정하기" className="border-y border-rule">
+            <div className="space-y-5">
+              <label className="block">
+                <span className={LABEL}>메모</span>
+                <input value={form.label} maxLength={40} placeholder="예: 블로그용" onChange={(e) => setForm((f) => ({ ...f, label: e.target.value }))} className={FIELD} />
+              </label>
+              <label className="block">
+                <span className={LABEL}>몇 명까지</span>
+                <input type="number" inputMode="numeric" min="1" value={form.max_uses} placeholder="제한 없음" onChange={(e) => setForm((f) => ({ ...f, max_uses: e.target.value }))} className={FIELD} />
+              </label>
+              <label className="flex min-h-[44px] cursor-pointer items-center gap-3">
+                <input type="checkbox" checked={form.requires_approval} onChange={(e) => setForm((f) => ({ ...f, requires_approval: e.target.checked }))} className="h-5 w-5 shrink-0 accent-brand" />
+                <span className="text-[15px] text-gray-900">내가 수락해야 시작</span>
+              </label>
+            </div>
+          </Fold>
+          <button type="button" onClick={create} disabled={busy} className="ur-btn ur-btn-lg ur-btn-primary w-full disabled:opacity-50">
+            {busy ? '만드는 중' : '만들기'}
           </button>
         </div>
       )}
 
-      {loading ? (
-        <div className="flex justify-center p-6"><Loader2 className="h-5 w-5 animate-spin text-gray-400" /></div>
-      ) : live.length === 0 ? (
-        <p className="px-4 py-6 text-center text-xs text-gray-400">아직 코드가 없어요. 위에서 하나 만들어 보내 보세요.</p>
-      ) : (
-        <ul className="mt-3 divide-y divide-gray-100">
-          {live.map((c) => (
-            <li key={c.code} className="flex flex-wrap items-center gap-2 px-4 py-3">
-              <div className="min-w-[160px] flex-1">
-                <p className="font-mono text-[15px] font-bold tracking-wider text-gray-900">{c.display}</p>
-                <p className="mt-0.5 text-[11px] text-gray-500">
-                  {c.commission_pct}%{c.requires_approval ? ' · 승인 필요' : ' · 즉시 활성'}{c.label ? ` · ${c.label}` : ''}
-                  {' · '}사용 {c.use_count}{c.max_uses ? `/${c.max_uses}` : ''}회 · {formatKSTDate(c.created_at)}
-                </p>
-              </div>
-              <button type="button" onClick={() => copy(c.display, '코드')} className="inline-flex items-center gap-1 rounded-full border border-gray-200 px-2.5 py-1 text-[11px] font-bold text-gray-700 hover:bg-gray-50"><Copy className="h-3 w-3" /> 코드</button>
-              <button type="button" onClick={() => copy(c.join_url, '링크')} className="inline-flex items-center gap-1 rounded-full border border-gray-200 px-2.5 py-1 text-[11px] font-bold text-gray-700 hover:bg-gray-50"><Copy className="h-3 w-3" /> 링크</button>
-              <button type="button" onClick={() => revoke(c)} className="inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-bold text-tone-bad hover:bg-gray-100"><Ban className="h-3 w-3" /> 회수</button>
-            </li>
-          ))}
-        </ul>
+      {live.length > 0 && (
+        <section className="mt-6">
+          <h2 className="text-[13px] font-medium text-ink-soft">협업 코드</h2>
+          <ul className="divide-y divide-rule">
+            {live.map((c) => (
+              <li key={c.code} className="flex flex-wrap items-center gap-x-3 gap-y-1 py-3">
+                <div className="min-w-0 flex-1">
+                  <p className="text-[15px] font-bold tracking-wider text-ink">{c.display}</p>
+                  <p className="truncate text-[13px] text-ink-soft">
+                    {c.label ? `${c.label}, ` : ''}{c.use_count}{c.max_uses ? `/${c.max_uses}` : ''}명 씀{c.requires_approval ? ', 수락해야 시작' : ''}
+                  </p>
+                </div>
+                <span className="shrink-0 text-[15px] font-bold tabular-nums text-ink">{c.commission_pct}%</span>
+                <div className="flex shrink-0 items-center">
+                  <button type="button" onClick={() => revoke(c)} className="h-10 rounded-lg px-3 text-[13px] font-medium text-gray-600 hover:bg-gray-100">끄기</button>
+                  <button type="button" onClick={() => copy(c.join_url, '링크')} className="ur-btn ur-btn-md ur-btn-primary">링크 복사</button>
+                </div>
+              </li>
+            ))}
+          </ul>
+        </section>
       )}
     </div>
   )

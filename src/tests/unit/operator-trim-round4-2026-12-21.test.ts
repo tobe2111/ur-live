@@ -49,9 +49,9 @@ describe('② 파트너(협업) — 같은 말 두 번 · 영어 · 필요 없�
       expect(visible.filter((s) => s.includes(w)), w).toEqual([])
     }
   })
-  it('협업 코드 설명은 한 줄 — 인플루언서가 아니라 소개비로 말한다', () => {
-    expect(CODES).toContain('그 사람 링크로 팔릴 때마다 정한 % 를 소개비로 줘요')
+  it('협업 코드 — 긴 설명이 없다(2026-12-23 부터는 한 줄도 그림이 대신한다)', () => {
     expect(CODES).not.toContain('인플루언서에게 코드나 링크를 보내세요')
+    expect(CODES).not.toContain('그 사람 링크로 팔릴 때마다')
   })
 })
 
@@ -64,9 +64,10 @@ describe('③ 인플루언서 정산 — 우리 쪽 회계를 보이지 않는�
 })
 
 describe('④ 운영자 — 맡기기 안내는 한 줄씩', () => {
-  it('두 상자 모두 한 줄', () => {
-    expect(OPS).toContain('직원이 이용권과 주문을 함께 관리해요. 판매한 돈은 사장님께만 들어오고, 언제든 끊을 수 있어요.')
-    expect(AGENCY).toContain('에이전시는 자기가 올린 이용권만 관리해요. 정산은 사장님께 남고, 여러 곳에 맡길 수 있어요.')
+  it('설명 문장 대신 그림 하나가 누가 무엇을 하는지 보여 준다', () => {
+    expect(OPS).toContain('<ReachPicture')
+    expect(OPS).not.toContain('직원이 이용권과 주문을 함께 관리해요.')
+    expect(AGENCY).not.toContain('에이전시는 자기가 올린 이용권만 관리해요.')
     expect(AGENCY).not.toContain('매출도 이용권별로 나뉘어요')
   })
 })

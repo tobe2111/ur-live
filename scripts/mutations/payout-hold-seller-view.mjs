@@ -8,7 +8,7 @@
  */
 const TEST = 'src/tests/unit/payout-hold-seller-view-2026-09-24.test.ts'
 const API = 'src/features/seller/api/seller-settlements/payouts.ts'
-const VIEW = 'src/pages/seller-settlements/AutoPayoutSection.tsx'
+const VIEW = 'src/pages/user-profile/seller-section/PayoutSheet.tsx'
 
 export default [
   {
@@ -53,12 +53,12 @@ export default [
     why: 'platform_settings.payout_hold_days 를 조정한 날(그게 이 기능의 롤백 수단이다) 안내가 즉시 거짓말이 된다. 유보를 껐는데도 "14일 뒤 집계" 라고 말한다.',
   },
   {
-    name: '🕙 유보 중인 몫이 있어도 힌트가 안 바뀐다',
+    name: '🕙 유보 중인 몫까지 다음에 들어올 돈으로 센다',
     file: VIEW,
-    find: 'hint={held > 0',
-    replace: 'hint={false',
+    find: 'const nextRun = Math.max(0, payable - held)',
+    replace: 'const nextRun = payable',
     test: TEST,
-    why: '카드에 "다음 집계 대상" 만 남아, 2주 동안 안 움직일 돈을 다음 주에 들어온다고 말한다.',
+    why: '2주 동안 안 움직일 돈을 다음 목요일에 들어온다고 말한다.',
   },
   {
     name: '🕙 어드민 설정 화면이 아무도 안 읽는 죽은 키로 되돌아간다',

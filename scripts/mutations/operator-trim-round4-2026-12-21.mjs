@@ -16,7 +16,7 @@ export default [
   {
     name: '[운영 화면 4차] 협업 목록 이름이 영어 섞인 말로 돌아간다',
     file: 'public/locales/ko/translation.json',
-    find: '"listTitle": "협업",',
+    find: '"listTitle": "함께하는 사람",',
     replace: '"listTitle": "협업 deal",',
     test: TEST,
     why: "사장님 화면에 '협업 deal (2)' 가 보인다.",

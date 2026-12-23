@@ -19,6 +19,7 @@
  * 실패는 0 이 아니라 "불러오지 못했다" 다(머니 표면 룰).
  */
 import { useEffect, useState } from 'react'
+import { Link } from 'react-router-dom'
 import { ChevronDown, Loader2 } from 'lucide-react'
 import { formatNumber } from '@/utils/format'
 import { formatKSTDate } from '@/utils/date'
@@ -65,12 +66,8 @@ const STATUS: Record<string, string> = {
   cancelled: '취소',
 }
 
-export default function PayoutSheet({ sellerId, onClose, onFixBank }: {
-  sellerId: number
-  onClose: () => void
-  /** 정산 계좌가 없을 때 — 그 자리에서 연다(돌아오면 이 시트로). */
-  onFixBank?: () => void
-}) {
+/** 정산 숫자를 한 번 읽는다 — 마이의 시트와 `/seller/settlements` 가 같은 값을 같은 모양으로 보여 준다. */
+export function usePayout(sellerId: number | null) {
   const [data, setData] = useState<PayoutData | null>(null)
   const [hasBank, setHasBank] = useState<boolean | null>(null)
   const [failed, setFailed] = useState(false)
@@ -78,7 +75,7 @@ export default function PayoutSheet({ sellerId, onClose, onFixBank }: {
   useEffect(() => {
     let alive = true
     // 🪑 좌석이 맞을 때만 부른다 — 안 맞으면 남의 가게 정산이 뜬다.
-    if (currentSeatId() !== sellerId) { setFailed(true); return }
+    if (sellerId == null || currentSeatId() !== sellerId) { setFailed(true); return }
     // 열 때만 뜨는 시트 — api 는 동적으로(첫 화면 묶음과 무관, `first-screen-static-api` 시험의 반대 방향).
     import('@/lib/api')
       .then(({ default: api }) => Promise.all([
@@ -95,7 +92,11 @@ export default function PayoutSheet({ sellerId, onClose, onFixBank }: {
       .catch(() => { if (alive) setFailed(true) })
     return () => { alive = false }
   }, [sellerId])
+  return { data, hasBank, failed }
+}
 
+/** 정산 본문 — 다음에 들어올 돈 · 돈이 지나는 길 · 정산 내역. */
+export function PayoutBody({ data, hasBank }: { data: PayoutData; hasBank: boolean | null }) {
   const payable = data?.payable ?? 0
   const held = Math.min(payable, Math.max(0, data?.held ?? 0))
   const nextRun = Math.max(0, payable - held)
@@ -112,6 +113,104 @@ export default function PayoutSheet({ sellerId, onClose, onFixBank }: {
     : nextRunGoes ? `${formatPayDate(nextRunDate)}에 들어와요` : '1만 원이 모이면 보내 드려요'
   const sent = data?.sent_total ?? 0
   const holdDays = data?.voucher_paid_days ?? data?.hold_days ?? 0
+
+  return (
+    <div className="px-4 py-4">
+      <p className="text-[13px] font-medium text-gray-500 dark:text-gray-400" data-testid="payout-next-date">{comingWhen}</p>
+      <p className="mt-1 text-[28px] font-bold tabular-nums leading-none text-gray-900 dark:text-white">
+        {formatNumber(comingShown)}
+        <span className="ml-1 text-[15px] font-bold text-gray-500 dark:text-gray-400">원</span>
+      </p>
+      {/* 🎬 2026-12-23 — 긴 설명 글 대신 돈이 지나가는 길. 규칙 문장은 아래 '입금 규칙' 에 접어 둔다. */}
+      <MoneyPath reach={moneyReach({ held, nextRun, scheduled })} />
+      {data.scope === 'operator' && (
+        <p className="mt-2 text-[13px] leading-[1.6] text-gray-500 dark:text-gray-400">
+          가게(사장님) 계좌로 들어가는 돈이에요. 함께 일한 뒤의 몫만 보여요.
+        </p>
+      )}
+
+      <dl className="mt-5 pt-4 border-t border-rule space-y-3">
+        {held > 0 && (
+          <div className="flex items-baseline justify-between gap-3">
+            <dt className="text-[13px] text-gray-500 dark:text-gray-400">
+              기다리는 돈
+              {holdDays > 0 && <span className="block text-[12px]">결제하고 {holdDays}일이 지나면 정산에 들어가요</span>}
+            </dt>
+            <dd className="text-[15px] font-bold tabular-nums text-gray-900 dark:text-white">{formatNumber(held)}원</dd>
+          </div>
+        )}
+        {scheduled > 0 && nextRun > 0 && (
+          <div className="flex items-baseline justify-between gap-3">
+            <dt className="text-[13px] text-gray-500 dark:text-gray-400">
+              그다음에 들어올 돈
+              <span className="block text-[12px]">{nextRunGoes ? `${formatPayDate(nextRunDate)} 입금 예정` : '1만 원이 모이면 보내 드려요'}</span>
+            </dt>
+            <dd className="text-[15px] font-bold tabular-nums text-gray-900 dark:text-white">{formatNumber(nextRun)}원</dd>
+          </div>
+        )}
+        <div className="flex items-baseline justify-between gap-3">
+          <dt className="text-[13px] text-gray-500 dark:text-gray-400">지금까지 받은 돈</dt>
+          <dd className={`text-[15px] font-bold tabular-nums ${sent > 0 ? 'text-gray-900 dark:text-white' : 'text-gray-400 dark:text-gray-500'}`}>{formatNumber(sent)}원</dd>
+        </div>
+      </dl>
+
+      <details className="group mt-5 border-t border-rule pt-1">
+        <summary className="flex h-11 cursor-pointer list-none items-center justify-between text-[13px] font-medium text-gray-900 dark:text-white [&::-webkit-details-marker]:hidden">
+          입금 규칙
+          <ChevronDown className="h-4 w-4 text-gray-400 transition-transform group-open:rotate-180" aria-hidden="true" />
+        </summary>
+        {/* 📅 매주 목요일(2026-11-03 대표 확정) · 언제 들어오는지는 실제 규칙대로(2026-12-22) — 문구 SSOT `STORE_PAYOUT_WHEN`. */}
+        <p className="pb-2 text-[13px] leading-[1.6] text-gray-500 dark:text-gray-400">
+          {STORE_PAYOUT_WHEN}에 자동으로 보내요. 1만 원보다 적으면 다음 주로 넘기고, 그달 마지막 목요일에는 금액과 상관없이 보내요.
+        </p>
+      </details>
+
+      {hasBank === false && (
+        <p className="mt-5 pt-4 border-t border-rule text-[13px] leading-[1.6] text-gray-900 dark:text-white">
+          정산 계좌가 아직 없어요. 계좌를 넣어 두면 다음 정산부터 그리로 보내요.
+        </p>
+      )}
+
+      <p className="mt-5 pt-4 border-t border-rule text-[13px] font-medium text-gray-900 dark:text-white">정산 내역</p>
+      {data.payouts.length === 0 ? (
+        <p className="mt-2 text-[13px] leading-[1.6] text-gray-500 dark:text-gray-400">
+          아직 없어요. 이용권이 사용되면 그 금액이 매주 모여 여기에 쌓여요.
+        </p>
+      ) : (
+        <ul className="mt-2 divide-y divide-rule">
+          {data.payouts.map((p) => (
+            <li key={p.id} className="flex items-start justify-between gap-3 py-3">
+              <div className="min-w-0">
+                <p className="text-[15px] font-medium tabular-nums text-gray-900 dark:text-white">{formatNumber(p.amount)}원</p>
+                <p className="mt-1 text-[12px] text-gray-500 dark:text-gray-400">
+                  {p.period_start && p.period_end ? `${formatKSTDate(p.period_start)}~${formatKSTDate(p.period_end)}` : ''}
+                  {p.sent_at ? ` · ${formatKSTDate(p.sent_at)} 입금` : ''}
+                </p>
+              </div>
+              <span className={`shrink-0 text-[12px] font-medium ${p.status === 'sent' ? 'text-gray-900 dark:text-white' : 'text-gray-500 dark:text-gray-400'}`}>
+                {STATUS[p.status] ?? p.status}
+              </span>
+            </li>
+          ))}
+        </ul>
+      )}
+
+      {/* 한 건씩 보는 기록은 여기서만 연다 — '정산' 과 '돈 들어온 기록' 이 따로 서 있어 어디를 볼지 헷갈렸다. */}
+      <Link to="/seller/ledger" className="mt-5 flex min-h-[48px] items-center justify-between border-y border-rule text-[15px] font-medium text-gray-900 dark:text-white">
+        돈 들어온 기록
+        <ChevronDown className="h-4 w-4 -rotate-90 text-gray-400" aria-hidden="true" />
+      </Link>
+    </div>
+  )
+}
+
+export default function PayoutSheet({ sellerId, onClose, onFixBank }: {
+  sellerId: number
+  onClose: () => void
+  /** 정산 계좌가 없을 때 — 그 자리에서 연다(돌아오면 이 시트로). */
+  onFixBank?: () => void
+}) {
+  const { data, hasBank, failed } = usePayout(sellerId)
 
   return (
     <FullPage
@@ -138,88 +237,7 @@ export default function PayoutSheet({ sellerId, onClose, onFixBank }: {
         </p>
       )}
 
-      {data && (
-        <div className="px-4 py-4">
-          <p className="text-[13px] font-medium text-gray-500 dark:text-gray-400" data-testid="payout-next-date">{comingWhen}</p>
-          <p className="mt-1 text-[28px] font-bold tabular-nums leading-none text-gray-900 dark:text-white">
-            {formatNumber(comingShown)}
-            <span className="ml-1 text-[15px] font-bold text-gray-500 dark:text-gray-400">원</span>
-          </p>
-          {/* 🎬 2026-12-23 — 긴 설명 글 대신 돈이 지나가는 길. 규칙 문장은 아래 '입금 규칙' 에 접어 둔다. */}
-          <MoneyPath reach={moneyReach({ held, nextRun, scheduled })} />
-          {data.scope === 'operator' && (
-            <p className="mt-2 text-[13px] leading-[1.6] text-gray-500 dark:text-gray-400">
-              가게(사장님) 계좌로 들어가는 돈이에요. 함께 일한 뒤의 몫만 보여요.
-            </p>
-          )}
-
-          <dl className="mt-5 pt-4 border-t border-rule space-y-3">
-            {held > 0 && (
-              <div className="flex items-baseline justify-between gap-3">
-                <dt className="text-[13px] text-gray-500 dark:text-gray-400">
-                  기다리는 돈
-                  {holdDays > 0 && <span className="block text-[12px]">결제하고 {holdDays}일이 지나면 정산에 들어가요</span>}
-                </dt>
-                <dd className="text-[15px] font-bold tabular-nums text-gray-900 dark:text-white">{formatNumber(held)}원</dd>
-              </div>
-            )}
-            {scheduled > 0 && nextRun > 0 && (
-              <div className="flex items-baseline justify-between gap-3">
-                <dt className="text-[13px] text-gray-500 dark:text-gray-400">
-                  그다음에 들어올 돈
-                  <span className="block text-[12px]">{nextRunGoes ? `${formatPayDate(nextRunDate)} 입금 예정` : '1만 원이 모이면 보내 드려요'}</span>
-                </dt>
-                <dd className="text-[15px] font-bold tabular-nums text-gray-900 dark:text-white">{formatNumber(nextRun)}원</dd>
-              </div>
-            )}
-            <div className="flex items-baseline justify-between gap-3">
-              <dt className="text-[13px] text-gray-500 dark:text-gray-400">지금까지 받은 돈</dt>
-              <dd className={`text-[15px] font-bold tabular-nums ${sent > 0 ? 'text-gray-900 dark:text-white' : 'text-gray-400 dark:text-gray-500'}`}>{formatNumber(sent)}원</dd>
-            </div>
-          </dl>
-
-          <details className="group mt-5 border-t border-rule pt-1">
-            <summary className="flex h-11 cursor-pointer list-none items-center justify-between text-[13px] font-medium text-gray-900 dark:text-white [&::-webkit-details-marker]:hidden">
-              입금 규칙
-              <ChevronDown className="h-4 w-4 text-gray-400 transition-transform group-open:rotate-180" aria-hidden="true" />
-            </summary>
-            {/* 📅 매주 목요일(2026-11-03 대표 확정) · 언제 들어오는지는 실제 규칙대로(2026-12-22) — 문구 SSOT `STORE_PAYOUT_WHEN`. */}
-            <p className="pb-2 text-[13px] leading-[1.6] text-gray-500 dark:text-gray-400">
-              {STORE_PAYOUT_WHEN}에 자동으로 보내요. 1만 원보다 적으면 다음 주로 넘기고, 그달 마지막 목요일에는 금액과 상관없이 보내요.
-            </p>
-          </details>
-
-          {hasBank === false && (
-            <p className="mt-5 pt-4 border-t border-rule text-[13px] leading-[1.6] text-gray-900 dark:text-white">
-              정산 계좌가 아직 없어요. 계좌를 넣어 두면 다음 정산부터 그리로 보내요.
-            </p>
-          )}
-
-          <p className="mt-5 pt-4 border-t border-rule text-[13px] font-medium text-gray-900 dark:text-white">정산 내역</p>
-          {data.payouts.length === 0 ? (
-            <p className="mt-2 text-[13px] leading-[1.6] text-gray-500 dark:text-gray-400">
-              아직 없어요. 이용권이 사용되면 그 금액이 매주 모여 여기에 쌓여요.
-            </p>
-          ) : (
-            <ul className="mt-2 divide-y divide-rule">
-              {data.payouts.map((p) => (
-                <li key={p.id} className="flex items-start justify-between gap-3 py-3">
-                  <div className="min-w-0">
-                    <p className="text-[15px] font-medium tabular-nums text-gray-900 dark:text-white">{formatNumber(p.amount)}원</p>
-                    <p className="mt-1 text-[12px] text-gray-500 dark:text-gray-400">
-                      {p.period_start && p.period_end ? `${formatKSTDate(p.period_start)}~${formatKSTDate(p.period_end)}` : ''}
-                      {p.sent_at ? ` · ${formatKSTDate(p.sent_at)} 입금` : ''}
-                    </p>
-                  </div>
-                  <span className={`shrink-0 text-[12px] font-medium ${p.status === 'sent' ? 'text-gray-900 dark:text-white' : 'text-gray-500 dark:text-gray-400'}`}>
-                    {STATUS[p.status] ?? p.status}
-                  </span>
-                </li>
-              ))}
-            </ul>
-          )}
-        </div>
-      )}
+      {data && <PayoutBody data={data} hasBank={hasBank} />}
     </FullPage>
   )
 }

@@ -30,8 +30,9 @@
  * ⚠️ `text-gray-*` 대신 hex — `tailwind.config.js` 가 `gray-*` 를 INK(딥네이비)로 리맵한다.
  */
 import { useEffect, useState, useCallback } from 'react'
-import { Loader2, PackageOpen, AlertCircle, Clock } from 'lucide-react'
+import { Loader2, AlertCircle, Clock } from 'lucide-react'
 import SellerLayout from '@/components/SellerLayout'
+import NextStep from '@/pages/owner-kit/NextStep'
 import SEO from '@/components/SEO'
 import api from '@/lib/api'
 import { formatWon } from '@/utils/format'
@@ -54,11 +55,11 @@ interface ReturnRow {
 
 /** 재사용 요소 팔레트〔시안〕. 모르는 상태는 회색으로 떨군다(추측한 색을 칠하지 않는다). */
 const STATUS_STYLE: Record<string, { label: string; cls: string }> = {
-  requested: { label: '대기', cls: 'text-[#B0576A] bg-[#EAF1FE]' },
-  approved: { label: '승인함', cls: 'text-[#2E7D5B] bg-[#E6F3EC]' },
-  rejected: { label: '거절함', cls: 'text-[#8A8288] bg-[#F1EDEF]' },
-  refunded: { label: '환불완료', cls: 'text-[#2E7D5B] bg-[#E6F3EC]' },
-  completed: { label: '완료', cls: 'text-[#6B6469] bg-[#F1EDEF]' },
+  requested: { label: '대기', cls: 'text-brand-text bg-brand-tint' },
+  approved: { label: '승인함', cls: 'text-tone-ok bg-tone-ok-bg' },
+  rejected: { label: '거절함', cls: 'text-ink-soft bg-wash' },
+  refunded: { label: '환불완료', cls: 'text-tone-ok bg-tone-ok-bg' },
+  completed: { label: '완료', cls: 'text-ink-soft bg-wash' },
 }
 
 /** 빈 상태·오류 상태 공용 껍데기 — 둘이 **다른 화면**이라는 것이 이 화면의 규칙이다. */
@@ -119,13 +120,8 @@ export default function SellerReturnsPage() {
     <SellerLayout title="환불 요청">
       <SEO title="환불 요청 - 유어딜" description="내 상품의 환불 요청" noindex />
       <div className="mx-auto max-w-5xl">
-        {/* 🔴 이 화면의 권한 경계를 첫 줄에 말한다 — 승인은 하되 돈은 못 만진다. */}
-        <div className="flex gap-2 rounded-[10px] bg-[#F5F2F3] px-3 py-[11px]">
-          <AlertCircle className="w-[15px] h-[15px] text-[#8A8288] flex-none mt-px" strokeWidth={2} />
-          <p className="text-[12px] leading-[1.6] text-[#6B6469] tracking-[-0.02em]">
-            내 상품에 들어온 환불 요청이에요. 환불 실행은 관리자가 처리해요.
-          </p>
-        </div>
+        {/* 🔴 권한 경계 — 승인은 하되 돈은 못 만진다. 요청이 있을 때만 말한다. */}
+        {rows.length > 0 && <p className="text-[13px] text-ink-soft">승인하면 유어딜이 환불해 드려요</p>}
 
         {notice && (
           <p role="alert" className="mt-3 rounded-[10px] bg-[#FDEEEE] px-3 py-[11px] text-[12.5px] text-[#B0443A] tracking-[-0.02em]">{notice}</p>
@@ -152,11 +148,7 @@ export default function SellerReturnsPage() {
         )}
 
         {!loading && !error && rows.length === 0 && (
-          <StateCard
-            tone="neutral"
-            icon={<PackageOpen className="w-6 h-6 text-[#B7B0B4]" strokeWidth={1.9} />}
-            title="환불 요청이 없어요"
-          />
+          <NextStep title="환불 요청이 없어요" />
         )}
 
         {!loading && !error && rows.length > 0 && (

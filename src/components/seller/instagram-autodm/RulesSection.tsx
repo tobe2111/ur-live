@@ -9,7 +9,8 @@ import { toast } from '@/hooks/useToast'
 import { Button } from '@/components/ui/button'
 import { confirmDialog } from '@/components/ui/confirm-dialog'
 import { TONE_PILL } from '@/components/ui/status-pill'
-import { Plus, Edit2, Trash2, FlaskConical } from 'lucide-react'
+import { Plus, Edit2, Trash2 } from 'lucide-react'
+import Fold from '@/pages/owner-kit/Fold'
 import RuleEditor from './RuleEditor'
 import { apiError, type AutoDmRule } from './types'
 
@@ -58,9 +59,7 @@ export default function RulesSection({ base, queryKey, connected, onChanged }: {
       {rules.isError ? (
         <p className="text-sm text-tone-bad">규칙을 불러오지 못했습니다. <button onClick={() => rules.refetch()} className="underline">다시 시도</button></p>
       ) : (rules.data || []).length === 0 ? (
-        <div className="rounded-xl border border-dashed border-gray-200 bg-white py-10 text-center text-sm text-gray-400">
-          아직 규칙이 없습니다. "규칙 추가"로 키워드와 보낼 DM 을 정해 주세요.
-        </div>
+        !editing && <p className="py-8 text-center text-[15px] text-gray-500">어떤 댓글에 무엇을 보낼지 정해 주세요</p>
       ) : (
         <div className="space-y-2">
           {(rules.data || []).map((r) => (
@@ -86,10 +85,7 @@ export default function RulesSection({ base, queryKey, connected, onChanged }: {
       )}
 
       {/* 미리 보기 — 실제로 보내지 않는다 */}
-      <div className="mt-3 rounded-xl border border-gray-200 bg-white p-4">
-        <div className="mb-2 flex items-center gap-2 text-sm font-medium text-gray-700">
-          <FlaskConical className="h-4 w-4" /> 이 댓글이면 어떤 DM 이 나가나? (실제로 보내지 않음, 모든 게시물 규칙 기준)
-        </div>
+      <Fold title="연습해 보기" hint="실제로는 안 보내요" className="mt-3 border-t border-rule">
         <div className="flex gap-2">
           <input
             value={testText} onChange={(e) => setTestText(e.target.value)} placeholder="예: 링크 주세요!"
@@ -103,9 +99,9 @@ export default function RulesSection({ base, queryKey, connected, onChanged }: {
               <pre className="whitespace-pre-wrap rounded-lg bg-gray-50 p-3 font-sans text-gray-800">{testResult.dm}</pre>
               {testResult.public_reply && <p className="text-gray-500">공개 답글: {testResult.public_reply}</p>}
             </div>
-          ) : <p className="mt-3 text-sm text-gray-500">맞는 규칙이 없습니다 — DM 이 나가지 않습니다.</p>
+          ) : <p className="mt-3 text-sm text-gray-500">맞는 규칙이 없어서 DM 이 안 가요.</p>
         )}
-      </div>
+      </Fold>
     </section>
   )
 }

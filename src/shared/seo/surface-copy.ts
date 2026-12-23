@@ -164,8 +164,8 @@ export const SURFACE_COPY: Readonly<Record<string, SurfaceCopy>> = {
   },
   '/new-openings': {
     lines: [
-      '최근 30일 신규 개업입니다. 공공 인허가 데이터 기반이라 매일 자동 갱신됩니다.',
-      '우리 동네에 새로 문을 연 식당·카페·뷰티숍을 지역별로 모았습니다. 지역 칩을 눌러 내 동네만 골라 볼 수 있어요.',
+      '최근 30일 안에 문을 연 식당, 카페, 뷰티숍',
+      '우리 동네에 새로 문을 연 식당·카페·뷰티숍을 지역별로 모았습니다. 지역 칩을 눌러 내 동네만 골라 볼 수 있어요. 공공 인허가 데이터 기반이라 매일 자동 갱신됩니다.',
       '출처는 지방행정 인허가 공공데이터입니다. 상호·업종·주소 등 공개 정보만 표시합니다.',
     ],
     source: ['src/pages/NewOpeningsPage.tsx', 'src/shared/new-openings-page.ts'],

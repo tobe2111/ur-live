@@ -25,6 +25,7 @@ import { SELLER_LIST_PATHS, sellerListResponse } from '../../../scripts/preview-
 /** 정산(머니) 표면 — 결재문 우선순위 ①. */
 const MONEY_SURFACE = [
   'src/pages/SellerSettlementsPage.tsx',
+  'src/pages/user-profile/seller-section/PayoutSheet.tsx', // 2026-12-23 숫자는 여기서 읽는다
   ...readdirSync('src/pages/seller-settlements').map((f) => `src/pages/seller-settlements/${f}`),
 ].filter((f) => f.endsWith('.tsx') || f.endsWith('.ts'))
 

@@ -20,6 +20,8 @@
  * 4. 셀러 엔드포인트가 **부등호를 손으로 뒤집지 않는다** — `payout-hold.ts` 의 조각을 그대로 쓴다.
  * 5. 화면이 **유보일을 지어내지 않는다** — 서버가 준 `hold_days` 만 쓰고, 안 주면 종전 문구.
  *
+ * 2026-12-23: `/seller/settlements` 가 마이의 정산과 같은 본문(`PayoutBody`)을 쓰게 되어 대상 파일이 옮겨 갔다.
+ *
  * ## ⚠️ 이 시험이 **못** 보는 것
  * - 실제 D1 의 `datetime('now')`(여기선 node:sqlite 로 같은 규약을 재현할 뿐이다).
  * - 사장님이 그 문장을 읽고 실제로 납득하는지 — 그건 라이브 판정(E4/E5)이다.
@@ -129,7 +131,7 @@ describe('배선 — 셀러 정산 API', () => {
 })
 
 describe('배선 — 사장님 화면', () => {
-  const raw = readFileSync('src/pages/seller-settlements/AutoPayoutSection.tsx', 'utf-8')
+  const raw = readFileSync('src/pages/user-profile/seller-section/PayoutSheet.tsx', 'utf-8')
   const src = stripComments(raw)
 
   it('유보일을 서버에서 받는다', () => {
@@ -141,18 +143,17 @@ describe('배선 — 사장님 화면', () => {
     // `holdDays` 에 상수를 대입하거나 문구에 '14일'/'10일' 을 박으면 설정을 바꾼 날 안내가 거짓말이 된다.
     expect(src).not.toMatch(/holdDays\s*=\s*\d/)
     expect(src).not.toMatch(/\d+일이 지난/)
-    expect(src).toContain('{{days}}')
+    expect(src).toContain('결제하고 {holdDays}일이 지나면')
   })
 
-  it('서버가 유보를 안 알려주면 종전 문구 그대로 — 무회귀', () => {
+  it('서버가 유보를 안 알려주면 유보일을 말하지 않는다', () => {
     expect(src).toMatch(/hold_days\s*\?\?\s*0/)
     expect(src).toContain('holdDays > 0 &&')
-    expect(src).toContain("defaultValue: '다음 집계 대상' }")
   })
 
-  it('유보 중인 몫이 있으면 힌트가 바뀐다', () => {
-    expect(src).toContain('payableHintHold')
-    expect(src).toMatch(/held > 0/)
+  it('유보 중인 몫은 다음에 들어올 돈에서 빼고 따로 적는다', () => {
+    expect(src).toContain('const nextRun = Math.max(0, payable - held)')
+    expect(src).toMatch(/held > 0 && \(/)
   })
 })
 

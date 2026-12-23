@@ -158,7 +158,7 @@ describe('시트 머리 이름 — 색인에서 찾는다', () => {
   it('정확히 같은 주소', () => expect(titleForPath(items, '/seller/orders?status=PAID')).toBe('주문'))
   it('파라미터 화면은 가장 긴 접두', () => expect(titleForPath(items, '/seller/products/12/history')).toBe('상품'))
   it('번호가 들어간 화면도 하는 일로 부른다', () => {
-    expect(titleForPath(items, '/seller/products/12/edit')).toBe('상품 수정')
+    expect(titleForPath(items, '/seller/products/12/edit')).toBe('고치기')
     expect(titleForPath(items, '/seller/products/12/booking-slots?from=my')).toBe('예약 시간')
   })
   it('모르면 판매 도구', () => expect(titleForPath(items, '/seller/unknown')).toBe('판매 도구'))

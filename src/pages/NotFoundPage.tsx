@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom'
-import { HomeIcon, GiftBoxIcon, PinIcon } from '@/components/icons/urdeal-icons'
+import { HomeIcon } from '@/components/icons/urdeal-icons'
 import { useTranslation } from '@/lib/i18n-lite'
 import { ArrowLeft } from 'lucide-react'
 import SEO from '@/components/SEO'
@@ -18,9 +18,8 @@ export default function NotFoundPage() {
   //   ③ `공동구매` 칩이 **`/referral`(추천 수익)** 으로 갔다 — 라벨과 목적지가 아예 다르다.
   //   길 잃은 사람을 다시 태우는 자리라 하단바 5탭과 같은 곳을 가리키게 맞춘다.
   const popularLinks = [
-    { to: '/', label: t('notFound.linkHome', { defaultValue: '홈' }), Icon: HomeIcon },
-    { to: '/vouchers', label: t('notFound.linkVouchers', { defaultValue: '교환권' }), Icon: GiftBoxIcon },
-    { to: '/map', label: t('notFound.linkMap', { defaultValue: '내 주변 동네딜' }), Icon: PinIcon },
+    { to: '/vouchers', label: t('notFound.linkVouchers', { defaultValue: '교환권' }) },
+    { to: '/map', label: t('notFound.linkMap', { defaultValue: '내 주변 동네딜' }) },
   ]
 
   return (
@@ -32,35 +31,9 @@ export default function NotFoundPage() {
         noindex
       />
 
-      <div className="relative min-h-screen overflow-hidden bg-gradient-to-br from-[#fbfbfd] via-white to-[#f5f5f7] dark:from-[#11141C] dark:via-[#11141C] dark:to-[#1D1F29] flex items-center justify-center px-4 py-12">
-        {/* Decorative floating orbs */}
-        <div
-          aria-hidden
-          className="pointer-events-none absolute -top-24 -left-24 h-[360px] w-[360px] rounded-full bg-gradient-to-br from-[#6b7280]/20 to-[#6b7280]/10 blur-3xl animate-pulse"
-        />
-        <div
-          aria-hidden
-          className="pointer-events-none absolute -bottom-32 -right-24 h-[420px] w-[420px] rounded-full bg-gradient-to-br from-[#6b7280]/15 to-[#6b7280]/10 blur-3xl animate-pulse"
-          style={{ animationDelay: '1.2s' }}
-        />
-
-        {/* Grid dot pattern */}
-        <div
-          aria-hidden
-          className="pointer-events-none absolute inset-0 opacity-[0.25]"
-          style={{
-            backgroundImage:
-              'radial-gradient(circle, rgba(0,0,0,0.12) 1px, transparent 1px)',
-            backgroundSize: '24px 24px',
-            maskImage:
-              'radial-gradient(ellipse at center, black 40%, transparent 75%)',
-            WebkitMaskImage:
-              'radial-gradient(ellipse at center, black 40%, transparent 75%)',
-          }}
-        />
-
+      <div className="flex min-h-[100dvh] items-center justify-center bg-surface px-4 py-12 dark:bg-[#11141C]">
         {/* 🛡️ 2026-05-20: PC 에서도 너무 좁지 않도록 lg:padding 추가 */}
-        <div className="relative z-10 max-w-xl w-full text-center px-5 lg:px-8 animate-fade-in">
+        <div className="max-w-xl w-full text-center px-5 lg:px-8 animate-fade-in">
           {/* 🦦 2026-10-07 유달이 — 거대한 '404' 글자 대신 길 잃은(놀란) 얼굴.
               숫자는 작게 남긴다(무슨 일인지 아는 사람에겐 그게 가장 빠른 신호다). */}
           <Udal mood="lost" size={128} motion priority className="mx-auto" />
@@ -79,37 +52,24 @@ export default function NotFoundPage() {
           <div className="mt-12 grid grid-cols-2 gap-3 ur-nf-go">
             <Link
               to="/"
-              className="inline-flex items-center justify-center gap-2 h-12 rounded-2xl bg-brand text-white font-bold text-[15px] shadow-sm hover:bg-brand-dark hover:shadow-md transition-all duration-200 active:scale-[0.98]"
+              className="inline-flex items-center justify-center gap-2 h-12 rounded-xl bg-brand text-white font-medium text-[15px] active:opacity-80"
             >
               <HomeIcon className="h-4 w-4" />
               {t('notFound.goHome')}
             </Link>
             <button
               type="button" onClick={goBack} aria-label="뒤로 가기"
-              className="inline-flex items-center justify-center gap-2 h-12 rounded-2xl border border-line bg-surface text-gray-700 dark:text-gray-300 font-bold text-[15px] hover:bg-gray-50 dark:hover:bg-[#2C2F35] hover:border-gray-300 dark:hover:border-[#3A3A3A] transition-all duration-200 active:scale-[0.98]"
+              className="inline-flex items-center justify-center gap-2 h-12 rounded-xl bg-wash text-ink font-medium text-[15px] active:opacity-80"
             >
               <ArrowLeft className="h-4 w-4" />
               {t('notFound.goBack')}
             </button>
           </div>
 
-          {/* Popular Links */}
-          <div className="mt-12 pt-8 border-t border-gray-200/70 dark:border-[#2C2F35]">
-            <p className="mb-5 text-[15px] font-medium text-gray-500 dark:text-gray-400">
-              {t('notFound.popularPages')}
-            </p>
-            <div className="flex flex-wrap justify-center gap-2 ur-nf-go">
-              {popularLinks.map(({ to, label, Icon }) => (
-                <Link
-                  key={to}
-                  to={to}
-                  className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-surface border border-line text-[15px] font-medium text-gray-700 dark:text-gray-300 hover:border-gray-300 dark:hover:border-[#3A3A3A] hover:bg-gray-50 dark:hover:bg-[#2C2F35] hover:text-gray-900 dark:hover:text-white transition-all duration-200 active:scale-[0.98] shadow-sm"
-                >
-                  <Icon className="h-3.5 w-3.5" />
-                  {label}
-                </Link>
-              ))}
-            </div>
+          <div className="mt-8 flex flex-wrap justify-center gap-x-5 ur-nf-go">
+            {popularLinks.map(({ to, label }) => (
+              <Link key={to} to={to} className="inline-flex min-h-[44px] items-center text-[13px] text-gray-500 active:opacity-60 dark:text-gray-400">{label}</Link>
+            ))}
           </div>
         </div>
       </div>

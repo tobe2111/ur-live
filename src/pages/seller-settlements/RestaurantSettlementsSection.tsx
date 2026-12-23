@@ -45,6 +45,7 @@ export default function RestaurantSettlementsSection() {
     { select: (d) => d as { success: boolean; data?: RestaurantSettlement[] } },
   )
   const items = q.data?.data ?? []
+  if (items.length === 0) return null
 
   const statusLabel = (s: string) =>
     s === 'completed' ? t('seller.gbSettle.statusCompleted', { defaultValue: '지급 완료' })

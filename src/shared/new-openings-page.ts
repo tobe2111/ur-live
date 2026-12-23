@@ -12,40 +12,41 @@ export const OPENINGS_SEED_DEADLINE_MS = 600
 
 export const OPENINGS_COPY = {
   h1: '우리 동네 새 가게',
-  sub: '최근 30일 신규 개업입니다. 공공 인허가 데이터 기반이라 매일 자동 갱신됩니다.',
-  intro: '우리 동네에 새로 문을 연 식당·카페·뷰티숍을 지역별로 모았습니다. 지역 칩을 눌러 내 동네만 골라 볼 수 있어요.',
+  sub: '최근 30일 안에 문을 연 식당, 카페, 뷰티숍',
+  /** 맨 아래 작은 글 — 첫 화면에서는 뺐지만 검색엔진이 읽을 설명이라 남긴다(`surface-copy.ts` 와 쌍). */
+  about: '우리 동네에 새로 문을 연 식당·카페·뷰티숍을 지역별로 모았습니다. 지역 칩을 눌러 내 동네만 골라 볼 수 있어요. 공공 인허가 데이터 기반이라 매일 자동 갱신됩니다.',
+  source: '출처는 지방행정 인허가 공공데이터입니다. 상호·업종·주소 등 공개 정보만 표시합니다.',
   all: '전체',
 } as const
 
 export const OPENINGS_CLS = {
   page: 'min-h-[100dvh] bg-warm',
   wrap: 'ur-content-wide px-5 lg:px-8 py-6',
-  h1: 'text-[16px] lg:text-[20px] font-semibold text-gray-900 dark:text-white',
+  h1: 'text-[20px] lg:text-[24px] font-bold text-gray-900 dark:text-white',
   sub: 'mt-1 text-[15px] text-gray-500 dark:text-gray-400',
-  intro: 'mt-2 text-[13px] text-gray-500 dark:text-gray-400 max-w-[42em] leading-relaxed',
   /** 칩 36px + pb-1 = 40px. 자리 예약(`chipsHold`)과 같은 높이여야 한다. */
   chips: 'mt-5 flex gap-2 overflow-x-auto pb-1',
   chipsHold: 'mt-5 h-10',
   chip: 'shrink-0 px-3 py-2 rounded-full text-[12px] font-medium border',
   chipOn: 'bg-brand text-white border-brand dark:border-white',
   chipOff: 'bg-surface text-ink-soft border-line',
-  list: 'mt-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3',
-  card: 'rounded-xl border border-line bg-surface p-4',
+  list: 'mt-3 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 sm:gap-x-8',
+  card: 'border-b border-rule py-4',
   row: 'flex items-start justify-between gap-2',
   name: 'text-[15px] font-medium text-gray-900 dark:text-white truncate',
   meta: 'mt-1 text-[12px] text-gray-500 dark:text-gray-400 truncate',
   addr: 'mt-1 text-[12px] text-gray-400 dark:text-gray-500 truncate',
-  day: 'shrink-0 text-[12px] px-2 py-1 rounded font-medium',
-  dayNew: 'bg-rose-100 text-rose-600 dark:bg-rose-900/40 dark:text-rose-300',
-  dayOld: 'bg-wash text-ink-soft',
+  day: 'shrink-0 text-[13px]',
+  dayNew: 'font-medium text-brand-text',
+  dayOld: 'text-ink-soft',
 } as const
 
 export const openingMeta = (o: Opening) => [o.region, o.uptae || o.category].filter(Boolean).join(' · ')
-/** 개업 뒤 며칠. 하루 안이면 NEW, 날짜를 모르면 '개업'. */
+/** 문 연 지 며칠. 하루 안이면 '오늘', 날짜를 모르면 '새로'. (종전 'D+2' 는 만든 사람의 말이라 손님이 못 읽는다.) */
 export function openingDay(ymd: string | null, now = Date.now()): string {
-  if (!ymd || ymd.length !== 8) return '개업'
+  if (!ymd || ymd.length !== 8) return '새로'
   const n = Math.max(0, Math.floor((now - Date.UTC(+ymd.slice(0, 4), +ymd.slice(4, 6) - 1, +ymd.slice(6, 8))) / 86400_000))
-  return n <= 1 ? 'NEW' : `D+${n}`
+  return n < 1 ? '오늘' : `${n}일 전`
 }
 export function parseOpenings(json: string | null | undefined): OpeningsResp | null {
   try {

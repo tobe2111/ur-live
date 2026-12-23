@@ -14,8 +14,9 @@ import SellerLayout from '@/components/SellerLayout'
 import Fold from './owner-kit/Fold'
 import { isSellerAuthenticated, redirectToLogin } from '@/lib/seller-auth'
 import { useSellerEmbedded } from '@/shared/seller-embed'
-import { Loader2, AlertTriangle } from 'lucide-react'
+import { Loader2 } from 'lucide-react'
 import ConnectCard from '@/components/seller/instagram-autodm/ConnectCard'
+import AutoDmDemo from '@/components/seller/instagram-autodm/AutoDmDemo'
 import RulesSection from '@/components/seller/instagram-autodm/RulesSection'
 import SendsTable from '@/components/seller/instagram-autodm/SendsTable'
 import { useIgReturnToast } from '@/components/seller/instagram-autodm/useIgReturnToast'
@@ -37,31 +38,24 @@ export default function SellerInstagramDmPage() {
 
   return (
     <SellerLayout title="인스타 자동 DM">
-      <div className="mx-auto max-w-3xl space-y-6">
-        <div className="rounded-xl border border-gray-200 bg-white p-4">
-          <p className="font-semibold text-gray-900">"댓글에 OOO 적어 주세요, 링크 DM 보내드려요"</p>
-          <p className="mt-1 text-[13px] text-gray-500">정해 둔 말이 댓글에 달리면 링크를 DM 으로 자동으로 보내요.</p>
-          <Fold title="쓰기 전에 알아 둘 것" className="mt-3 border-t border-rule">
-            <ul className="list-disc space-y-1 pl-4 text-[13px] text-gray-500">
-              <li>인스타 설정에서 비즈니스나 크리에이터 계정으로 바꿔야 해요. 무료예요.</li>
-              <li>댓글 하나에 DM 하나, 댓글이 달린 뒤 7일 안에만 가요.</li>
-              <li>인스타가 정한 공식 방식이라 계정이 멈출 걱정이 없어요.</li>
-            </ul>
-          </Fold>
-        </div>
-
+      <div className="mx-auto max-w-xl space-y-6">
         {status.isLoading ? (
           <div className="flex justify-center py-16"><Loader2 className="h-6 w-6 animate-spin text-gray-400" /></div>
         ) : status.isError || !status.data ? (
-          <div className="flex items-center gap-2 rounded-xl border border-gray-200 bg-white p-4 text-sm text-tone-bad">
-            <AlertTriangle className="h-4 w-4" /> 불러오지 못했어요.
-            <button onClick={() => status.refetch()} className="ml-2 underline">다시 시도</button>
+          <div className="py-10 text-center">
+            <p className="text-[15px] text-gray-900">불러오지 못했어요</p>
+            <button type="button" onClick={() => status.refetch()} className="mt-2 min-h-[44px] text-[15px] font-medium text-brand-text">다시 시도</button>
           </div>
         ) : (
           <>
-            <ConnectCard base={BASE} status={status.data} returnPath="/seller/instagram-dm" fromMy={embedded} onChange={() => status.refetch()} />
-            <RulesSection base={BASE} queryKey="seller" connected={status.data.connected} onChanged={() => status.refetch()} />
-            <SendsTable base={BASE} queryKey="seller" />
+            {!status.data.connected && <AutoDmDemo />}
+            <ConnectCard simple base={BASE} status={status.data} returnPath="/seller/instagram-dm" fromMy={embedded} onChange={() => status.refetch()} />
+            {status.data.connected && (
+              <>
+                <RulesSection base={BASE} queryKey="seller" connected onChanged={() => status.refetch()} />
+                <Fold title="보낸 기록" className="border-t border-rule"><SendsTable base={BASE} queryKey="seller" /></Fold>
+              </>
+            )}
           </>
         )}
       </div>
