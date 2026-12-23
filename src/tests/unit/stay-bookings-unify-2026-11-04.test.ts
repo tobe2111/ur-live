@@ -18,7 +18,7 @@ describe('숙소 예약 창 움직임', () => {
     const css = (s: string) => /injectMotionCss\('ur-m-buysheet', `([^`]+)`\)/.exec(s)?.[1]
     expect(css(m), '숙소 창에 움직임이 없다').toBeTruthy()
     expect(css(m)).toBe(css(bar)) // 같은 id 라 먼저 불린 쪽 한 벌만 꽂힌다 — 내용이 갈리면 화면마다 다르게 움직인다
-    expect((m.match(/\{\.\.\.row\(\d\)\}/g) || []).length).toBe(6) // 두 창 × (요약 · 손님 정보 · 요청)
+    expect((m.match(/\{\.\.\.row\(\d\)\}/g) || []).length).toBe(8) // 두 창 × (요약 · 손님 정보 · 반려견 · 요청)
     expect((m.match(/ur-buy-save/g) || []).length).toBeGreaterThanOrEqual(2)
   })
   it('② 할인가가 아니라 객실 총액', () => {

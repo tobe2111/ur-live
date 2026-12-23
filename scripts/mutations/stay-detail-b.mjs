@@ -8,7 +8,7 @@
 const TEST = 'src/tests/unit/stay-detail-b.test.ts'
 const ADDR = 'src/shared/stay-address.ts'
 const STAY = 'src/pages/StayDetailPage.tsx'
-const PICKER = 'src/pages/stay-detail/StayDateGuestPicker.tsx'
+const PICKER = 'src/pages/stay-detail/StayDateCard.tsx'
 const BOX = 'src/pages/group-buy/DealPurchaseBox.tsx'
 const CSS = 'src/index.css'
 const HEAL = 'src/features/admin/api/admin-stays/heal-stay-descriptions.ts'
@@ -37,8 +37,8 @@ export default [
   {
     name: '🎫 안 B 가 옛 테두리 트리거로 되돌아간다',
     file: PICKER,
-    find: '      <FieldCard>',
-    replace: '      <div className="h-12 rounded-xl border">',
+    find: '    <FieldCard>',
+    replace: '    <div className="h-12 rounded-xl border">',
     test: TEST,
     why: '테두리 세 겹으로 되돌아간다 — 대표가 지적한 바로 그 모습이다.',
   },

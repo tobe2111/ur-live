@@ -50,6 +50,11 @@ const STEP_ICONS = [
   <ScanIcon key="scan" className="w-[22px] h-[22px]" />,
   <OkIcon key="ok" className="w-[22px] h-[22px]" />,
 ] as const
+const line = { viewBox: '0 0 24 24', width: 22, height: 22, fill: 'none', stroke: 'currentColor', strokeWidth: 1.6, strokeLinecap: 'round', strokeLinejoin: 'round' } as const
+const SELF_ICONS = [
+  <svg key="book" {...line}><rect x="5" y="3.5" width="14" height="17" rx="2.4" /><path d="M9 8.5h6M9 12h6M9 15.5h3.5" /></svg>,
+  <svg key="door" {...line}><path d="M6 20.5V5.4A1.9 1.9 0 0 1 7.9 3.5h8.2A1.9 1.9 0 0 1 18 5.4v15.1M3.5 20.5h17M14.5 12v.6" /></svg>,
+] as const
 const STEPS: readonly { n: string; t: string; d: string }[] = [
   { n: '1', t: 'QR 열기', d: '마이 → 내 이용권' },
   { n: '2', t: '직원에게 보여주기', d: '직원이 스캔해요' },
@@ -66,7 +71,8 @@ export const REDEEM_FALLBACK = '직원에게 4~6자리 확인코드를 받아 �
  * [단계 › 단계 › 단계] 한 줄 + 예외 한 줄로 접는다. 순서·사실(1순위 QR · 확인코드는 스캔이 안 될 때)은 불변.
  */
 /** 🏨 2026-11-04 숙소판은 단계·예외 문구를 **넘겨받는다**(`stay-detail/stay-howto.ts`) — 문구를 여기 두면 이용권 상세 묶음이 숙소 글자까지 받는다. */
-export default function RedeemHowTo({ steps = STEPS, fallbackLabel, fallback }: { steps?: readonly { n: string; t: string; d: string }[]; fallbackLabel?: string; fallback?: string } = {}) {
+/** `self`: 보여줄 QR 이 없는 숙소. 첫·둘째 그림을 예약 확인·문으로 바꾼다. */
+export default function RedeemHowTo({ steps = STEPS, fallbackLabel, fallback, self }: { self?: boolean; steps?: readonly { n: string; t: string; d: string }[]; fallbackLabel?: string; fallback?: string } = {}) {
   // 처음엔 화면 밖이었다가 들어올 때만 켠다 — 처음부터 보이는 자리면 그대로 둔다.
   const ref = useRef<HTMLOListElement>(null)
   useEffect(() => {
@@ -86,7 +92,7 @@ export default function RedeemHowTo({ steps = STEPS, fallbackLabel, fallback }: 
         {steps.map(({ n, t, d }, i) => (
           <li key={n} className="contents" style={{ '--i': i } as React.CSSProperties}>
             <div className="flex-1 min-w-0 text-center" style={{ '--i': i } as React.CSSProperties}>
-              <span className="ur-howto-c mx-auto mb-2 w-12 h-12 rounded-full bg-brand-tint text-brand-text flex items-center justify-center" aria-hidden="true">{STEP_ICONS[i]}</span>
+              <span className="ur-howto-c mx-auto mb-2 w-12 h-12 rounded-full bg-brand-tint text-brand-text flex items-center justify-center" aria-hidden="true">{(self && SELF_ICONS[i]) || STEP_ICONS[i]}</span>
               <span className="ur-howto-t block text-[13px] font-medium">{t}</span>
               <span className="ur-howto-t block mt-1 text-[12px]" style={{ color: 'var(--gbd-sub)' }}>{d}</span>
             </div>

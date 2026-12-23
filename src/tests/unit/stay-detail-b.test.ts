@@ -61,7 +61,7 @@ describe('📍 주소는 한 곳에서 판정한다', () => {
 })
 
 describe('🎫 안 B — 분할 카드형', () => {
-  const picker = code('src/pages/stay-detail/StayDateGuestPicker.tsx')
+  const picker = code('src/pages/stay-detail/StayDateCard.tsx') + code('src/pages/stay-detail/StayDateGuestPicker.tsx') // 2026-12-23 카드와 달력을 나눴다
 
   it('테두리 없는 공유 카드를 쓴다 (종전: 트리거 2개가 각자 테두리)', () => {
     expect(picker).toContain('<FieldCard>')

@@ -11,7 +11,7 @@ import { stayRegionLabel } from '@/shared/stay-address'
 import { DEAL_GRID_GAP } from '@/shared/deal-card-grid'
 import { TicketStubIcon, StayLineIcon, PinIcon, PeopleIcon } from '@/components/icons/urdeal-icons'
 import { MAP_VOUCHER_DEFS } from '@/pages/restaurant-map/voucher-types'
-import { useEffect, useRef, useState } from 'react'
+import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { useTranslation } from '@/lib/i18n-lite'
 import SEO from '@/components/SEO'
@@ -19,9 +19,8 @@ import { CONSUMER_SURFACE_SEO } from '@/shared/seo/consumer-surfaces'
 import { Search, SlidersHorizontal, X } from 'lucide-react'
 import { useStaysSearch } from '@/hooks/queries/useStaysSearch'
 import { kstYmd } from '@/shared/stays-early'
-import { STAYS_LIST, stayCardHref, stayDateChipLabel } from '@/shared/stays-list'
+import { STAYS_LIST, stayCardHref, stayDateChipLabel, onlyOneShown } from '@/shared/stays-list'
 import { Select } from '@/components/ui/select'
-import { DateInput } from '@/components/ui/date-input'
 import { stayListPrice } from '@/shared/stay-list-price'
 const injectMotionCss = (id: string, css: string) => { if (typeof document !== 'undefined' && !document.getElementById(id)) document.head.appendChild(Object.assign(document.createElement('style'), { id, textContent: css })) } // 움직임 CSS 를 이 부품이 불러올 때 한 번 꽂는다 — 공유 모듈로 빼면 묶음기가 화면마다 청크를 하나 더 만든다(2026-11-02 실측)
 // 🎬 2026-11-03 15차 ⑨ — 지역·숙소 종류 칩은 생길 때 톡 튀고, × 로 뺄 때 작아지며 사라진다.
@@ -48,6 +47,10 @@ function CalendarGlyph({ className }: { className: string }) {
   )
 }
 
+// 📦 눌렀을 때만 받는다 — 첫 화면은 칩 글자만 있으면 된다.
+const StayDateGuestPicker = lazy(() => import('./stay-detail/StayDateGuestPicker'))
+const StaysNextOpen = lazy(() => import('./stays/StaysNextOpen'))
+
 const PROPERTY_TYPE_LABELS: Record<string, string> = {
   hotel: '호텔', motel: '모텔', pension: '펜션', guesthouse: '게스트하우스',
   resort: '리조트', glamping: '글램핑', house: '주택',
@@ -67,6 +70,8 @@ export default function StaysSearchPage() {
   const { t } = useTranslation()
   const [params, setParams] = useSearchParams()
   const [showFilters, setShowFilters] = useState(false)
+  /** 🗓️ 날짜·인원 칩은 숙소 상세와 같은 달력을 바로 띄운다(종전: 큰 검색 필터 창의 옛 날짜 칸). */
+  const [picking, setPicking] = useState<'date' | 'guest' | null>(null)
 
   const gridShown = useRef(false) // 🎬 14차 ⑤ — 첫 결과는 움직이지 않는다
   const [filters, setFilters] = useState({
@@ -152,10 +157,10 @@ export default function StaysSearchPage() {
 
         {/* Quick filters bar */}
         <div className={STAYS_LIST.quickRow}>
-          <button onClick={() => setShowFilters(true)} className={STAYS_LIST.quick}>
+          <button onClick={() => setPicking('date')} className={STAYS_LIST.quick}>
             <CalendarGlyph className="w-3 h-3" /> {stayDateChipLabel(filters.check_in, filters.check_out)}
           </button>
-          <button onClick={() => setShowFilters(true)} className={STAYS_LIST.quick}>
+          <button onClick={() => setPicking('guest')} className={STAYS_LIST.quick}>
             <PeopleIcon className="w-3 h-3" /> 성인 {filters.guests}명
           </button>
           {filters.region && (
@@ -188,9 +193,11 @@ export default function StaysSearchPage() {
           // 🧭 2026-07-20 (대표 — 빈 화면이 막다른 골목): 차가운 '검색 결과 없음' → 안내 + 다른 딜 CTA.
           <div className="text-center py-20">
             <Search className="w-10 h-10 text-gray-400 dark:text-gray-600 mx-auto mb-3" />
-            <p className="text-[15px] font-bold text-gray-700 dark:text-gray-200 mb-1">조건에 맞는 숙소가 아직 없어요</p>
-            <p className="text-[12px] text-gray-500 dark:text-gray-400 mb-5">날짜·인원을 바꿔 보거나, 주변 다른 딜을 둘러보세요.</p>
-            <Link to="/map" className="inline-block px-5 py-2 rounded-full bg-brand text-white text-[15px] font-bold">지도에서 동네딜 보기 →</Link>
+            <p className="text-[15px] font-bold text-gray-700 dark:text-gray-200 mb-1">고른 날짜에 빈 숙소가 없어요</p>
+            <p className="text-[12px] text-gray-500 dark:text-gray-400 mb-5">날짜나 인원을 바꿔 보세요.</p>
+            <button onClick={() => setPicking('date')} className="px-5 py-2 rounded-full bg-brand text-white text-[15px] font-bold">날짜 바꾸기</button>
+            <Suspense fallback={null}><StaysNextOpen qs={queryQs} today={todayIso()} checkIn={filters.check_in} checkOut={filters.check_out} guests={filters.guests} /></Suspense>
+            <Link to="/map" className="block mt-8 text-[13px] font-medium text-gray-500 dark:text-gray-400">지도에서 동네딜 보기 →</Link>
           </div>
         ) : (
           // 🖥️ 2026-07-16 (풀너비): 모바일 1열 → PC 최대 4열(교환권 그리드와 정합).
@@ -207,7 +214,7 @@ export default function StaysSearchPage() {
              `/1박~` 표기는 카드가 `stay_voucher` 카테고리로 이미 처리한다(단위가 빠지면 뜻이 달라진다). */
           <>
           {curated && <StayCurations items={items} checkIn={filters.check_in} checkOut={filters.check_out} guests={filters.guests} />}
-          <div key={JSON.stringify(filters)} ref={(el) => { if (el) queueMicrotask(() => { gridShown.current = true }) }} className={`grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 ${DEAL_GRID_GAP}${gridShown.current ? ' ur-ss-grid' : ''}`}>
+          {!(curated && onlyOneShown(items)) && <div key={JSON.stringify(filters)} ref={(el) => { if (el) queueMicrotask(() => { gridShown.current = true }) }} className={`grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 ${DEAL_GRID_GAP}${gridShown.current ? ' ur-ss-grid' : ''}`}>
             {items.map((s, i) => {
               const typeLabel = s.property_type ? (PROPERTY_TYPE_LABELS[s.property_type] || s.property_type) : ''
               const starLabel = s.star_rating ? `${s.star_rating}성급` : ''
@@ -241,10 +248,20 @@ export default function StaysSearchPage() {
                 />
               )
             })}
-          </div>
+          </div>}
           </>
         )}
       </div>
+
+      {picking && (
+        <Suspense fallback={null}>
+          <StayDateGuestPicker only={picking} checkIn={filters.check_in} checkOut={filters.check_out} guests={filters.guests} onClose={() => setPicking(null)}
+            onApply={(v) => {
+              setFilters((f) => ({ ...f, check_in: v.checkIn, check_out: v.checkOut, guests: v.guests }))
+              const p = new URLSearchParams(params); p.set('check_in', v.checkIn); p.set('check_out', v.checkOut); p.set('guests', String(v.guests)); setParams(p, { replace: true })
+            }} />
+        </Suspense>
+      )}
 
       {/* Filters Modal */}
       {showFilters && (
@@ -268,20 +285,6 @@ export default function StaysSearchPage() {
                   placeholder="서울 / 제주 / 부산 등"
                   className="w-full px-3 py-2 bg-gray-50 dark:bg-[#1D1F29] border border-line rounded-lg text-[15px] text-gray-900 dark:text-white focus:border-blue-500 focus:outline-none"
                 />
-              </div>
-              <div className="grid grid-cols-2 gap-2">
-                <div>
-                  <label className="block text-[12px] font-medium text-gray-700 dark:text-gray-300 mb-2">체크인</label>
-                  <DateInput type="date" value={filters.check_in} onChange={(e) => setFilters({ ...filters, check_in: e.target.value })} className="w-full px-3 py-2 bg-gray-50 dark:bg-[#1D1F29] border border-line rounded-lg text-[15px] text-gray-900 dark:text-white" />
-                </div>
-                <div>
-                  <label className="block text-[12px] font-medium text-gray-700 dark:text-gray-300 mb-2">체크아웃</label>
-                  <DateInput type="date" value={filters.check_out} onChange={(e) => setFilters({ ...filters, check_out: e.target.value })} className="w-full px-3 py-2 bg-gray-50 dark:bg-[#1D1F29] border border-line rounded-lg text-[15px] text-gray-900 dark:text-white" />
-                </div>
-              </div>
-              <div>
-                <label className="block text-[12px] font-medium text-gray-700 dark:text-gray-300 mb-2">인원</label>
-                <input type="number" min={1} max={20} value={filters.guests} onChange={(e) => setFilters({ ...filters, guests: Number(e.target.value) || 1 })} className="w-full px-3 py-2 bg-gray-50 dark:bg-[#1D1F29] border border-line rounded-lg text-[15px] text-gray-900 dark:text-white" />
               </div>
               <div>
                 <label className="block text-[12px] font-medium text-gray-700 dark:text-gray-300 mb-2">숙소 타입</label>
