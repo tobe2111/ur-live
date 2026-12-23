@@ -10,8 +10,8 @@ export default [
   {
     name: '히어로에 누적 사용자 수치를 되살린다',
     file: 'src/pages/IntroducePage.tsx',
-    find: '<span><b className="text-white">미사용 시 100%</b> 자동환불</span>',
-    replace: '<span><b className="text-white">240만+</b> 누적 사용자</span>',
+    find: "{ n: '0원', l: '가입·이용료' },",
+    replace: "{ n: '240만+', l: '누적 사용자' },",
     test: 'src/tests/unit/landing-no-fabricated-stats-2026-09-24.test.ts',
     why:
       '2026-09-24 어드민 실측은 **유저 23명**이었다. 10만 배 과장이고, 이 페이지는 입점 제안·' +

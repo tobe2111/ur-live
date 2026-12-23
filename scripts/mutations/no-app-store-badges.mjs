@@ -9,8 +9,8 @@ export default [
   {
     name: 'app-badges: /introduce 에 애플 스토어 링크를 되살린다',
     file: 'src/pages/IntroducePage.tsx',
-    find: '              바로 시작하기 <ChevronRight className="w-4 h-4" />',
-    replace: '              <a href="https://apps.apple.com/kr/app/x/id6745051422">App Store</a> <ChevronRight className="w-4 h-4" />',
+    find: '              바로 시작하기\n',
+    replace: '              <a href="https://apps.apple.com/kr/app/x/id6745051422">App Store</a>\n',
     test: TEST,
     why: '실재하지 않는 앱의 스토어 주소 — 누르면 “앱을 찾을 수 없음” 으로 떨어지는데 에러는 안 난다.',
   },
