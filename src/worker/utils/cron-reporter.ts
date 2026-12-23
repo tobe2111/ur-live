@@ -82,7 +82,7 @@ export async function reportCronFailure(
       try {
         await env.DB.prepare(`
           INSERT INTO dashboard_notifications (recipient_type, recipient_id, type, title, message, link, created_at)
-          VALUES ('admin', NULL, 'cron_failure', ?, ?, '/admin/cron-failures', datetime('now'))
+          VALUES ('admin', NULL, 'cron_failure', ?, ?, '/admin/system-monitoring', datetime('now'))
         `).bind(
           `Cron 실패: ${jobName}`,
           errMsg.slice(0, 200)

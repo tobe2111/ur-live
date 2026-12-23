@@ -523,7 +523,7 @@ async function executeDonate(
   ).run();
 
   // 10. 후원 받음 → 셀러 알림
-  createDashboardNotification(DB, 'seller', String(stream.seller_id), 'donation_received', '후원 받음', `${amount}딜 후원`, '/seller/donations').catch(swallow('points:api:points'));
+  createDashboardNotification(DB, 'seller', String(stream.seller_id), 'donation_received', '후원 받음', `${amount}딜 후원`, '/seller/analytics').catch(swallow('points:api:points'));
 
   // 후원 발생 → 어드민 알림
   createDashboardNotification(DB, 'admin', null, 'donation_received', '후원 발생', `${amount}딜 후원`, '/admin/settlement').catch(swallow('points:api:points'));

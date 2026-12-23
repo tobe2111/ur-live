@@ -240,6 +240,8 @@ export default function ToolPageSheet({ path, title, onClose, onLeave, under }: 
                     <Route key={p} path={p} element={<CloseOnHome onClose={onClose} />} />
                   ))}
                   {SellerRoutes()}
+                  {/* 🔁 2026-12-24 모르는 셀러 주소를 밖으로 넘기면 바깥이 다시 이 창으로 돌려보내 새로고침이 되풀이됐다. 창만 닫는다. */}
+                  <Route path="/seller/*" element={<CloseOnHome onClose={onClose} />} />
                   <Route path="*" element={<Escape onLeave={onLeave} />} />
                 </Routes>
               </ErrorBoundary>

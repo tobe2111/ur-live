@@ -1,5 +1,6 @@
 {
   "orphans": [
+    "/admin/cron-failures",
     "/admin/reviews",
     "/auth/kakao/callback",
     "/auth/kakao/consent/callback",

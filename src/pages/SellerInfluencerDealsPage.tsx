@@ -11,7 +11,7 @@
  */
 import { useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { ChevronRight, UserSearch } from 'lucide-react'
+import { ChevronRight, Send } from 'lucide-react'
 import CollabCodesSection from './seller-influencer-deals/CollabCodesSection'
 import DealRequests, { personLabel, useDealRequests } from './seller-influencer-deals/DealRequests'
 import DealRow, { who, type Deal } from './seller-influencer-deals/DealRow'
@@ -148,7 +148,7 @@ export default function SellerInfluencerDealsPage() {
             other={
               <button type="button" aria-expanded={open === 'person'} onClick={() => { setAsked(''); setOpen(open === 'person' ? null : 'person') }}
                 className={`flex min-h-[52px] items-center justify-center gap-2 rounded-xl px-3 text-[15px] font-medium ${open === 'person' ? 'bg-brand text-white' : 'bg-brand-tint text-brand-text'}`}>
-                <UserSearch className="h-5 w-5" aria-hidden="true" />{t('seller.influencerDeals.openForm', { defaultValue: '사람 찾기' })}
+                <Send className="h-5 w-5" aria-hidden="true" />{t('seller.influencerDeals.openForm', { defaultValue: '직접 제안' })}
               </button>
             }
             panel={open === 'person' && (

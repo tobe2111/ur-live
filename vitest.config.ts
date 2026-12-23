@@ -2,8 +2,18 @@ import { defineConfig } from 'vitest/config';
 import react from '@vitejs/plugin-react';
 import path from 'path';
 
+// 🌐 2026-12-24 번역 파일(`translation.json?i18n-core|dash`)은 빌드 플러그인이 풀어 주는 주소라 시험에서는 늘 파싱에 실패했고,
+//   그 로그가 **시험이 끝난 뒤** 찍히면 전부 통과하고도 `EnvironmentTeardownError` 로 빨개졌다(10-06 · 11-25 · 12-24 세 번).
+//   시험은 번역 본문을 안 쓴다(기본값으로 그린다) — 빈 묶음을 준다. 결과는 종전(실패 = 기본값)과 같고 늦은 로그만 없다.
+const emptyLocales = {
+  name: 'test-empty-locales',
+  enforce: 'pre' as const,
+  resolveId: (id: string) => (/translation\.json\?i18n-/.test(id) ? '\0test-empty-locale' : null),
+  load: (id: string) => (id === '\0test-empty-locale' ? 'export default {}' : null),
+};
+
 export default defineConfig({
-  plugins: [react()],
+  plugins: [emptyLocales, react()],
   test: {
     globals: true,
     environment: 'jsdom',

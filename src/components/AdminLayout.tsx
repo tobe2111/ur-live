@@ -136,7 +136,7 @@ export default function AdminLayout({ title, children, headerRight, pendingCount
   //   ① 영업 대상 리드 DB 는 유어팀 내부 자산이지 도매 파트너에게 보일 것이 아니고
   //   ② API 가 `/api/admin/maker-pool/*` 라 도매 RBAC 스코프 밖 → 파트너가 열면 403 빈화면이다.
   //   (②는 옛 가드 `check-wholesale-admin-api-scope` 가 잡아냈다 — 그 가드는 2026-11-17 지킬 화면이 없어져 삭제.)
-  const SUPER_ONLY_NAV = new Set(['/admin/accounts', '/admin/audit-log', '/admin/login-history', '/admin/wholesale-malls'])
+  const SUPER_ONLY_NAV = new Set(['/admin/accounts', '/admin/audit-log', '/admin/login-history'])
   const stripSuperOnly = (groups: typeof VISIBLE_NAV_GROUPS) => groups
     .map((g) => ({ ...g, items: g.items.filter((it) => !SUPER_ONLY_NAV.has(it.path)) }))
     .filter((g) => g.items.length > 0)

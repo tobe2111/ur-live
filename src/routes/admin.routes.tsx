@@ -361,6 +361,7 @@ export function AdminRoutes() {
         </ProtectedRoute>
       } />
       <Route path="/admin/image-sizing" element={<ProtectedRoute requireAdmin><ErrorBoundary><AdminImageSizingPage /></ErrorBoundary></ProtectedRoute>} />
+      <Route path="/admin/cron-failures" element={<Navigate to="/admin/system-monitoring" replace />} />{/* 🔔 2026-12-24 이미 나간 실패 알림 190건이 이 주소다 */}
       <Route path="/admin/system-monitoring" element={
         <ProtectedRoute requireAdmin>
           <ErrorBoundary><AdminSystemMonitoringPage /></ErrorBoundary>

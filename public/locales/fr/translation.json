@@ -1674,7 +1674,7 @@
       "doneTitle": "Coupon enregistré !",
       "doneDesc": "Envoyez des propositions aux influenceurs pour lancer les ventes par recommandation. La commission ne s'applique qu'en cas de vente.",
       "viewMyProducts": "Voir mes coupons",
-      "findInfluencers": "Trouver des influenceurs →",
+      "findInfluencers": "Trouver qui vous recommande",
       "previewTitle": "Aperçu côté client",
       "registerStoreHint": "Enregistrez-la pour un remplissage automatique",
       "registerStore": "Enregistrer la boutique",
@@ -1805,7 +1805,7 @@
       "returns": "Demandes de remboursement",
       "operators": "Accès équipe et agence",
       "stores": "Ajouter ou fermer une boutique",
-      "findInfluencers": "Trouver des influenceurs",
+      "findInfluencers": "Trouver qui vous recommande",
       "voucherManage": "Gérer les bons",
       "profile": "Mon profil",
       "tier": "Niveau vendeur",
@@ -2284,7 +2284,7 @@
     },
     "influencerDeals": {
       "title": "Frais de parrainage",
-      "openForm": "Trouver quelqu’un",
+      "openForm": "Proposer",
       "commissionPct": "Commission préférentielle (%)",
       "endsAt": "Jusqu’à",
       "message": "Message",
@@ -4241,14 +4241,11 @@
     "tagline": "Achats groupés et bons du quartier",
     "pin": {
       "invalidFormat": "Le code PIN doit comporter 4 à 6 chiffres",
-      "verified": "PIN vérifié. Actions sensibles disponibles pendant 15 minutes",
       "verifyFailed": "Échec de la vérification du PIN",
       "notSet": "PIN non défini. Veuillez le configurer depuis votre profil.",
       "mismatch": "Les codes PIN ne correspondent pas",
       "set": "PIN configuré",
       "setFailed": "Échec de la configuration du PIN",
-      "kakaoReverified": "Réauthentification Kakao terminée",
-      "kakaoReverifyFailed": "Échec de la réauthentification Kakao — Lien Kakao requis",
       "kakaoReverifyFailedGeneric": "Échec de la réauthentification Kakao"
     },
     "kakao": {
@@ -5166,7 +5163,8 @@
     "newPin": "4–6 chiffres",
     "saving": "Enregistrement...",
     "save": "Enregistrer",
-    "again": "Encore une fois"
+    "again": "Encore une fois",
+    "useKakao": "Vérifier avec Kakao"
   },
   "kakaoLink": {
     "title": "Connexion KakaoTalk",

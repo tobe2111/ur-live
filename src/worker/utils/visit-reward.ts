@@ -81,7 +81,7 @@ async function endCampaign(DB: D1Database, campaign: CampaignRow, reason: string
       DB, 'admin', null, 'visit_reward_ended',
       '🏙️ 방문 리워드 캠페인 자동 종료',
       `${campaign.name} — ${reason} (예산 ${Number(campaign.total_budget).toLocaleString('ko-KR')}딜)`,
-      '/admin/visit-rewards',
+      '/admin',
     )
   } catch { /* fail-soft */ }
 }

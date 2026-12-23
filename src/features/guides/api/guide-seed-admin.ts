@@ -862,7 +862,7 @@ CURATOR_DEFAULTS.HANDLE_PATTERN            // 핸들 정규식
 
 ### 어드민 주요 작업
 
-#### CSV 일괄 송장 업로드 (\`/admin/shipping/bulk-tracking\`)
+#### CSV 일괄 송장 업로드 (\`POST /api/admin/shipping/bulk-tracking\`)
 1. CSV 포맷: \`order_id,courier,tracking_number,shipped_at\`
 2. 사전 검증 (dry-run) → 실제 업로드 2단계
 3. 최대 1000행 / batch

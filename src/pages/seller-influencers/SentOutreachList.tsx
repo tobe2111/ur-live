@@ -11,12 +11,7 @@ interface OutreachRow {
   status: string; created_at: string; accepted_count: number
 }
 
-const STATUS_LABEL: Record<string, { label: string; cls: string }> = {
-  submitted: { label: '유어딜 검토 중', cls: 'bg-tone-warn-bg text-tone-warn' },
-  approved: { label: '검토 완료', cls: 'bg-tone-info-bg text-tone-info' },
-  sent: { label: '발송됨', cls: 'bg-tone-ok-bg text-tone-ok' },
-  rejected: { label: '반려', cls: 'bg-gray-200 text-gray-500' },
-}
+const STATUS: Record<string, string> = { submitted: '확인 중', approved: '곧 보내요', sent: '보냈어요', rejected: '못 보냈어요' }
 
 export default function SentOutreachList({ refreshKey }: { refreshKey?: number }) {
   const [rows, setRows] = useState<OutreachRow[]>([])
@@ -28,27 +23,19 @@ export default function SentOutreachList({ refreshKey }: { refreshKey?: number }
 
   if (rows.length === 0) return null
   return (
-    <div className="rounded-xl bg-white border border-gray-200 px-4 py-3">
-      <p className="text-xs font-bold text-gray-700 mb-2">보낸 제안</p>
-      <div className="divide-y divide-gray-100">
-        {rows.slice(0, 5).map((r) => {
-          const st = STATUS_LABEL[r.status] || STATUS_LABEL.submitted
-          return (
-            <div key={r.id} className="py-2 flex items-center justify-between gap-2 text-xs">
-              <div className="min-w-0">
-                <span className="font-semibold text-gray-900">{r.target_count}명에게 커미션 {r.commission_pct}%</span>
-                <span className="text-gray-400 ml-1.5">{formatKSTShort(r.created_at)}</span>
-              </div>
-              <div className="flex items-center gap-1.5 flex-shrink-0">
-                {r.accepted_count > 0 && (
-                  <span className="px-2 py-0.5 rounded-full bg-brand/10 text-brand font-bold">{r.accepted_count}명 수락</span>
-                )}
-                <span className={`px-2 py-0.5 rounded-full ${st.cls}`}>{st.label}</span>
-              </div>
-            </div>
-          )
-        })}
-      </div>
-    </div>
+    <section>
+      <h2 className="text-[13px] font-medium text-ink-soft">보낸 제안</h2>
+      <ul className="divide-y divide-rule">
+        {rows.slice(0, 5).map((r) => (
+          <li key={r.id} className="flex min-h-[48px] items-center justify-between gap-3">
+            <span className="min-w-0 truncate text-[15px] text-ink">{r.target_count}명, 소개비 {r.commission_pct}%
+              <span className="ml-2 text-[13px] text-ink-soft">{formatKSTShort(r.created_at)}</span></span>
+            <span className={`shrink-0 text-[13px] font-medium ${r.accepted_count > 0 ? 'text-brand-text' : 'text-ink-soft'}`}>
+              {r.accepted_count > 0 ? `${r.accepted_count}명 수락` : STATUS[r.status] || STATUS.submitted}
+            </span>
+          </li>
+        ))}
+      </ul>
+    </section>
   )
 }

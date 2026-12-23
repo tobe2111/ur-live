@@ -14,7 +14,6 @@ import {
   RotateCcw, Upload, FileText, Share2, LayoutList,
   Video, Gauge, Activity, Landmark, KeyRound,
   type LucideIcon, Inbox } from 'lucide-react'
-import { LIVE_COMMERCE_SUSPENDED } from '@/shared/feature-flags'
 import { isUtongstart } from '@/utils/domain'
 
 export interface NavItem {
@@ -290,13 +289,6 @@ export const NAV_GROUPS: NavGroup[] = [
   },
 ]
 
-// 🏭 2026-06-04 라이브커머스 잠정 중단 — 어드민 nav 에서 라이브 전용 항목 숨김 (플래그 재사용, 복원 가능).
-//   라이브 모니터 / 광고 슬롯(입찰) / 캐스팅 / TikTok 발굴 / 다시보기(라이브 replay).
-const LIVE_ADMIN_PATHS = new Set<string>([
-  '/admin/live-monitor', '/admin/ad-slots', '/admin/castings', '/admin/tiktok-discovery', '/admin/replay',
-  // 🏭 2026-07-01 (대표 "라이브 관련 내용 다 빼줘") YouTube 쿼터는 YouTube-라이브 전용 진단 → 라이브 중단 시 숨김.
-  '/admin/youtube-quota',
-])
 /**
  * 🧨 **도매 철거 — 소비자 도메인에서 도매 밴드를 숨긴다** 〔2026-08-03 대표 "도매몰은 잔재도 없애는거야"〕
  *
@@ -323,9 +315,8 @@ export function isWholesaleAdminSurface(): boolean {
 export const withoutWholesaleOnConsumer = (groups: NavGroup[]): NavGroup[] =>
   isWholesaleAdminSurface() ? groups : groups.filter((g) => g.domain !== 'wholesale')
 
-export const VISIBLE_NAV_GROUPS: NavGroup[] = LIVE_COMMERCE_SUSPENDED
-  ? NAV_GROUPS.map((g) => ({ ...g, items: g.items.filter((it) => !LIVE_ADMIN_PATHS.has(it.path)) })).filter((g) => g.items.length > 0)
-  : NAV_GROUPS
+// 🧹 2026-12-24 라이브 전용 항목은 화면도 목록도 없어졌다 — 숨길 것이 없다.
+export const VISIBLE_NAV_GROUPS: NavGroup[] = NAV_GROUPS
 
 // 🎟️🏭 2026-07-01 (대표 "유어딜·도매몰 철저히 UX/UI 분리 — 전체적으로"): 좌측 nav 를 서비스 밴드로 구획.
 //   super 어드민은 전 그룹을 보는데 유어딜(소비자)·유통스타트(도매몰)·공통 그룹이 섞여 보였음(구분=이모지 뿐) →
