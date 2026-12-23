@@ -4,10 +4,18 @@ export default [
   {
     name: '에이전시 소개 — 유어딜이 몫을 송금한다고 약속한다',
     file: 'src/pages/agency-console/AgencyIntro.tsx',
-    find: "body: '에이전시가 유어딜에 내는 돈은 없어요.'",
-    replace: "body: '에이전시 몫은 유어딜이 직접 송금해요.'",
+    find: "가입비와 월 이용료는 없어요.` },",
+    replace: "에이전시 몫은 유어딜이 직접 송금해요.` },",
     test: T,
-    why: '지금은 매장이 직접 보낸다 — 없는 지급을 공개 화면이 약속한다.',
+    why: '지급은 스위치로 꺼질 수 있다 — 꺼진 동안에도 공개 화면이 송금을 약속한다.',
+  },
+  {
+    name: '에이전시 소개 — 받는 돈을 맨 앞에서 뺀다',
+    file: 'src/pages/agency-console/AgencyIntro.tsx',
+    find: "title: '팔릴 때마다 수수료'",
+    replace: "title: '가입비·월 이용료 0원'",
+    test: T,
+    why: '처음 온 대행사가 얼마를 버는지 모른 채 나간다(2026-12-23 전까지 그랬다).',
   },
   {
     name: '에이전시 소개 — 로그인 화면에서 소개 판을 뺀다',
