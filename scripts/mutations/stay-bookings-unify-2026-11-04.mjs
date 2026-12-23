@@ -12,8 +12,8 @@ export default [
   {
     name: 'stay-bookings — 예약 창이 할인가를 결제 금액으로 보여 준다',
     file: 'src/pages/stay-detail/StayBookingModals.tsx',
-    find: '₩{formatNumber(room.total_price)}</span></p>\n          </div></div>',
-    replace: '₩{formatNumber(room.discounted_price || room.total_price)}</span></p>\n          </div></div>',
+    find: '{formatNumber(room.total_price)}원</span></p>\n          </div></div>',
+    replace: '{formatNumber(room.discounted_price || room.total_price)}원</span></p>\n          </div></div>',
     test: TEST,
     why: '서버는 객실 총액을 받는다 — 화면 금액과 결제 금액이 다르다.',
   },

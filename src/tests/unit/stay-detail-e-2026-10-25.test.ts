@@ -25,7 +25,7 @@ describe('숙소 E안 — 예약 버튼은 하나', () => {
   it('고르면 그 객실 1실이 담기고, 하단 바가 1실이면 단일 예약 창을 연다', () => {
     const page = readCode(PAGE)
     expect(page).toContain('onSelect={(r) => setCartQty({ [r.room_id]: 1 })}')
-    expect(page).toMatch(/onBook=\{\(\) => \{ if \(cartItems\.length === 1 && cartTotalQty === 1\) \{ setSelectedRoom\(cartItems\[0\]\); setBookingOpen\(true\) \} else setMultiBookingOpen\(true\) \}\}/)
+    expect(page).toMatch(/if \(picked\.length === 1 && cart\[picked\[0\]\.room_id\] === 1\) \{ setSelectedRoom\(picked\[0\]\); setBookingOpen\(true\) \} else if \(picked\.length\) setMultiBookingOpen\(true\)/)
   })
   it('하단 예약 바가 하단 탭(z-[9999]) 위에 뜬다 — 폰의 유일한 예약 문', () => {
     const bar = readCode('src/pages/stay-detail/StayStickyBar.tsx')

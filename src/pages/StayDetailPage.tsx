@@ -18,6 +18,8 @@ import { useFcfsDetail } from '@/features/group-buy/useFcfsDetail'
 import { SectionTitle, propertyTypeLabel, StayReviews, StayPolicyInfo } from './stay-detail/StayInfoSections'
 import StayRoomPicker from './stay-detail/StayRoomPicker'
 import { stayListPrice } from '@/shared/stay-list-price'
+import { mergeStayDayPrices } from '@/shared/stay-day-prices'
+import { stayPickParam, readStayPick } from './stay-detail/stay-pick'
 import SimilarStays from './stay-detail/SimilarStays'
 import DetailGallery from './group-buy/DetailGallery'; import { detailGalleryImages, STAY_GALLERY_MAX } from '@/shared/detail-hero-image'
 import StoreShortsPill from './group-buy/StoreShortsPillLazy'
@@ -34,7 +36,7 @@ import DetailSectionTabs from './group-buy/DetailSectionTabs'; import { stayTabs
 import StayBookingPanel, { cancellationLabel } from './stay-detail/StayBookingPanel'; import StayPcActions from './stay-detail/StayPcActions' // 🏨 PC 찜·담기·공유(폰 머리는 lg:hidden)
 import BrandLoader from '@/components/brand/BrandLoader'; import { useOwnerManage, OwnerManageBar, OwnerManageCard } from '@/components/deal/useOwnerManage'
 import { peekWarmStay, stayDetailRequest } from './stays/stay-detail-warm'
-import { type StayDetail, type AvailRoom, todayIso, tomorrowIso } from './stay-detail/stay-detail-types'; import { BookingModal, MultiBookingModal } from './stay-detail/StayBookingModals' // 🏨 합치기 1단계 — 분리
+import { type StayDetail, type AvailRoom, todayIso, tomorrowIso } from './stay-detail/stay-detail-types' // 🏨 합치기 1단계 — 분리
 import { useSafeBack } from '@/hooks/useSafeBack'
 import { storeAffiliateRef } from '@/utils/affiliate-track'; import { readAffiliateRef } from '@/utils/affiliate-ref-store'
 import { useProductViewBeacon } from '@/hooks/useProductViewBeacon'; import { trackFunnel } from '@/lib/funnel'
@@ -44,6 +46,10 @@ import SellThisCard from '@/components/seeding/SellThisCard' // 🏨 ③ 이용�
 // 🗺️ 2026-07-21 (대표 "숙소 카카오맵 연결 무조건 되게"): 딜 상세와 동일한 잠금 lazy 패턴 —
 //   IntersectionObserver 게이트(RestaurantMiniMap 내부)라 스크롤 도달 전 Kakao SDK 0 fetch.
 const RestaurantMiniMap = lazy(() => import('@/components/RestaurantMiniMap'))
+// 📦 2026-12-23: 예약 창은 객실을 고를 때 받는다 — 첫 화면에 실을 이유가 없다.
+const loadBookingModals = () => import('./stay-detail/StayBookingModals')
+const BookingModal = lazy(() => loadBookingModals().then((x) => ({ default: x.BookingModal })))
+const MultiBookingModal = lazy(() => loadBookingModals().then((x) => ({ default: x.MultiBookingModal })))
 const StayIntroTabs = lazy(() => import('./stay-detail/StayIntroTabs'))
 import CreatorContentLazy from './group-buy/creator-content/CreatorContentLazy' // 🎬 2026-11-04 '다녀온 사람들' — 이용권 상세와 같은 칸(lazy 경계는 그 파일)
 
@@ -138,17 +144,7 @@ export default function StayDetailPage() {
     api.get(`/api/group-buy/stays/${productId}/availability?check_in=${from}&check_out=${toIso}`)
       .then((r) => {
         const rooms = (r.data?.data?.rooms || []) as AvailRoom[]
-        // 여러 객실이면 그 날의 **최저가**를 쓴다(야놀자 "1박 기준 최저가"와 같은 의미).
-        const best = new Map<string, DayPrice>()
-        for (const room of rooms) for (const d of room.dates || []) {
-          if (!d?.date) continue
-          const cur = best.get(d.date)
-          const price = Number(d.price) || 0
-          if (!cur || (price > 0 && (!cur.price || price < cur.price))) {
-            best.set(d.date, { date: d.date, price: price || cur?.price, available: (cur?.available ?? false) || d.available !== false })
-          }
-        }
-        setDayPrices([...best.values()])
+        setDayPrices(mergeStayDayPrices(rooms))
       })
       .catch(() => setDayPrices([]))
   }, [productId])
@@ -176,7 +172,7 @@ export default function StayDetailPage() {
     setRoomsLoading(true)
     // 🛡️ 2026-05-18: ref 도 함께 전송 → backend 가 할인 가격 계산.
     const refQs = referrerId ? `&ref=${encodeURIComponent(referrerId)}` : ''
-    api.get(`/api/group-buy/stays/${productId}/availability?check_in=${checkIn}&check_out=${checkOut}${refQs}`)
+    api.get(`/api/group-buy/stays/${productId}/availability?check_in=${checkIn}&check_out=${checkOut}&guests=${guests}${refQs}`)
       .then((r) => { if (r.data?.success) setRooms(r.data.data.rooms || []) })
       .catch(() => setRooms([]))
       .finally(() => { setRoomsLoading(false); setRoomsTried(true) })
@@ -186,6 +182,26 @@ export default function StayDetailPage() {
     if (activeMode === 'voucher') p.set('mode', 'voucher')
     setParams(p, { replace: true })
   }, [productId, checkIn, checkOut, guests, referrerId, activeMode]) // eslint-disable-line
+
+  // 🔐 2026-12-23: 예약 정보를 다 적은 뒤에야 로그인으로 보내던 순서를 뒤집었다. 고른 객실은 주소(`pick`)로 들고 갔다가 돌아와 예약 창을 연다.
+  const openBooking = (cart: Record<number, number>) => {
+    const picked = rooms.filter((r) => (cart[r.room_id] || 0) > 0)
+    if (picked.length === 1 && cart[picked[0].room_id] === 1) { setSelectedRoom(picked[0]); setBookingOpen(true) } else if (picked.length) setMultiBookingOpen(true)
+  }
+  const goLogin = () => {
+    const p = new URLSearchParams(params); p.set('pick', stayPickParam(cartQty))
+    navigate(`/login?returnUrl=${encodeURIComponent(`/stays/${productId}?${p.toString()}`)}`)
+  }
+  const hasPick = Object.values(cartQty).some((q) => q > 0)
+  useEffect(() => { if (hasPick) void loadBookingModals().catch(() => { /* 누를 때 다시 받는다 */ }) }, [hasPick])
+  const startBooking = () => { if (localStorage.getItem('user_id')) openBooking(cartQty); else goLogin() }
+  const pick = params.get('pick')
+  useEffect(() => {
+    if (!pick || !rooms.length || !localStorage.getItem('user_id')) return
+    const cart = readStayPick(pick, rooms)
+    setCartQty(cart); openBooking(cart)
+    const p = new URLSearchParams(params); p.delete('pick'); setParams(p, { replace: true })
+  }, [pick, rooms]) // eslint-disable-line
 
   const nights = Math.max(1, Math.round((new Date(checkOut).getTime() - new Date(checkIn).getTime()) / 86400000))
   // 🏨 2026-10-31 공통 시설 + 객실 시설(셀러 폼은 둘을 나눠 저장한다) — 그리드는 둘을 합쳐 판정한다.
@@ -368,7 +384,7 @@ export default function StayDetailPage() {
             🖥️ PC(lg+)는 우측 `StayBookingPanel` 의 객실 행이 담당(B안) → 여기 숨김. */}
         <div id="fcfs-apply-block" className="gbd -mx-4 empty:hidden" style={{ background: 'transparent' }}><FcfsApplyBlock productId={productId} /></div>
         <div id="stay-sec-rooms" className={`lg:hidden ${STAY_BAND}`} style={{ scrollMarginTop: 96 }}>
-          <StayRoomPicker rooms={rooms} loading={roomsLoading} guests={guests} nights={nights} readOnly={own} listPriceOf={listPriceOf}
+          <StayRoomPicker rooms={rooms} loading={roomsLoading} expect={Array.isArray(seoRooms) ? seoRooms.length : 1} guests={guests} nights={nights} readOnly={own} listPriceOf={listPriceOf}
             selectedId={cartItems[0]?.room_id ?? null}
             onSelect={(r) => setCartQty({ [r.room_id]: 1 })}
             onPickDates={() => document.getElementById('stay-sec-dates')?.scrollIntoView({ behavior: 'smooth', block: 'start' })} />
@@ -462,7 +478,7 @@ export default function StayDetailPage() {
             listPriceOf={listPriceOf}
             cancellation={cancellationLabel(stay.cancellation_policy)}
             saleMode={isVoucherMode ? 'voucher' : 'date'}
-            onBook={() => setMultiBookingOpen(true)}
+            onBook={startBooking}
             raffle={fcfs.gate ? { label: fcfs.ctaLabel, caption: fcfs.priceCaption, disabled: fcfs.applied || fcfs.closed || fcfs.busy, onApply: fcfs.apply } : null}
           />}
         </aside>
@@ -470,7 +486,7 @@ export default function StayDetailPage() {
       </div>{/* /lg 컨테이너 */}
 
       {bookingOpen && selectedRoom && (
-        <BookingModal
+        <Suspense fallback={null}><BookingModal
           stay={stay}
           room={selectedRoom}
           checkIn={checkIn}
@@ -481,8 +497,8 @@ export default function StayDetailPage() {
           voucherType={voucherType}
           voucherNights={voucherNights}
           referrerId={referrerId}
-          onClose={() => setBookingOpen(false)}
-        />
+          onClose={() => setBookingOpen(false)} onLogin={goLogin}
+        /></Suspense>
       )}
 
       {/* 🏨 2026-09-14 (안 B): 하단 구매 바 — 담기 전에도 **가격이 보인다**(종전엔 담아야 떴다). */}
@@ -494,13 +510,13 @@ export default function StayDetailPage() {
         cartTotalQty={cartTotalQty}
         cartSubtotal={cartSubtotal}
         onClear={() => setCartQty({})}
-        onBook={() => { if (cartItems.length === 1 && cartTotalQty === 1) { setSelectedRoom(cartItems[0]); setBookingOpen(true) } else setMultiBookingOpen(true) }}
+        onBook={startBooking}
         onPickRoom={() => document.getElementById('stay-sec-rooms')?.scrollIntoView({ behavior: 'smooth', block: 'start' })}
         raffle={fcfs.gate ? { label: fcfs.ctaLabel, caption: fcfs.priceCaption, disabled: fcfs.applied || fcfs.closed || fcfs.busy, onApply: fcfs.apply } : null}
       />}
 
       {multiBookingOpen && (
-        <MultiBookingModal
+        <Suspense fallback={null}><MultiBookingModal
           stay={stay}
           rooms={rooms}
           cartQty={cartQty}
@@ -512,8 +528,8 @@ export default function StayDetailPage() {
           voucherType={voucherType}
           voucherNights={voucherNights}
           referrerId={referrerId}
-          onClose={() => setMultiBookingOpen(false)}
-        />
+          onClose={() => setMultiBookingOpen(false)} onLogin={goLogin}
+        /></Suspense>
       )}
     </div>
   )

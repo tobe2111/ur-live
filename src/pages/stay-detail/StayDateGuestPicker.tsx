@@ -60,10 +60,16 @@ export type PickPhase = 'in' | 'out'
  * 체크아웃 단계면 그 날이 체크인보다 뒤일 때 체크아웃으로 닫는다(같거나 앞이면 새 체크인).
  */
 export function pickRange(
-  draftIn: string, draftOut: string, phase: PickPhase, day: string, today: string,
+  draftIn: string, draftOut: string, phase: PickPhase, day: string, today: string, sold: ReadonlySet<string> = new Set(),
 ): { draftIn: string; draftOut: string; phase: PickPhase } {
   if (day < today) return { draftIn, draftOut, phase }
-  if (phase === 'out' && day > draftIn) return { draftIn, draftOut: day, phase: 'in' }
+  if (phase === 'out' && day > draftIn) {
+    // 🗓️ 묵는 밤 가운데 예약된 날이 있으면 그 기간은 잡지 않는다. 체크아웃 날 자체는 예약돼 있어도 된다(그 밤은 안 묵는다).
+    let ok = true
+    for (let d = draftIn; d < day; d = addDays(d, 1)) if (sold.has(d)) { ok = false; break }
+    if (ok) return { draftIn, draftOut: day, phase: 'in' }
+  }
+  if (sold.has(day)) return { draftIn, draftOut, phase }
   return { draftIn: day, draftOut: addDays(day, 1), phase: 'out' }
 }
 
@@ -130,6 +136,14 @@ export default function StayDateGuestPicker({
     return () => { document.removeEventListener('mousedown', onDoc); window.removeEventListener('keydown', onKey) }
   }, [open])
 
+  // 📱 2026-12-23: 폰에서 달력이 화면 맨 아래에 가려진 채 열렸다 — 펼칠 자리가 모자라면 그만큼 올려 준다.
+  useEffect(() => {
+    if (open === 'none' || isDesktop() || !boxRef.current) return
+    const room = (window.visualViewport?.height ?? window.innerHeight) - boxRef.current.getBoundingClientRect().bottom - 24
+    const need = open === 'date' ? 480 : 260
+    if (room < need) window.scrollBy({ top: need - room, behavior: 'smooth' })
+  }, [open])
+
   // 📏 열려 있는 동안만 잰다. 스크롤·리사이즈마다 레이아웃을 강제로 읽으면 그 자체가 렉이 되므로
   //    rAF 로 한 프레임에 한 번만 재고, 닫히면 리스너를 모두 뗀다.
   useLayoutEffect(() => {
@@ -167,7 +181,7 @@ export default function StayDateGuestPicker({
   const months = [0, 1].map(i => { const d = new Date(base); d.setMonth(d.getMonth() + monthOffset + i); return d })
 
   const pickDay = (day: string) => {
-    const next = pickRange(draftIn, draftOut, phase, day, today)
+    const next = pickRange(draftIn, draftOut, phase, day, today, soldOut)
     setDraftIn(next.draftIn); setDraftOut(next.draftOut); setPhase(next.phase)
   }
 
@@ -244,7 +258,7 @@ export default function StayDateGuestPicker({
                         type="button"
                         onClick={() => pickDay(day)}
                         disabled={past}
-                        aria-label={`${day}${isIn ? ' 체크인' : isOut ? ' 체크아웃' : ''}`}
+                        aria-label={`${day}${sold && !past ? ' 예약 마감' : ''}${isIn ? ' 체크인' : isOut ? ' 체크아웃' : ''}`}
                         className={`h-11 flex flex-col items-center justify-center text-[13px] transition-colors ${
                           past ? 'text-gray-300 dark:text-gray-600 cursor-default'
                             : isIn || isOut ? 'bg-brand text-white font-medium rounded-xl ur-range-end'
@@ -254,7 +268,9 @@ export default function StayDateGuestPicker({
                       >
                         <span className={sold && !past ? 'line-through opacity-50' : undefined}>{parseIso(day).getDate()}</span>
                         {/* 요금은 **서버가 준 날에만** 쓴다 — 없는 값을 지어내지 않는다. */}
-                        {price && !past ? (
+                        {sold && !past ? (
+                          <span className="text-[12px] leading-none mt-1 text-gray-400 dark:text-gray-500">마감</span>
+                        ) : price && !past ? (
                           <span className={`text-[12px] leading-none mt-1 ${isIn || isOut ? 'opacity-80' : 'text-gray-400 dark:text-gray-500'}`}>{fmtMan(price)}</span>
                         ) : null}
                       </button>

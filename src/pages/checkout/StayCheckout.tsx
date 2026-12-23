@@ -22,6 +22,8 @@ import { cfImage, cfImageOnError } from '@/utils/cf-image'
 import { appendPaySummary } from '@/shared/pay-summary'
 import { useForceLightTheme } from '@/hooks/useForceLightTheme'
 import { useSafeBack } from '@/hooks/useSafeBack'
+import StayRefundNotice from '../stay-detail/StayRefundNotice'
+import { stayDateText } from '@/shared/stay-day-prices'
 import { PAY_CTA_CLS, payCtaLabel } from '@/shared/pay-cta'
 
 interface StayOrderBooking {
@@ -40,6 +42,7 @@ interface StayOrderBooking {
   product_name: string | null
   image_url: string | null
   room_name: string | null
+  cancellation_policy?: string | null
 }
 
 interface StayOrder {
@@ -163,7 +166,7 @@ export default function StayCheckout({ orderId }: { orderId: number }) {
                     <p className="text-[12px] text-gray-500 flex items-center gap-1 mt-1">
                       <Calendar className="w-3 h-3 shrink-0" />
                       {b.check_in_date
-                        ? `${b.check_in_date} → ${b.check_out_date} (${b.nights || 1}박)`
+                        ? `${stayDateText(b.check_in_date)} ~ ${stayDateText(b.check_out_date)}, ${b.nights || 1}박`
                         : `숙소 이용권 ${b.voucher_type === 'weekend' ? '주말권' : '평일권'} × ${b.nights || 1}박 (날짜 협의)`}
                     </p>
                     {(b.guest_count || 0) > 0 && (
@@ -172,7 +175,7 @@ export default function StayCheckout({ orderId }: { orderId: number }) {
                       </p>
                     )}
                   </div>
-                  <p className="text-[13px] font-medium text-gray-900 shrink-0">₩{formatNumber(b.total_amount)}</p>
+                  <p className="text-[13px] font-medium text-gray-900 shrink-0">{formatNumber(b.total_amount)}원</p>
                 </div>
               ))}
               <div className="pt-3 border-t border-gray-100 flex items-center justify-between">
@@ -183,6 +186,9 @@ export default function StayCheckout({ orderId }: { orderId: number }) {
                 </span>
               </div>
             </section>
+
+            {/* 💬 결제 전에 환불 규칙을 말한다 — 취소할 때와 같은 계산. */}
+            {!alreadyPaid && !notPayable && <div className="px-5"><StayRefundNotice policy={bookings[0]?.cancellation_policy} checkIn={bookings[0]?.check_in_date} saleMode={bookings[0]?.sale_mode} /></div>}
 
             {alreadyPaid && (
               <div className="p-5 bg-tone-ok-bg rounded-2xl">
