@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { useCurrentDong } from '@/hooks/useCurrentDong'
 import { BedDouble, LocateFixed } from 'lucide-react'
-import { Link, useLocation } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import SEO, { organizationJsonLd, webSiteJsonLd } from '@/components/SEO'
 import SiteFooter from '@/components/main/SiteFooter'
 import GroupBuyFeed from '@/pages/main-home/GroupBuyFeed'
@@ -14,7 +14,8 @@ import HomeBannerStrip from '@/components/home/HomeBannerStrip'
 import { resolveHomeNear, syncNearCookie } from '@/components/home/home-near'
 import { HOME_SHOWCASE_ENABLED, REGION_PAGES_ENABLED } from '@/shared/feature-flags'
 import type { FeedFilters } from '@/shared/home-feed-filters'
-import PcHeroBanners from './PcHeroBanners'
+import PcHomeFinder from './PcHomeFinder'
+import PcStayFeature from './PcStayFeature'
 import HomeSections from '@/components/home/HomeSections'
 import UrShortsRail from '@/components/home/UrShortsRail'
 import PcRegionTiles from './PcRegionTiles'
@@ -32,11 +33,10 @@ import { homeFeedTitle } from './home-location-label'
  */
 
 /**
- * 🧩 2026-10-14 (대표 확정 "시안 4" — *"시안은 2번과 3번이 섞이면 좋겠는데? 위 배너 부분은 3번이 마음에 들어"*
- *   → *"응 일단 이렇게 만들까?"* → 시안 6 *"주말에 떠나는 숙소 이건 빼줘 … 시안대로 구현"*): 위에서부터
- *   [큰 배너 1 + 작은 배너 2] → [어드민 섹션(모바일과 같은 것) + 유어쇼츠] → [어디로 갈까요? 지역 4칸] → [왼쪽 필터 + 4열 목록]. 시안 SSOT: `docs/design/pc-home-redesign-2026-10-13.md`.
- *   ⚠️ 이 구성이 대체한 것: 히어로(색면 + 위치 칩 + 사진 띠) · 한 줄 세 장 배너 · 중간 배너(inline).
- *      위치 칩은 왼쪽 필터로 옮겼다(같은 부품). 모바일 홈은 그대로다.
+ * 🧩 2026-12-24 대표 *"시안 1로 하고 유어쇼츠 위에 어디로 갈까요로 변경"* — 위에서부터
+ *   [지역 그림 + 찾기 판] → [종류 다섯] → [첫 어드민 섹션] → [숙소 큰 칸] → [나머지 섹션] → [어디로 갈까요?] → [유어쇼츠]
+ *   → [왼쪽 필터 + 목록]. 시안 SSOT: `docs/design/pc-home-drafts-2026-12-24.md`.
+ *   대체한 것: 어두운 색면(2026-08-19) · 큰 배너(2026-10-14, `strip` 배너는 이제 폰 홈에만 나온다).
  */
 const SORT_CHIPS = [
   { key: 'popular',  label: '인기순' },
@@ -98,12 +98,18 @@ export default function PcHomePage() {
   const handleRegion = (r: HomeRegion) => { setRegion(r); setUserLoc(null); setSort((s) => (s === 'near' ? 'popular' : s)); setFilters((f) => ({ ...f, maxKm: null })) }
   // 🎚️ 왼쪽 필터의 거리·가격(지역·종류는 위 state 가 맡는다). 위치를 풀면 거리 필터도 같이 푼다(판정 불가).
   const [filters, setFilters] = useState<FeedFilters>({})
+  const navigate = useNavigate()
+  // 🔎 찾기 창의 '이용권 찾기' — 가격은 목록 필터로, 종류는 주소로(뒤로 가기가 되돌아온다). 목록으로 내려간다.
+  const handleSearch = (q: { category: DealCategory; price: FeedFilters['price'] }) => {
+    setFilters((f) => ({ ...f, price: q.price }))
+    if (q.category === 'all') gridHeaderRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+    else navigate(`/?category=${q.category}`)
+  }
 
   return (
-    /* 🎨 2026-08-19 (대표 확정 — 그루폰식 색면): PC 메인 배경을 브랜드 잉크(#16181C)로 덮고
-       콘텐츠는 흰 패널로 띄운다. 그루폰이 초록으로 하는 것을 우리 딥네이비로.
-       ⚠️ PC 메인 한정(대표 지시) — 다른 소비자 페이지는 흰 배경 그대로. */
-    <div className="bg-[var(--home-field)] min-h-[100dvh]">
+    /* 🎨 2026-12-24 (대표 확정 "시안 1로 하고"): 어두운 색면 + 흰 패널(2026-08-19)을 걷고 **밝은 바탕 위 평면**으로 간다.
+       구획은 여백으로만 가른다(`ur-home-flat` 이 안쪽 `.ur-home-panel` 의 판·그림자를 지운다). */
+    <div className="ur-home-flat bg-white dark:bg-warm min-h-[100dvh]">
       {/* 🔁 2026-10-14 — 모바일 홈과 같은 이유로 표에서 읽는다(같은 URL 두 제목 해소). */}
       <SEO
         title={CONSUMER_SURFACE_SEO['/'].title}
@@ -112,25 +118,30 @@ export default function PcHomePage() {
         jsonLd={[organizationJsonLd, webSiteJsonLd]}
       />
 
-      <div className="max-w-[1440px] mx-auto px-5 lg:px-8 pt-6 pb-10 flex flex-col gap-5">
+      {/* ① 지역 그림 + 찾기 판 + 종류 다섯. 종류를 고르면 아래 목록이 맨 위로 온다(2026-08-08 대표 규칙). */}
+      {category === 'all' && (
+        <PcHomeFinder region={region} onRegionChange={handleRegion} onLocate={handleLocate}
+          located={!!userLoc} locatedLabel={dong?.dong} userLoc={userLoc} nearKey={near.key} price={filters.price ?? null} onSearch={handleSearch} />
+      )}
+
+      <div className={`max-w-[1440px] mx-auto px-5 lg:px-8 pb-10 flex flex-col gap-12 ${category === 'all' ? 'mt-12' : 'mt-8'}`}>
         {/* 🎯 2026-08-08 대표 규칙 유지 — 카테고리를 고르면 맨 위가 **그 카테고리**여야 한다(위 세 줄은 카테고리를 모른다).
             상단 네비의 식사·미용·숙소는 `/?category=` 로 오므로, 그때는 아래 탐색 패널이 맨 위로 온다. */}
         {category === 'all' && (
           <>
-            {/* ① 큰 배너 1 + 작은 배너 2 — 배너가 없으면 아무것도 안 그린다(대표 규칙). */}
-            {HOME_SHOWCASE_ENABLED && <PcHeroBanners />}
             {/* ② 어드민 편성 섹션 — **모바일과 같은 섹션**(제목·순서·위치 정렬이 어드민 하나로 같이 간다).
-                PC 는 한 줄로 넘긴다(`rail`). 유어쇼츠는 모바일과 같은 자리(첫 섹션 다음).
-                2026-10-14 대표 "시안 6" — 시안 4 의 '인기 순위' 별도 줄을 대체(이름이 어드민과 갈리고 위치 정렬을 잃었다). */}
-            {HOME_SHOWCASE_ENABLED && <HomeSections rail near={near} shortsRail={<UrShortsRail />} midBanner={<HomeBannerStrip variant="inline" />} />}
+                PC 는 한 줄로 넘긴다(`rail`). 첫 섹션 다음에 숙소 큰 칸(시안 1). */}
+            {HOME_SHOWCASE_ENABLED && <HomeSections rail near={near} midBanner={<><PcStayFeature /><HomeBannerStrip variant="inline" /></>} />}
             {/* ③ 어디로 갈까요? — 네 곳이 안 모이면 줄 자체를 안 그린다. */}
             {REGION_PAGES_ENABLED && <PcRegionTiles />}
+            {/* ④ 유어쇼츠 — 2026-12-24 대표 "유어쇼츠 위에 어디로 갈까요로 변경". */}
+            <UrShortsRail tone="plain" />
             {/* 어드민이 '가로 전체' 자리를 고른 배너가 있을 때만(없으면 null). */}
             {HOME_SHOWCASE_ENABLED && <HomeBannerStrip variant="wide" />}
           </>
         )}
 
-        {/* ④ 탐색 — 왼쪽 필터 + 목록(시안 2). 흰 패널 하나에 담는다(색면 위에 뜬 매대). */}
+        {/* ⑤ 탐색 — 왼쪽 필터 + 목록. 찾기 창의 "이용권 찾기" 가 여기로 내려온다. */}
         <div className="ur-home-panel !mb-0 flex gap-8 items-start">
           <PcFeedSidebar
             region={region} onRegionChange={handleRegion} onLocate={handleLocate}
@@ -142,7 +153,7 @@ export default function PcHomePage() {
           {/* 🏷️ 2026-08-08: 카테고리를 고르면 제목이 **그 카테고리를 말한다**(걸러졌다는 신호). */}
           <header ref={gridHeaderRef} className="mb-5 scroll-mt-24 flex items-center justify-between gap-3 flex-wrap">
             <div>
-            <h1 className="text-[20px] font-semibold tracking-tight text-gray-900 dark:text-white">
+            <h1 className="text-[24px] font-semibold tracking-tight text-gray-900 dark:text-white">
               {catLabel
                 ? `${catLabel} 이용권`
                 : homeFeedTitle({ located: !!userLoc, dongLabel: dong?.dong, region })}

@@ -25,12 +25,12 @@ const PAGE = stripComments(readFileSync('src/pages/pc-home/PcHomePage.tsx', 'utf
 const SIDEBAR = stripComments(readFileSync('src/pages/pc-home/PcFeedSidebar.tsx', 'utf8'))
 const POP = stripComments(readFileSync('src/pages/pc-home/usePopularDeals.ts', 'utf8'))
 const TILES = stripComments(readFileSync('src/pages/pc-home/PcRegionTiles.tsx', 'utf8'))
-const HERO = stripComments(readFileSync('src/pages/pc-home/PcHeroBanners.tsx', 'utf8'))
+const STAY = stripComments(readFileSync('src/pages/pc-home/PcStayFeature.tsx', 'utf8'))
 const FEED = stripComments(readFileSync('src/pages/main-home/GroupBuyFeed.tsx', 'utf8'))
 
-describe('① 순서 — 시안 4', () => {
-  it('배너 → 순위 → 지역 → 필터+목록', () => {
-    const at = ['<PcHeroBanners', '<HomeSections', '<PcRegionTiles', '<PcFeedSidebar', '<GroupBuyFeed'].map((t) => PAGE.indexOf(t))
+describe('① 순서 — 2026-12-24 시안 1 (대표 "유어쇼츠 위에 어디로 갈까요로 변경")', () => {
+  it('찾기 창 → 섹션(숙소 큰 칸 포함) → 지역 → 유어쇼츠 → 필터+목록', () => {
+    const at = ['<PcHomeFinder', '<HomeSections', '<PcStayFeature', '<PcRegionTiles', '<UrShortsRail', '<PcFeedSidebar', '<GroupBuyFeed'].map((t) => PAGE.indexOf(t))
     for (const i of at) expect(i).toBeGreaterThan(-1)
     for (let k = 1; k < at.length; k++) expect(at[k]).toBeGreaterThan(at[k - 1])
   })
@@ -42,15 +42,25 @@ describe('① 순서 — 시안 4', () => {
 })
 
 describe('② 대체한 것이 되살아나지 않는다', () => {
-  it.each(['<HomeHeroBanner', '<PcTopRank', 'variant="strip"'])('%s 없음', (tag) => {
+  it.each(['<HomeHeroBanner', '<PcTopRank', '<PcHeroBanners', 'variant="strip"', '--home-field'])('%s 없음', (tag) => {
     expect(PAGE).not.toContain(tag)
   })
-  it('PC 섹션 = 모바일과 같은 부품 · 위치 정렬 · 유어쇼츠는 첫 섹션 다음(모바일과 같은 자리)', () => {
-    expect(PAGE).toMatch(/<HomeSections rail near=\{near\} shortsRail=\{<UrShortsRail \/>\}/)
+  it('PC 섹션 = 모바일과 같은 부품 · 위치 정렬 · 유어쇼츠는 섹션 안이 아니라 지역 아래(밝은 판)', () => {
+    expect(PAGE).toMatch(/<HomeSections rail near=\{near\} midBanner=/)
+    expect(PAGE).not.toContain('shortsRail=')
+    expect(PAGE).toContain('<UrShortsRail tone="plain" />')
     const SEC = stripComments(readFileSync('src/components/home/HomeSections.tsx', 'utf8'))
     expect(SEC).toMatch(/return rail\s*\n?\s*\? <SectionRail count=\{sec\.products\.length\}>\{cards\}<\/SectionRail>/)
-    expect(SEC).toContain('{shortsAfter === 0 && sIdx === 0 && shortsRail}') // PC 는 shortsAfter 를 안 넘긴다(기본 0)
-    expect(PAGE).not.toMatch(/shortsAfter=/)
+  })
+  it('숙소 칸 — 이름을 박지 않고 지금 파는 숙소에서 온다 · 없으면 칸이 없다 · 요청을 늘리지 않는다', () => {
+    expect(STAY).not.toMatch(/플레이가비|3126/)
+    expect(STAY).toContain("d.category === 'stay_voucher'")
+    expect(STAY).toMatch(/if \(!p\) return null/)
+    expect(STAY).toContain('usePopularDeals()')
+  })
+  it('찾기 창 — 종류는 주소로, 가격은 목록 필터로 간다', () => {
+    expect(PAGE).toMatch(/setFilters\(\(f\) => \(\{ \.\.\.f, price: q\.price \}\)\)/)
+    expect(PAGE).toContain('navigate(`/?category=${q.category}`)')
   })
 })
 
@@ -159,8 +169,5 @@ describe('⑥ 숫자를 지어내지 않는다', () => {
   })
   it('필터에 종류별 개수를 붙이지 않는다(서버가 총수를 안 준다)', () => {
     expect(SIDEBAR).not.toMatch(/count/)
-  })
-  it('배너가 없으면 큰 배너 자리도 안 그린다', () => {
-    expect(HERO).toMatch(/if \(n === 0\) return null/)
   })
 })

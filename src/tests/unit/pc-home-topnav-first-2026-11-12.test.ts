@@ -24,30 +24,34 @@ describe('① 클래스가 앱 헤더와 같다', () => {
 describe('② 항목 · ③ 켜짐 · ④ 아이콘 자리', () => {
   const d = document.createElement('div'); d.innerHTML = row2
   const links = Array.from(d.querySelectorAll('nav a'))
-  it('서비스 5 + 딜 카테고리 전부, 앱과 같은 순서', () => {
-    expect(links.map((a) => a.textContent)).toEqual([...PC_TOPNAV_SERVICES.map((x) => x.label), ...DEAL_CAT_LABELS.map((x) => x.label)])
+  // 🔎 2026-12-24 시안 1 — 홈 '전체' 는 찾기 창 바로 밑에 같은 종류 버튼이 크게 있어 이 줄에서 뺀다. 다른 주소에는 그대로 있다.
+  const o = document.createElement('div'); o.innerHTML = pcTopNavRowsHtml('/blog').split('\u0000')[1]
+  const other = Array.from(o.querySelectorAll('nav a'))
+  it('홈은 서비스만 · 다른 화면은 서비스 + 딜 카테고리 전부, 앱과 같은 순서', () => {
+    expect(links.map((a) => a.textContent)).toEqual(PC_TOPNAV_SERVICES.map((x) => x.label))
+    expect(other.map((a) => a.textContent)).toEqual([...PC_TOPNAV_SERVICES.map((x) => x.label), ...DEAL_CAT_LABELS.map((x) => x.label)])
+    expect(NAV).toContain("const hideCatRow = hideDealCats || activeDealCat === 'all'")
   })
   it('서비스 라벨이 앱 소스에 있다', () => { for (const x of PC_TOPNAV_SERVICES) expect(NAV).toContain(`'${x.label}'`) })
   it('전체는 / · 나머지는 /?category= · 생활(열려 있으면)은 /life', () => {
-    const href = (t: string) => links.find((a) => a.textContent === t)!.getAttribute('href')
+    const href = (t: string) => other.find((a) => a.textContent === t)!.getAttribute('href')
     // 생활은 2026-11-12 #2342 로 닫힐 수 있다(life-closed.ts) — 있으면 /life, 없으면 서버도 안 그린다(DEAL_CAT_LABELS 를 같이 쓴다).
-    if (links.some((a) => a.textContent === '생활')) expect(href('생활')).toBe('/life')
+    if (other.some((a) => a.textContent === '생활')) expect(href('생활')).toBe('/life')
     expect(href('전체')).toBe('/'); expect(href('식사')).toBe('/?category=meal_voucher')
   })
-  it('켜짐 점은 홈·전체 둘뿐', () => {
+  it('켜짐 점은 홈 하나뿐', () => {
     const on = links.filter((a) => a.querySelector('span[class*="bg-brand"]')).map((a) => a.textContent)
-    expect(on).toEqual(['홈', '전체'])
+    expect(on).toEqual(['홈'])
   })
-  it('모든 항목에 w-4 h-4 아이콘 자리', () => { for (const a of links) expect(a.firstElementChild!.getAttribute('class')).toBe('w-4 h-4') })
-  it('구분선 하나', () => expect(d.querySelectorAll(`span.w-px`).length).toBe(1))
+  it('모든 항목에 w-4 h-4 아이콘 자리', () => { for (const a of other) expect(a.firstElementChild!.getAttribute('class')).toBe('w-4 h-4') })
+  it('구분선 — 홈 0 · 다른 화면 1', () => { expect(d.querySelectorAll(`span.w-px`).length).toBe(0); expect(o.querySelectorAll(`span.w-px`).length).toBe(1) })
 })
 
 describe('⑤ 로고 · ⑥ 첫 화면에 실린다', () => {
   it('로고 20px · 점 3.6px', () => { expect(row1).toContain('font-size:20px'); expect(row1).toContain('width:3.6px;height:3.6px') })
   it('검색창이 있다', () => expect(row1).toContain(`placeholder="${PC_TOPNAV_SEARCH_PLACEHOLDER}"`))
   it('첫 화면 HTML 이 두 줄을 담는다', () => {
-    const B = (id: number) => ({ id, title: 't', description: null, image_url: `https://media.ur-team.com/u/b${id}.jpg`, link_url: '/vouchers', banner_slot: 'strip', display_order: id, video_url: null, start_date: null, end_date: null })
-    const html = buildPcHomeFirstScreen(JSON.stringify({ success: true, data: [B(1), B(2), B(3)] }), '<i>l</i>')
+    const html = buildPcHomeFirstScreen('<i>l</i>')
     expect(html).toContain(row1); expect(html).toContain(row2)
   })
 })

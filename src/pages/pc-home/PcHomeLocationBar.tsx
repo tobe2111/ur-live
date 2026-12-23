@@ -54,7 +54,7 @@ export function homeStartLoc(): { lat: number; lng: number } | null {
  *   🚫 컴포넌트 안에서 `tone ===` · `hero ?` · `!title` 같은 **톤 분기를 다시 쓰지 말 것** —
  *   시험(`home-location-bar-tones-2026-10-19`)이 그 모양을 막는다.
  */
-export type LocationBarTone = 'panel' | 'hero' | 'title'
+export type LocationBarTone = 'panel' | 'hero' | 'title' | 'finder'
 
 interface ToneStyle {
   /** 바깥 상자 */
@@ -121,6 +121,18 @@ export const LOCATION_BAR_TONES: Record<LocationBarTone, ToneStyle> = {
     chevron: 'w-5 h-5 text-gray-600 dark:text-gray-300 shrink-0',
     divider: false,
     locate: 'inline-flex items-center justify-center w-8 h-8 rounded-full bg-gray-100 dark:bg-white/10 text-gray-700 dark:text-gray-200 hover:text-gray-900 dark:hover:text-white transition-colors disabled:opacity-60',
+    locateText: false,
+  },
+  // 🔎 2026-12-24 (대표 "시안 1로 하고"): PC 홈 찾기 창의 '지역' 칸. 작은 이름표('지역') 아래 한 줄 — 옆 '종류'·'가격' 칸과 같은 글자.
+  finder: {
+    box: 'relative block w-full',
+    row: 'flex items-center gap-2',
+    pick: 'flex flex-1 min-w-0 items-center gap-1',
+    pin: null,
+    label: 'text-[16px] font-medium text-gray-900 dark:text-white truncate',
+    chevron: 'w-4 h-4 text-gray-500 dark:text-gray-400 shrink-0',
+    divider: false,
+    locate: '-my-1 inline-flex items-center justify-center w-8 h-8 rounded-full bg-gray-100 dark:bg-white/10 text-gray-700 dark:text-gray-200 hover:text-gray-900 dark:hover:text-white transition-colors disabled:opacity-60 shrink-0',
     locateText: false,
   },
 }

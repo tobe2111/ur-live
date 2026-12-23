@@ -9,3 +9,8 @@
 export const UDAL_HELLO_SRC = '/assets/mascot/udal-pose-stand.webp'
 /** 원본 크기(332×487) — `Udal` 이 세로를 비율로 계산한다. */
 export const UDAL_HELLO_ART = { w: 332, h: 487 } as const
+/** 🦦 PC 홈 안내(2026-12-24) — 이미 공개 주소에 있던 승인된 그림. 새 파일이 아니다. */
+export const UDAL_WAVE_SRC = '/assets/mascot/udal-social-wave.webp'
+export const UDAL_PHONE_SRC = '/assets/mascot/udal-social-phone.webp'
+export const UDAL_GIFT_SRC = '/assets/mascot/udal-social-gift.webp'
+export const UDAL_RUN_SRC = '/assets/mascot/udal-loader-v2.webp'

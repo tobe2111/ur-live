@@ -475,6 +475,8 @@ export default defineConfig({
           //   실측: 크리티컬 패스가 17 → 23청크(app-components 가 app-constants·app-features·
           //   app-ui-utils·radix-ui·app-kakao-sdk 까지 끌고 왔다). `check-critical-chunks` 가 잡았다.
           //   ⚠️ 이 줄을 지우면 그 6청크가 곧바로 돌아온다.
+          // 🎨 2026-12-24 [LOADING_ADDITIVE] 카테고리 채색 아이콘(블로그 표지 · 생활 · PC 홈) — react 와 색표만 쓰는 작은 봉투.
+          if (id.includes('/src/components/icons/category-icons')) return 'app-cat-icons'
           if (id.includes('/src/components/icons/')) return 'app-shared'
           // 🏠 2026-09-02 [UNLOCK_LOADING] 홈 첫 화면이 **실제로 닿는** 소비자 홈 모듈을 자기 청크(app-home)로.
           //   근거(번들러 실측 — generateBundle 로 chunk.modules + 모듈 import 그래프를 덤프해 홈 정적 폐쇄를 계산):

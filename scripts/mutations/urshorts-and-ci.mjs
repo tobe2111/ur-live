@@ -288,8 +288,8 @@ export default [
   {
     name: '🌑 잉크 패널에 light-island 이 되돌아온다 (라이트에서 글자가 사라진다)',
     file: 'src/components/home/UrShortsRail.tsx',
-    find: 'className="ur-home-panel ur-panel-ink"',
-    replace: 'className="ur-home-panel ur-panel-ink light-island"',
+    find: "panel: 'ur-home-panel ur-panel-ink'",
+    replace: "panel: 'ur-home-panel ur-panel-ink light-island'",
     test: 'src/tests/unit/urshorts-rail-ink-panel.test.ts',
     why:
       '`light-island` 은 안쪽 `dark:` 유틸을 **전부 끈다**. 배경이 잉크인 채로 그게 켜지면 라이트 ' +

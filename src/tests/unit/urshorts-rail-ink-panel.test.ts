@@ -30,7 +30,8 @@ const CSS = 'src/index.css'
 describe('① 레일 섹션은 잉크 패널이다', () => {
   const s = code(read(RAIL))
   it('ur-panel-ink 를 쓴다', () => {
-    expect(s).toMatch(/className="ur-home-panel ur-panel-ink"/)
+    expect(s).toMatch(/panel: 'ur-home-panel ur-panel-ink'/)
+    expect(s, '기본은 잉크(폰 홈)다').toMatch(/tone = 'ink'/)
   })
   it('light-island 과 같이 쓰지 않는다(라이트에서 잉크 위 잉크 글자가 된다)', () => {
     expect(s, 'light-island 이 되살아났다').not.toMatch(/light-island/)
@@ -53,7 +54,9 @@ describe('② 색은 이미 있는 색면 토큰이다 — 새 hex 를 발명하
 
 describe('③ 잉크 위에는 라이트 회색 글자를 두지 않는다', () => {
   it('text-gray-900/800/700/600/500 이 레일에 없다', () => {
-    const s = code(read(RAIL))
+    // 🎨 2026-12-24 `plain`(PC 홈 — 흰 바탕 위, 대표 확정 시안 1)은 판이 없어 회색 글자가 맞다. 그 칸만 빼고 본다.
+    const all = code(read(RAIL)); const p0 = all.indexOf('  plain: {'); const s = all.slice(0, p0) + all.slice(all.indexOf('} as const', p0))
+    expect(p0).toBeGreaterThan(-1)
     const found = s.match(/(?<![\w-:])text-gray-(900|800|700|600|500)\b/g) || []
     expect(found, `잉크 위에서 안 읽히는 글자색: ${found.join(', ')}`).toEqual([])
   })

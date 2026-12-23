@@ -1,0 +1,10 @@
+{
+  "date": "2026-12-23",
+  "reason": "PC 홈 시안 1: 찾기 판의 유어딜 선택창(app-select 1.9KB)과 종류 아이콘(1.0KB)",
+  "surfaces": [
+    "homePc"
+  ],
+  "changes": [
+    "homePc: 217.8 → 219.9 KB (+2.1, 허용 1.5) · 늘어난 것: app-select.js +1.9, app-cat-icons.js +1.0, lz-common.js +0.4"
+  ]
+}

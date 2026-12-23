@@ -1303,6 +1303,8 @@ html.dark .gbd, [data-theme="dark"] .gbd {
   box-shadow: 0 1px 2px rgba(10, 11, 14, .06), 0 8px 24px -12px rgba(10, 11, 14, .30);
 }
 @media (max-width: 1023px) { .ur-home-panel { padding: 14px; border-radius: 14px; margin-bottom: 14px; } }
+/* 🖥️ 2026-12-24 대표 확정 "시안 1" — PC 홈에선 섹션이 **판이 아니다**. 밝은 바탕 위에 여백으로만 가른다. */
+.ur-home-flat .ur-home-panel { background: transparent; box-shadow: none; border-radius: 0; padding: 0; margin-bottom: 0; }
 /* 📋 2026-11-01 대표 확정 안 B(사진 120) — 폰 줄 목록에선 섹션이 **판이 아니다**.
    대표: *"이런 이용권은 어떠세요, 지금 인기 이용권 이런 부분은 배경 색이 다른데 그러지 말아줘. 띄워진 효과도 없애줘."*
    ⇒ 폰(<768, 줄 목록 구간)에서 섹션은 페이지와 같은 바탕·그림자 0·모서리 0 이고, 섹션 사이는 **8px 회색 띠**로 나눈다(당근식).

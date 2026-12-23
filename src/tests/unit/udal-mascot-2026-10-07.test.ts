@@ -69,9 +69,9 @@ describe('🦦 유달이 — 부품 하나로만 그린다', () => {
 describe('🦦 유달이 — 상황표가 온전하다', () => {
   const src = readCode(COMPONENT)
 
-  it('③ 상황 10가지가 모두 그림을 가진다', () => {
+  it('③ 상황 14가지가 모두 그림을 가진다', () => {
     const moods = [...src.matchAll(/\|\s*'(\w+)'/g)].map((m) => m[1])
-    expect(moods.length).toBe(10)
+    expect(moods.length).toBe(14) // 2026-12-24 PC 홈 안내 넷(wave·phone·gift·run)
     const table = src.slice(src.indexOf('const ART'), src.indexOf('\n}', src.indexOf('const ART')))
     for (const m of moods) expect(table, `상황 '${m}' 에 그림이 없다`).toMatch(new RegExp(`\\b${m}:\\s*\\{\\s*src:\\s*\\w+,\\s*w:\\s*\\d+,\\s*h:\\s*\\d+`))
   })

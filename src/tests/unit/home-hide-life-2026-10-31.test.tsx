@@ -75,6 +75,6 @@ describe('메인에서 생활 숨김', () => {
 
   it('반대 방향 — 지역 페이지는 생활을 보이고, PC 상단 네비는 전체 표를 쓴다', () => {
     expect(readCode('src/pages/region/RegionPage.tsx')).toMatch(/<GroupBuyFeed[\s\S]*?showLife[\s\S]*?\/>/)
-    expect(readCode('src/components/main/DesktopTopNav.tsx')).toContain('{!hideDealCats && DEAL_CATS.map(')
+    expect(readCode('src/components/main/DesktopTopNav.tsx')).toContain('{!hideCatRow && DEAL_CATS.map(')
   })
 })
