@@ -8,8 +8,8 @@ export default [
   {
     name: '[운영 화면 4차] 시트 머리에 묶음 이름이 다시 붙는다',
     file: 'src/pages/user-profile/seller-section/ToolPageSheet.tsx',
-    find: 'const shownTitle = tabOnly(title || titleForPath([...commandItems, ...TAB_TITLES], path))',
-    replace: 'const shownTitle = title || titleForPath([...commandItems, ...TAB_TITLES], path)',
+    find: 'const shownTitle = tabOnly(moved !== UNKNOWN_TITLE ? moved : title || titleForPath(names, path))',
+    replace: 'const shownTitle = moved !== UNKNOWN_TITLE ? moved : title || titleForPath(names, path)',
     test: TEST,
     why: "리뷰 시트 머리가 '주문 관리 · 리뷰 관리' 로 나온다.",
   },

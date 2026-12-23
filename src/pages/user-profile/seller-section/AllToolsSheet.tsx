@@ -24,7 +24,7 @@ import { useMemo, useState } from 'react'
 import { ChevronRight, ExternalLink, Search } from 'lucide-react'
 import { useSellerNavModel } from '@/components/seller-layout/useSellerNavModel'
 import { canOpenInSheet, ownPathFor, tabOnly, type OwnPath } from './tool-pages'
-import { ALL_TOOLS_GROUPS, ALL_TOOLS_HINTS, ALL_TOOLS_NEVER, shortToolLabel } from './all-tools-groups'
+import { ALL_TOOLS_GROUPS, ALL_TOOLS_HINTS, ALL_TOOLS_NEVER, matchesTool, shortToolLabel } from './all-tools-groups'
 import FullPage from './FullPage'
 import SellerSupportContact from './SellerSupportContact'
 // 🎬 2026-11-02 시안 마이 "전체 도구 열기"(대표 "다 해주고") — 도구 묶음이 위에서부터 차례로 올라온다.
@@ -59,19 +59,16 @@ export default function AllToolsSheet({ onPick, onClose }: {
         })] as [string, { path: string; label: string; icon: typeof ChevronRight }[]])
         .filter(([, items]) => items.length > 0)
     }
+    // 🔎 2026-12-23: 찾은 것은 묶음 없이 한 목록 — 도구 하나마다 묶음 제목이 하나씩 붙어 제목이 줄보다 많았다.
     const seen = new Set<string>()
-    const out = new Map<string, { path: string; label: string; icon: typeof ChevronRight }[]>()
+    const found: { path: string; label: string; icon: typeof ChevronRight }[] = []
     for (const it of commandItems) {
       // 같은 화면이 색인에 두 번 들어오는 경우가 있다(탭 형제 ∪ 그룹) — 먼저 온 것만 쓴다.
       if (seen.has(it.path) || ALL_TOOLS_NEVER.has(it.path)) continue
       seen.add(it.path)
-      if (!it.label.toLowerCase().includes(needle)) continue
-      const key = it.group || '기타'
-      if (!out.has(key)) out.set(key, [])
-      // 묶음 제목 아래라 `주문 관리 · 리뷰 관리` 의 앞 칸은 같은 말을 두 번 한다 — 탭 이름만(검색은 위에서 전체 이름으로 했다).
-      out.get(key)!.push({ path: it.path, label: tabOnly(it.label), icon: it.icon })
+      if (matchesTool(it.path, tabOnly(it.label), needle)) found.push({ path: it.path, label: tabOnly(it.label), icon: it.icon })
     }
-    return [...out.entries()]
+    return found.length > 0 ? [['', found] as [string, typeof found]] : []
   }, [commandItems, q])
   const total = groups.reduce((n, [, items]) => n + items.length, 0)
 

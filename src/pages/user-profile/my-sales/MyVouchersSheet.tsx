@@ -7,6 +7,7 @@ import { cfImage, cfImageOnError } from '@/utils/cf-image'
 import { formatNumber, formatWon, safeNum } from '@/utils/format'
 import { isAgencySeatToken } from '@/shared/agency-seat-token'
 import { useSellerStats, useSellerVouchers, useSellerDeletedVouchers, useSellerWithdrawable, monthRevenue, type HomeVoucher } from '@/pages/seller-page/useSellerHome'
+import NextStep from '@/pages/owner-kit/NextStep'
 import { BigNumberCard, Card, PlateLoading, PlateRow, SaleSwitch } from './ui'
 import { copyStoreLink, deleteVoucher, resendStoreLink, setVoucherSale } from './voucher-actions'
 
@@ -124,7 +125,8 @@ export default function MyVouchersSheet({ onClose, onOpenPage, onNew, under }: {
                 <button type="button" onClick={onNew} className="mt-5 ur-btn ur-btn-md ur-btn-primary">이용권 등록하기</button>
               </Card>
             ) : buckets[seg].length === 0 ? (
-              <Card className="px-5 py-8 text-center"><p className="text-[13px] text-gray-500 dark:text-gray-400">이 상태의 이용권이 없어요</p></Card>
+              <NextStep title={seg === 'on' ? '지금 파는 이용권이 없어요' : '여기에는 이용권이 없어요'}
+                action={seg === 'on' && buckets.off.length > 0 ? { label: `중지한 이용권 ${buckets.off.length}개 보기`, onClick: () => setSeg('off') } : undefined} />
             ) : (
               <Card className="px-5 py-1" testId="my-vouchers-list">
                 {buckets[seg].map((v) => (

@@ -1063,31 +1063,6 @@
       "writeReply": "Write Reply",
       "subtitle": "Buyer reviews / replies"
     },
-    "coupons": {
-      "title": "Coupon Management",
-      "create": "Create Coupon",
-      "createBtn": "Create",
-      "fillRequired": "Please enter code, name, and discount value",
-      "created": "Coupon created",
-      "createFailed": "Failed to create coupon",
-      "confirmDeactivate": "Do you want to deactivate this coupon?",
-      "deleteFailed": "Failed to delete coupon.",
-      "codePlaceholder": "Coupon code (e.g., SUMMER2026)",
-      "namePlaceholder": "Coupon name",
-      "fixedDiscount": "Fixed discount",
-      "percentDiscount": "Percent discount",
-      "discountAmountPlaceholder": "Discount amount (KRW)",
-      "discountRatePlaceholder": "Discount rate (%)",
-      "minOrderAmount": "Minimum order amount",
-      "maxDiscountPlaceholder": "Max discount (KRW)",
-      "totalCountPlaceholder": "Issue quantity",
-      "empty": "No coupons created yet",
-      "percentOff": "{{value}}% off",
-      "fixedOff": "{{value}} KRW off",
-      "minOrder": "{{amount}} KRW or more",
-      "usage": "Used {{used}}/{{total}}",
-      "subtitle": "Coupon issuance and usage history"
-    },
     "workspace": "Workspace",
     "totalRevenue": "Total Revenue",
     "totalOrders": "Total Orders",
@@ -2534,15 +2509,12 @@
     },
     "nav": {
       "products": "Products",
-      "bundles": "Bundles",
       "mealVoucher": "Meal Vouchers",
       "reviews": "Reviews",
-      "coupons": "Coupons",
       "liveBroadcast": "Live Broadcast",
       "castings": "Casting Requests",
       "promoteBoosts": "Feed Boosts",
       "guide": "How to use",
-      "promoCodes": "Promo Codes",
       "followers": "Regulars",
       "streamingGuide": "Streaming Guide",
       "notifyFollowers": "Notify regulars",
@@ -2577,7 +2549,6 @@
       "marketing": "Block referral partners",
       "instagramDm": "Instagram auto DM",
       "adSlots": "Ad slots",
-      "discounts": "Discounts",
       "partners": "Referral fees",
       "notifyGuide": "Alerts & guide",
       "operatingSummary": "Operating summary",
@@ -2676,28 +2647,6 @@
       "firstLive": "First live broadcast",
       "firstOrder": "First order",
       "completed": "completed"
-    },
-    "bundles": {
-      "loadFailed": "Failed to load data",
-      "nameRequired": "Please enter bundle name",
-      "minItems": "Please select at least 2 products",
-      "updated": "Bundle updated",
-      "created": "Bundle created",
-      "processFailed": "Processing failed",
-      "statusFailed": "Status change failed",
-      "deleteConfirm": "Delete this bundle?",
-      "deleted": "Deleted",
-      "deleteFailed": "Delete failed",
-      "namePlaceholder": "e.g. Restaurant Set A",
-      "descPlaceholder": "Bundle description (optional)",
-      "discountPercent": "% off",
-      "discountFixed": "KRW off",
-      "selectedCount": "{{count}} selected",
-      "itemCount": "{{count}} items",
-      "discountBadgePercent": "{{value}}% OFF",
-      "discountBadgeFixed": "{{value}} KRW off",
-      "deactivateTitle": "Deactivate",
-      "activateTitle": "Activate"
     },
     "register": {
       "requiredFields": "Please fill required fields",
@@ -3076,7 +3025,8 @@
       "statusHolding": "On hold",
       "statusGranted": "Confirmed",
       "statusRefunded": "Cancelled by refund",
-      "unknownRecipient": "(unknown)"
+      "unknownRecipient": "(unknown)",
+      "goDeals": "Start a referral deal"
     },
     "influencerDeals": {
       "title": "Influencer Deals",
@@ -3120,7 +3070,13 @@
       "createdAt": "Proposed on",
       "endsAtLabel": "Ends",
       "accept": "Accept",
-      "reject": "Reject"
+      "reject": "Reject",
+      "more": "More on referral fees",
+      "goSpend": "Referral fee history",
+      "goSpendHint": "Who and how much",
+      "goFind": "Find people to refer you",
+      "goBlock": "Block referrals",
+      "goBlockHint": "One person or all"
     },
     "expCampaigns": {
       "subtitle": "Free-entry, fair-draw experience groups. Winners automatically receive a ₩0 experience voucher (store-funded; unrelated to settlement/fees).",
@@ -3285,7 +3241,7 @@
       "onSale": "On sale",
       "onSaleShort": "Sale",
       "ended": "Ended",
-      "segEmpty": "No vouchers in this state",
+      "segEmpty": "No vouchers here",
       "price": "Price",
       "sold": "Sold",
       "edit": "Edit",
@@ -3318,7 +3274,9 @@
       "brandWideNoteCross": "Used at a same-owner branch, it settles here; used at another owner's branch, it settles there. Vouchers with a referral fee can only be used at same-owner branches.",
       "agencyMine": "Vouchers we manage",
       "stayBookings": "Bookings",
-      "bookingSlots": "Booking times"
+      "bookingSlots": "Booking times",
+      "noneOnSale": "No vouchers on sale right now",
+      "seePaused": "See {{n}} paused vouchers"
     },
     "ordersM3": {
       "today": "Today",
@@ -3332,7 +3290,11 @@
       "refunded": "Cancelled/Refunded",
       "voucherAllUsed": "Used",
       "voucherUnusedN": "{{count}} unused",
-      "confirm": "Confirm order"
+      "confirm": "Confirm order",
+      "firstTitle": "No orders yet",
+      "firstDesc": "They show up here as soon as a voucher sells",
+      "goVouchers": "See my vouchers",
+      "showAll": "See all orders"
     },
     "edit": {
       "listPrice": "List price (before discount)",

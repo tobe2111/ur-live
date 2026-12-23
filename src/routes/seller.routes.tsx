@@ -79,12 +79,10 @@ const SellerInfluencersPage = lazy(() => import('@/pages/SellerInfluencersPage')
 const SellerInstagramDmPage = lazy(() => import('@/pages/SellerInstagramDmPage'))
 const SellerAnalyticsPage = lazy(() => import('@/pages/SellerAnalyticsPage'))
 const SellerReviewsPage = lazy(() => import('@/pages/SellerReviewsPage'))
-const SellerCouponsPage = lazy(() => import('@/pages/SellerCouponsPage'))
 const SellerGroupBuyPage = lazy(() => import('@/pages/SellerGroupBuyPage'))
 const SellerCreatorContentPage = lazy(() => import('@/pages/SellerCreatorContentPage')) // 🎬 2026-11-04 다녀온 사람들 관리
 const SellerReviewVerificationsPage = lazy(() => import('@/pages/SellerReviewVerificationsPage'))
 const SellerVoucherScanPage = lazy(() => import('@/pages/SellerVoucherScanPage'))
-const SellerBundlesPage = lazy(() => import('@/pages/SellerBundlesPage'))
 const SellerGuidePage = lazy(() => import('@/pages/SellerGuidePage'))
 // 🕳️ 2026-09-27: 아래 셋은 **`App.tsx` 에 홀로 떨어져 있었다.** 그래서 마이 시트가 열 수 없었다 —
 //   시트는 `SellerRoutes()` 를 렌더하므로 이 표에 없는 주소는 `*`(Escape)로 떨어져 **마이를 통째로 튕겨낸다.**
@@ -102,7 +100,6 @@ const SellerStaysPage = lazy(() => import('@/pages/SellerStaysPage'))
 const SellerVoucherOrdersPage = lazy(() => import('@/pages/SellerVoucherOrdersPage'))
 const Seller2FASetupPage = lazy(() => import('@/pages/Seller2FASetupPage'))
 const SellerNotifyFollowersPage = lazy(() => import('@/pages/SellerNotifyFollowersPage'))
-const SellerPromoCodesPage = lazy(() => import('@/pages/SellerPromoCodesPage'))
 const SellerFollowersPage = lazy(() => import('@/pages/SellerFollowersPage'))
 const YouTubeCallbackPage = lazy(() => import('@/pages/YouTubeCallbackPage'))
 // 🤝 2026-07-10: 3단 위임/promo 투명성 모델 (docs/design/vendor-commission-passthrough.md §4.3)
@@ -186,11 +183,7 @@ export function SellerRoutes() {
           <SellerReviewsPage />
         </ProtectedRoute>
       } />
-      <Route path="/seller/coupons" element={
-        <ProtectedRoute requireSeller>
-          <SellerCouponsPage />
-        </ProtectedRoute>
-      } />
+      <Route path="/seller/coupons" element={<Navigate to="/seller/group-buy" replace />} />{/* 🧹 2026-12-23 쿠폰 철거 — 셀러가 만든 것 0건, 이용권 결제에는 쓸 수 없었다 */}
       <Route path="/seller/products/new" element={
         <ProtectedRoute requireSeller>
           <SellerProductNewPage />
@@ -319,11 +312,7 @@ export function SellerRoutes() {
       <Route path="/seller/stays/new" element={<Navigate to="/seller/meal-voucher/new?category=stay_voucher" replace />} />
       {/* 🏨 2026-11-03 숙소 수정은 이용권 수정 화면 하나로(객실·달력은 그 아래 '숙소 관리') — 옛 주소는 그리로. */}
       <Route path="/seller/stays/:id" element={<StayEditRedirect />} />
-      <Route path="/seller/bundles" element={
-        <ProtectedRoute requireSeller>
-          <ErrorBoundary><SellerBundlesPage /></ErrorBoundary>
-        </ProtectedRoute>
-      } />
+      <Route path="/seller/bundles" element={<Navigate to="/seller/products" replace />} />{/* 🧹 2026-12-23 묶음 상품 철거 — 만든 가게 0곳 */}
       <Route path="/seller/guide" element={
         <ProtectedRoute requireSeller>
           <ErrorBoundary><SellerGuidePage /></ErrorBoundary>
@@ -356,12 +345,7 @@ export function SellerRoutes() {
       {/* 🏪 2026-09-16: 유어샵 설정 → 업체 정보로 흡수(배너·브랜드 컬러가 거기로 갔다).
           라우트는 남긴다 — 북마크·안내 문구에 이 주소가 이미 퍼져 있어 지우면 404 가 된다. */}
       <Route path="/seller/mini-shop" element={<Navigate to="/seller/store" replace />} />
-      {/* 🛡️ 2026-05-15: 셀러 promo 코드 (단골 전용 할인) */}
-      <Route path="/seller/promo-codes" element={
-        <ProtectedRoute requireSeller>
-          <ErrorBoundary><SellerPromoCodesPage /></ErrorBoundary>
-        </ProtectedRoute>
-      } />
+      <Route path="/seller/promo-codes" element={<Navigate to="/seller/group-buy" replace />} />{/* 🧹 2026-12-23 할인 코드 철거 — 손님이 코드를 넣는 칸이 없었다 */}
       {/* 🛡️ 2026-05-15: 단골 분석 (수 추이 + 알림 ON 비율) */}
       <Route path="/seller/followers" element={
         <ProtectedRoute requireSeller>

@@ -19,6 +19,7 @@ import SellerBottomBar from '@/components/seller-layout/SellerBottomBar'
 import { GB_ENGINE_ENABLED } from '@/shared/feature-flags'
 import { formatNumber, formatWon, safeNum } from '@/utils/format'
 import { useSellerStats, useSellerVouchers, useSellerDeletedVouchers, useSellerWithdrawable, monthRevenue } from './seller-page/useSellerHome'
+import NextStep from './owner-kit/NextStep'
 import VoucherRow, { type VoucherStat } from './seller-group-buy/VoucherRow'
 import { isAgencySeatToken } from '@/shared/agency-seat-token'
 import GbProposalsPanel from './seller-group-buy/GbProposalsPanel'
@@ -129,15 +130,17 @@ export default function SellerGroupBuyPage() {
           </div>
           {rows.length === 0 ? (
             <div className="px-6 py-12 text-center">
-              <Ticket className="mx-auto mb-3 h-10 w-10 text-gray-300" />
               {products.length === 0 ? (
                 <>
+                  <Ticket className="mx-auto mb-3 h-10 w-10 text-gray-300" />
                   <p className="font-bold text-gray-900">{t('seller.groupBuy.noVouchers')}</p>
                   <p className="mt-1 text-[13px] text-gray-500">{t('seller.groupBuy.noVouchersDesc')}</p>
                   <div className="mt-4 flex justify-center">{registerBtn('ur-btn ur-btn-md ur-btn-primary')}</div>
                 </>
               ) : (
-                <p className="text-[13px] text-gray-500">{t('seller.vouchers.segEmpty', { defaultValue: '이 상태의 이용권이 없어요' })}</p>
+                // 👉 2026-12-23: 파는 것이 없고 멈춘 것만 있을 때 '없어요' 로 끝나지 않게 — 멈춘 이용권으로 바로 간다.
+                <NextStep className="!py-2" title={seg === 'on' ? t('seller.vouchers.noneOnSale', { defaultValue: '지금 파는 이용권이 없어요' }) : t('seller.vouchers.segEmpty', { defaultValue: '여기에는 이용권이 없어요' })}
+                  action={seg === 'on' && buckets.off.length > 0 ? { label: t('seller.vouchers.seePaused', { defaultValue: '중지한 이용권 {{n}}개 보기', n: buckets.off.length }), onClick: () => setSeg('off') } : undefined} />
               )}
             </div>
           ) : rows.map((v) => (

@@ -11,11 +11,13 @@
  *   platform 재원(현행 라이브 기본)인 동안 owner-펀딩 문구는 절대 노출하지 않는다.
  */
 import { useState } from 'react'
+import { useNavigate } from 'react-router-dom'
+import NextStep from '@/pages/owner-kit/NextStep'
 import { useTranslation } from '@/lib/i18n-lite'
 import SellerLayout from '@/components/SellerLayout'
-import { DashboardPageHeader, DashboardLoading, DashboardEmptyState } from '@/components/dashboard'
+import { DashboardPageHeader, DashboardLoading } from '@/components/dashboard'
 import { useApiQuery } from '@/hooks/queries/useApiQuery'
-import { Receipt, RefreshCw, Eye, Users } from 'lucide-react'
+import { Receipt, RefreshCw, Users } from 'lucide-react'
 import { formatWon, formatNumber, safeNum } from '@/utils/format'
 import { formatKSTDate } from '@/utils/date'
 
@@ -57,6 +59,7 @@ const MONTH_OPTIONS = [1, 3, 6, 12]
 
 export default function SellerPromoSpendPage() {
   const { t } = useTranslation()
+  const navigate = useNavigate()
   const [months, setMonths] = useState(3)
 
   const q = useApiQuery<PromoSpendData | null>(
@@ -123,21 +126,13 @@ export default function SellerPromoSpendPage() {
               <strong>{formatWon(data?.funding?.ledger_debit_sum)}</strong>
             </p>
           </div>
-        ) : (
+        ) : grandCount > 0 && ( // 나간 소개비가 없으면 '유어딜이 냈어요' 도 할 말이 아니다
           <div className="rounded-[var(--dash-radius,16px)] border border-gray-200 bg-gray-50 px-4 py-3">
             <p className="text-xs leading-relaxed text-gray-600">
               {t('seller.promoSpend.platformNotice', { defaultValue: '지금까지의 소개비는 유어딜이 냈어요.' })}
             </p>
           </div>
         )}
-
-        {/* 🔒 불변원칙 #1 리마인더 */}
-        <div className="flex items-start gap-2.5 rounded-[var(--dash-radius,16px)] border border-rule bg-white px-4 py-3">
-          <Eye className="mt-0.5 h-4 w-4 shrink-0 text-gray-700" />
-          <p className="text-[11px] leading-relaxed text-gray-700">
-            {t('seller.promoSpend.transparencyNote', { defaultValue: '운영을 맡겨도 이 내역은 언제나 볼 수 있어요.' })}
-          </p>
-        </div>
 
         {/* 기간 선택 (1/3/6/12개월) */}
         <div className="rounded-[var(--dash-radius,16px)] border border-gray-200 bg-white p-4">
@@ -191,10 +186,10 @@ export default function SellerPromoSpendPage() {
           </div>
         ) : rows.length === 0 && recipients.length === 0 ? (
           <div className="rounded-[var(--dash-radius,16px)] border border-gray-200 bg-white">
-            <DashboardEmptyState
-              icon={<Receipt className="h-7 w-7" />}
+            <NextStep
               title={t('seller.promoSpend.empty', { defaultValue: '이 기간에 나간 소개비가 없어요' })}
-              description={t('seller.promoSpend.emptyDesc', { defaultValue: '누가 내 이용권을 소개해서 팔리면 여기에 나와요.' })}
+              desc={t('seller.promoSpend.emptyDesc', { defaultValue: '누가 내 이용권을 소개해서 팔리면 여기에 나와요.' })}
+              action={{ label: t('seller.promoSpend.goDeals', { defaultValue: '소개비 협업 시작하기' }), onClick: () => navigate('/seller/influencer-deals') }}
             />
           </div>
         ) : (

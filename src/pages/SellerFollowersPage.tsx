@@ -15,9 +15,11 @@ import { useNavigate } from 'react-router-dom'
 import { Users, Bell, TrendingUp, Megaphone } from 'lucide-react'
 import { LIVE_COMMERCE_SUSPENDED } from '@/shared/feature-flags'
 import { useApiQuery } from '@/hooks/queries/useApiQuery'
-import { getSellerToken, isSellerAuthenticated, redirectToLogin } from '@/lib/seller-auth'
+import { getSellerId, getSellerToken, isSellerAuthenticated, redirectToLogin } from '@/lib/seller-auth'
 import SellerLayout from '@/components/SellerLayout'
 import BrandLoader from '@/components/brand/BrandLoader'
+import NextStep from '@/pages/owner-kit/NextStep'
+import { toast } from '@/hooks/useToast'
 import { DashboardPageHeader } from '@/components/dashboard'
 import { formatNumber } from '@/utils/format'
 import { parseUTCDate } from '@/utils/date'
@@ -27,6 +29,13 @@ interface Analytics {
   notify_on: { live_start: number; group_buy: number; new_product: number }
   daily: Array<{ day: string; new_count: number }>
   recent_followers: Array<{ user_id: string; masked_name: string; avatar: string | null; created_at: string }>
+}
+
+async function copyStoreLink() {
+  try {
+    await navigator.clipboard.writeText(`${window.location.origin}/s/${getSellerId()}`)
+    toast.success('가게 링크를 복사했어요. 카톡에 붙여 넣으세요')
+  } catch { toast.error('복사하지 못했어요') }
 }
 
 export default function SellerFollowersPage() {
@@ -67,10 +76,8 @@ export default function SellerFollowersPage() {
 
         {/* 🧹 2026-12-22 — 단골이 없을 때 '없어요' 판이 세 번 서고 보낼 사람 없는 알림 버튼까지 있었다. 한 번만 말한다. */}
         {data.total === 0 ? (
-          <div className="rounded-[var(--dash-radius,16px)] border border-gray-200 bg-white px-5 py-10 text-center">
-            <p className="text-[15px] font-medium text-gray-900">아직 단골이 없어요</p>
-            <p className="mt-2 text-[13px] leading-relaxed text-gray-600">손님이 가게 페이지에서 단골로 등록하면 여기에 보여요.<br />단골에게는 새 이용권 소식을 보낼 수 있어요.</p>
-          </div>
+          <NextStep title="아직 단골이 없어요" desc="손님에게 가게 링크를 보내 단골로 등록해 달라고 해 보세요. 단골에게는 새 이용권 소식을 보낼 수 있어요."
+            action={{ label: '가게 링크 복사', onClick: () => { void copyStoreLink() } }} />
         ) : (<>
         {/* 총합 카드 */}
         <div className="bg-white border border-gray-200 rounded-[var(--dash-radius,16px)] p-5 text-gray-900">

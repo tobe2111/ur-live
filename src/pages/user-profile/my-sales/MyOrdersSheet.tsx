@@ -10,6 +10,7 @@ import { kstParts, todayKey, yesterdayKey } from '@/pages/seller-orders/MobileOr
 import { useOrderActions } from '@/pages/seller-orders/useOrderActions'
 import type { Order } from '@/pages/seller-orders/types'
 import { Card, PlateLoading } from './ui'
+import NextStep from '@/pages/owner-kit/NextStep'
 
 const OrderDetailModal = lazy(() => import('@/pages/seller-orders/OrderDetailModal'))
 
@@ -24,7 +25,7 @@ const OrderDetailModal = lazy(() => import('@/pages/seller-orders/OrderDetailMod
 type Tab = 'waiting' | 'preparing' | 'unused' | 'done' | 'refunded' | 'all'
 const DOW = ['일', '월', '화', '수', '목', '금', '토']
 
-export default function MyOrdersSheet({ onClose, under }: { onClose: () => void; under?: number }) {
+export default function MyOrdersSheet({ onClose, onVouchers, under }: { onClose: () => void; /** 주문이 하나도 없을 때 갈 곳 */ onVouchers: () => void; under?: number }) {
   const q = useQuery<Order[]>({
     queryKey: ['seller', 'orders'],
     queryFn: async () => {
@@ -96,7 +97,9 @@ export default function MyOrdersSheet({ onClose, under }: { onClose: () => void;
         </div>
         {act.error && <p className="mx-5 mt-3 text-[13px] text-tone-bad">{act.error}</p>}
         {q.isLoading ? <PlateLoading /> : groups.length === 0 ? (
-          <Card className="px-5 py-8 text-center"><p className="text-[15px] text-gray-500 dark:text-gray-400">해당하는 주문이 없어요</p></Card>
+          orders.length === 0
+            ? <NextStep title="아직 주문이 없어요" desc="이용권이 팔리면 여기에 바로 보여요" action={{ label: '내 이용권 보기', onClick: onVouchers }} />
+            : <NextStep title="여기에는 주문이 없어요" action={{ label: '전체 주문 보기', onClick: () => setPicked('all') }} />
         ) : groups.map(([key, g]) => (
           <section key={key}>
             <h3 className="px-5 pt-5 flex items-baseline justify-between text-[13px] font-medium text-gray-500 dark:text-gray-400">

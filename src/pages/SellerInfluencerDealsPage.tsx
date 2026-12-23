@@ -10,6 +10,7 @@
  * ⚠️ 재원 카피 중립 유지 — 이 페이지엔 funding 정보 endpoint 가 없으므로 재원 주장 문구 금지.
  */
 import { useRef, useState } from 'react'
+import { Link } from 'react-router-dom'
 import InfluencerPicker from './seller-influencer-deals/InfluencerPicker'
 import CollabCodesSection from './seller-influencer-deals/CollabCodesSection'
 import DealRequests, { personLabel, useDealRequests } from './seller-influencer-deals/DealRequests'
@@ -21,7 +22,7 @@ import { useApiQuery } from '@/hooks/queries/useApiQuery'
 import { toast } from '@/hooks/useToast'
 import { confirmDialog } from '@/components/ui/confirm-dialog'
 import { getSellerToken } from '@/lib/seller-auth'
-import { Handshake, RefreshCw, Send, Check, X } from 'lucide-react'
+import { Handshake, RefreshCw, Send, Check, X, ChevronRight } from 'lucide-react'
 import { formatNumber } from '@/utils/format'
 import { formatKSTDate } from '@/utils/date'
 import { DateInput } from '@/components/ui/date-input'
@@ -473,6 +474,21 @@ export default function SellerInfluencerDealsPage() {
             )}
           </div>
         )}
+
+        {/* 🧭 2026-12-23 소개비 관련 화면 셋은 검색해야만 나왔다 — 소개비를 다루는 이 화면에서 바로 간다. */}
+        <nav aria-label={t('seller.influencerDeals.more', { defaultValue: '소개비 더 보기' })} className="divide-y divide-rule border-y border-rule">
+          {([
+            ['/seller/promo-spend', t('seller.influencerDeals.goSpend', { defaultValue: '소개비 내역' }), t('seller.influencerDeals.goSpendHint', { defaultValue: '누구에게 얼마' })],
+            ['/seller/influencers', t('seller.influencerDeals.goFind', { defaultValue: '소개해 줄 사람 찾기' }), ''],
+            ['/seller/marketing', t('seller.influencerDeals.goBlock', { defaultValue: '소개 막기' }), t('seller.influencerDeals.goBlockHint', { defaultValue: '특정인 · 전체' })],
+          ] as const).map(([to, label, hint]) => (
+            <Link key={to} to={to} className="flex h-12 items-center gap-3 px-1 active:opacity-70">
+              <span className="min-w-0 flex-1 text-[15px] font-medium text-ink">{label}</span>
+              {hint && <span className="text-[13px] text-ink-soft">{hint}</span>}
+              <ChevronRight className="h-4 w-4 text-gray-400" aria-hidden="true" />
+            </Link>
+          ))}
+        </nav>
       </div>
     </SellerLayout>
   )

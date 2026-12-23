@@ -5,6 +5,8 @@
  * 🔒 연락처는 이 화면 어디에도 없다 — 발송은 유어딜이 대행한다(서버가 아예 안 내려줌).
  */
 import { useEffect, useState, useCallback } from 'react'
+import { useNavigate } from 'react-router-dom'
+import NextStep from '@/pages/owner-kit/NextStep'
 import SellerLayout from '@/components/SellerLayout'
 import SentOutreachList from './seller-influencers/SentOutreachList'
 import SEO from '@/components/SEO'
@@ -32,6 +34,7 @@ const CHANNELS = [
 ]
 
 export default function SellerInfluencersPage() {
+  const navigate = useNavigate()
   const [outreachRefresh, setOutreachRefresh] = useState(0)
   const [rows, setRows] = useState<Lead[]>([])
   const [total, setTotal] = useState(0)
@@ -111,12 +114,13 @@ export default function SellerInfluencersPage() {
           <div className="hidden sm:grid grid-cols-[1fr_90px_80px_100px_90px] px-4 py-2 bg-gray-50 text-[10px] font-bold text-gray-400 border-b border-gray-100">
             <span>프로필</span><span className="text-right">팔로워</span><span className="text-right">게시물</span><span className="text-right">평균 조회</span><span className="text-right">평균 댓글</span>
           </div>
-          {blocked ? (
+          {blocked?.code === 'ADS_DB_AGENCY_BLOCKED' ? (
+            // 2026-12-23: 종전엔 '등록 유형을 직접으로 바꿔 주세요' 라고 했는데 그걸 바꾸는 화면이 없었다. 지금 할 수 있는 길을 준다.
+            <NextStep title="이 목록은 사장님이 직접 연 가게만 볼 수 있어요" desc="아는 사람이 있다면 협업 코드를 보내서 바로 시작할 수 있어요"
+              action={{ label: '협업 코드 만들기', onClick: () => navigate('/seller/influencer-deals') }} />
+          ) : blocked ? (
             <div className="p-8 text-center">
               <p className="text-sm font-bold text-gray-900">{blocked.error}</p>
-              {blocked.code === 'ADS_DB_AGENCY_BLOCKED' && (
-                <p className="mt-2 text-[13px] text-gray-500">사장님 본인이라면 매장 관리에서 등록 유형을 <b>직접</b>으로 바꿔 주세요.</p>
-              )}
               {blocked.code === 'ADS_DB_QUOTA_EXCEEDED' && (
                 <p className="mt-2 text-xs text-gray-500">이미 담아 둔 후보로 제안은 계속 보내실 수 있어요.</p>
               )}

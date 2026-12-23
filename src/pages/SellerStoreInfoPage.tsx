@@ -110,7 +110,7 @@ export default function SellerStoreInfoPage() {
             <p className="text-sm font-semibold text-gray-900">업체 정보는 사장님 계정에서 바꿀 수 있어요</p>
             <p className="mt-1 text-sm text-gray-600">
               에이전시는 맡은 이용권만 관리해요. 매장 주소·전화·소개를 바꿔야 하면 사장님께 부탁해 주세요.{' '}
-              <Link to="/seller/products" className="font-semibold text-brand-text underline">맡은 이용권 보기</Link>
+              <Link to="/seller/group-buy" className="font-semibold text-brand-text underline">맡은 이용권 보기</Link>
             </p>
           </DashboardCard>
         </div>

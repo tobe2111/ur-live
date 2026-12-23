@@ -9,6 +9,7 @@ import api from '@/lib/api'
 import { useApiQuery } from '@/hooks/queries/useApiQuery'
 import { toast } from '@/hooks/useToast'
 import SellerLayout from '@/components/SellerLayout'
+import NextStep from '@/pages/owner-kit/NextStep'
 import { EmbeddedFrame } from './seller-bookings/EmbeddedFrame'
 import { DashboardPageHeader } from '@/components/dashboard'
 import { confirmDialog } from '@/components/ui/confirm-dialog'
@@ -55,21 +56,21 @@ export default function SellerAppointmentsPage({ embedded = false }: { embedded?
   }, [])
 
   async function markComplete(a: Appointment) {
-    if (!(await confirmDialog(`${a.user_name || a.user_id} 님 이용 완료 처리하시겠습니까?`))) return
+    if (!(await confirmDialog(`${a.user_name || a.user_id} 님, 이용을 마쳤나요?`))) return
     try {
       const res = await api.patch(`/api/seller/appointments/${a.id}/complete`)
-      if (res.data?.success) { toast.success('완료 처리'); load() }
-      else toast.error(res.data?.error || '실패')
-    } catch { toast.error('실패') }
+      if (res.data?.success) { toast.success('이용 완료로 바꿨어요'); load() }
+      else toast.error(res.data?.error || '바꾸지 못했어요. 잠시 뒤 다시 눌러 주세요')
+    } catch { toast.error('바꾸지 못했어요. 잠시 뒤 다시 눌러 주세요') }
   }
 
   async function markNoShow(a: Appointment) {
-    if (!(await confirmDialog({ message: `${a.user_name || a.user_id} 님 노쇼 처리하시겠습니까? (취소 불가)`, danger: true }))) return
+    if (!(await confirmDialog({ message: `${a.user_name || a.user_id} 님이 오지 않았나요? 노쇼로 바꾸면 되돌릴 수 없어요.`, danger: true }))) return
     try {
       const res = await api.patch(`/api/seller/appointments/${a.id}/no-show`)
-      if (res.data?.success) { toast.success('노쇼 처리'); load() }
-      else toast.error(res.data?.error || '실패')
-    } catch { toast.error('실패') }
+      if (res.data?.success) { toast.success('노쇼로 바꿨어요'); load() }
+      else toast.error(res.data?.error || '바꾸지 못했어요. 잠시 뒤 다시 눌러 주세요')
+    } catch { toast.error('바꾸지 못했어요. 잠시 뒤 다시 눌러 주세요') }
   }
 
   return (
@@ -99,7 +100,10 @@ export default function SellerAppointmentsPage({ embedded = false }: { embedded?
           {loading ? (
             <p className="p-12 text-center text-sm text-gray-400">불러오는 중...</p>
           ) : items.length === 0 ? (
-            <p className="p-12 text-center text-sm text-gray-400">해당 상태의 예약이 없습니다.</p>
+            filter === 'all' || filter === 'confirmed'
+              ? <NextStep title={filter === 'all' ? '아직 예약이 없어요' : '다가오는 예약이 없어요'} desc="예약 받을 시간은 이용권마다 정해요. 이용권에서 [예약 시간]을 누르세요."
+                  action={{ label: '내 이용권 보기', onClick: () => navigate('/seller/group-buy') }} />
+              : <NextStep title="여기에는 예약이 없어요" action={{ label: '전체 예약 보기', onClick: () => setFilter('all') }} />
           ) : (
             <>
             {/* 📱 2026-09-27 폰: 표 대신 카드 한 장에 한 건.

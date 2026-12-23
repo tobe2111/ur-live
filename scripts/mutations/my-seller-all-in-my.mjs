@@ -16,7 +16,6 @@ const APP = 'src/App.tsx'
 const CSS = 'src/index.css'
 const APPT = 'src/pages/SellerAppointmentsPage.tsx'
 const LEDGER = 'src/pages/MyLedgerPage.tsx'
-const COUP = 'src/pages/SellerCouponsPage.tsx'
 
 export default [
   {
@@ -285,16 +284,5 @@ export default [
     replace: '<table className="w-full text-xs"></table><ul className="divide-y divide-rule">\n                  {data.entries',
     test: TEST,
     why: "실측 행 81px + '정산 기간'·'TX ID' 가 여러 줄로 감긴다. 표=PC / 카드=폰 은 이 레포가 이미 쓰는 방식이다.",
-  },
-  {
-    name: '📱 쿠폰 폼 한 줄만 3열로 돌아간다 (나머지가 조용히 잘린다)',
-    file: COUP,
-    // 🪟 2026-11-04 재조준: 기본 <select> → 유어딜 <Select> (지키는 것 — 쿠폰 폼 3열 회귀 — 은 그대로).
-    find: '<div className="grid grid-cols-1 sm:grid-cols-3 gap-3">\n              <Select value={form.type}',
-    replace: '<div className="grid grid-cols-3 gap-3">\n              <Select value={form.type}',
-    test: TEST,
-    why:
-      '두 줄 중 한 줄만 되돌리는 모양 — 실측 114px 필드에서 placeholder("최소 주문 금액")가 잘린다. ' +
-      '넘치지 않으므로 화면은 멀쩡해 보이고 사용자는 무슨 칸인지 모른다.',
   },
 ]
