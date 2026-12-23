@@ -9,7 +9,7 @@
  * 같은 모양의 근거: `shared/landing-photo.ts`(클래스 · 문구 · 사진 위치 · 사진 칸 CSS) — 세 페이지 소스와 시험이 글자 대조.
  * 세 경로는 전체화면(자기 머리줄 · 전역 네비 없음 · PC 풀폭)이라 폰·PC 가 같은 본문이다.
  */
-import { LANDING_FS, LANDING_HEAD, LANDING_HERO_CSS, LANDING_LOGO_SIZE, LANDING_PHOTOS, landingPhotoKeyOf } from '../../shared/landing-photo'
+import { INTRO_HERO as I, LANDING_FS, LANDING_HEAD, LANDING_HERO_CSS, LANDING_LOGO_SIZE, LANDING_PHOTOS, landingPhotoKeyOf } from '../../shared/landing-photo'
 import { logoHtml } from './logo-html'
 
 const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
@@ -26,7 +26,7 @@ export function buildLandingFirstScreen(pathname: string, loaderHtml: string): s
     `<div class="${LANDING_FS.actions}">${links}${cta}</div></div></header>`
   const hero = `<style>${LANDING_HERO_CSS}</style><section data-photo-hero="${key}" class="${LANDING_FS.hero}">` +
     `<img src="${escAttr(photo.src)}" alt="${escAttr(photo.alt)}" width="1080" height="1080" decoding="async" fetchpriority="high" class="${LANDING_FS.heroImg}" style="object-position:${escAttr(photo.position)}">` +
-    `<div class="${LANDING_FS.heroInner}"></div></section>`
+    `<div class="${LANDING_FS.heroInner}">${key === 'introduce' ? `<h1 class="${I.h1Cls}">${esc(I.title[0])}<br>${esc(I.title[1])}</h1><p class="${I.textCls}">${esc(I.text)}</p><button type="button" class="${I.ctaCls}">${esc(I.cta)}</button>` : ''}</div></section>`
   // 🧷 노드 id 는 다른 첫 화면과 같다 — `lib/boot-first-screen.ts` 가 이 노드를 Suspense 폴백에 도로 붙인다. 로더는 사진 칸 아래(첫 화면 밖).
   return `<div id="ur-first-screen"><div class="${LANDING_FS.root}">${header}<main class="${LANDING_FS.main}">${hero}</main></div></div>${loaderHtml.replace('min-height:100dvh', 'min-height:34dvh')}`
 }

@@ -11,6 +11,9 @@ import { cfImage, cfImageOnError } from '@/utils/cf-image'
 import { priceDisplay } from '@/shared/price-display'
 import { loginPathFromHere } from '@/utils/login-return'
 import { PhotoHero } from './landing/premium'
+import { INTRO_HERO as I, LANDING_FS as L, LANDING_HEAD } from '@/shared/landing-photo'
+
+const HEAD = LANDING_HEAD.introduce
 
 // 🎨 2026-12-23 새로 그림: 검붉은 배경·영어 머리글·카드 겹치기를 걷어내고 `/about` 과 같은 밝은 면·헤어라인·블루로 맞췄다.
 //   같이 뺀 것: 바탕에 묻혀 안 읽히던 제목 줄, 지어낸 상품이 든 폰 그림, 상품이 없을 때 뜨던 견본 네 칸, 근거 없는 '3초'.
@@ -64,41 +67,28 @@ export default function IntroducePage() {
   const wrap = 'ur-content-wide mx-auto px-5 lg:px-10'
 
   return (
-    <div className="min-h-[100dvh] bg-warm text-ink ur-landing-type overflow-x-clip">
+    <div className={`${L.root} text-ink`}>
       <SEO title={CONSUMER_SURFACE_SEO['/introduce'].title} description={CONSUMER_SURFACE_SEO['/introduce'].description} url="/introduce" />
 
-      <header className="sticky top-0 z-20 bg-warm border-b border-rule">
-        <div className={`${wrap} flex items-center justify-between h-14 lg:h-16`}>
-          <button onClick={() => navigate('/')} aria-label="유어딜 홈" className="flex items-center">
+      <header className={L.header}>
+        <div className={L.headerRow}>
+          <button onClick={() => navigate('/')} aria-label="유어딜 홈" className={L.brand}>
             <UrDealLogo size={19} />
+            <span className={L.brandLabel}>{HEAD.label}</span>
           </button>
-          <nav className="hidden md:flex items-center gap-5 text-[13px] font-medium text-ink-soft">
-            <a href="#deals">동네 이용권</a>
-            <a href="#how">이용 방법</a>
-            <a href="#for-sellers">매장 입점</a>
-            <a href="#faq">자주 묻는 질문</a>
-          </nav>
-          <button onClick={() => navigate('/')} className="h-9 lg:h-10 px-4 lg:px-5 rounded-full bg-brand text-white text-[12px] lg:text-[13px] font-medium">
-            시작하기
-          </button>
+          <div className={L.actions}>
+            {['#how', '#for-sellers', '#faq'].map((h, i) => <a key={h} href={h} className={L.navLink}>{HEAD.links[i]}</a>)}
+            <button onClick={() => navigate('/')} className={L.cta}>{HEAD.cta}</button>
+          </div>
         </div>
       </header>
 
       <main>
-        <PhotoHero photo="about">
-          <div className="ur-photo-hero-copy px-5 pt-8 pb-12 lg:py-20 lg:pr-12 flex flex-col justify-center">
-            <h1 className="text-[28px] sm:text-[40px] lg:text-[48px] leading-[1.22] font-bold tracking-[-0.035em]">
-              우리 동네 맛집·뷰티·숙소,<br />할인가로 바로
-            </h1>
-            <p className="mt-5 lg:mt-8 text-[15px] lg:text-[16px] leading-[1.7] text-ink-soft max-w-[32em]">
-              온라인에서 할인가로 미리 사고, 매장에서 QR로 바로 써요.
-            </p>
-            <button
-              onClick={() => navigate('/')}
-              className="mt-8 h-[52px] lg:h-[58px] sm:max-w-[20rem] rounded-2xl bg-brand text-white text-[15px] lg:text-[16px] font-bold active:scale-[0.98] transition-transform"
-            >
-              동네 이용권 둘러보기
-            </button>
+        <PhotoHero photo="introduce">
+          <div className={L.heroInner}>
+            <h1 className={I.h1Cls}>{I.title[0]}<br />{I.title[1]}</h1>
+            <p className={I.textCls}>{I.text}</p>
+            <button onClick={() => navigate('/')} className={I.ctaCls}>{I.cta}</button>
           </div>
         </PhotoHero>
 

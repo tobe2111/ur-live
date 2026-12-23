@@ -173,7 +173,7 @@ export const SURFACE_COPY: Readonly<Record<string, SurfaceCopy>> = {
       '고르고, 사고, 매장에서 쓰기.',
       '부산광역시 금정구 놀이마당로 26, 1402호(청룡동, 금정산롯데인벤스84) · 고객센터 평일 09:00~18:00',
     ],
-    source: ['src/pages/IntroducePage.tsx'],
+    source: ['src/pages/IntroducePage.tsx', 'src/shared/landing-photo.ts'],
   },
   '/area-report': {
     lines: [
