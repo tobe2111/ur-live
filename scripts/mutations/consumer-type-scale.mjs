@@ -91,8 +91,8 @@ export default [
     name: '🖼️ 그래픽 예외로 진짜 글자가 샌다 (select-none 없는 100px)',
     file: 'src/pages/IntroducePage.tsx',
     // 🎨 2026-12-23: 워터마크가 사라져 소개 화면 제목으로 옮겼다(불변식은 그대로 — 읽는 글자는 96 을 못 넘는다).
-    find: 'text-[28px] sm:text-[40px] lg:text-[48px] leading-[1.22]',
-    replace: 'text-[28px] sm:text-[40px] lg:text-[100px] leading-[1.22]',
+    find: "const h2 = 'text-[24px] lg:text-[40px]",
+    replace: "const h2 = 'text-[24px] lg:text-[100px]",
     test: TEST,
     why: '`select-none` 을 떼면 그것은 읽는 글자다 — 그러면 스케일 밖 크기를 "그래픽이라" 며 통과시킬 수 없어야 한다.',
   },

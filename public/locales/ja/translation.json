@@ -7311,7 +7311,7 @@
     "paymentRef": "[TODO:ja] 결제 정보: {{ref}}",
     "backToCart": "[TODO:ja] 장바구니로 돌아가기",
     "backToProduct": "[TODO:ja] 상품 페이지로 돌아가기",
-    "buyWithAmount": "[TODO:ja] {{amount}}원 구매하기",
+    "buyWithAmount": "[TODO:ja] {{amount}}원 결제하기",
     "won": "[TODO:ja] {{amount}}원",
     "savePerPrefix": "[TODO:ja] 1장당",
     "savePerSuffix": "[TODO:ja] 아껴요",

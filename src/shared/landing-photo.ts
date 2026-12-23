@@ -18,13 +18,14 @@ export const LANDING_PHOTOS = {
   partners: { src: '/static/partners/deal-photo.jpg', position: '50% 50%', alt: '유어딜 입점 매장의 돈가스 한 상' },
   influencer: { src: '/static/partners/hero-influencer.webp', position: '50% 60%', alt: '카페 창가의 브런치 두 접시와 커피' },
   about: { src: '/static/partners/hero-about.webp', position: '50% 50%', alt: '피자와 파스타가 놓인 동네 식당 테이블' },
+  introduce: { src: '/static/partners/hero-about.webp', position: '50% 50%', alt: '피자와 파스타가 놓인 동네 식당 테이블' },
 } as const
 export type LandingPhotoKey = keyof typeof LANDING_PHOTOS
 
 /** 경로 → 사진 키(`PhotoHero photo=…`). 세 랜딩 밖이면 null. */
 export function landingPhotoKeyOf(pathname: string): LandingPhotoKey | null {
   const p = pathname.replace(/\/+$/, '') || '/'
-  return p === '/about' ? 'about' : p === '/partners' ? 'partners' : p === '/influencer' ? 'influencer' : null
+  return p === '/about' ? 'about' : p === '/partners' ? 'partners' : p === '/influencer' ? 'influencer' : p === '/introduce' ? 'introduce' : null
 }
 
 /**
@@ -55,7 +56,19 @@ export const LANDING_HEAD: Record<LandingPhotoKey, { label: string; links: strin
   about: { label: '서비스 소개', links: ['입점 안내', '소개하기'], cta: '딜 보러가기' },
   partners: { label: '입점 안내', links: ['서비스 소개'], cta: '' },
   influencer: { label: '소개하기', links: ['서비스 소개'], cta: '소개 파트너 지원' },
+  introduce: { label: '유어딜 소개', links: ['이용 방법', '매장 입점', '자주 묻는 질문'], cta: '시작하기' },
 }
+
+/**
+ * `/introduce` 첫 칸의 글 (2026-12-23). 이 화면은 제목이 움직이며 나타나지 않아 서버가 글까지 그린다.
+ * 화면(`IntroducePage`)과 서버 첫 화면이 이 값 하나를 같이 읽는다.
+ */
+export const INTRO_HERO = {
+  title: ['우리 동네 맛집·뷰티·숙소,', '할인가로 바로'], text: '온라인에서 할인가로 미리 사고, 매장에서 QR로 바로 써요.', cta: '동네 이용권 둘러보기',
+  h1Cls: 'text-[28px] sm:text-[40px] lg:text-[48px] leading-[1.22] font-bold tracking-[-0.035em]',
+  textCls: 'mt-5 lg:mt-8 text-[15px] lg:text-[16px] leading-[1.7] text-ink-soft break-keep max-w-[16em] sm:max-w-[32em]', // 폰은 쉼표 뒤에서 늘 두 줄(글꼴이 바뀌어도 줄 수가 안 갈린다)
+  ctaCls: 'mt-8 h-[52px] lg:h-[58px] sm:max-w-[20rem] rounded-2xl bg-brand text-white text-[15px] lg:text-[16px] font-bold active:scale-[0.98] transition-transform',
+} as const
 
 /** 첫 사진 칸의 CSS — `pages/landing/premium.css` ① 을 옮겨 적은 것(랜딩 청크 CSS 라 첫 화면 CSS 생성기에 안 들어온다). */
 export const LANDING_HERO_CSS =
