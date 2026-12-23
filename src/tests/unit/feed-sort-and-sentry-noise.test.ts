@@ -93,6 +93,18 @@ describe('Sentry 노이즈 필터 (실제로 돌린다)', () => {
     }
   })
 
+  it('자가복구되는 코드 조각 로드 실패는 버린다 (2026-12-23 app-desktop-chrome)', () => {
+    for (const value of [
+      'Failed to fetch dynamically imported module: https://urdeal.kr/assets/app-desktop-chrome-BVrLY7Jq.js',
+      'Importing a module script failed.',
+      'error loading dynamically imported module: https://urdeal.kr/assets/x.js',
+    ]) expect(isNoiseEvent({ exception: { values: [{ type: 'TypeError', value }] } } as SentryLikeEvent)).toBe(true)
+  })
+
+  it('⚠️ API 요청 실패는 조각 실패가 아니다 — 그대로 올린다', () => {
+    expect(isNoiseEvent({ exception: { values: [{ type: 'TypeError', value: 'Failed to fetch' }] } } as SentryLikeEvent)).toBe(false)
+  })
+
   it('평범한 에러는 그대로 올린다', () => {
     expect(isNoiseEvent({ exception: { values: [{ type: 'TypeError', value: "Cannot read properties of null (reading 'id')" }] } } as SentryLikeEvent)).toBe(false)
   })

@@ -22,6 +22,8 @@
 /** 내장 브라우저(CefSharp) 껍데기가 내는 거절 문장. 숫자·메서드 이름은 매번 다르다(`Id:3, MethodName:update, ParamCount:4`). */
 export const EMBEDDED_BROWSER_REJECTION = /Object Not Found Matching Id:\d+, MethodName:\w+, ParamCount:\d+/
 
+import { isChunkLoadError } from '@/utils/chunk-error'
+
 type SentryLikeFrame = { function?: string; filename?: string; module?: string }
 export type SentryLikeEvent = {
   message?: string
@@ -59,6 +61,11 @@ export function isNoiseEvent(event: SentryLikeEvent, originalException?: unknown
   //    페이지를 열 때 그 **껍데기가** 던지는 문장이다. Error 가 아니라 문자열이라 스택이 없고, 우리 코드엔 이 문장이 없다.
   //    ⚠️ 세 조각이 **다 맞을 때만** 버린다 — "Not Found" 만 보고 거르면 우리 404 처리의 진짜 버그가 같이 사라진다.
   if (EMBEDDED_BROWSER_REJECTION.test(text)) return true
+
+  // 🔇 2026-12-23 (대표 신고 — `Failed to fetch dynamically imported module: …/app-desktop-chrome-*.js`): 배포 전환·순간 끊김으로
+  //    코드 조각을 못 받은 것이다. `ErrorBoundary` 가 새로 받아 복구하고 "Sentry 전송 안 함" 이 원래 의도인데, 센트리를 늦게 켜며
+  //    그 전 오류를 직접 보내는 길(main.tsx `early`)이 그 의도를 비켜 갔다. 발생 기록은 `installErrorTelemetry` 가 따로 남긴다.
+  if (isChunkLoadError(text)) return true
 
   // ⬇️ 아래 둘은 2026-04-30 부터 있던 의도인데 `event.message` 만 봐서 **예외에는 한 번도 안 걸렸다**.
   //    이제 예외 텍스트까지 본다(원 의도대로 동작).
