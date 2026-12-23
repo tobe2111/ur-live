@@ -131,7 +131,7 @@ export default function StayDetailPage() {
   const [voucherNights, setVoucherNights] = useState(1)
 
   /**
-   * 🗓️ 달력에 채울 **두 달치** 날짜별 요금. 예약 조회(availability)는 고른 기간만 주므로,
+   * 🗓️ 달력에 채울 **석 달치** 날짜별 요금. 예약 조회(availability)는 고른 기간만 주므로,
    *   달력을 채우려면 넓은 범위로 한 번 더 물어야 한다. 실패하면 빈 배열 → 달력은 요금 없이 뜬다
    *   (모르는 값을 "최저가"처럼 지어내지 않는다).
    */
@@ -139,7 +139,7 @@ export default function StayDetailPage() {
   useEffect(() => {
     if (!Number.isFinite(productId)) return
     const from = todayIso()
-    const to = new Date(); to.setDate(to.getDate() + 62)
+    const to = new Date(); to.setDate(to.getDate() + 92)
     const toIso = `${to.getFullYear()}-${String(to.getMonth() + 1).padStart(2, '0')}-${String(to.getDate()).padStart(2, '0')}`
     api.get(`/api/group-buy/stays/${productId}/availability?check_in=${from}&check_out=${toIso}`)
       .then((r) => {

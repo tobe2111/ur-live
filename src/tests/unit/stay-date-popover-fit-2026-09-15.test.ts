@@ -48,8 +48,11 @@ describe('날짜 팝오버 — 화면에 맞춘다', () => {
   })
 
   it('⑤ 달력만 안에서 스크롤하고 헤더·푸터는 남는다 — 잘려서 못 누르던 게 그 푸터다', () => {
-    expect(SRC).toMatch(/className="absolute[^"]*flex flex-col[^"]*"/)
+    expect(SRC).toMatch(/className=\{`absolute[^`]*flex flex-col[^`]*`\}/)
     expect(SRC).toMatch(/grid grid-cols-1 lg:grid-cols-2 gap-5 flex-1 min-h-0 overflow-y-auto/)
+    // 📱 2026-12-23: 폰은 아래에서 올라오는 창이다. 제 높이 상한이 있어야 '적용하기' 가 화면 안에 남는다.
+    expect(SRC).toContain('max-lg:!max-h-[86dvh]')
+    expect((SRC.match(/\$\{SHEET\}/g) || []).length).toBe(2)
     // '적용하기' 가 든 줄은 줄어들면 안 된다
     expect(SRC).toMatch(/className="shrink-0 flex items-center justify-between gap-3 mt-3/)
   })
