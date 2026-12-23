@@ -280,7 +280,7 @@ export default function StayDateGuestPicker({
               return (
                 <button key={k} type="button" aria-pressed={on} onClick={() => { setPhase(k); setDone(false) }} className="relative h-12 flex flex-col items-center justify-center">
                   <span className={`text-[12px] leading-none transition-colors ${on ? 'text-white' : 'text-gray-500 dark:text-gray-400'}`}>{label}</span>
-                  <span className={`mt-1 text-[15px] leading-none font-semibold tabular-nums transition-colors ${on ? 'text-white' : 'text-gray-900 dark:text-white'}`}>{date} {d}</span>
+                  <span className={`mt-1 text-[15px] leading-none font-bold tabular-nums transition-colors ${on ? 'text-white' : 'text-gray-900 dark:text-white'}`}>{date} {d}</span>
                 </button>
               )
             })}
@@ -290,7 +290,7 @@ export default function StayDateGuestPicker({
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-5 flex-1 min-h-0 overflow-y-auto overscroll-contain max-lg:pt-4">
             {months.map((mDate) => (
               <div key={`${mDate.getFullYear()}-${mDate.getMonth()}`}>
-                <div className="mb-2 px-1 text-[15px] font-semibold text-gray-900 dark:text-white">{mDate.getFullYear()}년 {mDate.getMonth() + 1}월</div>
+                <div className="mb-2 px-1 text-[16px] font-semibold text-gray-900 dark:text-white">{mDate.getFullYear()}년 {mDate.getMonth() + 1}월</div>
                 <WeekRow className="hidden lg:grid mb-1" />
                 <div className="grid grid-cols-7 gap-y-1">
                   {monthMatrix(mDate.getFullYear(), mDate.getMonth(), today).map((day, i) => {
@@ -346,11 +346,11 @@ export default function StayDateGuestPicker({
           <div className="shrink-0 flex items-center justify-between gap-3 mt-3 pt-4 border-t border-rule">
             <span className="min-w-0">
               <span className="block text-[13px] text-gray-500 dark:text-gray-400">{fmtMd(draftIn)} {dow(draftIn)} ~ {choosingOut ? '' : `${fmtMd(draftOut)} ${dow(draftOut)}`}</span>
-              <span className="block mt-1 text-[16px] font-semibold text-gray-900 dark:text-white">{choosingOut ? '나가는 날을 골라 주세요' : <><b key={nights} className="ur-nights-pop font-semibold">{nights}박</b>{draftTotal > 0 && <span className="ml-2 tabular-nums">{formatNumber(draftTotal)}원~</span>}</>}</span>
+              <span className="block mt-1 text-[16px] font-semibold text-gray-900 dark:text-white">{choosingOut ? '나가는 날을 골라 주세요' : <><b key={nights} className="ur-nights-pop text-[16px] font-semibold">{nights}박</b>{draftTotal > 0 && <span className="ml-2 tabular-nums">{formatNumber(draftTotal)}원~</span>}</>}</span>
             </span>
             <button type="button" onClick={() => { onApply({ checkIn: draftIn, checkOut: draftOut, guests: totalGuests }); setOpen('none') }}
               disabled={choosingOut}
-              className="shrink-0 h-12 px-8 rounded-xl bg-brand hover:bg-brand-dark disabled:opacity-40 text-white text-[15px] font-semibold transition-colors">
+              className="shrink-0 h-12 px-8 rounded-xl bg-brand hover:bg-brand-dark disabled:opacity-40 text-white text-[15px] font-bold transition-colors">
               적용하기
             </button>
           </div>
@@ -385,7 +385,7 @@ export default function StayDateGuestPicker({
           ))}
           <div className="flex justify-end mt-2">
             <button type="button" onClick={() => { onApply({ checkIn, checkOut, guests: totalGuests }); setOpen('none') }}
-              className="w-full h-12 rounded-xl bg-brand hover:bg-brand-dark text-white text-[15px] font-semibold transition-colors">
+              className="w-full h-12 rounded-xl bg-brand hover:bg-brand-dark text-white text-[15px] font-bold transition-colors">
               적용하기
             </button>
           </div>
