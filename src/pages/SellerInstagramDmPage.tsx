@@ -11,6 +11,7 @@ import { useEffect } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { useApiQuery } from '@/hooks/queries/useApiQuery'
 import SellerLayout from '@/components/SellerLayout'
+import Fold from './owner-kit/Fold'
 import { isSellerAuthenticated, redirectToLogin } from '@/lib/seller-auth'
 import { useSellerEmbedded } from '@/shared/seller-embed'
 import { Loader2, AlertTriangle } from 'lucide-react'
@@ -39,18 +40,21 @@ export default function SellerInstagramDmPage() {
       <div className="mx-auto max-w-3xl space-y-6">
         <div className="rounded-xl border border-gray-200 bg-white p-4">
           <p className="font-semibold text-gray-900">"댓글에 OOO 적어 주세요, 링크 DM 보내드려요"</p>
-          <p className="mt-1 text-sm text-gray-500">
-            내 가게 인스타 게시물에 정해 둔 키워드로 댓글이 달리면, 그 사람에게 링크를 DM 으로 자동으로 보냅니다.
-            인스타가 허용하는 공식 방식이라 계정이 정지될 걱정이 없고, 댓글 1개당 DM 1통 · 댓글 후 7일 안에만 보냅니다.
-            인스타 계정은 <b>비즈니스 또는 크리에이터</b> 계정이어야 합니다(인스타 설정에서 무료로 바꿀 수 있어요).
-          </p>
+          <p className="mt-1 text-[13px] text-gray-500">정해 둔 말이 댓글에 달리면 링크를 DM 으로 자동으로 보내요.</p>
+          <Fold title="쓰기 전에 알아 둘 것" className="mt-3 border-t border-rule">
+            <ul className="list-disc space-y-1 pl-4 text-[13px] text-gray-500">
+              <li>인스타 설정에서 비즈니스나 크리에이터 계정으로 바꿔야 해요. 무료예요.</li>
+              <li>댓글 하나에 DM 하나, 댓글이 달린 뒤 7일 안에만 가요.</li>
+              <li>인스타가 정한 공식 방식이라 계정이 멈출 걱정이 없어요.</li>
+            </ul>
+          </Fold>
         </div>
 
         {status.isLoading ? (
           <div className="flex justify-center py-16"><Loader2 className="h-6 w-6 animate-spin text-gray-400" /></div>
         ) : status.isError || !status.data ? (
           <div className="flex items-center gap-2 rounded-xl border border-gray-200 bg-white p-4 text-sm text-tone-bad">
-            <AlertTriangle className="h-4 w-4" /> 상태를 불러오지 못했습니다.
+            <AlertTriangle className="h-4 w-4" /> 불러오지 못했어요.
             <button onClick={() => status.refetch()} className="ml-2 underline">다시 시도</button>
           </div>
         ) : (

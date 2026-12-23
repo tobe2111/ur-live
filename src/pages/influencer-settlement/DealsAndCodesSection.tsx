@@ -21,6 +21,8 @@ import StatusPill, { type StatusTone } from '@/components/ui/status-pill'
 import { BagIcon, TicketStubIcon } from '@/components/icons/urdeal-icons'
 import { SectionTitle, ListPlate, ListRow } from '../user-profile/list-grammar'
 import Sheet from '../user-profile/seller-section/Sheet'
+import { Link } from 'react-router-dom'
+import EarnPath, { type EarnStep } from './EarnPath'
 
 interface Deal {
   id: number; seller_id: number; seller_name: string | null; commission_pct: number; status: string
@@ -47,7 +49,15 @@ export function dealState(d: Pick<Deal, 'status' | 'proposed_by' | 'requires_con
   return { label: '글 링크 필요', tone: 'warn' }
 }
 
-export default function DealsAndCodesSection() {
+/** 소개비 네 걸음 중 지금 자리 — 첫 판매가 나면 null(길 안내가 더는 필요 없다). */
+export function earnStep(deals: Pick<Deal, 'status' | 'orders_count'>[]): EarnStep | null {
+  if (deals.some((d) => d.orders_count > 0)) return null
+  if (deals.some((d) => d.status === 'active')) return 2
+  if (deals.some((d) => d.status === 'proposed')) return 1
+  return 0
+}
+
+export default function DealsAndCodesSection({ payDay = '' }: { payDay?: string }) {
   const [deals, setDeals] = useState<Deal[]>([])
   const [broker, setBroker] = useState<BrokerRow[]>([])
   const [state, setState] = useState<'loading' | 'ok' | 'failed'>('loading')
@@ -89,11 +99,20 @@ export default function DealsAndCodesSection() {
     await copy(url)
   }
 
+  const step = state === 'ok' ? earnStep(deals) : null
+  const fresh = state === 'ok' && deals.length === 0
+
   return (
     <>
-      <SectionTitle>협업 매장</SectionTitle>
+      {step !== null && <div className={fresh ? '' : 'mb-8'}><EarnPath step={step} payDay={payDay} /></div>}
+      {fresh && (
+        <div className="px-4 pt-5">
+          <Link to="/influencer/discover" className="flex h-12 items-center justify-center rounded-xl bg-brand text-[15px] font-medium text-white" data-testid="earn-start">소개할 매장 찾기</Link>
+          <button type="button" onClick={() => setCodeOpen(true)} className="mt-2 h-11 w-full text-[13px] font-medium text-gray-500 dark:text-gray-400" data-testid="settle-code-open">받은 코드가 있어요</button>
+        </div>
+      )}
+      {!fresh && <SectionTitle>협업 매장</SectionTitle>}
       {state === 'failed' && <p className="px-4 py-3 text-[13px] text-gray-500 dark:text-gray-400">협업 매장을 불러오지 못했어요. 잠시 뒤 다시 열어 주세요.</p>}
-      {state === 'ok' && deals.length === 0 && <p className="px-4 py-3 text-[13px] text-gray-500 dark:text-gray-400">매장과 협업을 맺으면 내 링크와 소개비가 여기에 나와요.</p>}
       {deals.length > 0 && (
         <ul>
           {deals.map((d) => {
@@ -133,10 +152,10 @@ export default function DealsAndCodesSection() {
           })}
         </ul>
       )}
-      <ListPlate>
+      {!fresh && <ListPlate>
         <ListRow icon={<BagIcon className="w-[18px] h-[18px]" aria-hidden="true" />} label="소개할 매장 찾기" to="/influencer/discover" />
         <ListRow icon={<TicketStubIcon className="w-[18px] h-[18px]" aria-hidden="true" />} label="협업 코드 입력" onClick={() => setCodeOpen(true)} testId="settle-code-open" />
-      </ListPlate>
+      </ListPlate>}
 
       {/* 💸 중개사 몫 — 행이 있을 때만(게이트 OFF 면 안 뜬다) */}
       {broker.length > 0 && (

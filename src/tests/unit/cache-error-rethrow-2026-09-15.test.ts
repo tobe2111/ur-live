@@ -22,7 +22,7 @@ import { cacheOrRethrow, writeCache } from '@/hooks/queries/localCache'
 
 /** 에러 방향을 고친 훅 전부. 하나라도 옛 폴백으로 돌아가면 그 화면이 다시 거짓말한다. */
 const HOOKS = [
-  'useAddresses', 'useCartCount', 'useFollowing', 'useGroupBuyProduct', 'useMyInterests',
+  'useAddresses', 'useCartCount', 'useGroupBuyProduct', 'useMyInterests',
   'useNotifications', 'useProduct', 'useSellerPublic', 'useUnreadCount', 'useUserProfile',
   'useWishlist', 'useDigitalLibrary', 'useMyCoupons', 'useMyData', 'useMyFollows',
   'useMyReturns', 'useMyStays',

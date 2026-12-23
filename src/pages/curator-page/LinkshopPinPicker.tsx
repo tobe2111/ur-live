@@ -1,19 +1,18 @@
 /**
- * 🏁 2026-06-22 (대표 요청 — "상품/이용권 모두 선택할 수 있는 전용 페이지"):
- *   유어샵 '상품·동네딜 추가하기' 전용 picker. 기존엔 /browse(상품) · /group-buy(동네딜)로
- *   흩어져 나가 핀 추가가 이상적이지 않았음 → 한 화면에서 상품 + 이용권·동네딜을 탭으로 둘러보며
- *   탭 1번으로 추가/제거(토글). 이미 핀된 항목은 '추가됨' 으로 표시.
+ * 🏁 이용권 담기 (`/u/me/add`) — 내 유어샵에 올릴 이용권을 눌러서 담고 뺀다 (2026-06-22 대표 "전용 페이지").
+ *
+ *   🧭 2026-12-23 (대표 *"헷갈릴만한 부분들 개선 … 심플하게 보여야하고, 세련되게"*): 종전엔 교환권 100개가 먼저 나와
+ *   매장 이용권이 한참 아래 있었고(버튼 402개 · 화면 25장 길이), 아직 안 파는 예시 이용권도 섞여 있었다.
+ *   이제 **매장 이용권 → 교환권(여섯 개만, 더 보기)** 순서이고 안 파는 것은 뺀다.
+ *   도달할 수 없던 '상품(쇼핑)' 탭 코드도 걷었다 — 유어샵엔 택배 상품을 담을 수 없다(서버 거절, 2026-12-14).
  *
  *   - 인증: ProtectedRoute(requireUser) — 본인만 (me 엔드포인트 사용).
- *   - 데이터: 상품 `/api/products?exclude_deal_only=1`, 이용권·동네딜은 교환권(`deal_only=1`) +
- *     동네딜(`/api/group-buy/products`) 병합(id dedupe).
  *   - 토글: curatorApi.addPin / removePin (직접 — usePinAction 의 로그인 redirect/클립보드 흐름 불필요).
- *   - 다크 기본 + 라이트 토글 (CuratorPage 와 동일 테마 토큰).
  */
 
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import { ArrowLeft, Check, Loader2, Plus, Search, X } from 'lucide-react'
+import { Check, Loader2, Plus, Search, X } from 'lucide-react'
 import api from '@/lib/api'
 import { curatorApi } from '@/features/curator/api/curator-api'
 import { toast } from '@/hooks/useToast'
@@ -25,8 +24,8 @@ import GroupBuyFeedCard from '@/pages/main-home/GroupBuyFeedCard'
 import { invalidateCurator } from '@/features/curator/curator-page-cache'
 import { affiliateRatePct } from '@/shared/affiliate-rate'
 import { useSafeBack } from '@/hooks/useSafeBack'
-
-type PickerTab = 'shop' | 'voucher'
+import SubPageHeader, { SUB_PAGE_CLS } from '@/components/ui/sub-page-header'
+import { ListLoadError } from '@/components/ui/list-load-error'
 
 interface PickItem {
   id: number
@@ -35,35 +34,34 @@ interface PickItem {
   original_price?: number | null
   image_url?: string | null
   category?: string | null
+  restaurant_name?: string | null
+  brand_name?: string | null
   deal_only?: number
   dominant_color?: string | null
-  /** 추천 적립률 — **분수**(0.05 = 5%). NULL/미전달 = 상품별 설정 없음 → 플랫폼 기본.
-   *  ⚠️ 2026-09-05 이전 주석은 '(%)' 라고 적혀 있었고 그 오해 그대로 `Math.round(rate)` 를 써서
-   *  배지가 한 번도 안 떴다. 해석은 `@/shared/affiliate-rate` 하나가 한다. */
+  /** 추천 적립률 — **분수**(0.05 = 5%). 해석은 `@/shared/affiliate-rate` 하나가 한다. */
   referral_commission_rate?: number | null
   /** 0/1 — 적립이 꺼진 상품엔 배지를 달면 안 된다(약속 위반). */
   referral_enabled?: number | null
-  /** 동네딜(group-buy) 출처 — 카드 본문 미리보기 목적지를 /group-buy/:id 로 (그 외는 /products/:id). */
+  /** 아직 팔지 않는 이용권(오픈 알림만) — 담아도 살 수 없어 여기서는 내지 않는다. */
+  fcfs?: { alert?: boolean } | null
+  /** 매장 이용권 출처 — 카드 본문 미리보기 목적지를 /pass/:id 로 (교환권은 /products/:id). */
   gb?: boolean
 }
 
-const PAGE_SIZE = 30
+/** 교환권은 100개라 처음엔 여섯 개만 — 종전엔 이것이 먼저 전부 펼쳐져 매장 이용권까지 한참 내려가야 했다. */
+const GIFT_FIRST = 6
 
 // 🏁 2026-06-22 (로딩 워밍): picker 재진입 시 cold fetch 없이 즉시 페인트(세션 모듈 캐시, 60s TTL).
 //   핀 맵은 캐시 안 함 — 항상 fresh(다른 곳에서 담/뺐을 수 있음).
 const PICKER_CACHE_TTL = 60_000
-let _shopCache: { items: PickItem[]; page: number; hasMore: boolean; at: number } | null = null
-let _voucherCache: { items: PickItem[]; at: number } | null = null
-const freshShop = () => (_shopCache && Date.now() - _shopCache.at < PICKER_CACHE_TTL ? _shopCache : null)
-const freshVoucher = () => (_voucherCache && Date.now() - _voucherCache.at < PICKER_CACHE_TTL ? _voucherCache : null)
+let _cache: { items: PickItem[]; at: number } | null = null
+const freshItems = () => (_cache && Date.now() - _cache.at < PICKER_CACHE_TTL ? _cache.items : null)
 
 export default function LinkshopPinPicker() {
   const navigate = useNavigate()
   const goBack = useSafeBack('/u/me')
-  // 🚧 2026-12-14 대표 "이용권이랑 같이 뜨면 안돼" — 유어샵엔 택배(쇼핑) 상품을 못 담으므로(서버 거절) '상품' 탭을 닫고 이용권 탭만 연다.
-  const initialTab = 'voucher' as PickerTab
-  const [tab] = useState<PickerTab>(initialTab)
   const [query, setQuery] = useState('')
+  const [allGifts, setAllGifts] = useState(false)
 
   // 이미 핀된 상품: product_id → pin_id (토글 제거에 pin_id 필요).
   const [pinMap, setPinMap] = useState<Map<number, number>>(new Map())
@@ -72,20 +70,10 @@ export default function LinkshopPinPicker() {
   // 🏁 2026-06-22 (추천 코멘트 루프): 담은 직후 한 줄 추천 코멘트 입력(선택) — 동기 부여 최고 시점.
   const [noteFor, setNoteFor] = useState<{ pinId: number; name: string } | null>(null)
 
-  // 카탈로그 — 세션 캐시가 신선하면 즉시 페인트(cold fetch 스킵).
-  const [shopItems, setShopItems] = useState<PickItem[]>(() => freshShop()?.items ?? [])
-  const [voucherItems, setVoucherItems] = useState<PickItem[]>(() => freshVoucher()?.items ?? [])
-  const [shopPage, setShopPage] = useState(() => freshShop()?.page ?? 1)
-  const [shopHasMore, setShopHasMore] = useState(() => freshShop()?.hasMore ?? true)
-  const [loading, setLoading] = useState(() => !(initialTab === 'shop' ? freshShop() : freshVoucher()))
-  const [loadingMore, setLoadingMore] = useState(false)
-  const voucherFetchedRef = useRef(!!freshVoucher())
+  // 🚧 2026-12-14 대표 "이용권이랑 같이 뜨면 안돼" — 유어샵엔 택배(쇼핑) 상품을 못 담으므로(서버 거절) 이용권만 받아 온다.
+  const [items, setItems] = useState<PickItem[] | null>(freshItems)
+  const [failed, setFailed] = useState(false)
 
-  // 신선한 카탈로그를 모듈 캐시에 동기화 → 다음 진입 instant.
-  useEffect(() => { if (shopItems.length) _shopCache = { items: shopItems, page: shopPage, hasMore: shopHasMore, at: Date.now() } }, [shopItems, shopPage, shopHasMore])
-  useEffect(() => { if (voucherItems.length) _voucherCache = { items: voucherItems, at: Date.now() } }, [voucherItems])
-
-  // ── 현재 핀 목록 (product_id → pin_id) ──
   useEffect(() => {
     let alive = true
     curatorApi.getPinStats(1)
@@ -100,68 +88,34 @@ export default function LinkshopPinPicker() {
     return () => { alive = false }
   }, [])
 
-  // ── 상품 로드 (page 누적) ──
-  const loadShop = useCallback((pageNum: number, reset: boolean) => {
-    if (reset) setLoading(true); else setLoadingMore(true)
-    const params = new URLSearchParams({
-      page: String(pageNum),
-      limit: String(PAGE_SIZE),
-      exclude_deal_only: '1',
-      sort: 'popular',
-    })
-    api.get(`/api/products?${params.toString()}`)
-      .then((r) => {
-        if (r.data?.success) {
-          const items: PickItem[] = r.data.data || []
-          setShopItems((prev) => reset ? items : [...prev, ...items])
-          setShopHasMore(items.length === PAGE_SIZE)
-          if (reset) setShopPage(1)
-        }
-      })
-      .catch(() => { /* graceful */ })
-      .finally(() => { if (reset) setLoading(false); else setLoadingMore(false) })
-  }, [])
-
-  // ── 이용권·동네딜 로드 (교환권 + 동네딜 병합, 1회) ──
-  const loadVouchers = useCallback(() => {
-    if (voucherFetchedRef.current) return
-    voucherFetchedRef.current = true
-    setLoading(true)
+  // ── 매장 이용권 + 교환권(브랜드 기프티콘) — 매장 이용권이 먼저다(소개비가 붙을 수 있는 것) ──
+  const load = useCallback(() => {
+    setFailed(false)
     Promise.allSettled([
-      api.get('/api/products?deal_only=1&sort=popular&limit=100'),
       api.get('/api/group-buy/products?status=active&limit=200'),
-    ])
-      .then(([vouchersRes, groupBuyRes]) => {
-        const merged = new Map<number, PickItem>()
-        const push = (arr: PickItem[]) => { for (const it of arr) if (it?.id && !merged.has(it.id)) merged.set(it.id, it) }
-        if (vouchersRes.status === 'fulfilled' && vouchersRes.value.data?.success) push(vouchersRes.value.data.data || [])
-        if (groupBuyRes.status === 'fulfilled' && groupBuyRes.value.data?.success) {
-          push(((groupBuyRes.value.data.data || []) as PickItem[]).map((it) => ({ ...it, gb: true })))
-        }
-        setVoucherItems(Array.from(merged.values()))
-      })
-      .finally(() => setLoading(false))
+      api.get('/api/products?deal_only=1&sort=popular&limit=100'),
+    ]).then(([stores, gifts]) => {
+      const ok = (r: PromiseSettledResult<{ data?: { success?: boolean; data?: PickItem[] } }>) => (r.status === 'fulfilled' && r.value.data?.success ? r.value.data.data || [] : null)
+      const a = ok(stores), b = ok(gifts)
+      if (!a && !b) { setFailed(true); return }
+      const merged = new Map<number, PickItem>()
+      for (const it of a || []) if (it?.id) merged.set(it.id, { ...it, gb: true })
+      for (const it of b || []) if (it?.id && !merged.has(it.id)) merged.set(it.id, it)
+      const list = Array.from(merged.values())
+      _cache = { items: list, at: Date.now() }
+      setItems(list)
+    })
   }, [])
+  useEffect(() => { if (!freshItems()) load() }, [load])
 
-  // 탭 진입 시 데이터 보장
-  useEffect(() => {
-    if (tab === 'shop') {
-      if (shopItems.length === 0) loadShop(1, true)
-      else setLoading(false)
-    } else {
-      loadVouchers()
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [tab])
-
-  // 유어샵의 핀 분류(deal_only===1 || voucher 카테고리)와 일치 — 같은 항목이 두 탭에 중복 노출되지 않도록.
-  const isVoucherItem = (it: PickItem) => it.deal_only === 1 || /voucher/i.test(it.category || '')
-  const items = tab === 'shop' ? shopItems.filter((it) => !isVoucherItem(it)) : voucherItems
-  const filtered = useMemo(() => {
+  const [stores, gifts] = useMemo(() => {
     const q = query.trim().toLowerCase()
-    if (!q) return items
-    return items.filter((it) => (it.name || '').toLowerCase().includes(q))
-  }, [items, query])
+    const hit = (items || []).filter((it) => !q || `${it.name || ''} ${it.restaurant_name || ''} ${it.brand_name || ''}`.toLowerCase().includes(q))
+    const isGift = (it: PickItem) => !it.gb || Number(it.deal_only) === 1
+    // 아직 안 파는 것은 빼되, 이미 담아 둔 것은 남긴다(여기서 뺄 수 있어야 한다).
+    return [hit.filter((it) => !isGift(it) && (!it.fcfs?.alert || pinMap.has(it.id))), hit.filter(isGift)]
+  }, [items, query, pinMap])
+  const giftsShown = allGifts || query ? gifts : gifts.slice(0, GIFT_FIRST)
 
   const pinnedCount = pinMap.size
 
@@ -175,13 +129,13 @@ export default function LinkshopPinPicker() {
         if (res?.success) {
           setPinMap((prev) => { const n = new Map(prev); n.delete(item.id); return n })
           invalidateCurator() // 유어샵 재진입 시 즉시 반영(stale flash 방지)
-          toast.success('유어샵에서 제거됨')
+          toast.success('유어샵에서 뺐어요')
         } else {
-          toast.error('제거 실패')
+          toast.error('빼지 못했어요')
         }
       } else {
         if (pinMap.size >= CURATOR_DEFAULTS.PIN_MAX_PER_USER) {
-          toast.error(`최대 ${CURATOR_DEFAULTS.PIN_MAX_PER_USER}개까지 추가할 수 있어요`)
+          toast.error(`${CURATOR_DEFAULTS.PIN_MAX_PER_USER}개까지 담을 수 있어요`)
           return
         }
         const res = await curatorApi.addPin(item.id)
@@ -192,111 +146,75 @@ export default function LinkshopPinPicker() {
           // 추천 코멘트 입력(선택) — 담은 직후 바로. 닫으면 코멘트 없이 유지.
           setNoteFor({ pinId: newPinId, name: item.name })
         } else if (res?.code === 'ALREADY_PINNED') {
-          toast.info('이미 추가된 상품이에요')
+          toast.info('이미 담은 이용권이에요')
         } else {
-          toast.error(res?.error || '추가 실패')
+          toast.error(res?.error || '담지 못했어요')
         }
       }
     } catch {
-      toast.error('처리 중 오류가 발생했어요')
+      toast.error('처리하지 못했어요. 잠시 뒤 다시 눌러 주세요')
     } finally {
       setBusyId(null)
     }
   }
 
+  const grid = (list: PickItem[]) => (
+    <div className="mt-3 grid grid-cols-2 gap-3">
+      {list.map((item) => (
+        <PickCard key={item.id} item={item} pinned={pinMap.has(item.id)} busy={busyId === item.id || !pinsLoaded} onToggle={() => toggle(item)} />
+      ))}
+    </div>
+  )
+
   return (
     <>
-      <SEO title="유어샵에 추가 - 유어딜" description="상품과 이용권을 내 유어샵에 추가하세요" url="/u/me/add" />
-      <div className="min-h-screen bg-white dark:bg-[#11141C] text-gray-900 dark:text-white pb-28">
-        {/* 상단 바 */}
-        <div className="sticky top-0 z-40 bg-white/90 dark:bg-[#11141C]/90 backdrop-blur border-b border-gray-100 dark:border-[#2C2F35]">
-          <div className="max-w-3xl mx-auto px-3 h-14 flex items-center gap-2">
-            <button
-              // 🔙 히스토리가 있으면 온 곳으로. `/u/me` 로 밀면 (a) 뒤로가기가 한 칸 *늘어나고*
-              //    (b) `/u/me` 는 `/u/{handle}` 로 튕기는 리다이렉트라 브라우저 뒤로가 다시 이 화면으로 온다.
-              onClick={goBack}
-              aria-label="뒤로"
-              className="shrink-0 w-9 h-9 -ml-1 rounded-full flex items-center justify-center text-gray-700 dark:text-gray-200 active:bg-gray-100 dark:active:bg-[#1D1F29]"
-            >
-              <ArrowLeft className="w-5 h-5" />
-            </button>
-            <div className="flex-1 min-w-0">
-              <h1 className="text-[15px] font-bold leading-tight truncate">내 유어샵에 추가</h1>
-              <p className="text-[12px] text-gray-400 dark:text-gray-500 leading-tight">
-                {pinnedCount > 0 ? `${pinnedCount}개 추가됨` : '마음에 든 상품·이용권을 담아보세요'}
-              </p>
-            </div>
-            <button
-              onClick={() => navigate('/u/me')}
-              className="shrink-0 px-4 h-9 rounded-lg bg-brand text-white text-[13px] font-medium active:opacity-80"
-            >
-              완료
-            </button>
-          </div>
-        </div>
-
-        {/* 검색 */}
-        <div className="max-w-3xl mx-auto px-5 pt-3">
-          <div className="flex items-center gap-2 h-11 px-4 rounded-xl border border-line bg-gray-50 dark:bg-[#1D1F29]">
-            <Search className="w-4 h-4 text-gray-400 shrink-0" />
-            <input
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-              placeholder={tab === 'shop' ? '상품 이름으로 검색' : '이용권·동네딜 이름으로 검색'}
-              className="flex-1 min-w-0 bg-transparent outline-none text-[15px] text-gray-900 dark:text-white placeholder:text-gray-400"
-            />
+      <SEO title="이용권 담기 - 유어딜" description="소개하고 싶은 이용권을 내 유어샵에 담아요" url="/u/me/add" />
+      <div className={`${SUB_PAGE_CLS} pb-28`}>
+        <SubPageHeader title="이용권 담기" onBack={goBack} wideSides
+          right={pinnedCount > 0 ? <button type="button" onClick={() => navigate('/u/me')} className="whitespace-nowrap text-[13px] font-medium text-brand-text">내 유어샵 보기</button> : undefined} />
+        <main className="ur-content-narrow mx-auto px-4 pt-2">
+          <p className="text-[13px] text-gray-500 dark:text-gray-400">{pinnedCount > 0 ? `${pinnedCount}개 담았어요` : '담은 이용권이 내 유어샵에 바로 보여요'}</p>
+          <div className="relative mt-3">
+            <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400" aria-hidden="true" />
+            <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="매장, 이용권 이름" aria-label="매장, 이용권 검색"
+              className="h-11 w-full rounded-xl bg-wash pl-9 pr-9 text-[15px] text-gray-900 outline-none placeholder:text-gray-400 dark:text-white" />
             {query && (
-              <button onClick={() => setQuery('')} aria-label="지우기" className="shrink-0 w-5 h-5 rounded-full bg-gray-300 dark:bg-[#3A3A3A] text-white flex items-center justify-center">
-                <X className="w-3 h-3" />
-              </button>
+              <button type="button" onClick={() => setQuery('')} aria-label="지우기" className="absolute right-2 top-1/2 flex h-7 w-7 -translate-y-1/2 items-center justify-center text-gray-400"><X className="h-4 w-4" /></button>
             )}
           </div>
-        </div>
 
-        {/* 그리드 */}
-        {loading && items.length === 0 ? (
-          <div className="max-w-3xl mx-auto px-5 grid grid-cols-2 gap-3 pt-4">
-            {[...Array(6)].map((_, i) => (
-              <div key={i} className="aspect-[3/4] rounded-2xl bg-gray-100 dark:bg-[#1D1F29] animate-pulse" />
-            ))}
-          </div>
-        ) : filtered.length === 0 ? (
-          <div className="max-w-3xl mx-auto px-5 py-20 text-center">
-            <p className="text-[15px] font-bold text-gray-900 dark:text-white">
-              {query ? '검색 결과가 없어요' : tab === 'shop' ? '담을 수 있는 상품이 없어요' : '담을 수 있는 이용권이 없어요'}
-            </p>
-            {!query && (
-              <Link to={tab === 'shop' ? '/browse' : '/group-buy'} className="inline-block mt-3 text-[13px] font-medium text-gray-500 dark:text-gray-400 underline">
-                전체 {tab === 'shop' ? '쇼핑' : '동네딜'} 둘러보기 →
-              </Link>
-            )}
-          </div>
-        ) : (
-          <div className="max-w-3xl mx-auto px-5 grid grid-cols-2 gap-3 pt-4">
-            {filtered.map((item) => (
-              <PickCard
-                key={item.id}
-                item={item}
-                pinned={pinMap.has(item.id)}
-                busy={busyId === item.id || !pinsLoaded}
-                onToggle={() => toggle(item)}
-              />
-            ))}
-          </div>
-        )}
-
-        {/* 더 보기 (상품 탭만 page 누적) */}
-        {tab === 'shop' && !query && shopHasMore && filtered.length > 0 && (
-          <div className="max-w-3xl mx-auto px-5 pt-4">
-            <button
-              onClick={() => { const next = shopPage + 1; setShopPage(next); loadShop(next, false) }}
-              disabled={loadingMore}
-              className="w-full py-3 rounded-xl border border-line text-[13px] font-medium text-gray-700 dark:text-gray-200 active:opacity-70 disabled:opacity-50"
-            >
-              {loadingMore ? '불러오는 중…' : '더 보기'}
-            </button>
-          </div>
-        )}
+          {failed ? (
+            <ListLoadError className="py-20" onRetry={load} />
+          ) : !items ? (
+            <div className="mt-8 grid grid-cols-2 gap-3">
+              {[...Array(6)].map((_, i) => <div key={i} className="aspect-[3/4] animate-pulse rounded-2xl bg-gray-100 dark:bg-[#1D1F29]" />)}
+            </div>
+          ) : stores.length + gifts.length === 0 ? (
+            <p className="py-20 text-center text-[13px] text-gray-500 dark:text-gray-400">{query ? '찾는 이용권이 없어요' : '담을 수 있는 이용권이 없어요'}</p>
+          ) : (
+            <>
+              {stores.length > 0 && (
+                <section className="mt-8" data-testid="pick-stores">
+                  <div className="flex items-baseline justify-between">
+                    <h2 className="text-[16px] font-semibold text-gray-900 dark:text-white">매장 이용권</h2>
+                    <Link to="/influencer/discover" className="text-[13px] font-medium text-brand-text">소개비 요청하기</Link>
+                  </div>
+                  {grid(stores)}
+                </section>
+              )}
+              {gifts.length > 0 && (
+                <section className="mt-8" data-testid="pick-gifts">
+                  <h2 className="text-[16px] font-semibold text-gray-900 dark:text-white">교환권</h2>
+                  <p className="mt-1 text-[13px] text-gray-500 dark:text-gray-400">편의점, 카페 교환권이에요. 소개비는 없어요.</p>
+                  {grid(giftsShown)}
+                  {giftsShown.length < gifts.length && (
+                    <button type="button" onClick={() => setAllGifts(true)} className="mt-3 h-11 w-full rounded-xl bg-wash text-[13px] font-medium text-gray-900 dark:text-white">교환권 {gifts.length - giftsShown.length}개 더 보기</button>
+                  )}
+                </section>
+              )}
+            </>
+          )}
+        </main>
       </div>
       {noteFor && (
         <NoteModal
@@ -321,9 +239,9 @@ function NoteModal({ pinId, productName, onClose }: { pinId: number; productName
     setSaving(true)
     try {
       const res = await curatorApi.updatePinNote(pinId, trimmed.slice(0, CURATOR_DEFAULTS.PIN_NOTE_MAX_LEN))
-      if (res?.success) { invalidateCurator(); toast.success('추천 코멘트 저장됨') }
-      else toast.error('코멘트 저장 실패')
-    } catch { toast.error('코멘트 저장 실패') } finally { setSaving(false); onClose() }
+      if (res?.success) { invalidateCurator(); toast.success('저장했어요') }
+      else toast.error('저장하지 못했어요')
+    } catch { toast.error('저장하지 못했어요') } finally { setSaving(false); onClose() }
   }
 
   return (
@@ -331,20 +249,20 @@ function NoteModal({ pinId, productName, onClose }: { pinId: number; productName
       <div className="absolute inset-0 ur-veil" onClick={onClose} />
       <div className="relative w-full sm:max-w-md ur-glass ur-pop-card p-5 pb-7 ur-dialog-in">
         <div className="flex items-start gap-2 mb-1">
-          <span className="text-[15px] font-bold text-gray-900 dark:text-white flex-1"><Check className="w-4 h-4 inline-block align-[-3px] mr-1" aria-hidden="true" />유어샵에 추가됨</span>
+          <span className="text-[15px] font-bold text-gray-900 dark:text-white flex-1"><Check className="w-4 h-4 inline-block align-[-3px] mr-1" aria-hidden="true" />유어샵에 담았어요</span>
           <button onClick={onClose} aria-label="닫기" className="shrink-0 w-7 h-7 -mt-0.5 -mr-1 rounded-full flex items-center justify-center text-gray-400 hover:text-gray-600 dark:hover:text-gray-200">
             <X className="w-4 h-4" />
           </button>
         </div>
         <p className="text-[13px] text-gray-500 dark:text-gray-400 line-clamp-1 mb-3">{productName}</p>
-        <label className="block text-[12px] font-medium text-gray-700 dark:text-gray-200 mb-2">추천 코멘트 <span className="font-medium text-gray-400">(선택 · 전환율 ↑)</span></label>
+        <label className="block text-[12px] font-medium text-gray-700 dark:text-gray-200 mb-2">한 줄 추천 <span className="font-medium text-gray-400">(선택)</span></label>
         <textarea
           value={note}
           onChange={(e) => setNote(e.target.value)}
           autoFocus
           rows={2}
           maxLength={CURATOR_DEFAULTS.PIN_NOTE_MAX_LEN}
-          placeholder="예: 재구매만 3번째예요. 향이 진짜 좋아요!"
+          placeholder="예: 강아지랑 가기 정말 좋았어요"
           className="w-full rounded-xl border border-line bg-warm px-4 py-2 text-[15px] text-gray-900 dark:text-white placeholder:text-gray-400 outline-none focus:border-gray-400 dark:focus:border-[#3A3A3A] resize-none"
         />
         <div className="flex gap-2 mt-5">
@@ -376,7 +294,9 @@ function PickCard({ item, pinned, busy, onToggle }: { item: PickItem; pinned: bo
     deal_only: item.deal_only,
   }
   const to = item.gb ? `/pass/${item.id}` : `/products/${item.id}`
-  const commission = affiliateRatePct(item)
+  // 서버가 '켜짐(1)' 이라고 말한 것만 적는다. 이용권 목록은 이 값을 안 주는데, 모르는 것을 켜짐으로 읽어
+  // 꺼진 제도(2026-08-22)의 2% 를 약속하고 있었다(2026-12-23 라이브).
+  const commission = Number(item.referral_enabled) === 1 ? affiliateRatePct(item) : null
 
   function handleToggle(e: React.MouseEvent) {
     e.preventDefault()
@@ -403,7 +323,7 @@ function PickCard({ item, pinned, busy, onToggle }: { item: PickItem; pinned: bo
         onClick={handleToggle}
         disabled={busy}
         aria-pressed={pinned}
-        aria-label={pinned ? '유어샵에서 제거' : '유어샵에 추가'}
+        aria-label={pinned ? '유어샵에서 빼기' : '유어샵에 담기'}
         className={`absolute top-2 right-2 z-10 inline-flex items-center gap-1 h-8 pl-2 pr-2 rounded-full text-[12px] font-medium shadow-sm backdrop-blur-md ring-1 transition-colors active:scale-95 disabled:opacity-50 ${
           pinned
             ? 'bg-brand text-white ring-white/30'
@@ -411,7 +331,7 @@ function PickCard({ item, pinned, busy, onToggle }: { item: PickItem; pinned: bo
         }`}
       >
         {busy ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : pinned ? <Check className="w-3.5 h-3.5" /> : <Plus className="w-3.5 h-3.5" />}
-        {pinned ? '추가됨' : '추가'}
+        {pinned ? '담음' : '담기'}
       </button>
     </div>
   )

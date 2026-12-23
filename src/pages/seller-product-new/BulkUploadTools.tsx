@@ -46,12 +46,12 @@ export default function BulkUploadTools() {
   }
 
   return (
-    <div className="flex flex-col gap-3 rounded-[var(--dash-radius,16px)] border border-gray-200 bg-white p-4 sm:flex-row sm:items-center sm:justify-between sm:p-5">
+    <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
       <div className="flex flex-wrap items-center gap-2">
         <button
           type="button"
           onClick={downloadSellerTemplate}
-          className="inline-flex items-center gap-1.5 rounded-lg border border-rule bg-white px-3 py-2 text-sm font-medium text-tone-ok transition-colors hover:bg-gray-100"
+          className="inline-flex items-center gap-1.5 rounded-lg border border-rule bg-white px-3 py-2 text-sm font-medium text-gray-700 transition-colors hover:bg-gray-100"
         >
           <Download className="h-4 w-4" />
           {t('seller.bulkUploadTemplate')}

@@ -97,7 +97,7 @@ const FULLBLEED_PC_PATHS = new Set<string>([
    *       (`groupon-detail-map.test.ts`). **여기 아래 접두사 목록에 `/referral/` 을 넣지 말 것.**
    */
   '/experience', '/new-openings', '/gb-market', '/area-report',
-  '/interest-list', '/following', '/community-group-buy/new', '/referral',
+  '/interest-list', '/community-group-buy/new', '/referral',
   /**
    * 🧾 2026-09-28 (대표 신고 — *"QR로 찍으려니 별도 이 페이지가 뜨네? 이게 가장 이상적이야?"*,
    *    PC 스크린샷 첨부): 매장 계산대(`/store/scan`)는 **손님 앞 카운터 화면**인데 1440px 에서

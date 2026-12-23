@@ -79,7 +79,6 @@ const CartPage = lazyPage(() => import('./pages/CartPage')); registerBootPage('c
 const SearchPage = lazyPage(() => import('./pages/SearchPage')); registerBootPage('search', SearchPage.load)
 // 🛡️ 2026-05-25 (migration 0278): 큐레이터 유어샵
 const CuratorPage = lazyPage(() => import('./pages/CuratorPage')); registerBootPage('linkshop', () => (isCuratorShopPath(location.pathname) ? CuratorPage.load() : Promise.resolve())); registerRoutePreload('linkshop', CuratorPage.load)
-const CuratorEarningsPage = lazy(() => import('./pages/CuratorEarningsPage'))
 // 🏁 2026-06-22 (대표 — 상품/이용권 전용 추가 페이지): 유어샵 핀 picker.
 const LinkshopPinPicker = lazy(() => import('./pages/curator-page/LinkshopPinPicker'))
 // 🛡️ 2026-05-25 (migration 0280): 호스팅 (Phase 3)
@@ -99,7 +98,6 @@ const UShopManagePage = lazy(() => import('./pages/UShopManagePage'))
 const UserProfilePage = lazyPage(() => import('./pages/UserProfilePage')); registerRoutePreload('my', UserProfilePage.load)
 const WishlistPage = lazy(() => import('./pages/WishlistPage'))
 const ShippingDealsPage = lazy(() => import('./pages/ShippingDealsPage')) // 📦 2026-12-12 배송 공구
-const FollowingPage = lazy(() => import('./pages/FollowingPage'))
 const MyVouchersPage = lazyPage(() => import('./pages/MyVouchersPage')); registerRoutePreload('myVouchers', MyVouchersPage.load)
 const GuestPassPage = lazyPage(() => import('./pages/guest/GuestPassPage')); const GuestUrShopPage = lazyPage(() => import('./pages/guest/GuestUrShopPage')); const GuestMyPage = lazyPage(() => import('./pages/guest/GuestMyPage')); registerBootPage('guestPass', GuestPassPage.load); registerBootPage('guestUShop', GuestUrShopPage.load); registerBootPage('guestMy', GuestMyPage.load) // 🚪 로그인 전 탭 화면(2026-10-12)
 const MyGifticonsPage = lazy(() => import('./pages/MyGifticonsPage'))  // 🎟️ 2026-08-31 지갑 분리 — 교환권 보관함
@@ -198,7 +196,6 @@ const RefundPolicyPage = lazyPage(() => import('./pages/RefundPolicyPage')); reg
 const GDPRPage = lazy(() => import('./pages/GDPRPage'))
 // 🗑️ 2026-12-16 — 구글플레이 데이터 보안 '계정 삭제 URL' 용 공개 안내(로그인 불필요)
 const AccountDeletionInfoPage = lazy(() => import('./pages/AccountDeletionInfoPage'))
-const AffiliatePage = lazy(() => import('./pages/AffiliatePage'))
 const GbMarketplacePage = lazy(() => import('./pages/GbMarketplacePage'))
 const FAQPage = lazyPage(() => import('./pages/FAQPage')); registerBootPage('faq', FAQPage.load)
 
@@ -668,9 +665,9 @@ function AppContent() {
             <Route path="/product/:id" element={<PathRedirect base="/products" />} />
             <Route path="/search" element={<SearchPage />} />
 
-            {/* 🛡️ 큐레이터 유어샵(0278). /creator = 소개 콘솔 정식 URL, /u/me/earnings 는 하위호환 alias. */}
-            <Route path="/creator" element={<ProtectedRoute requireUser><ErrorBoundary><CuratorEarningsPage /></ErrorBoundary></ProtectedRoute>} />
-            <Route path="/u/me/earnings" element={<ProtectedRoute requireUser><ErrorBoundary><CuratorEarningsPage /></ErrorBoundary></ProtectedRoute>} />
+            {/* 💸 2026-12-23 소개비 화면은 `/influencer/settlement` 하나 — 끝난 추천 적립(2026-08-22)을 보여 주던 셋은 이리로 온다. */}
+            <Route path="/creator" element={<Navigate to="/influencer/settlement" replace />} />
+            <Route path="/u/me/earnings" element={<Navigate to="/influencer/settlement" replace />} />
             <Route path="/u/me/manage" element={<ProtectedRoute requireUser><ErrorBoundary><UShopManagePage /></ErrorBoundary></ProtectedRoute>} />
             <Route path="/u/me/add" element={<ProtectedRoute requireUser><ErrorBoundary><LinkshopPinPicker /></ErrorBoundary></ProtectedRoute>} />
             {/* 🛡️ 2026-05-25: /u/me → 본인 공개페이지 자동 redirect */}
@@ -759,11 +756,7 @@ function AppContent() {
                 <WishlistPage />
               </ProtectedRoute>
             } />
-            <Route path="/following" element={
-              <ProtectedRoute requireUser>
-                <FollowingPage />
-              </ProtectedRoute>
-            } />
+            <Route path="/following" element={<Navigate to="/my/follows" replace />} />
             <Route path="/interest-list" element={
               <ProtectedRoute requireUser>
                 <InterestListPage />
@@ -923,7 +916,7 @@ function AppContent() {
             <Route path="/privacy" element={<PrivacyPolicyPage />} />
             <Route path="/gdpr" element={<GDPRPage />} />
             <Route path="/account-deletion" element={<AccountDeletionInfoPage />} />
-            <Route path="/user/affiliate" element={<AffiliatePage />} />
+            <Route path="/user/affiliate" element={<Navigate to="/influencer/settlement" replace />} />
             <Route path="/gb-market" element={<GbMarketplacePage />} />
             <Route path="/refund" element={<RefundPolicyPage />} />
             <Route path="/faq" element={<FAQPage />} />

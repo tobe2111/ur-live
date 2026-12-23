@@ -66,7 +66,6 @@ const ALLOW = {
   'src/pages/seller-orders/OrderDetailModal.tsx': '주문 상세의 품목 줄 — 카드가 아니다',
   'src/pages/my-orders/OrderDetailModal.tsx': '주문 상세의 품목 줄 — 카드가 아니다',
   'src/pages/checkout/StayCheckout.tsx': '결제 요약 줄 — 카드가 아니다',
-  'src/pages/CuratorEarningsPage.tsx': '적립 내역 목록 — 딜 카드가 아니다',
   // 목록이 아니라 **초대받은 그 공구 하나**의 요약 + 참여 흐름이다(결제 요약과 같은 부류).
   'src/pages/ReferralPage.tsx': '초대 링크의 단일 공구 요약 — 카드 목록이 아니다',
   // 🧱 서비스 분리(CLAUDE.md): 운영자 몰은 **공구 서비스**다. 유어딜 카드 체계를 몰에 강제하지 않는다.

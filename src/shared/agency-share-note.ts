@@ -13,6 +13,6 @@ export const AGENCY_SHARE_NOTE_PAID = '수수료는 유어딜이 정산할 때 �
 export function agencySalesNote(payoutOn: boolean | null): string {
   if (payoutOn === null) return '환불 안 된 판매에만 붙어요.'
   return payoutOn
-    ? '환불 안 된 판매에만 붙어요. 유어딜이 매장 정산에서 떼어 보내 드려요. 받을 돈은 [에이전시 정산]에서 봐요.'
+    ? '환불 안 된 판매에만 붙어요. 유어딜이 매장 정산에서 떼어 보내 드려요. 받을 돈은 [수익]에서 봐요.'
     : '환불 안 된 판매에만 붙어요. 돈은 매장이 직접 보내고, 세금계산서는 우리가 매장에 발행해요.'
 }

@@ -209,9 +209,7 @@ export default function StoreOwnerClaimPage() {
               내 가게<br /> 찾기
             </h1>
             <p className="text-[13px] lg:text-[16px] lg:mt-5 text-gray-600 leading-relaxed lg:max-w-[460px]">
-              이미 유어딜에 등록된 가게의 <b className="text-gray-900">진짜 사장님</b>이시면, 사업자등록증을 올려
-              소유권을 신청해주세요. 확인되면 그 매장의 주인으로 등록해 드립니다.
-              <b className="text-gray-900"> 지금까지 쌓인 상품·주문·리뷰·정산 이력은 그대로 남습니다.</b>
+              다른 사람이 대신 등록한 내 가게를 찾아 주인을 사장님으로 바꿔요. 이용권과 주문 기록은 그대로 남아요.
             </p>
 
             <ol className="hidden lg:flex mt-8 flex-col gap-3 lg:max-w-[460px]">
@@ -257,7 +255,7 @@ export default function StoreOwnerClaimPage() {
                 찾기
               </button>
             </div>
-            <p className="text-[12px] text-gray-500 mb-5 -mt-2">대행사가 매장을 대신 등록했다면 이 코드를 받으셨을 거예요. 없으면 아래에서 사업자번호로 찾아주세요.</p>
+            <p className="text-[12px] text-gray-500 mb-5 -mt-2">에이전시가 보내 준 코드예요. 없으면 아래에 사업자번호를 적어 주세요.</p>
             <label className="block text-[13px] font-medium mb-2 text-gray-900">사업자등록번호</label>
             <div className="flex gap-2">
               <input

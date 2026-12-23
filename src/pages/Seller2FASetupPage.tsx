@@ -43,44 +43,44 @@ export default function Seller2FASetupPage() {
     try {
       const res = await api.post('/api/2fa/setup', {}, { headers })
       if (res.data?.success) setSetupData(res.data.data)
-      else toast.error(res.data?.error || 'setup 실패')
+      else toast.error(res.data?.error || '시작하지 못했어요')
     } catch (err: unknown) {
       const e = err as { response?: { data?: { error?: string } } }
-      toast.error(e?.response?.data?.error || 'setup 실패')
+      toast.error(e?.response?.data?.error || '시작하지 못했어요')
     } finally { setSubmitting(false) }
   }
 
   async function verifyCode() {
-    if (!/^\d{6}$/.test(code)) { toast.error('6자리 숫자 코드'); return }
+    if (!/^\d{6}$/.test(code)) { toast.error('여섯 자리 숫자를 넣어 주세요'); return }
     setSubmitting(true)
     try {
       const res = await api.post('/api/2fa/verify', { code }, { headers })
       if (res.data?.success) {
-        toast.success('2FA 활성화 완료!')
+        toast.success('2단계 인증을 켰어요')
         setEnabled(true)
         setSetupData(null)
         setCode('')
-      } else toast.error(res.data?.error || '코드 불일치')
+      } else toast.error(res.data?.error || '숫자가 맞지 않아요')
     } catch (err: unknown) {
       const e = err as { response?: { data?: { error?: string } } }
-      toast.error(e?.response?.data?.error || '검증 실패')
+      toast.error(e?.response?.data?.error || '숫자가 맞지 않아요')
     } finally { setSubmitting(false) }
   }
 
   async function disable2fa() {
-    if (!/^\d{6}$/.test(code)) { toast.error('6자리 숫자 코드 입력'); return }
-    if (!(await confirmDialog({ message: '정말 2FA 를 비활성화하시겠습니까? 보안이 약해집니다.', danger: true }))) return
+    if (!/^\d{6}$/.test(code)) { toast.error('여섯 자리 숫자를 넣어 주세요'); return }
+    if (!(await confirmDialog({ message: '2단계 인증을 끌까요? 비밀번호만으로 로그인돼요.', danger: true }))) return
     setSubmitting(true)
     try {
       const res = await api.post('/api/2fa/disable', { code }, { headers })
       if (res.data?.success) {
-        toast.success('2FA 비활성화 완료')
+        toast.success('2단계 인증을 껐어요')
         setEnabled(false)
         setCode('')
-      } else toast.error(res.data?.error || '비활성화 실패')
+      } else toast.error(res.data?.error || '끄지 못했어요')
     } catch (err: unknown) {
       const e = err as { response?: { data?: { error?: string } } }
-      toast.error(e?.response?.data?.error || '비활성화 실패')
+      toast.error(e?.response?.data?.error || '끄지 못했어요')
     } finally { setSubmitting(false) }
   }
 
@@ -89,11 +89,11 @@ export default function Seller2FASetupPage() {
   }
 
   return (
-    <SellerLayout title="2단계 인증 (2FA)">
+    <SellerLayout title="2단계 인증">
       <div className="mx-auto max-w-5xl space-y-5">
         <DashboardPageHeader
           title="2단계 인증"
-          subtitle="비밀번호 외 OTP 코드로 로그인 보호"
+          subtitle="로그인할 때 휴대폰 인증 앱의 숫자를 한 번 더 넣어요"
           icon={<Shield className="h-5 w-5" />}
         />
 
@@ -102,16 +102,16 @@ export default function Seller2FASetupPage() {
           {enabled ? (
             <ShieldCheck className="w-10 h-10 text-tone-ok shrink-0" />
           ) : (
-            <ShieldAlert className="w-10 h-10 text-tone-warn shrink-0" />
+            <ShieldAlert className="w-10 h-10 text-gray-400 shrink-0" />
           )}
           <div className="flex-1">
-            <p className={`text-sm font-bold ${enabled ? 'text-tone-ok' : 'text-tone-warn'}`}>
-              {enabled ? '2FA 활성화됨' : '2FA 비활성화 상태'}
+            <p className={`text-sm font-bold ${enabled ? 'text-tone-ok' : 'text-gray-900'}`}>
+              {enabled ? '켜져 있어요' : '꺼져 있어요'}
             </p>
             <p className="text-xs text-gray-600 mt-0.5">
               {enabled
-                ? '로그인 시 OTP 코드가 필요합니다 (Google Authenticator, 1Password 등)'
-                : '비밀번호만으로 로그인 가능 — 보안 강화 권장'}
+                ? '로그인할 때 인증 앱의 여섯 자리 숫자가 필요해요'
+                : '지금은 비밀번호만으로 로그인돼요'}
             </p>
           </div>
         </div>
@@ -120,10 +120,10 @@ export default function Seller2FASetupPage() {
         {!enabled && !setupData && (
           <div className="bg-white rounded-[var(--dash-radius,16px)] p-6 border border-gray-200 text-center">
             <KeyRound className="w-12 h-12 text-brand-text mx-auto mb-3" />
-            <h3 className="text-base font-bold text-gray-900 mb-2">2FA 설정 시작</h3>
+            <h3 className="mb-2 text-[16px] font-semibold text-gray-900">인증 앱이 필요해요</h3>
             <p className="text-sm text-gray-600 mb-4">
-              Google Authenticator, 1Password, Authy 등<br />
-              인증 앱이 필요합니다.
+              휴대폰에 Google Authenticator 같은<br />
+              인증 앱을 먼저 깔아 주세요.
             </p>
             <button
               onClick={startSetup}
@@ -131,7 +131,7 @@ export default function Seller2FASetupPage() {
               className="ur-btn ur-btn-lg ur-btn-primary"
             >
               {submitting ? <Loader2 className="w-4 h-4 animate-spin" /> : <Shield className="w-4 h-4" />}
-              설정 시작
+              켜기
             </button>
           </div>
         )}
@@ -140,21 +140,21 @@ export default function Seller2FASetupPage() {
         {!enabled && setupData && (
           <div className="bg-white rounded-[var(--dash-radius,16px)] p-6 border border-gray-200 space-y-5">
             <div>
-              <h3 className="text-base font-bold text-gray-900 mb-2">1. QR 코드 스캔</h3>
-              <p className="text-xs text-gray-500 mb-4">인증 앱에서 QR 코드를 스캔하세요.</p>
+              <h3 className="text-base font-bold text-gray-900 mb-2">1. 인증 앱으로 찍기</h3>
+              <p className="text-xs text-gray-500 mb-4">인증 앱을 열고 아래 그림을 찍어 주세요.</p>
               <div className="flex justify-center bg-white p-4 rounded-xl border border-gray-100">
                 <QRCodeSVG value={setupData.otpauth_url} size={200} />
               </div>
             </div>
 
             <div>
-              <p className="text-xs text-gray-500 mb-2">또는 코드 직접 입력 (수동):</p>
+              <p className="text-xs text-gray-500 mb-2">찍을 수 없으면 이 글자를 앱에 넣어 주세요</p>
               <div className="flex items-center gap-2 bg-gray-50 rounded-lg p-3">
                 <code className="flex-1 text-sm font-mono text-gray-900 break-all">{setupData.secret}</code>
                 <button
                   onClick={() => { navigator.clipboard.writeText(setupData.secret); toast.success('복사됨') }}
                   className="p-2 hover:bg-gray-200 rounded-lg shrink-0"
-                  aria-label="시크릿 복사"
+                  aria-label="글자 복사"
                 >
                   <Copy className="w-4 h-4 text-gray-600" />
                 </button>
@@ -162,7 +162,7 @@ export default function Seller2FASetupPage() {
             </div>
 
             <div>
-              <h3 className="text-base font-bold text-gray-900 mb-2">2. 인증 앱에서 6자리 코드 입력</h3>
+              <h3 className="text-base font-bold text-gray-900 mb-2">2. 앱에 뜬 여섯 자리 숫자 넣기</h3>
               <input
                 type="text"
                 inputMode="numeric"
@@ -180,7 +180,7 @@ export default function Seller2FASetupPage() {
                 className="ur-btn ur-btn-lg ur-btn-primary w-full mt-3"
               >
                 {submitting ? <Loader2 className="w-4 h-4 animate-spin" /> : <ShieldCheck className="w-4 h-4" />}
-                활성화
+                켜기
               </button>
             </div>
           </div>
@@ -189,9 +189,9 @@ export default function Seller2FASetupPage() {
         {/* 활성화 상태 — 비활성화 옵션 */}
         {enabled && (
           <div className="bg-white rounded-[var(--dash-radius,16px)] p-6 border border-gray-200 space-y-3">
-            <h3 className="text-base font-bold text-gray-900">2FA 비활성화</h3>
+            <h3 className="text-[16px] font-semibold text-gray-900">끄기</h3>
             <p className="text-xs text-gray-500">
-              현재 활성화된 인증 앱의 6자리 코드를 입력하세요.
+              인증 앱에 뜬 여섯 자리 숫자를 넣어 주세요.
             </p>
             <input
               type="text"
@@ -208,7 +208,7 @@ export default function Seller2FASetupPage() {
               disabled={submitting || code.length !== 6}
               className="ur-btn ur-btn-lg ur-btn-danger w-full"
             >
-              {submitting ? '처리 중…' : '비활성화'}
+              {submitting ? '끄는 중' : '끄기'}
             </button>
           </div>
         )}

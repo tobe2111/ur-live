@@ -14,14 +14,6 @@ export default [
     why: '사업자등록 반려 배너의 다시 올리기 버튼이 다시 32px 가 된다.',
   },
   {
-    name: '눈금 — 카드 머리 링크가 잘리는 자리에서 tap-reach 를 쓴다',
-    file: 'src/pages/seller-settlements/ReferralEarningsCard.tsx',
-    find: 'className="flex min-h-[40px] items-center gap-1 text-[12px] font-bold text-brand-text"',
-    replace: 'className="tap-reach flex items-center gap-1 text-[12px] font-bold text-brand-text"',
-    test: 'src/tests/unit/seller-rung-40-2026-10-06.test.ts',
-    why: 'DashboardCard 가 overflow-hidden 이라 히트영역이 잘린다 — 넓힌 척만 하고 18px 로 남는다.',
-  },
-  {
     name: '눈금 — 안 닿는 히트영역을 문장 속 링크에 다시 선언한다',
     file: 'src/pages/SellerStoreInfoPage.tsx',
     find: 'className="font-semibold text-brand-text underline">사업자 정보</Link>',
@@ -61,14 +53,6 @@ export default [
     replace: 'shrink-0 whitespace-nowrap px-4 py-2',
     test: 'src/tests/unit/seller-rung-40-2026-10-06.test.ts',
     why: 'overflow-x-auto 안이라 tap-reach 로는 못 고치는 자리다 — 박스가 빠지면 되돌릴 방법이 없다.',
-  },
-  {
-    name: '잔여눈금 — 정산 새로고침 버튼이 36×36 으로 환원',
-    file: 'src/pages/SellerSettlementsPage.tsx',
-    find: 'flex h-10 w-10 items-center justify-center rounded-lg text-gray-500',
-    replace: 'flex h-9 w-9 items-center justify-center rounded-lg text-gray-500',
-    test: 'src/tests/unit/seller-rung-40-2026-10-06.test.ts',
-    why: '폰에서만 보이는 버튼이라(md:hidden) 눈으로 가장 안 잡히는 자리다.',
   },
   {
     name: '잔여눈금 — tap-reach 로 "통일"(카드 overflow 때문에 히트영역이 죽는다)',

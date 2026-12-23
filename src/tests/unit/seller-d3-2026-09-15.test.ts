@@ -13,7 +13,6 @@ const CSS = read('src/index.css')
 const HOOK = read('src/pages/seller-page/useSellerHome.ts')
 const OPS = read('src/features/seller/api/seller-operators.routes.ts')
 const SETTLE = read('src/pages/SellerSettlementsPage.tsx')
-const REF = read('src/pages/seller-settlements/ReferralEarningsCard.tsx')
 
 describe('D3 토큰 — 셀러 스코프에서만, 공용 부품은 변수를 읽는다(어드민은 폴백)', () => {
   it('셀러 래퍼가 D3 토큰을 선언한다', () => {
@@ -58,16 +57,6 @@ describe('B2 — 전 매장 합계 + 매장별', () => {
   })
 })
 
-describe('C — 정산 탭 안의 소개 수익', () => {
-  it('정산 페이지가 카드를 그리고, 카드는 세션 없으면 자기가 안 그린다(같은 RQ 키)', () => {
-    expect(stripComments(SETTLE)).toMatch(/<ReferralEarningsCard \/>/)
-    const src = stripComments(REF)
-    expect(src).toMatch(/\['curator', 'dashboard'\],\s*'\/api\/curator\/me\/dashboard'/)
-    expect(src).toMatch(/if \(!stats\) return null/)
-    expect(src).not.toMatch(/api\.post|withdraw/i) // 출금은 여기서 하지 않는다 — 머니 경로 무접촉
-  })
-})
-
 describe('세부 페이지 정리 — 옛 패턴 0 (래칫)', () => {
   const files = execSync("git ls-files ':(glob)src/pages/Seller*.tsx' ':(glob)src/pages/seller-*/**/*.tsx' ':(glob)src/components/seller/**/*.tsx'", { encoding: 'utf8' }).trim().split('\n')
   it('대상 파일이 충분히 있다 — 경로가 낡으면 통과가 아니라 실패', () => { expect(files.length).toBeGreaterThan(60) })
@@ -87,11 +76,6 @@ describe('📱 모바일 특화 (2026-09-15 대표 "모바일로도 특화가 �
   const PAYOUT = read('src/pages/seller-settlements/AutoPayoutSection.tsx')
   const BIZ = read('src/pages/seller-settlements/BizRegStatusBanner.tsx')
   // 🧹 2026-10-12: 딜 잔액 카드(`DealBalanceCard`)를 걷었다 — 한 번도 적립되지 않는 잔액을 읽어 늘 0원이었다.
-  it('소개 수익 카드 — 폰은 라벨·숫자 행(sm:hidden), PC 는 세 칸(hidden … sm:grid)', () => {
-    const src = stripComments(REF)
-    expect(src).toMatch(/className="divide-y divide-rule sm:hidden"/)
-    expect(src).toMatch(/className="hidden grid-cols-3 divide-x divide-rule sm:grid"/)
-  })
   it('정산 지급 현황 — 폰은 한 줄 타일 셋(grid-cols-3 … sm:hidden), 스탯 카드는 sm 부터', () => {
     const src = stripComments(PAYOUT)
     expect(src).toMatch(/className="grid grid-cols-3 gap-2 sm:hidden"/)
@@ -104,10 +88,5 @@ describe('📱 모바일 특화 (2026-09-15 대표 "모바일로도 특화가 �
       expect(body, `${name}: 색깔 상자`).not.toMatch(/\bbg-(?:blue|amber|emerald|red)-50\b/)
     }
     expect(stripComments(SETTLE)).not.toMatch(/\bbg-(?:blue|amber)-50\b/)
-  })
-  it('정산 새로고침 — 폰은 아이콘 하나(aria-label), 라벨 버튼은 md 부터', () => {
-    const src = stripComments(SETTLE)
-    expect(src).toMatch(/aria-label=\{t\('common\.refresh'\)\}[^>]*md:hidden/)
-    expect(src).toMatch(/className="hidden [^"]*md:inline-flex"/)
   })
 })

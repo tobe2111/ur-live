@@ -37,18 +37,15 @@ import { stripComments } from '../helpers/source-text'
 
 const ROW = 'src/components/deal/DealRow.tsx'
 const PIN = 'src/pages/curator-page/PinRow.tsx'
-const CONSOLE = 'src/pages/CuratorEarningsPage.tsx'
 
 const read = (p: string) => stripComments(readFileSync(p, 'utf-8'))
 const row = read(ROW)
 const pin = read(PIN)
-const console_ = read(CONSOLE)
 
 describe('① 줄 카드가 할인율 SSOT 를 거친다', () => {
   it('측정이 비어 있지 않다', () => {
     // 0자면 통과가 아니라 고장이다 — 경로가 낡으면 아래 단언이 전부 무의미해진다.
     expect(row.length).toBeGreaterThan(1500)
-    expect(console_.length).toBeGreaterThan(5000)
   })
 
   it('🔴 DealRow 가 priceDisplay 를 import 하고 **실제로 호출**한다', () => {
@@ -96,54 +93,4 @@ describe('③ DealRow 의 새 슬롯은 선택 — 나머지 5개 화면이 안 
   })
 })
 
-describe('④ 소개 콘솔 — 확정 디자인 시스템', () => {
-  it('🔴 이모지 0개', () => {
-    const emoji = console_.match(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/gu) || []
-    expect(emoji, `남은 이모지: ${emoji.join(' ')}`).toHaveLength(0)
-  })
-
-  it('🔴 카드 테두리 0 (표면 규칙 ①)', () => {
-    const borders = console_.match(/border border-(gray|line)[^"]*/g) || []
-    expect(borders, `남은 테두리: ${borders.join(' | ')}`).toHaveLength(0)
-  })
-
-  it('🔴 색깔 정보상자 0 — 강조색은 브랜드 하나 (규칙 ②⑥)', () => {
-    const tinted = console_.match(/\b(amber|emerald)-\d{2,3}/g) || []
-    expect(tinted, `남은 색: ${tinted.join(' ')}`).toHaveLength(0)
-  })
-
-  /*
-   * 🔧 2026-09-29 재조준(B안): 주인공 숫자는 **살아 있고 자리가 옮겨졌다** — 요약 카드가
-   *   `curator-earnings/EarningsPanel.tsx` 의 밴드로 들어갔다. 검사 대상만 옮긴다(계약 동일:
-   *   *숫자가 주인공* · *3열 균등 카드로 되돌아가지 않는다*).
-   */
-  it('요약은 한 판 — 주인공 숫자가 크다', () => {
-    const earn = read('src/pages/curator-earnings/EarningsPanel.tsx')
-    expect(earn.length, '측정이 비어 있지 않다').toBeGreaterThan(1500)
-    // 🔧 2026-09-30: 디스플레이 스케일 이행으로 30 → **28**(최근접 rung, −2px). 계약은 그대로 — 숫자가 주인공이다.
-    expect(earn, '28px 주인공 숫자').toMatch(/text-\[28px\]/)
-    expect(console_, '3열 균등 카드로 되돌아가지 않았다').not.toMatch(/grid-cols-3/)
-  })
-})
-
-/**
- * 🩸 2026-09-29 **같은 날 대표가 뒤집었다.** 이 자리에 있던 시험은 *"콘솔이 마이와 같은 목록
- *   문법을 쓴다"* 였다. 그 판을 보고 대표: *"근데 마음에 들진 않아"* → 무엇이 걸리는지 물었더니
- *   **"목록 문법 자체가 안 맞는다"** 를 직접 골랐고, B안으로 확정했다.
- *   그 문법은 **마이의 메뉴**용이고(아이콘 원 + 화살표) 콘솔은 **성적표**라 필요한 것이 다르다.
- *   ⇒ 불변식을 **뒤집어** 재조준한다: 이제 지킬 것은 *"다시 끌어오지 않는가"* 다.
- *   자세한 계약(순위표·탭·막대 30칸)은 `curator-console-b-2026-09-29.test.ts` 가 본다.
- */
-describe('⑤ 콘솔은 마이의 목록 문법을 쓰지 않는다 (2026-09-29 대표가 뒤집음)', () => {
-  it('🔴 list-grammar 를 import 하지도 렌더하지도 않는다', () => {
-    expect(console_).not.toContain('list-grammar')
-    for (const tag of ['<GroupLabel>', '<ListPlate', '<ListRow']) {
-      expect(console_, `${tag} 가 되살아났다`).not.toContain(tag)
-    }
-  })
-
-  it('🔴 그래도 공구 대행 동작은 살아 있다 (모달을 그린다)', () => {
-    expect(console_, '목록 안 버튼 0개').not.toMatch(/>\s*공구 대행 등록\s*</)
-    expect(console_, '모달은 그대로').toContain('<ProxyProductModal')
-  })
-})
+/* 🗑️ 2026-12-23 ④·⑤(소개 콘솔)는 화면과 함께 지웠다 — `/creator` 는 이제 소개비 화면(`/influencer/settlement`)으로 간다. */

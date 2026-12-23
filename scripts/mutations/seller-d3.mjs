@@ -29,20 +29,4 @@ export default [
     test: TEST,
     why: '두 API 가 같은 "오늘" 을 말해야 합계 행과 현재 좌석 타일이 맞는다 — 2026-09-14 에 고친 UTC 어긋남이 여기서 재발할 자리.',
   },
-  {
-    name: '🧾 소개 수익 카드가 세션 없을 때 빈 카드를 그린다 ("소개 수익 0" 으로 읽힌다)',
-    file: 'src/pages/seller-settlements/ReferralEarningsCard.tsx',
-    find: '  if (!stats) return null\n',
-    replace: '',
-    test: TEST,
-    why: '이메일 로그인 셀러는 소비자 세션이 없어 401 이다 — 그때 카드가 남으면 0원짜리 수익 칸이 정산 화면에 박힌다.',
-  },
-  {
-    name: '📱 소개 수익 카드의 폰 행이 사라져 세 칸이 폰까지 덮는다 (₩1,180,000 이 22px 세 칸에서 넘친다)',
-    file: 'src/pages/seller-settlements/ReferralEarningsCard.tsx',
-    find: 'className="hidden grid-cols-3 divide-x divide-rule sm:grid"',
-    replace: 'className="grid grid-cols-3 divide-x divide-rule"',
-    test: TEST,
-    why: '폰 폭 390 에서 세 칸은 칸당 ~120px 인데 ₩1,180,000 을 22px 모노로 넣으면 넘친다 — 폰은 행, PC 는 칸.',
-  },
 ]

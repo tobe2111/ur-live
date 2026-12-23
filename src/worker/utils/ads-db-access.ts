@@ -112,13 +112,9 @@ export async function resolveAdsDbAccess(DB: D1Database, sellerId: number): Prom
   return { allowed: true, reason: ch?.value === 'direct' ? 'direct' : 'unclassified' }
 }
 
-const NOT_APPROVED_MSG =
-  '인플루언서 DB 는 매장 승인이 끝난 뒤에 열립니다. ' +
-  '사업자등록증 사본이 도착하면 보통 1영업일 안에 심사가 끝납니다.'
+const NOT_APPROVED_MSG = '매장 승인이 끝나면 볼 수 있어요. 보통 하루 안에 끝나요.'
 
-const AGENCY_MSG =
-  '인플루언서 DB 는 매장(직접 등록) 계정에만 열립니다. ' +
-  '중개(관리 대행)로 등록된 계정은 열람할 수 없습니다 — 매장 사장님이 소유자로 승계하시면 열립니다.'
+const AGENCY_MSG = '매장 사장님 계정에서만 볼 수 있어요.'
 
 // ── 열람 총량 상한 ────────────────────────────────────────────────────────────────
 /**

@@ -43,7 +43,7 @@ interface PromoCode {
 const AUDIENCE_LABEL: Record<string, string> = {
   all: '모두',
   followers_only: '단골만',
-  new_users_only: '신규만',
+  new_users_only: '처음 온 손님',
 }
 
 export default function SellerPromoCodesPage() {
@@ -79,8 +79,8 @@ export default function SellerPromoCodesPage() {
 
   async function createCode() {
     const code = form.code.trim().toUpperCase()
-    if (!/^[A-Z0-9]{4,20}$/.test(code)) { toast.error('영문대문자 + 숫자 4-20자'); return }
-    if (form.discount_pct < 1 || form.discount_pct > 99) { toast.error('할인율 1-99%'); return }
+    if (!/^[A-Z0-9]{4,20}$/.test(code)) { toast.error('코드는 영어 대문자와 숫자로 네 글자부터예요'); return }
+    if (form.discount_pct < 1 || form.discount_pct > 99) { toast.error('할인율은 1부터 99까지예요'); return }
 
     setSubmitting(true)
     try {
@@ -94,72 +94,72 @@ export default function SellerPromoCodesPage() {
         description: form.description,
       }, { headers })
       if (res.data?.success) {
-        toast.success(`${code} 코드 발급 완료!`)
+        toast.success(`${code} 코드를 만들었어요`)
         setShowCreate(false)
         setForm({ ...form, code: '', description: '' })
         loadCodes()
       } else {
-        toast.error(res.data?.error || '발급 실패')
+        toast.error(res.data?.error || '만들지 못했어요. 잠시 뒤 다시 눌러 주세요')
       }
     } catch (err) {
       const e = err as { response?: { data?: { error?: string } } }
-      toast.error(e?.response?.data?.error || '발급 실패')
+      toast.error(e?.response?.data?.error || '만들지 못했어요. 잠시 뒤 다시 눌러 주세요')
     } finally {
       setSubmitting(false)
     }
   }
 
   async function deleteCode(id: number, code: string) {
-    if (!(await confirmDialog(`코드 ${code} 비활성화? (사용 기록은 유지됨)`))) return
+    if (!(await confirmDialog(`${code} 코드를 그만 쓸까요? 이미 쓴 기록은 남아요.`))) return
     try {
       await api.delete(`/api/promo/${id}`, { headers })
-      toast.success('비활성화 완료')
+      toast.success('이제 이 코드는 쓸 수 없어요')
       loadCodes()
     } catch {
-      toast.error('실패')
+      toast.error('처리하지 못했어요')
     }
   }
 
   async function copyCode(code: string) {
     try {
       await navigator.clipboard.writeText(code)
-      toast.success('코드 복사됨')
-    } catch { toast.error('복사 실패') }
+      toast.success('코드를 복사했어요')
+    } catch { toast.error('복사하지 못했어요') }
   }
 
   async function shareCode(c: PromoCode) {
-    const text = `${c.discount_pct}% 할인 코드: ${c.code}\n${c.description || ''}\n공구에서 사용하세요!`
+    const text = `${c.discount_pct}% 할인 코드: ${c.code}\n${c.description || ''}\n유어딜에서 결제할 때 넣어 주세요`
     if (navigator.share) {
       try { await navigator.share({ title: `${c.discount_pct}% 할인`, text }); return } catch { /* canceled */ }
     }
     try {
       await navigator.clipboard.writeText(text)
-      toast.success('share 메시지 복사됨')
-    } catch { toast.error('실패') }
+      toast.success('보낼 말을 복사했어요')
+    } catch { toast.error('처리하지 못했어요') }
   }
 
   // 🛡️ 2026-05-15: 단골 전원에게 코드 push 알림 발송 (notify-followers 통합)
   async function pushToFollowers(c: PromoCode) {
-    if (!(await confirmDialog(`단골 전원에게 "${c.code}" 코드를 push 로 알릴까요?\n\n• 1인당 한도: ${c.per_user_limit}회\n• 만료: ${c.expires_at || '없음'}`))) return
+    if (!(await confirmDialog(`단골 전원에게 "${c.code}" 코드를 알릴까요?`))) return
     try {
       const audienceLabel = c.audience === 'followers_only' ? '단골 전용' : c.audience === 'new_users_only' ? '신규 전용' : '모두'
       const res = await api.post('/api/seller-public/notify-followers', {
         title: `${c.discount_pct}% 할인 코드 ${c.code}`,
-        message: `${c.description || audienceLabel + ' 할인'} — 공구에서 코드 입력 후 적용`,
+        message: `${c.description || audienceLabel + ' 할인'}. 결제할 때 코드를 넣어 주세요`,
         url: '/group-buy',
         reason: 'custom',
       }, { headers })
       if (res.data?.success) {
         const sent = res.data.data?.sent ?? 0
         const total = res.data.data?.total_followers ?? 0
-        toast.success(`${sent}/${total} 단골에게 발송 완료`)
+        toast.success(`단골 ${total}명 중 ${sent}명에게 보냈어요`)
       } else {
-        toast.error(res.data?.error || '발송 실패')
+        toast.error(res.data?.error || '보내지 못했어요')
       }
     } catch (err) {
       const e = err as { response?: { status?: number; data?: { error?: string } } }
-      if (e?.response?.status === 429) toast.error('너무 자주 발송하지 마세요 (10분 5회 제한)')
-      else toast.error(e?.response?.data?.error || '발송 실패')
+      if (e?.response?.status === 429) toast.error('조금 뒤에 다시 보내 주세요. 10분에 다섯 번까지예요')
+      else toast.error(e?.response?.data?.error || '보내지 못했어요')
     }
   }
 
@@ -167,8 +167,8 @@ export default function SellerPromoCodesPage() {
     <SellerLayout title="할인 코드">
       <div className="mx-auto max-w-5xl space-y-4">
         <DashboardPageHeader
-          title="할인 코드 (Promo)"
-          subtitle="단골 전용 / 신규 전용 / 모두 — 직접 발급하고 단골에게 공유"
+          title="할인 코드"
+          subtitle="단골이나 새 손님에게 줄 할인 코드를 만들어요"
           icon={<Tag className="h-5 w-5" />}
         />
 
@@ -178,13 +178,13 @@ export default function SellerPromoCodesPage() {
             onClick={() => setShowCreate(true)}
             className="ur-btn ur-btn-lg ur-btn-primary w-full flex items-center justify-center gap-2 shadow-md"
           >
-            <Plus className="w-4 h-4" /> 새 할인 코드 발급
+            <Plus className="w-4 h-4" /> 할인 코드 만들기
           </button>
         ) : (
           <div className="bg-white rounded-[var(--dash-radius,16px)] p-5 border border-gray-200 space-y-3">
-            <p className="text-sm font-bold text-gray-900">새 코드 발급</p>
+            <p className="text-sm font-bold text-gray-900">새 할인 코드</p>
             <div>
-              <label className="block text-xs font-medium text-gray-700 mb-1">코드 (영문대문자 + 숫자 4-20자)</label>
+              <label className="block text-xs font-medium text-gray-700 mb-1">코드 (영어 대문자, 숫자)</label>
               <input
                 value={form.code}
                 onChange={e => setForm(f => ({ ...f, code: e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 20) }))}
@@ -209,15 +209,15 @@ export default function SellerPromoCodesPage() {
                   onChange={e => setForm(f => ({ ...f, audience: e.target.value as typeof f.audience }))}
                   className="w-full px-3 py-2.5 border border-gray-300 rounded-lg text-sm text-gray-900 focus:border-brand focus:outline-none"
                 >
-                  <option value="followers_only">단골만 (권장)</option>
-                  <option value="new_users_only">신규 고객만</option>
+                  <option value="followers_only">단골만</option>
+                  <option value="new_users_only">처음 온 손님만</option>
                   <option value="all">모두</option>
                 </Select>
               </div>
             </div>
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <label className="block text-xs font-medium text-gray-700 mb-1">총 사용 한도 (0=무제한)</label>
+                <label className="block text-xs font-medium text-gray-700 mb-1">모두 몇 번까지 (0은 제한 없음)</label>
                 <input
                   type="number" min="0" max="100000"
                   value={form.max_uses}
@@ -226,7 +226,7 @@ export default function SellerPromoCodesPage() {
                 />
               </div>
               <div>
-                <label className="block text-xs font-medium text-gray-700 mb-1">1인당 한도</label>
+                <label className="block text-xs font-medium text-gray-700 mb-1">한 사람이 몇 번까지</label>
                 <input
                   type="number" min="1" max="100"
                   value={form.per_user_limit}
@@ -236,7 +236,7 @@ export default function SellerPromoCodesPage() {
               </div>
             </div>
             <div>
-              <label className="block text-xs font-medium text-gray-700 mb-1">만료일 (선택)</label>
+              <label className="block text-xs font-medium text-gray-700 mb-1">언제까지 (선택)</label>
               <DateInput
                 type="date"
                 value={form.expires_at}
@@ -256,7 +256,7 @@ export default function SellerPromoCodesPage() {
             <div className="flex gap-2">
               <button onClick={() => setShowCreate(false)} className="flex-1 py-2.5 bg-gray-100 text-gray-700 rounded-lg text-sm font-bold">취소</button>
               <button onClick={createCode} disabled={submitting} className="ur-btn ur-btn-md ur-btn-primary flex-1">
-                {submitting ? '발급 중…' : '발급'}
+                {submitting ? '만드는 중' : '만들기'}
               </button>
             </div>
           </div>
@@ -268,8 +268,7 @@ export default function SellerPromoCodesPage() {
         ) : codes.length === 0 ? (
           <div className="bg-white rounded-[var(--dash-radius,16px)] p-8 border border-gray-200 text-center">
             <Tag className="w-12 h-12 text-gray-300 mx-auto mb-3" />
-            <p className="text-sm font-bold text-gray-900">발급한 코드 없음</p>
-            <p className="text-xs text-gray-500 mt-1">위 버튼으로 첫 코드를 만들어보세요</p>
+            <p className="text-sm font-bold text-gray-900">아직 만든 코드가 없어요</p>
           </div>
         ) : (
           <div className="space-y-2">
@@ -281,7 +280,7 @@ export default function SellerPromoCodesPage() {
                       <code className={`font-mono text-base font-extrabold ${c.is_active ? 'text-brand-text' : 'text-gray-400'}`}>{c.code}</code>
                       <span className="px-1.5 py-0.5 bg-brand-tint text-brand-text rounded text-[10px] font-bold">{c.discount_pct}%</span>
                       <span className="text-[10px] text-gray-500">{AUDIENCE_LABEL[c.audience] || c.audience}</span>
-                      {!c.is_active && <span className="text-[10px] text-gray-400">비활성</span>}
+                      {!c.is_active && <span className="text-[10px] text-gray-400">사용 안 함</span>}
                     </div>
                     {c.description && <p className="text-xs text-gray-600 mt-0.5">{c.description}</p>}
                     <div className="flex items-center gap-3 mt-1.5 text-[11px] text-gray-500">
@@ -301,12 +300,11 @@ export default function SellerPromoCodesPage() {
                       <button
                         onClick={() => pushToFollowers(c)}
                         className="p-1.5 hover:bg-brand-tint rounded"
-                        aria-label="단골에게 push"
-                        title="단골 전원에게 알림 발송 (10분 5회 제한)"
+                        aria-label="단골에게 알림"
                       >
                         <Megaphone className="w-3.5 h-3.5 text-brand-text" />
                       </button>
-                      <button onClick={() => deleteCode(c.id, c.code)} className="p-1.5 hover:bg-gray-100 rounded" aria-label="비활성화">
+                      <button onClick={() => deleteCode(c.id, c.code)} className="p-1.5 hover:bg-gray-100 rounded" aria-label="그만 쓰기">
                         <Trash2 className="w-3.5 h-3.5 text-tone-bad" />
                       </button>
                     </div>
@@ -317,15 +315,6 @@ export default function SellerPromoCodesPage() {
           </div>
         )}
 
-        <div className="bg-white border border-rule rounded-[var(--dash-radius,16px)] p-4 text-xs text-tone-warn">
-          <p className="font-bold mb-1">단골 코드 활용 팁</p>
-          <ul className="list-disc pl-4 space-y-0.5">
-            <li>"단골만 (followers_only)" 옵션 → 단골 등록 사용자만 적용</li>
-            <li>"단골에게 알림 발송" 페이지에서 코드 함께 공유 → 단골 보상</li>
-            <li>1인당 1회 + 만료일 설정 → 스팸 방지</li>
-            <li>비활성화한 코드는 신규 사용 X, 기존 사용 기록은 유지</li>
-          </ul>
-        </div>
       </div>
     </SellerLayout>
   )

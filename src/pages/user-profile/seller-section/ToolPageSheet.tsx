@@ -56,9 +56,25 @@ const TAB_TITLES = [
   { path: '/seller/stays/bookings', label: '숙소 예약' },
   { path: '/seller/products', label: '상품' },
   { path: '/seller/coupons', label: '쿠폰' },
-  { path: '/seller/promo-codes', label: '프로모 코드' },
+  { path: '/seller/promo-codes', label: '할인 코드' },
   { path: '/seller/experience-campaigns', label: '체험단' },
   { path: '/seller/review-verifications', label: '후기 인증' },
+  // 2026-12-23 세 역할 화면 전수 점검 — 머리가 '판매 도구'·'상품' 이라 지금 무엇을 하는 화면인지 알 수 없던 곳들.
+  { path: '/seller/products/new', label: '상품 등록' },
+  { path: '/seller/products/quick', label: '빠른 공구' },
+  { path: '/seller/bundles', label: '묶음 상품' },
+  { path: '/seller/inventory', label: '재고' },
+  { path: '/seller/notify-followers', label: '단골에게 알림' },
+  { path: '/seller/prospects', label: '매장 영입' },
+  { path: '/seller/ledger', label: '돈 들어온 기록' },
+  { path: '/seller/2fa', label: '2단계 인증' },
+  { path: '/seller/profile', label: '로그인과 보안' },
+]
+
+/** 번호가 들어간 화면 — 접두로는 목록 이름이 나온다. */
+const NUMBERED_TITLES: Array<[RegExp, string]> = [
+  [/^\/seller\/products\/\d+\/edit$/, '상품 수정'],
+  [/^\/seller\/products\/\d+\/booking-slots$/, '예약 시간'],
 ]
 
 /**
@@ -70,6 +86,8 @@ export function titleForPath(items: { path: string; label: string }[], path: str
   const base = path.split(/[?#]/)[0]
   const exact = items.find((it) => it.path === base)
   if (exact) return exact.label
+  const numbered = NUMBERED_TITLES.find(([re]) => re.test(base))
+  if (numbered) return numbered[1]
   // 🏠 2026-12-21 — 대시보드 홈(`/seller`)은 접두로 쓰지 않는다. 쓰면 색인에 없는 **모든** 셀러 화면
   //   (숙소·숙소 예약·상품…)의 머리가 '대시보드' 가 됐다(미리보기 실측 — 대시보드는 2026-10-12 에 없어졌다).
   const prefix = items

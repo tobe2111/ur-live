@@ -7,8 +7,6 @@ interface SellerLayoutProps {
   /** 화면 이름. 시트 머리가 이름을 말하므로 이 컴포넌트는 그리지 않는다 — 호출부 호환으로 남는다. */
   title: string
   children: React.ReactNode
-  /** @deprecated 2026-10-12 — 단독 틀(머리줄)과 함께 사라졌다. 시트 안에서는 원래부터 안 그려졌다. */
-  headerRight?: React.ReactNode
   /** @deprecated 2026-10-12 — 하단 탭·사이드바 배지가 사라졌다. 호출부 호환으로만 남는다. */
   pendingOrders?: number
   /**

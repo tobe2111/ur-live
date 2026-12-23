@@ -6,24 +6,11 @@ import { useApiQuery } from '@/hooks/queries/useApiQuery'
 import { prepareImageForUpload, UploadTooLargeError, uploadTooLargeMessage } from '@/lib/prepare-upload'
 import { Button } from '@/components/ui/button'
 import SellerLayout from '@/components/SellerLayout'
+import Fold from './owner-kit/Fold'
 import { DashboardPageHeader, DashboardLoading } from '@/components/dashboard'
 import { KakaoLinkButton } from '@/components/auth/KakaoLinkButton'
 import { SellerPinSetup } from '@/components/auth/SellerPinPrompt'
-import {
-  Save,
-  User,
-  Image as ImageIcon,
-  MessageSquare,
-  Instagram,
-  Youtube,
-  Facebook,
-  Twitter,
-  Globe,
-  CheckCircle2,
-  AlertCircle,
-  ExternalLink,
-  Truck, MessageCircle, Lock
-} from 'lucide-react'
+import { User, CheckCircle2, AlertCircle, MessageCircle, Lock } from 'lucide-react'
 
 // 🛡️ 2026-05-02: TD-018 분할 — types 를 ./seller-profile-edit/types 로 추출.
 import type { SellerProfile } from './seller-profile-edit/types'
@@ -290,7 +277,7 @@ export default function SellerProfileEditPage() {
 
   if (loading) {
     return (
-      <SellerLayout title={t('seller.profileEdit')}>
+      <SellerLayout title="로그인과 보안">
         <div className="mx-auto max-w-5xl">
           <DashboardLoading text={t('seller.profileLoading')} />
         </div>
@@ -299,12 +286,11 @@ export default function SellerProfileEditPage() {
   }
 
   return (
-    <SellerLayout title={t('seller.profileEdit')}>
+    <SellerLayout title="로그인과 보안">
       <div className="mx-auto max-w-5xl space-y-6">
         {/* 🛡️ 2026-04-22 배치 129: 디자인 시스템 적용 */}
         <DashboardPageHeader
-          title={t('seller.profileEdit')}
-          subtitle={t('seller.profileEditSubtitle', { defaultValue: '카카오 연동 · 보안 PIN · 배송 설정' })}
+          title="로그인과 보안"
           icon={<User className="h-5 w-5" />}
         />
 
@@ -334,8 +320,8 @@ export default function SellerProfileEditPage() {
                 <MessageCircle className="h-5 w-5" />
               </div>
               <div>
-                <h2 className="text-[17px] font-semibold text-[#1d1d1f]">카카오 계정 연동</h2>
-                <p className="text-[13px] text-[#6e6e73]">카카오 로그인으로도 셀러 계정 접근 가능</p>
+                <h2 className="text-[17px] font-semibold text-[#1d1d1f]">카카오 로그인</h2>
+                <p className="text-[13px] text-[#6e6e73]">카카오로도 로그인할 수 있어요</p>
               </div>
             </div>
             <KakaoLinkButton role="seller" />
@@ -348,70 +334,31 @@ export default function SellerProfileEditPage() {
                 <Lock className="h-5 w-5" />
               </div>
               <div>
-                <h2 className="text-[17px] font-semibold text-[#1d1d1f]">보안 PIN</h2>
-                <p className="text-[13px] text-[#6e6e73]">정산 요청, 계좌 변경 등 민감 액션 추가 인증</p>
+                <h2 className="text-[17px] font-semibold text-[#1d1d1f]">비밀 숫자(PIN)</h2>
+                <p className="text-[13px] text-[#6e6e73]">계좌를 바꾸거나 정산을 요청할 때 한 번 더 확인해요</p>
               </div>
             </div>
             <SellerPinSetup linkedToKakao={false} />
           </div>
 
-          {/* 🚚 2026-06-18 배송 설정 — 내 유어샵 배송비 (주문 시 서버가 이 값으로 재계산) */}
-          <div className="apple-card p-6">
-            <div className="flex items-center gap-3 mb-4">
-              <div className="w-10 h-10 bg-[#9ca3af]/10 rounded-full flex items-center justify-center">
-                <Truck className="h-5 w-5 text-[#9ca3af]" />
-              </div>
-              <div>
-                <h2 className="text-[17px] font-semibold text-[#1d1d1f]">{t('seller.shippingSettings', { defaultValue: '배송 설정' })}</h2>
-                <p className="text-[13px] text-[#6e6e73]">{t('seller.shippingSettingsDesc', { defaultValue: '내 유어샵 상품의 기본 배송비와 무료배송 기준을 설정하세요' })}</p>
-              </div>
-            </div>
-
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <div>
-                <label className="block text-[13px] font-medium text-[#1d1d1f] mb-2">
-                  {t('seller.baseShippingFee', { defaultValue: '기본 배송비 (원)' })}
+          {/* 🚚 배송비 — 택배로 보내는 상품이 있는 가게만 쓴다. 이용권만 파는 사장님에겐 무슨 칸인지 알 수 없어 접어 둔다(2026-12-23). */}
+          <Fold title={t('seller.shippingSettings', { defaultValue: '배송비' })} hint={shippingData.base_shipping_fee ? `${shippingData.base_shipping_fee}원` : '택배 상품만'} className="apple-card px-6 py-2" testId="shipping-fold">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+              {([['base_shipping_fee', t('seller.baseShippingFee', { defaultValue: '배송비 (원)' }), '3000', '비워 두면 무료예요'],
+                ['free_shipping_threshold', t('seller.freeShippingThreshold', { defaultValue: '이 금액부터 무료 (원)' }), '50000', '비워 두면 쓰지 않아요']] as const).map(([key, label, example, hint]) => (
+                <label key={key} className="block">
+                  <span className="text-[13px] font-medium text-gray-900">{label}</span>
+                  <input type="text" inputMode="numeric" value={shippingData[key]} placeholder={example}
+                    onChange={(e) => setShippingData({ ...shippingData, [key]: e.target.value.replace(/[^\d]/g, '') })}
+                    className="mt-2 w-full rounded-lg border border-gray-200 bg-white px-4 py-3 text-[15px] text-gray-900 placeholder:text-gray-400 focus:border-brand focus:outline-none" />
+                  <span className="mt-1 block text-[12px] text-gray-500">{hint}</span>
                 </label>
-                <input
-                  type="text"
-                  inputMode="numeric"
-                  value={shippingData.base_shipping_fee}
-                  onChange={(e) => setShippingData({ ...shippingData, base_shipping_fee: e.target.value.replace(/[^\d]/g, '') })}
-                  placeholder="3000"
-                  className="w-full px-4 py-3 bg-white border border-[#e5e5ea] rounded-lg text-[15px] text-[#1d1d1f] placeholder-[#6e6e73]/50 focus:outline-none focus:ring-2 focus:ring-brand focus:border-transparent"
-                />
-                <p className="mt-2 text-[11px] text-[#6e6e73]">{t('seller.baseShippingFeeHint', { defaultValue: '비워두면 무료배송(0원)' })}</p>
-              </div>
-              <div>
-                <label className="block text-[13px] font-medium text-[#1d1d1f] mb-2">
-                  {t('seller.freeShippingThreshold', { defaultValue: '무료배송 기준액 (원)' })}
-                </label>
-                <input
-                  type="text"
-                  inputMode="numeric"
-                  value={shippingData.free_shipping_threshold}
-                  onChange={(e) => setShippingData({ ...shippingData, free_shipping_threshold: e.target.value.replace(/[^\d]/g, '') })}
-                  placeholder="50000"
-                  className="w-full px-4 py-3 bg-white border border-[#e5e5ea] rounded-lg text-[15px] text-[#1d1d1f] placeholder-[#6e6e73]/50 focus:outline-none focus:ring-2 focus:ring-brand focus:border-transparent"
-                />
-                <p className="mt-2 text-[11px] text-[#6e6e73]">{t('seller.freeShippingThresholdHint', { defaultValue: '이 금액 이상 주문 시 무료배송. 비우면 미적용' })}</p>
-              </div>
+              ))}
             </div>
-
-            <div className="mt-3 p-3 bg-white border border-rule rounded-lg flex gap-2 text-[11px] text-gray-700">
-              <AlertCircle className="h-4 w-4 flex-shrink-0" />
-              <p>{t('seller.shippingServerNote', { defaultValue: '교환권(딜 결제)은 배송비가 부과되지 않으며, 실제 결제 배송비는 주문 시 서버에서 이 설정으로 계산됩니다.' })}</p>
-            </div>
-
-            <button
-              onClick={handleSaveShipping}
-              disabled={saving}
-              className="mt-4 w-full py-3 px-6 bg-[#9ca3af] text-white rounded-xl hover:bg-[#e6850e] transition-colors text-[14px] font-medium flex items-center justify-center gap-2 disabled:opacity-50"
-            >
-              <Save className="h-4 w-4" />
-              {t('seller.saveShipping', { defaultValue: '배송 설정 저장' })}
+            <button type="button" onClick={handleSaveShipping} disabled={saving} className="ur-btn ur-btn-md ur-btn-block ur-btn-primary mt-5">
+              {t('seller.saveShipping', { defaultValue: '저장' })}
             </button>
-          </div>
+          </Fold>
 
           {/* 🏪 2026-09-16: 하단 [저장] 쌍 제거. 업체 칸이 `/seller/store` 로 옮겨간 뒤 이 버튼이 부를
               대상은 **화면에 없는 폼**(기본 탭이 'business')뿐이었다 — 보이지 않는 값을 저장하는

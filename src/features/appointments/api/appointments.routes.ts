@@ -54,7 +54,7 @@ appointmentsRoutes.post('/seller/products/:id/booking-slots', requireSeller(), a
   if (!Number.isFinite(productId)) return c.json({ success: false, error: 'Invalid id' }, 400)
   const body = await c.req.json<{ slots: Array<{ day_of_week: number; start_time: string; end_time: string; capacity?: number }> }>().catch(() => ({ slots: [] }))
   if (!Array.isArray(body.slots) || body.slots.length === 0) {
-    return c.json({ success: false, error: '슬롯을 1개 이상 입력하세요.' }, 400)
+    return c.json({ success: false, error: '시간을 하나 이상 골라 주세요.' }, 400)
   }
   const { DB } = c.env
 
@@ -65,18 +65,20 @@ appointmentsRoutes.post('/seller/products/:id/booking-slots', requireSeller(), a
   }
 
   // 유효성 검증 + INSERT
+  //   🔁 2026-12-23 같은 요일·시작·끝은 한 번만 — 두 번 누르면 손님 화면에 같은 시간이 두 개 떴다.
   let inserted = 0
-  for (const s of body.slots) {
+  for (const s of body.slots.slice(0, 500)) {
     if (!Number.isInteger(s.day_of_week) || s.day_of_week < 0 || s.day_of_week > 6) continue
     if (!/^\d{2}:\d{2}$/.test(s.start_time) || !/^\d{2}:\d{2}$/.test(s.end_time)) continue
     if (s.start_time >= s.end_time) continue
     const capacity = Math.max(1, Math.min(100, s.capacity || 1))
     try {
-      await DB.prepare(
+      const r = await DB.prepare(
         `INSERT INTO product_booking_slots (product_id, seller_id, day_of_week, start_time, end_time, capacity, is_active)
-         VALUES (?, ?, ?, ?, ?, ?, 1)`,
+         SELECT ?1, ?2, ?3, ?4, ?5, ?6, 1
+          WHERE NOT EXISTS (SELECT 1 FROM product_booking_slots WHERE product_id = ?1 AND day_of_week = ?3 AND start_time = ?4 AND end_time = ?5)`,
       ).bind(productId, user.id, s.day_of_week, s.start_time, s.end_time, capacity).run()
-      inserted++
+      if (r.meta?.changes) inserted++
     } catch { /* skip duplicate or constraint */ }
   }
 

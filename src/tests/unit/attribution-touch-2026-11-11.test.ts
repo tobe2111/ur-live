@@ -127,8 +127,8 @@ describe('D. 주문마다 한 줄', () => {
     await recordOrderTouch(D1, { orderRef: 'D', userId: 4, ref: '888', viaRaw: 'urshorts:abcdefghijk' })
     expect(await loadMyLinkTouch(D1, '777')).toEqual({ days: 30, total: 3, urshorts: 1, content: 1, direct: 1 })
     expect(read('src/features/affiliate/api/affiliate.routes.ts')).toContain("loadMyLinkTouch(c.env.DB, String(user.id), 30)")
-    expect(read('src/pages/AffiliatePage.tsx')).toContain('<MyLinkSales />')
-    expect(read('src/pages/affiliate/MyLinkSales.tsx')).toContain('if (!data || data.total <= 0) return null')
+    expect(read('src/pages/InfluencerSettlementPage.tsx')).toContain('<MyLinkSales />')
+    expect(read('src/pages/influencer-settlement/MyLinkSales.tsx')).toContain('if (!data || data.total <= 0) return null')
   })
   it('결제 세 곳(딜 · 카드 · 장바구니)이 모두 적는다', () => {
     const gb = read('src/features/group-buy/api/group-buy.routes.ts')

@@ -43,11 +43,11 @@ export default function MyMallAddress() {
     // 심사 중이면 신청 폼을 다시 보여 주지 않는다 — 중복 신청은 서버가 막지만 화면이 먼저 말해야 한다.
     if (info.pending) {
       return (
-        <div className="mb-4 rounded-[14px] bg-[#EEF4FF] border border-[#CBDAF5] px-4 py-[15px]">
-          <p className="text-[13.5px] font-extrabold text-[#2B5099] tracking-[-0.03em]">가게 개설 심사 중이에요</p>
-          <p className="mt-1 text-[12.5px] text-[#2B5099] leading-relaxed">
+        <div className="mb-4 rounded-[14px] bg-white border border-rule px-4 py-[15px]">
+          <p className="text-[13.5px] font-extrabold text-gray-700 tracking-[-0.03em]">가게 개설 심사 중이에요</p>
+          <p className="mt-1 text-[12.5px] text-gray-700 leading-relaxed">
             신청하신 주소 <strong>urdeal.kr/{info.pending.slug}</strong> · 이름 {info.pending.name}
-            <br />승인되면 이 자리에 내 가게 주소가 나타납니다.
+            <br />승인되면 이 자리에 내 가게 주소가 나와요.
           </p>
         </div>
       )
@@ -63,49 +63,49 @@ export default function MyMallAddress() {
       }
     }
     return (
-      <div className="mb-4 rounded-[14px] bg-[#FFF7E8] border border-[#F0DCB4] px-4 py-[15px]">
-        <p className="text-[13.5px] font-extrabold text-[#8A6320] tracking-[-0.03em]">아직 내 가게가 연결되지 않았어요</p>
-        <p className="mt-1 text-[12.5px] text-[#8A6320] leading-relaxed">
-          지금 등록하면 상품이 <strong>유어딜 본점</strong>에 올라가고 내 가게 페이지엔 안 보입니다.
+      <div className="mb-4 rounded-[14px] bg-white border border-rule px-4 py-[15px]">
+        <p className="text-[13.5px] font-extrabold text-gray-700 tracking-[-0.03em]">아직 내 가게가 연결되지 않았어요</p>
+        <p className="mt-1 text-[12.5px] text-gray-700 leading-relaxed">
+          지금 등록하면 상품이 <strong>유어딜 본점</strong>에 올라가고 내 가게 페이지엔 안 보여요.
         </p>
         {!form.open ? (
           <button
             type="button"
             onClick={() => setForm((f) => ({ ...f, open: true }))}
-            className="mt-2.5 rounded-lg bg-[#8A6320] px-3.5 py-2 text-[12.5px] font-bold text-white"
+            className="mt-2.5 rounded-lg bg-brand px-3.5 py-2 text-[12.5px] font-bold text-white"
           >
             내 가게 열기 신청
           </button>
         ) : (
           <div className="mt-3 space-y-2">
             <label className="block">
-              <span className="text-[11.5px] font-bold text-[#8A6320]">가게 주소 (urdeal.kr/○○○)</span>
+              <span className="text-[11.5px] font-bold text-gray-700">가게 주소 (urdeal.kr/○○○)</span>
               <input
                 value={form.slug}
                 onChange={(e) => setForm((f) => ({ ...f, slug: e.target.value }))}
                 placeholder="bangbae-mart"
-                className="mt-1 w-full rounded-lg border border-[#E3D3B4] bg-white px-3 py-2 text-[13.5px] text-gray-900"
+                className="mt-1 w-full rounded-lg border border-gray-200 bg-white px-3 py-2 text-[13.5px] text-gray-900"
               />
             </label>
             <label className="block">
-              <span className="text-[11.5px] font-bold text-[#8A6320]">가게 이름</span>
+              <span className="text-[11.5px] font-bold text-gray-700">가게 이름</span>
               <input
                 value={form.name}
                 onChange={(e) => setForm((f) => ({ ...f, name: e.target.value }))}
                 placeholder="방배마트"
-                className="mt-1 w-full rounded-lg border border-[#E3D3B4] bg-white px-3 py-2 text-[13.5px] text-gray-900"
+                className="mt-1 w-full rounded-lg border border-gray-200 bg-white px-3 py-2 text-[13.5px] text-gray-900"
               />
             </label>
-            {form.err && <p className="text-[12px] font-semibold text-[#B3352B]">{form.err}</p>}
+            {form.err && <p className="text-[12px] font-semibold text-tone-bad">{form.err}</p>}
             <button
               type="button"
               disabled={form.busy || !form.slug.trim() || !form.name.trim()}
               onClick={submit}
-              className="w-full rounded-lg bg-[#8A6320] py-2.5 text-[13px] font-bold text-white disabled:opacity-50"
+              className="w-full rounded-lg bg-brand py-2.5 text-[13px] font-bold text-white disabled:opacity-50"
             >
               {form.busy ? '신청 중…' : '신청하기'}
             </button>
-            <p className="text-[11.5px] text-[#8A6320] leading-relaxed">
+            <p className="text-[11.5px] text-gray-700 leading-relaxed">
               주소는 한 번 정하면 바꾸기 어려워요. 영문 소문자·숫자·하이픈 3~30자.
             </p>
           </div>

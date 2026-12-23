@@ -85,8 +85,8 @@ export function SellerPinPrompt({ onVerified, onCancel, role = 'seller' }: Props
           </button>
         </div>
         <p className="text-xs text-gray-500 leading-relaxed">
-          민감 액션 수행 시 추가 확인이 필요해요.<br />
-          PIN 입력 후 15분간 재확인 없이 진행 가능합니다.
+          계좌와 정산을 지키려고 한 번 더 확인해요.<br />
+          숫자를 넣으면 15분 동안은 다시 묻지 않아요.
         </p>
         <input
           type="password"

@@ -66,8 +66,10 @@ describe('그 밖의 길 — 추천어·유어샵 담기 화면·관리자 목�
   })
   it('유어샵 담기 화면에 \'상품\'(택배·쇼핑) 탭이 없다 — 담아도 서버가 거절하는 것을 보여 주지 않는다', () => {
     const s = src('src/pages/curator-page/LinkshopPinPicker.tsx')
-    expect(s).toMatch(/const initialTab = 'voucher' as PickerTab/)
-    expect(s).not.toMatch(/\['shop', '상품'\]/)
+    // 2026-12-23: 탭 자체를 걷었다 — 불러오는 목록이 이용권·교환권 둘뿐인지로 본다.
+    expect(s).toContain("api.get('/api/products?deal_only=1&sort=popular&limit=100')")
+    expect(s.match(/api\.get\(/g)?.length).toBe(2)
+    expect(s).not.toContain("'shop'")
   })
   it('오픈 예정·선착순 목록도 택배 제외', () => {
     expect(src('src/features/group-buy/api/prelaunch.routes.ts')).toMatch(/AND \$\{notShippingProductSql\('p'\)\}/)

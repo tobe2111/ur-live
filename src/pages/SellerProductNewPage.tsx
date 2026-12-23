@@ -12,7 +12,6 @@ import {
   Loader2,
   Box,
   FileText,
-  Play,
   Image as ImageIcon,
   Tag,
   X,
@@ -28,6 +27,8 @@ import MealVoucherFields from './seller-product-new/MealVoucherFields'
 import LivePriceSection from './seller-product-new/LivePriceSection'
 import FormSection from './seller-product-new/FormSection'
 import BulkUploadTools from './seller-product-new/BulkUploadTools'
+import Fold from './owner-kit/Fold'
+import { LIVE_COMMERCE_SUSPENDED } from '@/shared/feature-flags'
 import ProductPreviewRail from './seller-product-new/ProductPreviewRail'
 import { Select } from '@/components/ui/select'
 
@@ -169,8 +170,6 @@ export default function SellerProductNewPage() {
           icon={<Package className="h-5 w-5" />}
         />
 
-        <BulkUploadTools />
-
         {error && (
           <div className="flex items-start gap-3 rounded-xl border border-rule bg-white p-4">
             <Package className="mt-0.5 h-5 w-5 shrink-0 text-tone-bad" />
@@ -294,11 +293,13 @@ export default function SellerProductNewPage() {
                   )}
                 </div>
 
-                <LivePriceSection
-                  formData={formData}
-                  onChange={handleChange}
-                  onToggle={enabled => setFormData(p => ({ ...p, live_price_enabled: enabled }))}
-                />
+                {!LIVE_COMMERCE_SUSPENDED && (
+                  <LivePriceSection
+                    formData={formData}
+                    onChange={handleChange}
+                    onToggle={enabled => setFormData(p => ({ ...p, live_price_enabled: enabled }))}
+                  />
+                )}
               </FormSection>
 
               {/* 상품 유형 (실물/디지털) */}
@@ -361,22 +362,6 @@ export default function SellerProductNewPage() {
                   <MealVoucherFields onChange={handleChange} />
                 )}
 
-                {/* 노출 방식 안내 */}
-                <div className="rounded-lg border-2 border-brand bg-brand-tint p-4">
-                  <div className="flex items-start gap-3">
-                    <Play className="mt-1 h-5 w-5 text-tone-bad" />
-                    <div className="flex-1">
-                      <div className="flex flex-wrap items-center gap-2">
-                        <span className="font-semibold text-gray-900">{t('seller.liveOnlyProduct')}</span>
-                        <span className="rounded bg-gray-900 px-2 py-0.5 text-xs text-white">{t('seller.sellerOnly')}</span>
-                      </div>
-                      <p className="mt-1 text-sm text-gray-600">{t('seller.liveOnlyProductNote')}</p>
-                      <p className="mt-2 text-xs text-gray-500">{t('seller.featuredOnlyAdmin')}</p>
-                    </div>
-                  </div>
-                  <input type="hidden" name="product_type" value="live" />
-                </div>
-
               </FormSection>
 
               {/* 옵션 */}
@@ -415,6 +400,8 @@ export default function SellerProductNewPage() {
                   )}
                 </Button>
               </div>
+
+              <Fold title="엑셀로 한 번에 올리기" className="rounded-xl bg-white px-4" testId="bulk-fold"><BulkUploadTools /></Fold>
 
               {/* 유의사항 */}
               <div className="flex items-start gap-2 rounded-xl border border-gray-200 bg-white p-4 text-sm text-gray-600">

@@ -12,8 +12,9 @@
  */
 
 import { lazy, Suspense, useEffect, useState } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { useNavigate } from 'react-router-dom'
 import { useTranslation } from '@/lib/i18n-lite'
+import SubPageHeader, { SUB_PAGE_CLS } from '@/components/ui/sub-page-header'
 import BrandLoader from '@/components/brand/BrandLoader'
 import { curatorApi, type CuratorPageResponse, type CuratorPin } from '@/features/curator/api/curator-api'
 import { fetchCuratorPage, getCuratorCache } from '@/features/curator/curator-page-cache'
@@ -84,22 +85,19 @@ export default function UShopManagePage() {
     setData(prev => prev ? { ...prev, pins: next } : prev)
 
   return (
-    <div className="min-h-[100dvh] bg-warm text-gray-900 dark:text-white pb-16">
-      {/* 상단 — 뒤로는 내 유어샵. 주소는 바뀔 수 있으니 항상 현재 handle 로 간다. */}
-      <div className="flex items-center gap-2 px-4 py-4 border-b border-rule">
-        <Link to={`/u/${curator.handle}`} aria-label={t('common.back', { defaultValue: '뒤로' })} className="text-[16px] leading-none text-gray-500 dark:text-gray-400 active:opacity-60">‹</Link>
-        <h1 className="text-[15px] font-medium tracking-[-0.028em]">{t('ushop.manageTitle', { defaultValue: '유어샵 관리' })}</h1>
-      </div>
+    <div className={SUB_PAGE_CLS}>
+      {/* 뒤로는 내 유어샵. 주소는 바뀔 수 있으니 항상 현재 handle 로 간다. */}
+      <SubPageHeader title={t('ushop.manageTitle', { defaultValue: '유어샵 관리' })} onBack={() => navigate(`/u/${curator.handle}`)} />
 
-      <div className="px-4">
+      <div className="ur-content-narrow mx-auto pb-16">
         {/* 🧭 2026-10-13 (대표 *"유어샵에 관리페이지 들어가면 플로우가 복잡하게 되어있네"*):
             종전엔 같은 일이 두 줄씩이었다 — '순서 바꾸기'·'담은 이용권 관리'가 **같은 모드**를 열었고,
             수익 화면은 위 카드('콘솔 ›')와 아래 '대시보드' 줄로 **두 번** 링크됐고, 그 '대시보드'는
             '내 가게' 제목 밑에 있어 가게 관리처럼 읽혔다. 프로필 줄은 마이로 **화면을 통째로 이동**했다.
             ⇒ 세 묶음(내 유어샵 · 수익과 정산 · 내 가게), 줄마다 할 일 하나, 마이와 같은 목록 문법. */}
-        <div className="mt-8"><SectionTitle>{t('ushop.manageMyShop', { defaultValue: '내 유어샵' })}</SectionTitle></div>
+        <div className="mt-5"><SectionTitle>{t('ushop.manageMyShop', { defaultValue: '내 유어샵' })}</SectionTitle></div>
         {reorder ? (
-          <div className="mt-3">
+          <div className="mt-3 px-4">
             <div className="flex items-center justify-between mb-2">
               <span className="text-[15px] font-medium">{t('ushop.manageReorderTitle', { defaultValue: '담은 이용권 정리' })}</span>
               <button onClick={() => setReorder(false)} className="px-4 h-9 rounded-full bg-brand text-white text-[13px] font-medium active:opacity-80">
@@ -124,10 +122,10 @@ export default function UShopManagePage() {
           </ListPlate>
         )}
 
-        {/* 💰 돈은 한 묶음, 화면도 하나(매장 소개 정산). 담기만 해도 쌓이던 적립은 2026-08-22 에 끝났다. */}
+        {/* 💰 돈은 한 묶음, 화면도 하나(소개비). 담기만 해도 쌓이던 적립은 2026-08-22 에 끝났다. */}
         <div className="mt-8"><SectionTitle>{t('ushop.manageMoney', { defaultValue: '수익과 정산' })}</SectionTitle></div>
-        {/* 최근 30일 판이 **매장 소개 정산**의 입구다(2026-12-22) — 같은 화면으로 가는 줄을 따로 두지 않는다. */}
-        <div className="mt-3"><OwnerSummaryCard /></div>
+        {/* 최근 30일 판이 **소개비** 화면의 입구다(2026-12-22) — 같은 화면으로 가는 줄을 따로 두지 않는다. */}
+        <div className="mt-3 px-4"><OwnerSummaryCard /></div>
         <ListPlate className="mt-3">
           <ListRow icon={rowIco(TicketStubIcon)} label={t('ushop.manageFindStores', { defaultValue: '소개할 매장 찾기' })} to="/influencer/discover" />
         </ListPlate>
@@ -136,13 +134,13 @@ export default function UShopManagePage() {
             그 자리에 **에이전시**(여러 매장을 맡아 운영하는 대행사) 입구. 계정은 이메일로 따로 만든다(카카오 아님). */}
         <div className="mt-8"><SectionTitle>{t('ushop.manageAgency', { defaultValue: '에이전시' })}</SectionTitle></div>
         <ListPlate className="mt-3">
-          <ListRow icon={rowIco(PeopleIcon)} label={t('ushop.manageAgencyJoin', { defaultValue: '에이전시 등록' })} hint={t('ushop.manageAgencyJoinHint', { defaultValue: '매장 대신 운영' })} to="/agency/signup" />
-          <ListRow icon={rowIco(PeopleIcon)} label={t('ushop.manageAgencyLogin', { defaultValue: '에이전시 로그인' })} to="/agency/login" />
+          {/* 2026-12-23 '등록'·'로그인' 두 줄 → 한 줄. 등록 화면에 '이미 계정이 있어요 · 로그인' 이 있다. */}
+          <ListRow icon={rowIco(PeopleIcon)} label={t('ushop.manageAgencyJoin', { defaultValue: '에이전시로 일하기' })} hint={t('ushop.manageAgencyJoinHint', { defaultValue: '매장 대신 운영' })} to="/agency/signup" />
         </ListPlate>
         <div className="mt-8"><SectionTitle>{t('ushop.manageMyStore', { defaultValue: '내 가게' })}</SectionTitle></div>
-        <div className="mt-3"><Suspense fallback={null}><SellOwnProductsCTA /></Suspense></div>
+        <div className="mt-3 px-4"><Suspense fallback={null}><SellOwnProductsCTA /></Suspense></div>
 
-        <p className="pt-8 text-[12px] text-gray-400 dark:text-gray-500 leading-[1.7]">
+        <p className="px-4 pt-8 text-[12px] text-gray-400 dark:text-gray-500 leading-[1.7]">
           {t('ushop.manageFootDeal', { defaultValue: '소개비는 협업을 맺은 매장의 이용권에만 붙어요.' })}
         </p>
       </div>

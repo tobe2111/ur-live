@@ -32,7 +32,6 @@ const read = (p: string) => readFileSync(p, 'utf8')
 const code = (p: string) => stripComments(read(p))
 
 const CARD = 'src/components/dashboard/DashboardCard.tsx'
-const REFERRAL = 'src/pages/seller-settlements/ReferralEarningsCard.tsx'
 const STORE = 'src/pages/SellerStoreInfoPage.tsx'
 const SETTLE = 'src/pages/SellerSettlementsPage.tsx'
 const BIZREG = 'src/pages/seller-settlements/BizRegStatusBanner.tsx'
@@ -62,14 +61,6 @@ describe('② 전폭 주 버튼 — 자리별로 ur-btn-md(40px)', () => {
 })
 
 describe('③ 카드 머리 링크 — 카드는 박스, 문장은 히트영역', () => {
-  it('소개 콘솔 링크가 박스로 40px (DashboardCard 가 overflow-hidden 이라 tap-reach 불가)', () => {
-    expect(code(CARD), '전제가 바뀌었다 — DashboardCard 의 overflow-hidden 이 없어졌으면 재판단할 것')
-      .toContain('overflow-hidden')
-    const s = code(REFERRAL)
-    expect(s, '소개 콘솔 링크의 40px 보장이 사라졌다').toMatch(/to="\/u\/me\/earnings"[^>]*min-h-\[40px\]/)
-    expect(s, '잘리는 자리에 tap-reach 를 썼다').not.toContain('tap-reach')
-  })
-
   it('🔴 문장 속 사업자 정보 링크에는 tap-reach 를 걸지 않는다 — 걸어 봤고 안 닿았다', () => {
     // 2026-10-06 실측: 걸었더니 하네스가 `reachDead: 1` 로 잡았다(선언한 40px 가 실제로는 안 닿는다 —
     // inline 박스라 ::after 밴드의 중심이 다른 줄에 떨어진다). **선언만 남기면 감사가 이 자리를
@@ -168,12 +159,6 @@ describe('📏 잔여 칩·탭·아이콘 버튼 — 박스로 40px (측정: 12 
     const s = code(SETTLE)
     const n = (s.match(/flex min-h-\[40px\] items-center gap-1\.5 px-4 py-2/g) || []).length
     expect(n, `뷰모드 탭의 40px 보장이 ${n}곳만 남았다(둘이어야 한다)`).toBe(2)
-  })
-
-  it('정산 새로고침 아이콘 버튼이 40×40 이다 (36×36 였다)', () => {
-    const s = code(SETTLE)
-    expect(s, '새로고침 버튼이 h-9 w-9 로 환원됐다').toMatch(/flex h-10 w-10 items-center justify-center rounded-lg/)
-    expect(s, 'h-9 w-9 가 되돌아왔다').not.toMatch(/h-9 w-9 items-center justify-center rounded-lg text-gray-500/)
   })
 
   it('🔴 tap-reach 로 "통일" 하지 않았다 — 카드가 overflow-hidden 이라 히트영역이 죽는다', () => {

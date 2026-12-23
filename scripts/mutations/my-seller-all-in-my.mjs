@@ -278,10 +278,11 @@ export default [
     why: '카드가 표를 대신하는데 처리가 표에만 남으면, 폰 사용자는 예약을 보기만 하고 완료/노쇼를 못 한다.',
   },
   {
+    // 🔁 2026-12-23 재조준 — 표를 걷고 한 건 한 줄로 합쳤다. 막는 것은 그대로: 폰에 표가 돌아오는 것.
     name: '📱 원장 표가 폰에 그대로 돌아온다',
     file: LEDGER,
-    find: '<table className="hidden lg:table w-full text-[12px]">',
-    replace: '<table className="w-full text-xs">',
+    find: '<ul className="divide-y divide-rule">\n                  {data.entries',
+    replace: '<table className="w-full text-xs"></table><ul className="divide-y divide-rule">\n                  {data.entries',
     test: TEST,
     why: "실측 행 81px + '정산 기간'·'TX ID' 가 여러 줄로 감긴다. 표=PC / 카드=폰 은 이 레포가 이미 쓰는 방식이다.",
   },

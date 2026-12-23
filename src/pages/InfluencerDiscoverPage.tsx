@@ -178,8 +178,8 @@ export default function InfluencerDiscoverPage() {
                     </div>
                   ) : (
                     authed
-                      ? <button type="button" disabled={!!req} onClick={() => requestDeal(p)} className={`${wideBtn} mt-2 w-full bg-wash text-gray-900 disabled:text-gray-500 dark:text-white dark:disabled:text-gray-400`}>{req === 'done' ? '요청했어요' : req === 'busy' ? '보내는 중' : '소개비 요청'}</button>
-                      : <Link to={`/login?returnUrl=${encodeURIComponent('/influencer/discover')}`} className={`${wideBtn} mt-2 flex w-full items-center justify-center bg-wash text-gray-900 dark:text-white`}>로그인하고 소개비 요청</Link>
+                      ? <button type="button" disabled={!!req} onClick={() => requestDeal(p)} className={`${wideBtn} mt-2 w-full bg-brand-tint text-brand-text disabled:bg-wash disabled:text-gray-500 dark:disabled:text-gray-400`}>{req === 'done' ? '요청했어요' : req === 'busy' ? '보내는 중' : '소개비 요청'}</button>
+                      : <Link to={`/login?returnUrl=${encodeURIComponent('/influencer/discover')}`} className={`${wideBtn} mt-2 flex w-full items-center justify-center bg-brand-tint text-brand-text`}>로그인하고 소개비 요청</Link>
                   )}
                 </li>
               )

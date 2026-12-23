@@ -108,8 +108,8 @@ export default function AgencyPayoutSheet({ canManage, initial, onClose, onChang
             {canManage && (
               <button type="button" onClick={() => setTaxSheet(true)} data-testid="agency-taxid-open"
                 className="mt-3 flex h-12 w-full items-center justify-between rounded-xl bg-surface px-4 text-[15px] font-medium text-gray-900 dark:text-white shadow-lift">
-                <span>주민등록번호 (개인만)</span>
-                <span className="text-[13px] text-gray-500 dark:text-gray-400">{taxId ?? '3.3% 신고에 필요'}</span>
+                <span>주민등록번호</span>
+                <span className="text-[13px] text-gray-500 dark:text-gray-400">{taxId ?? '사업자가 아니면 필요해요'}</span>
               </button>
             )}
 

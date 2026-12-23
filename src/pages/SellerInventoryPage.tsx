@@ -299,13 +299,11 @@ export default function SellerInventoryPage() {
               onClick={() => viewProduct(p)}
               className="flex items-center gap-3 px-5 py-3 hover:bg-gray-50 cursor-pointer"
             >
-              {p.image_url ? (
-                <img src={p.image_url} alt="" className="w-10 h-10 rounded-lg object-cover" loading="lazy" />
-              ) : (
-                <div className="w-10 h-10 rounded-lg bg-gray-100 flex items-center justify-center">
-                  <Package className="w-5 h-5 text-gray-300" />
-                </div>
-              )}
+              {/* 사진이 없거나 열리지 않으면 뒤의 상자 그림이 보인다(깨진 그림 대신). */}
+              <div className="relative flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-gray-100">
+                <Package className="h-5 w-5 text-gray-300" />
+                {p.image_url && <img src={p.image_url} alt="" className="absolute inset-0 h-full w-full object-cover" loading="lazy" onError={(e) => { e.currentTarget.style.display = 'none' }} />}
+              </div>
               <div className="flex-1 min-w-0">
                 <p className="text-sm font-medium text-gray-900 truncate">{p.name}</p>
                 <p className="text-xs text-gray-400">

@@ -56,7 +56,7 @@ export default function SellerOperatingSummaryPage() {
       setRows(r.data.data || [])
     } catch (e: unknown) {
       const ax = e as { response?: { data?: { error?: string } } }
-      setError(ax.response?.data?.error || '요약을 불러오지 못했습니다')
+      setError(ax.response?.data?.error || '불러오지 못했어요')
     } finally { setLoading(false) }
   }, [])
   useEffect(() => { load() }, [load])
@@ -70,7 +70,7 @@ export default function SellerOperatingSummaryPage() {
       <SEO title="운영 매장 요약 - 유어딜" description="내가 운영하는 매장들의 매출과 주문을 한 화면에서 봅니다." url="/seller/operating" />
       <DashboardPageHeader
         title="운영 매장 요약"
-        subtitle="내가 운영을 맡은 매장들의 실적 — 매장과 정산을 정할 때 쓰는 근거"
+        subtitle="맡은 매장의 매출을 한눈에 봐요"
         actions={
           <button onClick={load} className="ur-btn ur-btn-sm ur-btn-secondary gap-1">
             <RefreshCw className="w-3.5 h-3.5" /> 새로고침
@@ -85,8 +85,8 @@ export default function SellerOperatingSummaryPage() {
         </div>
       ) : rows.length === 0 ? (
         <DashboardEmptyState
-          title="운영 중인 매장이 없습니다"
-          description="매장을 등록하거나, 사장님이 운영 권한을 주면 여기에 나타납니다."
+          title="아직 맡은 매장이 없어요"
+          description="사장님이 운영을 맡기면 여기에 나와요"
         />
       ) : (
         <div className="space-y-4">
@@ -95,11 +95,7 @@ export default function SellerOperatingSummaryPage() {
               <p className="text-[13px] font-bold text-gray-900">
                 관리 중인 매장 {formatNumber(brokered.length)}곳 · 운영 시작 이후 매출 합계 {formatWon(brokeredRevenue)}
               </p>
-              <p className="text-[12px] text-gray-600 mt-1.5 leading-relaxed">
-                이 숫자는 <strong>매장의 매출</strong>입니다. 유어딜은 운영자별 기여를 따로 계산하지 않습니다.
-                중개 보수는 유어딜이 지급하지 않고, 매장 몫에서 <strong>사장님과 직접</strong> 정하는 금액이라
-                이 표는 그 대화의 근거로 쓰시라고 있는 것입니다.
-              </p>
+              <p className="mt-1 text-[12px] text-gray-600">매장의 매출이에요. 내가 받을 보수는 사장님과 직접 정해요.</p>
             </div>
           )}
 
@@ -132,12 +128,12 @@ export default function SellerOperatingSummaryPage() {
                         <p className="text-[11px] text-gray-500 mt-0.5">주문 {formatNumber(r.orders_total)}건</p>
                       </div>
                       <div>
-                        <p className="text-[11px] text-gray-500">{r.granted_at ? '운영 시작 이후' : '기간 구분 없음'}</p>
+                        <p className="text-[11px] text-gray-500">{r.granted_at ? '운영 시작 이후' : '내 가게 전체'}</p>
                         <p className="text-[17px] font-bold text-gray-900">
                           {r.revenue_since_grant === null ? '—' : formatWon(r.revenue_since_grant)}
                         </p>
                         <p className="text-[11px] text-gray-500 mt-0.5">
-                          {r.orders_since_grant === null ? '내 가게는 전 기간이 내 것입니다' : `주문 ${formatNumber(r.orders_since_grant)}건`}
+                          {r.orders_since_grant === null ? '처음부터 모두 더한 값' : `주문 ${formatNumber(r.orders_since_grant)}건`}
                         </p>
                       </div>
                     </div>
@@ -150,7 +146,7 @@ export default function SellerOperatingSummaryPage() {
                           대기 {formatWon(r.my_broker_share?.pending_krw ?? 0)} · 확정 {formatWon(r.my_broker_share?.confirmed_krw ?? 0)}
                         </p>
                         {(r.my_broker_share?.pending_krw ?? 0) + (r.my_broker_share?.confirmed_krw ?? 0) === 0 && (
-                          <p className="text-[11px] text-gray-500 mt-0.5">아직 적립된 몫이 없어요. 유어딜 직접 송금이 켜진 뒤의 결제분부터 쌓입니다. 그 전엔 매장과 직접 정산하세요.</p>
+                          <p className="text-[11px] text-gray-500 mt-0.5">아직 쌓인 몫이 없어요</p>
                         )}
                       </div>
                     )}
@@ -182,7 +178,7 @@ export default function SellerOperatingSummaryPage() {
           ))}
 
           <p className="text-[11px] text-gray-500 leading-relaxed">
-            확정된 주문(결제 완료 이후)만 셉니다. 취소·환불된 주문은 빠집니다.
+            결제된 주문만 세고, 취소와 환불은 빼요.
           </p>
         </div>
       )}

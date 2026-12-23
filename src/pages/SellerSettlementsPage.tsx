@@ -12,7 +12,6 @@ import {
   DollarSign,
   Calendar,
   XCircle,
-  RefreshCw,
   BarChart3,
   Table
 } from 'lucide-react'
@@ -26,7 +25,6 @@ import BizRegSubmitModal from './seller-settlements/BizRegSubmitModal'
 import SettlementsTable from './seller-settlements/SettlementsTable'
 import RestaurantSettlementsSection from './seller-settlements/RestaurantSettlementsSection'
 import SettlementTaxInvoicesSection from './seller-settlements/SettlementTaxInvoicesSection'
-import ReferralEarningsCard from './seller-settlements/ReferralEarningsCard'
 
 export default function SellerSettlementsPage() {
   const { t } = useTranslation()
@@ -162,21 +160,8 @@ export default function SellerSettlementsPage() {
     )
   }
 
-  // 📱 2026-09-15 모바일 특화: 폰 헤더는 매장 이름이 차지하므로 새로고침은 아이콘 하나(44px 터치)만. PC 는 라벨 버튼.
-  const headerRight = (
-    <div className="flex gap-2">
-      <button type="button" onClick={() => loadSettlements()} aria-label={t('common.refresh')} className="flex h-10 w-10 items-center justify-center rounded-lg text-gray-500 hover:bg-gray-100 md:hidden">
-        <RefreshCw className="h-[18px] w-[18px]" />
-      </button>
-      <Button onClick={() => loadSettlements()} variant="outline" size="sm" className="hidden border-gray-300 text-gray-700 hover:bg-gray-100 md:inline-flex">
-        <RefreshCw className="w-4 h-4 mr-2" />
-        {t('common.refresh')}
-      </Button>
-    </div>
-  )
-
   return (
-    <SellerLayout title={t('seller.revenue')} headerRight={headerRight}>
+    <SellerLayout title={t('seller.revenue')}>
       <div className="mx-auto max-w-5xl space-y-6">
         {/* 🛡️ 2026-04-22 배치 128: 디자인 시스템 적용 */}
         <DashboardPageHeader
@@ -200,9 +185,6 @@ export default function SellerSettlementsPage() {
         {/* 🧹 2026-10-12 딜 잔액·환급 카드 제거 — 읽던 `seller_deal_balances` 가 한 번도 적립되지 않아
             늘 0원이었고(전수 grep), 환급 신청 서버(`/deal-withdraw`)도 410 으로 닫았다. 셀러 돈은 위
             `AutoPayoutSection`(주간 자동 정산) 하나다 — 2026-07-01 "자동 정산 하나로 통일" 의 마지막 조각. */}
-
-        {/* 🧾 2026-09-15 C안: 소개 수익(유저 커미션)을 매장 정산 옆에 — 사업자 유저의 돈 두 종류를 한 화면에. 세션 없으면 자기가 안 그린다. */}
-        <ReferralEarningsCard />
 
         {/* Bank info warning */}
         {/* 🎫 규칙 ⑥: 색깔 정보상자 대신 흰 카드 + 톤 글자 하나. 폰에선 버튼이 한 줄을 다 쓴다(엄지 폭). */}

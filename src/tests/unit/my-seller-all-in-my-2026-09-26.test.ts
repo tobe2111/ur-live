@@ -485,10 +485,11 @@ describe('⑪ 시트에서 열리는 화면이 폰 폭을 견딘다', () => {
     }
   })
 
-  it('원장 송금 이력도 폰에서는 카드다', () => {
+  it('돈 들어온 기록은 표가 없다 — 폰·PC 모두 한 건 한 줄', () => {
+    // 2026-12-23: 표(PC)와 카드(폰) 두 벌을 한 벌로 합쳤다.
     const c = readCode('src/pages/MyLedgerPage.tsx')
-    expect(c).toContain('<table className="hidden lg:table')
-    expect(c).toMatch(/lg:hidden[^"]*divide-y/)
+    expect(c).not.toContain('<table')
+    expect(c.match(/divide-y divide-rule/g)?.length ?? 0).toBeGreaterThanOrEqual(2)
   })
 
   it('쿠폰 폼 입력이 폰에서 1열이다 (placeholder 가 잘리지 않게)', () => {
