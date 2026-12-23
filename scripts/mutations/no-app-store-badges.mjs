@@ -17,7 +17,7 @@ export default [
   {
     name: 'app-badges: PC 홈 배너에 “다운로드하기” 문구를 되살린다',
     file: 'src/pages/pc-home/PcHomeAppBand.tsx',
-    find: '설치 없이 폰에서 바로 열려요',
+    find: '앱을 설치하지 않아도 돼요',
     replace: '지금 바로 다운로드하기',
     test: TEST,
     why: '받을 게 없는데 받으라고 한다 — 원래 배지는 href="#" 라 눌러도 아무 일이 없었다.',
