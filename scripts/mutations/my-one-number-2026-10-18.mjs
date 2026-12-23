@@ -43,8 +43,9 @@ export default [
   {
     name: "🔢 개발자 표시: 설정에 '현재 OS' 줄이 돌아온다",
     file: 'src/components/settings/ThemeToggleSection.tsx',
-    find: '          })}\n        </div>\n      </div>\n    </div>',
-    replace: "          })}\n        </div>\n        {mode === 'system' && <p className=\"text-[12px] mt-2\">{t('theme.currentlyFollowing', { defaultValue: '현재 OS' })}</p>}\n      </div>\n    </div>",
+    // 🔁 2026-12-23 — 테마가 한 줄이 됐다. 같은 문구를 그 줄에 심는다.
+    find: '          ))}\n        </div>\n      </div>\n    </div>',
+    replace: "          ))}\n        </div>\n        {mode === 'system' && <p>{t('theme.currentlyFollowing', { defaultValue: '현재 OS' })}</p>}\n      </div>\n    </div>",
     test: TEST,
     why: "'OS' 는 이 서비스의 어느 화면에도 없는 개발자 말이다 — 시스템 테마는 지금 보이는 화면 색이 이미 말한다.",
   },

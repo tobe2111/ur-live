@@ -2,7 +2,7 @@
  * 🤝 우리가 하는 일 · 사장님이 하는 일 (2026-12-23 시안 4번, 대표 *"네 곳 다 실제 화면으로"*)
  *
  * 종전엔 *"주문·정산·사용처리는 사장님 화면에서 해요."* 작은 글 한 줄이었다. 이 기기에서 매장 화면을 처음 볼 때
- * 한 번 펼쳐 두고, 닫으면 그 글 줄의 '역할 보기' 로 다시 연다. 서버가 막는 범위(`agency-product-scope`)와 같은 말이다.
+ * 한 번 펼쳐 두고, 닫으면 매장 판 맨 아래 '역할 보기' 로 다시 연다. 서버가 막는 범위(`agency-product-scope`)와 같은 말이다.
  */
 import { useState } from 'react'
 
@@ -36,7 +36,7 @@ export default function AgencyRoleMap({ onClose }: { onClose: () => void }) {
           <ul className="mt-2">{OWNER.map((t) => <li key={t} className="border-t border-rule py-2 text-[13px] text-gray-700 dark:text-gray-200">{t}</li>)}</ul>
         </div>
       </div>
-      <svg viewBox="0 0 340 100" className="mt-3 block w-full" role="img" aria-label="우리가 이용권을 등록하면 손님이 사고, 사장님이 QR을 찍어요">
+      <svg viewBox="0 0 340 84" className="mt-3 block w-full" role="img" aria-label="우리가 이용권을 등록하면 손님이 사고, 사장님이 QR을 찍어요">
         <g className="text-gray-300 dark:text-gray-600" stroke="currentColor" fill="currentColor">
           <path d="M62 30H278" strokeWidth="4" strokeLinecap="round" />
           <circle cx="62" cy="30" r="6" /><circle cx="170" cy="30" r="6" /><circle cx="278" cy="30" r="6" />
@@ -50,11 +50,6 @@ export default function AgencyRoleMap({ onClose }: { onClose: () => void }) {
           <text x="62" y="74">우리가 등록</text>
           <text x="170" y="74" className="ur-role-2">손님이 구매</text>
           <text x="278" y="74" className="ur-role-3">사장님이 QR</text>
-        </g>
-        <g textAnchor="middle" fontSize="12" fill="currentColor" className="text-gray-500 dark:text-gray-400">
-          <text x="62" y="92">사진, 가격</text>
-          <text x="170" y="92" className="ur-role-2">바로 결제</text>
-          <text x="278" y="92" className="ur-role-3">정산 시작</text>
         </g>
       </svg>
       <button type="button" onClick={onClose} className="mt-2 h-11 w-full rounded-xl text-[15px] font-medium text-brand-text active:opacity-70">확인했어요</button>

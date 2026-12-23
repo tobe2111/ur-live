@@ -11,7 +11,6 @@
  */
 import { describe, it, expect } from 'vitest'
 import { readFileSync } from 'node:fs'
-import { AGENCY_PLATE_SCOPE_NOTE } from '@/pages/agency-console/agency-stores-model'
 
 const read = (p: string) => readFileSync(p, 'utf8')
 const MY = read('src/pages/agency-console/AgencyMyPage.tsx')
@@ -32,9 +31,11 @@ describe('② 오늘 매출 합계는 매장이 둘 이상일 때만', () => {
   })
 })
 
-describe('③ 설명은 한 줄', () => {
-  it('매장 판 아래', () => {
-    expect(AGENCY_PLATE_SCOPE_NOTE).toBe('주문·정산·사용처리는 사장님 화면에서 해요.')
+describe('③ 설명 문장이 없다', () => {
+  it('매장 판 아래는 역할 보기 버튼 하나 — 역할 판이 펼쳐져 있으면 그것도 없다(2026-12-23 대표 "부연설명을 넣어달라는거 아니야")', () => {
+    const plate = readFileSync('src/pages/agency-console/AgencyStorePlate.tsx', 'utf8')
+    expect(plate).toMatch(/\{!roles\.shown && <button[^\n]*>역할 보기<\/button>\}/)
+    expect(plate).not.toContain('사장님 화면에서 해요')
   })
   it('판매 내역 · 직원 시트', () => {
     expect(SALES).not.toContain('우리가 맡은 기간에 팔린 우리 이용권만 보여요')

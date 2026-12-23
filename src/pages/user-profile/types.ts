@@ -7,5 +7,7 @@ export interface MyCounts {
   coupon: number | null
   /** 이용권(매장 QR/PIN) 보유 장수 — 교환권은 gifticon 으로 따로 센다(2026-08-31 지갑 분리). */
   voucher: number | null
+  /** 쓸 수 있는 이용권 가운데 곧 끝나는 것(지갑의 빨간 기준과 같다)의 남은 일수. 없으면 null. */
+  voucherSoon: number | null
   gifticon: number | null
 }

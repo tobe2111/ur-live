@@ -166,7 +166,7 @@ describe('④ 에이전시 전용 마이 설정', () => {
   const s = code('src/pages/agency-console/AgencyMyPage.tsx')
   it('이메일 계정만 비밀번호 바꾸기 · 문의하기는 회사 정보 SSOT 의 카카오 상담', () => {
     expect(s).toMatch(/emailAccount && <ListRow[^\n]*label="비밀번호 바꾸기"/)
-    expect(s).toMatch(/label="문의하기"[\s\S]{0,200}AGENCY_SUPPORT\.kakaoChatUrl/)
+    expect(s).toMatch(/label=\{AGENCY_SUPPORT\.channel\}[\s\S]{0,200}AGENCY_SUPPORT\.kakaoChatUrl/)
   })
   it('문의 창구 값이 회사 정보 SSOT 와 같다(첫 화면 비용 때문에 값만 복사)', async () => {
     const { AGENCY_SUPPORT } = await import('@/pages/agency-console/AgencyMyPage')

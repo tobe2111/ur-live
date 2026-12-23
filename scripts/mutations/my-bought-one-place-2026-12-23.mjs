@@ -25,4 +25,20 @@ export default [
     test: TEST,
     why: "떠 있던 '주문 확인' 카드를 없앤 근거가 이 줄이다. 눈에 안 띄면 새 주문을 놓친다.",
   },
+  {
+    name: '산것한곳 — 곧 끝나는 이용권을 말하지 않는다',
+    file: 'src/pages/user-profile/MyStats.tsx',
+    find: "voucherSoon === 0 ? '오늘까지' :",
+    replace: "voucherSoon === 0 ? undefined :",
+    test: TEST,
+    why: '산 이용권을 못 쓰고 날리는 건 대개 있는 줄 몰라서다. 마이가 조용하면 지갑을 열기 전엔 모른다.',
+  },
+  {
+    name: '산것한곳 — 테마를 바꿔도 파란 칸이 제자리다',
+    file: 'src/components/settings/ThemeToggleSection.tsx',
+    find: 'translateX(${at * 100}%)',
+    replace: 'translateX(0%)',
+    test: TEST,
+    why: '고른 것과 파란 칸이 어긋나 무엇이 켜졌는지 거꾸로 읽힌다.',
+  },
 ]

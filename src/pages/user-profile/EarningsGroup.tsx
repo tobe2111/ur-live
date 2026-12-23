@@ -32,7 +32,6 @@ export default function EarningsGroup({ children }: { children: ReactNode }) {
       <FoldRow
         icon={rowIcon(WonCoinIcon)}
         label={t('my.earningsGroupTitle', { defaultValue: '내가 소개한 것' })}
-        hint={t('my.earningsGroupSub', { defaultValue: '추천 적립 · 유어샵 수익 · 친구 초대' })}
         open={open}
         onToggle={toggle}
       />

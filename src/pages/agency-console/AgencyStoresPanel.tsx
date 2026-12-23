@@ -206,7 +206,7 @@ export function AgencyStoresPanel({ onExpired, staffId, agencyRows, trailingRows
       {hasNotifs && <FlatRow
         icon={<MailIcon className="h-[18px] w-[18px]" aria-hidden="true" />}
         label="판매 알림"
-        hint={notifUnread > 0 ? `새 알림 ${notifUnread}` : '모두 읽음'}
+        hint={notifUnread > 0 ? `새 알림 ${notifUnread}` : undefined}
         urgent={notifUnread > 0}
         onClick={() => setSheet('notifs')}
       />}

@@ -105,8 +105,10 @@ function Cell({ label, to, value, compact = false, foot }: {
   )
 }
 
-export default function MyStats({ voucher, coupon, inline = false }: {
+export default function MyStats({ voucher, voucherSoon, coupon, inline = false }: {
   voucher?: number | null
+  /** 곧 끝나는 이용권의 남은 일수(`useMyCounts`). 있으면 '내 이용권' 줄이 말한다 — 산 것을 못 쓰고 날리는 건 대개 있는 줄 몰라서다. */
+  voucherSoon?: number | null
   coupon?: number | null
   /**
    * 🎗️ 2026-10-11 **안 5**: PC 머리 띠 안에 **그대로 끼워 넣는 모드**(`AccountPcBand`).
@@ -212,10 +214,11 @@ export default function MyStats({ voucher, coupon, inline = false }: {
       </span>
     )
   )
-  const row = (Icon: LucideIcon, label: string, to: string, v: number | null | undefined, unit: string, up = to === DEAL_PATH ? gain : null) => (
+  const row = (Icon: LucideIcon, label: string, to: string, v: number | null | undefined, unit: string, note?: string, up = to === DEAL_PATH ? gain : null) => (
     <Link to={to} className={rowCls}>
       <span className="shrink-0 text-gray-500 dark:text-gray-400">{rowIcon(Icon)}</span>
       <span className={ROW_LABEL_CLS}>{label}</span>
+      {note && <span className="shrink-0 text-[13px] font-medium text-tone-bad">{note}</span>}
       <span className="relative shrink-0">
         {up && <span key={up.k} className="ur-gain text-[13px] font-medium text-brand-text">+{formatNumber(up.n)}{unit}</span>}
         {valueOf(v, unit)}
@@ -234,7 +237,7 @@ export default function MyStats({ voucher, coupon, inline = false }: {
           무상 리워드 {formatNumber(freeBalance)}딜 포함 (리워드 딜은 환급 대상이 아니에요)
         </p>
       ) : null}
-      {row(TicketStubIcon, '내 이용권', '/my-vouchers', voucher, '장')}
+      {row(TicketStubIcon, '내 이용권', '/my-vouchers', voucher, '장', voucherSoon == null ? undefined : voucherSoon === 0 ? '오늘까지' : `${voucherSoon}일 남음`)}
       {COUPON_ENTRY_VISIBLE && row(CouponIcon, '쿠폰', '/my-coupons', coupon, '장')}
     </>
   )

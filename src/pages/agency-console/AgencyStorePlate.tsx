@@ -37,7 +37,7 @@ import { toast } from '@/hooks/useToast'
 import { LIST_PLATE_CLS } from '@/pages/user-profile/list-grammar'
 import { STORE_SCAN_PATH, ownPathFor } from '@/lib/seller-deep-link'
 import { enterAgencyStore, isMyAgencySeat } from './agency-api'
-import { AGENCY_PLATE_SCOPE_NOTE, isAgencyScreen, type StoreRow } from './agency-stores-model'
+import { isAgencyScreen, type StoreRow } from './agency-stores-model'
 import AgencyRoleMap, { useRoleMap } from './AgencyRoleMap'
 import AgencyDealsRow from './AgencyDealsRow' // 🤝💰 2026-12-14 소개비를 판 위 자기 줄로
 
@@ -58,10 +58,6 @@ export const AGENCY_STATUS_NOTE: Record<string, string> = {
  *   그 화면은 원래 좌석 토큰(또는 스캔 기기 키)만 보고 서버가 그 토큰으로 매장을 고르므로, 라우트 쪽 요구를 걷었다.
  */
 export const AGENCY_SCAN_PATH = STORE_SCAN_PATH
-
-function todayLabelKST(): string {
-  return new Date().toLocaleDateString('ko-KR', { timeZone: 'Asia/Seoul', month: 'long', day: 'numeric', weekday: 'short' })
-}
 
 export default function AgencyStorePlate({ store, staffId, initialPath, onOpenSales }: {
   store: StoreRow
@@ -112,7 +108,6 @@ export default function AgencyStorePlate({ store, staffId, initialPath, onOpenSa
         <div className="border-b border-rule px-4 pt-4 pb-4 lg:px-5 lg:py-5">
           <div className="flex items-baseline justify-between gap-2">
             <span className="text-[12px] font-medium text-gray-400 dark:text-gray-500">오늘 · 우리 이용권</span>
-            <span className="text-[12px] text-gray-400 dark:text-gray-500 tabular-nums">{todayLabelKST()}</span>
           </div>
           <p className="mt-2 text-[28px] font-bold tabular-nums leading-none whitespace-nowrap text-gray-900 dark:text-white">
             {today ? formatNumber(today.todayRevenue) : '—'}
@@ -153,10 +148,8 @@ export default function AgencyStorePlate({ store, staffId, initialPath, onOpenSa
           </button>
         )}
         {!suspended && <AgencyDealsRow sellerId={store.sellerId} storeName={store.name} />}
-        <button type="button" disabled={suspended} onClick={roles.open} className="mt-2 flex min-h-[44px] w-full items-center justify-between gap-2 px-1 text-left text-[12px] leading-[1.55] text-gray-500 dark:text-gray-400">
-          <span>{AGENCY_PLATE_SCOPE_NOTE}</span>
-          <span className="shrink-0 font-medium text-brand-text">역할 보기</span>
-        </button>
+        {/* ✂️ 설명 문장 대신 버튼 하나. 역할 판이 펼쳐져 있으면 이 버튼도 없다(2026-12-23). */}
+        {!roles.shown && <button type="button" disabled={suspended} onClick={roles.open} className="mt-2 min-h-[44px] px-1 text-[13px] font-medium text-brand-text active:opacity-70">역할 보기</button>}
         </div>
       </div>
 

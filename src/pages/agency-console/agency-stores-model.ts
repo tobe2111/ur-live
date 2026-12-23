@@ -40,10 +40,6 @@ export function isAgencyScreen(path: string): boolean {
   return AGENCY_SCREENS.some((re) => re.test(p))
 }
 
-/** 판 아래 한 줄 — 에이전시가 왜 주문·정산을 못 보는지 화면이 직접 말한다(안 말하면 고장으로 읽힌다). */
-export const AGENCY_PLATE_SCOPE_NOTE =
-  '주문·정산·사용처리는 사장님 화면에서 해요.'
-
 /** 매장이 늘었다는 신호 — 영입 시트(머리)와 매장 목록은 서로를 모르는 두 화면이다. */
 export const AGENCY_STORES_CHANGED = 'ur:agency-stores-changed'
 

@@ -1,10 +1,10 @@
 import { lazy, Suspense, useCallback, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import SEO from '@/components/SEO'
-import { PersonIcon, SettingsIcon, MessageIcon, EditIcon, LogOutIcon } from '@/components/icons/urdeal-icons'
+import { PersonIcon, MessageIcon, EditIcon, LogOutIcon } from '@/components/icons/urdeal-icons'
 import Sheet from '@/pages/user-profile/seller-section/Sheet'
 import { SectionTitle, ListRow } from '@/pages/user-profile/list-grammar'
-import { useTheme, type ThemeMode } from '@/shared/stores/useTheme'
+import ThemeToggleSection from '@/components/settings/ThemeToggleSection'
 import { toast } from '@/hooks/useToast'
 import AgencySection, { confirmAgencyLogout } from './AgencySection'
 import AgencyInviteButton from '@/pages/user-profile/AgencyInviteButton'
@@ -22,9 +22,6 @@ const AgencyPasswordPanel = lazy(() => import('./AgencyPasswordPanel').then((m) 
  */
 export const AGENCY_SUPPORT = { channel: '카카오톡 상담', kakaoChatUrl: 'http://pf.kakao.com/_AITdn/chat' } as const
 
-const NEXT_MODE: Record<ThemeMode, ThemeMode> = { system: 'light', light: 'dark', dark: 'system' }
-const MODE_LABEL: Record<ThemeMode, string> = { system: '시스템', light: '라이트', dark: '다크' }
-
 /**
  * 🏢 **이메일 전용 에이전시 계정의 마이** — 2026-10-26 대표 확정 안 A.
  *   대표: *"회사 이메일로 해도 마이 페이지 들어가면 되잖아"*.
@@ -38,8 +35,6 @@ const MODE_LABEL: Record<ThemeMode, string> = { system: '시스템', light: '라
 export default function AgencyMyPage() {
   const navigate = useNavigate()
   const profile = readAgencyProfile()
-  const mode = useTheme((s) => s.mode)
-  const setMode = useTheme((s) => s.setMode)
 
   const onSessionEnd = useCallback((why: 'expired' | 'logout') => {
     if (why === 'expired') toast.error('에이전시 로그인이 끝났어요. 다시 로그인해 주세요.')
@@ -76,12 +71,13 @@ export default function AgencyMyPage() {
         </div>
 
         <SectionTitle>설정</SectionTitle>
-        <div>
+        {/* 손님·사장님 마이와 같은 평면 목록(폰은 선 없음) · 같은 테마 줄 — 역할마다 설정 모양이 다르면 같은 서비스로 안 읽힌다(2026-12-23). */}
+        <div className="ur-my-flat">
           {emailAccount && <ListRow icon={<EditIcon size={18} />} label="비밀번호 바꾸기" onClick={() => setPwOpen(true)} testId="agency-change-password" />}
-          <ListRow icon={<MessageIcon size={18} />} label="문의하기" hint={AGENCY_SUPPORT.channel}
+          <ListRow icon={<MessageIcon size={18} />} label={AGENCY_SUPPORT.channel}
             onClick={() => window.open(AGENCY_SUPPORT.kakaoChatUrl, '_blank', 'noopener,noreferrer')} />
-          <ListRow icon={<PersonIcon size={18} />} label="손님으로도 쓰기" hint="카카오 로그인" to="/login?returnUrl=%2Fuser%2Fprofile" />
-          <ListRow icon={<SettingsIcon size={18} />} label="화면 테마" hint={MODE_LABEL[mode]} onClick={() => setMode(NEXT_MODE[mode])} />
+          <ListRow icon={<PersonIcon size={18} />} label="손님으로도 쓰기" to="/login?returnUrl=%2Fuser%2Fprofile" />
+          <ThemeToggleSection className="" />
           <ListRow icon={<LogOutIcon size={18} />} label="에이전시 로그아웃" onClick={() => { void logout() }} />
         </div>
 
