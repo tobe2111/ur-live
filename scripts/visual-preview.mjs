@@ -407,7 +407,7 @@ const MAIN_SEED = (() => {
  * 📊 `--analytics` — 셀러 매출 분석(안 C) 시드.
  *   ⚠️ 플래그가 없으면 기본 폴백(`data: []`)이 떨어져 **"한 번도 판 적 없음"** 화면이 뜬다.
  *      그게 우연이 아니라 의도다 — 안 C 의 절반은 그 빈 화면이라 기본으로 보이는 편이 낫다.
- *   계약 출처: `/api/seller/analytics/chart/revenue`(RevenueDataPoint[]) · `/analytics/detailed`.
+ *   계약 출처: `/api/seller/analytics/month` = `SalesMonth`(`src/shared/sales-month.ts`, 2026-12-23 매출 한 화면).
  */
 const ANALYTICS_DAYS = [31, 44, 28, 52, 61, 47, 38, 55, 72, 49, 63, 58, 41, 69]
 /**
@@ -422,7 +422,15 @@ const kstDayKey = (back) => new Date(Date.now() + 9 * 3600_000 - back * 86400_00
 const ANALYTICS_REVENUE = ANALYTICS_DAYS.map((v, i) => ({
   date: kstDayKey(ANALYTICS_DAYS.length - 1 - i), revenue: v * 10000, orders: Math.max(1, Math.round(v / 6)),
 }))
-const ANALYTICS_DETAILED = { conversion_rate: 3.4, repeat_purchase_rate: 28, repeat_buyers: 52, total_buyers: 186 }
+const analyticsMonth = (empty) => {
+  const month = kstDayKey(0).slice(0, 7)
+  return {
+    month, days: empty ? [] : ANALYTICS_REVENUE.filter((d) => d.date.startsWith(month)), prev: { revenue: 1_840_000, orders: 61, partial: true },
+    products: empty ? [] : [{ id: 1, name: '점심 갈비탕 이용권', sold: 41 }, { id: 2, name: '한우 모둠구이 2인 이용권', sold: 23 }],
+    customers: { total: 48, repeat: 13, top: [{ name: '김*수', orders: 4, spent: 168000 }, { name: '박*영', orders: 3, spent: 112000 }] },
+    first_month: month, active_products: 2,
+  }
+}
 
 /**
  * 🧾 셀러 **업무 목록** 시드는 `scripts/preview-seeds/seller-lists.mjs` **하나**다.
@@ -628,10 +636,9 @@ function serve() {
          *   `--analytics=empty` 는 그대로 — "판 적은 있으나 이 기간엔 없음" 을 따로 보는 깃발이다.
          */
         if (args.analytics || SELLER_LISTS) {
-          if (p === '/api/seller/analytics/detailed') return res.end(JSON.stringify({ success: true, data: ANALYTICS_DETAILED }))
-          if (p.startsWith('/api/seller/analytics/chart/revenue')) {
+          if (p.startsWith('/api/seller/analytics/month')) {
             const none = args.analytics === 'empty' || SELLER_LISTS === 'empty'
-            return res.end(JSON.stringify({ success: true, data: none ? [] : ANALYTICS_REVENUE }))
+            return res.end(JSON.stringify({ success: true, data: analyticsMonth(none) }))
           }
         }
         if (SELLER_LISTS) {

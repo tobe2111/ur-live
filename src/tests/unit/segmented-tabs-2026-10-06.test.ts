@@ -55,7 +55,7 @@ describe('② 세 화면이 부품을 쓴다', () => {
   for (const f of [
     'src/pages/SellerGroupBuyPage.tsx',
     'src/pages/seller-orders/MobileOrderList.tsx',
-    'src/pages/seller-analytics/AnalyticsOverview.tsx',
+    'src/pages/user-profile/my-sales/SalesReport.tsx',
   ]) {
     it(f, () => {
       expect(R(f)).toMatch(/<SegmentedTabs\b/)

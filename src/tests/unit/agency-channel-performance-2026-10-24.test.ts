@@ -222,11 +222,11 @@ describe('⑥ 에이전시 좌석은 사장님 성과·맡기기를 못 부른�
 
 describe('화면 배선', () => {
   it('매출 분석 매출 탭에 누가 팔았나 카드 · 운영자 관리 에이전시 줄에 이용권 맡기기', () => {
-    expect(readCode('src/pages/SellerAnalyticsPage.tsx')).toContain("{tab === 'revenue' && everSold && <StoreChannelPerformance />}")
+    expect(readCode('src/pages/user-profile/my-sales/SalesReport.tsx')).toContain('<WhoSold data={whoQ.data}')
     expect(readCode('src/pages/seller-operators/AgencyLinkCard.tsx')).toMatch(/<AgencyAssignList agencyId=\{link\.agencyId\}/)
   })
   it('🔴 사장님이 아니면(403) 카드를 그리지 않는다 — 0 으로 위장하지 않는다', () => {
-    expect(readCode('src/pages/seller-analytics/StoreChannelPerformance.tsx')).toMatch(/if \(isError && !data\) \{\n\s*return null/)
+    expect(readCode('src/pages/user-profile/my-sales/SalesParts.tsx')).toMatch(/if \(isError \|\| !data\) return null/)
   })
   it('에이전시 판에 판매 내역 · 판매 알림은 그 시트를 연다', () => {
     expect(readCode('src/pages/agency-console/AgencyStorePlate.tsx')).toContain('판매 내역 · 통계')

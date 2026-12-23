@@ -33,12 +33,4 @@ export default [
     test: TEST,
     why: '셀러 화면에서 처리한 주문이 마이 시트엔 낡은 상태로 남는다.',
   },
-  {
-    name: '🧾 마이 판매 시트 — 판매 없음 화면이 빈 흰 면으로 돌아간다',
-    file: 'src/pages/user-profile/my-sales/MyAnalyticsSheet.tsx',
-    find: '<p className="px-5 pt-8 text-[13px] font-medium text-gray-500 dark:text-gray-400">판매가 생기면 보이는 것</p>',
-    replace: '',
-    test: TEST,
-    why: '시트 아래 절반이 비어 "붕 떠 보이는" 그 모양이 된다.',
-  },
 ]

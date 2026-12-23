@@ -4,7 +4,7 @@ import FullPage from '../seller-section/FullPage'
 import SegmentedTabs from '@/components/ui/segmented-tabs'
 import { useApiQuery } from '@/hooks/queries/useApiQuery'
 import { cfImage, cfImageOnError } from '@/utils/cf-image'
-import { formatNumber, formatWon, safeNum } from '@/utils/format'
+import { formatNumber, formatPrice, safeNum } from '@/utils/format'
 import { isAgencySeatToken } from '@/shared/agency-seat-token'
 import { useSellerStats, useSellerVouchers, useSellerDeletedVouchers, useSellerWithdrawable, monthRevenue, type HomeVoucher } from '@/pages/seller-page/useSellerHome'
 import NextStep from '@/pages/owner-kit/NextStep'
@@ -99,11 +99,11 @@ export default function MyVouchersSheet({ onClose, onOpenPage, onNew, under }: {
             ) : (
               <BigNumberCard
                 caption="이번 달 판매" testId="my-vouchers-summary"
-                value={month == null ? '—' : formatWon(month)}
+                value={month == null ? '—' : formatPrice(month)}
                 cells={[
                   { label: '판매', value: `${formatNumber(totalSold)}건` },
                   { label: '사용 대기', value: unused == null ? '—' : `${formatNumber(unused)}건`, hot: (unused ?? 0) > 0 },
-                  { label: '정산 예정', value: balanceQ.data == null ? '—' : formatWon(balanceQ.data) },
+                  { label: '정산 예정', value: balanceQ.data == null ? '—' : formatPrice(balanceQ.data) },
                 ]}
               />
             )}
@@ -176,7 +176,7 @@ function Thumb({ v, size = 56 }: { v: HomeVoucher; size?: number }) {
 function PriceLine({ v }: { v: HomeVoucher }) {
   const orig = safeNum(v.original_price), price = safeNum(v.price)
   const pct = orig > price && orig > 0 ? Math.round((1 - price / orig) * 100) : 0
-  return <>{pct > 0 && <b className="font-bold text-sale">{pct}% </b>}<b className="font-medium text-gray-900 dark:text-white">{formatWon(price)}</b></>
+  return <>{pct > 0 && <b className="font-bold text-sale">{pct}% </b>}<b className="font-medium text-gray-900 dark:text-white">{formatPrice(price)}</b></>
 }
 
 /** M2 — 한 줄 눌렀을 때. 고칠 것은 한 판에, 위험한 것(삭제)은 아래 판에. */
@@ -205,7 +205,7 @@ function VoucherDetail({ v, stat, busy, onSale, onRestore, onEdit, onReissue, on
         <>
           <Card className="px-5 py-1">
             <PlateRow label="판매" right={<SaleSwitch on={!!v.is_active} busy={busy} label={v.is_active ? '판매 중' : '판매 중지'} onChange={onSale} />} />
-            <PlateRow label="가격" value={orig > safeNum(v.price) ? `${formatWon(orig)} → ${formatWon(v.price)}` : formatWon(v.price)} onClick={onEdit} />
+            <PlateRow label="가격" value={orig > safeNum(v.price) ? `${formatPrice(orig)} → ${formatPrice(v.price)}` : formatPrice(v.price)} onClick={onEdit} />
             <PlateRow label="수량·사용 기간·사진·설명" onClick={onEdit} />
             {stat && <PlateRow label="사용" value={`${formatNumber(stat.used)} / ${formatNumber(stat.total)}장${stat.expired > 0 ? ` · 만료 ${formatNumber(stat.expired)}` : ''}`} />}
           </Card>

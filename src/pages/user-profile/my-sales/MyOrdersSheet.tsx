@@ -3,7 +3,7 @@ import { useQuery } from '@tanstack/react-query'
 import api from '@/lib/api'
 import FullPage from '../seller-section/FullPage'
 import SegmentedTabs from '@/components/ui/segmented-tabs'
-import { formatNumber, formatWon } from '@/utils/format'
+import { formatNumber, formatPrice } from '@/utils/format'
 import { orderStageOf, type OrderStage } from '@/shared/order-stage'
 import { orderKindOf } from '@/shared/order-kind'
 import { kstParts, todayKey, yesterdayKey } from '@/pages/seller-orders/MobileOrderList'
@@ -123,7 +123,7 @@ export default function MyOrdersSheet({ onClose, onVouchers, under }: { onClose:
                         <span className={`block truncate text-[15px] font-medium ${stage === 'done' || stage === 'refunded' ? 'text-gray-500 dark:text-gray-400' : 'text-gray-900 dark:text-white'}`}>{title}</span>
                         <span className="mt-1 block truncate text-[13px] text-gray-500 dark:text-gray-400 tabular-nums">
                           {k ? `${k.hh}:${k.mm}` : '-'}&nbsp;&nbsp;{o.shipping_name || o.user_name || '-'}
-                          {' · '}{formatWon(o.total_amount)}
+                          {' · '}{formatPrice(o.total_amount)}
                         </span>
                       </span>
                       {badge && <span className={`shrink-0 rounded-md px-2 py-1 text-[12px] font-medium ${hot ? 'bg-brand-tint text-brand-text' : 'bg-wash text-gray-500 dark:text-gray-400'}`}>{badge}</span>}

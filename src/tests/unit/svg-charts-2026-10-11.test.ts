@@ -46,8 +46,7 @@ describe('무거운 차트 라이브러리를 다시 들이지 않는다', () =>
     expect(pkg.dependencies?.recharts).toBeUndefined()
     expect(pkg.devDependencies?.recharts).toBeUndefined()
   })
-  it('두 화면의 차트가 SVG 컴포넌트를 쓴다', () => {
+  it('어드민 차트가 SVG 컴포넌트를 쓴다', () => {
     expect(stripComments(readFileSync('src/components/charts/AdminRevenueCharts.tsx', 'utf-8'))).toMatch(/<SvgBarChart[\s\S]*<SvgLineChart[\s\S]*<SvgPieChart/)
-    expect(stripComments(readFileSync('src/components/charts/SellerAnalyticsChart.tsx', 'utf-8'))).toMatch(/<SvgLineChart/)
   })
 })

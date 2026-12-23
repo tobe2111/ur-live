@@ -1,8 +1,6 @@
 /**
  * Seller Analytics & Tools API
- * - 매출 차트 데이터
- * - 고객 분석
- * - 상품 성과
+ * - 매출 달력(이용권별·손님 포함)
  * - 리뷰 관리
  * - 배송 일괄 처리
  * - 쿠폰 관리
@@ -13,6 +11,8 @@ import { requireAuth, getCurrentUser } from '@/worker/middleware/auth'
 import { safeError } from '@/worker/utils/safe-error';
 import type { Env } from '@/worker/types/env'
 import { intParam } from '@/shared/pagination'
+import { kstToday, parseMonth } from '@/shared/sales-month'
+import { readSalesMonth } from './seller-sales-month'
 import { buildIdleHoursReport, normalizeCells } from '@/shared/idle-hours'
 import { VOUCHER_CATEGORY_SQL_IN } from '@/shared/constants/voucher-categories'
 
@@ -47,66 +47,16 @@ async function getSellerId(c: any): Promise<number | null> {
   return seller?.id ?? null
 }
 
-// ── 매출 차트: 일별 매출 데이터 ──
-sellerAnalyticsRoutes.get('/chart/revenue', requireAuth(), async (c) => {
-  const sellerId = await getSellerId(c)
-  if (!sellerId) return c.json({ success: false, error: '셀러 정보 없음' }, 403)
-  const days = intParam(c.req.query('days'), 30)
-
-  const { results } = await c.env.DB.prepare(`
-    SELECT date(created_at) AS date,
-      COUNT(*) AS orders,
-      COALESCE(SUM(CASE WHEN status NOT IN ('CANCELLED','FAILED','REFUNDED') THEN total_amount END), 0) AS revenue
-    FROM orders WHERE seller_id = ? AND created_at > datetime('now', '-' || ? || ' days')
-    GROUP BY date(created_at) ORDER BY date
-  `).bind(sellerId, days).all()
-
-  return c.json({ success: true, data: results || [] })
-})
-
-// ── 고객 분석 ──
-sellerAnalyticsRoutes.get('/customers', requireAuth(), async (c) => {
-  const sellerId = await getSellerId(c)
-  if (!sellerId) return c.json({ success: false, error: '셀러 정보 없음' }, 403)
-
-  const total = await c.env.DB.prepare(`
-    SELECT COUNT(DISTINCT user_id) AS total_customers,
-      COUNT(DISTINCT CASE WHEN cnt > 1 THEN user_id END) AS repeat_customers
-    FROM (SELECT user_id, COUNT(*) AS cnt FROM orders WHERE seller_id = ? AND status NOT IN ('CANCELLED','FAILED') GROUP BY user_id)
-  `).bind(sellerId).first<{ total_customers: number; repeat_customers: number }>()
-
-  const recent = await c.env.DB.prepare(`
-    SELECT user_id, MAX(shipping_name) AS name, COUNT(*) AS order_count,
-      SUM(CASE WHEN status NOT IN ('CANCELLED','FAILED','REFUNDED') THEN total_amount ELSE 0 END) AS total_spent,
-      MAX(created_at) AS last_order
-    FROM orders WHERE seller_id = ? AND status NOT IN ('CANCELLED','FAILED')
-    GROUP BY user_id ORDER BY total_spent DESC LIMIT 20
-  `).bind(sellerId).all()
-
-  return c.json({ success: true, data: { total_customers: total?.total_customers || 0, repeat_customers: total?.repeat_customers || 0, top_customers: recent?.results || [] } })
-})
-
-// ── 상품 성과 분석 ──
-sellerAnalyticsRoutes.get('/products/performance', requireAuth(), async (c) => {
-  const sellerId = await getSellerId(c)
-  if (!sellerId) return c.json({ success: false, error: '셀러 정보 없음' }, 403)
-
-  const { results } = await c.env.DB.prepare(`
-    SELECT p.id, p.name, p.price, COALESCE(p.stock, 0) AS stock,
-      COUNT(DISTINCT oi.order_id) AS order_count,
-      COALESCE(SUM(oi.quantity), 0) AS sold_count,
-      COALESCE(SUM(oi.quantity * oi.unit_price), 0) AS revenue,
-      COALESCE(AVG(r.rating), 0) AS avg_rating,
-      COUNT(DISTINCT r.id) AS review_count
-    FROM products p
-    LEFT JOIN order_items oi ON oi.product_id = p.id
-    LEFT JOIN orders o ON o.id = oi.order_id AND o.status NOT IN ('CANCELLED','FAILED','REFUNDED')
-    LEFT JOIN product_reviews r ON r.product_id = p.id
-    WHERE p.seller_id = ? AND COALESCE(p.is_active, 1) = 1
-    GROUP BY p.id ORDER BY revenue DESC
-  `).bind(sellerId).all()
-
-  return c.json({ success: true, data: results || [] })
+// ── 📅 매출 달력 — 한 달치를 한 번에(2026-12-23). 집계는 `seller-sales-month.ts`.
+sellerAnalyticsRoutes.get('/month', requireAuth(), async (c) => {
+  try {
+    const sellerId = await getSellerId(c)
+    if (!sellerId) return c.json({ success: false, error: '셀러 정보 없음' }, 403)
+    const month = parseMonth(c.req.query('month')) ?? kstToday().slice(0, 7)
+    return c.json({ success: true, data: await readSalesMonth(c.env.DB, sellerId, month) })
+  } catch (err) {
+    return safeError(c, err, '매출을 불러오지 못했어요', '[seller-analytics:month]')
+  }
 })
 
 // ── 리뷰 관리 (받은 리뷰 + 답글) ──
@@ -368,66 +318,6 @@ sellerAnalyticsRoutes.get('/idle-hours', requireAuth(), async (c) => {
   }
 })
 
-// ── 상세 분석 (전환율, 재구매율 등) ──
-sellerAnalyticsRoutes.get('/detailed', requireAuth(), async (c) => {
-  const sellerId = await getSellerId(c)
-  if (!sellerId) return c.json({ success: false, error: '셀러 정보 없음' }, 403)
-
-  try {
-    // 재구매율: 2회 이상 주���한 고�� 비율
-    const repeatStats = await c.env.DB.prepare(`
-      SELECT
-        COUNT(DISTINCT user_id) AS total_buyers,
-        COUNT(DISTINCT CASE WHEN cnt > 1 THEN user_id END) AS repeat_buyers
-      FROM (
-        SELECT user_id, COUNT(*) AS cnt
-        FROM orders
-        WHERE seller_id = ? AND status NOT IN ('CANCELLED','FAILED')
-        GROUP BY user_id
-      )
-    `).bind(sellerId).first<{ total_buyers: number; repeat_buyers: number }>()
-
-    // 전환율: 주문 수 / 조회 수 (product_views 테이블이 있으면 사용)
-    let conversionRate = 0
-    try {
-      const viewStats = await c.env.DB.prepare(`
-        SELECT
-          COALESCE(SUM(v.view_count), 0) AS total_views,
-          (SELECT COUNT(*) FROM orders WHERE seller_id = ? AND status NOT IN ('CANCELLED','FAILED')) AS total_orders
-        FROM product_views v
-        JOIN products p ON v.product_id = p.id
-        WHERE p.seller_id = ?
-      `).bind(sellerId, sellerId).first<{ total_views: number; total_orders: number }>()
-      if (viewStats && viewStats.total_views > 0) {
-        conversionRate = Math.round((viewStats.total_orders / viewStats.total_views) * 10000) / 100
-      }
-    } catch {
-      // product_views 테��블이 없는 경우: 고객 수 기반 추정
-      const orderStats = await c.env.DB.prepare(`
-        SELECT COUNT(*) AS total_orders, COUNT(DISTINCT user_id) AS unique_buyers
-        FROM orders WHERE seller_id = ? AND status NOT IN ('CANCELLED','FAILED')
-      `).bind(sellerId).first<{ total_orders: number; unique_buyers: number }>()
-      if (orderStats && orderStats.unique_buyers > 0) {
-        conversionRate = Math.round((orderStats.total_orders / orderStats.unique_buyers) * 100) / 100
-      }
-    }
-
-    return c.json({
-      success: true,
-      data: {
-        total_buyers: repeatStats?.total_buyers || 0,
-        repeat_buyers: repeatStats?.repeat_buyers || 0,
-        repeat_purchase_rate: repeatStats && repeatStats.total_buyers > 0
-          ? Math.round((repeatStats.repeat_buyers / repeatStats.total_buyers) * 100)
-          : 0,
-        conversion_rate: conversionRate,
-      }
-    })
-  } catch (err: any) {
-    return c.json({ success: false, error: err?.message || 'Failed to load detailed analytics' }, 500)
-  }
-})
-
 // ── 상품 복제 ──
 sellerAnalyticsRoutes.post('/products/:id/duplicate', requireAuth(), async (c) => {
   const sellerId = await getSellerId(c)
@@ -505,55 +395,6 @@ sellerAnalyticsRoutes.get('/store-dashboard/stats', requireAuth(), async (c) => 
     })
   } catch (e) {
     return safeError(c, e, '요청 처리 중 오류가 발생했습니다', '[seller-analytics]')
-  }
-})
-
-// 🛡️ 2026-05-21: 월별 상품 등록 추이 — 신규 입점 가게/상품 트렌드 (최근 12개월).
-sellerAnalyticsRoutes.get('/products/monthly-trend', requireAuth(), async (c) => {
-  const sellerId = await getSellerId(c)
-  if (!sellerId) return c.json({ success: false, error: '셀러 정보 없음' }, 403)
-  const { results } = await c.env.DB.prepare(`
-    SELECT strftime('%Y-%m', created_at) AS month,
-           COUNT(*) AS new_products,
-           COUNT(CASE WHEN category IN (${VOUCHER_CATEGORY_SQL_IN}) THEN 1 END) AS new_vouchers
-      FROM products
-     WHERE seller_id = ?
-       AND created_at >= datetime('now', '-12 months')
-     GROUP BY month
-     ORDER BY month ASC
-  `).bind(sellerId).all().catch(() => ({ results: [] }))
-  return c.json({ success: true, data: results || [] })
-})
-
-// 🛡️ 2026-05-21: 내가 받은 추천 commission (셀러 본인이 referrer 인 경우 — 인플루언서 추천).
-sellerAnalyticsRoutes.get('/referral-commissions/summary', requireAuth(), async (c) => {
-  const sellerId = await getSellerId(c)
-  if (!sellerId) return c.json({ success: false, error: '셀러 정보 없음' }, 403)
-  try {
-    const summary = await c.env.DB.prepare(`
-      SELECT
-        COALESCE(SUM(CASE WHEN status = 'granted' THEN commission_amount ELSE 0 END), 0) AS total_granted,
-        COALESCE(SUM(CASE WHEN status = 'pending' THEN commission_amount ELSE 0 END), 0) AS total_pending,
-        COALESCE(SUM(CASE WHEN status = 'paid_out' THEN commission_amount ELSE 0 END), 0) AS total_paid_out,
-        COUNT(DISTINCT source_user_id) AS referred_users_count
-      FROM referral_commissions
-      WHERE beneficiary_id = ?
-    `).bind(String(sellerId)).first<{ total_granted: number; total_pending: number; total_paid_out: number; referred_users_count: number }>().catch(() => null)
-
-    const topReferred = await c.env.DB.prepare(`
-      SELECT source_user_id,
-             COUNT(*) AS order_count,
-             SUM(commission_amount) AS total_commission
-        FROM referral_commissions
-       WHERE beneficiary_id = ?
-       GROUP BY source_user_id
-       ORDER BY total_commission DESC
-       LIMIT 10
-    `).bind(String(sellerId)).all().catch(() => ({ results: [] }))
-
-    return c.json({ success: true, data: { summary: summary || { total_granted: 0, total_pending: 0, total_paid_out: 0, referred_users_count: 0 }, top_referred: topReferred.results || [] } })
-  } catch (e) {
-    return c.json({ success: true, data: { summary: { total_granted: 0, total_pending: 0, total_paid_out: 0, referred_users_count: 0 }, top_referred: [] } })
   }
 })
 

@@ -16,6 +16,7 @@
  */
 import type { Context, Hono } from 'hono'
 import type { Env } from '@/worker/types/env'
+import { parseMonth } from '@/shared/sales-month'
 import { rateLimit } from '@/worker/middleware/rate-limit'
 import { safeError } from '@/worker/utils/safe-error'
 import { ensureAgencyConsoleTables } from '../../agency-console/api/agency-schema'
@@ -36,7 +37,7 @@ export function registerAgencyPerformanceRoutes(app: Hono<{ Bindings: Env }>, re
       const g = await requireOwner(c)
       if (g instanceof Response) return g
       await ensureAgencyConsoleTables(c.env.DB)
-      const data = await storeChannelPerformance(c.env.DB, g.sellerId, parsePeriod(c.req.query('period')))
+      const data = await storeChannelPerformance(c.env.DB, g.sellerId, parsePeriod(c.req.query('period')), parseMonth(c.req.query('month')))
       return c.json({ success: true, data })
     } catch (err) {
       return safeError(c, err, '성과를 불러오지 못했어요', '[seller-agency-performance]')

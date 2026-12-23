@@ -53,6 +53,7 @@ import { registerKakaoBotLinkRoutes } from './seller-kakao-bot.routes' // 💬 2
 import { registerStoreNotificationRoutes } from './seller-store-notifications' // 🔔 2026-10-12 내 매장들의 판매 알림(마이·콘솔)
 import { registerProductCopyRoutes } from './seller-product-copy.routes' // 🏬 2026-10-17
 import { registerBrandRoutes } from './seller-brands.routes' // 🏷️ 2026-10-17 브랜드로 묶기
+import { kstToday, monthRange, parseMonth } from '@/shared/sales-month'
 
 /** 🏬 마이 요약에 담는 매장 수 상한 — 바인딩이 아니라 응답 크기 기준(조각으로 나눠 돈다). 목록과 같은 값이어야 한다. */
 const MAX_SUMMARY_STORES = MAX_OPERABLE_STORES
@@ -444,6 +445,7 @@ app.get('/operating-summary', async (c) => {
 
     const stores = await listOperableStores(c.env.DB, userId)
     if (stores.length === 0) return c.json({ success: true, data: [] })
+    const range = monthRange(parseMonth(c.req.query('month')) ?? kstToday().slice(0, 7)) // 📅 2026-12-23 매출 화면의 '모든 매장' — 고른 달의 매출
 
     // 위임 매장의 운영 시작일 — 청구 구간의 시작점.
     const grants = new Map<number, string>()
@@ -461,15 +463,19 @@ app.get('/operating-summary', async (c) => {
       // ⚠️ 확정된 주문만 센다 — PENDING 을 매출로 보여주면 청구 근거가 부풀려진다.
       const PAID = "status IN ('PAID','DONE','PREPARING','SHIPPING','DELIVERED')"
       const agg = await c.env.DB.prepare(
-        `SELECT COUNT(*) AS orders, COALESCE(SUM(total_amount), 0) AS revenue
+        `SELECT COUNT(*) AS orders, COALESCE(SUM(total_amount), 0) AS revenue, MIN(DATE(created_at, '+9 hours')) AS first_day
            FROM orders WHERE seller_id = ? AND ${PAID}`
-      ).bind(st.seller_id).first<{ orders: number; revenue: number }>().catch(() => null)
+      ).bind(st.seller_id).first<{ orders: number; revenue: number; first_day: string | null }>().catch(() => null)
       const sinceAgg = since
         ? await c.env.DB.prepare(
             `SELECT COUNT(*) AS orders, COALESCE(SUM(total_amount), 0) AS revenue
                FROM orders WHERE seller_id = ? AND ${PAID} AND created_at >= ?`
           ).bind(st.seller_id, since).first<{ orders: number; revenue: number }>().catch(() => null)
         : null
+      const monthAgg = await c.env.DB.prepare(
+        `SELECT COUNT(*) AS orders, COALESCE(SUM(total_amount), 0) AS revenue
+           FROM orders WHERE seller_id = ? AND ${PAID} AND created_at >= ? AND created_at < ?`
+      ).bind(st.seller_id, range.from, range.to).first<{ orders: number; revenue: number }>().catch(() => null)
       const prods = await c.env.DB.prepare(
         'SELECT COUNT(*) AS n FROM products WHERE seller_id = ? AND is_active = 1'
       ).bind(st.seller_id).first<{ n: number }>().catch(() => null)
@@ -485,6 +491,9 @@ app.get('/operating-summary', async (c) => {
         products_active: Number(prods?.n) || 0,
         orders_total: Number(agg?.orders) || 0,
         revenue_total: Number(agg?.revenue) || 0,
+        first_month: agg?.first_day ? agg.first_day.slice(0, 7) : null,
+        orders_month: monthAgg ? Number(monthAgg.orders) || 0 : null,
+        revenue_month: monthAgg ? Number(monthAgg.revenue) || 0 : null,
         orders_since_grant: sinceAgg ? Number(sinceAgg.orders) || 0 : null,
         revenue_since_grant: sinceAgg ? Number(sinceAgg.revenue) || 0 : null,
       })

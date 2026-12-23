@@ -36,7 +36,7 @@ export default [
     name: '🧹 오늘 숫자가 매출 분석으로 안 간다 (닿는 길이 하나 줄어든다)',
     file: SECTION,
     // 🔁 2026-10-01 철거 재조준: 손수 시트 → 대시보드 화면(`openPage`). 불변식 동일.
-    find: "          onClick={() => openPage('/seller/analytics', '매출 분석')}",
+    find: "          onClick={() => openPage('/seller/analytics', '매출')}",
     replace: "          onClick={() => {}}",
     test: TEST,
     why: '바로가기에서 뺀 대신 오늘 숫자를 입구로 삼았다 — 그 배선이 끊기면 매출 분석은 전체 도구에만 남는다.',
