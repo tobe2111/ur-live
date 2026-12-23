@@ -29,6 +29,7 @@ import type { ProductFilter, ProductCreateInput, ProductUpdateInput } from '../t
 import { buildSearchSuggestions, normalizeScope } from './search-suggestions';
 import { loadSearchPicks } from './search-picks';
 import { activeSellerProductSql } from '@/shared/db/consumer-visible-product';
+import { stayPermitOkSql } from '@/shared/stay-permit';
 import { voucherCategoriesSqlClause } from '@/shared/constants/voucher-categories';
 import { parsePickup, isEmptyPickup } from '../../../shared/pickup';
 import { getSupplyMeta } from '../../../worker/utils/product-supply-meta';
@@ -131,6 +132,7 @@ productsRoutes.get('/search/suggestions', cors(), async (c) => {
     const productNames = await DB.prepare(
       `SELECT DISTINCT name FROM products WHERE name LIKE ? AND is_active = 1
          AND ${activeSellerProductSql('products')}
+         AND ${stayPermitOkSql('products')}
          AND NOT (COALESCE(is_supply_product,0) = 1 AND COALESCE(supply_source_id,0) = 0)
          AND ${notShippingProductSql('products')} -- 🚧 2026-12-14 택배 상품 이름은 추천어로 안 낸다(이용권·교환권만)
        ORDER BY sold_count DESC, name ASC LIMIT 10`

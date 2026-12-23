@@ -45,6 +45,7 @@ export const ADMIN_NOTIF_GROUP: Readonly<Record<string, AdminNotifGroup>> = {
   seller_registered: 'business',
   agency_registered: 'business',
   business_registration_submitted: 'business',
+  stay_permit_submitted: 'business', // 🏨 숙소 영업신고 서류 제출(2026-12-23)
   seller_pending_reminder: 'business',
   community_gb_proposed: 'business',
   ads_access_request: 'business',

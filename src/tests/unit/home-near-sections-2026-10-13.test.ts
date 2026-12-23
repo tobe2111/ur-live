@@ -43,6 +43,7 @@ function makeD1(): D1Database {
     }
     return api
   }
+  db.prepare(`CREATE TABLE product_supply_meta (product_id INTEGER, key TEXT, value TEXT)`).run()
   db.prepare(`CREATE TABLE products (
     id INTEGER PRIMARY KEY, name TEXT, price INTEGER, original_price INTEGER,
     image_url TEXT, category TEXT, discount_rate INTEGER, sold_count INTEGER,

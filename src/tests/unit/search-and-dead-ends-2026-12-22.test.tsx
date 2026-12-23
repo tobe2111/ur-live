@@ -27,7 +27,7 @@ vi.mock('@/hooks/useToast', () => ({ toast: { error: vi.fn(), success: vi.fn() }
 const snap = JSON.parse(readFileSync('src/shared/db/live-schema.snapshot.json', 'utf-8')) as { tables: Record<string, string> }
 function d1() {
   const db = new DatabaseSync(':memory:')
-  for (const t of ['products', 'sellers']) db.exec(`CREATE TABLE ${t} (${snap.tables[t].split(',').map((c) => (c === 'id' ? 'id INTEGER PRIMARY KEY' : `"${c}"`)).join(',')})`)
+  for (const t of ['products', 'sellers', 'product_supply_meta']) db.exec(`CREATE TABLE ${t} (${snap.tables[t].split(',').map((c) => (c === 'id' ? 'id INTEGER PRIMARY KEY' : `"${c}"`)).join(',')})`)
   db.exec(`INSERT INTO sellers (id, is_active, status) VALUES (9, 1, 'approved')`)
   const ins = db.prepare(`INSERT INTO products (id, name, restaurant_name, category, slug, seller_id, is_active, status, sold_count, price) VALUES (?,?,?,?,?,?,1,'active',?,1000)`)
   ins.run(1, '숙성 삼겹살 2인', '전주 견본집', 'meal_voucher', 'demo-deal-1', null, 50)

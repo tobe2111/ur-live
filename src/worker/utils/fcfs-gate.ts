@@ -15,6 +15,8 @@
  */
 import type { D1Database } from '@cloudflare/workers-types'
 import { isDemoSlug } from '../../shared/constants/demo-products'
+import { STAY_PERMIT_REQUIRED } from '../../shared/stay-permit'
+import { isStayPermitBlocked } from './stay-permit-gate'
 
 export const DEMO_PURCHASE_ERROR = '오픈 준비 중인 매장이라 아직 결제할 수 없어요 — 오픈 알림을 신청하시면 이 동네 이용권이 열릴 때 알려드릴게요'
 
@@ -40,6 +42,8 @@ export async function checkFcfsPurchasable(
   //   ② 아래 조회가 실패하면 fail-open 이라 통과했다. 데모 판정은 그 둘과 무관하게 **먼저** 한다.
   const demo = await isDemoProductForPurchase(DB, productId)
   if (demo) return { ok: false, error: DEMO_PURCHASE_ERROR, code: 'DEMO_NOT_PURCHASABLE' }
+  // 🏨 2026-12-23 영업신고 확인 전 숙소는 이용권 결제 길로도 못 산다(숙소 예약 길은 `stays-public.routes`).
+  if (await isStayPermitBlocked(DB, Number(productId))) return { ok: false, ...STAY_PERMIT_REQUIRED }
   try {
     const { getSupplyMeta } = await import('./product-supply-meta')
     const meta = await getSupplyMeta(DB, [Number(productId)]).catch(() => null)

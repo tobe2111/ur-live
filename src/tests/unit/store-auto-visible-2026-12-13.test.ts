@@ -21,10 +21,11 @@ let db: InstanceType<typeof DatabaseSync>
 beforeEach(() => {
   db = new DatabaseSync(':memory:')
   db.exec(`CREATE TABLE sellers (id INTEGER PRIMARY KEY, status TEXT);
-           CREATE TABLE products (id INTEGER PRIMARY KEY, seller_id INTEGER);
+           CREATE TABLE products (id INTEGER PRIMARY KEY, seller_id INTEGER, category TEXT, created_at TEXT);
+           CREATE TABLE product_supply_meta (product_id INTEGER, key TEXT, value TEXT);
            CREATE TABLE seller_meta (seller_id INTEGER, key TEXT, value TEXT, PRIMARY KEY (seller_id, key));
            INSERT INTO sellers VALUES (1,'approved'),(2,'pending'),(3,'pending'),(4,'rejected'),(5,'suspended'),(6,'pending');
-           INSERT INTO products VALUES (11,1),(12,2),(13,3),(14,4),(15,5),(16,6),(17,NULL);
+           INSERT INTO products (id, seller_id) VALUES (11,1),(12,2),(13,3),(14,4),(15,5),(16,6),(17,NULL);
            INSERT INTO seller_meta VALUES (2,'${AUTO_VISIBLE_META_KEY}','2026-12-13T00:00:00Z'),
                                           (4,'${AUTO_VISIBLE_META_KEY}','2026-12-13T00:00:00Z'),
                                           (5,'${AUTO_VISIBLE_META_KEY}','2026-12-13T00:00:00Z'),

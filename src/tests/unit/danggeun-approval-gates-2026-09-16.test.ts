@@ -144,7 +144,8 @@ describe('② 유어애즈 DB 는 승인된 매장에만 열린다', () => {
 function feedDb() {
   const db = new DatabaseSync(':memory:')
   db.exec(`CREATE TABLE sellers (id INTEGER PRIMARY KEY, status TEXT)`)
-  db.exec(`CREATE TABLE products (id INTEGER PRIMARY KEY, seller_id INTEGER)`)
+  db.exec(`CREATE TABLE products (id INTEGER PRIMARY KEY, seller_id INTEGER, category TEXT, created_at TEXT)`)
+  db.exec(`CREATE TABLE product_supply_meta (product_id INTEGER, key TEXT, value TEXT)`) // 🏨 숙소 영업신고 확인(2026-12-23)
   // ⏳ 2026-09-21: `approvedSellerProductSql` 에 노출 유예(②)가 합쳐지면서 이 테이블을 읽는다.
   //   ⚠️ 이 줄을 지우면 시험이 'no such table' 로 죽는다 — 그건 **라이브에서 메인 피드가 통째로
   //   깨지는 것과 같은 고장**이다(피드 술어가 이 테이블을 참조하므로). 그래서 `repair-schema` 에도
