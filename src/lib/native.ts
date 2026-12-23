@@ -104,7 +104,9 @@ export async function initNativeFeatures() {
   } catch {}
 
   // 4. 하드웨어 뒤로가기 (Android)
+  // 🛡️ 2026-12-23: 이 기능이 안 든 앱에서도 키보드와 같은 오류가 났다 — 있을 때만 붙인다(없으면 안드로이드 기본 뒤로가기).
   try {
+    if (!Capacitor.isPluginAvailable('App')) throw new Error('no App plugin')
     const { App } = await import('@capacitor/app')
 
     App.addListener('backButton', ({ canGoBack }) => {
@@ -113,7 +115,7 @@ export async function initNativeFeatures() {
       } else {
         App.exitApp()
       }
-    })
+    }).catch(swallow('native:app-listener'))
 
     // 딥링크 처리
     App.addListener('appUrlOpen', (event) => {
@@ -134,7 +136,7 @@ export async function initNativeFeatures() {
       } catch {
         // URL 파싱 실패 — 무시
       }
-    })
+    }).catch(swallow('native:app-listener'))
   } catch {}
 
   // 5. 키보드 (iOS 자동 스크롤 방지)

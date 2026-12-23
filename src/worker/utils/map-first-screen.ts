@@ -14,6 +14,7 @@
  * 아이콘(뒤로·검색·필터·나침반·카테고리·정렬 화살표)은 같은 크기의 빈 칸. 글자는 ko 사전의 값 그대로(시험이 대조).
  */
 import { fcfsRank } from '../../shared/fcfs-rank'
+import { firstViewBounds, splitByView } from '../../shared/map-first-view'
 import { MAP_VOUCHER_LABELS as MAP_VOUCHER_DEFS } from '../../pages/restaurant-map/voucher-labels'
 import { SHEET_BASE_TOP, SHEET_SNAP_TRANSLATE } from '../../pages/restaurant-map/sheet-geometry'
 import { pcTopNavBlockHtml } from './pc-topnav-first-screen'
@@ -77,20 +78,26 @@ const blank = (cls: string) => `<span class="${cls}" aria-hidden="true"></span>`
 
 /** 폰 시트가 살짝 올라온 상태(peek)에서 보이는 줄 수. */
 const MAP_FS_ROWS = 2
+/** 폰에서 시트에 안 가린 지도 높이(서버는 화면 크기를 모른다 — 흔한 폰 390×844 기준). */
+const MAP_FS_VIEW_H = 640
 
 /**
  * 시드에서 화면이 맨 위에 그릴 줄을 고른다. 화면(`RestaurantMapPage` displayList)과 같은 순서:
  * 실제 추첨 → 입점 매장 → 시범 상품(`fcfsRank`), 같은 칸 안에서는 할인율 큰 순(`priceDisplay`). 시드가 없거나 깨졌으면 빈 배열(종전 껍데기).
  */
 export function mapFirstRows(seed: string | null | undefined): SeedRow[] {
-  type Row = SeedRow & { fcfs?: { enabled?: boolean; boost?: boolean } | null }
+  type Row = SeedRow & { restaurant_lat?: number | null; restaurant_lng?: number | null; fcfs?: { enabled?: boolean; boost?: boolean } | null }
   try {
     const data = (JSON.parse(seed || 'null') as { data?: Row[] } | null)?.data
     if (!Array.isArray(data)) return []
     const boost = (r: Row) => fcfsRank(r.fcfs?.enabled ? r.fcfs : null)
-    return data.filter((r) => r && typeof r.id === 'number')
+    const sorted = data.filter((r) => r && typeof r.id === 'number')
       .sort((a, b) => boost(b) - boost(a) || priceDisplay(b).discount - priceDisplay(a).discount)
-      .slice(0, MAP_FS_ROWS)
+    // 지도는 첫 줄의 매장에서 열리고 목록은 '보이는 매장 먼저' 다 — 앱과 같은 순서로 둘째 줄까지 맞춘다.
+    const at = sorted.find((r) => r.restaurant_lat && r.restaurant_lng)
+    if (!at) return sorted.slice(0, MAP_FS_ROWS)
+    const { inView, rest } = splitByView(sorted, firstViewBounds({ lat: at.restaurant_lat!, lng: at.restaurant_lng! }, 390, MAP_FS_VIEW_H))
+    return [...inView, ...rest].slice(0, MAP_FS_ROWS)
   } catch { return [] }
 }
 

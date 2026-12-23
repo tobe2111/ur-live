@@ -17,6 +17,16 @@
 
 import type { Context } from 'hono'
 
+/** `hono/jwt` 가 던지는 토큰 오류(만료·위조·깨짐). 이름이 전부 `JwtToken…`/`JwtHeader…` 로 시작한다. */
+export function isLoginTokenError(err: unknown): boolean {
+  return /^Jwt(Token|Header)/.test(String((err as Error)?.name || ''))
+}
+
+/** 오류 문장에 섞인 로그인 토큰을 지운다 — 기록(D1·Sentry·로그)에 남으면 그 자체로 열쇠다. */
+export function maskTokens(s: string): string {
+  return s.replace(/eyJ[\w-]+\.[\w-]+(\.[\w-]+)?/g, '***')
+}
+
 export function safeError(
   c: Context,
   err: unknown,
@@ -24,7 +34,12 @@ export function safeError(
   logTag = '[unknown]',
   status: 400 | 401 | 403 | 404 | 500 | 503 = 500,
 ) {
-  const msg = (err as Error)?.message || String(err)
+  // 🔑 2026-12-23 로그인이 만료된 토큰은 장애가 아니다 — 500 으로 답하면 앱이 재로그인·자동 갱신을 못 한다(401 이어야 한다).
+  //   라이브: 매장 정산 화면이 만료 토큰에 500 을 주고, 오류 문장에 든 토큰 원문이 기록에 남았다.
+  if (isLoginTokenError(err)) {
+    return c.json({ success: false, error: '로그인이 만료됐어요. 다시 로그인해 주세요.', code: 'TOKEN_EXPIRED' }, 401)
+  }
+  const msg = maskTokens((err as Error)?.message || String(err))
   console.error(`${logTag} ${status} error:`, msg)
 
   // 📊 2026-06-12 (4차 감사 D2): 5xx 만 Sentry 보고 — 기존 ~400곳 console-only 였던 서버 오류 가시화.

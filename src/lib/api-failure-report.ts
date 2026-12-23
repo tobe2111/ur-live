@@ -32,6 +32,7 @@ export async function reportApiFailure(method: string, url: string, res: Respons
     const text = typeof d?.error === 'string' ? d.error : nested?.message ?? d?.message
     detail = [code, text].filter((v) => typeof v === 'string' && v).map((v) => maskText(String(v))).join(' · ')
   } catch { /* 본문이 JSON 이 아니면 상태만 적는다 */ }
+  if (detail.startsWith('MALL_NOT_FOUND')) return // 없는 주소를 친 것 — 화면이 '페이지를 찾을 수 없어요' 로 답했다
   const message = `[요청 실패] ${method} ${maskApiPath(url)} → ${res.status}${detail ? ` ${detail}` : ''}`
   if (isDuplicate(`api:${message.slice(0, 80)}`)) return
   await send({ message, url: maskUrl(window.location.href), type: 'api', user_id: getUserId(), user_agent: navigator.userAgent.slice(0, 200) })

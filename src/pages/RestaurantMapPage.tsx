@@ -34,6 +34,7 @@ import type { Restaurant, KakaoPlace, SortBy } from './restaurant-map/types'
 import { useFeedWindow } from './restaurant-map/useFeedWindow'
 import { MAP_SEED_SORT } from '@/shared/map-feed-seed'
 import { pickViewportList } from './restaurant-map/viewport-list'
+import { firstViewBounds } from '@/shared/map-first-view'
 import { groupByCoord } from './restaurant-map/coord-groups'
 import { matchAddress, findRegionByKey, findDistrictGroup } from '@/shared/constants/korea-regions'
 import { panToRegionAccurate } from './restaurant-map/pan-to-region'
@@ -306,10 +307,15 @@ export default function RestaurantMapPage({ home = false, mode = 'map' }: { home
 
   // 🗺️ 보이는 지도 영역의 딜을 리스트 위로(숨기지 않음) — 근거·함정은 viewport-list.ts.
   //   검색 중·줌아웃 집계·리스트 모드·bounds 미확정이면 bounds=null → 전체 순서 그대로.
-  const { viewportList, viewportInCount } = useMemo(
-    () => pickViewportList(displayList, (mode === 'map' && !search && !(aggClusters && aggClusters.length > 0)) ? mapBounds : null),
-    [mode, mapBounds, aggClusters, displayList, search],
-  )
+  //   지도가 서기 전에는 **처음 보일 영역**을 셈해 같은 순서로 둔다(지도가 설 때 읽던 줄이 안 바뀐다 — shared/map-first-view.ts).
+  const startAt = useMemo(() => displayList.find((r) => r.restaurant_lat && r.restaurant_lng), [displayList])
+  const { viewportList, viewportInCount } = useMemo(() => {
+    if (mode !== 'map' || search || (aggClusters && aggClusters.length > 0)) return pickViewportList(displayList, null)
+    if (mapBounds || userLoc || !startAt) return pickViewportList(displayList, mapBounds)
+    const lg = isLgNow()
+    const guess = firstViewBounds({ lat: startAt.restaurant_lat!, lng: startAt.restaurant_lng! }, window.innerWidth - (lg ? 400 : 0), window.innerHeight - (lg ? 102 : 64 + SHEET_PEEK_VISIBLE_PX - SHEET_CORNER_PX))
+    return { viewportList: pickViewportList(displayList, guess).viewportList, viewportInCount: null }
+  }, [mode, mapBounds, aggClusters, displayList, search, userLoc, startAt])
 
   // 🛡️ 2026-04-28: 동일 좌표 이용권 그룹화(핀 겹침 방지) — 대표 1개 + 좌표별 개수.
   //   🔴 둘은 **한 번의 순회**에서 같이 나와야 한다(근거·함정은 coord-groups.ts).
@@ -328,7 +334,7 @@ export default function RestaurantMapPage({ home = false, mode = 'map' }: { home
     favorites,
     sheetSnap,
     serverClusters: aggClusters, dataReady: !loading,  // 🗺️ 첫 목록 뒤에 지도 생성(타일 한 벌 — useKakaoMap)
-    startAt: displayList.find((r) => r.restaurant_lat && r.restaurant_lng), hiddenBottomPx: isLgNow() ? 0 : SHEET_PEEK_VISIBLE_PX - SHEET_CORNER_PX,  // 🗺️ 시트에 가려진 타일은 안 받는다(useKakaoMap)
+    startAt, hiddenBottomPx: isLgNow() ? 0 : SHEET_PEEK_VISIBLE_PX - SHEET_CORNER_PX,  // 🗺️ 시트에 가려진 타일은 안 받는다(useKakaoMap)
   })
   // 📍 2026-09-09 (대표 확정 "안 R1"): 시트의 "이 지역"을 지금 보는 화면의 실제 이름으로(동탄6동 …).
   const viewportRegion = useViewportRegion({ mapInstance, enabled: mode === 'map' && sdkLoaded })

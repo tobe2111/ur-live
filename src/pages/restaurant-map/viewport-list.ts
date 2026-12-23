@@ -9,19 +9,14 @@
  *   호출부가 [리스트 모드 · 검색 중 · 줌아웃 집계 · bounds 미확정] 을 null 로 표현한다.
  */
 import type { Restaurant } from './types'
+import { splitByView, type MapBounds } from '@/shared/map-first-view'
 
 export function pickViewportList(
   list: Restaurant[],
-  bounds: { swLat: number; swLng: number; neLat: number; neLng: number } | null,
+  bounds: MapBounds | null,
 ): { viewportList: Restaurant[]; viewportInCount: number | null } {
   if (!bounds) return { viewportList: list, viewportInCount: null }
-  const { swLat, swLng, neLat, neLng } = bounds
-  const mLat = (neLat - swLat) * 0.1, mLng = (neLng - swLng) * 0.1 // 경계 약간 여유
-  const inView = (r: Restaurant) => !!(r.restaurant_lat && r.restaurant_lng &&
-    r.restaurant_lat >= swLat - mLat && r.restaurant_lat <= neLat + mLat &&
-    r.restaurant_lng >= swLng - mLng && r.restaurant_lng <= neLng + mLng)
-  const inB: Restaurant[] = []; const rest: Restaurant[] = []
-  for (const r of list) (inView(r) ? inB : rest).push(r)
-  // 보이는 딜 먼저, 나머지 뒤에(숨김 없음) + 이 지역(뷰포트) 딜 수 = inB.length("이 지역 N · 전체 M" 카운트용)
-  return { viewportList: inB.length ? [...inB, ...rest] : list, viewportInCount: inB.length }
+  const { inView, rest } = splitByView(list, bounds)
+  // 보이는 딜 먼저, 나머지 뒤에(숨김 없음) + 이 지역(뷰포트) 딜 수("이 지역 N · 전체 M" 카운트용)
+  return { viewportList: inView.length ? [...inView, ...rest] : list, viewportInCount: inView.length }
 }

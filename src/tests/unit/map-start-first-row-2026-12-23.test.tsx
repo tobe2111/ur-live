@@ -8,6 +8,8 @@ import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
 import { renderHook, waitFor } from '@testing-library/react'
 import type { Restaurant } from '@/pages/restaurant-map/types'
 import { pickViewportList } from '@/pages/restaurant-map/viewport-list'
+import { firstViewBounds, splitByView } from '@/shared/map-first-view'
+import { mapFirstRows } from '@/worker/utils/map-first-screen'
 import { readCode } from '../helpers/source-text'
 
 vi.mock('@/lib/kakao-sdk', async (orig) => ({ ...(await orig<object>()), ensureKakaoMapsCore: () => Promise.resolve() }))
@@ -61,6 +63,31 @@ describe('지도를 여는 자리', () => {
     expect(pickViewportList(shown, around(HAEUNDAE)).viewportList[0].id).toBe(1) // 종전 모습 — 읽던 첫 줄이 바뀐다
   })
   it('페이지는 화면에 그린 목록(displayList)의 첫 매장을 넘긴다', () => {
-    expect(readCode('src/pages/RestaurantMapPage.tsx')).toMatch(/startAt: displayList\.find\(/)
+    const s = readCode('src/pages/RestaurantMapPage.tsx')
+    expect(s).toMatch(/const startAt = useMemo\(\(\) => displayList\.find\(/)
+    expect(s).toMatch(/\bstartAt, hiddenBottomPx/)
+  })
+})
+
+describe('지도가 서기 전에도 목록 순서가 같다 (밀림 0.04 → 0)', () => {
+  const NEAR = row(3, 35.86, 127.13), rows = [JEONJU, HAEUNDAE, NEAR]
+  it('레벨 7 은 1픽셀 16m — 가로 390px 이면 약 6.2km', () => {
+    const b = firstViewBounds({ lat: 35.84, lng: 127.12 }, 390, 640)
+    expect((b.neLng - b.swLng) * 111_320 * Math.cos((35.84 * Math.PI) / 180)).toBeCloseTo(6240, 0)
+    expect((b.neLat - b.swLat) * 111_000).toBeCloseTo(10240, 0)
+  })
+  it('처음 보일 영역의 매장이 둘째 줄이다', () => {
+    const { inView, rest } = splitByView(rows, firstViewBounds({ lat: 35.84, lng: 127.12 }, 390, 640))
+    expect([...inView, ...rest].map((r) => r.id)).toEqual([2, 3, 1])
+  })
+  it('서버가 그리는 첫 두 줄도 같은 순서다', () => {
+    const at = (r: Restaurant, price: number) => ({ id: r.id, price, original_price: 100, restaurant_lat: r.restaurant_lat, restaurant_lng: r.restaurant_lng })
+    const seed = JSON.stringify({ data: [at(JEONJU, 50), at(HAEUNDAE, 60), at(NEAR, 90)] })
+    expect(mapFirstRows(seed).map((r) => r.id)).toEqual([2, 3])
+  })
+  it('페이지는 지도 범위를 모르는 동안 셈한 범위를 쓴다', () => {
+    const s = readCode('src/pages/RestaurantMapPage.tsx')
+    expect(s).toMatch(/if \(mapBounds \|\| userLoc \|\| !startAt\) return pickViewportList\(displayList, mapBounds\)/)
+    expect(s).toMatch(/pickViewportList\(displayList, guess\)\.viewportList/)
   })
 })
