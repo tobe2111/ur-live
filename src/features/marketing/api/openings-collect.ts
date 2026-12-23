@@ -29,7 +29,13 @@ import { adsLeadsDb } from '../../../shared/ads/leads-db'
 export const OPENING_ENDPOINTS = ['general_restaurants', 'rest_cafes', 'beauty_salons'] as const
 export const OPENING_WINDOW_DAYS = 90
 const RUN_REQUESTS = 40
-const RUN_MS = 40_000
+/** 정부 서버가 안 받으면 한 요청이 20초를 다 쓴다. 40초로는 두 번 실패하면 끝이었다(알람은 부모 없이 도는 별도 실행이라 길어도 된다). */
+const RUN_MS = 120_000
+/** 잠깐 못 받은 것(서버 무응답·5xx)은 같은 쪽을 다시 묻고, 그래도 안 되면 그날만 건너뛴다. 2026-12-23 라이브: 522 한 번에 그 시간 수집이 통째로 끝났다. */
+const RETRIES = 2
+const RETRY_WAIT_MS = 500
+const MAX_BAD_DAYS = 3
+export const isTransient = (msg: string): boolean => /HTTP 5\d\d|네트워크 오류/.test(msg)
 const PAGE = 100
 const MAX_PAGES = 30
 const STATE_KEY = 'ads_openings_state'
@@ -102,7 +108,7 @@ export async function runOpeningsCollect(env: Env, nowMs = Date.now()): Promise<
   } catch { /* 상태가 없거나 깨졌으면 처음부터(저장이 멱등이라 안전하다) */ }
 
   if (key && state.style && !dueDays(state, today).length) return { skipped: 'nothing_due' } // 매시간 깨지만 받을 날이 없으면 여기서 끝
-  let found = 0, saved = 0, done = 0, error: string | undefined
+  let found = 0, saved = 0, done = 0, badDays = 0, lastBad = '', error: string | undefined
   const kp = serviceKeyParam(key)
   const ask = async (endpoint: string, style: DateStyle, from: string, before: string, page: number, size = PAGE) => {
     const r = await fetchLicenseUrl(openingsUrl(base, endpoint, kp, from, before, style, page, size), budget)
@@ -126,7 +132,14 @@ export async function runOpeningsCollect(env: Env, nowMs = Date.now()): Promise<
       for (let page = ei === from.ei ? from.page : 1; page <= MAX_PAGES; page++) {
         state.at = { day, ei, page }
         if (out()) { finished = false; break }
-        const r = await ask(OPENING_ENDPOINTS[ei], state.style!, day, before, page)
+        let r = await ask(OPENING_ENDPOINTS[ei], state.style!, day, before, page)
+        for (let n = 0; n < RETRIES && !r.count && r.msg && isTransient(r.msg) && !out(); n++) {
+          await new Promise((ok) => setTimeout(ok, RETRY_WAIT_MS))
+          r = await ask(OPENING_ENDPOINTS[ei], state.style!, day, before, page)
+        }
+        if (r.msg && !r.count && isTransient(r.msg)) { // 이 날은 못 받았다. 받은 것으로 치지 않고 다음 날로 간다(한 날이 막혀 나머지가 굶지 않게).
+          lastBad = `API: ${r.msg.slice(0, 160)}`; badDays++; state.at = undefined; finished = false; break
+        }
         if (r.msg && !r.count) { if (/정상|INFO-000|NORMAL/i.test(r.msg)) break; error = `API: ${r.msg.slice(0, 160)}`; finished = false; break }
         if (r.rows.some((x) => !inRange(x, day, before))) { error = `FILTER_IGNORED: ${day} 을 물었는데 다른 날이 왔다`; state.style = undefined; finished = false; break }
         const rows = r.rows.filter((x) => x.opn_sf_team_code && x.mgt_no && x.biz_name)
@@ -136,7 +149,9 @@ export async function runOpeningsCollect(env: Env, nowMs = Date.now()): Promise<
       }
     }
     if (finished) { state.seen[day] = today; state.at = undefined; done++ }
+    if (badDays >= MAX_BAD_DAYS) break // 서버가 통째로 쉬는 중이다. 다음 회차에 다시 묻는다.
   }
+  if (!error && lastBad && !done) error = lastBad // 하루라도 끝까지 받았으면 정상으로 본다
   const floor = shift(today, -OPENING_WINDOW_DAYS)
   state.seen = Object.fromEntries(Object.entries(state.seen).filter(([d]) => d >= floor))
   const newest = (await DB.prepare("SELECT MAX(apv_perm_ymd) AS d FROM store_prospects WHERE active = 1 AND category = '일반음식점' AND apv_perm_ymd <= ?")

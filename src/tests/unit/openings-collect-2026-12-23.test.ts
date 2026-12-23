@@ -74,7 +74,20 @@ describe('허가일로 묻기', () => {
     expect(s.diag.error).toMatch(/^API/)
     const after = JSON.parse((db.prepare("SELECT value FROM platform_settings WHERE key = 'ads_openings_state'").get() as { value: string }).value) as OpeningsState
     expect(Object.keys(after.seen)).toEqual(Object.keys(before.seen))
-  })
+  }, 15_000)
+  it('🔴 잠깐 못 받으면 다시 묻고, 한 날이 계속 막혀도 나머지 날은 받는다', async () => {
+    server('plain'); const { e, db } = env(); const real = globalThis.fetch as (u: string) => Promise<Response>
+    const bad = kstYmd(NOW - 86400_000); let first = true
+    vi.stubGlobal('fetch', vi.fn(async (u: string) => {
+      if (decodeURIComponent(u).includes(`cond[LCPMT_YMD::GTE]=${bad}`)) return new Response('x', { status: 522 })
+      if (first && !u.includes('numOfRows=20')) { first = false; return new Response('x', { status: 503 }) }
+      return real(u)
+    }))
+    const s = await run(e)
+    expect(first).toBe(false); expect(s.days_done).toBeGreaterThanOrEqual(5); expect(s.diag.error).toBeUndefined()
+    const seen = (JSON.parse((db.prepare("SELECT value FROM platform_settings WHERE key = 'ads_openings_state'").get() as { value: string }).value) as OpeningsState).seen
+    expect(seen[bad]).toBeUndefined(); expect(seen[kstYmd(NOW - 2 * 86400_000)]).toBeTruthy()
+  }, 15_000)
   it('하루가 100곳을 넘어도 끝까지 받고, 끊긴 자리에서 잇는다', async () => {
     server('plain', 101); const { db, e } = env()
     for (let i = 0; i < 14; i++) await run(e)
@@ -94,7 +107,7 @@ describe('허가일로 묻기', () => {
     for (let i = 0; i < 5; i++) { const s = await runOpeningsCollect(e, NOW + 20 * 86400_000); if (!('skipped' in s)) last = s }
     expect(last!.diag.error).toMatch(/^STALE: 가장 최근 개업이 20261222/)
   })
-  it('매시간 도는 등록부에 있다', () => { expect(lookupAlarmLane('collect-openings')).toMatchObject({ runsPerHour: 1 }) })
+  it('매시간 도는 등록부에 있다', () => { expect(lookupAlarmLane('collect-openings')).toMatchObject({ runsPerHour: 3 }) })
 })
 
 describe('밖에서 보이는 수집 상태', () => {
