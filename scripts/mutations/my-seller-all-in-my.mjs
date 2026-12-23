@@ -261,8 +261,9 @@ export default [
   {
     name: '📱 예약 표가 폰에 그대로 돌아온다 (행 91px)',
     file: APPT,
-    find: '<table className="hidden lg:table w-full text-sm">',
-    replace: '<table className="w-full text-sm">',
+    // 🔁 2026-12-24 재조준 — 표를 걷고 한 건 한 줄로 합쳤다. 막는 것은 그대로: 폰에 표가 돌아오는 것.
+    find: '<ul className="divide-y divide-rule border-t border-rule">{children}</ul>',
+    replace: '<table className="w-full text-sm">{children}</table>',
     test: TEST,
     why:
       '실측(366px 시트 폭): 5열 표는 **잘리지는 않지만** 폭의 44%가 칸 패딩(5열×px-4=160px)이라 ' +
@@ -271,8 +272,8 @@ export default [
   {
     name: '📱 예약 폰 카드에서 처리 버튼이 사라진다 (표시만 되고 일을 못 한다)',
     file: APPT,
-    find: '                        <button onClick={() => markComplete(a)} className="ur-btn ur-btn-sm ur-btn-primary flex-1 gap-1">',
-    replace: '                        <button className="ur-btn ur-btn-sm ur-btn-primary flex-1 gap-1">',
+    find: 'onClick={() => void mark(a, true)}',
+    replace: 'onClick={() => {}}',
     test: TEST,
     why: '카드가 표를 대신하는데 처리가 표에만 남으면, 폰 사용자는 예약을 보기만 하고 완료/노쇼를 못 한다.',
   },

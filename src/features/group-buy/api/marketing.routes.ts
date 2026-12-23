@@ -130,19 +130,19 @@ sellerApp.get('/me', async (c) => {
   ).bind(sellerId).first<{ marketing_enabled: number }>().catch(() => null)
 
   const blocked = await DB.prepare(
-    `SELECT influencer_id, reason, blocked_at
-     FROM seller_blocked_influencers
-     WHERE seller_id = ? AND unblocked_at IS NULL
-     ORDER BY blocked_at DESC
+    `SELECT b.influencer_id, b.reason, b.blocked_at, u.name, u.handle
+     FROM seller_blocked_influencers b LEFT JOIN users u ON u.id = CAST(b.influencer_id AS INTEGER)
+     WHERE b.seller_id = ? AND b.unblocked_at IS NULL
+     ORDER BY b.blocked_at DESC
      LIMIT 100`
   ).bind(sellerId).all().catch(() => ({ results: [] }))
 
   // 최근 30일 referral attributions
   const recent = await DB.prepare(
-    `SELECT influencer_id, COUNT(*) AS count, SUM(commission_amount) AS total_commission
-     FROM influencer_attributions
-     WHERE seller_id = ? AND created_at >= datetime('now', '-30 days')
-     GROUP BY influencer_id
+    `SELECT a.influencer_id, COUNT(*) AS count, SUM(a.commission_amount) AS total_commission, u.name, u.handle
+     FROM influencer_attributions a LEFT JOIN users u ON u.id = CAST(a.influencer_id AS INTEGER)
+     WHERE a.seller_id = ? AND a.created_at >= datetime('now', '-30 days')
+     GROUP BY a.influencer_id
      ORDER BY total_commission DESC
      LIMIT 50`
   ).bind(sellerId).all().catch(() => ({ results: [] }))

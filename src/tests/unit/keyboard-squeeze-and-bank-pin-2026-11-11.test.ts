@@ -22,7 +22,7 @@ describe('① 입력 중엔 장식을 접는다', () => {
     const page = read('src/pages/StoreClaimPage.tsx')
     expect(page).toMatch(/className=\{`ur-kb-scope flex-1 min-h-0 flex flex-col/)
     expect(page).toMatch(/<div className="ur-kb-hide"><AgencyInviteBanner/)
-    expect(page).toMatch(/<div className="ur-kb-hide">\s*<p className="text-\[13px\] font-medium text-brand-text lg:hidden">매장 이용권 판매 등록/)
+    expect(read('src/pages/store-new/StoreFindStep.tsx')).toMatch(/<div className="ur-kb-hide">\s*<p className="text-\[13px\] font-medium text-brand-text lg:hidden">매장 이용권 판매 등록/)
   })
   it('네이버 사진 시트도 같은 규칙', () => {
     const sheet = read('src/pages/store-new/NaverPhotoSheet.tsx')

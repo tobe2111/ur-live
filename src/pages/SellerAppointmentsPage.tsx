@@ -1,7 +1,7 @@
 /**
- * 🛡️ 2026-05-21: 셀러 — 받은 예약 관리 (뷰티/액티비티/건강/펫).
- *   URL: /seller/appointments
- *   완료 / 노쇼 처리 가능.
+ * 🗓️ 받은 예약 (2026-05-21 신설 · 2026-12-24 단순화) — `/seller/appointments`
+ *   종전엔 상태 칩 다섯 개를 먼저 고르고, 목록은 **먼 날부터** 나왔다(다음에 올 손님이 맨 아래).
+ *   지금은 날짜별로 가까운 순서다. 시각이 지났는데 처리 안 한 예약은 맨 위에서 왔는지 묻는다.
  */
 import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
@@ -9,17 +9,14 @@ import api from '@/lib/api'
 import { useApiQuery } from '@/hooks/queries/useApiQuery'
 import { toast } from '@/hooks/useToast'
 import SellerLayout from '@/components/SellerLayout'
+import { DashboardLoading } from '@/components/dashboard'
 import NextStep from '@/pages/owner-kit/NextStep'
 import { EmbeddedFrame } from './seller-bookings/EmbeddedFrame'
-import { DashboardPageHeader } from '@/components/dashboard'
 import { confirmDialog } from '@/components/ui/confirm-dialog'
-import { CalendarCheck, CheckCircle, XCircle, Phone } from 'lucide-react'
 
-interface Appointment {
+export interface Appointment {
   id: number
-  product_id: number
   product_name: string
-  restaurant_name: string | null
   user_id: string
   user_name: string | null
   user_phone: string | null
@@ -27,175 +24,111 @@ interface Appointment {
   start_time: string
   end_time: string
   status: 'confirmed' | 'cancelled' | 'no_show' | 'completed'
-  notes: string | null
-  created_at: string
 }
 
-const STATUS_LABEL: Record<string, { label: string; cls: string }> = {
-  confirmed: { label: '예약 확정', cls: 'bg-tone-ok-bg text-tone-ok' },
-  cancelled: { label: '취소', cls: 'bg-gray-100 text-gray-600' },
-  no_show: { label: '노쇼', cls: 'bg-tone-bad-bg text-tone-bad' },
-  completed: { label: '이용 완료', cls: 'bg-tone-info-bg text-tone-info' },
+const DONE: Record<string, string> = { cancelled: '취소', no_show: '안 왔어요', completed: '다녀갔어요', confirmed: '예약' }
+const kst = (ms: number) => new Date(ms + 9 * 3600_000).toISOString()
+
+/** 다음에 올 손님부터. 이미 시작 시각이 지난 예약은 `late` 로 따로 뺀다. 날짜·시각은 한국 기준 문자열이다. */
+export function splitByDay(items: Appointment[], now = Date.now()): { late: Appointment[]; days: Array<{ date: string; items: Appointment[] }> } {
+  const nowKey = kst(now).slice(0, 16)
+  const key = (a: Appointment) => `${a.booking_date}T${a.start_time}`
+  const sorted = [...items].sort((a, b) => key(a).localeCompare(key(b)))
+  const days: Array<{ date: string; items: Appointment[] }> = []
+  for (const a of sorted.filter((x) => key(x) > nowKey)) {
+    const last = days[days.length - 1]
+    if (last?.date === a.booking_date) last.items.push(a)
+    else days.push({ date: a.booking_date, items: [a] })
+  }
+  return { late: sorted.filter((x) => key(x) <= nowKey), days }
+}
+
+export function dayLabel(date: string, now = Date.now()): string {
+  if (date === kst(now).slice(0, 10)) return '오늘'
+  if (date === kst(now + 86400_000).slice(0, 10)) return '내일'
+  const d = new Date(`${date}T00:00:00Z`)
+  return `${d.getUTCMonth() + 1}월 ${d.getUTCDate()}일 (${'일월화수목금토'[d.getUTCDay()]})`
 }
 
 export default function SellerAppointmentsPage({ embedded = false }: { embedded?: boolean } = {}) {
   // 🗓️ 2026-11-04 (대표 "합쳐"): 사장님 예약 화면 하나(`SellerBookingsPage`)에 들어갈 때는 바깥 틀을 그 화면이 한 번만 그린다.
   const Frame = embedded ? EmbeddedFrame : SellerLayout
   const navigate = useNavigate()
-  const [filter, setFilter] = useState<'all' | 'confirmed' | 'completed' | 'no_show' | 'cancelled'>('confirmed')
-  // 🛡️ 2026-06-03 Tier2(대시보드): 수동 페칭 → useApiQuery (filter별 캐시).
-  const { data: items = [], isLoading: loading, refetch } = useApiQuery<Appointment[]>(
-    ['seller', 'appointments', filter], '/api/seller/appointments',
-    { params: filter === 'all' ? {} : { status: filter }, select: (r: any) => (r?.success ? r.data || [] : []) },
-  )
-  const load = () => refetch()
+  const [past, setPast] = useState(false)
+  const [busy, setBusy] = useState<number | null>(null)
+  const q = useApiQuery<Appointment[]>(['seller', 'appointments', past ? 'all' : 'confirmed'], '/api/seller/appointments',
+    { params: past ? {} : { status: 'confirmed' }, select: (r: any) => (r?.success ? r.data || [] : []) })
+  const items = q.data ?? []
 
   useEffect(() => {
     if (!localStorage.getItem('seller_token')) navigate('/seller/login')
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
-  async function markComplete(a: Appointment) {
-    if (!(await confirmDialog(`${a.user_name || a.user_id} 님, 이용을 마쳤나요?`))) return
+  async function mark(a: Appointment, came: boolean) {
+    const who = a.user_name || '손님'
+    if (!(await confirmDialog(came ? `${who} 님이 다녀갔나요?` : { message: `${who} 님이 오지 않았나요? 바꾸면 되돌릴 수 없어요.`, danger: true }))) return
+    setBusy(a.id)
     try {
-      const res = await api.patch(`/api/seller/appointments/${a.id}/complete`)
-      if (res.data?.success) { toast.success('이용 완료로 바꿨어요'); load() }
+      const res = await api.patch(`/api/seller/appointments/${a.id}/${came ? 'complete' : 'no-show'}`)
+      if (res.data?.success) { toast.success(came ? '다녀간 것으로 바꿨어요' : '안 온 것으로 바꿨어요'); void q.refetch() }
       else toast.error(res.data?.error || '바꾸지 못했어요. 잠시 뒤 다시 눌러 주세요')
     } catch { toast.error('바꾸지 못했어요. 잠시 뒤 다시 눌러 주세요') }
+    finally { setBusy(null) }
   }
 
-  async function markNoShow(a: Appointment) {
-    if (!(await confirmDialog({ message: `${a.user_name || a.user_id} 님이 오지 않았나요? 노쇼로 바꾸면 되돌릴 수 없어요.`, danger: true }))) return
-    try {
-      const res = await api.patch(`/api/seller/appointments/${a.id}/no-show`)
-      if (res.data?.success) { toast.success('노쇼로 바꿨어요'); load() }
-      else toast.error(res.data?.error || '바꾸지 못했어요. 잠시 뒤 다시 눌러 주세요')
-    } catch { toast.error('바꾸지 못했어요. 잠시 뒤 다시 눌러 주세요') }
-  }
+  const row = (a: Appointment, mode: 'next' | 'today' | 'ask' | 'past') => (
+    <li key={a.id} className="py-3">
+      <div className="flex items-center gap-3">
+        <span className="w-[52px] shrink-0 text-[16px] font-bold tabular-nums text-ink">{a.start_time}</span>
+        <span className="min-w-0 flex-1">
+          <span className="block truncate text-[15px] font-medium text-ink">{a.user_name || '손님'}</span>
+          <span className="block truncate text-[13px] text-ink-soft">{mode === 'next' || mode === 'today' ? '' : `${dayLabel(a.booking_date)} · `}{a.product_name}</span>
+        </span>
+        {mode === 'past' ? <span className="shrink-0 text-[13px] text-ink-soft">{DONE[a.status]}</span>
+          : a.user_phone && <a href={`tel:${a.user_phone}`} className="flex min-h-[44px] shrink-0 items-center px-2 text-[15px] font-medium text-brand-text">전화</a>}
+      </div>
+      {(mode === 'ask' || mode === 'today') && (
+        <div className="mt-2 grid grid-cols-2 gap-2 pl-[64px]">
+          <button type="button" disabled={busy !== null} onClick={() => void mark(a, false)} className="ur-btn ur-btn-sm ur-btn-secondary">안 왔어요</button>
+          <button type="button" disabled={busy !== null} onClick={() => void mark(a, true)} className={`ur-btn ur-btn-sm ${mode === 'ask' ? 'ur-btn-primary' : 'ur-btn-secondary'}`}>다녀갔어요</button>
+        </div>
+      )}
+    </li>
+  )
+
+  const { late, days } = splitByDay(past ? [] : items)
+  const history = past ? [...items].filter((a) => a.status !== 'confirmed') : []
+  const group = (title: string, children: React.ReactNode) => (
+    <section key={title} className="pb-5">
+      <h2 className="pb-1 text-[16px] font-semibold text-ink">{title}</h2>
+      <ul className="divide-y divide-rule border-t border-rule">{children}</ul>
+    </section>
+  )
 
   return (
     <Frame title="예약 관리">
-      <div className="mx-auto max-w-5xl space-y-6">
-        <DashboardPageHeader
-          icon={<CalendarCheck className="h-5 w-5" />}
-          title="예약 관리"
-          subtitle="고객이 잡은 예약을 확인하고 완료 / 노쇼 처리하세요."
-        />
-
-        {/* 필터 */}
-        <div className="bg-white rounded-xl border border-gray-200 p-3 flex items-center gap-2 flex-wrap">
-          {(['confirmed', 'completed', 'no_show', 'cancelled', 'all'] as const).map(s => (
-            <button
-              key={s}
-              onClick={() => setFilter(s)}
-              className={`px-3 py-1.5 rounded-lg text-xs font-medium ${filter === s ? 'bg-brand-tint text-brand-text' : 'bg-gray-100 text-gray-700 hover:bg-gray-200'}`}
-            >
-              {s === 'confirmed' ? '확정' : s === 'completed' ? '완료' : s === 'no_show' ? '노쇼' : s === 'cancelled' ? '취소' : '전체'}
-            </button>
-          ))}
-        </div>
-
-        {/* 목록 */}
-        <div className="bg-white rounded-xl border border-gray-200 overflow-hidden">
-          {loading ? (
-            <p className="p-12 text-center text-sm text-gray-400">불러오는 중...</p>
-          ) : items.length === 0 ? (
-            filter === 'all' || filter === 'confirmed'
-              ? <NextStep title={filter === 'all' ? '아직 예약이 없어요' : '다가오는 예약이 없어요'} desc="예약 받을 시간은 이용권마다 정해요. 이용권에서 [예약 시간]을 누르세요."
-                  action={{ label: '내 이용권 보기', onClick: () => navigate('/seller/group-buy') }} />
-              : <NextStep title="여기에는 예약이 없어요" action={{ label: '전체 예약 보기', onClick: () => setFilter('all') }} />
-          ) : (
-            <>
-            {/* 📱 2026-09-27 폰: 표 대신 카드 한 장에 한 건.
-                실측(366px 시트 폭): 5열 표는 잘리지는 않지만 폭의 **44%가 칸 패딩**(5열×px-4=160px)이라
-                각 칸이 55~68px 로 눌리고 한 행이 91px 로 부풀었다. 열을 줄이거나 가로 스크롤을 붙이는
-                대신 `SellerProductsPage` 가 이미 쓰는 방식(표=PC / 카드=폰)을 따른다. 데이터·동작 동일. */}
-            <div className="lg:hidden divide-y divide-gray-100">
-              {items.map(a => {
-                const meta = STATUS_LABEL[a.status]
-                return (
-                  <div key={a.id} className="p-3.5">
-                    <div className="flex items-start gap-2">
-                      <div className="min-w-0 flex-1">
-                        <p className="text-sm font-bold text-gray-900 truncate">{a.product_name}</p>
-                        <p className="font-mono text-xs text-gray-600 mt-1">{a.booking_date} {a.start_time}~{a.end_time}</p>
-                      </div>
-                      <span className={`shrink-0 inline-block px-2 py-0.5 rounded-full text-[10px] font-medium ${meta.cls}`}>{meta.label}</span>
-                    </div>
-                    <div className="mt-2 flex items-center gap-2 text-xs text-gray-700">
-                      <span className="truncate">{a.user_name || a.user_id}</span>
-                      {a.user_phone && (
-                        <a href={`tel:${a.user_phone}`} className="flex items-center gap-1 shrink-0">
-                          <Phone className="w-3 h-3" aria-hidden="true" /> {a.user_phone}
-                        </a>
-                      )}
-                    </div>
-                    {a.status === 'confirmed' && (
-                      <div className="mt-3 flex items-center gap-2">
-                        <button onClick={() => markComplete(a)} className="ur-btn ur-btn-sm ur-btn-primary flex-1 gap-1">
-                          <CheckCircle className="w-3.5 h-3.5" aria-hidden="true" /> 완료
-                        </button>
-                        <button onClick={() => markNoShow(a)} className="ur-btn ur-btn-sm ur-btn-danger flex-1 gap-1">
-                          <XCircle className="w-3.5 h-3.5" aria-hidden="true" /> 노쇼
-                        </button>
-                      </div>
-                    )}
-                  </div>
-                )
-              })}
-            </div>
-            <table className="hidden lg:table w-full text-sm">
-              <thead className="bg-gray-50">
-                <tr className="text-xs text-gray-500">
-                  <th className="px-4 py-3 text-left font-medium">일시</th>
-                  <th className="px-4 py-3 text-left font-medium">상품</th>
-                  <th className="px-4 py-3 text-left font-medium">고객</th>
-                  <th className="px-4 py-3 text-center font-medium">상태</th>
-                  <th className="px-4 py-3 text-center font-medium">처리</th>
-                </tr>
-              </thead>
-              <tbody>
-                {items.map(a => {
-                  const meta = STATUS_LABEL[a.status]
-                  return (
-                    <tr key={a.id} className="border-t border-gray-100 text-xs">
-                      <td className="px-4 py-3 font-mono text-gray-700">
-                        {a.booking_date}<br />
-                        <span className="text-gray-500">{a.start_time}~{a.end_time}</span>
-                      </td>
-                      <td className="px-4 py-3 text-gray-900">{a.product_name}</td>
-                      <td className="px-4 py-3 text-gray-700">
-                        {a.user_name || a.user_id}
-                        {a.user_phone && (
-                          <a href={`tel:${a.user_phone}`} className="flex items-center gap-1 text-gray-700 mt-0.5">
-                            <Phone className="w-3 h-3" /> {a.user_phone}
-                          </a>
-                        )}
-                      </td>
-                      <td className="px-4 py-3 text-center">
-                        <span className={`inline-block px-2 py-0.5 rounded-full text-[10px] font-medium ${meta.cls}`}>{meta.label}</span>
-                      </td>
-                      <td className="px-4 py-3 text-center">
-                        {a.status === 'confirmed' && (
-                          <div className="flex items-center justify-center gap-1">
-                            <button onClick={() => markComplete(a)} className="ur-btn ur-btn-sm ur-btn-primary rounded text-[10px] flex items-center gap-1">
-                              <CheckCircle className="w-3 h-3" /> 완료
-                            </button>
-                            <button onClick={() => markNoShow(a)} className="ur-btn ur-btn-sm ur-btn-danger gap-1">
-                              <XCircle className="w-3 h-3" /> 노쇼
-                            </button>
-                          </div>
-                        )}
-                      </td>
-                    </tr>
-                  )
-                })}
-              </tbody>
-            </table>
-            </>
-          )}
-        </div>
-      </div>
+      <div className="mx-auto max-w-5xl"><div className="max-w-xl">
+        {q.isLoading ? <DashboardLoading /> : q.isError ? (
+          <p className="py-12 text-center text-[15px] text-ink-soft">불러오지 못했어요.{' '}
+            <button type="button" onClick={() => { void q.refetch() }} className="font-medium text-brand-text">다시 불러오기</button></p>
+        ) : past ? (
+          history.length === 0 ? <NextStep title="지난 예약이 없어요" /> : group('지난 예약', history.map((a) => row(a, 'past')))
+        ) : items.length === 0 ? (
+          <NextStep title="다가오는 예약이 없어요" desc="예약 받을 시간은 이용권마다 정해요."
+            action={{ label: '내 이용권 보기', onClick: () => navigate('/seller/group-buy') }} />
+        ) : (
+          <>
+            {late.length > 0 && group('손님이 왔나요?', late.map((a) => row(a, 'ask')))}
+            {days.map((d) => group(dayLabel(d.date), d.items.map((a) => row(a, dayLabel(d.date) === '오늘' ? 'today' : 'next'))))}
+          </>
+        )}
+        {!q.isLoading && !q.isError && (
+          <button type="button" onClick={() => setPast(!past)} className="mx-auto block min-h-[44px] px-3 text-[13px] font-medium text-ink-soft">
+            {past ? '다가오는 예약 보기' : '지난 예약 보기'}
+          </button>
+        )}
+      </div></div>
     </Frame>
   )
 }

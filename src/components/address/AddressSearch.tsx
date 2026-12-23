@@ -26,6 +26,7 @@ export default function AddressSearch({ onPick, onManual, onClose, needZip }: {
   useBackButton(true, onClose, true)
 
   useEffect(() => {
+    ;(document.activeElement as HTMLElement | null)?.blur?.() // 아래 화면의 키보드를 내린다
     const scroll = document.body.style.overflow
     document.body.style.overflow = 'hidden'
     // Esc 도 이 화면만 — 바깥 창이 듣기 전에 멈춘다.

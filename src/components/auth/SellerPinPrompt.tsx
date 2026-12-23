@@ -145,122 +145,82 @@ export function SellerPinPrompt({ onVerified, onCancel, role = 'seller' }: Props
 }
 
 /**
- * SellerPinSetup — 셀러/에이전시 프로필에서 PIN 최초 설정
+ * SellerPinSetup — '로그인과 보안' 의 PIN 줄. 누르면 그 자리에서 열린다.
+ *
+ * 🔑 2026-12-24: 비밀번호가 필요한 가게인지는 서버만 안다. 종전엔 카카오로 만든 가게에도 '현재 비밀번호' 칸이
+ *   늘 떠 있어서, 비밀번호가 없는 사장님은 무엇을 적어야 할지 알 수 없었다. 먼저 그냥 보내고, 서버가
+ *   `PASSWORD_REQUIRED` 를 줄 때만 칸을 연다(마이의 `PinSheet` 와 같은 방식 · 문장으로 분기하지 않는다).
  */
-export function SellerPinSetup({ linkedToKakao, role = 'seller' }: { linkedToKakao: boolean; role?: 'seller' }) {
+export function SellerPinSetup() {
   const { t } = useTranslation()
-  const basePath = '/api/seller'
   const [pinSet, setPinSet] = useState<boolean | null>(null)
-  const [showForm, setShowForm] = useState(false)
-  const [form, setForm] = useState({ current_password: '', pin: '', pin_confirm: '' })
+  // 정산 화면이 `?setup_pin=1` 로 보내면 바로 열려 있다(종전엔 그 값을 아무도 안 읽었다).
+  const [open, setOpen] = useState(() => { try { return new URLSearchParams(window.location.search).has('setup_pin') } catch { return false } })
+  const [needPassword, setNeedPassword] = useState(false)
+  const [form, setForm] = useState({ password: '', pin: '', again: '' })
   const [loading, setLoading] = useState(false)
 
-  // PIN 설정 상태 조회
   useEffect(() => {
-    api.get(`${basePath}/pin-status`).then(res => {
+    api.get('/api/seller/pin-status').then(res => {
       if (res.data?.success) setPinSet(res.data.data.pin_set)
     }).catch(swallow('pin:status-load'))
-  }, [basePath])
+  }, [])
+
+  const close = () => { setOpen(false); setNeedPassword(false); setForm({ password: '', pin: '', again: '' }) }
 
   async function save() {
-    if (form.pin !== form.pin_confirm) {
-      toast.error(t('auth.pin.mismatch'))
-      return
-    }
-    if (!/^\d{4,6}$/.test(form.pin)) {
-      toast.error(t('auth.pin.invalidFormat'))
-      return
-    }
+    if (!/^\d{4,6}$/.test(form.pin)) { toast.error(t('auth.pin.invalidFormat')); return }
+    if (form.pin !== form.again) { toast.error(t('auth.pin.mismatch')); return }
     setLoading(true)
     try {
       const body: Record<string, string> = { pin: form.pin }
-      if (!linkedToKakao) body.current_password = form.current_password
-      const res = await api.post(`${basePath}/set-pin`, body)
-      if (res.data?.success) {
-        toast.success(t('auth.pin.set'))
-        setPinSet(true)
-        setShowForm(false)
-        setForm({ current_password: '', pin: '', pin_confirm: '' })
-      } else {
-        toast.error(res.data?.error || t('auth.pin.setFailed'))
-      }
+      if (needPassword) body.current_password = form.password
+      const res = await api.post('/api/seller/set-pin', body)
+      if (!res.data?.success) { toast.error(res.data?.error || t('auth.pin.setFailed')); return }
+      toast.success(t('auth.pin.set'))
+      setPinSet(true)
+      close()
     } catch (e: unknown) {
-      const err = e as { response?: { data?: { error?: string } } }
+      const err = e as { response?: { data?: { error?: string; code?: string } } }
+      if (err.response?.data?.code === 'PASSWORD_REQUIRED' && !needPassword) { setNeedPassword(true); return }
       toast.error(err.response?.data?.error || t('auth.pin.setFailed'))
     } finally { setLoading(false) }
   }
 
-  if (pinSet === null) return null
-
-  if (pinSet && !showForm) {
-    return (
-      <div className="bg-green-50 border border-green-200 rounded-xl p-4 flex items-center justify-between">
-        <div className="flex items-center gap-2">
-          <ShieldCheck className="w-5 h-5 text-green-600" />
-          <p className="text-sm font-semibold text-green-800">{t('sellerPin.setupDone')}</p>
-        </div>
-        <button onClick={() => setShowForm(true)}
-          className="text-xs text-green-700 hover:text-green-900 font-medium">
-          재설정
-        </button>
-      </div>
-    )
-  }
-
-  if (!showForm) {
-    return (
-      <button onClick={() => setShowForm(true)}
-        className="w-full py-3 bg-white border border-gray-200 dark:border-[#2C2F35] hover:border-blue-300 rounded-xl flex items-center gap-3 px-4 text-left">
-        <ShieldCheck className="w-5 h-5 text-blue-600 shrink-0" />
-        <div className="flex-1">
-          <p className="text-sm font-semibold text-gray-900">{t('sellerPin.setupCta')}</p>
-          <p className="text-[11px] text-gray-500 mt-0.5">{t('sellerPin.setupDesc')}</p>
-        </div>
-        <span className="text-xs text-blue-600 font-medium">{t('sellerPin.setupAction')} →</span>
-      </button>
-    )
-  }
+  const field = 'mt-2 h-12 w-full rounded-xl border border-rule-strong bg-white px-3 text-[16px] text-gray-900 focus:border-brand focus:outline-none'
+  const ready = form.pin.length >= 4 && form.again.length >= 4 && (!needPassword || form.password.length > 0)
 
   return (
-    <div className="bg-white border border-gray-200 dark:border-[#2C2F35] rounded-xl p-4 space-y-3">
-      <p className="text-sm font-bold text-gray-900">보안 PIN {pinSet ? t('sellerPin.reset') : t('sellerPin.set')}</p>
-
-      {!linkedToKakao && (
-        <div>
-          <label className="block text-xs text-gray-600 mb-1">{t('sellerPin.currentPassword')}</label>
-          <input type="password" value={form.current_password}
-            onChange={e => setForm(f => ({ ...f, current_password: e.target.value }))}
-            className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm text-gray-900" />
-        </div>
+    <div className="border-b border-rule">
+      <button type="button" aria-expanded={open} disabled={pinSet === null} onClick={() => (open ? close() : setOpen(true))}
+        className="flex min-h-[64px] w-full items-center gap-3 text-left">
+        <span className="min-w-0 flex-1">
+          <span className="block text-[15px] font-medium text-ink">PIN</span>
+          <span className="block text-[13px] text-ink-soft">{t('sellerPin.setupDesc')}</span>
+        </span>
+        {pinSet !== null && <span className="shrink-0 text-[15px] font-medium text-brand-text">{open ? '닫기' : pinSet ? t('sellerPin.reset') : t('sellerPin.setupAction')}</span>}
+      </button>
+      {open && (
+        <form className="space-y-3 pb-5" onSubmit={(e) => { e.preventDefault(); void save() }}>
+          <div className="grid grid-cols-2 gap-3">
+            {([['pin', t('sellerPin.newPin')], ['again', t('sellerPin.again', { defaultValue: '한 번 더' })]] as const).map(([key, label]) => (
+              <label key={key} className="block text-[13px] font-medium text-ink">{label}
+                <input type="password" inputMode="numeric" autoComplete="new-password" maxLength={6} value={form[key]} autoFocus={key === 'pin'}
+                  onChange={(e) => setForm((f) => ({ ...f, [key]: e.target.value.replace(/\D/g, '') }))} className={`${field} tracking-widest`} />
+              </label>
+            ))}
+          </div>
+          {needPassword && (
+            <label className="block text-[13px] font-medium text-ink">{t('sellerPin.currentPassword')}
+              <input type="password" autoComplete="current-password" value={form.password} autoFocus
+                onChange={(e) => setForm((f) => ({ ...f, password: e.target.value }))} className={field} />
+            </label>
+          )}
+          <button type="submit" disabled={loading || !ready} className="ur-btn ur-btn-md ur-btn-block ur-btn-primary">
+            {loading ? t('sellerPin.saving') : t('sellerPin.save')}
+          </button>
+        </form>
       )}
-
-      <div>
-        <label className="block text-xs text-gray-600 mb-1">{t('sellerPin.newPin')}</label>
-        <input type="password" inputMode="numeric" maxLength={6}
-          value={form.pin}
-          onChange={e => setForm(f => ({ ...f, pin: e.target.value.replace(/\D/g, '') }))}
-          className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm text-gray-900 font-mono tracking-widest" />
-      </div>
-
-      <div>
-        <label className="block text-xs text-gray-600 mb-1">PIN 재입력</label>
-        <input type="password" inputMode="numeric" maxLength={6}
-          value={form.pin_confirm}
-          onChange={e => setForm(f => ({ ...f, pin_confirm: e.target.value.replace(/\D/g, '') }))}
-          className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm text-gray-900 font-mono tracking-widest" />
-      </div>
-
-      <div className="flex gap-2">
-        <button onClick={() => setShowForm(false)}
-          className="flex-1 py-2 bg-gray-100 hover:bg-gray-200 text-gray-700 rounded-lg text-xs font-semibold">
-          취소
-        </button>
-        <button onClick={save} disabled={loading}
-          className="flex-1 py-2 bg-gray-900 hover:bg-gray-900 disabled:opacity-50 text-white rounded-lg text-xs font-semibold flex items-center justify-center gap-1">
-          {loading ? <Loader2 className="w-3 h-3 animate-spin" /> : null}
-          {loading ? t('sellerPin.saving') : t('sellerPin.save')}
-        </button>
-      </div>
     </div>
   )
 }

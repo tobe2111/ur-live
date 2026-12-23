@@ -1,25 +1,34 @@
 /**
- * 🛡️ 2026-05-16: 셀러 마케팅 (인플루언서 차단) 관리 페이지.
+ * 🚫 소개 막기 — 스위치 한 줄 + 사람 줄 (2026-05-16 신설 · 2026-12-24 단순화)
+ *   종전엔 상자 셋(스위치·판 사람·막은 사람)이 비어 있어도 늘 서 있었고, 사람은 회원 번호로 나왔고,
+ *   막으려면 이유를 다섯 글자 이상 써야 했다. 그 이유를 읽는 화면은 아무 데도 없었다.
+ *   지금은 목록이 하나다. 막은 사람도 같은 줄에서 다시 푼다.
  */
-
 import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import api from '@/lib/api'
 import { useApiQuery } from '@/hooks/queries/useApiQuery'
 import { toast } from '@/hooks/useToast'
 import SellerLayout from '@/components/SellerLayout'
+import { DashboardLoading } from '@/components/dashboard'
 import { getSellerToken, isSellerAuthenticated, redirectToLogin } from '@/lib/seller-auth'
-import { Megaphone, Ban, RotateCcw } from 'lucide-react'
-import { confirmDialog, promptDialog } from '@/components/ui/confirm-dialog'
+import { confirmDialog } from '@/components/ui/confirm-dialog'
+import { formatNumber } from '@/utils/format'
 
-interface Blocked { influencer_id: string; reason: string; blocked_at: string }
-interface Recent { influencer_id: string; count: number; total_commission: number }
+interface Person { influencer_id: string; name?: string | null; handle?: string | null }
+interface Blocked extends Person { reason: string; blocked_at: string }
+interface Recent extends Person { count: number; total_commission: number }
+interface Me { marketing_enabled: boolean; blocked: Blocked[]; recent: Recent[] }
+
+const injectMotionCss = (id: string, css: string) => { if (typeof document !== 'undefined' && !document.getElementById(id)) document.head.appendChild(Object.assign(document.createElement('style'), { id, textContent: css })) }
+injectMotionCss('ur-m-knob', `.ur-knob { transition: transform .3s cubic-bezier(.3,1.4,.5,1); }.ur-knob-on { transform: translateX(20px); }@media (prefers-reduced-motion: reduce) { .ur-knob { transition: none; } }`)
+
+const nameOf = (p: Person) => p.name || (p.handle ? `@${p.handle}` : '이름을 안 적은 손님')
 
 export default function SellerMarketingPage() {
   const navigate = useNavigate()
-  const [marketingEnabled, setMarketingEnabled] = useState(true)
-  const [blockingId, setBlockingId] = useState<string | null>(null)
-
+  const [on, setOn] = useState(true)
+  const [busy, setBusy] = useState<string | null>(null)
   const headers = { Authorization: `Bearer ${getSellerToken() || ''}` }
 
   useEffect(() => {
@@ -27,137 +36,86 @@ export default function SellerMarketingPage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
-  // 🛡️ 2026-06-03 Tier2(대시보드): 수동 페칭 → useApiQuery. marketing_enabled 는 토글 편집형 → 로컬 state 시드.
-  const meQ = useApiQuery<{ marketing_enabled: boolean; blocked: Blocked[]; recent: Recent[] } | null>(['seller', 'marketing-me'], '/api/seller-marketing/me', {
+  const meQ = useApiQuery<Me | null>(['seller', 'marketing-me'], '/api/seller-marketing/me', {
     headers,
     select: (r: any) => (r?.success ? { marketing_enabled: r.data.marketing_enabled, blocked: r.data.blocked || [], recent: r.data.recent || [] } : null),
   })
-  const blocked = meQ.data?.blocked ?? []
-  const recent = meQ.data?.recent ?? []
-  const loading = meQ.isLoading
-  const load = () => meQ.refetch()
+  const me = meQ.data
+  useEffect(() => { if (me) setOn(me.marketing_enabled) }, [me])
 
-  useEffect(() => {
-    if (meQ.data) setMarketingEnabled(meQ.data.marketing_enabled)
-  }, [meQ.data])
-
-  async function toggleMarketing() {
-    const next = !marketingEnabled
+  async function toggle() {
+    const next = !on
     if (!next && !(await confirmDialog({ message: '끄면 앞으로 누가 소개해도 소개비가 나가지 않아요. 끌까요?', danger: true }))) return
+    setBusy('switch')
+    setOn(next)
     try {
       await api.post('/api/seller-marketing/toggle', { enabled: next }, { headers })
-      setMarketingEnabled(next)
       toast.success(next ? '소개로 파는 것을 받아요' : '껐어요. 이미 팔린 소개비는 그대로 드려요')
-    } catch { toast.error('변경 실패') }
+    } catch {
+      setOn(!next)
+      toast.error('바꾸지 못했어요. 다시 눌러 주세요')
+    } finally { setBusy(null) }
   }
 
-  async function blockInfluencer(influencerId: string) {
-    const reason = (await promptDialog({ message: `${influencerId} 차단 사유 (필수, 5자 이상):\n예) 콘텐츠 부적절 / 재고 부족 / 마케팅 종료`, prompt: {} }))
-    if (!reason || reason.trim().length < 5) {
-      toast.error('차단 사유 5자 이상 입력')
-      return
-    }
-    setBlockingId(influencerId)
+  async function setBlocked(p: Person, block: boolean) {
+    const who = nameOf(p)
+    if (!(await confirmDialog({
+      message: block ? `${who} 님을 막을까요? 지금부터 팔리는 것에는 소개비가 나가지 않아요.` : `${who} 님을 다시 받을까요?`,
+      danger: block,
+    }))) return
+    setBusy(p.influencer_id)
     try {
-      await api.post('/api/seller-marketing/block', { influencer_id: influencerId, reason: reason.trim() }, { headers })
-      toast.success('막았어요. 이미 팔린 소개비는 그대로 드려요')
-      load()
-    } catch { toast.error('차단 실패') }
-    finally { setBlockingId(null) }
+      if (block) await api.post('/api/seller-marketing/block', { influencer_id: p.influencer_id, reason: '사장님이 막음' }, { headers })
+      else await api.post('/api/seller-marketing/unblock', { influencer_id: p.influencer_id }, { headers })
+      toast.success(block ? '막았어요. 이미 팔린 소개비는 그대로 드려요' : '다시 받아요')
+      await meQ.refetch()
+    } catch { toast.error('바꾸지 못했어요. 다시 눌러 주세요') }
+    finally { setBusy(null) }
   }
 
-  async function unblock(influencerId: string) {
-    if (!(await confirmDialog({ message: `${influencerId} 차단을 해제할까요?`, danger: true }))) return
-    try {
-      await api.post('/api/seller-marketing/unblock', { influencer_id: influencerId }, { headers })
-      toast.success('차단 해제됨')
-      load()
-    } catch { toast.error('해제 실패') }
-  }
+  const blocked = me?.blocked ?? []
+  const blockedIds = new Set(blocked.map((b) => b.influencer_id))
+  const recent = (me?.recent ?? []).filter((r) => !blockedIds.has(r.influencer_id))
+
+  const row = (p: Person, sub: string, isBlocked: boolean) => (
+    <li key={p.influencer_id} className="flex min-h-[64px] items-center gap-3 py-3">
+      <span className="min-w-0 flex-1">
+        <span className={`block truncate text-[15px] font-medium ${isBlocked ? 'text-ink-soft' : 'text-ink'}`}>{nameOf(p)}</span>
+        <span className="block text-[13px] text-ink-soft">{sub}</span>
+      </span>
+      <button type="button" disabled={busy !== null} onClick={() => void setBlocked(p, !isBlocked)}
+        className={`min-h-[44px] shrink-0 px-2 text-[15px] font-medium disabled:opacity-40 ${isBlocked ? 'text-brand-text' : 'text-tone-bad'}`}>
+        {isBlocked ? '다시 받기' : '막기'}
+      </button>
+    </li>
+  )
 
   return (
-    <SellerLayout title="소개 파트너 차단">
-      <div className="mx-auto max-w-5xl space-y-5">
-        <div>
-          <h2 className="text-lg font-bold text-gray-900 flex items-center gap-2">
-            <Megaphone className="w-5 h-5 text-brand-text" /> 소개 파트너 차단
-          </h2>
-          <p className="text-xs text-gray-500 mt-1">막으면 그 뒤 판매부터 소개비가 나가지 않아요. 그전에 팔린 소개비는 그대로 드려요.</p>
-        </div>
-
-        {/* 전체 마케팅 토글 */}
-        <div className="bg-white border border-gray-200 rounded-xl p-5 flex items-center justify-between">
-          <div className="flex-1 min-w-0">
-            <p className="text-sm font-bold text-gray-900">소개로 파는 것 받기</p>
-            <p className="text-[11px] text-gray-500 mt-0.5">끄면 누가 소개해도 소개비가 나가지 않아요</p>
-          </div>
-          <button
-            onClick={toggleMarketing}
-            disabled={loading}
-            className={`px-4 py-2 rounded-full text-xs font-bold ${marketingEnabled ? 'bg-brand-tint text-brand-text' : 'bg-gray-300 text-gray-700'}`}
-          >
-            {marketingEnabled ? '받는 중' : '꺼짐'}
-          </button>
-        </div>
-
-        {/* 최근 30일 활성 인플루언서 */}
-        <div className="bg-white border border-gray-200 rounded-xl p-5">
-          <h3 className="text-sm font-bold text-gray-900 mb-3">최근 30일 소개로 판 사람 ({recent.length}명)</h3>
-          {recent.length === 0 ? (
-            <p className="text-xs text-gray-400 text-center py-6">아직 없어요</p>
-          ) : (
-            <ul className="space-y-2">
-              {recent.map(r => {
-                const isBlocked = blocked.some(b => b.influencer_id === r.influencer_id)
-                return (
-                  <li key={r.influencer_id} className="flex items-center justify-between gap-3 border-b border-gray-100 pb-2 last:border-0 last:pb-0">
-                    <div className="flex-1 min-w-0">
-                      <p className="text-sm font-medium text-gray-900 truncate">{r.influencer_id}</p>
-                      <p className="text-[11px] text-gray-500">{r.count}건 · 소개비 {r.total_commission.toLocaleString()}원</p>
-                    </div>
-                    {isBlocked ? (
-                      <span className="text-[10px] text-tone-bad font-bold">차단됨</span>
-                    ) : (
-                      <button
-                        onClick={() => blockInfluencer(r.influencer_id)}
-                        disabled={blockingId === r.influencer_id}
-                        className="px-3 py-1.5 text-[11px] font-bold text-tone-bad border border-transparent rounded-lg hover:bg-gray-100 disabled:opacity-40"
-                      >
-                        <Ban className="w-3 h-3 inline mr-1" /> 차단
-                      </button>
-                    )}
-                  </li>
-                )
-              })}
-            </ul>
-          )}
-        </div>
-
-        {/* 차단 목록 */}
-        <div className="bg-white border border-gray-200 rounded-xl p-5">
-          <h3 className="text-sm font-bold text-gray-900 mb-3">막은 사람 ({blocked.length}명)</h3>
-          {blocked.length === 0 ? (
-            <p className="text-xs text-gray-400 text-center py-6">막은 사람이 없어요</p>
-          ) : (
-            <ul className="space-y-2">
-              {blocked.map(b => (
-                <li key={b.influencer_id} className="flex items-center justify-between gap-3 border-b border-gray-100 pb-2 last:border-0 last:pb-0">
-                  <div className="flex-1 min-w-0">
-                    <p className="text-sm font-medium text-gray-900 truncate">{b.influencer_id}</p>
-                    <p className="text-[11px] text-gray-500 truncate">{b.reason}</p>
-                    <p className="text-[10px] text-gray-400">{new Date(b.blocked_at).toLocaleDateString('ko-KR')}</p>
-                  </div>
-                  <button
-                    onClick={() => unblock(b.influencer_id)}
-                    className="px-3 py-1.5 text-[11px] font-bold text-tone-ok border border-transparent rounded-lg hover:bg-gray-100"
-                  >
-                    <RotateCcw className="w-3 h-3 inline mr-1" /> 해제
-                  </button>
-                </li>
-              ))}
-            </ul>
-          )}
-        </div>
+    <SellerLayout title="소개 막기">
+      <div className="mx-auto max-w-xl">
+        {meQ.isLoading ? <DashboardLoading /> : !me ? (
+          <p className="py-12 text-center text-[15px] text-ink-soft">불러오지 못했어요.{' '}
+            <button type="button" onClick={() => { void meQ.refetch() }} className="font-medium text-brand-text">다시 불러오기</button></p>
+        ) : (
+          <>
+            <div className="flex min-h-[64px] items-center gap-3 border-b border-rule pb-3">
+              <span className="min-w-0 flex-1">
+                <span className="block text-[16px] font-semibold text-ink">소개로 파는 것 받기</span>
+                <span className="block text-[13px] text-ink-soft">{on ? '팔리면 소개비가 나가요' : '소개비가 나가지 않아요'}</span>
+              </span>
+              <button type="button" role="switch" aria-checked={on} aria-label="소개로 파는 것 받기" disabled={busy !== null} onClick={() => void toggle()}
+                className={`relative h-8 w-[52px] shrink-0 rounded-full transition-colors disabled:opacity-60 ${on ? 'bg-brand' : 'bg-gray-300'}`}>
+                <span className={`ur-knob absolute left-1 top-1 h-6 w-6 rounded-full bg-white ${on ? 'ur-knob-on' : ''}`} />
+              </button>
+            </div>
+            {(recent.length > 0 || blocked.length > 0) && (
+              <ul className="divide-y divide-rule" aria-label="소개한 사람">
+                {recent.map((r) => row(r, `최근 30일 ${formatNumber(r.count)}건 · 소개비 ${formatNumber(r.total_commission)}원`, false))}
+                {blocked.map((b) => row(b, '막았어요', true))}
+              </ul>
+            )}
+          </>
+        )}
       </div>
     </SellerLayout>
   )
