@@ -15,6 +15,25 @@ import { KIND_SQL, SIDO_SQL, groupOpeningRegions } from './new-openings-public.r
 
 const app = new Hono<{ Bindings: Env }>()
 
+/**
+ * 🔎 수집 상태를 **정해진 낱말로만** 알린다(2026-12-23). 두 달 동안 자료가 멈춰도 밖에서는 아무 표시가 없었고,
+ *   원인을 보려면 관리자 자격이 필요했다. 정부 서버의 답 원문·건수는 싣지 않는다(공개 주소다).
+ */
+export function openingsCollectState(value: string | null | undefined): { state: string; at: string | null } {
+  if (!value) return { state: 'not_run', at: null }
+  try {
+    const s = JSON.parse(value) as { last_run?: string; diag?: { error?: string } }
+    const at = /^\d{4}-\d\d-\d\d \d\d:\d\d/.exec(s.last_run || '')?.[0] ?? null
+    const err = s.diag?.error || ''
+    if (!err) return { state: 'ok', at }
+    const kind = (['NOT_CONFIGURED', 'FILTER_IGNORED', 'STALE', 'API'] as const).find((k) => err.startsWith(k))
+    if (!kind) return { state: 'error', at }
+    const http = /HTTP (\d{3})/.exec(err)?.[1]
+    const hint = kind === 'FILTER_IGNORED' ? [err.includes('0건') && 'empty', err.includes('기간 밖') && 'mixed'].filter(Boolean).join('_') : ''
+    return { state: [kind.toLowerCase(), hint, http].filter(Boolean).join('_'), at }
+  } catch { return { state: 'error', at: null } }
+}
+
 const ymdDaysAgo = (days: number): string => {
   const d = new Date(Date.now() - days * 86400_000)
   return `${d.getUTCFullYear()}${String(d.getUTCMonth() + 1).padStart(2, '0')}${String(d.getUTCDate()).padStart(2, '0')}`
@@ -34,10 +53,17 @@ app.get('/', publicCache(300), async (c) => {
   c.header('Cache-Control', 'public, max-age=60')
   c.header('CDN-Cache-Control', 'public, max-age=900')
 
-  const { regions, tokens } = groupOpeningRegions((await DB.prepare(
+  // 🩹 2026-12-23: 조회 실패를 '0곳' 으로 답하지 않는다. 라이브에서 서울·부산이 잠깐 0곳으로 나왔고(자료는 121·36 그대로),
+  //   그 답이 엣지에 15분 남는다. 실패는 503 + no-store 로 말하면 화면은 다시 받는다.
+  const failed = () => c.json({ success: false, error: '잠시 뒤 다시 시도해 주세요' }, 503, { 'Cache-Control': 'no-store', 'CDN-Cache-Control': 'no-store' })
+  const regionRows = (await DB.prepare(
     `SELECT ${SIDO_SQL} AS k, COUNT(*) AS n FROM store_prospects WHERE ${base} GROUP BY k ORDER BY n DESC LIMIT 60`)
-    .bind(cut90).all<{ k: string; n: number }>().catch(() => null))?.results || [])
-  if (!region) return c.json({ success: true, regions })
+    .bind(cut90).all<{ k: string; n: number }>().catch(() => null))?.results
+  if (!regionRows) return failed()
+  const { regions, tokens } = groupOpeningRegions(regionRows)
+  const collect = openingsCollectState((await DB.prepare("SELECT value FROM platform_settings WHERE key = 'ads_openings_stats'")
+    .first<{ value: string }>().catch(() => null))?.value)
+  if (!region) return c.json({ success: true, regions, collect })
 
   const names = tokens[region] || []
   const inSido = names.map(() => '?').join(', ') // d1-bind-ok: 한 시·도의 표기 몇 가지뿐(위 LIMIT 60 이 상한)
@@ -45,12 +71,13 @@ app.get('/', publicCache(300), async (c) => {
   const bind = [cut90, ...(names.length ? names : [region])]
   const byCategory = (await DB.prepare(
     `SELECT category AS k, COUNT(*) AS opened_90d FROM store_prospects WHERE ${where} GROUP BY category ORDER BY opened_90d DESC`)
-    .bind(...bind).all<{ k: string; opened_90d: number }>().catch(() => null))?.results || []
+    .bind(...bind).all<{ k: string; opened_90d: number }>().catch(() => null))?.results
   const recent = (await DB.prepare(
     `SELECT biz_name, category, uptae, addr_road, apv_perm_ymd FROM store_prospects WHERE ${where} ORDER BY apv_perm_ymd DESC, id DESC LIMIT 10`)
-    .bind(...bind).all<Record<string, unknown>>().catch(() => null))?.results || []
+    .bind(...bind).all<Record<string, unknown>>().catch(() => null))?.results
+  if (!byCategory || !recent) return failed()
   const opened_90d = byCategory.reduce((n, r) => n + Number(r.opened_90d || 0), 0)
-  return c.json({ success: true, region, totals: { opened_90d }, byCategory, recent, regions })
+  return c.json({ success: true, region, totals: { opened_90d }, byCategory, recent, regions, collect })
 })
 
 export const areaReportPublicRoutes = app

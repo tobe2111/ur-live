@@ -11,6 +11,7 @@ import DealUseCard, { dealUseCap, clampDealUse } from './pay/DealUseCard'
 import { loginPathFromHere } from '@/utils/login-return'
 import { useSafeBack } from '@/hooks/useSafeBack'
 import { isOrderPaid } from '@/lib/paid-orders'
+import { PAY_CTA_CLS, payCtaLabel } from '@/shared/pay-cta'
 
 type TossWidgets = ReturnType<Awaited<ReturnType<typeof getTossPayments>>['widgets']>
 
@@ -405,7 +406,7 @@ export default function TossWidgetPayPage() {
             /* 🎨 2026-09-03 (대표 확정 안 2-D): 검정 → 브랜드 블루.
                화면에서 가장 강한 행동이 브랜드 색이어야 한다(표면 규칙 ②).
                ⚠️ 색만 바뀐다 — onClick·disabled·상태별 라벨 전부 byte-불변. */
-            className="w-full py-4 bg-brand hover:bg-brand-dark text-white text-[15px] font-bold rounded-full disabled:opacity-50 active:scale-[0.98] transition-all"
+            className={`w-full ${PAY_CTA_CLS}`} // 💳 2026-12-23 결제 버튼 한 벌(shared/pay-cta)
           >
             {state === 'loading' && (
               <span className="flex items-center justify-center gap-2">
@@ -419,7 +420,7 @@ export default function TossWidgetPayPage() {
                 결제 진행 중...
               </span>
             )}
-            {state === 'ready' && `${Number.isFinite(chargeAmount) ? chargeAmount.toLocaleString('ko-KR') : '0'}원 결제하기`}
+            {state === 'ready' && payCtaLabel(chargeAmount)}
             {state === 'error' && '지금은 결제할 수 없어요'}
           </button>
         </div>

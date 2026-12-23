@@ -57,6 +57,7 @@ describe('상권 리포트', () => {
     const app = skin(area(p).container), fs = dom(buildAreaReportFirstScreen(encodeURI(p), JSON.stringify(data), LOADER)).querySelector('#ur-first-screen')!, srv = skin(fs)
     expect(srv.length).toBeGreaterThan(4); expect(app.slice(0, srv.length)).toEqual(srv); expect(fs.querySelector('b')).toBeNull(); expect(get).not.toHaveBeenCalled()
     if (p !== '/area-report') expect(fs.textContent).toContain('1,300곳')
+    if (p !== '/area-report') expect(fs.textContent).toMatch(/\d{4}\.\d\d\.\d\d까지 모은 자료예요/)
   })
   it('다른 지역의 응답은 쓰지 않고 다시 받는다. 주소는 서버와 같은 글자다', async () => {
     seed('__SSR_INITIAL_AREA__', AREA); get.mockResolvedValue({ data: { ...AREA, region: '제주' } })

@@ -22,6 +22,7 @@ import { cfImage, cfImageOnError } from '@/utils/cf-image'
 import { appendPaySummary } from '@/shared/pay-summary'
 import { useForceLightTheme } from '@/hooks/useForceLightTheme'
 import { useSafeBack } from '@/hooks/useSafeBack'
+import { PAY_CTA_CLS, payCtaLabel } from '@/shared/pay-cta'
 
 interface StayOrderBooking {
   id: number
@@ -217,9 +218,9 @@ export default function StayCheckout({ orderId }: { orderId: number }) {
             <button
               onClick={handlePay}
               disabled={!clientKey}
-              className="w-full py-4 bg-gray-800 text-white text-[15px] font-bold rounded-full shadow-sm disabled:opacity-50 active:scale-[0.98] transition-all"
+              className={`w-full ${PAY_CTA_CLS}`}
             >
-              {formatNumber(order.total_amount)}원 결제하기
+              {payCtaLabel(order.total_amount)}
             </button>
           </div>
         </div>

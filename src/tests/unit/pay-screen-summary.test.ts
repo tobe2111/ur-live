@@ -13,6 +13,7 @@
  * ⚠️ 못 잡는 것: 실제 렌더 픽셀 · 토스가 그 안에 무엇을 그리는지 · 결제 성공 여부.
  *    결제 로직 자체(requestPayment·금액검증·키 분기)는 Toss V2 감사-잠금이고 이 파일은 안 본다.
  */
+import { PAY_CTA_CLS } from '@/shared/pay-cta'
 import { describe, it, expect } from 'vitest'
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
@@ -119,7 +120,9 @@ describe('결제 화면 배선', () => {
     const cta = PAGE.slice(PAGE.indexOf('onClick={handlePay}'))
     const cls = cta.slice(0, 700)
     expect(cls, 'CTA 가 아직 검정이다').not.toMatch(/bg-gray-800|bg-gray-900|bg-black/)
-    expect(cls, 'CTA 가 브랜드 색이 아니다').toMatch(/bg-brand\b/)
+    // 🔀 2026-12-23 재조준: 모양은 shared/pay-cta 한 벌. 그 값이 브랜드 색인지까지 본다.
+    expect(cls, '결제 버튼 한 벌을 안 쓴다').toContain('className={`w-full ${PAY_CTA_CLS}`}')
+    expect(PAY_CTA_CLS, 'CTA 가 브랜드 색이 아니다').toMatch(/bg-brand\b/)
   })
 
   it('부분결제를 화면이 설명한다 — 딜 사용 · 상품 금액 · 카드 결제', () => {

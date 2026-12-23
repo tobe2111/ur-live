@@ -11,7 +11,7 @@ import api from '@/lib/api'
 import SEO from '@/components/SEO'
 import { resolveConsumerSurfaceSeo } from '@/shared/seo/consumer-surfaces'
 import BrandLoader from '@/components/brand/BrandLoader'
-import { AREA_CLS as C, AREA_COPY as T, AREA_KIND_LABEL, areaNum, areaRecentMeta, areaSeedPath, areaTitle, parseArea, type AreaResp } from '@/shared/area-report-page'
+import { AREA_CLS as C, AREA_COPY as T, AREA_KIND_LABEL, areaAsOf, areaNum, areaRecentMeta, areaSeedPath, areaTitle, parseArea, type AreaResp } from '@/shared/area-report-page'
 
 /** 서버가 문서에 실은 첫 응답. 이 지역 것이 아니면 null 이고 종전처럼 요청한다. */
 function readSeed(region: string): AreaResp | null {
@@ -69,6 +69,7 @@ export default function AreaReportPage() {
           <>
             {/* 요약: 말할 수 있는 숫자 하나(새로 연 곳). 영업 중·폐업 수는 수집이 일부라 뺐다(2026-12-23). */}
             <p className={C.total}>{T.total}<span className={C.totalNum}>{areaNum(data.totals?.opened_90d)}곳</span></p>
+            {areaAsOf(data) && <p className={C.asOf}>{areaAsOf(data)}</p>}
             <dl className={C.dl}>
               {data.byCategory.map(r => (
                 <div key={r.k} className={C.row}><dt className={C.dt}>{AREA_KIND_LABEL[r.k] ?? r.k}</dt><dd className={C.dd}>{areaNum(r.opened_90d)}곳</dd></div>

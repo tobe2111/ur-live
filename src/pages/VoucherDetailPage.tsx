@@ -13,6 +13,7 @@ import { TOPUP_DISABLED } from '@/shared/feature-flags'
 import SEO from '@/components/SEO'
 import { cfImage, cfSrcSet, cfImageOnError } from '@/utils/cf-image'
 import { toast } from '@/hooks/useToast'
+import { PAY_CTA_ALT_CLS, PAY_CTA_CLS, payCtaLabel } from '@/shared/pay-cta'
 import { formatNumber } from '@/utils/format'
 import { getVoucherShortLabel } from '@/shared/constants/voucher-categories'
 import { useInvalidateMyVouchers, useBalance } from '@/hooks/queries'
@@ -361,6 +362,7 @@ export default function VoucherDetailPage() {
   const afterBalance = balance - total
   // 🛠️ 첫 조회 중(캐시값 없는 0)엔 '딜 부족' 오표시 금지 — 실제 잔액 확정 전까지 '…' 표시.
   const balancePending = balanceFetching && balance === 0
+  const dealEnough = loggedIn && !balancePending && afterBalance >= 0
   // 🧹 공급사(KT Alpha) 내부 정책 표기 제거 후 표시 (prod DB 잔존 행도 즉시 정리).
   const cleanDescription = product.description ? stripSupplierPolicy(product.description) : ''
   // 🎨 정가(원) > 교환가(딜=원) 일 때만 할인 표시 (KT Alpha 교환권 등). 데이터 없으면 미표시.
@@ -512,35 +514,38 @@ export default function VoucherDetailPage() {
               </div>
             </div>
           )}
-          <div className="flex items-center gap-3">
+          {/* 💳 2026-12-23 (대표 "결제하기 버튼 개선해줘"): 카드로도 살 수 있으면 윗줄은 수량과 합계, 아랫줄은 버튼 둘이고
+              **지금 바로 낼 수 있는 쪽**(딜이 충분하면 딜, 아니면 카드)만 파랗다. 종전엔 큰 버튼 두 개가 위아래로 쌓였다. */}
+          <div className="flex items-center justify-between gap-3">
             {/* 👆 2026-08-01 (모바일 390px 실측): ± 버튼의 실제 탭 영역이 **16×30 / 13×30** 이었다.
                 글자만 있고 크기가 없어서 손가락으로 누르기 어려웠다(WCAG 2.5.8 은 24×24 최소).
                 컨테이너 높이 54px·테두리·간격은 그대로 두고 **버튼 자체에 44×44 탭 영역**만 준다. */}
-            <div className="flex items-center border border-[#E6E9ED] dark:border-[#2C2F35] rounded-2xl px-1 h-[54px] shrink-0">
+            <div className="flex items-center border border-[#E6E9ED] dark:border-[#2C2F35] rounded-xl px-1 h-14 shrink-0">
               {/* 🎯 2026-07-01: 1인당 한도(max_per_person) cap — 미설정 시 10(서버 공통 상한과 별개 UX 가드). */}
               <button onClick={() => setQuantity(q => Math.max(1, q - 1))} disabled={quantity <= 1} aria-label="수량 감소" className="flex h-11 w-11 items-center justify-center text-[20px] font-semibold text-gray-900 dark:text-white disabled:text-gray-300 dark:disabled:text-gray-600">−</button>
               <span className="min-w-[20px] text-center text-[16px] font-semibold text-gray-900 dark:text-white">{quantity}</span>
               <button onClick={() => { const cap = product?.qty_cap && product.qty_cap > 0 ? product.qty_cap : (product?.max_per_person && product.max_per_person > 0 ? product.max_per_person : DEFAULT_QTY_CAP); setQuantity(q => Math.min(cap, q + 1)) }} disabled={quantity >= (product?.qty_cap && product.qty_cap > 0 ? product.qty_cap : (product?.max_per_person && product.max_per_person > 0 ? product.max_per_person : DEFAULT_QTY_CAP))} aria-label="수량 증가" className="flex h-11 w-11 items-center justify-center text-[20px] font-semibold text-gray-900 dark:text-white disabled:text-gray-300 dark:disabled:text-gray-600">+</button>
             </div>
-            <button
-              onClick={handleExchange}
-              disabled={exchanging}
-              // 🔵 2026-11-03 대표 *"1300딜로 교환하기 버튼 색 변경하고 싶고"* — 주 행동은 브랜드 블루 하나(CLAUDE.md 🔵).
-              //   인라인 검정 그라디언트였다 — `style` 이라 주 버튼 색 가드(className 만 본다)가 못 봤다.
-              className="flex-1 h-[54px] rounded-2xl bg-brand text-white text-[16px] font-bold disabled:opacity-50"
-            >
-              {exchanging ? '교환 중…' : `${formatNumber(total)}딜로 교환하기`}
-            </button>
+            {canPayByCard ? (
+              <p className="text-[20px] font-bold tabular-nums tracking-[-0.02em] text-gray-900 dark:text-white" aria-live="polite">
+                <span className="mr-2 text-[13px] font-normal text-gray-500 dark:text-gray-400">합계</span>{formatNumber(total)}원
+              </p>
+            ) : (
+              // 🔵 2026-11-03 대표 *"1300딜로 교환하기 버튼 색 변경하고 싶고"*: 주 행동은 브랜드 블루 하나(CLAUDE.md 🔵).
+              <button onClick={handleExchange} disabled={exchanging} className={`flex-1 ${PAY_CTA_CLS}`}>
+                {exchanging ? '교환 중…' : `${formatNumber(total)}딜로 교환하기`}
+              </button>
+            )}
           </div>
           {canPayByCard && (
-            <button
-              type="button"
-              onClick={handleCardPay}
-              disabled={exchanging}
-              className="mt-2 w-full h-11 rounded-2xl border border-brand text-brand-text text-[15px] font-bold disabled:opacity-50"
-            >
-              카드로 {formatNumber(total)}원 결제하기
-            </button>
+            <div className="mt-3 flex gap-2">
+              <button onClick={handleExchange} disabled={exchanging} className={`flex-1 ${dealEnough ? PAY_CTA_CLS : PAY_CTA_ALT_CLS}`}>
+                {exchanging ? '교환 중…' : '딜로 교환'}
+              </button>
+              <button type="button" onClick={handleCardPay} disabled={exchanging} className={`flex-1 ${dealEnough ? PAY_CTA_ALT_CLS : PAY_CTA_CLS}`} aria-label={payCtaLabel(total)}>
+                카드로 결제
+              </button>
+            </div>
           )}
         </div>
       </div>
