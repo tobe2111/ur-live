@@ -5,7 +5,7 @@
  */
 import { useState, useEffect, useCallback } from 'react'
 import { GiftBoxIcon, ClockIcon, PeopleIcon, OkIcon } from '@/components/icons/urdeal-icons'
-import { useNavigate } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import api from '@/lib/api'
 import { toast } from '@/hooks/useToast'
 import SEO from '@/components/SEO'
@@ -73,7 +73,7 @@ export default function ExperienceCampaignsPage() {
 
         {loading ? <div className="py-16 text-center text-ink-soft text-[13px]">불러오는 중…</div>
         : tab === 'open' ? (
-          campaigns.length === 0 ? <div className="py-16 text-center text-ink-soft text-[13px]">지금 모집 중인 체험단이 없어요.<br />가게가 새로 올리면 여기에 보여요.</div>
+          campaigns.length === 0 ? <div className="py-16 text-center text-ink-soft text-[13px]">지금 모집 중인 체험단이 없어요.<br />가게가 새로 올리면 여기에 보여요.<br /><Link to="/map" className="inline-block mt-5 px-5 py-3 rounded-xl bg-brand text-white text-[15px] font-bold">할인 이용권 보기</Link></div>
           : <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
             {campaigns.map(c => {
               const applied = appliedIds.has(c.id)

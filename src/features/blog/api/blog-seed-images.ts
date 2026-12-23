@@ -21,7 +21,7 @@ export const BLOG_SEED_INLINE_IMAGES: Record<string, BlogInlineImage[]> = {
     img('voucher-guide', 'b', '## 구매부터 사용까지', '매장 직원이 손님 휴대폰의 QR 코드를 찍는 모습'),
   ],
   'voucher-how-to-use': [
-    img('voucher-how-to-use', 'a', '## 2단계 — 내 이용권함 확인', '휴대폰 화면에 이용권 목록이 보이는 모습'),
+    img('voucher-how-to-use', 'a', '## 2단계: 내 이용권함 확인', '휴대폰 화면에 이용권 목록이 보이는 모습'),
     img('voucher-how-to-use', 'b', '## 유효기간을 꼭 확인하세요', '날짜에 표시를 한 탁상 달력과 휴대폰'),
   ],
   'exchange-voucher-guide': [
@@ -41,8 +41,8 @@ export const BLOG_SEED_INLINE_IMAGES: Record<string, BlogInlineImage[]> = {
     img('become-business-user', 'b', '## 셀러 대시보드로 관리하기', '노트북으로 판매 현황을 보는 모습'),
   ],
   'deal-points-guide': [
-    img('deal-points-guide', 'a', '## 모으기 — 활동이 곧 딜이 됩니다', '카페에서 휴대폰으로 적립 현황을 보는 모습'),
-    img('deal-points-guide', 'b', '## 후원 — 응원하는 마음 전하기', '하트가 뜬 휴대폰을 두 손으로 든 모습'),
+    img('deal-points-guide', 'a', '## 모으기: 구매 후기를 쓰면 딜이 쌓입니다', '카페에서 휴대폰으로 적립 현황을 보는 모습'),
+    img('deal-points-guide', 'b', '## 예전에 충전한 딜은 어떻게 되나요?', '하트가 뜬 휴대폰을 두 손으로 든 모습'),
   ],
   'safe-payment-system': [
     img('safe-payment-system', 'a', '## 결제가 안전한 이유', '휴대폰과 자물쇠가 놓인 모습'),
@@ -73,16 +73,12 @@ export const BLOG_SEED_INLINE_IMAGES: Record<string, BlogInlineImage[]> = {
     img('activity-voucher-guide', 'b', '## 즐기기 전 체크리스트', '베이킹 클래스에서 컵케이크를 꾸미는 사람들'),
   ],
   'first-purchase-guide': [
-    img('first-purchase-guide', 'a', '## 2단계 — 둘러보기', '휴대폰으로 매장 사진 목록을 넘겨 보는 모습'),
-    img('first-purchase-guide', 'b', '## 4단계 — 매장에서 사용하기', '카페 계산대에서 휴대폰을 보여 주는 손님과 직원'),
+    img('first-purchase-guide', 'a', '## 2단계: 둘러보기', '휴대폰으로 매장 사진 목록을 넘겨 보는 모습'),
+    img('first-purchase-guide', 'b', '## 4단계: 매장에서 사용하기', '카페 계산대에서 휴대폰을 보여 주는 손님과 직원'),
   ],
   'voucher-faq': [
     img('voucher-faq', 'a', '## 유효기간·사용', '카페 테이블 위의 휴대폰과 모래시계'),
     img('voucher-faq', 'b', '## 결제·환불', '헤드셋을 쓰고 웃으며 상담하는 직원'),
-  ],
-  'deal-points-support-culture': [
-    img('deal-points-support-culture', 'a', '## 왜 후원하나요?', '카페에서 디저트를 찍어 추천글을 준비하는 사람'),
-    img('deal-points-support-culture', 'b', '## 후원하는 법', '휴대폰의 하트 버튼을 누르려는 엄지'),
   ],
   'linkshop-decorate-tips': [
     img('linkshop-decorate-tips', 'a', '## 매력적으로 꾸미는 3가지 팁', '사진과 마스킹테이프로 꾸밀 자료를 펼친 책상'),

@@ -13,7 +13,7 @@ import api from '@/lib/api'
 import { useBlogPost, type BlogPost } from '@/hooks/queries/useBlogPost'
 import { useApiQuery } from '@/hooks/queries/useApiQuery'
 // 🧱 2026-10-19 골격 클래스·날짜·읽는 시간은 서버 첫 화면과 같은 SSOT(`shared/blog-page.ts`).
-import { BLOG_DETAIL, blogDateLabel, blogReadMin } from '@/shared/blog-page'
+import { BLOG_DETAIL, blogDateLabel, blogReadMin, blogCta } from '@/shared/blog-page'
 const injectMotionCss = (id: string, css: string) => { if (typeof document !== 'undefined' && !document.getElementById(id)) document.head.appendChild(Object.assign(document.createElement('style'), { id, textContent: css })) } // 움직임 CSS 를 이 부품이 불러올 때 한 번 꽂는다 — 공유 모듈로 빼면 묶음기가 화면마다 청크를 하나 더 만든다(2026-11-02 실측)
 // 🎬 2026-11-02 11차 ③ — 읽어 내려간 만큼 맨 위 얇은 막대가 찬다(스크롤마다 한 프레임에 한 번 · transform 만).
 injectMotionCss('ur-m-readbar', `.ur-readbar { position: fixed; left: 0; right: 0; top: 0; height: 3px; z-index: 60; pointer-events: none; }.ur-readbar > i { display: block; height: 100%; background: var(--brand); transform-origin: left; transform: scaleX(0); }@media (prefers-reduced-motion: reduce){.ur-readbar{display:none}}`)
@@ -179,7 +179,7 @@ export default function BlogDetailPage() {
             <Link to="/" className={BLOG_DETAIL.homeLink}>
               <HomeIcon className="w-4 h-4" />유어딜 홈
             </Link>
-            <Link to="/store/new" className={BLOG_DETAIL.cta}>내 가게 등록</Link>
+            <Link to={blogCta(tags).href} className={BLOG_DETAIL.cta}>{blogCta(tags).label}</Link>
           </div>
         </div>
       </header>

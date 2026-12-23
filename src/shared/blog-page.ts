@@ -273,3 +273,10 @@ export function blogAllTags(posts: Array<{ tags?: unknown }>): string[] {
   const many = all.filter(([, c]) => c >= 2)
   return (many.length ? many : all).slice(0, BLOG_TAG_MAX).map(([t]) => t)
 }
+
+/**
+ * 머리의 큰 버튼 (2026-12-23 대표 "응 모두 고쳐서 배포해줘"). 읽는 사람이 거의 손님이라 할인 이용권으로 보낸다.
+ * 가게를 하는 사람이 읽는 글(태그 '사업자유저')만 종전대로 가게 등록이다. 앱과 서버 첫 화면이 같이 읽는다.
+ */
+export const blogCta = (tags: readonly string[] = []): { href: string; label: string } =>
+  tags.includes('사업자유저') ? { href: '/store/new', label: '내 가게 등록' } : { href: '/map', label: '할인 이용권 보기' }
