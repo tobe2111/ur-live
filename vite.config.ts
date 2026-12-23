@@ -569,6 +569,8 @@ export default defineConfig({
           // 📮 2026-12-24 [LOADING_ADDITIVE] 카카오 우편번호 창(불러오기 + 창 하나)은 주소를 적는 화면만 쓴다. 아래 `/src/lib/` 규칙보다 먼저여야
           //   모든 첫 방문이 받는 app-utils 에 안 섞인다. 생활 이용권은 창만 쓰므로 주소 칸(app-address)과도 나눈다.
           if (/\/src\/(?:lib\/kakao-postcode|components\/address\/PostcodeBox)\.tsx?$/.test(id)) return 'app-postcode'
+          // 🔙 배송지 창(`CustomModal`)과 그 뒤로가기 부품 — 쓰는 곳이 배송지·결제·주소 검색뿐이다. 공용 규칙에 두면 모든 첫 방문과 어드민이 받는다.
+          if (id.includes('/src/hooks/useBackButton') || id.includes('/src/components/CustomModal')) return 'app-address'
           if (/\/src\/(?:lib\/(?:sentry|performance-monitor|web-vitals-report|acquisition|errorHandler|in-app-warning|kakao-touch-shim|read-table-file|supplier-api|seller-auth|biz-favicon|image-compress|shell-sw)|utils\/(?:kakao-login-overlay|courier-tracking|csv-download|currency|format-phone|enter-store|orderIdGenerator|oauth-error-messages)|hooks\/(?:queries\/(?:useMy[A-Za-z]+|useReferral|useAffiliate|useDealHistory|useDigitalLibrary|useAddresses|useBlogPost|useFollowing|useMapProducts)|useChatPoll|useFocusTrap|useProduct|usePersistScroll|useForceLightTheme|usePrefetchProduct))\.tsx?$/.test(id)) return 'app-utils-deferred'
           // 🔁 2026-10-15: Vite 의 동적 import 도우미(`vite/preload-helper`)는 **처음 필요한 청크**로 간다. 하단 탭 미리받기
           //   (`lib/tab-warm.ts`, app-utils)가 들어오자 도우미가 app-shared → app-utils 로 옮겨 app-shared(지역 판정의 동적
