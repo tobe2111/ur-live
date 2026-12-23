@@ -3,7 +3,6 @@
  *   기존 SellerMealVoucherNewPage 의 해당 블록을 그대로 추출 — 로직 불변, 배치만 위저드.
  */
 import { useTranslation } from '@/lib/i18n-lite'
-import { BedDouble, House, PartyPopper, Scissors, Utensils } from 'lucide-react'
 import api from '@/lib/api'
 import { getSellerToken } from '@/lib/seller-auth'
 import { toast } from '@/hooks/useToast'
@@ -14,6 +13,7 @@ import PromoMarginCalculator, { promoGuideFor } from '../seller-product-new/Prom
 import VoucherPhotoSection from './VoucherPhotoSection'
 import CardPreview from './CardPreview'
 import LifeSubcatPicker from '@/components/life/LifeSubcatPicker'
+import { stayChip } from './stay-chip'
 import DiscountPriceFields from './DiscountPriceFields'
 import StayRoomsFields from './StayRoomsFields'
 import type { VoucherCategory, VoucherForm } from './voucher-form'
@@ -32,57 +32,32 @@ export default function VoucherInfoStep({ form, update, setCategory, suggestedIm
   //   (같은 날 A 단계에선 숙소 등록 화면으로 보냈었다 — 그 화면은 매장 연결·임시저장이 없는 5월판이라 이제 쓰지 않는다.)
   const isStay = form.category === 'stay_voucher'
   const { t } = useTranslation()
+  const kinds = [
+    { key: 'meal_voucher' as const, label: t('seller.voucher.categoryMeal', { defaultValue: '식사' }), desc: t('seller.voucher.categoryMealDesc', { defaultValue: '맛집·카페' }) },
+    { key: 'beauty_voucher' as const, label: t('seller.voucher.categoryBeauty', { defaultValue: '미용' }), desc: t('seller.voucher.categoryBeautyDesc', { defaultValue: '헤어·네일·피부·PT·요가' }) },
+    { key: 'stay_voucher' as const, label: t('seller.voucher.categoryStay', { defaultValue: '숙박' }), desc: t('seller.voucher.categoryStayDesc', { defaultValue: '펜션·호텔·모텔' }) },
+    { key: 'home_voucher' as const, label: t('seller.voucher.categoryHome', { defaultValue: '생활' }), desc: t('seller.voucher.categoryHomeDesc', { defaultValue: '이사·입주청소·에어컨 청소' }) },
+    { key: 'etc_voucher' as const, label: t('seller.voucher.categoryEtc', { defaultValue: '기타' }), desc: t('seller.voucher.categoryEtcDesc', { defaultValue: '반려·액티비티·클래스' }) },
+  ]
 
   return (
-    <div className="space-y-4">
-      {/* 이용권 종류 (식사/뷰티/헬스/반려/숙박/액티비티) */}
-      <div className="bg-white rounded-xl border border-gray-200 p-6">
-        <div className="flex items-center gap-2 mb-4">
-          <h2 className="text-base font-bold text-gray-900">
-            {t('seller.voucher.categoryTitle', { defaultValue: '이용권 종류' })}
-          </h2>
-        </div>
-        {/* 🗂️ 실제로 존재하는 5종만(2026-10-20 생활 추가) — 2026-09-02 전수조사.
-            종전엔 6개를 보여줬는데 health/pet/activity 는 2026-05-17 통합으로 사라진 값이라
-            서버가 저장 직전 접어 넣었다(헬스→미용 · 반려/액티비티→기타). 셀러는 고른 것과
-            **다른 카테고리로 등록되는 줄 몰랐다**(에러가 없으니 알 길도 없었다).
-            없어진 종류가 어디로 갔는지는 설명(desc)에 남긴다 — 고를 수 있다고 말하지만 않는다. */}
-        <div className="grid grid-cols-2 gap-2">
-          {[
-            { key: 'meal_voucher' as const, Icon: Utensils, label: t('seller.voucher.categoryMeal', { defaultValue: '식사 이용권' }), desc: t('seller.voucher.categoryMealDesc', { defaultValue: '맛집·카페' }) },
-            { key: 'beauty_voucher' as const, Icon: Scissors, label: t('seller.voucher.categoryBeauty', { defaultValue: '미용 이용권' }), desc: t('seller.voucher.categoryBeautyDesc', { defaultValue: '헤어·네일·피부·PT·요가' }) },
-            { key: 'stay_voucher' as const, Icon: BedDouble, label: t('seller.voucher.categoryStay', { defaultValue: '숙박 이용권' }), desc: t('seller.voucher.categoryStayDesc', { defaultValue: '펜션·호텔·모텔' }) },
-            { key: 'home_voucher' as const, Icon: House, label: t('seller.voucher.categoryHome', { defaultValue: '생활 이용권' }), desc: t('seller.voucher.categoryHomeDesc', { defaultValue: '이사·입주청소·에어컨 청소' }) },
-            { key: 'etc_voucher' as const, Icon: PartyPopper, label: t('seller.voucher.categoryEtc', { defaultValue: '기타 이용권' }), desc: t('seller.voucher.categoryEtcDesc', { defaultValue: '반려·액티비티·클래스' }) },
-          ].map(c => (
-            <button
-              type="button"
-              key={c.key}
-              onClick={() => setCategory(c.key)}
-              className={`p-3 rounded-lg border-2 text-center transition-all ${
-                form.category === c.key
-                  ? 'border-brand bg-brand-tint'
-                  : 'border-gray-200 bg-white hover:border-gray-300'
-              }`}
-            >
-              <c.Icon className="w-6 h-6 mx-auto mb-1 text-gray-500" aria-hidden="true" />
-              <div className={`text-xs font-bold ${form.category === c.key ? 'text-brand-text' : 'text-gray-900'}`}>{c.label}</div>
-              <div className="text-[10px] text-gray-500 mt-0.5">{c.desc}</div>
-            </button>
+    <div className="space-y-6">
+      {/* 이용권 종류 — 실제로 존재하는 5종만(2026-09-02 전수조사: 없어진 종류를 고르면 서버가 다른 카테고리로 접어 넣었다).
+          없어진 종류가 어디로 갔는지는 고른 종류의 설명 한 줄에 남는다. 🧹 2026-12-24 아이콘 타일 다섯 → 칩 한 줄. */}
+      <section aria-label={t('seller.voucher.categoryTitle', { defaultValue: '이용권 종류' })}>
+        <div className="flex flex-wrap gap-2">
+          {kinds.map((c) => (
+            <button type="button" key={c.key} aria-pressed={form.category === c.key} onClick={() => setCategory(c.key)} className={stayChip(form.category === c.key)}>{c.label}</button>
           ))}
         </div>
-      </div>
+        <p className="mt-2 text-[13px] text-gray-500">{kinds.find((c) => c.key === form.category)?.desc}</p>
+      </section>
 
       {/* 🏠 생활 이용권이면 업종(2026-10-25 대표 "1번 방식") — 홈 '생활' 탭 칩에서 찾게 한다. */}
       {form.category === 'home_voucher' && <LifeSubcatPicker value={form.life_subcat} onChange={(v) => update('life_subcat', v)} />}
 
       {/* 이용권 정보 */}
-      <div className="bg-white rounded-xl border border-gray-200 p-6">
-        <div className="flex items-center gap-2 mb-4">
-          <Utensils className="w-5 h-5 text-brand-text" />
-          <h2 className="text-base font-bold text-gray-900">{t('seller.mealVoucher.voucherInfo')}</h2>
-        </div>
-
+      <div>
         <div className="space-y-4">
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-1">{t('seller.mealVoucher.voucherNameLabel')} *</label>

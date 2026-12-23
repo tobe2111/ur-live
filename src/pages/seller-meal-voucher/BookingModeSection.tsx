@@ -8,6 +8,7 @@
 import { Plus, Trash2 } from 'lucide-react'
 import type { VoucherForm } from './voucher-form'
 import { DAY_LABELS, type BookingMode, type SlotDraft } from './booking-mode'
+import { stayChip } from './stay-chip'
 import { Select } from '@/components/ui/select'
 import { DateInput } from '@/components/ui/date-input'
 
@@ -27,23 +28,14 @@ export default function BookingModeSection({ form, update }: {
   const slots = form.time_slots
   const patch = (i: number, p: Partial<SlotDraft>) => update('time_slots', slots.map((s, j) => (j === i ? { ...s, ...p } : s)))
   return (
-    <div className="bg-white rounded-xl border border-gray-200 p-6 space-y-4" data-booking-mode>
-      <h2 className="text-base font-bold text-gray-900">예약 방식</h2>
-      <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+    <div className="space-y-3 border-t border-rule pt-6" data-booking-mode>
+      <h2 className="text-[16px] font-semibold text-gray-900">예약</h2>
+      <div className="flex flex-wrap gap-2">
         {MODES.map((m) => (
-          <button key={m.key} type="button" onClick={() => update('booking_mode', m.key)}
-            className={`p-3 rounded-lg border-2 text-center ${form.booking_mode === m.key ? 'border-brand bg-brand-tint' : 'border-gray-200 bg-white'}`}>
-            <div className={`text-xs font-bold ${form.booking_mode === m.key ? 'text-brand-text' : 'text-gray-900'}`}>{m.label}</div>
-            <div className="text-[12px] text-gray-500 mt-1">{m.desc}</div>
-          </button>
+          <button key={m.key} type="button" aria-pressed={form.booking_mode === m.key} onClick={() => update('booking_mode', m.key)} className={stayChip(form.booking_mode === m.key)}>{m.label}</button>
         ))}
       </div>
-
-      {form.booking_mode === 'call' && (
-        <p className="text-[12px] leading-relaxed text-gray-500">
-          손님 이용권에 [전화해 예약하기] 버튼이 떠요.
-        </p>
-      )}
+      <p className="text-[13px] text-gray-500">{MODES.find((m) => m.key === form.booking_mode)?.desc}</p>
 
       {form.booking_mode === 'external' && (
         <input type="url" value={form.external_booking_url} onChange={(e) => update('external_booking_url', e.target.value)}

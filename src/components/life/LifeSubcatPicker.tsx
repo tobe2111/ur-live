@@ -12,9 +12,8 @@ interface Props {
 
 export default function LifeSubcatPicker({ value, onChange }: Props) {
   return (
-    <div className="bg-white rounded-xl border border-gray-200 p-6">
-      <h2 className="text-[15px] font-bold text-gray-900">어떤 일인가요? *</h2>
-      <p className="mt-1 text-[13px] text-gray-500">손님이 홈 &lsquo;생활&rsquo; 탭에서 이 업종을 누르면 이 이용권이 보여요</p>
+    <div>
+      <p className="text-[16px] font-semibold text-gray-900">어떤 일인가요?</p>
       <div className="mt-3 flex flex-wrap gap-2" role="radiogroup" aria-label="업종">
         {LIFE_SUBCATS.map((s) => {
           const on = value === s.key
@@ -25,7 +24,7 @@ export default function LifeSubcatPicker({ value, onChange }: Props) {
               role="radio"
               aria-checked={on}
               onClick={() => onChange(s.key)}
-              className={`rounded-full px-4 py-2 text-[13px] font-medium ${on ? 'bg-brand text-white' : 'bg-gray-100 text-gray-700'}`}
+              className={`min-h-[44px] rounded-xl px-3 text-[15px] font-medium ${on ? 'bg-brand-tint text-brand-text' : 'bg-gray-100 text-gray-700'}`}
             >
               {s.label}
             </button>

@@ -482,7 +482,10 @@ export default function SellerMealVoucherNewPage({ embedded = false, onClose, on
               </button>
             )}
             {step < 2 ? (
+              /* 🩸 2026-12-24 두 버튼의 key 를 지우지 말 것 — 없으면 React 가 같은 버튼을 다시 써서, '다음' 을 누른 그 클릭이
+                 갓 바뀐 '등록' 버튼의 제출까지 일으킨다(3단계를 못 보고 바로 등록되던 라이브 사고). */
               <button
+                key="next"
                 type="button"
                 onClick={() => { if (validateStep(step)) setStep(s => Math.min(2, s + 1)) }}
                 className="ur-btn ur-btn-lg ur-btn-primary flex-[2]"
@@ -491,6 +494,7 @@ export default function SellerMealVoucherNewPage({ embedded = false, onClose, on
               </button>
             ) : (
               <button
+                key="submit"
                 type="submit"
                 disabled={submitting}
                 className="ur-btn ur-btn-lg ur-btn-primary flex-[2]"
