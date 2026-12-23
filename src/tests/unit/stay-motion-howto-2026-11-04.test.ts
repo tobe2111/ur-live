@@ -30,7 +30,7 @@ describe('숙소 이용 방법 · 결제 완료 움직임', () => {
     expect(ret).toContain('<PaymentCompleteTicket productId={done.productId} qty={done.rooms} amount={amountDone} stay={{ rooms: done.rooms }} />')
     expect(read('src/features/group-buy/api/stays-public.routes.ts')).toContain('order_id: orderId, product_id: firstClaimed.product_id,')
     const t = read('src/pages/group-buy/PaymentCompleteTicket.tsx')
-    expect(t).toContain("navigate('/my-stays')}>체크인 QR 보기")
+    expect(t).toContain("navigate('/my-stays')}>예약 내용 보기")
     expect(t).toContain('const pct = stay ? null :') // 숙소엔 상품 정가 기준 할인율이 맞지 않는다
   })
 })

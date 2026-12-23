@@ -65,6 +65,8 @@ const ALLOW = {
   'src/pages/IntroducePage.tsx': '랜딩 장식 — 실제 딜이 아니라 예시 그림',
   'src/pages/seller-orders/OrderDetailModal.tsx': '주문 상세의 품목 줄 — 카드가 아니다',
   'src/pages/my-orders/OrderDetailModal.tsx': '주문 상세의 품목 줄 — 카드가 아니다',
+  // 2026-12-23: 이미 산 숙소의 예약 내역(날짜·상태·취소·QR)이다. 고르라고 권하는 딜 카드가 아니다.
+  'src/pages/MyStaysPage.tsx': '내 숙소 예약 내역 줄 — 카드가 아니다',
   'src/pages/checkout/StayCheckout.tsx': '결제 요약 줄 — 카드가 아니다',
   // 목록이 아니라 **초대받은 그 공구 하나**의 요약 + 참여 흐름이다(결제 요약과 같은 부류).
   'src/pages/ReferralPage.tsx': '초대 링크의 단일 공구 요약 — 카드 목록이 아니다',

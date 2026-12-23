@@ -5,7 +5,7 @@ import { render, screen, fireEvent, cleanup, waitFor } from '@testing-library/re
 import { MemoryRouter } from 'react-router-dom'
 import { onsiteFeeLines, isSelfCheckIn, requestText } from '@/pages/stay-detail/stay-guide'
 import { StayOnsiteFee, StayPetField } from '@/pages/stay-detail/StayBookingExtras'
-import { FoldText } from '@/pages/stay-detail/StayInfoSections'
+import { FoldText } from '@/pages/stay-detail/FoldText'
 import StaysNextOpen, { nearestOpen } from '@/pages/stays/StaysNextOpen'
 import StayDateGuestPicker from '@/pages/stay-detail/StayDateGuestPicker'
 import StayDatePicker from '@/pages/stay-detail/StayDatePicker'
