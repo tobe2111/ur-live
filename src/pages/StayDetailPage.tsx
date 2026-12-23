@@ -162,7 +162,7 @@ export default function StayDetailPage() {
       })
       .catch((err) => {
         const st = (err as { response?: { status?: number } }).response?.status
-        if (st && st >= 400 && st < 500) navigate(`/pass/${productId}`, { replace: true })
+        if (st && st >= 400 && st < 500) navigate(`/pass/${productId}?nostay=1`, { replace: true }) // 🩸 2026-12-23 내린 숙소: 표시가 없어 /pass 와 끝없이 주고받았다(라이브 20초에 요청 100번 넘게)
       })
       .finally(() => setLoading(false))
   }, [productId, navigate])
