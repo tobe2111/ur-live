@@ -17,7 +17,7 @@
  *   순서는 자주 보는 것부터 — 받을 돈 → 협업 매장(링크·판매) → 최근 소개비 → 받는 곳 → 더 보기.
  */
 
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { WalletIcon, MedalIcon, ChartIcon, MessageIcon, ReceiptIcon, TicketStubIcon, PeopleIcon } from '@/components/icons/urdeal-icons'
 import BrandLoader from '@/components/brand/BrandLoader'
 import { ListLoadError } from '@/components/ui/list-load-error'
@@ -101,6 +101,9 @@ export default function InfluencerSettlementPage() {
   const [sheet, setSheet] = useState<null | 'info' | 'dispute' | 'taxid' | 'overseas' | 'profile'>(null)
   const [profile, setProfile] = useState<{ data: PublicProfile; options: ProfileOptions } | null>(null)
   const [allRecent, setAllRecent] = useState(false)
+  // 📏 2026-12-23 라이브 실측 밀림 0.052 — 네 걸음 그림이 늦게 와 아래 줄을 밀었다. 협업 목록이 정해진 뒤에 아래를 그린다.
+  const [dealsReady, setDealsReady] = useState(false)
+  const onDealsReady = useCallback(() => setDealsReady(true), [])
   const [failed, setFailed] = useState(false)
   const [overseas, setOverseas] = useState<OverseasStatus | null>(null) // 🌍 2026-11-26 해외 거주면 국내 계좌·주민번호 대신
   const [taxIdMasked, setTaxIdMasked] = useState<string | null>(null) // 🪪 2026-11-25 간이지급명세서용 — 등록돼 있으면 앞 7자리
@@ -231,7 +234,8 @@ export default function InfluencerSettlementPage() {
         </section>
 
         {/* 매장별 링크 · 판매 · 제안 수락 — 일거리는 여기서 받는다 */}
-        <div className="mt-8"><DealsAndCodesSection payDay={commissionPayoutDayLabel(payoutDay)} /></div>
+        <div className="mt-8"><DealsAndCodesSection payDay={commissionPayoutDayLabel(payoutDay)} onReady={onDealsReady} /></div>
+        {dealsReady && <>
         <div className="mt-5 px-4 empty:hidden"><MyLinkSales /></div>
 
         {recent.length > 0 && (
@@ -275,6 +279,7 @@ export default function InfluencerSettlementPage() {
           {!!rank?.national_rank && <ListRow icon={rowIco(MedalIcon)} label="이번 달 순위" hint={`${rank.national_rank}위`} to="/influencer/rankings" />}
           <ListRow icon={rowIco(MessageIcon)} label="정산 문의" onClick={() => setSheet('dispute')} />
         </ListPlate>
+        </>}
       </main>
       )}
 

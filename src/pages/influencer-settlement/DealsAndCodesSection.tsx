@@ -57,7 +57,7 @@ export function earnStep(deals: Pick<Deal, 'status' | 'orders_count'>[]): EarnSt
   return 0
 }
 
-export default function DealsAndCodesSection({ payDay = '' }: { payDay?: string }) {
+export default function DealsAndCodesSection({ payDay = '', onReady }: { payDay?: string; /** 협업 목록이 정해졌다(실패 포함) — 부르는 쪽은 그때 아래를 그린다. */ onReady?: () => void }) {
   const [deals, setDeals] = useState<Deal[]>([])
   const [broker, setBroker] = useState<BrokerRow[]>([])
   const [state, setState] = useState<'loading' | 'ok' | 'failed'>('loading')
@@ -76,6 +76,7 @@ export default function DealsAndCodesSection({ payDay = '' }: { payDay?: string 
     } catch { setState('failed') }
   }, [])
   useEffect(() => { void load() }, [load])
+  useEffect(() => { if (state !== 'loading') onReady?.() }, [state, onReady])
 
   async function act(d: Deal, path: string, body: unknown, done: string) {
     setBusy(d.id)
@@ -111,7 +112,7 @@ export default function DealsAndCodesSection({ payDay = '' }: { payDay?: string 
           <button type="button" onClick={() => setCodeOpen(true)} className="mt-2 h-11 w-full text-[13px] font-medium text-gray-500 dark:text-gray-400" data-testid="settle-code-open">받은 코드가 있어요</button>
         </div>
       )}
-      {!fresh && <SectionTitle>협업 매장</SectionTitle>}
+      {!fresh && state !== 'loading' && <SectionTitle>협업 매장</SectionTitle>}
       {state === 'failed' && <p className="px-4 py-3 text-[13px] text-gray-500 dark:text-gray-400">협업 매장을 불러오지 못했어요. 잠시 뒤 다시 열어 주세요.</p>}
       {deals.length > 0 && (
         <ul>

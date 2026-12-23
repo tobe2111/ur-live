@@ -17,7 +17,11 @@ import { HelmetProvider } from 'react-helmet-async'
 
 const get = vi.fn()
 vi.mock('@/lib/api', () => ({ default: { get: (...a: unknown[]) => get(...a), put: vi.fn(), post: vi.fn() } }))
-vi.mock('@/pages/influencer-settlement/DealsAndCodesSection', () => ({ default: () => null }))
+// 진짜 구역처럼 '목록이 정해졌다' 를 알린다 — 그래야 아래 구역(받는 곳·더 보기)이 그려진다(2026-12-23).
+vi.mock('@/pages/influencer-settlement/DealsAndCodesSection', async () => {
+  const { useEffect } = await import('react')
+  return { default: ({ onReady }: { onReady?: () => void }) => { useEffect(() => onReady?.(), [onReady]); return null } }
+})
 vi.mock('@/pages/influencer-settlement/MyLinkSales', () => ({ default: () => null }))
 vi.mock('@/pages/influencer-settlement/PublicProfileSheet', () => ({ default: () => null }))
 vi.mock('@/pages/user-profile/seller-section/Sheet', () => ({
