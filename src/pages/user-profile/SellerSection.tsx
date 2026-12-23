@@ -444,7 +444,6 @@ export default function SellerSection({ state }: { state: MyStoresState }) {
         <ToolRow
           icon={<Search className="w-[18px] h-[18px]" aria-hidden="true" />}
           label="전체 도구"
-          hint="찾아서 바로 열기"
           busy={entering}
           onClick={() => openTool('tools')}
         />

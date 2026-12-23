@@ -27,6 +27,8 @@
  */
 import { useEffect, useState } from 'react'
 import api from '@/lib/api'
+import Fold from '@/pages/owner-kit/Fold'
+import Tick from '@/pages/owner-kit/Tick'
 import { formatNumber } from '@/utils/format'
 import { voucherMargin } from '@/shared/voucher-margin'
 import { feePctWithVat } from '@/shared/fee-vat'
@@ -73,11 +75,10 @@ export default function NetProceedsCard({ price, originalPrice, promoPct, produc
   const channelLabel = fee.channel === 'direct' ? ' · 직접 운영' : fee.channel === 'brokered' ? ' · 에이전시 운영' : ' · 운영 방식 미선택'
 
   return (
-    <div className="mt-3 rounded-xl border border-rule bg-white p-4">
-      <div className="mb-3 flex items-baseline justify-between gap-2">
-        <p className="text-[15px] font-bold text-gray-900">마진 계산기</p>
-        <span className="text-[12px] text-gray-400">1장 팔면</span>
-      </div>
+    /* 🧹 2026-12-23 (대표 "심플해야하고"): 늘 펼쳐 두던 다섯 줄을 접고 **받는 돈 한 줄**만 보인다. 누르면 수수료·소개비가 열린다. */
+    <Fold className="mt-3 rounded-xl border border-rule bg-white px-4" testId="margin-card"
+      title={<>1장 팔리면 받는 돈<span className="block text-[12px] font-normal text-gray-500">마진 계산기</span></>}
+      hint={<b className="text-[16px] font-bold tabular-nums text-gray-900"><Tick text={`${formatNumber(net)}원`} /></b>}>
       <div className="space-y-2 text-[13px]">
         <div className="flex justify-between text-gray-700"><span>{m.discount > 0 ? '정가' : '판매가'}</span><span className="tabular-nums">{formatNumber(m.list)}원</span></div>
         {m.discount > 0 && (
@@ -104,10 +105,6 @@ export default function NetProceedsCard({ price, originalPrice, promoPct, produc
             <span className="tabular-nums">−{formatNumber(m.agencyCut)}원</span>
           </div>
         )}
-        <div className="flex justify-between border-t border-rule pt-2 text-[15px] font-extrabold text-tone-ok">
-          <span>최종 마진</span>
-          <span className="tabular-nums">{formatNumber(net)}원{m.discount > 0 && <span className="ml-1 text-[12px] font-bold">(정가의 {m.marginPct}%)</span>}</span>
-        </div>
       </div>
       {m.influencerCut > 0 && (
         <p className="mt-2 text-[12px] leading-[1.55] text-gray-500">
@@ -124,6 +121,6 @@ export default function NetProceedsCard({ price, originalPrice, promoPct, produc
           마케팅 비용 상한({budgetPct}%)을 다 쓰면 {formatNumber(Math.max(0, price - platformCut - Math.round((price * budgetPct) / 100)))}원
         </p>
       )}
-    </div>
+    </Fold>
   )
 }

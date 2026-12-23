@@ -32,6 +32,7 @@ import { useSearchParams, Link } from 'react-router-dom'
 import SellerLayout from '@/components/SellerLayout'
 import SEO from '@/components/SEO'
 import DashboardCard from '@/components/dashboard/DashboardCard'
+import Fold from '@/pages/owner-kit/Fold'
 import SellerBottomBar from '@/components/seller-layout/SellerBottomBar'
 import BrandLoader from '@/components/brand/BrandLoader'
 import KakaoMapPicker, { type KakaoPlace } from '@/components/KakaoMapPicker'
@@ -96,6 +97,7 @@ export default function SellerStoreInfoPage() {
     toast.error([r.failed.store, r.failed.shop].filter(Boolean).join(' · ') || '저장에 실패했어요')
   }
 
+  const linkCount = (['website_url', 'kakao_chat_link', 'sns_instagram', 'sns_youtube', 'sns_facebook', 'sns_twitter'] as const).filter((k) => String(form[k] ?? '').trim()).length
   const saveLabel = saving ? '저장 중…'
     : productCount > 0 && storeDirty ? `저장 (이용권 ${productCount}개 반영)`
     : '저장'
@@ -143,22 +145,17 @@ export default function SellerStoreInfoPage() {
               작은 화면에서 미리보기가 위에 있으면 고칠 칸까지 매번 스크롤해야 한다. */}
           <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_320px] lg:items-start">
             <div className="space-y-4">
-              <DashboardCard title="기본 정보" subtitle="손님이 보는 가게 이름·주소·전화번호예요">
+              <DashboardCard title="기본 정보">
                 <div className="space-y-3">
                   <Field label="매장 이름">
                     <input value={form.name} onChange={(e) => set('name', e.target.value)} className={INPUT} />
                   </Field>
                   <Field label="주소">
                     <input value={form.address} onChange={(e) => set('address', e.target.value)} className={INPUT} />
-                    {form.lat && form.lng && (
-                      <p className="mt-1 flex items-center gap-0.5 text-[10px] text-tone-ok">
-                        <MapPin className="h-3 w-3" /> 좌표 {Number(form.lat).toFixed(5)}, {Number(form.lng).toFixed(5)}
-                      </p>
-                    )}
                     <button type="button" onClick={() => setShowMap((v) => !v)}
                       className="ur-btn ur-btn-md ur-btn-secondary mt-2">
                       <Map className="h-3.5 w-3.5" aria-hidden="true" />
-                      {showMap ? '지도 접기' : '지도에서 위치 선택'}
+                      {showMap ? '지도 접기' : form.lat && form.lng ? '지도에서 위치 바꾸기' : '지도에서 위치 선택'}
                     </button>
                     {showMap && (
                       <div className="mt-2 rounded-lg border border-rule p-2">
@@ -176,17 +173,35 @@ export default function SellerStoreInfoPage() {
                 </div>
               </DashboardCard>
 
-              <DashboardCard title="소개" subtitle="유어샵(내 가게 페이지)에 그대로 나와요">
+              <DashboardCard title="소개">
                 <div className="space-y-4">
                   <ImageField label="대표 이미지" aspect="square"
                     value={form.profile_image} onChange={(v) => set('profile_image', v)} />
-                  <ImageField label="배너 이미지" hint="가로로 긴 사진이 잘 어울려요 (권장 1280×320)"
-                    value={form.banner_url} onChange={(v) => set('banner_url', v)} />
                   <Field label="소개글">
                     <textarea value={form.bio} onChange={(e) => set('bio', e.target.value)} rows={4}
                       placeholder="어떤 가게인지 손님에게 한두 문장으로 알려 주세요."
                       className={`${INPUT} resize-y`} />
                   </Field>
+                </div>
+              </DashboardCard>
+
+              {/* 🧹 2026-12-23 (대표 "심플해야하고"): 가끔 쓰는 칸은 접는다. 오른쪽 값으로 열지 않아도 지금 상태를 안다. */}
+              <DashboardCard noPadding>
+                <div className="divide-y divide-rule px-[var(--dash-pad-x,20px)]">
+                  <Fold title="홈페이지 · SNS 링크" hint={linkCount ? `${linkCount}개 넣음` : '없음'}>
+                <div className="grid gap-3 sm:grid-cols-2">
+                  <LinkField label="홈페이지" k="website_url" form={form} set={set} ph="https://" />
+                  <LinkField label="카카오톡 채널" k="kakao_chat_link" form={form} set={set} ph="http://pf.kakao.com/..." />
+                  <LinkField label="인스타그램" k="sns_instagram" form={form} set={set} ph="https://instagram.com/..." />
+                  <LinkField label="유튜브" k="sns_youtube" form={form} set={set} ph="https://youtube.com/@..." />
+                  <LinkField label="페이스북" k="sns_facebook" form={form} set={set} ph="https://facebook.com/..." />
+                  <LinkField label="X (트위터)" k="sns_twitter" form={form} set={set} ph="https://x.com/..." />
+                </div>
+                  </Fold>
+                  <Fold title="유어샵 꾸미기" hint="배너 · 색">
+                    <div className="space-y-4">
+                  <ImageField label="배너 이미지" hint="가로로 긴 사진이 잘 어울려요 (권장 1280×320)"
+                    value={form.banner_url} onChange={(v) => set('banner_url', v)} />
                   <Field label="브랜드 컬러">
                     {/* 📏 2026-10-06: 눌리는 박스는 40px, **보이는 원은 28px 그대로**.
                         색을 버튼이 아니라 안쪽 span 이 칠하므로 팔레트 모양(원 지름·선택 링)이 안 바뀐다.
@@ -206,22 +221,10 @@ export default function SellerStoreInfoPage() {
                         placeholder="#1C69EF" className={`${INPUT} ml-1 w-28`} />
                     </div>
                   </Field>
-                </div>
-              </DashboardCard>
-
-              <DashboardCard title="홈페이지 · SNS 링크" subtitle="유어샵에 버튼으로 붙어요">
-                <div className="grid gap-3 sm:grid-cols-2">
-                  <LinkField label="홈페이지" k="website_url" form={form} set={set} ph="https://" />
-                  <LinkField label="카카오톡 채널" k="kakao_chat_link" form={form} set={set} ph="http://pf.kakao.com/..." />
-                  <LinkField label="인스타그램" k="sns_instagram" form={form} set={set} ph="https://instagram.com/..." />
-                  <LinkField label="유튜브" k="sns_youtube" form={form} set={set} ph="https://youtube.com/@..." />
-                  <LinkField label="페이스북" k="sns_facebook" form={form} set={set} ph="https://facebook.com/..." />
-                  <LinkField label="X (트위터)" k="sns_twitter" form={form} set={set} ph="https://x.com/..." />
-                </div>
-              </DashboardCard>
-
-              {/* 🔒 손님 화면에 안 나가는 칸 — 미리보기에도 일부러 안 넣는다(위 부품 주석). */}
-              <DashboardCard title="운영 정보" subtitle="손님에게는 보이지 않아요">
+                    </div>
+                  </Fold>
+                  {/* 🔒 손님 화면에 안 나가는 칸 — 미리보기에도 일부러 안 넣는다(위 부품 주석). */}
+                  <Fold title="운영 정보" hint="손님에게 안 보여요">
                 <div className="grid gap-3 sm:grid-cols-2">
                   <Field label="매장 확인 PIN" hint="비우면 기존 값을 그대로 둬요">
                     <input value={form.verify_pin} onChange={(e) => set('verify_pin', e.target.value)} className={INPUT} />
@@ -230,6 +233,8 @@ export default function SellerStoreInfoPage() {
                     <input value={formatPhone(form.manager_phone)} onChange={(e) => set('manager_phone', e.target.value)}
                       placeholder="010-0000-0000" inputMode="tel" autoComplete="tel" className={INPUT} />
                   </Field>
+                </div>
+                  </Fold>
                 </div>
               </DashboardCard>
 
