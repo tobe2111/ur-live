@@ -56,6 +56,8 @@ describe('② 숙소 목록', () => {
     insert(db, 'sellers', { id: 34, name: '숙소', status: 'approved', is_active: 1 })
     add(1, 'real', 34, 144000, '2026-12-01'); add(2, 'demo-x', null, 69000, '2026-12-20')
     const get = async (q: string) => ((await (await staysPublicRoutes.request(`/stays/search${q}`, {}, env(), makeCtx().ctx)).json()) as { data: { id: number; bookable: number }[] }).data.map((r) => [r.id, r.bookable])
+    expect(await get('')).toEqual([[1, 1]]) // 2026-12-23 예시 숙소는 확인할 상대가 없어 목록에서 빠진다
+    insert(db, 'product_supply_meta', { product_id: 2, key: 'stay_permit_status', value: 'verified' })
     expect(await get('')).toEqual([[1, 1], [2, 0]])
     expect(await get('?sort=price_asc')).toEqual([[2, 0], [1, 1]])
   })

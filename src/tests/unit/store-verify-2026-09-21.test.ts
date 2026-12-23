@@ -50,7 +50,8 @@ let DB: never
 beforeEach(() => {
   db = new DatabaseSync(':memory:')
   db.exec(`CREATE TABLE sellers (id INTEGER PRIMARY KEY, business_name TEXT, phone TEXT, status TEXT, created_at TEXT DEFAULT (datetime('now')));
-           CREATE TABLE products (id INTEGER PRIMARY KEY, seller_id INTEGER, is_supply_product INTEGER DEFAULT 0, supply_source_id INTEGER);
+           CREATE TABLE products (id INTEGER PRIMARY KEY, seller_id INTEGER, is_supply_product INTEGER DEFAULT 0, supply_source_id INTEGER, category TEXT, created_at TEXT);
+           CREATE TABLE product_supply_meta (product_id INTEGER, key TEXT, value TEXT);
            CREATE TABLE platform_settings (key TEXT PRIMARY KEY, value TEXT);`)
   db.exec(`INSERT INTO sellers (id, business_name, phone, status) VALUES
              (1, '확인된 가게', '010-1234-5678', 'approved'),

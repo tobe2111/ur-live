@@ -15,6 +15,7 @@ import { DashboardPageHeader, DashboardLoading } from '@/components/dashboard'
 import { Building2, TrendingUp, Users, Star, AlertTriangle, RefreshCw, MessageSquare, DollarSign } from 'lucide-react'
 import { formatNumber } from '@/utils/format'
 import { promptDialog } from '@/components/ui/confirm-dialog'
+import StayPermitTab, { useStayPermits } from './admin-stays/StayPermitTab'
 
 interface Kpi {
   total_properties: number
@@ -75,7 +76,8 @@ const STATUS_LABELS: Record<string, { label: string; color: string }> = {
 
 export default function AdminStaysPage() {
   const navigate = useNavigate()
-  const [tab, setTab] = useState<'stays' | 'bookings'>('stays')
+  const [tab, setTab] = useState<'stays' | 'permits' | 'bookings'>('stays')
+  const permitsTodo = (useStayPermits().data ?? []).filter((r) => r.status === 'pending' || r.status === 'none').length
   const [statusFilter, setStatusFilter] = useState('')
   // 🛡️ 2026-06-03 Tier2(대시보드): 수동 페칭 → useApiQuery 3개(kpi+stays+bookings).
   const kpiQ = useApiQuery<Kpi | null>(['admin', 'stays-kpi'], '/api/admin/stays/kpi', { select: (r: any) => (r?.success ? r.data : null) })
@@ -162,6 +164,7 @@ export default function AdminStaysPage() {
         <div className="flex gap-1 border-b border-gray-200">
           {[
             { k: 'stays' as const, l: `숙소 (${stays.length})` },
+            { k: 'permits' as const, l: permitsTodo > 0 ? `영업신고 확인 (${permitsTodo})` : '영업신고 확인' },
             { k: 'bookings' as const, l: '예약' },
           ].map((tb) => (
             <button
@@ -172,7 +175,7 @@ export default function AdminStaysPage() {
           ))}
         </div>
 
-        {loading ? <DashboardLoading /> : (
+        {tab === 'permits' ? <StayPermitTab /> : loading ? <DashboardLoading /> : (
           tab === 'stays' ? (
             <div className="rounded-[var(--dash-radius,16px)] border border-rule bg-white overflow-hidden">
               <div className="overflow-x-auto">

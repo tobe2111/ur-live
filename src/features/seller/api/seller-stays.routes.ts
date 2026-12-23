@@ -29,11 +29,13 @@ import { insertStayInfo } from './stay-info-insert'
 import { resolveStaySale, cleanStayUseNote } from '@/shared/stay-sale-mode'
 import { STAY_INFO_EDIT_FIELDS, STAY_INFO_JSON_FIELDS } from './stay-info-fields'
 import { isStayCancelPolicy } from '@/shared/stay-cancel-policy'
+import { sellerStayPermitRoutes, notifyStayPermitNeeded } from './stay-permit.routes'
 
 type Bindings = { DB: D1Database; JWT_SECRET: string }
 type Vars = { sellerId?: number }
 
 export const sellerStaysRoutes = new Hono<{ Bindings: Bindings; Variables: Vars }>()
+sellerStaysRoutes.route('/', sellerStayPermitRoutes) // 🏨 2026-12-23 영업신고 서류
 
 // ─── 공통 헬퍼 — sellerId 추출 + 검증 ────────────────────────────────────
 async function getSellerId(c: { env: Bindings; req: { header: (k: string) => string | undefined } }): Promise<number | null> {
@@ -145,6 +147,7 @@ sellerStaysRoutes.post('/stays/:productId/info', cors(), async (c) => {
     // 소개 할인·수수료(옛 숙소 방식)는 받지 않는다 — 소개 적립은 이용권과 같은 길(딜 N% 약정)로 간다.
     await insertStayInfo(c.env.DB, productId, { ...body, referral_enabled: 0, influencer_discount_pct: 0, influencer_commission_pct: 0,
       sale_mode: sale.sale_mode, voucher_validity_days: sale.voucher_validity_days, house_rules: cleanStayUseNote(body.house_rules) })
+    await notifyStayPermitNeeded(c.env.DB, productId, sellerId) // 🏨 등록 직후 할 일: 영업신고 서류
     return c.json({ success: true, data: { product_id: productId } })
   } catch (err) {
     return safeError(c, err, '숙소 정보를 저장하지 못했어요', '[seller-stays]')

@@ -230,7 +230,7 @@ export default function AdminDongnedealImportPage() {
         toast.success('생성된 상품이 없습니다')
       }
       loadStats()
-    } catch { toast.error('데모 생성 중 오류') } finally { setCleaning(false) }
+    } catch (e) { toast.error((e as { response?: { data?: { error?: string } } }).response?.data?.error || '데모 생성 중 오류') } finally { setCleaning(false) }
   }
 
   // 🏨 2026-07-20: 숙소 데모 생성은 seedDemo() 카테고리 분기(stay_voucher)로 통합 — 여긴 정리만.

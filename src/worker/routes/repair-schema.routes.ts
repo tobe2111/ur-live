@@ -362,6 +362,14 @@ export async function runSchemaRepair(DB: D1Database): Promise<SchemaRepairResul
     tableResults.push({ name: 'backfill:void-test-store', status: 'error', error: String(e?.message || e).slice(0, 200) });
   }
 
+  // 🏨 2026-12-23 예시 숙박권 내리기(대표 "응 순서대로 모두 진행해줘"). 멱등. 근거·되돌리기 `utils/hide-demo-stays.ts`.
+  try {
+    const { hideDemoStays } = await import('../utils/hide-demo-stays');
+    tableResults.push({ name: `backfill:hide-demo-stays (${await hideDemoStays(DB)}건)`, status: 'ok' });
+  } catch (e: any) {
+    tableResults.push({ name: 'backfill:hide-demo-stays', status: 'error', error: String(e?.message || e).slice(0, 200) });
+  }
+
   const columnCounts: Record<string, number> = {};
   const columnWarnings: string[] = [];
   for (const tbl of ['products', 'users', 'sellers', 'orders', 'suppliers']) {

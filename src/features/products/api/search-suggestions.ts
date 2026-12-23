@@ -24,6 +24,7 @@
  */
 import { voucherCategoriesSqlClause } from '../../../shared/constants/voucher-categories';
 import { activeSellerProductSql } from '../../../shared/db/consumer-visible-product';
+import { stayPermitOkSql } from '@/shared/stay-permit';
 
 /** 제안 최대 개수 — 화면이 결과 자리를 차지하므로 길면 결과를 못 본다. */
 export const SUGGEST_LIMIT = 10;
@@ -47,7 +48,7 @@ export async function buildSearchSuggestions(
   //    다른 쪽도 고쳐야 하고, 가드가 그 짝을 검사한다.
   // 🚫 2026-10-01: 정지·비활성 매장 제외 — 결과(`searchProducts`)와 **같은 술어**를 쓴다.
   //   제안만 가려 주면 눌렀을 때 0건이 나고, 결과만 가리면 제안이 유령을 광고한다.
-  const sellerLive = activeSellerProductSql('products');
+  const sellerLive = `${activeSellerProductSql('products')} AND ${stayPermitOkSql('products')}`;
   const scope = exchange
     ? `is_active = 1
          AND ${sellerLive}

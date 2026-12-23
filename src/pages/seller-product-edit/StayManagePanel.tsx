@@ -17,6 +17,7 @@ import { Building2, Bed, Calendar, ArrowLeft, Plus, Trash2, Save, ChevronLeft, C
 import { MultiImageUpload } from '@/components/upload/ImageUpload'
 import { formatNumber } from '@/utils/format'
 import CalendarTab from './StayCalendarTab'
+import StayPermitCard from './StayPermitCard'
 import { DateInput } from '@/components/ui/date-input'
 import { isAgencySeatToken } from '@/shared/agency-seat-token'
 import StaySaleFields from '../seller-meal-voucher/StaySaleFields'
@@ -104,6 +105,7 @@ export default function StayManagePanel({ productId }: { productId: number }) {
             에이전시의 홍보 링크는 콘솔의 딜 시트가 따로 만든다. */}
         {!isAgencySeatToken(localStorage.getItem('seller_token')) && <ShareLinkButton productId={productId} />}
       </div>
+      <StayPermitCard productId={productId} />
       <div className="flex gap-1 border-b border-gray-200">
         {[
           { key: 'rooms' as const, label: `객실 (${rooms.length})`, icon: <Bed className="w-4 h-4" /> },
