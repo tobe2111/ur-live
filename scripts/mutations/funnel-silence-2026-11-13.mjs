@@ -10,4 +10,7 @@ export default [
   { name: 'silence: 유어샵 방문이 링크 클릭으로 섞인다', file: 'src/utils/affiliate-track.ts',
     find: "      ref_type: source === 'ushop' ? 'ushop_visit' : 'link',", replace: "      ref_type: 'curator',", test: T,
     why: '대표 유어샵 방문이 "인플루언서 링크 클릭" 으로 보고된다(2026-11-12 오보).' },
+  { name: 'silence: 숙소의 예약 누름을 안 센다', file: 'src/pages/StayDetailPage.tsx',
+    find: "if (bookingOpen || multiBookingOpen) trackFunnel('buy_clicked', { p: productId })", replace: 'void bookingOpen', test: 'src/tests/unit/service-flow-2026-12-22.test.ts',
+    why: '숙소 손님이 어디서 그만두는지 다시 안 보인다.' },
 ]
