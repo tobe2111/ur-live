@@ -1188,6 +1188,26 @@ export const AUX_TABLE_REPAIRS: Array<{ name: string; sql: string }> = [
         PRIMARY KEY (feed_id, stay_date)
       )` },
     { name: 'idx_stay_external_blocks_room', sql: `CREATE INDEX IF NOT EXISTS idx_stay_external_blocks_room ON stay_external_blocks(room_id, stay_date)` },
+    // 🐶 2026-12-23 부산 애견 동반 장소. 정의 짝은 `features/pet-places/api/pet-places-sync.ts` PET_TABLES(시험이 두 벌이 같은지 본다).
+    { name: 'pet_places', sql: `CREATE TABLE IF NOT EXISTS pet_places (
+        content_id TEXT PRIMARY KEY,
+        area TEXT NOT NULL,
+        kind TEXT NOT NULL,
+        name TEXT NOT NULL,
+        gu TEXT,
+        addr TEXT,
+        lat REAL,
+        lng REAL,
+        scope TEXT,
+        animals TEXT,
+        need TEXT,
+        etc TEXT,
+        img TEXT,
+        active INTEGER NOT NULL DEFAULT 1,
+        listed_at TEXT NOT NULL,
+        checked_at TEXT
+      )` },
+    { name: 'idx_pet_places_area', sql: `CREATE INDEX IF NOT EXISTS idx_pet_places_area ON pet_places(area, active, gu)` },
     { name: 'stay_ical_exports', sql: `CREATE TABLE IF NOT EXISTS stay_ical_exports (
         room_id INTEGER PRIMARY KEY,
         token TEXT NOT NULL UNIQUE,

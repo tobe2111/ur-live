@@ -113,6 +113,8 @@ const HOT_PATHS: readonly string[] = [
   '/api/urshorts',
   // 🧩 2026-10-12 (같은 실측): 소비자 **모든 페이지**가 여는 크롬 2종. 페이지마다 콜드로 맞으면
   //   `/api/side-banners` 388ms · `/api/consumer-settings` 368ms 가 그대로 대기 시간이 된다.
+  // 🐶 2026-12-23 [LOADING_ADDITIVE] 부산 애견 동반: 이 요청이 장소 목록도 조금씩 채운다(pet-places-sync.ts).
+  '/api/public/pet-places?area=busan',
   '/api/side-banners',
   '/api/consumer-settings',
   // 🚫 2026-08-23: 여기 있던 `/api/sections` 중복 제거 — 위(56행)에 이미 있다. 같은 URL 을

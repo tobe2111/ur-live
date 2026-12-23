@@ -282,6 +282,7 @@ describe('⑤-2 서버가 그리는 첫 화면 = CSS 먼저 적용 표면 (2026-
     'src/worker/utils/map-first-screen.ts': '/map', // 2026-11-09 — 지도 껍데기
     'src/worker/utils/search-first-screen.ts': '/search', // 2026-11-10 — 검색 헤더·빈 검색 안내
     'src/worker/utils/faq-first-screen.ts': '/faq', // 2026-11-10 — 자주 묻는 질문 전체
+    'src/worker/utils/pet-places-first-screen.ts': '/pet/busan', // 2026-12-23
     'src/worker/utils/new-openings-first-screen.ts': '/new-openings', // 2026-12-23
     'src/worker/utils/region-hub-first-screen.ts': '/region', // 2026-12-23
     'src/worker/utils/area-report-first-screen.ts': '/area-report', // 2026-12-23

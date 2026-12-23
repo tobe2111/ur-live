@@ -90,7 +90,7 @@ export const KNOWN_SINGLE_ROUTES: ReadonlySet<string> = new Set([
 export const KNOWN_PARENT_SEGMENTS: ReadonlySet<string> = new Set([
   'about', 'account', 'admin', 'ads', 'agency', 'area-report', 'auth', 'blog', 'brand',
   'campaign', 'community-group-buy', 'coupon', 'creators', 'design', 'district', 'g', 'gift',
-  'group-buy', 'host', 'i', 'influencer', 'life', 'local', 'my', 'mypage', 'pass',
+  'group-buy', 'host', 'i', 'influencer', 'life', 'local', 'my', 'mypage', 'pass', 'pet',
   'pay', 'payment', 'points', 'product', 'products', 'profile', 'referral', 'region',
   's', 'seller', 'stays', 'store', 'terms', 'u', 'user', 'v', 'vouchers',
 ])

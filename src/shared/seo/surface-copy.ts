@@ -154,6 +154,14 @@ export const SURFACE_COPY: Readonly<Record<string, SurfaceCopy>> = {
     ],
     source: ['src/pages/ExperienceCampaignsPage.tsx'],
   },
+  '/pet/busan': {
+    lines: [
+      '반려견과 함께 들어갈 수 있는 부산의 관광지·카페·식당을 구별로 모았습니다.',
+      '몸무게 제한이나 실내 입장처럼 장소마다 다른 동반 조건을 같이 적었어요. 조건은 바뀔 수 있으니 가기 전에 한 번 더 확인해 주세요.',
+      '장소 정보와 사진의 출처는 한국관광공사 반려동물 동반여행 서비스입니다.',
+    ],
+    source: ['src/pages/PetBusanPage.tsx', 'src/shared/pet-places-page.ts'],
+  },
   '/new-openings': {
     lines: [
       '최근 30일 신규 개업입니다. 공공 인허가 데이터 기반이라 매일 자동 갱신됩니다.',
