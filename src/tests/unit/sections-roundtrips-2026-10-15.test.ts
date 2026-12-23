@@ -49,6 +49,7 @@ function makeDb(opts: { delay?: number } = {}) {
     return api
   }
   const exec = (sql: string) => db.prepare(sql).run()
+  exec(`CREATE TABLE product_supply_meta (product_id INTEGER, key TEXT, value TEXT)`)
   exec(`CREATE TABLE products (
     id INTEGER PRIMARY KEY, name TEXT, price INTEGER, original_price INTEGER,
     image_url TEXT, category TEXT, discount_rate INTEGER, sold_count INTEGER,
@@ -81,6 +82,8 @@ function makeDb(opts: { delay?: number } = {}) {
     ins.run(...([i, `상품${i}`, cat, (i * 7) % 11, i % 4, i % 5, `p-${i}`, 37 + (i % 7) * 0.01, 127 + (i % 5) * 0.01,
       `2026-09-${String(1 + (i % 4)).padStart(2, '0')}`] as never[]))
   }
+  // 🏨 2026-12-23 숙소는 영업신고가 확인된 것만 나온다
+  exec(`INSERT INTO product_supply_meta SELECT id, 'stay_permit_status', 'verified' FROM products WHERE category = 'stay_voucher'`)
   return { DB: { prepare: (sql: string) => wrap(sql) } as unknown as D1Database, count: () => queries, log }
 }
 

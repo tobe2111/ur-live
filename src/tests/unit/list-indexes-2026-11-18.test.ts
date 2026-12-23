@@ -11,15 +11,18 @@ import fs from 'node:fs'
 const { DatabaseSync } = createRequire(import.meta.url)('node:sqlite') as typeof import('node:sqlite')
 const R = (p: string) => fs.readFileSync(p, 'utf8')
 
+import { stayPermitOkSql } from '@/shared/stay-permit'
 describe('목록 색인', () => {
   it('상품 목록이 정렬 없이 색인 순서로 읽힌다', () => {
     const ddl = /sql: `(CREATE INDEX IF NOT EXISTS idx_products_active_created [^`]+)`/.exec(R('src/worker/routes/repair-schema/index-repairs.ts'))?.[1]
     expect(ddl).toBeTruthy()
     const repo = R('src/features/products/repositories/ProductRepository.ts')
-    const where = /FROM products (WHERE is_active = 1[\s\S]*?seller_id IS NULL\))`/.exec(repo)?.[1]
+    const where = /FROM products (WHERE is_active = 1[\s\S]*?seller_id IS NULL\)[\s\S]*?)`;/.exec(repo)?.[1]?.replace("${stayPermitOkSql('products')}", stayPermitOkSql('products'))
     expect(where, 'findAll 의 WHERE 를 못 찾았다 — 시험이 낡았다').toBeTruthy()
+    expect(where, '숙소 확인 조건까지 넣고 재야 실제 질의와 같다').toContain('product_supply_meta')
     const db = new DatabaseSync(':memory:')
-    db.exec(`CREATE TABLE sellers (id INTEGER PRIMARY KEY, is_active INT);
+    db.exec(`CREATE TABLE product_supply_meta (product_id INT, key TEXT, value TEXT, PRIMARY KEY (product_id, key));
+      CREATE TABLE sellers (id INTEGER PRIMARY KEY, is_active INT);
       CREATE TABLE products (id INTEGER PRIMARY KEY, is_active INT, seller_id INT, is_supply_product INT, supply_source_id INT, category TEXT, created_at TEXT);
       CREATE INDEX idx_products_active ON products(is_active);`)
     db.exec(ddl!)

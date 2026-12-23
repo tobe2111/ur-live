@@ -1,0 +1,18 @@
+# 숙소: 영업신고 확인 · 예시 숙박 내리기 · 다른 예약 앱 달력 연결
+
+대표 "응 순서대로 모두 진행해줘" · "가장 이상적인 방향으로." 세 가지를 순서대로 한다.
+
+## 한 것
+1. 예시 숙박권 내리기: `worker/utils/hide-demo-stays.ts`. 배포 뒤 수리(`repair-schema`)와 매일 정리 cron 이 같은 함수를 부른다. 결과는 배포 로그의 `backfill:hide-demo-stays (N건)`.
+2. 영업신고 확인: 규칙 `shared/stay-permit.ts`, 결제 문 `worker/utils/stay-permit-gate.ts`, 사장님 `StayPermitCard`, 어드민 `/admin/stays` 영업신고 확인 탭.
+
+## 남은 것
+- 달력 연결(iCal)은 다음 PR.
+- 상품 3126(규칙 전부터 판매)의 서류 확인은 사람이 한다.
+
+## 이어받는 세션의 첫 액션 (대표가 이 작업을 이어서 하라고 했을 때만)
+`GET /api/group-buy/products?limit=100` 에서 `slug` 가 `demo-` 인 `stay_voucher` 가 0 인지 본다. 0 이면 1번은 끝난 것이다.
+
+## 조심할 것
+- 확인 문은 `approvedSellerProductSql` 에 들어 있다. 새 소비자 목록이 이 함수를 안 쓰면 확인 전 숙소가 샌다.
+- `activeSellerProductSql` 만 쓰는 곳(검색 · 상품 목록)에는 `stayPermitOkSql` 을 따로 붙였다.

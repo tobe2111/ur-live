@@ -208,6 +208,12 @@ export async function runDailyCleanup(DB: D1Database, results: Record<string, nu
     const n = await mergeDuplicateDemoStays(DB as never);
     if (n > 0) results.demo_stay_merged = n;
   } catch (e) { logError('[Cron] demo stay merge error:', { error: String(e) }); }
+  // ── 26-1. 🏨 2026-12-23 예시 숙박권은 손님에게 안 보인다(배포 뒤 수리와 같은 함수, 멱등).
+  try {
+    const { hideDemoStays } = await import('../utils/hide-demo-stays');
+    const n = await hideDemoStays(DB as never);
+    if (n > 0) results.demo_stays_hidden = n;
+  } catch (e) { logError('[Cron] demo stay hide error:', { error: String(e) }); }
   // ── 27. 🗑️ 2026-11-18 쌓이기만 하던 기록 표 보관 기간(대표 "1,2 모두 이상적으로") — 규칙·제외 사유 SSOT `utils/log-retention.ts`.
   try {
     const { purgeOldLogs } = await import('../utils/log-retention');

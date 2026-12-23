@@ -24,6 +24,8 @@
  * 다음에 그 파일을 만질 때 이 상수로 모으면 된다.
  */
 
+import { stayPermitOkSql } from '../stay-permit'
+
 /** `alias` 는 products 테이블의 별칭(예: `'p'`). 별칭 없이 쓰려면 `'products'` 를 넘긴다. */
 export function consumerVisibleProductSql(alias: string): string {
   return `NOT (COALESCE(${alias}.is_supply_product,0) = 1 AND COALESCE(${alias}.supply_source_id,0) = 0)`
@@ -57,7 +59,8 @@ export function consumerVisibleProductSql(alias: string): string {
  * `alias` 는 products 테이블의 별칭(예: `'p'`). 별칭 없이 쓰려면 `'products'`.
  */
 export function approvedSellerProductSql(alias: string): string {
-  return `(${approvedStatusSql(alias)} AND ${exposureReadySql(alias)})`
+  // 🏨 2026-12-23 숙소는 영업신고 확인이 끝난 것만(`shared/stay-permit.ts`). 숙소가 아니면 늘 참.
+  return `(${approvedStatusSql(alias)} AND ${exposureReadySql(alias)} AND ${stayPermitOkSql(alias)})`
 }
 
 /** 승인 상태만 묻는 조각 — `approvedSellerProductSql` 의 절반. 테스트가 따로 잰다. */

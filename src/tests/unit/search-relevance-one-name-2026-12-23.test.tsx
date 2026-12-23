@@ -21,7 +21,7 @@ const read = (p: string) => readFileSync(p, 'utf8')
 
 function d1() {
   const db = new DatabaseSync(':memory:')
-  for (const t of ['products', 'sellers']) db.exec(`CREATE TABLE ${t} (${snap.tables[t].split(',').map((c) => (c === 'id' ? 'id INTEGER PRIMARY KEY' : `"${c}"`)).join(',')})`)
+  for (const t of ['products', 'sellers', 'product_supply_meta']) db.exec(`CREATE TABLE ${t} (${snap.tables[t].split(',').map((c) => (c === 'id' ? 'id INTEGER PRIMARY KEY' : `"${c}"`)).join(',')})`)
   db.exec(`INSERT INTO sellers (id, is_active, status) VALUES (9, 1, 'approved')`)
   const ins = db.prepare(`INSERT INTO products (id, name, restaurant_name, description, category, slug, seller_id, is_active, status, sold_count, price) VALUES (?,?,?,?,?,?,?,1,'active',0,1000)`)
   ins.run(1, '독채 1박 숙박권', '바다집', '커피머신과 보드게임이 있어요', 'stay_voucher', null, 9)
@@ -29,6 +29,7 @@ function d1() {
   ins.run(3, '아메리카노 커피 세트', '진짜집', '', 'meal_voucher', null, 9)
   ins.run(4, '국밥 2인', '송준옥', '', 'meal_voucher', 'demo-deal-4', null)
   ins.run(5, '숙성 삼겹살 2인', '빼로구이', '', 'meal_voucher', 'demo-deal-5', null)
+  db.exec(`INSERT INTO product_supply_meta (product_id, key, value) VALUES (1, 'stay_permit_status', 'verified')`) // 숙소는 확인된 것만 검색된다
   return { prepare: (sql: string) => ({ bind: (...p: never[]) => ({ all: async () => ({ results: db.prepare(sql).all(...p) }) }) }) } as never
 }
 const find = async (q: string) => {

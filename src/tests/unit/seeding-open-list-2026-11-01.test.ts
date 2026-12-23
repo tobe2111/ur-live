@@ -46,10 +46,11 @@ function makeD1(): { DB: D1Database; raw: Raw } {
   const db = { prepare: stmt } as unknown as D1Database
   r.exec(`CREATE TABLE platform_settings (key TEXT PRIMARY KEY, value TEXT, updated_at TEXT)`)
   // 실제 술어(consumerVisibleProductSql · approvedSellerProductSql)가 읽는 컬럼만.
+  r.exec(`CREATE TABLE product_supply_meta (product_id INTEGER, key TEXT, value TEXT)`)
   r.exec(`CREATE TABLE products (
     id INTEGER PRIMARY KEY, name TEXT, price INTEGER, original_price INTEGER, image_url TEXT,
     category TEXT, deal_only INTEGER, is_active INTEGER, seller_id INTEGER, sold_count INTEGER,
-    restaurant_name TEXT, restaurant_address TEXT, is_supply_product INTEGER, supply_source_id INTEGER)`)
+    restaurant_name TEXT, restaurant_address TEXT, is_supply_product INTEGER, supply_source_id INTEGER, created_at TEXT)`)
   r.exec(`CREATE TABLE sellers (id INTEGER PRIMARY KEY, status TEXT)`)
   r.exec(`CREATE TABLE seller_meta (seller_id INTEGER, key TEXT, value TEXT)`)
   for (const s of SEEDING_TABLES_SQL) r.exec(s)

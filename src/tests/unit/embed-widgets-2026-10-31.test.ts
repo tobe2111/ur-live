@@ -53,6 +53,7 @@ beforeAll(() => {
     CREATE TABLE agency_accounts (id INTEGER PRIMARY KEY, name TEXT, status TEXT);
     CREATE TABLE agency_store_links (agency_id INTEGER, seller_id INTEGER, status TEXT);
     CREATE TABLE agency_products (product_id INTEGER PRIMARY KEY, seller_id INTEGER, agency_id INTEGER);
+    CREATE TABLE product_supply_meta (product_id INTEGER, key TEXT, value TEXT);
     CREATE TABLE products (id INTEGER PRIMARY KEY, name TEXT, price INTEGER, original_price INTEGER, discount_rate INTEGER,
       image_url TEXT, thumbnail TEXT, category TEXT, deal_only INTEGER, restaurant_name TEXT, restaurant_address TEXT,
       seller_id INTEGER, is_active INTEGER, group_buy_status TEXT, is_supply_product INTEGER, supply_source_id INTEGER,
