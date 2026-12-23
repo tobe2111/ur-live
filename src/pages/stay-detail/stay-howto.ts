@@ -14,5 +14,13 @@ export const STAY_STEPS: readonly { n: string; t: string; d: string }[] = [
   { n: '2', t: '숙소에 보여주기', d: '사장님·직원이 스캔해요' },
   { n: '3', t: '체크인 완료', d: '따로 누를 건 없어요' },
 ]
+/** 🏨 2026-12-23 만날 사람이 없는 숙소(`isSelfCheckIn`)는 QR 을 보여줄 곳이 없다. 손님이 하는 일만 적는다. */
+export const STAY_SELF_STEPS: readonly { n: string; t: string; d: string }[] = [
+  { n: '1', t: '예약 확인', d: '마이 → 내 숙소 예약' },
+  { n: '2', t: '바로 입실', d: '숙소 안내대로 들어가요' },
+  { n: '3', t: '이용 완료', d: '따로 누를 건 없어요' },
+]
+export const STAY_SELF_LABEL = '들어가는 방법이 궁금하면?'
+export const STAY_SELF_FALLBACK = '내 숙소 예약에 있는 연락처로 숙소에 물어보세요.'
 export const STAY_FALLBACK_LABEL = '무인 숙소거나 휴대폰이 없으면?'
 export const STAY_REDEEM_FALLBACK = '따로 보여주지 않아도 돼요. 숙소가 예약 목록에서 예약자 이름으로 체크인하면 사용 처리까지 끝나요.'

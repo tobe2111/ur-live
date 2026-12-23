@@ -53,7 +53,7 @@ describe('② 달력이 지도 아래로 안 깔린다', () => {
 describe('③ PC 예약 패널(B안) · 트리거 · 라벨', () => {
   const page = R('pages/StayDetailPage.tsx')
   const panel = R('pages/stay-detail/StayBookingPanel.tsx')
-  const picker = R('pages/stay-detail/StayDateGuestPicker.tsx')
+  const picker = R('pages/stay-detail/StayDateCard.tsx') + R('pages/stay-detail/StayDateGuestPicker.tsx')
   it('아사이드가 StayBookingPanel 을 그리고, 객실 카드는 PC 에서 숨긴다(두 곳에 그리지 않는다)', () => {
     expect(page).toMatch(/<StayBookingPanel\b/)
     // 🔁 2026-09-14 (안 B): 하단 바의 '객실 고르기' 목적지로 `id="stay-sec-rooms"` 가 붙었다.

@@ -2,7 +2,7 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { ChevronRight, ChevronLeft, X } from 'lucide-react'
 import { formatNumber } from '@/utils/format'
-import { FieldCard, FieldSplit, FieldRow, FieldNote } from '@/components/ticket/FieldCard'
+import StayDateCard, { WEEK, parseIso, nightsBetween, fmtMd, dow } from './StayDateCard'
 const injectMotionCss = (id: string, css: string) => { if (typeof document !== 'undefined' && !document.getElementById(id)) document.head.appendChild(Object.assign(document.createElement('style'), { id, textContent: css })) } // 움직임 CSS 를 이 부품이 불러올 때 한 번 꽂는다 — 공유 모듈로 빼면 묶음기가 화면마다 청크를 하나 더 만든다(2026-11-02 실측)
 // 🎬 2026-11-02 10차 ③ — 체크아웃을 고르면 띠가 체크인에서 체크아웃까지 이어서 그려지고(--rd 순서), 끝 날짜와 'N박' 이 톡 튄다. 체크아웃을 기다리는 동안엔 체크인 둘레가 세 번 퍼진다.
 injectMotionCss('ur-m-range', `@keyframes ur-range-end { 0% { transform: scale(.7); } 70% { transform: scale(1.08); } 100% { transform: none; } }.ur-range-end { animation: ur-range-end .3s cubic-bezier(.3,1.3,.5,1) backwards; animation-delay: calc(var(--rd, 0) * 70ms); }@keyframes ur-range-sweep { from { transform: scaleX(0); } }@keyframes ur-pick-wait { from { transform: scale(1); opacity: .45; } to { transform: scale(1.5); opacity: 0; } }.ur-range-band { transform-origin: left; animation: ur-range-sweep .09s linear backwards; animation-delay: calc(var(--rd, 0) * 70ms); }.ur-pick-wait { animation: ur-pick-wait 1.3s ease-out 3 both; }.ur-nights-pop { display: inline-block; animation: ur-range-end .32s cubic-bezier(.3,1.3,.5,1); }@media (prefers-reduced-motion: reduce){.ur-range-band,.ur-pick-wait,.ur-range-end,.ur-nights-pop{animation:none!important}}`)
@@ -53,6 +53,9 @@ const PHONE_MONTHS = 4
 /** 폰에선 아래 창, PC 에선 제자리 판. */
 const SHEET = 'max-lg:fixed max-lg:top-auto max-lg:bottom-0 max-lg:!max-h-[86dvh] max-lg:rounded-b-none max-lg:border-0 max-lg:px-5 max-lg:pt-5 max-lg:pb-[calc(16px+env(safe-area-inset-bottom))] ur-sheet-in'
 
+/** 혼자 뜨는 창(`only`)은 PC 에서 화면 가운데. */
+const CENTER = 'lg:!fixed lg:!top-1/2 lg:!left-1/2 lg:!right-auto lg:-translate-x-1/2 lg:-translate-y-1/2 lg:max-h-[86dvh]'
+
 /**
  * 팝오버가 절대 이보다 짧아지지 않는 높이.
  *
@@ -87,15 +90,10 @@ export function pickRange(
 
 export interface DayPrice { date: string; price?: number; available?: boolean }
 
-const WEEK = ['일', '월', '화', '수', '목', '금', '토']
 const iso = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
-const parseIso = (s: string) => { const [y, m, d] = s.split('-').map(Number); return new Date(y, (m || 1) - 1, d || 1) }
 const addDays = (s: string, n: number) => { const d = parseIso(s); d.setDate(d.getDate() + n); return iso(d) }
-const nightsBetween = (a: string, b: string) => Math.max(1, Math.round((parseIso(b).getTime() - parseIso(a).getTime()) / 86400000))
 /** 카드용 짧은 날짜 `09.14` — 연도는 카드에 안 쓴다(패널 하단 요약이 연도까지 말한다). */
-const fmtMd = (s: string) => { const d = parseIso(s); return `${String(d.getMonth() + 1).padStart(2, '0')}.${String(d.getDate()).padStart(2, '0')}` }
 /** 요일 한 글자 — 값 뒤에 작게 붙는다. */
-const dow = (s: string) => WEEK[parseIso(s).getDay()]
 /** 25.7만 — 야놀자 표기. 만 단위 아래는 버린다(칸이 좁아 원 단위는 못 읽는다). */
 const fmtMan = (won: number) => (won >= 10000 ? `${Math.round(won / 1000) / 10}만` : `${Math.round(won / 1000)}천`)
 
@@ -113,7 +111,7 @@ function WeekRow({ className = '' }: { className?: string }) {
 }
 
 export default function StayDateGuestPicker({
-  checkIn, checkOut, guests, onApply, dayPrices = [], maxGuests = 20, baseGuests,
+  checkIn, checkOut, guests, onApply, dayPrices = [], maxGuests = 20, baseGuests, only, onClose, startOpen,
   checkInTime, checkOutTime,
 }: {
   checkIn: string
@@ -126,10 +124,15 @@ export default function StayDateGuestPicker({
   /** 서버가 주는 날짜별 1박 요금(있으면 달력에 표시, 없으면 숨김). */
   dayPrices?: DayPrice[]
   maxGuests?: number
+  /** 이 창만 바로 띄운다(숙소 목록의 날짜·인원 칩). 카드는 안 그리고, 닫히면 `onClose`. */
+  only?: 'date' | 'guest'
+  onClose?: () => void
+  /** 카드를 처음 눌러 이 파일이 도착한 순간 바로 펼칠 창(`StayDatePicker`). */
+  startOpen?: 'date' | 'guest'
   /** 기준 인원 — 넘으면 추가요금이 붙을 수 있다는 안내를 띄운다. */
   baseGuests?: number
 }) {
-  const [open, setOpen] = useState<'none' | 'date' | 'guest'>('none')
+  const [open, setOpen] = useState<'none' | 'date' | 'guest'>(only ?? startOpen ?? 'none')
   const [monthOffset, setMonthOffset] = useState(0)
   // 패널 안에서 고르는 임시값 — '적용하기' 를 눌러야 바깥으로 나간다(야놀자와 동일).
   const [draftIn, setDraftIn] = useState(checkIn)
@@ -137,6 +140,8 @@ export default function StayDateGuestPicker({
   const [phase, setPhase] = useState<PickPhase>('in')
   const [adults, setAdults] = useState(Math.max(1, guests))
   const [kids, setKids] = useState(0)
+  const closeRef = useRef(onClose); closeRef.current = onClose
+  useEffect(() => { if (only && open === 'none') closeRef.current?.() }, [only, open])
   const boxRef = useRef<HTMLDivElement | null>(null)
   const panelRef = useRef<HTMLDivElement | null>(null)
   /** 트리거 아래에 실제로 남은 세로 공간(px). 패널이 뷰포트를 넘지 않게 하는 상한. */
@@ -155,16 +160,17 @@ export default function StayDateGuestPicker({
 
   // 📱 폰에선 창 뒤 화면이 같이 움직이지 않게 잠근다.
   useEffect(() => {
-    if (open === 'none' || isDesktop()) return
+    if (open === 'none' || (isDesktop() && !only)) return
     const prev = document.body.style.overflow
     document.body.style.overflow = 'hidden'
     return () => { document.body.style.overflow = prev }
-  }, [open])
+  }, [open, only])
 
   // 📏 열려 있는 동안만 잰다. 스크롤·리사이즈마다 레이아웃을 강제로 읽으면 그 자체가 렉이 되므로
   //    rAF 로 한 프레임에 한 번만 재고, 닫히면 리스너를 모두 뗀다.
   useLayoutEffect(() => {
     if (open === 'none') { setPopMax(null); return }
+    if (only) return
     let frame = 0
     const measure = () => {
       frame = 0
@@ -184,7 +190,7 @@ export default function StayDateGuestPicker({
       window.removeEventListener('resize', schedule)
       window.removeEventListener('scroll', schedule, true)
     }
-  }, [open])
+  }, [open, only])
 
   const priceOf = useMemo(() => {
     const m = new Map<string, number>()
@@ -217,42 +223,21 @@ export default function StayDateGuestPicker({
   const nightPrices = Array.from({ length: nights }, (_, i) => priceOf.get(addDays(draftIn, i)) ?? 0)
   const draftTotal = nightPrices.every((p) => p > 0) ? nightPrices.reduce((a, p) => a + p, 0) : 0
   /** 폰은 화면 맨 위(body)에 붙인다 — 이 카드의 자리와 상관없이 아래에서 올라온다. */
-  const place = (panel: React.ReactNode) => phone
+  const place = (panel: React.ReactNode) => phone || only
     ? createPortal(<><div className="fixed inset-0 z-[10490] ur-veil ur-sheet-veil" aria-hidden="true" onClick={() => setOpen('none')} />{panel}</>, document.body)
     : panel
   const overBase = !!baseGuests && totalGuests > baseGuests
 
   return (
     <div ref={boxRef} className="relative">
-      {/* 🎫 2026-09-14 대표 확정 **안 B(분할 카드형)** — 시안 승인 후 구현.
-          종전: 48px 트리거 두 개가 각자 테두리를 두르고, 바깥 카드가 또 테두리를 둘러 **세 겹**이었다.
-          값(고른 날짜·인원)인데 라벨 없이 가운데 정렬이라 '누를 버튼'으로 읽혔고, 날짜·박수가
-          14px 한 줄에 다 들어가 좁으면 통째로 잘렸다.
-          ⇒ 테두리 0 카드 한 장 안에서 [체크인 → 1박 → 체크아웃] / [인원] / [시각 각주].
-          가운데 배지가 두 날짜의 관계를 말하므로 박수를 **다른 줄에서 또 말하지 않는다**.
-          부품은 공구 상세와 공유한다(`components/ticket/FieldCard`). */}
-      <FieldCard>
-        <FieldSplit
-          leftLabel="체크인" leftValue={fmtMd(checkIn)} leftSub={dow(checkIn)}
-          badge={`${nightsBetween(checkIn, checkOut)}박`}
-          rightLabel="체크아웃" rightValue={fmtMd(checkOut)} rightSub={dow(checkOut)}
-          onClick={() => { setPhase('in'); setOpen(o => (o === 'date' ? 'none' : 'date')) }}
-        />
-        <FieldRow
-          divider label="인원"
-          value={`성인 ${Math.max(1, guests)}${kids > 0 ? `, 아동 ${kids}` : ''}`}
-          onClick={() => setOpen(o => (o === 'guest' ? 'none' : 'guest'))}
-        />
-        {checkInTime && checkOutTime ? (
-          <FieldNote>체크인 {checkInTime} · 체크아웃 {checkOutTime}</FieldNote>
-        ) : null}
-      </FieldCard>
+      {!only && <StayDateCard checkIn={checkIn} checkOut={checkOut} guests={guests} kids={kids} checkInTime={checkInTime} checkOutTime={checkOutTime}
+        onDate={() => { setPhase('in'); setOpen(o => (o === 'date' ? 'none' : 'date')) }} onGuest={() => setOpen(o => (o === 'guest' ? 'none' : 'guest'))} />}
 
       {open === 'date' && place(
         <div
           ref={panelRef} role="dialog" aria-label="날짜 고르기"
           style={popMax ? { maxHeight: popMax } : undefined}
-          className={`absolute left-0 right-0 top-[calc(100%+8px)] z-[10500] flex flex-col rounded-[20px] border border-line bg-surface shadow-lift p-5 lg:w-[680px] lg:left-auto lg:right-0 ${SHEET}`}
+          className={`absolute left-0 right-0 top-[calc(100%+8px)] z-[10500] flex flex-col rounded-[20px] border border-line bg-surface shadow-lift p-5 lg:w-[680px] lg:left-auto lg:right-0 ${SHEET} ${only ? CENTER : ''}`}
         >
           <div className="shrink-0 flex items-center justify-between mb-3">
             <div>
@@ -361,7 +346,7 @@ export default function StayDateGuestPicker({
         <div
           ref={panelRef} role="dialog" aria-label="인원 고르기"
           style={popMax ? { maxHeight: popMax } : undefined}
-          className={`absolute left-0 right-0 top-[calc(100%+8px)] z-[10500] overflow-y-auto rounded-[20px] border border-line bg-surface shadow-lift p-5 lg:w-[360px] lg:left-auto lg:right-0 ${SHEET}`}>
+          className={`absolute left-0 right-0 top-[calc(100%+8px)] z-[10500] overflow-y-auto rounded-[20px] border border-line bg-surface shadow-lift p-5 lg:w-[360px] lg:left-auto lg:right-0 ${SHEET} ${only ? CENTER : ''}`}>
           {overBase && (
             <div className="rounded-xl bg-gray-50 dark:bg-white/[0.05] p-3 mb-3">
               <p className="text-[13px] font-medium text-gray-900 dark:text-white">기준인원 초과 시 추가요금이 발생할 수 있어요.</p>

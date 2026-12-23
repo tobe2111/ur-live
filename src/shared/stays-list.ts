@@ -88,15 +88,18 @@ export const STAY_SOLO_IMG_W = 440
 /** 이 줄의 칸 모양 — 화면과 워커가 같이 쓴다. */
 export const stayCellClass = (n: number): string => (n === 1 ? STAYS_LIST.cellSolo : STAYS_LIST.cell)
 
+/** 한 곳뿐이고 그 한 곳이 이미 맨 위 줄에 크게 떠 있으면 아래 '전체 숙소' 는 같은 카드를 되풀이할 뿐이다. */
+export const onlyOneShown = (items: StaySearchItem[]): boolean => items.length === 1 && Number(items[0].bookable) === 1
+
 /** 카드 상세 링크 — 날짜·인원을 반드시 이어 보낸다(빠지면 상세가 오늘 날짜로 다시 잡아 요금이 달라진다). */
 export function stayCardHref(id: number | string, checkIn: string, checkOut: string, guests: number): string {
   return `/stays/${id}?check_in=${checkIn}&check_out=${checkOut}&guests=${guests}`
 }
 
-/** 빠른 필터 날짜 칩 글자 — `MM-DD - MM-DD (N박)`. */
+/** 빠른 필터 날짜 칩 글자 — `12.23 ~ 12.24, N박`. */
 export function stayDateChipLabel(checkIn: string, checkOut: string): string {
   const nights = Math.max(1, Math.round((new Date(checkOut).getTime() - new Date(checkIn).getTime()) / 86400000))
-  return `${checkIn.slice(5)} - ${checkOut.slice(5)} (${nights}박)`
+  return `${checkIn.slice(5).replace('-', '.')} ~ ${checkOut.slice(5).replace('-', '.')}, ${nights}박`
 }
 
 const MIN_PER_ROW = 3

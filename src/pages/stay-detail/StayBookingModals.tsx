@@ -12,6 +12,9 @@ import { PeopleIcon, CouponIcon } from '@/components/icons/urdeal-icons'
 import GuestIdentityFields, { type GuestIdentity } from './GuestIdentityFields'
 import type { StayDetail, AvailRoom } from './stay-detail-types'
 import StayRefundNotice from './StayRefundNotice'
+import { StayOnsiteFee, StayPetField } from './StayBookingExtras'
+import { requestText } from './stay-guide'
+import { parseAmenities } from './amenity-grid'
 import { stayDateText } from '@/shared/stay-day-prices'
 import { stayAutoCompleteNotice } from '@/shared/stay-auto-complete-notice'
 
@@ -22,6 +25,9 @@ const injectMotionCss = (id: string, css: string) => { if (typeof document !== '
 injectMotionCss('ur-m-buysheet', `@keyframes ur-buy-row { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }@keyframes ur-buy-pop { 0% { transform: scale(.7); } 60% { transform: scale(1.12); } 100% { transform: none; } }.ur-buy-row { animation: ur-buy-row .3s cubic-bezier(.2,1,.3,1) backwards; animation-delay: calc(80ms + var(--i, 0) * 45ms); }.ur-buy-save { animation: ur-buy-pop .4s cubic-bezier(.3,1.3,.5,1) backwards; }@media (prefers-reduced-motion: reduce){.ur-buy-row,.ur-buy-save{animation:none!important}}`)
 const row = (i: number) => ({ className: 'ur-buy-row', style: { '--i': i } as React.CSSProperties })
 
+/** 반려견 동반 숙소만 묻는다. */
+const allowsPets = (stay: StayDetail) => parseAmenities(stay.amenities).includes('pet_friendly')
+
 export function BookingModal({ stay, room, checkIn, checkOut, guests, nights, saleMode, voucherType, voucherNights, referrerId, onClose, onLogin }: {
   stay: StayDetail; room: AvailRoom; checkIn: string; checkOut: string; guests: number; nights: number;
   saleMode: 'date' | 'voucher'; voucherType: 'weekday' | 'weekend'; voucherNights: number; referrerId: string;
@@ -31,16 +37,18 @@ export function BookingModal({ stay, room, checkIn, checkOut, guests, nights, sa
 }) {
   const navigate = useNavigate()
   const [submitting, setSubmitting] = useState(false)
+  const pets = allowsPets(stay)
   const [form, setForm] = useState({
     guest_name: localStorage.getItem('user_name') || '',
     guest_phone: localStorage.getItem('user_phone') || '',
     guest_email: localStorage.getItem('user_email') || '',
-    special_request: '',
+    special_request: '', pets: 0, petNote: '',
   })
 
   async function submit() {
     if (form.guest_name.trim().length < 2) { toast.error('이름을 입력해주세요'); return }
     if (!/^\d{10,11}$/.test(form.guest_phone.replace(/\D/g, ''))) { toast.error('올바른 전화번호를 입력해주세요'); return }
+    if (form.pets > 0 && !form.petNote.trim()) { toast.error('반려견의 견종과 몸무게를 적어주세요'); return }
     setSubmitting(true)
     try {
       const token = localStorage.getItem('access_token') || localStorage.getItem('firebase_token')
@@ -52,7 +60,7 @@ export function BookingModal({ stay, room, checkIn, checkOut, guests, nights, sa
         guest_name: form.guest_name.trim(),
         guest_phone: form.guest_phone.trim(),
         guest_email: form.guest_email.trim() || undefined,
-        special_request: form.special_request.trim() || undefined,
+        special_request: requestText(form.pets, form.petNote, form.special_request) || undefined,
       }
       if (saleMode === 'date') {
         payload.check_in_date = checkIn
@@ -87,7 +95,7 @@ export function BookingModal({ stay, room, checkIn, checkOut, guests, nights, sa
           <h3 className="text-[15px] font-bold">예약 정보</h3>
           <p className="text-[12px] text-gray-500 dark:text-gray-400 mt-1">{(stay.restaurant_name || stay.name)} · {room.name}</p>
         </div>
-        <div className="p-5 space-y-3">
+        <div className="p-5 pb-0 space-y-3">
           <div {...row(0)}><div className="bg-gray-50 dark:bg-white/[0.04] rounded-lg p-3 text-[12px]">
             {saleMode === 'date' ? (
               <p className="flex justify-between"><span className="text-gray-500 dark:text-gray-400">기간</span><span className="font-medium">{stayDateText(checkIn)} ~ {stayDateText(checkOut)}, {nights}박</span></p>
@@ -102,11 +110,13 @@ export function BookingModal({ stay, room, checkIn, checkOut, guests, nights, sa
                 **객실 총액**을 받는다. 할인가를 보여 주면 결제 금액과 다르다(이용권 상세·숙소 배너도 같은 이유로 걷었다). */}
             <p className="flex justify-between mt-2 pt-2 border-t border-gray-200 dark:border-white/10"><span className="text-gray-500 dark:text-gray-400">총 결제 금액</span><span className="ur-buy-save font-bold text-brand ">{formatNumber(room.total_price)}원</span></p>
           </div></div>
+          <StayOnsiteFee texts={[stay.house_rules, stay.check_in_instructions]} />
           {/* 🧍 아는 것은 묻지 않는다 — 사유·규칙은 `./stay-detail/GuestIdentityFields` 머리주석. */}
           <div {...row(1)}><GuestIdentityFields
             value={{ guest_name: form.guest_name, guest_phone: form.guest_phone, guest_email: form.guest_email }}
             onChange={(g: GuestIdentity) => setForm({ ...form, ...g })}
           /></div>
+          {pets && <div {...row(2)}><StayPetField pets={form.pets} note={form.petNote} onChange={(v) => setForm({ ...form, ...v })} /></div>}
           <div {...row(2)}>
             <label className="block text-[12px] font-medium text-gray-700 dark:text-gray-300 mb-1">특이 요청</label>
             <textarea value={form.special_request} onChange={(e) => setForm({ ...form, special_request: e.target.value })} rows={3} placeholder="예) 늦은 체크인 / 유아 침구 요청" className="w-full px-3 py-2 bg-surface border border-rule-strong rounded-lg text-[15px] text-gray-900 dark:text-white resize-none" />
@@ -114,7 +124,7 @@ export function BookingModal({ stay, room, checkIn, checkOut, guests, nights, sa
           {/* 🏨 2026-12-02 대표 — 결제 직전에 알린다(서버 `cron/stay-no-show.ts` 와 짝). */}
           <StayRefundNotice policy={stay.cancellation_policy} checkIn={checkIn} saleMode={saleMode} />
           <p data-stay-auto-complete-note className="text-[12px] leading-[1.5] text-gray-500 dark:text-gray-400">{stayAutoCompleteNotice(saleMode)}</p>
-          <div className="ur-buy-row sticky bottom-0 -mx-5 -mb-5 px-5 py-4 flex gap-2 bg-warm border-t border-line" style={{ '--i': 3 } as React.CSSProperties}>
+          <div className="ur-buy-row sticky bottom-0 -mx-5 px-5 py-4 flex gap-2 bg-warm border-t border-line" style={{ '--i': 3 } as React.CSSProperties}>
             <button onClick={onClose} disabled={submitting} className="flex-1 py-3 bg-gray-100 dark:bg-white/[0.06] text-gray-700 dark:text-white text-[15px] font-medium rounded-lg hover:bg-gray-200 dark:hover:bg-white/[0.1] disabled:opacity-50">취소</button>
             <button onClick={submit} disabled={submitting} className="flex-1 py-3 bg-brand text-white text-[15px] font-bold rounded-lg hover:bg-brand-dark disabled:opacity-50">
               {submitting ? '예약 중...' : '결제하러 가기'}
@@ -137,11 +147,12 @@ export function MultiBookingModal({
 }) {
   const navigate = useNavigate()
   const [submitting, setSubmitting] = useState(false)
+  const pets = allowsPets(stay)
   const [form, setForm] = useState({
     guest_name: localStorage.getItem('user_name') || '',
     guest_phone: localStorage.getItem('user_phone') || '',
     guest_email: localStorage.getItem('user_email') || '',
-    special_request: '',
+    special_request: '', pets: 0, petNote: '',
   })
 
   // cart 를 (room, qty) 배열로 전개.
@@ -156,6 +167,7 @@ export function MultiBookingModal({
   async function submit() {
     if (form.guest_name.trim().length < 2) { toast.error('이름을 입력해주세요'); return }
     if (!/^\d{10,11}$/.test(form.guest_phone.replace(/\D/g, ''))) { toast.error('올바른 전화번호'); return }
+    if (form.pets > 0 && !form.petNote.trim()) { toast.error('반려견의 견종과 몸무게를 적어주세요'); return }
     setSubmitting(true)
     try {
       const token = localStorage.getItem('access_token') || localStorage.getItem('firebase_token')
@@ -183,7 +195,7 @@ export function MultiBookingModal({
         guest_name: form.guest_name.trim(),
         guest_phone: form.guest_phone.trim(),
         guest_email: form.guest_email.trim() || undefined,
-        special_request: form.special_request.trim() || undefined,
+        special_request: requestText(form.pets, form.petNote, form.special_request) || undefined,
         items,
       }
       if (referrerId) payload.referrer_id = referrerId
@@ -212,7 +224,7 @@ export function MultiBookingModal({
           <h3 className="text-[15px] font-bold">묶음 예약 ({totalQty}객실)</h3>
           <p className="text-[12px] text-gray-500 dark:text-gray-400 mt-1">{stay.restaurant_name || stay.name}</p>
         </div>
-        <div className="p-5 space-y-3">
+        <div className="p-5 pb-0 space-y-3">
           <div {...row(0)}><div className="bg-gray-50 dark:bg-white/[0.04] rounded-lg p-3 text-[12px] space-y-2">
             {cartEntries.map(({ room, qty }) => (
               <div key={room.room_id} className="flex justify-between">
@@ -230,11 +242,13 @@ export function MultiBookingModal({
               <p className="text-[12px] text-gray-500 dark:text-gray-400 mt-1">숙소 이용권 {voucherType === 'weekday' ? '평일권' : '주말권'} × {voucherNights}박</p>
             )}
           </div></div>
+          <StayOnsiteFee texts={[stay.house_rules, stay.check_in_instructions]} />
           {/* 🧍 아는 것은 묻지 않는다 — 사유·규칙은 `./stay-detail/GuestIdentityFields` 머리주석. */}
           <div {...row(1)}><GuestIdentityFields nameLabel="대표 예약자 이름"
             value={{ guest_name: form.guest_name, guest_phone: form.guest_phone, guest_email: form.guest_email }}
             onChange={(g: GuestIdentity) => setForm({ ...form, ...g })}
           /></div>
+          {pets && <div {...row(2)}><StayPetField pets={form.pets} note={form.petNote} onChange={(v) => setForm({ ...form, ...v })} /></div>}
           <div {...row(2)}>
             <label className="block text-[12px] font-medium text-gray-700 dark:text-gray-300 mb-1">특이 요청 (전체 객실 공통)</label>
             <textarea value={form.special_request} onChange={(e) => setForm({ ...form, special_request: e.target.value })} rows={3} placeholder="예) 인접 객실 배정 요청" className="w-full px-3 py-2 bg-surface border border-rule-strong rounded-lg text-[15px] text-gray-900 dark:text-white resize-none" />
@@ -247,7 +261,7 @@ export function MultiBookingModal({
           {/* 🏨 2026-12-02 대표 — 결제 직전에 알린다(서버 `cron/stay-no-show.ts` 와 짝). */}
           <StayRefundNotice policy={stay.cancellation_policy} checkIn={checkIn} saleMode={saleMode} />
           <p data-stay-auto-complete-note className="text-[12px] leading-[1.5] text-gray-500 dark:text-gray-400">{stayAutoCompleteNotice(saleMode)}</p>
-          <div className="ur-buy-row sticky bottom-0 -mx-5 -mb-5 px-5 py-4 flex gap-2 bg-warm border-t border-line" style={{ '--i': 3 } as React.CSSProperties}>
+          <div className="ur-buy-row sticky bottom-0 -mx-5 px-5 py-4 flex gap-2 bg-warm border-t border-line" style={{ '--i': 3 } as React.CSSProperties}>
             <button onClick={onClose} disabled={submitting} className="flex-1 py-3 bg-gray-100 dark:bg-white/[0.06] text-gray-700 dark:text-white text-[15px] font-medium rounded-lg hover:bg-gray-200 dark:hover:bg-white/[0.1] disabled:opacity-50">취소</button>
             <button onClick={submit} disabled={submitting} className="flex-1 py-3 bg-brand text-white text-[15px] font-bold rounded-lg hover:bg-brand-dark disabled:opacity-50">
               {submitting ? '예약 중...' : '결제하러 가기'}

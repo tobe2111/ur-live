@@ -26,7 +26,7 @@ import { useEffect, useRef } from 'react'
 import { Link } from 'react-router-dom'
 import GroupBuyFeedCard from '@/pages/main-home/GroupBuyFeedCard'
 import { stayRegionLabel } from '@/shared/stay-address'
-import { STAYS_LIST, STAY_SOLO_IMG_W, stayCellClass, buildStayCurations, stayCardHref, type StaySearchItem } from '@/shared/stays-list'
+import { STAYS_LIST, STAY_SOLO_IMG_W, stayCellClass, buildStayCurations, stayCardHref, onlyOneShown, type StaySearchItem } from '@/shared/stays-list'
 import { stayListPrice } from '@/shared/stay-list-price'
 
 // 🏨 2026-10-19 큐레이션 규칙·치수 클래스는 `shared/stays-list.ts` 로 옮겼다 — 워커 첫 화면이 같은 것을 쓴다.
@@ -128,10 +128,10 @@ export default function StayCurations({
           <StayCardRow items={row.items} checkIn={checkIn} checkOut={checkOut} guests={guests} firstAboveFold={ri === 0} />
         </RevealSection>
       ))}
-      <div className="flex items-center justify-between pt-2">
+      {!onlyOneShown(items) && <div className="flex items-center justify-between pt-2">
         <h2 className="text-[16px] sm:text-[16px] font-semibold tracking-tight text-gray-900 dark:text-white">전체 숙소</h2>
         <Link to="/map" className="text-[12px] font-medium text-gray-500 dark:text-gray-400">지도에서 보기 →</Link>
-      </div>
+      </div>}
     </div>
   )
 }
