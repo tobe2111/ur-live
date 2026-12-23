@@ -8,8 +8,8 @@ export default [
   {
     name: '[에이전시 콘솔 정리] 머리 밑 여백이 다시 겹친다',
     file: 'src/pages/agency-console/AgencyMyPage.tsx',
-    find: '        <div>\n          <AgencySection headless toss hideLogout onSessionEnd={onSessionEnd} />',
-    replace: '        <div className="mt-8">\n          <AgencySection headless toss hideLogout onSessionEnd={onSessionEnd} />',
+    find: '        <div>\n          <AgencySection headless toss hideLogout onStoresReady={onStoresReady} onSessionEnd={onSessionEnd} />',
+    replace: '        <div className="mt-8">\n          <AgencySection headless toss hideLogout onStoresReady={onStoresReady} onSessionEnd={onSessionEnd} />',
     test: TEST,
     why: '콘솔 첫 화면 머리 밑이 한 화면의 1/6 비어 보인다.',
   },

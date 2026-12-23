@@ -14,23 +14,23 @@ const MIN_PX = 120
 const MAX_PX = 2000
 
 /** 🗝️ PC 와 폰은 레이아웃이 달라 높이도 다르다 — 한 칸에 담으면 서로를 덮어쓴다. */
-function heightKey(): string {
+function heightKey(who: 'seller' | 'agency'): string {
   const pc = typeof window !== 'undefined' && !!window.matchMedia?.('(min-width: 1024px)')?.matches
-  return `ur_my_seller_h_v1_${pc ? 'pc' : 'mo'}`
+  return `ur_my_${who}_h_v1_${pc ? 'pc' : 'mo'}`
 }
 
 /** 지난 렌더에서 잰 값. 없거나 범위 밖이면 0 — 그때는 예약하지 않는다(종전 동작 그대로). */
-export function readReservedHeight(): number {
+export function readReservedHeight(who: 'seller' | 'agency' = 'seller'): number {
   try {
-    const n = Number(localStorage.getItem(heightKey()))
+    const n = Number(localStorage.getItem(heightKey(who)))
     return Number.isFinite(n) && n >= MIN_PX && n <= MAX_PX ? n : 0
   } catch { return 0 }
 }
 
 /** 구역이 그려진 뒤 자기 높이를 적는다. 범위를 벗어나면 **안 적는다**. */
-export function writeReservedHeight(px: number): void {
+export function writeReservedHeight(px: number, who: 'seller' | 'agency' = 'seller'): void {
   try {
     const n = Math.round(px)
-    if (n >= MIN_PX && n <= MAX_PX) localStorage.setItem(heightKey(), String(n))
+    if (n >= MIN_PX && n <= MAX_PX) localStorage.setItem(heightKey(who), String(n))
   } catch { /* private mode · quota */ }
 }

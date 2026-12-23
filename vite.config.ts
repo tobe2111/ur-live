@@ -177,7 +177,7 @@ export const MAP_ROW_MODULES = [
  *   세어 상세 봉투로 옮겼고, 그러면 그 둘을 첫 화면에 쓰는 마이·대시보드가 상세 봉투를 받았다(실측 dash:my +3.7 · admin +5.6).
  *   ⇒ 둘만 작은 고정 묶음으로 둔다. 마이는 바이트가 같고(요청 하나), 상세는 [관리하기]를 누를 때만 받는다.
  */
-export const OWNER_KIT_MODULES = ['/src/pages/user-profile/list-grammar', '/src/lib/seller-deep-link']
+export const OWNER_KIT_MODULES = ['/src/pages/user-profile/list-grammar', '/src/lib/seller-deep-link', '/src/shared/seller-tool-paths']
 /** 주인 판정·버튼(상세 첫 화면 — 손님에겐 판정 요청 하나와 숨은 버튼뿐)과 시트(누를 때만)도 각자의 봉투에 둔다 —
  *  묶음기가 같은 사용자 집합의 공용 봉투(카카오 공유·사진 압축이 사는 곳)에 섞으면 그 공용 부품을 쓰는 어드민·마이가
  *  주인 코드까지 받았다(실측 dash:admin +6.1). */

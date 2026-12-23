@@ -11,6 +11,7 @@
  * - user_type: 사용자 타입 (user/seller/admin)
  */
 
+import { MY_SNAP_KEY } from '@/shared/my-snapshot'
 import { NavigateFunction } from 'react-router-dom'
 import { isSafeInternalPath } from './safe-internal-path'
 import { useAuthStore } from '@/client/stores/auth.store'
@@ -76,7 +77,7 @@ export function clearAuthData(type: 'seller' | 'admin' | 'user') {
   //   (듀얼로그인 보호). httpOnly 라 클라가 못 지움 → 서버 호출 필수. fire-and-forget(로컬 정리는 계속 진행).
   //   ⚠️ 즉시 리로드/네비게이션이 뒤따르는 경로는 logout(type) 를 써서 이 호출을 await 해야 레이스 0.
   try { void clearServerSessionCookies(type) } catch { /* SSR/비브라우저 */ }
-  const keysToRemove: string[] = []
+  const keysToRemove: string[] = [MY_SNAP_KEY] // 📸 마이 마지막 화면 — 어느 역할이 나가도 지운다(다음 사람에게 앞사람 화면이 비치지 않게)
 
   if (type === 'seller') {
     // Seller 전용 키만 삭제 (user_type 제거하지 않음 — 다른 세션 보호)

@@ -84,7 +84,7 @@ describe('② 지도 첫 화면 시드', () => {
     const w = code('src/worker/index.ts')
     expect(w).toMatch(/url\.pathname === '\/map' && !url\.search\) \{\s*ssrTarget = \{ slot: 'MAP', path: MAP_SEED_PATH \}/)
     // 🧭 2026-10-15: 표면 판정은 공용 함수(shared/route-surface) — 워커가 그것을 부른다.
-    expect(w).toContain("const chunkSurface = routeSurface(url.pathname, isMobileUserAgent(c.req.header('user-agent')), authed)")
+    expect(w).toContain("const chunkSurface = routeSurface(viewPath, isMobileUserAgent(c.req.header('user-agent')), authed)")
     expect(routeSurface('/map', true, false)).toBe('map')
     const gen = code('scripts/generate-route-chunk-map.mjs')
     expect(gen).toMatch(/map: \['src\/pages\/RestaurantMapPage\.tsx'\]/)

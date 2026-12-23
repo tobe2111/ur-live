@@ -60,11 +60,21 @@
  * - 첫 방문의 **청크 도착 전 구간**(수십~백 ms)은 예약값이 0 이라 비어 있다. 하네스 첫 스냅은
  *   750ms 라 **그 구간을 못 본다** — "0 밀림" 측정값을 그 구간까지의 증명으로 쓰지 말 것.
  */
-import { Suspense, lazy } from 'react'
+import { Suspense } from 'react'
+import { lazyPage } from '@/lib/boot-page'
 import type { MyStoresState } from './useMyStores'
 import { readReservedHeight } from './seller-reserve'
 
-const SellerSection = lazy(() => import('./SellerSection'))
+const SellerSection = lazyPage(() => import('./SellerSection'))
+const SECTION_WAIT_MS = 1500
+/** 📐 2026-12-23 사장님이면 이 구역의 코드까지 온 뒤에 마이를 그린다 — 아니면 '마이 딜' 이 맨 위에 섰다가 가게 칸만큼 내려간다(첫 방문 밀림 0.38).
+ *   못 받아도 마이는 뜬다(구역은 스스로 다시 받는다). */
+export function sellerSectionReady(): Promise<unknown> {
+  let isSeller = false
+  try { isSeller = !!localStorage.getItem('seller_token') } catch { /* 막힘 */ }
+  if (!isSeller) return Promise.resolve()
+  return Promise.race([SellerSection.load().catch(() => undefined), new Promise((r) => { setTimeout(r, SECTION_WAIT_MS) })])
+}
 
 function Reserve() {
   const h = readReservedHeight()

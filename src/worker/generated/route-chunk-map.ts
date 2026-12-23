@@ -11,3 +11,4 @@
 export const ROUTE_CHUNK_MAP: Record<string, { js: string[]; css: string[] }> = {}
 export const ENTRY_CSS: string[] = []
 export const BOOT_JS: string[] = []
+export const MY_DEVICE_CHUNKS: { owner: string[]; agency: string[] } = { owner: [], agency: [] }

@@ -48,7 +48,8 @@ describe('① 로딩 화면이 뜨던 페이지가 청크 병렬화에 등재돼
   })
   it('로그인 화면(셀러 도구와 코드를 나눠 쓰는 페이지)은 등재하지 않는다 — 대시보드 청크 무접촉', () => {
     const files = [...Object.values(ROUTES), ...Object.values(PRELOAD_ONLY_ROUTES)].flat()
-    expect(files).not.toContain('src/pages/UserProfilePage.tsx')
+    // 📸 2026-12-23 마이는 미리받기 표에만 — 그 표는 청크 구성을 안 바꾼다. 묶음 표(ROUTES)에 넣으면 대시보드 청크가 다시 짜인다.
+    expect(Object.values(ROUTES).flat()).not.toContain('src/pages/UserProfilePage.tsx')
     expect(files).not.toContain('src/pages/MyVouchersPage.tsx')
   })
 })
@@ -59,10 +60,10 @@ describe('② 워커가 경로를 표면으로 고른다', () => {
   const w = stripComments(readCode('src/worker/index.ts'))
   it('로그인 전 탭은 세션 쿠키가 없을 때만 guest 표면', () => {
     expect(w).toMatch(/const authed = \/\(\?:\^\|;\\s\*\)ur_session=\/\.test\(c\.req\.header\('cookie'\) \|\| ''\)/)
-    expect(w).toContain("const chunkSurface = routeSurface(url.pathname, isMobileUserAgent(c.req.header('user-agent')), authed)")
+    expect(w).toContain("const chunkSurface = routeSurface(viewPath, isMobileUserAgent(c.req.header('user-agent')), authed)")
     expect(routeSurface('/u/me', true, false)).toBe('guestUShop')
     expect(routeSurface('/user/profile', true, false)).toBe('guestMy')
-    expect(routeSurface('/user/profile', true, true)).toBe(null)
+    expect(routeSurface('/user/profile', true, true)).toBe('my')
     expect(routeSurface('/my-vouchers', true, false)).toBe('guestPass')
     expect(routeSurface('/my-vouchers', true, true)).toBe(null)
   })

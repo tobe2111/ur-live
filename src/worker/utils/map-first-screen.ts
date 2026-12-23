@@ -30,7 +30,6 @@ export const MAP_FS_CLASS = {
   mapWait: 'absolute inset-0 lg:left-[400px] bg-gray-100 dark:bg-[#1D1F29] flex flex-col items-center justify-center pointer-events-none',
   mapWaitIcon: 'w-12 h-12 text-gray-300 dark:text-gray-600 mb-3',
   mapWaitTitle: 'text-[15px] text-gray-500 dark:text-gray-400 font-medium',
-  mapWaitSub: 'text-[12px] text-gray-400 dark:text-gray-500 mt-1',
   bar: 'light-island lg:hidden absolute top-0 left-0 right-0 z-40 px-3 pt-3 pointer-events-none',
   barInner: 'ur-content-wide pointer-events-auto space-y-2',
   row1: 'flex items-center gap-2',
@@ -71,7 +70,7 @@ export const MAP_FS_CLASS = {
 } as const
 const C = MAP_FS_CLASS
 /** ko 사전 값 그대로(`public/locales/ko/translation.json`) — 시험이 대조한다. */
-export const MAP_FS_TEXT = { mapLoading: '지도를 불러오는 중...', sdkLoading: '카카오맵 SDK 로딩 중', searchPlaceholder: '맛집 이름·지역 검색', searchAria: '검색', nearMe: '내 주변', count: '곳', sortDefault: '할인율순', filterAria: '지역·카테고리 필터 열기', sortAria: '정렬' } as const
+export const MAP_FS_TEXT = { mapLoading: '지도를 불러오는 중...', searchPlaceholder: '맛집 이름·지역 검색', searchAria: '검색', nearMe: '내 주변', count: '곳', sortDefault: '할인율순', filterAria: '지역·카테고리 필터 열기', sortAria: '정렬' } as const
 export const MAP_FS_CHIP_LABELS: Record<string, string> = { all: '전체', meal_voucher: '식사', beauty_voucher: '미용', stay_voucher: '숙소', home_voucher: '생활', etc_voucher: '기타' }
 
 const blank = (cls: string) => `<span class="${cls}" aria-hidden="true"></span>`
@@ -102,7 +101,7 @@ export function mapFirstRows(seed: string | null | undefined): SeedRow[] {
  */
 export function buildMapFirstScreen(pcPath?: string, rows: SeedRow[] = []): string {
   const list = rows.length ? `<div class="${C.list}"><div class="${C.rows}">${rows.map((r) => passRowHtml(r, true)).join('')}</div></div>` : ''
-  const mapWait = `<div class="${C.mapWait}">${blank(C.mapWaitIcon + ' block')}<p class="${C.mapWaitTitle}">${escText(MAP_FS_TEXT.mapLoading)}</p><p class="${C.mapWaitSub}">${escText(MAP_FS_TEXT.sdkLoading)}</p></div>`
+  const mapWait = `<div class="${C.mapWait}">${blank(C.mapWaitIcon + ' block')}<p class="${C.mapWaitTitle}">${escText(MAP_FS_TEXT.mapLoading)}</p></div>`
   const chip = (cls: string, iconCls: string, label?: string) => `<span class="${C.chipBase} ${cls}">${blank(iconCls + ' block')}${label ? `<span>${escText(label)}</span>` : ''}</span>`
   const chips = `<div class="${C.chips}">` +
     chip(C.overlaySurf, 'w-3.5 h-3.5') + // 필터(아이콘만)

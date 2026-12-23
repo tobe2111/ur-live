@@ -76,6 +76,7 @@ export const PRELOAD_ONLY_ROUTES = {
   blogPost: ['src/pages/BlogDetailPage.tsx'],
   region: ['src/pages/region/RegionPage.tsx', 'src/pages/region/RegionIndexPage.tsx'],
   guestMy: ['src/pages/guest/GuestMyPage.tsx'],
+  my: ['src/pages/UserProfilePage.tsx'], // 📸 2026-12-23 로그인한 마이
   guestPass: ['src/pages/guest/GuestPassPage.tsx'],
   guestUShop: ['src/pages/guest/GuestUrShopPage.tsx'],
   // 🏠 2026-10-26 (대표 "/life/pro 로딩이 상대적으로 많이 길어"): 생활 허브·업체 등록 — 색인되는 하드로드 진입점.
@@ -92,6 +93,15 @@ export const PRELOAD_ONLY_ROUTES = {
   newOpenings: ['src/pages/NewOpeningsPage.tsx'],
   areaReport: ['src/pages/AreaReportPage.tsx'], // 📊 2026-12-23 상권 리포트
 }
+/**
+ * 📸 2026-12-23 마이에서 **기기의 로그인 상태를 봐야 아는** 청크 — 서버는 이 사람이 사장님인지 모른다.
+ *   링크를 서버가 달지 않고, 첫 화면 스크립트(`worker/utils/my-snapshot-boot.ts`)가 그 사람일 때만 단다.
+ */
+export const MY_DEVICE_ROUTES = {
+  owner: ['src/pages/user-profile/SellerSection.tsx'],
+  agency: ['src/pages/agency-console/AgencyMyPage.tsx'],
+}
+
 // head 링크 스팸 방지 캡(핵심 큰 청크 우선 — closure 순서 = 페이지 청크 → 공유 청크).
 // 🗺️ 2026-10-19 (대표 *"지도랑 블로그도 상세히"*) 10 → 16: 이 목록은 그 페이지의 **정적 import 폐쇄**라 잘린 청크도
 //   렌더 전에 반드시 받는다. 다만 잘리면 페이지 청크가 실행된 **뒤에야** 발견돼 왕복 하나가 직렬로 붙는다(라이브 /map 실측:
@@ -100,7 +110,7 @@ export const PRELOAD_ONLY_ROUTES = {
 //   잘림이 다시 생기면 빌드 로그에 경고가 찍힌다(아래 `cut`).
 const MAX_LINKS = 16
 
-function emit(map, entryCssFiles = [], bootJs = []) {
+function emit(map, entryCssFiles = [], bootJs = [], myDevice = { owner: [], agency: [] }) {
   const body = `// ⚠️ AUTO-GENERATED — scripts/generate-route-chunk-map.mjs 가 빌드 시 재생성. 수동 편집 금지.
 // 라우트 표면별 lazy 페이지 청크(엔트리 폐쇄 제외) — 워커가 modulepreload 로 주입해 엔트리와 병렬 다운로드.
 export const ROUTE_CHUNK_MAP: Record<string, { js: string[]; css: string[] }> = ${JSON.stringify(map, null, 2)}
@@ -108,6 +118,8 @@ export const ROUTE_CHUNK_MAP: Record<string, { js: string[]; css: string[] }> = 
 export const ENTRY_CSS: string[] = ${JSON.stringify(entryCssFiles)}
 // 🈯 2026-10-15 손님 화면이 부팅 직후 **반드시** 부르는 동적 청크(한국어 번역) — 워커가 라우트 청크와 함께 modulepreload.
 export const BOOT_JS: string[] = ${JSON.stringify(bootJs)}
+// 📸 2026-12-23 마이 — 사장님·에이전시일 때만 첫 화면 스크립트가 미리 받는 청크.
+export const MY_DEVICE_CHUNKS: { owner: string[]; agency: string[] } = ${JSON.stringify(myDevice)}
 `
   mkdirSync(dirname(OUT), { recursive: true })
   writeFileSync(OUT, body)
@@ -121,6 +133,13 @@ function main() {
   }
 
   const manifest = JSON.parse(readFileSync(MANIFEST, 'utf8'))
+  /** 여러 곳에서 lazy 로 불리는 진입점은 Vite 가 키를 `_이름-해시.js` 로 바꾼다(UserProfilePage) — check-surface-budgets 의 resolve 와 같은 규칙. */
+  const keyOf = (src) => {
+    if (manifest[src]) return src
+    const base = src.split('/').pop().replace(/\.[tj]sx?$/, '')
+    const hit = Object.keys(manifest).filter((k) => manifest[k].isDynamicEntry && manifest[k].name === base)
+    return hit.length === 1 ? hit[0] : src
+  }
 
   /** 매니페스트 키의 import 폐쇄(자기 파일 포함) — js/css 파일 집합. */
   function closure(key, seenKeys = new Set()) {
@@ -157,7 +176,7 @@ function main() {
     const sharedJs = []
     const css = []
     const seen = new Set()
-    for (const k of keys) {
+    for (const k of keys.map(keyOf)) {
       if (!manifest[k]) { console.warn(`[route-chunk-map] 매니페스트에 없음: ${k} (surface=${surface})`); continue }
       const c = closure(k, seen)
       if (c.js.length) { pageJs.push(c.js[0]); sharedJs.push(...c.js.slice(1)) }
@@ -176,7 +195,14 @@ function main() {
   const koKey = Object.keys(manifest).find((k) => k.includes('locales/ko/translation.json') && k.endsWith('?i18n-core'))
   const bootJs = koKey && manifest[koKey]?.file ? ['/' + manifest[koKey].file] : []
   if (!bootJs.length) console.warn('[route-chunk-map] 한국어 번역 청크를 매니페스트에서 못 찾았다 — 미리받기 생략')
-  emit(out, entry.css, bootJs)
+  const myJs = new Set(out.my?.js || [])
+  const device = (keys) => {
+    const seen = new Set()
+    const js = keys.map(keyOf).flatMap((k) => { if (!manifest[k]) console.warn(`[route-chunk-map] 매니페스트에 없음: ${k} (마이 기기 청크)`); return closure(k, seen).js })
+    return [...new Set(js)].filter((f) => !entryJs.has(f)).slice(0, MAX_LINKS)
+  }
+  const myDevice = { owner: device(MY_DEVICE_ROUTES.owner).filter((f) => !myJs.has(f)), agency: device(MY_DEVICE_ROUTES.agency) }
+  emit(out, entry.css, bootJs, myDevice)
   console.log(`[route-chunk-map] 생성 완료 — ${Object.keys(out).length} surfaces:`, Object.entries(out).map(([k, v]) => `${k}(js${v.js.length}/css${v.css.length})`).join(' '))
 }
 

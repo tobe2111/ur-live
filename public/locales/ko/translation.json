@@ -5424,7 +5424,6 @@
     "mapErrorTitle": "지도를 불러올 수 없습니다",
     "mapErrorSub": "아래 시트에서 맛집을 확인하세요",
     "mapLoading": "지도를 불러오는 중...",
-    "sdkLoading": "카카오맵 SDK 로딩 중",
     "searchPlaceholder": "맛집 이름·지역 검색",
     "recentSearch": "최근 검색",
     "nearMe": "내 주변",

@@ -75,8 +75,8 @@ export default [
   {
     name: '🚀 워커가 표면 판정을 다시 손으로 쓴다(두 벌)',
     file: 'src/worker/index.ts',
-    find: "const chunkSurface = routeSurface(url.pathname, isMobileUserAgent(c.req.header('user-agent')), authed);",
-    replace: "const chunkSurface = /^\\/(?:pass|group-buy)\\/\\d+/.test(url.pathname) ? 'gbDetail' : routeSurface(url.pathname, isMobileUserAgent(c.req.header('user-agent')), authed);",
+    find: "const chunkSurface = routeSurface(viewPath, isMobileUserAgent(c.req.header('user-agent')), authed);",
+    replace: "const chunkSurface = /^\\/(?:pass|group-buy)\\/\\d+/.test(url.pathname) ? 'gbDetail' : routeSurface(viewPath, isMobileUserAgent(c.req.header('user-agent')), authed);",
     test: TEST,
     why: '앱 부팅과 워커가 다른 판정을 쓰면 미리받기는 맞는데 부팅 준비는 빗나가는 날이 온다(에러 0).',
   },

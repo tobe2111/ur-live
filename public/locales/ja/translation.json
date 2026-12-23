@@ -5424,7 +5424,6 @@
     "mapErrorTitle": "地図を読み込めません",
     "mapErrorSub": "下のシートでお店を確認してください",
     "mapLoading": "地図を読み込み中...",
-    "sdkLoading": "Kakao Maps SDK 読み込み中",
     "searchPlaceholder": "店名・地域で検索",
     "recentSearch": "最近の検索",
     "nearMe": "現在地周辺",

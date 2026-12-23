@@ -3,7 +3,7 @@ const T = 'src/tests/unit/dashboard-free-own-paths-2026-10-12.test.tsx'
 export default [
   {
     name: '[전용길] 등록 주소를 OWN_PATH 에서 뺀다',
-    file: 'src/lib/seller-deep-link.ts',
+    file: 'src/shared/seller-tool-paths.ts',
     find: "  '/seller/meal-voucher/new': 'voucherNew',\n",
     replace: '',
     test: T,

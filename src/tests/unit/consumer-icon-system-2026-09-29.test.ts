@@ -110,7 +110,8 @@ const OPERATION = new Set([
 /* 🔧 2026-12-22: 126 → **114**. 소개(인플루언서) 화면 정리로 옛 대시보드·내 협업 화면과 색 상자 아이콘이 빠졌다 — 같은 PR 에서 내린다(PR CI 주입이 잡았다, 열세 번째). */
 /* 🔧 2026-12-22: 114 → **112**. 공구 호스팅·공구 제안 화면을 지워 2건이 빠졌다 — 같은 PR 에서 내린다(PR CI 주입이 잡았다, 열네 번째). */
 /* 🔧 2026-12-23: 112 → **105**. 옛 적립·콘솔·팔로잉 화면을 지워 7건이 빠졌다 — 같은 PR 에서 내린다(PR CI 주입이 잡았다, 열다섯 번째). */
-const MEANING_BASELINE = 103
+/* 🔧 2026-12-23: 103 → **102**. main 에 먼저 들어간 정리분(실측 102). 열여섯 번째라 아래 시험이 이제 여유를 허용하지 않는다. */
+const MEANING_BASELINE = 102
 
 const read = (f: string) => readFileSync(f, 'utf8')
 
@@ -132,6 +133,8 @@ describe('소비자 아이콘 — 뜻은 유어딜 세트', () => {
     // 0 이면 이 검사가 헛도는 것이다(전부 옮겼다면 그건 그거대로 좋지만, 그때는 기준을 0 으로 내려야 한다).
     expect(total, `lucide 뜻 아이콘 ${total}건 (기준 ${MEANING_BASELINE}). 새로 늘렸다면 유어딜 세트로 그릴 것.`)
       .toBeLessThanOrEqual(MEANING_BASELINE)
+    // 🔒 2026-12-23 여유도 허용하지 않는다 — 줄이고 기준을 안 내리면 다음 사람의 PR 이 CI 주입에서 막혔다(열여섯 번). 이제 줄인 그 자리에서 알려 준다.
+    expect(total, `lucide 뜻 아이콘이 ${total}건으로 줄었다 — 이 파일의 MEANING_BASELINE 도 ${total} 로 내릴 것.`).toBe(MEANING_BASELINE)
   })
 
   it('🎨 조작 목록에 **이미 그린 것**의 lucide 이름이 없다 (면제 구멍 차단)', () => {
