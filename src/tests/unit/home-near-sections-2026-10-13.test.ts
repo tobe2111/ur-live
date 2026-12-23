@@ -31,7 +31,7 @@ import { stripComments } from '@/tests/helpers/source-text'
  */
 const DONGTAN = { lat: 37.20, lng: 127.08 }
 
-function makeD1(): D1Database {
+function makeD1(life = false): D1Database {
   const db = new DatabaseSync(':memory:')
   const wrap = (sql: string) => {
     let args: unknown[] = []
@@ -80,6 +80,11 @@ function makeD1(): D1Database {
     VALUES (?,?,1000,2000,'x','beauty_voucher',1,0,NULL,?,?,1,'active','2026-09-01',1,0,1,1,1)`)
   insBeauty.run(...([9, '동쪽 7km', 37.20, 127.08 + 7 / 88.6] as never[]))
   insBeauty.run(...([10, '북쪽 8km', 37.20 + 8 / 111.32, 127.08] as never[]))
+  // 🏠 생활 이용권(홈에 안 띄운다) — 가장 가깝고 가장 인기 있게 둬도 자리를 차지하면 안 된다.
+  if (life) for (const id of [21, 22]) db.prepare(`INSERT INTO products
+    (id,name,price,original_price,image_url,category,sold_count,deal_only,slug,restaurant_lat,restaurant_lng,
+     is_active,group_buy_status,created_at,seller_id,is_supply_product,mall_id,review_count,view_count)
+    VALUES (?,'입주청소',1000,2000,'x','home_voucher',999,0,NULL,37.2,127.08,1,'active','2026-09-01',1,0,1,1,1)`).run(...([id] as never[]))
   return { prepare: (sql: string) => wrap(sql) } as unknown as D1Database
 }
 const env = () => ({ DB: makeD1() } as unknown as Parameters<typeof resolveSectionProducts>[0])
@@ -122,6 +127,20 @@ describe('① 서버 — 위치가 있으면 가까운 순 (진짜 SQLite)', () 
     const [first] = await resolveSectionProducts(env(), { source: 'popular', limit: 1, near: DONGTAN })
     expect(first.restaurant_lat).toBeTypeOf('number')
     expect(first.restaurant_lng).toBeTypeOf('number')
+  })
+})
+
+describe('🏠 생활 이용권이 자리를 차지하지 않는다 (2026-12-24 "지금 인기 이용권도 3개만 있네?")', () => {
+  const lifeEnv = () => ({ DB: makeD1(true) } as unknown as Parameters<typeof resolveSectionProducts>[0])
+  it('네 자리를 전부 홈에 보이는 이용권으로 채운다', async () => {
+    for (const near of [DONGTAN, null]) {
+      const out = await resolveSectionProducts(lifeEnv(), { source: 'popular', limit: 4, near })
+      expect(out).toHaveLength(4)
+      expect(out.some((r) => r.category === 'home_voucher')).toBe(false)
+    }
+  })
+  it('생활만 고른 줄은 다른 이용권으로 채우지 않고 비운다', async () => {
+    expect(await resolveSectionProducts(lifeEnv(), { source: 'category', sourceValue: 'home_voucher', limit: 4 })).toEqual([])
   })
 })
 

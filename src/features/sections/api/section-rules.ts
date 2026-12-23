@@ -19,6 +19,7 @@
 
 import type { Env } from '@/worker/types/env'
 import { VOUCHER_CATEGORIES } from '@/shared/constants/voucher-categories'
+import { HOME_HIDDEN_CATEGORIES } from '@/shared/deal-cats'
 import { demoSlugSql } from '@/shared/constants/demo-products'
 import { mainScopeFor } from '@/worker/utils/consumer-scope'
 import { consumerVisibleProductSql, approvedSellerProductSql } from '@/shared/db/consumer-visible-product'
@@ -215,10 +216,14 @@ export async function resolveSectionProducts(
 
   // 카테고리 지정은 화이트리스트 안에서만 — 아니면 전체 이용권으로 폴백(빈 줄보다 낫다).
   const wanted = (q.sourceValue || '').trim()
-  const cats: readonly string[] =
+  const picked: readonly string[] =
     source === 'category' && (VOUCHER_CATEGORIES as readonly string[]).includes(wanted)
       ? [wanted]
       : VOUCHER_CATEGORIES
+  // 🏠 2026-12-24 (대표 "지금 인기 이용권도 3개만 있네?"): 홈에 안 띄우는 생활 이용권을 **질의에서** 뺀다.
+  //   종전엔 화면만 걸러서 네 자리 중 생활이 차지한 만큼 빈칸이 남았다(동탄: 4개가 2개·3개로 보였다).
+  const cats = picked.filter((c) => !HOME_HIDDEN_CATEGORIES.has(c))
+  if (cats.length === 0) return []
 
   try {
     // 🧱 후보 조건은 **한 번 만들어** 본문과 정규화 분모에 똑같이 쓴다 — 베끼면 갈린다.
