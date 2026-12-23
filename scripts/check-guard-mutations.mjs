@@ -10037,7 +10037,7 @@ canvas {
   {
     name: '🏨 숙소 달력 연박이 다시 막힌다 (체크아웃 단계가 죽음)',
     file: 'src/pages/stay-detail/StayDateGuestPicker.tsx',
-    find: "  if (phase === 'out' && day > draftIn) return { draftIn, draftOut: day, phase: 'in' }",
+    find: "    if (ok) return { draftIn, draftOut: day, phase: 'in' }",
     replace: '',
     test: 'src/tests/unit/stay-detail-pc-booking-panel.test.ts',
     why:

@@ -239,6 +239,7 @@ staysPublicRoutes.get('/stays/:productId/availability', cors(), async (c) => {
     const checkIn = c.req.query('check_in') || ''
     const checkOut = c.req.query('check_out') || ''
     const refId = c.req.query('ref') || ''
+    const guestsAsked = Math.max(0, Math.floor(Number(c.req.query('guests')) || 0)) // 🧮 2026-12-23 추가 인원 요금까지 넣은 값을 보여 준다(예약 생성과 같은 식)
     if (!Number.isFinite(productId)) return c.json({ success: false, error: 'Invalid productId' }, 400)
     if (!/^\d{4}-\d{2}-\d{2}$/.test(checkIn) || !/^\d{4}-\d{2}-\d{2}$/.test(checkOut)) {
       return c.json({ success: false, error: '체크인/체크아웃 날짜 형식 오류' }, 400)
@@ -301,15 +302,17 @@ staysPublicRoutes.get('/stays/:productId/availability', cors(), async (c) => {
         const dow = d.getDay()
         const isWeekend = dow === 5 || dow === 6  // 금/토 (체크인 기준)
         const calRow = calMap.get(ds)
-        if (calRow?.is_blocked) { unavailable = true; break }
-        const avail = (calRow?.available_count ?? r.total_inventory) - (ext.get(ds) ?? 0)
-        if (avail <= 0) { unavailable = true; break }
+        // 🗓️ 2026-12-23: 막힌 날에서 멈추지 않는다 — 멈추면 달력이 그 뒤 요금과 예약된 날을 통째로 잃는다.
+        //   남은 수는 다른 예약 앱이 막은 수(ext)를 뺀 값이다.
+        const avail = calRow?.is_blocked ? 0 : Math.max(0, (calRow?.available_count ?? r.total_inventory) - (ext.get(ds) ?? 0))
+        if (avail <= 0) unavailable = true
         minAvailable = Math.min(minAvailable, avail)
         const price = calRow?.price_override ?? (isWeekend ? r.base_price_weekend : r.base_price_weekday)
         total += price
         dates.push({ date: ds, price, available: avail, weekend: isWeekend })
       }
 
+      total += Math.max(0, Math.min(guestsAsked, r.max_guests) - r.base_guests) * (r.extra_guest_fee || 0) * nights
       // 🛡️ 2026-05-18: 인플 referral 시 할인 가격 계산.
       const discountedTotal = discountPct > 0 ? Math.floor(total * (100 - discountPct) / 100) : total
       result.push({
@@ -900,9 +903,10 @@ staysPublicRoutes.get('/stays/orders/:orderId', cors(), async (c) => {
       `SELECT b.id, b.room_id, b.check_in_date, b.check_out_date, b.nights,
               b.guest_count, b.guest_name, b.status, b.total_amount,
               b.sale_mode, b.voucher_type, b.voucher_expires_at,
-              p.name as product_name, p.image_url, r.name as room_name
+              p.name as product_name, p.image_url, r.name as room_name, psi.cancellation_policy
          FROM stay_bookings b
          LEFT JOIN products p ON p.id = b.product_id
+         LEFT JOIN product_stay_info psi ON psi.product_id = b.product_id
          LEFT JOIN product_stay_rooms r ON r.id = b.room_id
         WHERE b.order_id = ?
         ORDER BY b.id`

@@ -44,7 +44,7 @@ describe('펜션형 취소 정책 — 한국 날짜로 며칠 전인지', () => 
 
 describe('취소 정책 문구 SSOT', () => {
   it('선택지마다 환불 계산 분기가 있다(non_refundable 은 기본 0)', () => {
-    const src = read('src/features/group-buy/api/stay-cancel-amount.ts')
+    const src = read('src/shared/stay-cancel-quote.ts')
     for (const p of STAY_CANCEL_POLICIES) if (p.value !== 'non_refundable') expect(src).toContain(`policy === '${p.value}'`)
   })
   it('모르는 값은 기본 문구, 손님 화면은 SSOT 를 쓴다', () => {

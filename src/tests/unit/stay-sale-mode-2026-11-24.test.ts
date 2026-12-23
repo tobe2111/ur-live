@@ -127,7 +127,7 @@ describe('Q4 기간이 지난 숙소 이용권 — 환불이 아니라 이용 �
     expect(stayCancelRefundRate({ sale_mode: 'voucher', voucher_expires_at: '2026-11-26 14:59:59', voucher_used_at: '2026-11-24 01:00:00' }, 'standard', NaN, now)).toBe(0)
     // 2026-12-21: 라우트는 stayCancelQuote(→ stayCancelRefundRate)로 환불율을 정한다 — 확인창과 같은 계산.
     expect(readFileSync('src/features/group-buy/api/stays-public.routes.ts', 'utf8')).toMatch(/rate: refundRate, amount: refundAmount \} = sca\.stayCancelQuote\(booking,/)
-    expect(readFileSync('src/features/group-buy/api/stay-cancel-amount.ts', 'utf8')).toMatch(/const rate = stayCancelRefundRate\(b, policy, hoursUntil, now\)/)
+    expect(readFileSync('src/shared/stay-cancel-quote.ts', 'utf8')).toMatch(/const rate = stayCancelRefundRate\(b, policy, hoursUntil, now\)/)
   })
   it('만료된 이용권에는 연락 버튼을 그리지 않는다', () => {
     const now = Date.parse('2026-11-25T00:00:00Z')

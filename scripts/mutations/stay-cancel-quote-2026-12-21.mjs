@@ -7,7 +7,7 @@ const TEST = 'src/tests/unit/stay-cancel-quote-2026-12-21.test.ts'
 export default [
   {
     name: '[숙소 취소 확인창] 화면 금액과 실제 환불 계산이 갈라진다',
-    file: 'src/features/group-buy/api/stay-cancel-amount.ts',
+    file: 'src/shared/stay-cancel-quote.ts',
     find: "return { policy, hoursUntil, rate, amount: Math.floor(Number(b.total_amount) * rate), expired: stayVoucherExpiredUnused(b, now) }",
     replace: "return { policy, hoursUntil, rate, amount: Math.ceil(Number(b.total_amount) * rate), expired: stayVoucherExpiredUnused(b, now) }",
     test: TEST,

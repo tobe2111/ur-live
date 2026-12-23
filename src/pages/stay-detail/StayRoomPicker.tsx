@@ -27,7 +27,7 @@ export interface PickerRoom {
   nights: number
 }
 
-export default function StayRoomPicker({ rooms, loading, guests, nights, selectedId, onSelect, onPickDates, listPriceOf, readOnly = false }: {
+export default function StayRoomPicker({ rooms, loading, guests, nights, selectedId, onSelect, onPickDates, listPriceOf, expect = 1, readOnly = false }: {
   rooms: PickerRoom[]
   loading: boolean
   guests: number
@@ -35,6 +35,8 @@ export default function StayRoomPicker({ rooms, loading, guests, nights, selecte
   selectedId: number | null
   onSelect: (room: PickerRoom) => void
   onPickDates: () => void
+  /** 불러오는 동안 비워 둘 카드 수 — 상세 응답의 객실 수(아래 구역이 안 밀리게). */
+  expect?: number
   /** 그 객실 총액의 정가. 모르면 null. */
   listPriceOf?: (room: PickerRoom) => number | null
   /** 주인이 보는 화면 — 자기 객실을 고를 일이 없다(하단은 [관리하기] 바). 목록만 보인다. */
@@ -44,7 +46,7 @@ export default function StayRoomPicker({ rooms, loading, guests, nights, selecte
     <>
       <SectionTitle className="mb-3">객실 선택</SectionTitle>
       {loading ? (
-        <p className="text-[13px] text-gray-500 dark:text-gray-400">가용 객실 조회 중…</p>
+        <div className="grid gap-2" role="status" aria-label="객실을 불러오는 중">{Array.from({ length: Math.max(1, Math.min(expect, 6)) }, (_, i) => <div key={i} className="h-[104px] rounded-2xl bg-gray-100 dark:bg-white/[0.04]" />)}</div>
       ) : rooms.length === 0 ? (
         <StaySoldOutCard onPickDates={onPickDates} />
       ) : (
