@@ -16,14 +16,12 @@
  * ⚠️ 이 파일이 따로 있는 이유는 취향이 아니다 — `SellerProductEditPage.tsx` 가 파일크기 래칫에
  *   **625줄로 동결**돼 있어 그 안에서는 한 줄도 못 늘린다(`scripts/file-size-baseline.json`).
  */
-import { DollarSign, Box, Tag } from 'lucide-react'
 import { useParams } from 'react-router-dom'
 import { useTranslation } from '@/lib/i18n-lite'
-import { priceDisplay } from '@/shared/price-display'
 import NetProceedsCard from '@/pages/seller-meal-voucher/NetProceedsCard'
 
 const INPUT =
-  'w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg text-gray-900 focus:ring-2 focus:ring-blue-500 focus:border-brand'
+  'w-full px-4 py-2 border border-gray-300 rounded-lg text-gray-900 focus:ring-2 focus:ring-blue-500 focus:border-brand'
 
 interface Props {
   price: string
@@ -38,10 +36,6 @@ export default function PriceStockFields({ price, originalPrice, stock, margin, 
   const { t } = useTranslation()
   const { id } = useParams<{ id: string }>() // 🧭 계산기가 이 이용권을 맡은 에이전시의 소개비만 보이게(2026-12-14)
 
-  // 🔎 등록 화면 미리보기(`seller-meal-voucher/CardPreview`)와 **같은 SSOT** 로 계산한다.
-  //   손으로 다시 계산하면 같은 상품이 화면마다 다른 할인율을 보이는 날이 온다.
-  const preview = priceDisplay({ price: Number(price) || 0, original_price: Number(originalPrice) || 0 })
-
   return (
     <>
       <div className="grid grid-cols-2 gap-4">
@@ -50,7 +44,6 @@ export default function PriceStockFields({ price, originalPrice, stock, margin, 
             {t('seller.originalPrice')} <span className="text-tone-bad">*</span>
           </label>
           <div className="relative">
-            <DollarSign className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400" />
             <input
               type="number"
               name="price"
@@ -62,7 +55,6 @@ export default function PriceStockFields({ price, originalPrice, stock, margin, 
               className={INPUT}
             />
           </div>
-          <p className="text-xs text-gray-500 mt-1">{t('common.enterInWon')}</p>
         </div>
 
         <div>
@@ -70,7 +62,6 @@ export default function PriceStockFields({ price, originalPrice, stock, margin, 
             {t('seller.stockQuantity')} <span className="text-tone-bad">*</span>
           </label>
           <div className="relative">
-            <Box className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400" />
             <input
               type="number"
               name="stock"
@@ -82,7 +73,6 @@ export default function PriceStockFields({ price, originalPrice, stock, margin, 
               className={INPUT}
             />
           </div>
-          <p className="text-xs text-gray-500 mt-1">{t('common.enterInUnits')}</p>
         </div>
       </div>
 
@@ -91,7 +81,6 @@ export default function PriceStockFields({ price, originalPrice, stock, margin, 
           {t('seller.edit.listPrice', { defaultValue: '정가 (할인 전 가격)' })}
         </label>
         <div className="relative">
-          <Tag className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400" />
           <input
             type="number"
             name="original_price"
@@ -102,21 +91,7 @@ export default function PriceStockFields({ price, originalPrice, stock, margin, 
             className={INPUT}
           />
         </div>
-        {/* 할인율은 *계산 결과*라 따로 입력받지 않는다 — 두 칸이 같은 것을 말하면 반드시 갈린다. */}
-        {preview.discount > 0 ? (
-          <p className="text-xs text-gray-600 mt-1">
-            {t('seller.edit.listPriceDiscount', {
-              defaultValue: '소비자 화면에 {{pct}}% 할인으로 보입니다.',
-              pct: preview.discount,
-            })}
-          </p>
-        ) : (
-          <p className="text-xs text-gray-500 mt-1">
-            {t('seller.edit.listPriceHint', {
-              defaultValue: '판매가보다 높게 넣으면 할인율이 표시됩니다. 비우면 할인 표시가 없습니다.',
-            })}
-          </p>
-        )}
+        {/* 할인율은 *계산 결과*라 따로 입력받지 않는다 — 어떻게 보이는지는 위 손님 화면 미리보기가 말한다. */}
       </div>
       {margin && <NetProceedsCard price={Number(price) || 0} originalPrice={Number(originalPrice) || 0} productId={Number(id) || undefined} />}
     </>

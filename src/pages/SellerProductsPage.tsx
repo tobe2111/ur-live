@@ -11,8 +11,9 @@ import SellerLayout from '@/components/SellerLayout'
 import SellerProductTabs from '@/components/seller/SellerProductTabs'
 import { DashboardPageHeader, DashboardActions, DashboardEmptyState, DashboardLoading } from '@/components/dashboard'
 import { getSellerId } from '@/lib/seller-auth'
-import { Box, DollarSign, Download, Edit, Eye, EyeOff, Image as ImageIcon, Loader2, Package, Plus, ShoppingBag, Ticket, Trash2, Upload, Zap } from 'lucide-react'
+import { Download, Edit, Eye, EyeOff, Loader2, Package, Plus, ShoppingBag, Ticket, Trash2, Upload, Zap } from 'lucide-react'
 import { downloadSellerTemplate } from '@/utils/product-template'
+import ProductRow from './seller-products/ProductRow'
 import BulkUploadModal from '@/components/BulkUploadModal'
 import { formatNumber } from '@/utils/format'
 import { confirmDialog } from '@/components/ui/confirm-dialog'
@@ -25,7 +26,6 @@ interface Product {
   stock: number
   image_url: string
   is_active: boolean
-  live_stream_title?: string
   category?: string
   created_at: string
 }
@@ -58,9 +58,10 @@ export default function SellerProductsPage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
-  async function handleToggleActive(productId: number, currentStatus: boolean) {
-    if (!(await confirmDialog(t('seller.confirmToggleActive', { status: currentStatus ? t('seller.toggleDeactivate') : t('seller.toggleActivate') })))) {
-      return
+  /** 바꿨으면 true. 🧹 2026-12-23: 확인 창은 **멈출 때만** — 다시 파는 데 한 번 더 물을 이유가 없다. */
+  async function handleToggleActive(productId: number, currentStatus: boolean): Promise<boolean> {
+    if (currentStatus && !(await confirmDialog(t('seller.confirmToggleActive', { status: t('seller.toggleDeactivate') })))) {
+      return false
     }
 
     try {
@@ -78,12 +79,14 @@ export default function SellerProductsPage() {
       if (response.data.success) {
         toast.success(t('seller.productStatusChanged'))
         loadProducts()
+        return true
       }
     } catch (error: unknown) {
       if (import.meta.env.DEV) console.error('Failed to toggle product:', error)
       const axiosErr = error as { response?: { data?: { error?: string } } }
       toast.error(axiosErr.response?.data?.error || t('seller.productStatusChangeFailed'))
     }
+    return false
   }
 
   async function handleDelete(productId: number) {
@@ -129,7 +132,7 @@ export default function SellerProductsPage() {
               ⓐ 에메랄드·오렌지는 **아무 뜻도 없다**(성공도 경고도 아닌 장식색).
                  색을 장식으로 쓰면 진짜 신호(빨강=위험)가 안 보인다.
               ⓑ **검정이 둘**이라 무엇이 주 행동인지 화면이 말하지 못했다.
-            ⇒ 주 1개(상품 등록) · 보조 1개(빠른 공구) · 나머지는 ⋯ 로 접는다.
+            ⇒ 주 1개(상품 등록) · 나머지는 ⋯ 로 접는다(빠른 공구도 2026-12-23 에 ⋯ 로).
                대량등록은 쓰는 사람만 쓴다 — 늘 보일 이유가 없다.
             제목도 뺐다: 상단바 "상품 관리" · 탭 "상품 관리" · 제목 "상품 관리" 로 **세 번**이었다. */}
         <DashboardPageHeader
@@ -138,27 +141,15 @@ export default function SellerProductsPage() {
               primary={
                 <Button
                   onClick={() => navigate('/seller/products/new')}
-                  className="ur-btn ur-btn-md ur-btn-secondary"
+                  className="ur-btn ur-btn-md ur-btn-primary"
                 >
                   <Plus className="mr-1.5 h-4 w-4" />
                   <span>{t('seller.addProduct')}</span>
                 </Button>
               }
-              secondary={
-                /* ⚡ 2026-08-01 — 3분 등록 진입점.
-                   이 버튼이 없으면 `/seller/products/quick` 은 **아무도 못 찾는 죽은 페이지**다
-                      (라우트만 있고 링크 0 — 이 레포가 반복해 만난 "조용한 부재" 클래스).
-                      내부-링크 가드는 링크→라우트 방향만 보므로 이 방향은 안 잡아 준다. */
-                <Button
-                  onClick={() => navigate('/seller/products/quick')}
-                  variant="outline"
-                  className="ur-btn ur-btn-md border-gray-200 px-4 text-gray-700 hover:bg-gray-50"
-                >
-                  <Zap className="mr-1.5 h-4 w-4" />
-                  <span>빠른 공구</span>
-                </Button>
-              }
               overflow={[
+                /* ⚡ 3분 등록 진입점 — 이 링크가 없으면 `/seller/products/quick` 은 아무도 못 찾는 죽은 페이지다. */
+                { label: '빠른 공구', onClick: () => navigate('/seller/products/quick'), icon: <Zap className="h-4 w-4" /> },
                 { label: t('seller.bulkUpload'), onClick: () => setShowBulkUpload(true), icon: <Upload className="h-4 w-4" /> },
                 { label: t('seller.bulkTemplateDownload'), onClick: downloadSellerTemplate, icon: <Download className="h-4 w-4" /> },
               ]}
@@ -237,7 +228,6 @@ export default function SellerProductsPage() {
             <th className="px-6 py-3 text-right text-xs font-medium text-gray-500">{t('common.price')}</th>
             <th className="px-6 py-3 text-center text-xs font-medium text-gray-500">{t('common.stock')}</th>
             <th className="px-6 py-3 text-center text-xs font-medium text-gray-500">{t('common.status')}</th>
-            <th className="px-6 py-3 text-left text-xs font-medium text-gray-500">{t('seller.liveStreamColumn')}</th>
             <th className="px-6 py-3 text-center text-xs font-medium text-gray-500">{t('seller.actionColumn')}</th>
                       </tr>
                     </thead>
@@ -290,9 +280,6 @@ export default function SellerProductsPage() {
                               )}
                             </button>
                           </td>
-                          <td className="px-6 py-4 text-sm text-gray-600">
-                            {product.live_stream_title || '-'}
-                          </td>
                           <td className="px-6 py-4">
                             <div className="flex items-center justify-center gap-2">
                               <button
@@ -322,150 +309,15 @@ export default function SellerProductsPage() {
                   </table>
                 </div>
 
-                {/* Mobile Card View - Shown on mobile/tablet */}
-                <div className="lg:hidden space-y-3 sm:space-y-4">
+                <ul className="lg:hidden rounded-[var(--dash-radius,16px)] border border-rule bg-white px-4">
                   {displayList.map((product) => (
-                    <div key={product.id} className="rounded-[var(--dash-radius,16px)] border border-rule bg-white border p-3 sm:p-4">
-                      <div className="flex gap-3 sm:gap-4">
-                        {/* Product Image */}
-                        <div className="w-20 h-20 sm:w-24 sm:h-24 bg-gray-100 rounded-lg overflow-hidden flex items-center justify-center flex-shrink-0">
-                          {product.image_url && product.image_url.trim() !== '' ? (
-                            <img
-                              src={product.image_url}
-                              alt={product.name}
-                              className="w-full h-full object-cover"
-                              onError={(e) => {
-                                (e.target as HTMLImageElement).style.display = 'none'
-                              }}
-                            />
-                          ) : null}
-                        </div>
-
-                        {/* Product Info */}
-                        <div className="flex-1 min-w-0">
-                          <div className="flex items-start justify-between gap-2 mb-2">
-                            <h3 className="text-sm sm:text-base font-semibold text-gray-900 line-clamp-2">
-                              {product.name}
-                            </h3>
-                            <button
-                              onClick={() => handleToggleActive(product.id, product.is_active)}
-                              className="flex-shrink-0"
-                            >
-                              {product.is_active ? (
-                                <Badge className="bg-white text-gray-700 border-rule cursor-pointer hover:bg-gray-100 text-xs">
-                                  <Eye className="w-3 h-3 mr-1" />
-                                  {t('seller.onSale')}
-                                </Badge>
-                              ) : (
-                                <Badge className="bg-gray-100 text-gray-800 border-gray-200 cursor-pointer hover:bg-gray-200 text-xs">
-                                  <EyeOff className="w-3 h-3 mr-1" />
-                                  {t('seller.inactiveStatus')}
-                                </Badge>
-                              )}
-                            </button>
-                          </div>
-
-                          {product.description && (
-                            <p className="text-xs sm:text-sm text-gray-500 line-clamp-1 mb-2">
-                              {product.description}
-                            </p>
-                          )}
-
-                          <div className="flex items-center gap-2 mb-2">
-                            <div className="flex items-center gap-1 text-gray-900">
-                              <DollarSign className="w-4 h-4 text-tone-ok" />
-                              <span className="text-base sm:text-lg font-bold">
-                                {formatPrice(product.price)}{t('common.won')}
-                              </span>
-                            </div>
-                            <Badge className={product.stock > 0 ? 'bg-white text-tone-ok border-rule' : 'bg-white text-tone-bad border-rule'}>
-                              <Box className="w-3 h-3 mr-1" />
-                              {product.stock > 0 ? `${product.stock}${t('common.count')}` : t('seller.soldOut')}
-                            </Badge>
-                          </div>
-
-                          {product.live_stream_title && (
-                            <p className="text-xs text-gray-500 mb-2">
-                              {product.live_stream_title}
-                            </p>
-                          )}
-
-                          {/* Action Buttons */}
-                          <div className="flex items-center gap-2">
-                            <button
-                              onClick={() => navigate(`/seller/products/${product.id}/edit`)}
-                              className="ur-btn ur-btn-sm ur-btn-primary flex-1 sm:flex-none transition-colors flex items-center justify-center gap-1.5"
-                            >
-                              <Edit className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
-                              {t('common.edit')}
-                            </button>
-                            <button
-                              onClick={() => handleDelete(product.id)}
-                              disabled={deleting === product.id}
-                              className="ur-btn ur-btn-sm ur-btn-danger flex-1 sm:flex-none gap-1.5"
-                            >
-                              {deleting === product.id ? (
-                                <Loader2 className="w-3.5 h-3.5 sm:w-4 sm:h-4 animate-spin" />
-                              ) : (
-                                <>
-                                  <Trash2 className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
-                                  {t('common.delete')}
-                                </>
-                              )}
-                            </button>
-                          </div>
-                        </div>
-                      </div>
-                    </div>
+                    <ProductRow key={product.id} product={product}
+                      onEdit={() => navigate(`/seller/products/${product.id}/edit`)}
+                      onToggle={() => handleToggleActive(product.id, product.is_active)} />
                   ))}
-                </div>
+                </ul>
               </>
             )}
-          </div>
-        )}
-
-        {/* Stats Card */}
-        {products.length > 0 && (
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mt-6">
-            <div className="rounded-[var(--dash-radius,16px)] border border-rule bg-white border p-4">
-              <div className="flex items-center gap-3 mb-2">
-                <div className="w-10 h-10 bg-gray-100 rounded-lg flex items-center justify-center">
-                  <Package className="w-5 h-5 text-gray-700" />
-                </div>
-                <div>
-                  <p className="text-sm text-gray-600">{t('common.product')}</p>
-                  <p className="dash-num text-[length:var(--dash-stat,24px)] font-extrabold leading-tight tracking-tight text-gray-900">{products.length}{t('common.count')}</p>
-                </div>
-              </div>
-            </div>
-
-            <div className="rounded-[var(--dash-radius,16px)] border border-rule bg-white border p-4">
-              <div className="flex items-center gap-3 mb-2">
-                <div className="w-10 h-10 bg-gray-100 rounded-lg flex items-center justify-center">
-                  <Eye className="w-5 h-5 text-tone-ok" />
-                </div>
-                <div>
-                  <p className="text-sm text-gray-600">{t('seller.onSale')}</p>
-                  <p className="dash-num text-[length:var(--dash-stat,24px)] font-extrabold leading-tight tracking-tight text-gray-900">
-                    {products.filter(p => p.is_active).length}{t('common.count')}
-                  </p>
-                </div>
-              </div>
-            </div>
-
-            <div className="rounded-[var(--dash-radius,16px)] border border-rule bg-white border p-4">
-              <div className="flex items-center gap-3 mb-2">
-                <div className="w-10 h-10 bg-gray-100 rounded-lg flex items-center justify-center">
-                  <Box className="w-5 h-5 text-tone-warn" />
-                </div>
-                <div>
-                  <p className="text-sm text-gray-600">{t('common.stock')}</p>
-                  <p className="dash-num text-[length:var(--dash-stat,24px)] font-extrabold leading-tight tracking-tight text-gray-900">
-                    {products.reduce((sum, p) => sum + p.stock, 0)}{t('common.count')}
-                  </p>
-                </div>
-              </div>
-            </div>
           </div>
         )}
       </div>

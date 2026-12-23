@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState, type ReactNode } from 'react'
+import { lazy, Suspense, useCallback, useEffect, useState, type ReactNode } from 'react'
 import { confirmDialog } from '@/components/ui/confirm-dialog'
 import { toast } from '@/hooks/useToast'
 import { markAgencyLoggedOut, announceAgencyPresence } from '@/lib/agency-presence'
@@ -11,12 +11,15 @@ import { AgencyMoveToEmailSheet } from './AgencyMoveToEmailSheet'
 import { agencyStaffLoginLabel } from '@/shared/agency-kakao'
 import { AgencyStoresPanel, FlatRow } from './AgencyStoresPanel'
 import { PeopleIcon, InfoIcon, LogOutIcon, WonCoinIcon } from '@/components/icons/urdeal-icons'
-import { AgencyMoneyExplainer } from './AgencyMoneyExplainer'
-import AgencyPayoutSheet, { payoutRowHint, type AgencyPayoutsResponse } from './AgencyPayoutSheet'
+import { payoutRowHint, type AgencyPayoutsResponse } from './agency-payout-model'
 import {
   AGENCY_TOOL_PARAM, agencyRequest, clearAgencySession, readAgencyProfile, refreshStoredAgencyProfile,
   type AgencyInfo, type AgencyStaffInfo,
 } from './agency-api'
+
+// ⚡ '수익' 은 누를 때 받는다 — 첫 화면에 싣지 않는다(2026-12-23 실행 비용 검사).
+const AgencyPayoutSheet = lazy(() => import('./AgencyPayoutSheet'))
+const AgencyMoneyExplainer = lazy(() => import('./AgencyMoneyExplainer').then((m) => ({ default: m.AgencyMoneyExplainer })))
 
 /**
  * 🏢 마이 안 **'에이전시' 구역** — 2026-10-26 대표 확정 **안 A**.
@@ -145,6 +148,7 @@ export default function AgencySection({ stacked = false, headless = false, ownSe
           </div>
         </FullPage>
       )}
+      <Suspense fallback={null}>
       {sheet === 'payout' && payouts?.enabled && (
         <AgencyPayoutSheet title="수익" canManage={canManage} initial={payouts} onChanged={setPayouts} onClose={() => setSheet(null)}
           footer={<div className="mt-5 rounded-2xl bg-white dark:bg-[#1D1F29] p-5 shadow-lift" data-testid="agency-money-in-payout"><AgencyMoneyExplainer /></div>} />
@@ -156,6 +160,7 @@ export default function AgencySection({ stacked = false, headless = false, ownSe
           </div>
         </FullPage>
       )}
+      </Suspense>
       {sheet === 'move' && canMove && (
         <Sheet title="이메일 계정으로 옮기기" onClose={() => setSheet(null)}>
           <div className="min-h-full bg-[#F8F7FC] dark:bg-[#11141C] p-4">

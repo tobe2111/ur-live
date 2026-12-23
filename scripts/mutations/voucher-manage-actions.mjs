@@ -11,7 +11,6 @@
 // 📱 2026-09-14: M4 재설계로 행이 `VoucherRow.tsx` 로 나갔다 — 수정·삭제 진입점은 거기 있다.
 const MANAGE = 'src/pages/seller-group-buy/VoucherRow.tsx'
 const EDIT = 'src/pages/SellerProductEditPage.tsx'
-const FIELDS = 'src/pages/seller-product-edit/PriceStockFields.tsx'
 const CHARGE = 'src/worker/utils/gb-order-pricing.ts'
 
 const ACTIONS_TEST = 'src/tests/unit/voucher-manage-actions-2026-09-14.test.ts'
@@ -80,11 +79,9 @@ export default [
   },
   {
     name: '🕳️ 할인율을 손으로 다시 계산한다 (SSOT 를 우회 — 화면마다 값이 갈린다)',
-    file: FIELDS,
-    find: "  const preview = priceDisplay({ price: Number(price) || 0, original_price: Number(originalPrice) || 0 })",
-    replace:
-      '  const _p = Number(price) || 0, _o = Number(originalPrice) || 0\n' +
-      '  const preview = { discount: _o > _p ? Math.round((1 - _p / _o) * 100) : 0 }',
+    file: 'src/pages/SellerProductEditPage.tsx',
+    find: 'const preview = priceDisplay({ price: Number(formData.price) || 0, original_price: Number(formData.original_price) || 0 })',
+    replace: 'const preview = { discount: Math.round((1 - Number(formData.price) / Number(formData.original_price)) * 100) }',
     test: ACTIONS_TEST,
     why:
       '2026-09-03 에 서버 정렬 정의와 클라 계산이 갈려 "인기순" 이 인기순이 아니었다. ' +

@@ -13,6 +13,7 @@
  * 매장 확인 PIN·담당자 전화번호는 손님 화면에 안 나간다. 미리보기에 넣으면 사장님이
  * "손님에게 보이는구나" 로 읽는다 — 그 오해가 곧 개인정보 사고다.
  */
+import { VOUCHER_CATEGORY_LABEL } from '@/shared/constants/voucher-categories'
 import { Phone, MapPin, Store, Globe, MessageCircle } from 'lucide-react'
 import { cfImage, cfImageOnError } from '@/utils/cf-image'
 import type { StoreInfoForm } from './useStoreInfo'
@@ -33,7 +34,8 @@ export function districtOf(address: string): string {
 /** "음식점 > 일식 > 돈까스,우동" → "돈까스,우동" — 맨 끝이 사람이 아는 이름이다. */
 export function categoryLeaf(category: string): string {
   const leaf = String(category || '').split('>').pop()
-  return (leaf || '').trim()
+  const name = (leaf || '').trim()
+  return VOUCHER_CATEGORY_LABEL[name]?.short ?? name // 이용권 종류 코드(`stay_voucher`)가 그대로 보이던 것
 }
 
 export default function StorePreviewCard({ form, category }: Props) {

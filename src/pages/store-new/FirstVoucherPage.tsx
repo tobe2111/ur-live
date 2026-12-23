@@ -17,6 +17,7 @@ import { ArrowLeft } from 'lucide-react'
 import api from '@/lib/api'
 import SEO from '@/components/SEO'
 import VoucherPhotos, { type PickedPhoto } from './VoucherPhotos'
+import GuestPreview from '@/pages/owner-kit/GuestPreview'
 import FirstVoucherDone from './FirstVoucherDone'
 import { voucherMargin } from '@/shared/voucher-margin'
 import { feePctWithVat } from '@/shared/fee-vat'
@@ -221,25 +222,10 @@ export default function FirstVoucherPage() {
                   </div>
                   {(nameBad || contentsBad || priceErr || origErr) && <p className="mt-2 text-[13px] text-tone-bad">{nameBad ? '이용권 이름을 적어 주세요' : contentsBad ? '몇 인분인지, 무엇이 나오는지 적어 주세요' : priceErr || origErr}</p>}
 
-                  <div className="mt-5 rounded-xl bg-wash px-4">
-                    <div className="flex items-baseline gap-2 py-3 border-b border-rule">
-                      <span className="w-[72px] shrink-0 text-[13px] text-ink-soft">손님 화면</span>
-                      {pct > 0 && <span className="text-[16px] font-bold text-sale">{pct}%</span>}
-                      <span className="text-[16px] font-bold">{priceN ? `${formatNumber(priceN)}원` : '—'}</span>
-                      {pct > 0 && <span className="text-[13px] text-ink-soft line-through">{formatNumber(origN)}원</span>}
-                    </div>
-                    <div className={`flex items-center py-3${feePct !== null && priceN > 0 ? ' border-b border-rule' : ''}`}>
-                      <span className="w-[72px] shrink-0 text-[13px] text-ink-soft">판매 기간</span>
-                      <span className="text-[15px]">제한 없음</span>
-                    </div>
-                    {feePct !== null && priceN > 0 && (
-                      <div className="flex items-center py-3" data-testid="first-voucher-net">
-                        <span className="w-[72px] shrink-0 text-[13px] text-ink-soft">받는 돈</span>
-                        <span className="flex-1 text-[15px] font-medium">{formatNumber(voucherMargin({ price: priceN, originalPrice: origN || priceN, platformFeePct: feePctWithVat(feePct, feeVat), influencerPct: 0 }).net)}원</span>
-                        <span className="text-[12px] text-ink-soft">수수료 {feePct}%{feeVat ? '+부가세' : ''} 뺀 값</span>
-                      </div>
-                    )}
-                  </div>
+                  {/* 👀 2026-12-23: 빈 값(—)과 "판매 기간 제한 없음" 을 적어 둔 회색 상자 대신, 적는 대로 채워지는 손님 화면. */}
+                  <GuestPreview className="mt-5 border-t border-rule pt-5" photo={photos[0]?.url} store={store?.name} name={name.trim()} price={priceN} originalPrice={origN} pct={pct}
+                    net={feePct !== null && priceN > 0 ? voucherMargin({ price: priceN, originalPrice: origN || priceN, platformFeePct: feePctWithVat(feePct, feeVat), influencerPct: 0 }).net : null}
+                    netNote={`수수료 ${feePct}%${feeVat ? '+부가세' : ''} 뺀 값`} />
                   <div className="mt-5 flex items-center justify-between gap-3" data-testid="first-voucher-call-booking">
                     <div className="min-w-0">
                       <p className="text-[15px] font-medium">방문 전에 전화 예약이 필요해요</p>
@@ -250,7 +236,6 @@ export default function FirstVoucherPage() {
                       <span className="absolute top-[3px] left-[3px] h-5 w-5 rounded-full bg-white dark:bg-white" style={{ transition: 'transform .3s cubic-bezier(.3,1.4,.5,1)', transform: callBooking ? 'translateX(18px)' : undefined }} />
                     </button>
                   </div>
-                  <p className="mt-3 text-[13px] text-ink-soft">사용 조건은 올린 뒤에 더할 수 있어요.</p>
                   {/* 🎟️ 2026-12-21: 수량·판매 기간·이용 조건·쉬는 날·예약 방식을 한 번에 정하려면 종전 위저드(값·제출 그대로). */}
                   {again && (
                     <Link to={`/seller/meal-voucher/new?category=${kind}&from=my`} data-testid="voucher-more-settings"

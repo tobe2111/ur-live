@@ -95,20 +95,24 @@ describe('④ 그려 보기 — 스위치에 따라 문장이 바뀐다', () => 
     expect(getByTestId('agency-money-status').textContent).toContain('사장님과 직접 주고받아')
     expect(queryByText(/정산해 드려요/)).toBeNull()
   })
-  it('둘 다 켜짐 → "정산해 드려요" · 소개비 "지금 돼요"', async () => {
+  it('둘 다 켜짐 → 안 되는 것이 없으니 진행 상황 칸이 아예 없다(2026-12-23 심플)', async () => {
     stub({ success: true, urdealFeePct: 5, dealsEnabled: true, payoutEnabled: true })
+    const { getByTestId, queryByTestId } = render(<AgencyMoneyExplainer />)
+    await waitFor(() => getByTestId('agency-money-example'))
+    expect(queryByTestId('agency-money-status')).toBeNull()
+    expect(getByTestId('agency-money-explainer').textContent).not.toContain('준비 중')
+  })
+  it('규칙은 접혀 있다 — 펼치기 전엔 막대만 읽는다', () => {
+    stub({ success: false, error: 'x' }, false)
     const { getByTestId } = render(<AgencyMoneyExplainer />)
-    await waitFor(() => getByTestId('agency-money-status'))
-    const t = getByTestId('agency-money-status').textContent || ''
-    expect(t).toContain('정산해 드려요')
-    expect(t).toContain('상한 안이면 바로 적용돼요')
-    expect(t).not.toContain('준비 중')
+    const d = getByTestId('agency-money-rules') as HTMLDetailsElement
+    expect(d.tagName).toBe('DETAILS'); expect(d.open).toBe(false)
   })
   it('못 받으면 예시 금액과 진행 상황을 숨기고 규칙 글만', async () => {
     stub({ success: false, error: 'x' }, false)
     const { queryByTestId, getByTestId } = render(<AgencyMoneyExplainer />)
     await new Promise((r) => setTimeout(r, 20))
-    expect(getByTestId('agency-money-explainer').textContent).toContain('언제 붙나요')
+    expect(getByTestId('agency-money-explainer').textContent).toContain('상한을 넘으면 사장님 승인이 필요해요')
     expect(queryByTestId('agency-money-example')).toBeNull()
     expect(queryByTestId('agency-money-status')).toBeNull()
   })
