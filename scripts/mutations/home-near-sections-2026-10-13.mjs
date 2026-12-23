@@ -4,6 +4,14 @@
 const T = 'src/tests/unit/home-near-sections-2026-10-13.test.ts'
 export default [
   {
+    name: '🏠 홈 줄 — 생활 이용권이 자리를 차지한다',
+    file: 'src/features/sections/api/section-rules.ts',
+    find: "picked.filter((c) => !HOME_HIDDEN_CATEGORIES.has(c))",
+    replace: "picked.slice()",
+    test: T,
+    why: '화면이 뒤늦게 걸러 네 자리 중 두세 개만 남고 오른쪽이 빈다(동탄 실제 화면).',
+  },
+  {
     name: '📍 홈 위치 — 반경 밖에서도 실매장을 먼저 둔다',
     file: 'src/features/sections/api/section-rules.ts',
     find: "(CASE WHEN ${tier} = 1 THEN 0 ELSE ${demoFlagSql} END)",
