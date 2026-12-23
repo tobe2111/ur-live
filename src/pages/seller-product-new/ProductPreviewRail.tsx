@@ -1,5 +1,5 @@
 import { useTranslation } from '@/lib/i18n-lite'
-import { ImageIcon, Lightbulb } from 'lucide-react'
+import { ImageIcon } from 'lucide-react'
 import { formatWon } from '@/utils/format'
 import { cfImage, cfImageOnError } from '@/utils/cf-image'
 import type { ProductFormData } from './types'
@@ -10,7 +10,7 @@ interface Props {
 }
 
 /**
- * 🛡️ PC 우측 sticky 미리보기 레일 — 넓은 화면을 활용해 실제 카드 노출 모습 + 등록 팁 상시 표시.
+ * 🛡️ PC 우측 sticky 미리보기 레일 — 넓은 화면을 활용해 실제 카드 노출 모습을 보여 준다.
  *   모바일에선 렌더하지 않음(hidden lg:block, 부모에서 제어). 폼 입력이 즉시 반영돼 안심하고 등록.
  */
 export default function ProductPreviewRail({ formData, categoryLabel }: Props) {
@@ -68,18 +68,6 @@ export default function ProductPreviewRail({ formData, categoryLabel }: Props) {
             </p>
           </div>
         )}
-      </div>
-
-      <div className="rounded-[var(--dash-radius,16px)] border border-rule bg-white p-4">
-        <div className="mb-2 flex items-center gap-1.5 text-sm font-bold text-tone-warn">
-          <Lightbulb className="h-4 w-4" />
-          {t('seller.products.tipsTitle', { defaultValue: '등록 팁' })}
-        </div>
-        <ul className="space-y-1.5 text-xs text-tone-warn opacity-80">
-          <li>• {t('seller.products.tip1', { defaultValue: '이미지는 정사각형(1:1)이 가장 예쁘게 나와요' })}</li>
-          <li>• {t('seller.products.tip2', { defaultValue: '상품명 앞쪽에 핵심 키워드를 넣으세요' })}</li>
-          <li>• {t('seller.products.tip3', { defaultValue: '등록 후에도 언제든 수정할 수 있어요' })}</li>
-        </ul>
       </div>
     </div>
   )

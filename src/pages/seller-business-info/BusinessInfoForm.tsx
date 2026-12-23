@@ -1,20 +1,22 @@
 import { useTranslation } from '@/lib/i18n-lite'
-import { Button } from '@/components/ui/button'
-import { Loader2, FileText, Search } from 'lucide-react'
+import { Loader2 } from 'lucide-react'
+import Fold from '@/pages/owner-kit/Fold'
 import type { BusinessInfo, BusinessFormData } from './types'
 
-// 🛡️ 2026-06-10: SellerBusinessInfoPage 탭화 분해 — 사업자 정보 폼 (동작 변화 0, 순수 이동).
+type Field = Exclude<keyof BusinessFormData, 'onnuri_merchant'>
+
+/**
+ * 🧾 사업자 정보 — 2026-12-23 (대표 *"최대한 심플하고 쉽게. 그렇다고 부연설명을 넣어달라는거 아니야. UX UI 상으로"*).
+ *   상자·안내사항·칸 아래 설명을 걷고 **꼭 채우는 칸만** 보인다. 가끔 쓰는 넷(업태·업종·통신판매업신고번호·온누리)은 접는다.
+ *   주소는 칸 하나다 — 누르면 주소 검색이 뜨고, 우편번호는 고른 주소 앞에 붙어 보인다(값은 그대로 따로 저장된다).
+ *   버튼 이름은 '저장' 하나(종전: 안내는 [저장], 버튼은 '정보 수정하기' 라 어디를 눌러야 할지 몰랐다).
+ * 🔴 접힌 칸에 `required` 를 넣지 말 것 — 비어 있으면 브라우저가 저장을 말없이 막는다.
+ */
+const INPUT = 'w-full min-h-[48px] rounded-xl border border-gray-300 bg-white px-4 text-[15px] text-gray-900 focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/20 disabled:bg-gray-100 disabled:cursor-not-allowed'
+const LABEL = 'mb-2 block text-[13px] font-medium text-gray-700'
+
 export default function BusinessInfoForm({
-  businessInfo,
-  formData,
-  editMode,
-  submitting,
-  onSubmit,
-  onChange,
-  onAddressSearch,
-  onEnterEditMode,
-  onCancelEdit,
-  onToggleOnnuri,
+  businessInfo, formData, editMode, submitting, onSubmit, onChange, onAddressSearch, onEnterEditMode, onCancelEdit, onToggleOnnuri,
 }: {
   businessInfo: BusinessInfo | null
   formData: BusinessFormData
@@ -28,274 +30,71 @@ export default function BusinessInfoForm({
   onToggleOnnuri: (v: boolean) => void
 }) {
   const { t } = useTranslation()
+  const locked = !!businessInfo?.is_verified && !editMode
+
+  const field = (name: Field, label: string, placeholder: string, extra: React.InputHTMLAttributes<HTMLInputElement> = {}) => (
+    <label className="block">
+      <span className={LABEL}>{label}</span>
+      <input type="text" name={name} value={formData[name]} onChange={onChange} placeholder={placeholder} disabled={locked} className={INPUT} {...extra} />
+    </label>
+  )
 
   return (
-    <form onSubmit={onSubmit} className="space-y-6 rounded-[var(--dash-radius,16px)] border border-gray-200 bg-white p-6">
-      <div>
-        <label className="block text-sm font-medium text-gray-700 mb-2">
-          {t('seller.businessNumber')} <span className="text-tone-bad">*</span>
-        </label>
-        <input
-          type="text"
-          name="business_number"
-          value={formData.business_number}
-          onChange={onChange}
-          placeholder="000-00-00000"
-          maxLength={12}
-          required
-          disabled={businessInfo?.is_verified && !editMode}
-          className="w-full px-4 py-2 border border-gray-300 rounded-lg text-gray-900 focus:ring-2 focus:ring-blue-500 focus:border-brand disabled:bg-gray-100 disabled:cursor-not-allowed"
-        />
-        <p className="text-xs text-gray-500 mt-1">{t('seller.businessNumberHint')}</p>
-      </div>
+    <form onSubmit={onSubmit} className="space-y-5">
+      {field('business_number', t('seller.businessNumber'), '000-00-00000', { required: true, maxLength: 12, inputMode: 'numeric' })}
+      {field('business_name', t('seller.businessName'), t('seller.businessNamePlaceholder'), { required: true })}
+      {field('ceo_name', t('seller.representative'), t('seller.representativePlaceholder'), { required: true })}
 
       <div>
-        <label className="block text-sm font-medium text-gray-700 mb-2">
-          {t('seller.businessName')} <span className="text-tone-bad">*</span>
-        </label>
-        <input
-          type="text"
-          name="business_name"
-          value={formData.business_name}
-          onChange={onChange}
-          placeholder={t('seller.businessNamePlaceholder')}
-          required
-          disabled={businessInfo?.is_verified && !editMode}
-          className="w-full px-4 py-2 border border-gray-300 rounded-lg text-gray-900 focus:ring-2 focus:ring-blue-500 focus:border-brand disabled:bg-gray-100 disabled:cursor-not-allowed"
-        />
-      </div>
-
-      <div>
-        <label className="block text-sm font-medium text-gray-700 mb-2">
-          {t('seller.representative')} <span className="text-tone-bad">*</span>
-        </label>
-        <input
-          type="text"
-          name="ceo_name"
-          value={formData.ceo_name}
-          onChange={onChange}
-          placeholder={t('seller.representativePlaceholder')}
-          required
-          disabled={businessInfo?.is_verified && !editMode}
-          className="w-full px-4 py-2 border border-gray-300 rounded-lg text-gray-900 focus:ring-2 focus:ring-blue-500 focus:border-brand disabled:bg-gray-100 disabled:cursor-not-allowed"
-        />
-      </div>
-
-      <div className="grid grid-cols-2 gap-4">
-        <div>
-          <label className="block text-sm font-medium text-gray-700 mb-2">
-            {t('seller.businessType')}
-          </label>
-          <input
-            type="text"
-            name="business_type"
-            value={formData.business_type}
-            onChange={onChange}
-            placeholder={t('seller.businessTypePlaceholder')}
-            disabled={businessInfo?.is_verified && !editMode}
-            className="w-full px-4 py-2 border border-gray-300 rounded-lg text-gray-900 focus:ring-2 focus:ring-blue-500 focus:border-brand disabled:bg-gray-100 disabled:cursor-not-allowed"
-          />
-        </div>
-        <div>
-          <label className="block text-sm font-medium text-gray-700 mb-2">
-            {t('seller.businessCategory')}
-          </label>
-          <input
-            type="text"
-            name="business_category"
-            value={formData.business_category}
-            onChange={onChange}
-            placeholder={t('seller.businessCategoryPlaceholder')}
-            disabled={businessInfo?.is_verified && !editMode}
-            className="w-full px-4 py-2 border border-gray-300 rounded-lg text-gray-900 focus:ring-2 focus:ring-blue-500 focus:border-brand disabled:bg-gray-100 disabled:cursor-not-allowed"
-          />
-        </div>
-      </div>
-
-      {/* 🖼️ 2026-07-01 (대표 — 유어샵 판매자 정보): 통신판매업신고번호 — 전자상거래법 표시 항목.
-          유어샵(/u/·/profile) 판매자 정보 카드에 공개 표시됨. */}
-      <div>
-        <label className="block text-sm font-medium text-gray-700 mb-2">
-          {t('seller.mailOrderNumber', { defaultValue: '통신판매업신고번호' })}
-        </label>
-        <input
-          type="text"
-          name="mail_order_number"
-          value={formData.mail_order_number}
-          onChange={onChange}
-          placeholder={t('seller.mailOrderNumberPlaceholder', { defaultValue: '예: 2026-서울강남-01234' })}
-          disabled={businessInfo?.is_verified && !editMode}
-          className="w-full px-4 py-2 border border-gray-300 rounded-lg text-gray-900 focus:ring-2 focus:ring-blue-500 focus:border-brand disabled:bg-gray-100 disabled:cursor-not-allowed"
-        />
-        <p className="text-xs text-gray-500 mt-1">{t('seller.mailOrderNumberHint', { defaultValue: '유어샵 판매자 정보에 공개 표시됩니다 (전자상거래법 표시 항목)' })}</p>
-      </div>
-
-      {/* 🏪 2026-07-05: 온누리상품권 가맹 여부 — 동네딜 카드/상세·상권관에 뱃지로 공개 표시. */}
-      <div className="flex items-start gap-3 rounded-lg border border-gray-200 bg-gray-50 p-3">
-        <input
-          type="checkbox"
-          id="onnuri_merchant"
-          checked={!!formData.onnuri_merchant}
-          onChange={(e) => onToggleOnnuri(e.target.checked)}
-          disabled={businessInfo?.is_verified && !editMode}
-          className="mt-0.5 w-4 h-4 accent-blue-600 disabled:cursor-not-allowed"
-        />
-        <label htmlFor="onnuri_merchant" className="cursor-pointer">
-          <span className="block text-sm font-medium text-gray-700">
-            {t('seller.onnuriMerchant', { defaultValue: '온누리상품권 가맹점입니다' })}
+        <span className={LABEL}>{t('seller.businessAddress')}</span>
+        <button type="button" onClick={onAddressSearch} disabled={locked} data-testid="biz-address"
+          className={`${INPUT} flex items-center gap-2 py-2 text-left`}>
+          <span className={`min-w-0 flex-1 ${formData.address ? '' : 'text-gray-400'}`}>
+            {formData.address ? `${formData.postal_code ? `(${formData.postal_code}) ` : ''}${formData.address}` : t('seller.addressSearch')}
           </span>
-          <span className="block text-xs text-gray-500 mt-0.5">
-            {t('seller.onnuriMerchantHint', { defaultValue: '체크하면 내 매장의 동네딜 카드와 상세에 "온누리 사용 가능" 뱃지가 표시됩니다' })}
-          </span>
-        </label>
+          {!locked && formData.address && <span className="shrink-0 text-[13px] font-medium text-brand-text">{t('common.change', { defaultValue: '바꾸기' })}</span>}
+        </button>
+        {formData.address && (
+          <input type="text" name="address_detail" value={formData.address_detail} onChange={onChange} disabled={locked}
+            placeholder={t('seller.detailAddress')} aria-label={t('seller.detailAddress')} className={`${INPUT} mt-2`} />
+        )}
       </div>
 
-      <div>
-        <label className="block text-sm font-medium text-gray-700 mb-2">
-          {t('seller.businessAddress')} <span className="text-tone-bad">*</span>
-        </label>
-        <div className="space-y-2">
-          <div className="flex gap-2">
-            <input
-              type="text"
-              name="postal_code"
-              value={formData.postal_code}
-              onChange={onChange}
-              placeholder={t('seller.postalCode')}
-              required
-              readOnly
-              disabled={businessInfo?.is_verified && !editMode}
-              className="min-w-0 flex-1 px-4 py-2 border border-gray-300 rounded-lg text-gray-900 focus:ring-2 focus:ring-blue-500 focus:border-brand disabled:bg-gray-100 disabled:cursor-not-allowed"
-            />
-            {(!businessInfo?.is_verified || editMode) && (
-              <button
-                type="button"
-                onClick={onAddressSearch}
-                className="ur-btn ur-btn-md ur-btn-primary shrink-0 whitespace-nowrap"
-              >
-                <Search className="w-4 h-4" />
-                {t('seller.addressSearch')}
-              </button>
-            )}
+      {field('phone', t('seller.phoneNumber'), '02-1234-5678', { required: true, type: 'tel', maxLength: 13 })}
+      {field('email', t('seller.emailLabel'), 'business@example.com', { required: true, type: 'email' })}
+
+      <Fold title={t('seller.bizMore', { defaultValue: '더 입력하기' })} className="border-y border-rule" testId="biz-more">
+        <div className="space-y-5 pt-1">
+          <div className="grid grid-cols-2 gap-3">
+            {field('business_type', t('seller.businessType'), t('seller.businessTypePlaceholder'))}
+            {field('business_category', t('seller.businessCategory'), t('seller.businessCategoryPlaceholder'))}
           </div>
-          <input
-            type="text"
-            name="address"
-            value={formData.address}
-            onChange={onChange}
-            placeholder={t('seller.baseAddress')}
-            required
-            readOnly
-            disabled={businessInfo?.is_verified && !editMode}
-            className="w-full px-4 py-2 border border-gray-300 rounded-lg text-gray-900 focus:ring-2 focus:ring-blue-500 focus:border-brand disabled:bg-gray-100 disabled:cursor-not-allowed"
-          />
-          <input
-            type="text"
-            name="address_detail"
-            value={formData.address_detail}
-            onChange={onChange}
-            placeholder={t('seller.detailAddress')}
-            disabled={businessInfo?.is_verified && !editMode}
-            className="w-full px-4 py-2 border border-gray-300 rounded-lg text-gray-900 focus:ring-2 focus:ring-blue-500 focus:border-brand disabled:bg-gray-100 disabled:cursor-not-allowed"
-          />
-        </div>
-      </div>
-
-      <div className="grid grid-cols-2 gap-4">
-        <div>
-          <label className="block text-sm font-medium text-gray-700 mb-2">
-            {t('seller.phoneNumber')} <span className="text-tone-bad">*</span>
+          {/* 전자상거래법 표시 항목 — 유어샵(/u/·/profile) 판매자 정보에 공개된다(2026-07-01). */}
+          {field('mail_order_number', t('seller.mailOrderNumber', { defaultValue: '통신판매업신고번호' }), t('seller.mailOrderNumberPlaceholder', { defaultValue: '예: 2026-서울강남-01234' }))}
+          {/* 🏪 2026-07-05: 온누리상품권 가맹 여부 — 동네딜 카드/상세·상권관에 뱃지로 공개 표시. */}
+          <label className="flex min-h-[44px] cursor-pointer items-center gap-3 text-[15px] text-gray-900">
+            <input type="checkbox" id="onnuri_merchant" checked={!!formData.onnuri_merchant} disabled={locked}
+              onChange={(e) => onToggleOnnuri(e.target.checked)} className="h-5 w-5 accent-blue-600 disabled:cursor-not-allowed" />
+            {t('seller.onnuriMerchant', { defaultValue: '온누리상품권 가맹점입니다' })}
           </label>
-          <input
-            type="tel"
-            name="phone"
-            value={formData.phone}
-            onChange={onChange}
-            placeholder="02-1234-5678"
-            maxLength={13}
-            required
-            disabled={businessInfo?.is_verified && !editMode}
-            className="w-full px-4 py-2 border border-gray-300 rounded-lg text-gray-900 focus:ring-2 focus:ring-blue-500 focus:border-brand disabled:bg-gray-100 disabled:cursor-not-allowed"
-          />
-          <p className="text-xs text-gray-500 mt-1">{t('seller.phoneNumberHint')}</p>
         </div>
-        <div>
-          <label className="block text-sm font-medium text-gray-700 mb-2">
-            {t('seller.emailLabel')} <span className="text-tone-bad">*</span>
-          </label>
-          <input
-            type="email"
-            name="email"
-            value={formData.email}
-            onChange={onChange}
-            placeholder="business@example.com"
-            required
-            disabled={businessInfo?.is_verified && !editMode}
-            className="w-full px-4 py-2 border border-gray-300 rounded-lg text-gray-900 focus:ring-2 focus:ring-blue-500 focus:border-brand disabled:bg-gray-100 disabled:cursor-not-allowed"
-          />
-        </div>
-      </div>
+      </Fold>
 
-      {(!businessInfo?.is_verified || editMode) ? (
-        <div className="pt-4 space-y-3">
-          <Button
-            type="submit"
-            disabled={submitting}
-            className="w-full py-3 bg-gray-900 hover:bg-brand-tint text-brand-text font-medium rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
-          >
-            {submitting ? (
-              <span className="flex items-center justify-center gap-2">
-                <Loader2 className="w-5 h-5 animate-spin" />
-                {t('seller.savingInfo')}
-              </span>
-            ) : editMode ? (
-              t('seller.requestEdit')
-            ) : businessInfo ? (
-              t('seller.editInfo')
-            ) : (
-              t('seller.registerBusinessInfo')
-            )}
-          </Button>
-          {editMode && (
-            <Button
-              type="button"
-              onClick={onCancelEdit}
-              className="w-full py-3 bg-gray-100 hover:bg-gray-200 text-gray-700 font-medium rounded-lg transition-colors"
-            >
-              {t('common.cancel')}
-            </Button>
-          )}
-        </div>
+      {locked ? (
+        <button type="button" onClick={onEnterEditMode} className="ur-btn ur-btn-lg w-full bg-gray-100 text-gray-900">
+          {t('seller.requestInfoEdit')}
+        </button>
       ) : (
-        <div className="pt-4">
-          <Button
-            type="button"
-            onClick={onEnterEditMode}
-            className="w-full py-3 bg-amber-500 hover:bg-amber-600 text-white font-medium rounded-lg transition-colors"
-          >
-            {t('seller.requestInfoEdit')}
-          </Button>
-          <p className="text-xs text-gray-500 mt-2 text-center">
-            {t('seller.requestInfoEditNote')}
-          </p>
+        <div className="flex gap-2">
+          {editMode && (
+            <button type="button" onClick={onCancelEdit} className="ur-btn ur-btn-lg flex-1 bg-gray-100 text-gray-900">{t('common.cancel')}</button>
+          )}
+          <button type="submit" disabled={submitting} className="ur-btn ur-btn-lg ur-btn-primary flex-[2]">
+            {submitting && <Loader2 className="h-5 w-5 animate-spin" aria-hidden="true" />}
+            {submitting ? t('seller.savingInfo') : editMode ? t('seller.requestEdit') : t('common.save')}
+          </button>
         </div>
       )}
-
-      {/* Help Text */}
-      <div className="pt-4 border-t">
-        <div className="flex items-start gap-2 text-sm text-gray-600">
-          <FileText className="w-4 h-4 mt-0.5 flex-shrink-0" />
-          <div>
-            <p className="font-medium mb-1">{t('seller.infoNotice')}</p>
-            <ul className="list-disc list-inside space-y-1 text-xs">
-              <li>{t('seller.infoNotice1')}</li>
-              <li>{t('seller.infoNotice2')}</li>
-              <li>{t('seller.infoNotice3')}</li>
-              <li>{t('seller.infoNotice4')}</li>
-            </ul>
-          </div>
-        </div>
-      </div>
     </form>
   )
 }

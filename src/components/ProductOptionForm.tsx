@@ -1,5 +1,4 @@
 import { useState, lazy, Suspense } from 'react'
-import { AlertIcon } from '@/components/icons/urdeal-icons'
 import { useTranslation } from '@/lib/i18n-lite'
 import { Plus, X } from 'lucide-react'
 import { Button } from '@/components/ui/button'
@@ -61,17 +60,6 @@ export default function ProductOptionForm({
 
   return (
     <div className="space-y-3">
-      <div className="flex items-start justify-between">
-        <div>
-          <h3 className="text-[15px] font-bold text-gray-900">
-            {t('productOption.title', { defaultValue: '상품 옵션 관리' })}
-          </h3>
-          <p className="text-[12px] text-gray-500 mt-1">
-            {t('productOption.subtitle', { defaultValue: '색상, 사이즈 등 다양한 옵션을 추가하세요' })}
-          </p>
-        </div>
-      </div>
-
       <Suspense fallback={null}><OptionMatrixBuilder options={options} onChange={onChange} disabled={disabled} /></Suspense>
 
       {options.length > 0 && (
@@ -172,9 +160,6 @@ export default function ProductOptionForm({
                 className="w-full px-3 py-2 text-[15px] border border-gray-300 rounded-lg text-gray-900 focus:ring-2 focus:ring-gray-900 focus:border-transparent disabled:bg-gray-100"
                 placeholder={t('productOption.typeGroupPlaceholder', { defaultValue: '예: 색상, 사이즈' })}
               />
-              <p className="text-[12px] text-gray-500 mt-1">
-                {t('productOption.typeGroupHint', { defaultValue: '같은 타입끼리 그룹화됩니다' })}
-              </p>
             </div>
             <div>
               <label className="block text-[12px] font-medium text-gray-700 mb-2">
@@ -204,9 +189,6 @@ export default function ProductOptionForm({
                 className="w-full px-3 py-2 text-[15px] border border-gray-300 rounded-lg text-gray-900 focus:ring-2 focus:ring-gray-900 focus:border-transparent disabled:bg-gray-100"
                 placeholder="0"
               />
-              <p className="text-[12px] text-gray-500 mt-1">
-                {t('productOption.priceDiscountHint', { defaultValue: '음수 입력 시 할인 적용' })}
-              </p>
             </div>
             <div>
               <label className="block text-[12px] font-medium text-gray-700 mb-2">
@@ -234,19 +216,6 @@ export default function ProductOptionForm({
             <Plus className="h-4 w-4 mr-2" strokeWidth={1.5} />
             {t('productOption.addBtn', { defaultValue: '옵션 추가' })}
           </Button>
-        </div>
-      </div>
-
-      <div className="flex items-start gap-2 p-3 bg-blue-50 border border-blue-200 rounded-lg">
-        <AlertIcon className="h-4 w-4 text-blue-600 mt-1 flex-shrink-0" />
-        <div className="text-[12px] text-blue-900">
-          <p className="font-medium">{t('productOption.tipTitle', { defaultValue: '옵션 설정 팁' })}</p>
-          <ul className="mt-1 space-y-1 list-disc list-inside">
-            <li>{t('productOption.tip1', { defaultValue: '같은 타입(예: "색상")끼리 자동 그룹화됩니다' })}</li>
-            <li>{t('productOption.tip2', { defaultValue: '가격 조정: 프리미엄 옵션에 추가 금액 설정' })}</li>
-            <li>{t('productOption.tip3', { defaultValue: '재고: 옵션별 독립적인 재고 관리 가능' })}</li>
-            <li>{t('productOption.tip4', { defaultValue: '옵션이 없으면 기본 상품 재고가 사용됩니다' })}</li>
-          </ul>
         </div>
       </div>
     </div>
