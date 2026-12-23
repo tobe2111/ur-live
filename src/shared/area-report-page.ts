@@ -27,6 +27,8 @@ export const AREA_COPY = {
   recent: '최근 개업',
 } as const
 export const areaTitle = (region: string): string => (region ? `${region} 상권 리포트` : '우리 동네 상권 리포트')
+/** 언제까지 모은 자료인지. 수집이 밀리면 "최근 90일" 만으로는 사실과 다르게 읽힌다(2026-12-23 서울이 두 달 전 자료였다). */
+export const areaAsOf = (d: AreaResp): string => { const y = ymdDots(d.recent?.[0]?.apv_perm_ymd ?? null); return y ? `${y}까지 모은 자료예요.` : '' }
 export const AREA_KIND_LABEL: Record<string, string> = { 일반음식점: '식당', 휴게음식점: '카페·간식', 미용업: '미용' }
 
 export const AREA_CLS = {
@@ -43,6 +45,7 @@ export const AREA_CLS = {
   pick: 'mt-8 text-[15px] text-gray-500 dark:text-gray-400',
   total: 'mt-8 text-[20px] font-bold text-ink',
   totalNum: 'text-brand-text tabular-nums',
+  asOf: 'mt-1 text-[13px] text-gray-500 dark:text-gray-400',
   dl: 'mt-3 divide-y divide-rule',
   row: 'flex items-center justify-between py-3 text-[15px]',
   dt: 'text-ink',

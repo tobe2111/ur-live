@@ -4,7 +4,7 @@
  *   그리는 것: 제목 · 소개 · 지역 칩 · 새로 연 곳 수 · 업종별 수 · 최근 개업. 모양과 문구는 `shared/area-report-page.ts` 한 벌이고,
  *   같은 응답(`__SSR_INITIAL_AREA__`)으로 앱도 첫 렌더한다. 시드가 없으면(마감 초과) 제목·소개와 칩 자리만 그린다.
  */
-import { AREA_CLS as C, AREA_COPY as T, AREA_KIND_LABEL, areaNum, areaOf, areaRecentMeta, areaTitle, parseArea } from '../../shared/area-report-page'
+import { AREA_CLS as C, AREA_COPY as T, AREA_KIND_LABEL, areaAsOf, areaNum, areaOf, areaRecentMeta, areaTitle, parseArea } from '../../shared/area-report-page'
 import { pcTopNavBlockHtml } from './pc-topnav-first-screen'
 
 const esc = (s: string) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
@@ -19,7 +19,7 @@ export function buildAreaReportFirstScreen(pathname: string, seedJson: string | 
   let main = ''
   if (d && !region) main = `<p class="${C.pick}">${T.pick}</p>`
   else if (d?.byCategory?.length) {
-    main = `<p class="${C.total}">${T.total}<span class="${C.totalNum}">${areaNum(d.totals?.opened_90d)}곳</span></p><dl class="${C.dl}">` +
+    main = `<p class="${C.total}">${T.total}<span class="${C.totalNum}">${areaNum(d.totals?.opened_90d)}곳</span></p>${areaAsOf(d) ? `<p class="${C.asOf}">${areaAsOf(d)}</p>` : ''}<dl class="${C.dl}">` +
       d.byCategory.map((r) => `<div class="${C.row}"><dt class="${C.dt}">${esc(AREA_KIND_LABEL[r.k] ?? r.k)}</dt><dd class="${C.dd}">${areaNum(r.opened_90d)}곳</dd></div>`).join('') + `</dl>`
     if (d.recent?.length) main += `<div class="${C.recentBox}"><h2 class="${C.recentH2}">${T.recent}</h2><ul class="${C.recentUl}">` +
       d.recent.map((r) => `<li class="${C.recentLi}"><span class="${C.recentName}">${esc(r.biz_name)}</span><span class="${C.recentMeta}">${esc(areaRecentMeta(r))}</span></li>`).join('') + `</ul></div>`

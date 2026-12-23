@@ -3,6 +3,7 @@
  *   진짜 수집 함수를 메모리 SQLite 와 가짜 정부 서버에 돌린다.
  * 못 보는 것: 진짜 서버가 이 조건을 받아들이는지(이 환경에서 막혀 있다). 그래서 수집기가 받은 날짜를 매번 대조한다.
  */
+import { openingsCollectState } from '@/features/marketing/api/area-report-public.routes'
 import { describe, it, expect, vi, afterEach } from 'vitest'
 import { createRequire } from 'node:module'
 import { dueDays, kstYmd, openingsUrl, pickDateStyle, runOpeningsCollect, type OpeningsState, type OpeningsStats } from '@/features/marketing/api/openings-collect'
@@ -94,4 +95,15 @@ describe('허가일로 묻기', () => {
     expect(last!.diag.error).toMatch(/^STALE: 가장 최근 개업이 20261222/)
   })
   it('매시간 도는 등록부에 있다', () => { expect(lookupAlarmLane('collect-openings')).toMatchObject({ runsPerHour: 1 }) })
+})
+
+describe('밖에서 보이는 수집 상태', () => {
+  const st = (error?: string) => openingsCollectState(JSON.stringify({ last_run: '2026-12-23 04:00:21', diag: { error } })).state
+  it('정해진 낱말만 나가고 원문은 안 나간다', () => {
+    expect(openingsCollectState(null)).toEqual({ state: 'not_run', at: null })
+    expect(openingsCollectState('깨진 글')).toEqual({ state: 'error', at: null })
+    expect([st(), st('NOT_CONFIGURED: 열쇠 없음'), st('STALE: 가장 최근 개업이 20261023'), st('뜻밖의 비밀 글')]).toEqual(['ok', 'not_configured', 'stale', 'error'])
+    expect(st('API: HTTP 503 <secret>')).toBe('api_503')
+    expect(st('FILTER_IGNORED: 허가일 조건이 안 먹는다 (plain: 0건 / dash: HTTP 401)')).toBe('filter_ignored_empty_401')
+  })
 })
