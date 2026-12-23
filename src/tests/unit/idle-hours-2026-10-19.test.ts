@@ -112,20 +112,12 @@ describe('② 서버 배선', () => {
 })
 
 describe('③ 화면 배선', () => {
-  it('판매가 있는 셀러의 매출 요약에만 뜬다', () => {
-    const page = read('src/pages/SellerAnalyticsPage.tsx')
-    expect(page).toMatch(/tab === 'revenue' && everSold && <IdleHoursCard \/>/)
+  const part = read('src/pages/user-profile/my-sales/SalesParts.tsx')
+  it('매출 화면에 있고, 표본 부족이면 아무 말도 하지 않는다', () => {
+    expect(read('src/pages/user-profile/my-sales/SalesReport.tsx')).toMatch(/<QuietHours onNew=\{onNew\} \/>/)
+    expect(part).toMatch(/if \(!data\?\.enough \|\| !data\.quietest\) return null/)
   })
-  it('표본 부족이면 판정 대신 남은 건수를 말한다', () => {
-    const card = read('src/pages/seller-analytics/IdleHoursCard.tsx')
-    expect(card).toMatch(/!data\.enough/)
-    expect(card).toMatch(/seller\.idleHours\.notEnough/)
-  })
-  it('6개 언어에 문구가 있다', () => {
-    for (const l of ['ko', 'en', 'ja', 'zh', 'es', 'fr']) {
-      const j = JSON.parse(read(`public/locales/${l}/translation.json`))
-      expect(j.seller?.idleHours?.quietHeadline, l).toBeTruthy()
-      expect(j.seller?.idleHours?.notEnough, l).toBeTruthy()
-    }
+  it('시간 말은 SSOT 함수로 한다', () => {
+    expect(part).toMatch(/\{blockLabel\(data\.quietest\)\}/)
   })
 })

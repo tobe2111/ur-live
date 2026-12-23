@@ -24,6 +24,7 @@
 
 import { currentSharePctSql, shareSumSql } from './agency-share'
 import type { StoreScopeSql } from './agency-schema'
+import { monthRange } from '../../../shared/sales-month'
 
 export type SalesPeriod = 'month' | '30d' | 'all'
 
@@ -86,10 +87,13 @@ export interface ReferralRow extends SalesMetrics {
 type LinkRow = { agency_id: number; status: string; name: string; share_pct: number | null }
 
 /** 사장님 화면 — 이 매장의 '누가 팔았나'. */
-export async function storeChannelPerformance(DB: D1Database, sellerId: number, period: SalesPeriod) {
-  const since = periodSince(period)
-  const sinceSql = since ? 'AND o.created_at >= ?' : ''
-  const sinceArgs = since ? [since] : []
+/** @param month 'YYYY-MM' 이면 그 달만(한국 달력 — 매출 화면이 지난 달도 본다). 없으면 `period`. */
+export async function storeChannelPerformance(DB: D1Database, sellerId: number, period: SalesPeriod, month: string | null = null) {
+  const range = month ? monthRange(month) : null
+  const since = range ? range.from : periodSince(period)
+  const until = range ? range.to : null
+  const sinceSql = `${since ? 'AND o.created_at >= ?' : ''}${until ? ' AND o.created_at < ?' : ''}`
+  const sinceArgs = [since, until].filter((x): x is string => x != null)
 
   const byAgency = await DB.prepare(
     `SELECT pr.agency_id AS agency_id, ${METRICS}, ${shareSumSql('pr')}
@@ -145,13 +149,13 @@ export async function storeChannelPerformance(DB: D1Database, sellerId: number, 
     })
   }
 
-  return { period, since, rows, referrals: await storeReferralPerformance(DB, sellerId, since) }
+  return { period, since, rows, referrals: await storeReferralPerformance(DB, sellerId, since, until) }
 }
 
-async function storeReferralPerformance(DB: D1Database, sellerId: number, since: string | null): Promise<ReferralRow[]> {
-  const sinceO = since ? 'AND o.created_at >= ?' : ''
-  const sinceA = since ? 'AND a.created_at >= ?' : ''
-  const args = since ? [since] : []
+async function storeReferralPerformance(DB: D1Database, sellerId: number, since: string | null, until: string | null = null): Promise<ReferralRow[]> {
+  const sinceO = `${since ? 'AND o.created_at >= ?' : ''}${until ? ' AND o.created_at < ?' : ''}`
+  const sinceA = `${since ? 'AND a.created_at >= ?' : ''}${until ? ' AND a.created_at < ?' : ''}`
+  const args = [since, until].filter((x): x is string => x != null)
   const viaLink = await DB.prepare(
     `SELECT us.curator_user_id AS uid, ${METRICS}
        ${VOUCHER_BASE}

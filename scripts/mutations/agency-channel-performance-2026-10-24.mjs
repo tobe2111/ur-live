@@ -14,7 +14,7 @@ const SALES = 'src/features/agency-console/api/agency-store-sales.ts'
 const NOTIF = 'src/features/agency-console/api/agency-store-notifications.ts'
 const LINK = 'src/features/seller/api/seller-agency-link.routes.ts'
 const SCOPE = 'src/worker/utils/agency-product-scope.ts'
-const CARD = 'src/pages/seller-analytics/StoreChannelPerformance.tsx'
+const CARD = 'src/pages/user-profile/my-sales/SalesParts.tsx'
 
 export default [
   {
@@ -92,8 +92,8 @@ export default [
   {
     name: '[누가팔았나] 사장님이 아닐 때(403) 카드를 0건으로 그린다',
     file: CARD,
-    find: '  if (isError && !data) {\n    return null',
-    replace: '  if (false) {\n    return null',
+    find: '  if (isError || !data) return null\n  const agencies',
+    replace: '  if (!data) return <p>0</p>\n  const agencies',
     test: TEST,
     why: '운영자에게 지어낸 0 이 보인다.',
   },

@@ -7,7 +7,7 @@
  *  ② 마이용 시트 안의 깊은 화면(고치기·더 보기)은 `openRawPage` 로 — `openPage` 로 열면 자기 자신으로 되돌아와 **영영 못 연다**.
  *  ③ 데이터·서버 호출은 셀러 화면과 **한 벌**(같은 캐시 키 · 같은 동작 훅) — 두 벌이면 한쪽만 고쳐진다.
  *  ④ 주문은 단계 SSOT 로 묶고, 처리 대기 주문엔 [주문 확인]이 선다(이용권 주문엔 없다).
- *  ⑤ 아직 판매가 없으면 0원 + 등록 버튼 + '판매가 생기면 보이는 것'(빈 흰 면 금지).
+ *  (⑤ 매출 시트의 판매 없음은 `sales-one-screen-2026-12-23.test.tsx` 가 본다.)
  * ⚠️ 못 보는 것: 실기기 모양 · 셀러 화면 안의 폼(고치기) 자체.
  */
 import { describe, it, expect, vi } from 'vitest'
@@ -83,18 +83,5 @@ describe('④ 주문 시트', () => {
     expect(screen.getByText('등심돈까스')).toBeTruthy()
     expect(screen.getByText('사용 완료')).toBeTruthy()
     expect(screen.getAllByRole('button', { name: '주문 확인' }).length).toBe(1)
-  })
-})
-
-describe('⑤ 판매 없음', () => {
-  it('0원 + 등록 + 미리 보기', async () => {
-    vi.doMock('@/hooks/queries/useApiQuery', () => ({ useApiQuery: () => ({ data: { conversion_rate: 0, repeat_purchase_rate: 0, repeat_buyers: 0, total_buyers: 0 }, isLoading: false }) }))
-    vi.resetModules()
-    const { default: MyAnalyticsSheet } = await import('@/pages/user-profile/my-sales/MyAnalyticsSheet')
-    withQuery(<MyAnalyticsSheet onClose={() => {}} onOpenPage={() => {}} onNew={() => {}} />)
-    expect(screen.getByTestId('my-analytics-empty').textContent).toContain('0원')
-    expect(screen.getByRole('button', { name: '이용권 등록하기' })).toBeTruthy()
-    expect(screen.getByText('판매가 생기면 보이는 것')).toBeTruthy()
-    vi.doUnmock('@/hooks/queries/useApiQuery')
   })
 })

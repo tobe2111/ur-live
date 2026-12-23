@@ -2,10 +2,10 @@
 const TEST = 'src/tests/unit/svg-charts-2026-10-11.test.ts'
 export default [
   {
-    name: '[SVG차트] 셀러 차트가 다시 recharts 를 불러온다',
-    file: 'src/components/charts/SellerAnalyticsChart.tsx',
-    find: "import { SvgLineChart } from './svg-charts'\n",
-    replace: "import { SvgLineChart } from './svg-charts'\nimport { LineChart } from 'recharts'\nvoid LineChart\n",
+    name: '[SVG차트] 어드민 차트가 다시 recharts 를 불러온다',
+    file: 'src/components/charts/AdminRevenueCharts.tsx',
+    find: "import { SvgBarChart, SvgLineChart, SvgPieChart } from './svg-charts'\n",
+    replace: "import { SvgBarChart, SvgLineChart, SvgPieChart } from './svg-charts'\nimport { LineChart } from 'recharts'\nvoid LineChart\n",
     test: TEST,
     why: 'charts 청크 388 KB 가 조용히 돌아온다.',
   },

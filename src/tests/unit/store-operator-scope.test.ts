@@ -133,7 +133,7 @@ describe('운영 매장 요약 — 중개사가 청구 근거를 보는 화면 (
   const OPS = codeOnly(readFileSync('src/features/seller/api/seller-operators.routes.ts', 'utf-8'))
   // ⚠️ 주석을 벗겨야 한다 — 이 파일의 설명이 스스로 '"내가 만든 매출"이라고 쓰면 거짓말'
   //    이라고 적고 있어서, 원문으로 보면 그 경고 문장에 검사가 걸린다(첫 판에 실제로 빨간불).
-  const PAGE = codeOnly(readFileSync('src/pages/SellerOperatingSummaryPage.tsx', 'utf-8'))
+  const PAGE = codeOnly(readFileSync('src/pages/user-profile/my-sales/StoresSales.tsx', 'utf-8'))
 
   it('엔드포인트가 존재하고 운영 가능 매장으로만 좁힌다', () => {
     const i = OPS.indexOf("app.get('/operating-summary'")
@@ -146,14 +146,14 @@ describe('운영 매장 요약 — 중개사가 청구 근거를 보는 화면 (
 
   it('🔴 확정된 주문만 센다 (PENDING 을 매출로 세면 청구 근거가 부풀려진다)', () => {
     const i = OPS.indexOf("app.get('/operating-summary'")
-    const body = OPS.slice(i, i + 3000)
+    const body = OPS.slice(i, i + 4000)
     expect(body).toMatch(/status IN \('PAID','DONE'/)
     expect(body).not.toMatch(/'PENDING'/)
   })
 
   it('위임 매장은 운영 시작 이후 구간을 함께 준다', () => {
     const i = OPS.indexOf("app.get('/operating-summary'")
-    const body = OPS.slice(i, i + 3000)
+    const body = OPS.slice(i, i + 4000)
     expect(body).toMatch(/granted_at/)
     expect(body).toMatch(/revenue_since_grant/)
   })

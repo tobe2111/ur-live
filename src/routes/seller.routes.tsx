@@ -74,7 +74,6 @@ const SellerStoresPage = lazy(() => import('@/pages/SellerStoresPage'))
 // 🏪 2026-09-16 (대표 — "업체 정보 입력하는 페이지는 하나로 통일"): 모달·유어샵 설정·프로필이 한 장으로.
 const SellerStoreInfoPage = lazy(() => import('@/pages/SellerStoreInfoPage'))
 // 🏪 2026-09-04 (대표 확정 '운영 매장 요약 대시보드'): 중개사가 매장에 청구할 근거를 보는 화면.
-const SellerOperatingSummaryPage = lazy(() => import('@/pages/SellerOperatingSummaryPage'))
 const SellerInfluencersPage = lazy(() => import('@/pages/SellerInfluencersPage'))
 const SellerInstagramDmPage = lazy(() => import('@/pages/SellerInstagramDmPage'))
 const SellerAnalyticsPage = lazy(() => import('@/pages/SellerAnalyticsPage'))
@@ -253,11 +252,7 @@ export function SellerRoutes() {
           <ErrorBoundary><SellerStoreInfoPage /></ErrorBoundary>
         </ProtectedRoute>
       } />
-      <Route path="/seller/operating" element={
-        <ProtectedRoute requireSeller>
-          <SellerOperatingSummaryPage />
-        </ProtectedRoute>
-      } />
+      <Route path="/seller/operating" element={<Navigate to="/seller/analytics" replace />} />{/* 📅 2026-12-23 매출 한 화면으로 합침 */}
       <Route path="/seller/influencers" element={
         <ProtectedRoute requireSeller>
           <SellerInfluencersPage />

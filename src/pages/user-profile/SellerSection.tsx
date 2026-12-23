@@ -399,7 +399,7 @@ export default function SellerSection({ state }: { state: MyStoresState }) {
         <button
           type="button"
           disabled={entering}
-          onClick={() => openPage('/seller/analytics', '매출 분석')}
+          onClick={() => openPage('/seller/analytics', '매출')}
           className={`${ROW_SHELL_CLS} active:opacity-70 disabled:opacity-50`}
         >
           <span className="shrink-0 text-gray-500 dark:text-gray-400"><ChartIcon className="w-[18px] h-[18px]" aria-hidden="true" /></span>

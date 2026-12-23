@@ -43,7 +43,7 @@ export const ALL_TOOLS_WORDS: Record<string, string> = {
   '/seller/group-buy': '할인 쿠폰 가격 상품 메뉴 재고 수정 품절',
   '/seller/meal-voucher/new': '상품 메뉴 추가 올리기 할인',
   '/seller/settlements': '계좌 통장 입금 돈 수수료',
-  '/seller/analytics': '통계 판매 돈',
+  '/seller/analytics': '매출 분석 운영 요약 통계 판매 돈 손님 달력 매장별',
   '/seller/bookings': '휴무 휴일 날짜 달력 숙소',
   '/seller/scan': 'qr 큐알 바코드 핀 pin 계산',
   '/seller/returns': '취소 반품',

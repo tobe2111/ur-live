@@ -84,7 +84,7 @@ export const SELLER_TAB_GROUPS: SellerTabGroup[] = [
     labelKey: 'seller.revenue', fallback: '정산', icon: Wallet,
     tabs: [
       { path: '/seller/settlements', labelKey: 'seller.revenue', fallback: '정산' },
-      { path: '/seller/analytics', labelKey: 'seller.analytics', fallback: '매출 분석' },
+      { path: '/seller/analytics', labelKey: 'seller.analytics', fallback: '매출' },
       { path: '/seller/promo-spend', labelKey: 'seller.nav.promoSpend', fallback: '소개비 내역' },
     ],
   },
@@ -104,7 +104,6 @@ export const SELLER_TAB_GROUPS: SellerTabGroup[] = [
       { path: '/seller/stores', labelKey: 'seller.nav.stores', fallback: '매장' },
       { path: '/seller/store', labelKey: 'seller.nav.storeInfo', fallback: '업체 정보' },
       { path: '/seller/operators', labelKey: 'seller.nav.operators', fallback: '직원·에이전시' },
-      { path: '/seller/operating', labelKey: 'seller.nav.operatingSummary', fallback: '운영 요약' },
     ],
   },
 ]
