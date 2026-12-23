@@ -231,14 +231,11 @@
     "resetPasswordDesc": "Enter your registered email and\nwe'll send you a password reset link.",
     "pin": {
       "invalidFormat": "PIN must be 4-6 digits",
-      "verified": "PIN verified. Sensitive actions available for 15 minutes",
       "verifyFailed": "PIN verification failed",
       "notSet": "PIN not set. Please set it from your profile first.",
       "mismatch": "PINs do not match",
       "set": "PIN has been set",
       "setFailed": "Failed to set PIN",
-      "kakaoReverified": "Kakao reauthentication completed",
-      "kakaoReverifyFailed": "Kakao reauthentication failed — Kakao link required",
       "kakaoReverifyFailedGeneric": "Kakao reauthentication failed"
     },
     "kakao": {
@@ -2396,7 +2393,7 @@
       "doneTitle": "Voucher registered!",
       "doneDesc": "Send offers to influencers to start referral sales. Commission only occurs when a sale happens.",
       "viewMyProducts": "View my vouchers",
-      "findInfluencers": "Find influencers →",
+      "findInfluencers": "Find people to refer you",
       "previewTitle": "Customer view preview",
       "registerStoreHint": "Register once to auto-fill next time",
       "registerStore": "Register store",
@@ -2536,7 +2533,7 @@
       "returns": "Refund Requests",
       "operators": "Staff & agency access",
       "stores": "Add or close stores",
-      "findInfluencers": "Find Influencers",
+      "findInfluencers": "Find people to refer you",
       "voucherManage": "Manage vouchers",
       "profile": "My info",
       "tier": "Seller tier",
@@ -3005,7 +3002,7 @@
     },
     "influencerDeals": {
       "title": "Referral fee",
-      "openForm": "Find someone",
+      "openForm": "Send an offer",
       "commissionPct": "Preferred commission (%)",
       "endsAt": "Until",
       "message": "Message",
@@ -5166,7 +5163,8 @@
     "newPin": "4–6 digits",
     "saving": "Saving...",
     "save": "Save",
-    "again": "Once more"
+    "again": "Once more",
+    "useKakao": "Verify with Kakao"
   },
   "kakaoLink": {
     "title": "KakaoTalk login",

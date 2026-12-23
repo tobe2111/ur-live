@@ -231,14 +231,11 @@
     "signupSuccess": "注册成功",
     "pin": {
       "invalidFormat": "PIN必须为4-6位数字",
-      "verified": "PIN验证完成。15分钟内可执行敏感操作",
       "verifyFailed": "PIN验证失败",
       "notSet": "尚未设置PIN。请先在个人资料中设置。",
       "mismatch": "PIN不一致",
       "set": "PIN已设置",
       "setFailed": "PIN设置失败",
-      "kakaoReverified": "Kakao重新认证完成",
-      "kakaoReverifyFailed": "Kakao重新认证失败 — 需要Kakao绑定",
       "kakaoReverifyFailedGeneric": "Kakao重新认证失败"
     },
     "kakao": {
@@ -2395,7 +2392,7 @@
       "doneTitle": "使用券已注册！",
       "doneDesc": "向达人发送合作提案即可开始推荐销售。仅在实际售出时产生佣金。",
       "viewMyProducts": "查看我的使用券",
-      "findInfluencers": "寻找达人 →",
+      "findInfluencers": "寻找推荐人",
       "previewTitle": "消费者页面预览",
       "registerStoreHint": "注册后下次自动填写",
       "registerStore": "注册门店",
@@ -2526,7 +2523,7 @@
       "returns": "退款请求",
       "operators": "员工与代理权限",
       "stores": "添加或关闭店铺",
-      "findInfluencers": "寻找达人",
+      "findInfluencers": "寻找推荐人",
       "voucherManage": "使用券管理",
       "profile": "我的信息",
       "tier": "卖家等级",
@@ -3005,7 +3002,7 @@
     },
     "influencerDeals": {
       "title": "推荐费",
-      "openForm": "找人",
+      "openForm": "直接提议",
       "commissionPct": "优待佣金(%)",
       "endsAt": "截止时间",
       "message": "留言",
@@ -5166,7 +5163,8 @@
     "newPin": "4~6 位数字",
     "saving": "保存中...",
     "save": "保存",
-    "again": "再输一次"
+    "again": "再输一次",
+    "useKakao": "用 Kakao 验证"
   },
   "kakaoLink": {
     "title": "Kakao 登录",

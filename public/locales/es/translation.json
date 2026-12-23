@@ -1674,7 +1674,7 @@
       "doneTitle": "¡Cupón registrado!",
       "doneDesc": "Envía propuestas a influencers para iniciar ventas por recomendación. La comisión solo se genera al vender.",
       "viewMyProducts": "Ver mis cupones",
-      "findInfluencers": "Buscar influencers →",
+      "findInfluencers": "Buscar quien te recomiende",
       "previewTitle": "Vista previa del cliente",
       "registerStoreHint": "Regístrala para autocompletar la próxima vez",
       "registerStore": "Registrar tienda",
@@ -1805,7 +1805,7 @@
       "returns": "Solicitudes de reembolso",
       "operators": "Acceso de personal y agencia",
       "stores": "Añadir o cerrar tiendas",
-      "findInfluencers": "Buscar influencers",
+      "findInfluencers": "Buscar quien te recomiende",
       "voucherManage": "Gestionar cupones",
       "profile": "Mi información",
       "tier": "Nivel de vendedor",
@@ -2284,7 +2284,7 @@
     },
     "influencerDeals": {
       "title": "Comisión de referido",
-      "openForm": "Buscar persona",
+      "openForm": "Proponer",
       "commissionPct": "Comisión preferente (%)",
       "endsAt": "Hasta",
       "message": "Mensaje",
@@ -4241,14 +4241,11 @@
     "tagline": "Compras grupales y vales de tu barrio",
     "pin": {
       "invalidFormat": "El PIN debe tener entre 4 y 6 dígitos",
-      "verified": "PIN verificado. Acciones sensibles disponibles durante 15 minutos",
       "verifyFailed": "Verificación de PIN fallida",
       "notSet": "PIN no configurado. Por favor, configúralo desde tu perfil primero.",
       "mismatch": "Los PIN no coinciden",
       "set": "PIN configurado",
       "setFailed": "Error al configurar el PIN",
-      "kakaoReverified": "Reautenticación de Kakao completada",
-      "kakaoReverifyFailed": "Reautenticación de Kakao fallida — Se requiere vinculación con Kakao",
       "kakaoReverifyFailedGeneric": "Reautenticación de Kakao fallida"
     },
     "kakao": {
@@ -5166,7 +5163,8 @@
     "newPin": "4–6 dígitos",
     "saving": "Guardando...",
     "save": "Guardar",
-    "again": "Otra vez"
+    "again": "Otra vez",
+    "useKakao": "Verificar con Kakao"
   },
   "kakaoLink": {
     "title": "Inicio con KakaoTalk",

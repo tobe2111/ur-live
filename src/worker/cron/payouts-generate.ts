@@ -122,7 +122,7 @@ export async function handlePayoutsGenerate(env: Env): Promise<{ created: number
             const [, tm, td] = minRule.thursday.split('-').map(Number)
             await createDashboardNotification(DB, 'seller', String(id), 'payout_scheduled',
               `📅 ${tm}월 ${td}일(목) 정산 ${pending.toLocaleString('ko-KR')}원 입금 예정`,
-              `지난주까지 손님이 사용한 이용권 금액이에요. 등록하신 계좌로 보내 드리고, 보내면 다시 알려 드려요.`, '/seller/payouts').catch(() => undefined)
+              `지난주까지 손님이 사용한 이용권 금액이에요. 등록하신 계좌로 보내 드리고, 보내면 다시 알려 드려요.`, '/seller/settlements').catch(() => undefined)
           }
         }
       } catch (e) {

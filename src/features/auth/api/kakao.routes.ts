@@ -695,11 +695,11 @@ kakaoRoutes.get('/sync/callback', rateLimit({ action: 'kakao_sync_callback', max
         // active 는 원래 redirectTarget (보통 /seller) 유지
       } else if (intent === 'agency') {
         if (!linkedRoles.agency) {
-          redirectTarget = '/agency/register/business?from=kakao';
+          redirectTarget = '/agency/login';
         } else if (linkedRoles.agency.status === 'pending') {
-          redirectTarget = '/agency/waiting';
+          redirectTarget = '/agency/login';
         } else if (linkedRoles.agency.status !== 'active') {
-          redirectTarget = '/agency/waiting';
+          redirectTarget = '/agency/login';
         }
       }
 

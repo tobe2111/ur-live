@@ -51,7 +51,7 @@ export async function notifyPayoutSent(
     if (who.sellerId) {
       const { createDashboardNotification } = await import('../../features/notifications/api/dashboard-notifications.routes')
       await createDashboardNotification(DB, 'seller', String(who.sellerId), 'payout_sent',
-        `💸 정산 ${Number(row.amount).toLocaleString('ko-KR')}원을 보냈어요`, `${row.bank_name || ''} ${maskAccount(row.account_number)} 계좌로 입금했어요.`, '/seller/payouts')
+        `💸 정산 ${Number(row.amount).toLocaleString('ko-KR')}원을 보냈어요`, `${row.bank_name || ''} ${maskAccount(row.account_number)} 계좌로 입금했어요.`, '/seller/settlements')
         .then(() => { out.bell = true }).catch(() => undefined)
     }
     if (who.phone) {

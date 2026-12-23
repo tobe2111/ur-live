@@ -48,6 +48,7 @@ const navReachable = (): Set<string> =>
  * (적을 이유가 없으면 그건 고아지 예외가 아니다).
  */
 const NOT_IN_NAV_OK: Record<string, string> = {
+  '/admin/cron-failures': '이미 나간 실패 알림 190건의 주소 — 시스템 점검으로 넘기기만 한다(2026-12-24)',
   '/admin/login': '로그인 화면 — nav 는 로그인 후에만 보인다',
   '/admin/group-buy': '2026-11-02 옛 주소 — 이용권 관리로 보내기만 한다(화면 없음)',
   '/admin/reviews': '2026-12-22 옛 주소 — 후기 관리로 보내기만 한다(화면 없음)',

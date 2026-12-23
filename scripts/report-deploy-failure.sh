@@ -49,7 +49,7 @@ stmts = [
   # ⚠️ 컬럼 모양은 `cron-reporter.ts` 와 **정확히 같게** 쓴다. 2026-07-01 에 없는 테이블·컬럼을
   #   참조해 어드민 벨이 조용히 비어 있던 사고가 있었다(그 수습이 지금의 이 모양이다).
   f"INSERT INTO dashboard_notifications (recipient_type, recipient_id, type, title, message, link, created_at) "
-  f"VALUES ('admin', NULL, 'cron_failure', '🚨 배포 실패', {q(msg[:200])}, '/admin/cron-failures', datetime('now'))",
+  f"VALUES ('admin', NULL, 'cron_failure', '🚨 배포 실패', {q(msg[:200])}, '/admin/system-monitoring', datetime('now'))",
 ]
 print(json.dumps({"sql": "; ".join(stmts)}))
 PY

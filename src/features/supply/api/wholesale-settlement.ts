@@ -301,7 +301,7 @@ export async function reverseSupplierOnWholesaleRefund(
           DB, 'admin', null, 'supplier_clawback_shortfall',
           '제조사 클로백 잔고 부족',
           `제조사 #${sid} 의 지급 후 도매 환불 클로백을 향후 정산으로 상계하지 못했습니다(부족 ₩${Math.abs(avail).toLocaleString()}). 직접 회수가 필요합니다. (도매주문 #${wholesaleOrderId})`,
-          '/admin/suppliers',
+          '/admin',
         )
       } catch { /* 알림 best-effort */ }
     }

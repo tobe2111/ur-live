@@ -388,7 +388,7 @@ export default function SellerMealVoucherNewPage({ embedded = false, onClose, on
                 onClick={() => { if (embedded) { onCreated?.(createdId); return } navigate('/seller/influencers') }}
                 className="ur-btn ur-btn-lg ur-btn-primary flex-[2]"
               >
-                {t('seller.mealVoucher.findInfluencers', { defaultValue: '소개 파트너 찾기 →' })}
+                {t('seller.mealVoucher.findInfluencers', { defaultValue: '소개해 줄 사람 찾기' })}
               </button>
             </div>
           </div>

@@ -58,7 +58,7 @@ async function flagAbuse(
   if (severity === 'high') {
     await DB.prepare(`
       INSERT INTO dashboard_notifications (recipient_type, recipient_id, type, title, message, link)
-      VALUES ('admin', NULL, 'abuse_detected', ?, ?, '/admin/abuse')
+      VALUES ('admin', NULL, 'abuse_detected', ?, ?, '/admin/system-monitoring')
     `).bind(
       `🚨 어뷰징 의심: ${pattern}`,
       `severity=high. ref=${refType}:${refId} user=${userId || '-'}. 즉시 검토 필요.`

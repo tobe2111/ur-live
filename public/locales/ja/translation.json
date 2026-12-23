@@ -231,14 +231,11 @@
     "signupSuccess": "会員登録成功",
     "pin": {
       "invalidFormat": "PINは4〜6桁の数字である必要があります",
-      "verified": "PIN確認完了。15分間センシティブな操作が可能です",
       "verifyFailed": "PIN確認に失敗しました",
       "notSet": "PINが設定されていません。先にプロフィールで設定してください。",
       "mismatch": "PINが一致しません",
       "set": "PINが設定されました",
       "setFailed": "PIN設定に失敗しました",
-      "kakaoReverified": "Kakao再認証完了",
-      "kakaoReverifyFailed": "Kakao再認証失敗 — Kakao連携が必要です",
       "kakaoReverifyFailedGeneric": "Kakao再認証失敗"
     },
     "kakao": {
@@ -2395,7 +2392,7 @@
       "doneTitle": "利用券を登録しました！",
       "doneDesc": "インフルエンサーに提案を送ると紹介販売が始まります。コミッションは販売時のみ発生します。",
       "viewMyProducts": "利用券を見る",
-      "findInfluencers": "インフルエンサーを探す →",
+      "findInfluencers": "紹介してくれる人を探す",
       "previewTitle": "お客様画面プレビュー",
       "registerStoreHint": "登録すると次回から自動入力されます",
       "registerStore": "店舗登録",
@@ -2542,7 +2539,7 @@
       "returns": "返金リクエスト",
       "operators": "スタッフ・代理店に任せる",
       "stores": "店舗の追加・終了",
-      "findInfluencers": "インフルエンサー探し",
+      "findInfluencers": "紹介してくれる人を探す",
       "voucherManage": "利用券の管理",
       "profile": "マイ情報",
       "tier": "セラー等級",
@@ -3005,7 +3002,7 @@
     },
     "influencerDeals": {
       "title": "紹介料",
-      "openForm": "人を探す",
+      "openForm": "直接提案",
       "commissionPct": "優遇コミッション(%)",
       "endsAt": "いつまで",
       "message": "ひとこと",
@@ -5166,7 +5163,8 @@
     "newPin": "数字4〜6桁",
     "saving": "保存中...",
     "save": "保存",
-    "again": "もう一度"
+    "again": "もう一度",
+    "useKakao": "カカオで確認"
   },
   "kakaoLink": {
     "title": "カカオログイン",

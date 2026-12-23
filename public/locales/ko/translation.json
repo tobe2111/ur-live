@@ -231,14 +231,11 @@
     "resetPasswordDesc": "가입한 이메일을 입력하시면\n비밀번호 재설정 링크를 보내드립니다.",
     "pin": {
       "invalidFormat": "PIN은 4~6자리 숫자여야 합니다",
-      "verified": "확인했어요. 15분 동안은 다시 묻지 않아요",
       "verifyFailed": "PIN 확인 실패",
       "notSet": "PIN이 설정되지 않았어요. 먼저 프로필에서 설정해주세요.",
       "mismatch": "PIN이 일치하지 않습니다",
       "set": "PIN이 설정되었습니다",
       "setFailed": "PIN 설정 실패",
-      "kakaoReverified": "카카오 재인증 완료",
-      "kakaoReverifyFailed": "카카오 재인증 실패 — 카카오 연동이 필요합니다",
       "kakaoReverifyFailedGeneric": "카카오 재인증 실패"
     },
     "kakao": {
@@ -2426,7 +2423,7 @@
       "doneTitle": "이용권이 등록됐어요!",
       "doneDesc": "소개해 줄 사람에게 제안을 보내면 소개 판매가 시작돼요. 커미션은 팔렸을 때만 발생합니다.",
       "viewMyProducts": "내 이용권 보기",
-      "findInfluencers": "소개 파트너 찾기 →",
+      "findInfluencers": "소개해 줄 사람 찾기",
       "previewTitle": "소비자 화면 미리보기",
       "registerStoreHint": "등록해 두면 다음부터 자동으로 채워져요",
       "registerStore": "가게 등록",
@@ -2566,7 +2563,7 @@
       "returns": "환불 요청",
       "operators": "직원·에이전시 맡기기",
       "stores": "가게 추가·닫기",
-      "findInfluencers": "소개 파트너 찾기",
+      "findInfluencers": "소개해 줄 사람 찾기",
       "voucherManage": "이용권 관리",
       "profile": "내 정보",
       "tier": "사장님 등급",
@@ -3005,7 +3002,7 @@
     },
     "influencerDeals": {
       "title": "소개비",
-      "openForm": "사람 찾기",
+      "openForm": "직접 제안",
       "commissionPct": "소개비 (%)",
       "endsAt": "언제까지",
       "message": "한마디",
@@ -5153,7 +5150,7 @@
     "submitBtn": "{{amount}}원 결제하고 선물하기"
   },
   "sellerPin": {
-    "confirmTitle": "보안 PIN 확인",
+    "confirmTitle": "PIN 확인",
     "checking": "확인 중...",
     "confirm": "확인",
     "setupDone": "보안 PIN 설정 완료",
@@ -5166,7 +5163,8 @@
     "newPin": "숫자 4~6자리",
     "saving": "저장 중...",
     "save": "저장",
-    "again": "한 번 더"
+    "again": "한 번 더",
+    "useKakao": "카카오로 확인하기"
   },
   "kakaoLink": {
     "title": "카카오 로그인",

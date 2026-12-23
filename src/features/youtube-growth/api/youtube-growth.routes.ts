@@ -187,7 +187,7 @@ youtubeGrowthRoutes.post('/confirm', requireAuth(), async (c) => {
     DB, 'admin', null, 'youtube_growth_request',
     'YouTube 구독자 늘리기 결제 완료',
     `${Number(pending.target_subscribers ?? 0).toLocaleString('ko-KR')}명 / ${Number(amount ?? 0).toLocaleString('ko-KR')}원`,
-    '/admin/youtube-growth'
+    '/admin'
   ).catch(swallow('youtube-growth:api:youtube-growth'));
 
   return c.json({

@@ -20,7 +20,7 @@ import api from '@/lib/api'
 import { toast } from '@/hooks/useToast'
 import { swallow } from '@/shared/utils/swallow'
 import { useEscapeKey } from '@/hooks/useEscapeKey'
-import { Loader2, X, ShieldCheck } from 'lucide-react'
+import { X } from 'lucide-react'
 const injectMotionCss = (id: string, css: string) => { if (typeof document !== 'undefined' && !document.getElementById(id)) document.head.appendChild(Object.assign(document.createElement('style'), { id, textContent: css })) } // 움직임 CSS 를 이 부품이 불러올 때 한 번 꽂는다 — 공유 모듈로 빼면 묶음기가 화면마다 청크를 하나 더 만든다(2026-11-02 실측)
 // 🎬 2026-11-03 19차 ① — 숫자를 칠 때마다 아래 여섯 칸이 하나씩 톡 채워지고, 틀리면 칸들이 함께 흔들린다(몇 자리 쳤는지 한눈에).
 injectMotionCss('ur-m-pincells', `@keyframes ur-pin-pop { 0% { transform: scale(.4); } 70% { transform: scale(1.2); } 100% { transform: none; } }@keyframes ur-pin-shake { 20%, 60% { transform: translateX(-6px); } 40%, 80% { transform: translateX(6px); } }.ur-pin-dot { animation: ur-pin-pop .2s cubic-bezier(.3,1.5,.5,1); }.ur-pin-bad { animation: ur-pin-shake .4s; }@media (prefers-reduced-motion: reduce){.ur-pin-dot,.ur-pin-bad{animation:none!important}}`)
@@ -28,118 +28,69 @@ injectMotionCss('ur-m-pincells', `@keyframes ur-pin-pop { 0% { transform: scale(
 interface Props {
   onVerified: () => void
   onCancel: () => void
-  role?: 'seller'  // 🌇 2026-09-04 에이전시 일몰 — 'agency' 제거
 }
 
-export function SellerPinPrompt({ onVerified, onCancel, role = 'seller' }: Props) {
+export function SellerPinPrompt({ onVerified, onCancel }: Props) {
   const { t } = useTranslation()
   const [pin, setPin] = useState('')
   const [loading, setLoading] = useState(false)
   const [badN, setBadN] = useState(0) // 🎬 19차 ① — 틀릴 때마다 +1(칸을 다시 흔든다)
-  const basePath = '/api/seller'
+  const [error, setError] = useState('')
   useEscapeKey(onCancel)
 
-  async function submit() {
-    if (!/^\d{4,6}$/.test(pin)) {
-      toast.error(t('auth.pin.invalidFormat'))
-      return
-    }
+  /** 틀리면 칸을 비우고 까닭을 그 자리에 적는다(알림은 자판에 가린다). */
+  const fail = (message: string) => { setError(message); setPin(''); setBadN((n) => n + 1) }
+
+  async function verify(path: string, body: Record<string, string>, fallback: string) {
     setLoading(true)
     try {
-      const res = await api.post(`${basePath}/verify-pin`, { pin })
-      if (res.data?.success) {
-        toast.success(t('auth.pin.verified'))
-        onVerified()
-      } else {
-        toast.error(res.data?.error || t('auth.pin.verifyFailed'))
-        setBadN((n) => n + 1)
-      }
+      const res = await api.post(path, body)
+      if (res.data?.success) onVerified()
+      else fail(res.data?.error || fallback)
     } catch (e: unknown) {
       const err = e as { response?: { data?: { error?: string; code?: string } } }
-      if (err.response?.data?.code === 'PIN_NOT_SET') {
-        toast.error(t('auth.pin.notSet'))
-        onCancel()
-        return
-      }
-      toast.error(err.response?.data?.error || t('auth.pin.verifyFailed'))
-      setBadN((n) => n + 1)
+      if (err.response?.data?.code === 'PIN_NOT_SET') { toast.error(t('auth.pin.notSet')); onCancel(); return }
+      fail(err.response?.data?.error || fallback)
     } finally { setLoading(false) }
   }
 
   return (
-    <div className="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4" onClick={onCancel} role="presentation">
-      <div
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4" onClick={onCancel} role="presentation">
+      <form
         role="dialog"
         aria-modal="true"
         aria-labelledby="seller-pin-prompt-title"
-        className="bg-white rounded-2xl max-w-sm w-full p-6 space-y-4 shadow-xl"
-        onClick={e => e.stopPropagation()}
+        className="relative w-full max-w-[320px] rounded-xl bg-white px-6 pb-4 pt-8 text-center"
+        onClick={(e) => e.stopPropagation()}
+        onSubmit={(e) => { e.preventDefault(); void verify('/api/seller/verify-pin', { pin }, t('auth.pin.verifyFailed')) }}
       >
-        <div className="flex items-center justify-between">
-          <div className="flex items-center gap-2">
-            <ShieldCheck className="w-5 h-5 text-green-600" aria-hidden="true" />
-            <h3 id="seller-pin-prompt-title" className="text-lg font-bold text-gray-900">{t('sellerPin.confirmTitle')}</h3>
+        <button type="button" onClick={onCancel} aria-label={t('common.close', { defaultValue: '닫기' })} className="absolute right-1 top-1 flex h-11 w-11 items-center justify-center text-gray-500">
+          <X className="h-5 w-5" />
+        </button>
+        <h3 id="seller-pin-prompt-title" className="text-[20px] font-bold text-gray-900">{t('sellerPin.confirmTitle')}</h3>
+        {/* 동그라미가 곧 입력칸이다 — 투명한 칸이 그 위를 덮는다(종전엔 입력칸과 동그라미가 따로 있어 같은 것을 두 번 보였다). */}
+        <div className="relative mt-5 h-12 rounded-xl focus-within:bg-gray-50">
+          <div key={badN} aria-hidden="true" className={`flex h-full items-center justify-center gap-3 ${badN ? 'ur-pin-bad' : ''}`}>
+            {[0, 1, 2, 3, 4, 5].map((i) => (
+              <span key={i} className={`h-3 w-3 rounded-full ${i < pin.length ? 'ur-pin-dot bg-brand' : 'bg-gray-200'}`} />
+            ))}
           </div>
-          <button type="button" onClick={onCancel} aria-label="PIN 입력 취소" className="text-gray-400 hover:text-gray-700 p-1">
-            <X className="w-5 h-5" />
-          </button>
+          <input
+            type="password" inputMode="numeric" autoComplete="off" maxLength={6} autoFocus
+            aria-label={t('sellerPin.newPin')} aria-invalid={!!error} value={pin}
+            onChange={(e) => { setError(''); setPin(e.target.value.replace(/\D/g, '')) }}
+            className="absolute inset-0 h-full w-full cursor-pointer text-[16px] text-gray-900 opacity-0"
+          />
         </div>
-        <p className="text-xs text-gray-500 leading-relaxed">
-          계좌와 정산을 지키려고 한 번 더 확인해요.<br />
-          숫자를 넣으면 15분 동안은 다시 묻지 않아요.
-        </p>
-        <input
-          type="password"
-          inputMode="numeric"
-          pattern="\d*"
-          maxLength={6}
-          value={pin}
-          onChange={e => setPin(e.target.value.replace(/\D/g, ''))}
-          placeholder="PIN 입력 (4~6자리)"
-          autoFocus
-          onKeyDown={e => { if (e.key === 'Enter') submit() }}
-          className="w-full px-4 py-3 border border-gray-300 rounded-xl text-lg text-center font-mono tracking-widest text-gray-900"
-        />
-        <div key={badN} aria-hidden="true" className={`flex justify-center gap-2 ${badN ? 'ur-pin-bad' : ''}`}>
-          {[0, 1, 2, 3, 4, 5].map((i) => (
-            <span key={i} className={`w-3 h-3 rounded-full border ${i < pin.length ? 'bg-gray-900 border-gray-900 ur-pin-dot' : 'border-gray-300'}`} />
-          ))}
-        </div>
-        <div className="flex gap-2">
-          <button onClick={onCancel}
-            className="flex-1 py-2.5 bg-gray-100 hover:bg-gray-200 text-gray-700 rounded-xl text-sm font-semibold">
-            취소
-          </button>
-          <button onClick={submit} disabled={loading || !pin}
-            className="flex-1 py-2.5 bg-gray-900 hover:bg-gray-900 disabled:opacity-50 text-white rounded-xl text-sm font-semibold flex items-center justify-center gap-1.5">
-            {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : null}
-            {loading ? t('sellerPin.checking') : t('sellerPin.confirm')}
-          </button>
-        </div>
-
-        {/* 카카오 재인증 대안 (카카오 연동된 경우) */}
-        <div className="pt-3 border-t border-gray-100 dark:border-[#2C2F35] text-center">
-          <p className="text-[11px] text-gray-400 mb-2">PIN 대신 카카오로 재인증</p>
-          <button
-            onClick={async () => {
-              try {
-                const res = await api.post(`${basePath}/request-kakao-stepup`)
-                if (res.data?.success) {
-                  toast.success(t('auth.pin.kakaoReverified'))
-                  onVerified()
-                } else {
-                  toast.error(res.data?.error || t('auth.pin.kakaoReverifyFailed'))
-                }
-              } catch (e: unknown) {
-                const err = e as { response?: { data?: { error?: string } } }
-                toast.error(err.response?.data?.error || t('auth.pin.kakaoReverifyFailedGeneric'))
-              }
-            }}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-[#FEE500] hover:bg-[#FDD800] text-[#3C1E1E] text-xs font-semibold rounded-lg">
-            카카오로 재인증
-          </button>
-        </div>
-      </div>
+        <p role="alert" className="mt-2 min-h-[20px] text-[13px] text-tone-bad">{error}</p>
+        <button type="submit" disabled={loading || pin.length < 4} className="ur-btn ur-btn-md ur-btn-block ur-btn-primary mt-3">
+          {loading ? t('sellerPin.checking') : t('sellerPin.confirm')}
+        </button>
+        <button type="button" disabled={loading} onClick={() => void verify('/api/seller/request-kakao-stepup', {}, t('auth.pin.kakaoReverifyFailedGeneric'))}
+          className="mt-1 h-11 w-full text-[13px] text-gray-500">
+          {t('sellerPin.useKakao', { defaultValue: '카카오로 확인하기' })}
+        </button>
+      </form>
     </div>
   )
 }

@@ -62,7 +62,6 @@ const DEBUG_FILE = /Debug/
 const ALLOW: Record<string, string> = {
   'components/MarkdownView.tsx': '마크다운 인라인 코드 스팬(`...`)',
   'components/guide/GuideViewer.tsx': '가이드 코드 블록 + 원본 HTML 편집 textarea',
-  'components/auth/SellerPinPrompt.tsx': '셀러 대시보드 위젯(프로필 편집 전용) — 소비자 화면 아님',
 }
 
 function walk(dir: string, rel: string, out: string[]) {
