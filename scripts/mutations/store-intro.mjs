@@ -52,7 +52,7 @@ export default [
     name: '셀러 카드를 페이지에 다시 인라인한다(두 벌이 갈린다)',
     file: 'src/pages/GroupBuyDetailPage.tsx',
     find: '<SellerCard d={detail}',
-    replace: '<span>검증 셀러</span><SellerCard d={detail}',
+    replace: '<span>등록 매장</span><SellerCard d={detail}',
     test: 'src/tests/unit/store-intro-2026-09-24.test.ts',
     why:
       '추출한 부품과 인라인 마크업이 동시에 존재하면 다음 수정이 한쪽에만 들어가 **두 화면이 갈린다** ' +

@@ -47,7 +47,7 @@ import {
 export const VOUCHERS_FS_ROWS = 6
 /** `VoucherTile` 의 `aboveFold`(idx < VOUCHER_TILE_ABOVE_FOLD) 와 같은 값 — eager/lazy·불투명도가 갈린다. */
 const ABOVE_FOLD = VOUCHER_TILE_ABOVE_FOLD
-/** `VouchersPage` 의 PAGE_SIZE — 개수 표시(`20+`)가 시드 길이로 정해진다. */
+/** `VouchersPage` 의 PAGE_SIZE — 시드가 꽉 차면 전체 수를 모르므로 개수 칸을 비운다. */
 const PAGE_SIZE = 20
 
 export const VOUCHERS_FS_CLASS = {
@@ -165,7 +165,7 @@ export function buildVouchersFirstScreen(seedJson: string, loaderHtml: string, n
   if (valid.length === 0) return ''
   // `VouchersPage.displayProducts` 와 같은 정렬(기본 price_low) — 시드도 그 정렬이지만 화면 규칙을 따른다.
   const shown = [...valid].sort((a, b) => (Number(a.price) || 0) - (Number(b.price) || 0)).slice(0, VOUCHERS_FS_ROWS)
-  const count = rows.length === PAGE_SIZE ? `${rows.length}+` : String(rows.length)
+  const count = rows.length === PAGE_SIZE ? '' : String(rows.length) // 전체 수는 화면이 메뉴 자료로 채운다
   const C = VOUCHERS_FS_CLASS
 
   const body =
@@ -252,7 +252,7 @@ export function buildVouchersPcFirstScreen(seedJson: string, loaderHtml: string,
   const valid = rows.filter(p => p && p.id != null && p.name)
   if (valid.length === 0) return ''
   const shown = [...valid].sort((a, b) => (Number(a.price) || 0) - (Number(b.price) || 0)).slice(0, VOUCHERS_PC_CARDS)
-  const count = rows.length === PAGE_SIZE ? `${rows.length}+` : String(rows.length)
+  const count = rows.length === PAGE_SIZE ? '' : String(rows.length) // 전체 수는 화면이 메뉴 자료로 채운다
   const K = VOUCHERS_PC_FS
   const slot = (cls: string) => `<span class="${cls} inline-block" aria-hidden="true"></span>`
   const topnav = `<div class="${PC_HOME_FS.topnav}"><div class="${PC_HOME_FS.topnavRow1}"></div><div class="${PC_HOME_FS.topnavRow2}"></div></div>`

@@ -38,6 +38,7 @@
  * `user-profile/TeamPointsCard` 가 같은 부품을 쓴다(2026-09-28 통합 — 베끼면 다음 변경에서 또
  * 한쪽만 따라간다). **여기를 고치면 마이도 같이 바뀐다.** 그게 의도다.
  */
+import { VOUCHERS_TOP_GUEST_TEXT } from '@/shared/vouchers-top-row'
 import { useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { ArrowRight } from 'lucide-react'
@@ -123,7 +124,7 @@ export default function DealBalanceCard({
         onClick={() => navigate(EARN_PATH)}
         className={`w-full flex items-center justify-between gap-2 rounded-xl active:scale-[0.99] transition-transform ${compact ? 'px-3 py-2' : 'h-11 px-4'}`}
       >
-        <span className="text-[12px] text-gray-600 dark:text-gray-300 truncate text-left">딜을 모으면 더 싸게 살 수 있어요</span>
+        <span className="text-[12px] text-gray-600 dark:text-gray-300 truncate text-left">{VOUCHERS_TOP_GUEST_TEXT}</span>
         <span className="shrink-0 inline-flex items-center gap-1 text-[12px] font-medium text-brand-text">
           모으는 방법 <ArrowRight className="w-3 h-3" />
         </span>

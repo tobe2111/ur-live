@@ -115,27 +115,28 @@
       }
     },
     "voucherDetail": {
-      "totalKB": 191.26,
+      "totalKB": 192.88,
       "chunks": {
-        "index.js": 16.28,
+        "index.js": 16.37,
         "react-core.js": 38.65,
-        "app-shared.js": 6.42,
+        "app-shared.js": 6.11,
         "tanstack-query.js": 9.5,
-        "zustand.js": 2.5,
-        "react-router.js": 12.33,
-        "app-utils.js": 25.46,
+        "zustand.js": 2.39,
+        "react-router.js": 12.34,
+        "app-utils.js": 25.34,
         "helmet.js": 4.93,
         "lucide-shell.js": 0.7,
-        "app-stores.js": 2.18,
-        "app-shell.js": 9.43,
-        "app-auth.js": 1.28,
+        "app-stores.js": 2.19,
+        "app-shell.js": 9.52,
+        "app-auth.js": 1.29,
         "app-layout.js": 3.54,
-        "app-routes.js": 1.12,
-        "index.css": 30,
-        "VoucherDetailPage.js": 4.55,
+        "app-routes.js": 1.23,
+        "index.css": 29.91,
+        "VoucherDetailPage.js": 4.29,
         "lucide-home.js": 0.77,
-        "lz-common.js": 20.94,
-        "lz-gbDetail-voucherDetail.js": 0.68
+        "lz-voucherDetail.js": 1.54,
+        "lz-common.js": 21.08,
+        "lz-gbDetail-voucherDetail.js": 1.19
       }
     },
     "product": {

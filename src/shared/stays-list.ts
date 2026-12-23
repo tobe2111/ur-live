@@ -60,6 +60,8 @@ export const STAYS_LIST = {
   //   세로는 막고(`overflow-y-hidden`) 손가락의 세로 이동은 페이지로 넘긴다(`touch-pan-x touch-pan-y`).
   row: 'mt-3 flex gap-3 overflow-x-auto overflow-y-hidden touch-pan-x touch-pan-y scrollbar-hide snap-x snap-mandatory scroll-px-4 lg:scroll-px-0 -mx-4 px-4 lg:mx-0 lg:px-0',
   cell: 'shrink-0 snap-start w-[68%] sm:w-[42%] lg:w-[28%] xl:w-[23%]',
+  /** 🏨 2026-12-23 한 곳뿐인 줄: 카드는 그대로, 폭만 넓게. 폰은 화면 폭, PC 는 사진 옆에 글. 옆이 텅 비어 보이던 자리다. */
+  cellSolo: 'w-full lg:w-[760px] lg:[&>a]:flex-row lg:[&>a]:gap-6 lg:[&>a>*:first-child]:min-w-[440px]',
 } as const
 
 /**
@@ -77,6 +79,11 @@ export const STAYS_CHIPS: ReadonlyArray<{ key: string; label: string }> = [
 
 /** 아이콘 자리 크기(px) — 서버는 아이콘(SVG)을 안 그리고 **같은 크기의 빈 칸**만 세운다(두 벌 금지). */
 export const STAYS_ICON = { title: 17, chip: 15, quick: 12, filter: 16 } as const
+
+/** 한 곳뿐인 줄의 사진 폭(px). 보통 카드 폭(200)으로 받으면 넓힌 자리에서 흐리다. */
+export const STAY_SOLO_IMG_W = 440
+/** 이 줄의 칸 모양 — 화면과 워커가 같이 쓴다. */
+export const stayCellClass = (n: number): string => (n === 1 ? STAYS_LIST.cellSolo : STAYS_LIST.cell)
 
 /** 카드 상세 링크 — 날짜·인원을 반드시 이어 보낸다(빠지면 상세가 오늘 날짜로 다시 잡아 요금이 달라진다). */
 export function stayCardHref(id: number | string, checkIn: string, checkOut: string, guests: number): string {

@@ -1,0 +1,10 @@
+{
+  "date": "2026-12-23",
+  "reason": "교환권 상세에서 카드로 결제하는 길(대표 승인 2026-12-23)",
+  "surfaces": [
+    "voucherDetail"
+  ],
+  "changes": [
+    "voucherDetail: 191.3 → 192.9 KB (+1.6, 허용 1.5) · 늘어난 것: lz-voucherDetail.js +1.5, lz-gbDetail-voucherDetail.js +0.5"
+  ]
+}

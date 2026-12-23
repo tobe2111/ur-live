@@ -91,13 +91,13 @@ describe('가게 소개가 실제로 그려진다', () => {
 describe('셀러 카드는 옮기기만 했다', () => {
   const card = readCode(CARD)
   it('마크업 계약이 그대로다', () => {
-    for (const t of ['검증 셀러', 'publicSellerHandle', 'width: 44, height: 44', 'width: 36, height: 36']) {
+    for (const t of ['등록 매장', 'publicSellerHandle', 'width: 44, height: 44', 'width: 36, height: 36']) {
       expect(card, `${t} 가 추출 과정에서 사라졌다`).toContain(t)
     }
   })
   it('페이지는 그 부품을 쓰고, 옛 인라인 블록은 남지 않았다', () => {
     const page = readCode(PAGE)
     expect(page).toMatch(/<SellerCard\b/)
-    expect(page, '인라인 셀러 카드가 되살아났다(두 벌이 갈린다)').not.toContain('검증 셀러')
+    expect(page, '인라인 셀러 카드가 되살아났다(두 벌이 갈린다)').not.toContain('등록 매장')
   })
 })

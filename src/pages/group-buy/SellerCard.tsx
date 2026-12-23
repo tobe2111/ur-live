@@ -45,7 +45,7 @@ export default function SellerCard({ d, onProfile }: { d: SellerCardDetail; onPr
           <div style={{ display: 'flex', alignItems: 'center', gap: 5 }}>
             <span style={{ fontSize: 15, fontWeight: 700, color: 'var(--gbd-ink)', whiteSpace: 'nowrap' }}>{d.seller_name}</span>
             <CheckCircle2 style={{ width: 15, height: 15, color: 'var(--gbd-accent)', flex: '0 0 auto' }} />
-            <span style={{ fontSize: 12, color: 'var(--gbd-sub)', whiteSpace: 'nowrap' }}>{t('pass.seller.verified', { defaultValue: '검증 셀러' })}</span>
+            <span style={{ fontSize: 12, color: 'var(--gbd-sub)', whiteSpace: 'nowrap' }}>{t('pass.seller.verified', { defaultValue: '등록 매장' })}</span>
           </div>
           {/* 🏷️ 2026-09-03 대표 — 자동 발급 아이디(@store_xxxx)는 손님에게 의미가 없다(SSOT: shared/seller-handle). */}
           {publicSellerHandle(d.seller_username) && <div style={{ fontSize: 12, color: 'var(--gbd-sub)', marginTop: 2 }}>@{publicSellerHandle(d.seller_username)}</div>}

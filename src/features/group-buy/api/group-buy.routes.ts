@@ -8,6 +8,8 @@
  * POST /api/vouchers/:code/use       - 바우처 사용 처리
  */
 
+import { checkExchangeCard } from './exchange-card'
+import { sendKtAfterPurchase } from './kt-send-after-purchase'
 import { resolveVoucherExpiresAt } from '../../../shared/voucher-validity'
 import { Hono } from 'hono'; import { getCookie } from 'hono/cookie'
 import { requireAuth, requireUser, getCurrentUser } from '@/worker/middleware/auth'
@@ -197,8 +199,8 @@ groupBuyRoutes.post('/join/:id', rateLimit({ action: 'group_buy_join', max: 5, w
     // 상품 검증 (재고/마감/카테고리) — deal 흐름의 검증 로직 일부 재사용.
     // 🛡️ 2026-05-23: deal_only=1 도 매칭 (VouchersPage 필터 정합) — voucher category 없어도 deal-only 면 교환 가능.
     const product = await DB.prepare(
-      `SELECT id, name, price, group_buy_status, group_buy_deadline, voucher_expiry, seller_id, group_buy_tiers FROM products WHERE id = ? AND is_active = 1 AND (category IN (${VOUCHER_CATEGORY_SQL_IN}) OR deal_only = 1)`
-    ).bind(productId).first<{ id: number; name: string; price: number; group_buy_status: string; group_buy_deadline: string | null; voucher_expiry: string | null; seller_id: number; group_buy_tiers: string | null }>()
+      `SELECT id, name, price, group_buy_status, group_buy_deadline, voucher_expiry, seller_id, group_buy_tiers, deal_only FROM products WHERE id = ? AND is_active = 1 AND (category IN (${VOUCHER_CATEGORY_SQL_IN}) OR deal_only = 1)`
+    ).bind(productId).first<{ id: number; name: string; price: number; group_buy_status: string; group_buy_deadline: string | null; voucher_expiry: string | null; seller_id: number; group_buy_tiers: string | null; deal_only: number | null }>()
     if (!product) return c.json({ success: false, error: '상품을 찾을 수 없습니다' }, 404)
     if (await isSelfOwnedGroupBuy(DB, product.seller_id, userId)) {
       return c.json({ success: false, error: '본인의 공동구매 상품에는 참여할 수 없습니다', code: 'SELF_PARTICIPATION_BLOCKED' }, 403)
@@ -208,6 +210,7 @@ groupBuyRoutes.post('/join/:id', rateLimit({ action: 'group_buy_join', max: 5, w
       return c.json({ success: false, error: '종료된 공동구매입니다' }, 400)
     }
 
+    { const xc = await checkExchangeCard(DB, { productId, userId, qty, balance: async (u) => (await (await import('../../../worker/utils/giftishow-api')).getBizMoneyBalance(c.env as never, u)).balance }); if (xc) return c.json({ success: false, error: xc.error, code: xc.code }, xc.status) } // 💳 교환권 카드 구매 조건(2026-12-23)
     // 🛡️ 2026-05-31: 즉시판매 단일가(A2) — 카드 경로도 딜과 동일하게 최대 tier 할인 적용.
     //   이전: product.price 정가 → 카드 구매자가 딜 구매자보다 비싸게 결제하는 불일치.
     const tierDiscountPct = maxTierDiscount(product.group_buy_tiers)
@@ -225,7 +228,7 @@ groupBuyRoutes.post('/join/:id', rateLimit({ action: 'group_buy_join', max: 5, w
         // 화면이 "딜 3,000 + 카드 7,000" 을 보여줄 수 있게 — 게이트 OFF 면 0 이라 아무것도 안 뜬다.
         dealUsed: dealPlan.dealUsed,
         totalAmount: dealPlan.totalAmount,
-        orderName: `공구: ${product.name} × ${qty}`,
+        orderName: `${product.deal_only === 1 ? '교환권' : '공구'}: ${product.name} × ${qty}`,
         clientKey: tossKey,
         flow,
         // 클라이언트 metadata — confirm 시 다시 전송.
@@ -641,70 +644,7 @@ groupBuyRoutes.post('/join/:id', rateLimit({ action: 'group_buy_join', max: 5, w
       // 🛡️ 2026-05-25 영구 fix: 사용자 신고 (Order #85 (HOT)아메리카노) — frontend_errors 0건,
       //   voucher_orders 0건 = waitUntil 측 silent fail.
       //   해결: trigger 시점 frontend_errors 기록 + waitUntil 실패도 잡기 + fallback await.
-      try {
-        // trigger 진입 기록 (autoSend 함수 안 실행돼도 여기는 기록됨)
-        await DB.prepare(
-          `INSERT INTO frontend_errors (message, type, url, user_id, created_at)
-           VALUES (?, 'kt_alpha_trigger', '/api/group-buy/join', ?, datetime('now'))`,
-        ).bind(`KT Alpha auto-send trigger — order ${newOrderId}, user ${userId}`, String(userId))
-          .run().catch(() => null)
-
-        const { autoSendKtAlphaVouchersForOrders } = await import('../../../worker/utils/kt-alpha-auto-send')
-
-        // 🛡️ shipping_phone null 하드코딩 제거 — autoSend 안에서 users.phone fallback 동작하지만
-        //    명시적 보완: 여기서도 phone 사전 조회해서 전달 (race condition 회피).
-        const ph = await DB.prepare("SELECT phone FROM users WHERE id = ? LIMIT 1")
-          .bind(userId).first<{ phone: string | null }>().catch(() => null)
-        const phoneArg = ph?.phone || null
-
-        // c.executionCtx.waitUntil — production worker 에서 정상 동작. 없으면 (test/edge) await fallback.
-        const runAutoSend = autoSendKtAlphaVouchersForOrders(
-          c.env as unknown as Parameters<typeof autoSendKtAlphaVouchersForOrders>[0],
-          [{ id: newOrderId, user_id: userId, shipping_phone: phoneArg }],
-          userId,
-        ).catch(async (e) => {
-          const msg = (e as Error)?.message?.slice(0, 300) || String(e)
-          console.error('[group-buy/join] kt-alpha auto-send failed:', msg)
-          await DB.prepare(
-            `INSERT INTO frontend_errors (message, type, url, user_id, created_at)
-             VALUES (?, 'kt_alpha_send_throw', '/api/group-buy/join', ?, datetime('now'))`,
-          ).bind(`KT Alpha auto-send throw (order ${newOrderId}): ${msg}`, String(userId))
-            .run().catch(() => null)
-          // 🛡️ 2026-06-10 (발급 감사 GAP#2): 사용자는 '발급 완료' 알림을 받았는데 기프티쇼 MMS 가
-          //   안 간 상태 — 어드민이 로그를 뒤지기 전에 벨로 즉시 인지 → 발송추적에서 수동 재발송.
-          try {
-            const { createDashboardNotification } = await import('../../notifications/api/dashboard-notifications.routes')
-            await createDashboardNotification(DB, 'admin', null, 'kt_alpha_send_failed',
-              '🎁 KT 기프티쇼 발송 실패 — 재발송 필요',
-              `주문 #${newOrderId} / 사용자 ${userId} / ${msg.slice(0, 120)}`,
-              '/admin/voucher-orders')
-          } catch { /* best-effort */ }
-        })
-
-        // waitUntil 시도 — 실패 시 await fallback (응답 +1-2s 이지만 발급 보장).
-        const ctxRef = (c as { executionCtx?: { waitUntil?: (p: Promise<unknown>) => void } }).executionCtx
-        if (ctxRef && typeof ctxRef.waitUntil === 'function') {
-          try { ctxRef.waitUntil(runAutoSend) } catch (waitErr) {
-            await DB.prepare(
-              `INSERT INTO frontend_errors (message, type, url, user_id, created_at)
-               VALUES (?, 'kt_alpha_waituntil_fail', '/api/group-buy/join', ?, datetime('now'))`,
-            ).bind(`waitUntil threw (order ${newOrderId}): ${(waitErr as Error)?.message?.slice(0, 200)}`, String(userId))
-              .run().catch(() => null)
-            await runAutoSend  // fallback 동기 await
-          }
-        } else {
-          // executionCtx 미존재 — 동기 await (test/edge)
-          await runAutoSend
-        }
-      } catch (e) {
-        const msg = (e as Error)?.message?.slice(0, 300) || String(e)
-        console.error('[group-buy/join] kt-alpha trigger setup failed:', msg)
-        await DB.prepare(
-          `INSERT INTO frontend_errors (message, type, url, user_id, created_at)
-           VALUES (?, 'kt_alpha_setup_fail', '/api/group-buy/join', ?, datetime('now'))`,
-        ).bind(`KT Alpha trigger setup failed (order ${newOrderId}): ${msg}`, String(userId))
-          .run().catch(() => null)
-      }
+      await sendKtAfterPurchase(c, DB, { orderId: newOrderId, userId, url: '/api/group-buy/join' }) // 카드 경로와 같은 함수(kt-send-after-purchase.ts)
 
       // 🛡️ 2026-05-16: 사용자 phone 으로 voucher 발급 알림톡 (fire-and-forget)
       try {
@@ -1095,6 +1035,7 @@ groupBuyRoutes.post('/confirm-toss', rateLimit({ action: 'group_buy_confirm_toss
     ).bind(referralInfluencerId, referralInfluencerId).first().catch(() => null)
     if (!exists) referralInfluencerId = ''
   }
+  if (Number(product.deal_only) === 1) referralInfluencerId = '' // 💳 카드로 산 교환권은 남는 돈이 없어 소개비를 얹지 않는다
   // 🎯 2026-07-01 (한도 race 차단): /join 사전검증 후 결제창 사이에 다른 탭 구매로 한도를 채우는
   //   우회 가능 → **과금 전**(confirmTossPayment 이전) 재검증. 초과면 400 — 승인 안 된 결제는
   //   Toss 측에서 자동 만료(환불 불필요, AMOUNT_MISMATCH 와 동일 패턴). fail-open(조회 실패 무시).
@@ -1126,6 +1067,7 @@ groupBuyRoutes.post('/confirm-toss', rateLimit({ action: 'group_buy_confirm_toss
     if (!fcfsGate.ok) return c.json({ success: false, error: fcfsGate.error, code: fcfsGate.code }, 403)
   }
 
+  { const xc = await checkExchangeCard(DB, { productId, userId, qty, paymentKey, balance: async (u) => (await (await import('../../../worker/utils/giftishow-api')).getBizMoneyBalance(c.env as never, u)).balance }); if (xc) return c.json({ success: false, error: xc.error, code: xc.code }, xc.status) } // 💳 청구 직전 재판정(/join 과 같은 함수)
   // amount 재검증 (defense-in-depth — 클라 amount 신뢰 X).
   // 🛡️ 2026-05-31: 즉시판매 단일가(A2) — 카드도 최대 tier 할인 적용 (딜 경로와 일치). toss-init 와 동일 계산.
   const tierDiscountPct = maxTierDiscount(product.group_buy_tiers)
@@ -1235,6 +1177,7 @@ groupBuyRoutes.post('/confirm-toss', rateLimit({ action: 'group_buy_confirm_toss
       `).bind(newOrderId, productId, userId, code, expiresAt, tierDiscountPct, unitPrice, introStamp.introducerId, introStamp.stampedAt)
     )
     await DB.batch([orderItemStmt, ...voucherStmts])
+    if (Number(product.deal_only) === 1) await sendKtAfterPurchase(c, DB, { orderId: newOrderId, userId, url: '/api/group-buy/confirm-toss' })
 
     // 공구 진행 카운터 +qty (atomic).
     await DB.prepare(`UPDATE products SET group_buy_current = COALESCE(group_buy_current, 0) + ? WHERE id = ?`)
