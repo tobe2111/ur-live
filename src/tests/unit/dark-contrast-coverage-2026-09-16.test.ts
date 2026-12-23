@@ -36,6 +36,7 @@ const LIGHT_ISLAND_COVERAGE: Record<string, { by: string; why: string }> = {
   'src/pages/TossWidgetPayPage.tsx': { by: '/pay/widget', why: '토스 위젯은 토스가 흰색으로 그린다 — 우리가 테마를 못 바꾼다' },
   'src/pages/pc-home/PcHomePage.tsx': { by: '/', why: '잉크 색면 위 홈 패널' },
   'src/components/home/HomeSections.tsx': { by: '/', why: '같은 홈 패널' },
+  'src/pages/pc-home/PcHomeAppBand.tsx': { by: '/', why: '홈 아래 띠의 폰 그림 안쪽(폰 화면은 늘 밝다)' },
   'src/components/home/UrShortsRail.tsx': { by: '/', why: '같은 홈 패널' },
   /**
    * 🎟️ 2026-09-26 — 마이 안 이용권 등록 시트. 안쪽은 **대시보드 위저드를 그대로** 띄우므로

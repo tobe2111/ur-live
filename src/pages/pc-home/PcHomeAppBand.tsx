@@ -9,132 +9,130 @@
  *   손잡이는 여전히 필요하다 ⇒ 스토어 배지 자리를 **QR**(같은 사이트로 이어보기)로 바꿨다.
  *   ⚠️ QR 은 `ConsumerFrameRails`·`AppDownloadModal` 과 **같은 lazy 패턴**이어야 한다 — 정적 import 로
  *   바꾸면 `codes` 청크가 PC 홈 첫 페인트 폐쇄로 딸려온다(2026-07-13 에 그걸 고쳤다).
+ *
+ * 🖼️ 2026-12-24 (대표 "이거 변경해주고"): 폰 안이 7월에 그린 가짜 화면(SB·BR·NA 글자판, 없는 가게와 별점)이었다.
+ *   지금 폰 홈·상세와 같은 모양에 **실제로 올라온 이용권**을 넣는다. 새 요청은 없다(`usePopularDeals` = 피드·지역 타일과 같은 캐시).
+ *   자료가 모자라면 폰을 그리지 않는다. 바탕도 갈색·주황에서 브랜드 블루 톤으로.
  */
 import { lazy, Suspense } from 'react'
+import UrDealLogo from '@/components/brand/UrDealLogo'
 import Udal from '@/components/mascot/Udal'
+import { cfImage, cfImageOnError } from '@/utils/cf-image'
+import { stripStorePrefix } from '@/utils/deal-title'
+import { formatNumber } from '@/utils/format'
+import { priceDisplay } from '@/shared/price-display'
+import type { Product as ListProduct } from '@/pages/main-home/types'
+import { usePopularDeals } from './usePopularDeals'
+
+type Product = ListProduct & { restaurant_name?: string }
 
 // 🟢 qrcode.react lazy — 위 머리말의 청크 규칙. 정적 import 금지.
 const QRCodeSVG = lazy(() => import('qrcode.react').then(m => ({ default: m.QRCodeSVG })))
 
-const dealFeed = [
-  { m: 'SB', c: '#0b6b3a', t: '스타벅스 아메리카노 2잔', loc: '역삼동 · 방금', price: '6,200원', like: 214 },
-  { m: 'BR', c: '#8b1e2d', t: '연남 브런치 2인 세트', loc: '연남동 · 12분', price: '23,200원', like: 88 },
-  { m: 'HA', c: '#5567d6', t: '프리미엄 헤어컷 + 클리닉', loc: '서초동 · 28분', price: '19,500원', like: 41 },
-]
+const ROWS = 4
+const PRICE_BIG = 'mt-1 tabular-nums text-[20px] font-bold'
+const PRICE_SMALL = 'mt-1 tabular-nums text-[13px] font-medium'
 
-function StatusBar() {
+/** 폰에 넣을 이용권: 사진과 가격이 있고, 가게와 사진이 서로 다른 것부터. 모자라면 빈 배열(폰을 안 그린다). */
+export function pickPhoneDeals(deals: Product[]): Product[] {
+  const seen = new Set<string>()
+  const out: Product[] = []
+  for (const d of deals) {
+    if (!d.image_url || !(Number(d.price) > 0) || !d.name) continue
+    const store = d.restaurant_name || d.name
+    if (seen.has(store) || seen.has(d.image_url)) continue
+    seen.add(store); seen.add(d.image_url)
+    out.push(d)
+    if (out.length === ROWS + 1) break
+  }
+  return out.length === ROWS + 1 ? out : []
+}
+
+function Photo({ src, w }: { src: string; w: number }) {
   return (
-    <div className="flex items-center justify-between px-4 pt-2 pb-1">
-      <span className="text-[12px] font-medium text-gray-900">9:41</span>
-      <span className="flex items-center gap-1 text-gray-900">
-        <svg width="15" height="10" viewBox="0 0 18 12" fill="currentColor"><rect x="0" y="7" width="3" height="5" rx="1"/><rect x="5" y="4" width="3" height="8" rx="1"/><rect x="10" y="1" width="3" height="11" rx="1" opacity=".5"/></svg>
-        <svg width="14" height="10" viewBox="0 0 16 12" fill="currentColor"><path d="M8 2.5c2.2 0 4.2.8 5.7 2.2l1.1-1.2A10 10 0 0 0 8 .8 10 10 0 0 0 1.2 3.5l1.1 1.2A8 8 0 0 1 8 2.5z"/><path d="M8 6c1.2 0 2.3.5 3.1 1.2l1.1-1.2A6 6 0 0 0 8 4.3 6 6 0 0 0 3.8 6l1.1 1.2A4.4 4.4 0 0 1 8 6z"/><circle cx="8" cy="9.5" r="1.4"/></svg>
-        <svg width="20" height="10" viewBox="0 0 24 12" fill="none"><rect x="1" y="1.5" width="19" height="9" rx="2.5" stroke="currentColor" strokeOpacity=".5"/><rect x="2.5" y="3" width="14" height="6" rx="1.2" fill="currentColor"/><rect x="21" y="4" width="1.6" height="4" rx="1" fill="currentColor" fillOpacity=".5"/></svg>
-      </span>
+    <img src={cfImage(src, { width: w, quality: 82, format: 'auto' }) || src} alt="" loading="lazy" decoding="async"
+      onError={(e) => cfImageOnError(e.currentTarget, src)} className="absolute inset-0 w-full h-full object-cover" />
+  )
+}
+
+function Price({ d, big }: { d: Product; big?: boolean }) {
+  const pd = priceDisplay({ price: d.price, original_price: d.original_price, discount_rate: d.discount_rate })
+  return (
+    <p className={big ? PRICE_BIG : PRICE_SMALL}>
+      {pd.discount > 0 && <span className="text-sale mr-1">{pd.discount}%</span>}{formatNumber(d.price)}원
+    </p>
+  )
+}
+
+/** 폰 테두리. 안쪽은 늘 밝은 화면이다(`light-island`). */
+function Phone({ children, className = '' }: { children: React.ReactNode; className?: string }) {
+  return (
+    <div className={`w-[248px] shrink-0 rounded-[36px] bg-black p-2 ${className}`}>
+      <div className="light-island relative h-full rounded-[28px] overflow-hidden bg-white text-gray-900 flex flex-col">{children}</div>
     </div>
   )
 }
 
-function PhoneFeed() {
+function PhoneHome({ deals }: { deals: Product[] }) {
   return (
-    <div className="w-[236px] shrink-0 rounded-[34px] bg-[#0c0c0e] p-2 shadow-[0_30px_70px_-20px_rgba(0,0,0,0.7)] ring-1 ring-white/10">
-      <div className="relative rounded-[26px] overflow-hidden bg-white">
-        {/* notch */}
-        <div className="absolute top-2 left-1/2 -translate-x-1/2 w-16 h-1.5 rounded-full bg-black/80 z-10" />
-        <StatusBar />
-        {/* header */}
-        <div className="flex items-center justify-between px-4 py-2">
-          <span className="text-[15px] font-bold text-gray-900 flex items-center gap-1">역삼동
-            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><path d="m6 9 6 6 6-6"/></svg>
-          </span>
-          <span className="flex items-center gap-2 text-gray-700">
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3-3"/></svg>
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/></svg>
-          </span>
-        </div>
-        {/* chips */}
-        <div className="flex gap-2 px-4 pb-2">
-          {['전체', '카페', '식사', '미용'].map((c, i) => (
-            <span key={c} className={`text-[12px] font-medium px-2 py-1 rounded-full ${i === 0 ? 'bg-gray-900 text-white' : 'bg-gray-100 text-gray-500'}`}>{c}</span>
-          ))}
-        </div>
-        {/* feed */}
-        <div className="px-3 pb-3">
-          {dealFeed.map((d) => (
-            <div key={d.m} className="flex gap-2 py-2 border-t border-gray-100 first:border-t-0">
-              <div className="w-14 h-14 shrink-0 rounded-xl grid place-items-center text-white text-[15px] font-bold" style={{ background: `linear-gradient(140deg, ${d.c}, ${d.c}cc)` }}>{d.m}</div>
-              <div className="min-w-0 flex-1">
-                <p className="text-[12px] font-medium text-gray-900 leading-tight line-clamp-2">{d.t}</p>
-                <p className="text-[12px] text-gray-400 mt-1">{d.loc}</p>
-                <p className="text-[12px] font-medium text-gray-900 mt-1">{d.price}</p>
-              </div>
-              <span className="self-end flex items-center gap-1 text-[12px] text-gray-400">
-                <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.6l-1-1a5.5 5.5 0 1 0-7.8 7.8l1 1L12 21l7.8-7.6 1-1a5.5 5.5 0 0 0 0-7.8Z"/></svg>{d.like}
-              </span>
-            </div>
-          ))}
-        </div>
+    <Phone className="h-[500px]">
+      <div className="px-4 pt-4 pb-1 flex items-center justify-between">
+        <UrDealLogo size={17} />
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.6-3.6" /></svg>
       </div>
-    </div>
+      <div className="px-4 flex gap-3 border-b border-rule text-[13px]">
+        {['전체', '식사', '미용', '숙소'].map((c, i) => (
+          <span key={c} className={`py-2 ${i === 0 ? 'font-medium border-b-2 border-brand' : 'text-gray-500'}`}>{c}</span>
+        ))}
+      </div>
+      <div className="px-4 pt-3 space-y-3">
+        {deals.map((d) => (
+          <div key={d.id} className="flex gap-3">
+            <div className="relative w-20 h-20 shrink-0 rounded-xl overflow-hidden bg-gray-100"><Photo src={d.image_url || ''} w={200} /></div> {/* light-fixed: 폰 안은 늘 밝은 화면 */}
+            <div className="min-w-0 flex-1">
+              <p className="text-[12px] text-gray-500 truncate">{d.restaurant_name}</p>
+              <p className="text-[13px] leading-[1.35] line-clamp-2">{stripStorePrefix(d.name, d.restaurant_name)}</p>
+              <Price d={d} />
+            </div>
+          </div>
+        ))}
+      </div>
+    </Phone>
   )
 }
 
-function PhoneDetail() {
+function PhoneDetail({ d }: { d: Product }) {
   return (
-    <div className="w-[236px] shrink-0 rounded-[34px] bg-[#0c0c0e] p-2 shadow-[0_30px_70px_-20px_rgba(0,0,0,0.7)] ring-1 ring-white/10">
-      <div className="rounded-[26px] overflow-hidden bg-white">
-        {/* hero image */}
-        <div className="aspect-[4/3] w-full grid place-items-center text-white text-[20px] font-semibold" style={{ background: 'linear-gradient(140deg,#e67e22,#a04000)' }}>NA</div>
-        <div className="p-4">
-          <div className="flex items-center gap-2">
-            <span className="w-7 h-7 rounded-full bg-gradient-to-br from-brand to-rose-500" />
-            <span className="flex flex-col leading-none">
-              <span className="text-[12px] font-medium text-gray-900">감성네일 강남점</span>
-              <span className="text-[12px] text-gray-400 mt-1">역삼동</span>
-            </span>
-            <span className="ml-auto text-[12px] font-medium text-emerald-600">4.9 ★</span>
-          </div>
-          <p className="text-[13px] font-medium text-gray-900 mt-2 leading-snug">프라이빗 네일 아트 2시간 이용권</p>
-          <p className="text-[12px] text-gray-500 mt-2 leading-relaxed">매장에서 QR로 바로 사용하는 이용권이에요. 온라인 할인가로 미리 준비하세요~</p>
-          <div className="mt-2 rounded-xl overflow-hidden border border-gray-100">
-            <div className="h-16 w-full grid place-items-center bg-emerald-50">
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0ea5a0" strokeWidth="2"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0"/><circle cx="12" cy="10" r="2.6"/></svg>
-            </div>
-          </div>
-        </div>
-        {/* buy bar */}
-        <div className="flex items-center gap-2 px-4 py-3 border-t border-gray-100">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#9ca3af" strokeWidth="2"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.6l-1-1a5.5 5.5 0 1 0-7.8 7.8l1 1L12 21l7.8-7.6 1-1a5.5 5.5 0 0 0 0-7.8Z"/></svg>
-          <div className="flex flex-col leading-none">
-            <span className="text-[12px] text-brand font-medium">40%</span>
-            <span className="text-[15px] font-bold text-gray-900">27,000원</span>
-          </div>
-          <span className="ml-auto text-[12px] font-medium text-white bg-brand px-4 py-2 rounded-xl">구매하기</span>
-        </div>
+    <Phone className="h-[392px]">
+      <div className="relative w-full h-[172px] shrink-0 bg-gray-100"><Photo src={d.image_url || ''} w={500} /></div> {/* light-fixed: 폰 안은 늘 밝은 화면 */}
+      <div className="px-4 pt-4 flex-1 min-h-0">
+        <p className="text-[13px] text-gray-500 truncate">{d.restaurant_name}</p>
+        <p className="mt-1 text-[16px] font-semibold leading-[1.35] line-clamp-2">{stripStorePrefix(d.name, d.restaurant_name)}</p>
+        <Price d={d} big />
       </div>
-    </div>
+      <div className="p-3"><span className="flex h-11 items-center justify-center rounded-xl bg-brand text-white text-[15px] font-bold">결제하기</span></div>
+    </Phone>
   )
 }
 
 export default function PcHomeAppBand() {
+  const { data = [] } = usePopularDeals()
+  const deals = pickPhoneDeals(data)
   return (
-    <div className="mt-8 bg-[#241b17] relative overflow-hidden">
-      {/* warm coral glow */}
-      <div className="pointer-events-none absolute -right-20 -top-24 w-[420px] h-[420px] rounded-full blur-3xl opacity-25" style={{ background: 'radial-gradient(circle,#ff6a3d,transparent 70%)' }} />
-      <div className="max-w-[1600px] mx-auto px-5 lg:px-10 py-14 flex items-center justify-between gap-8 relative">
-        <div className="min-w-0">
-          <h2 className="text-[28px] lg:text-[34px] font-bold leading-[1.25] tracking-tight text-white">
-            유어딜에서 <span className="text-[#ff8a5c]">우리 동네 딜</span>과<br />함께해요
+    <div className="bg-brand-tint relative overflow-hidden">
+      <div className="max-w-[1440px] mx-auto px-5 lg:px-8 flex items-center justify-between gap-8">
+        <div className="min-w-0 py-24">
+          <h2 className="text-[34px] font-bold leading-[1.25] tracking-tight text-gray-900 dark:text-white">
+            우리 동네 이용권,<br />폰에서 바로 열어요
           </h2>
-          <p className="mt-3 text-[16px] font-semibold text-white/70">설치 없이 폰에서 바로 열려요</p>
+          <p className="mt-3 text-[16px] text-gray-600 dark:text-gray-300">앱을 설치하지 않아도 돼요</p>
           <div className="mt-8 flex items-center gap-3">
             <div className="rounded-2xl bg-white p-2 shrink-0">{/* QR 은 스캔을 위해 항상 흰 배경 — light-fixed */}
               <Suspense fallback={<div className="w-[92px] h-[92px]" />}>
                 <QRCodeSVG value="https://urdeal.kr" size={92} fgColor="#11141C" bgColor="#ffffff" level="M" />
               </Suspense>
             </div>
-            <p className="text-[15px] text-white/70 leading-relaxed max-w-[200px]">
+            <p className="text-[15px] text-gray-600 dark:text-gray-300 leading-relaxed">
               카메라로 스캔하면<br />폰에서 이어서 볼 수 있어요
             </p>
             {/* 🦦 2026-10-07 (대표 "1번만 넣어줘"): QR 을 보여 주는 유달이 — 확정 시안의 QR 포즈를 그대로. */}
@@ -142,15 +140,13 @@ export default function PcHomeAppBand() {
           </div>
         </div>
 
-        {/* phones */}
-        <div className="hidden md:flex items-end shrink-0 pr-2">
-          <div className="translate-y-6 rotate-[-4deg] z-10">
-            <PhoneFeed />
+        {/* 폰 두 대는 아래가 잘려 띠에서 올라온 모양. 실제 이용권을 보여 주는 그림이라 읽어 주지 않는다. */}
+        {deals.length > 0 && (
+          <div data-phone-deals aria-hidden="true" className="hidden md:flex shrink-0 gap-5 self-start pt-12 h-[500px] items-start">
+            <PhoneHome deals={deals.slice(1)} />
+            <PhoneDetail d={deals[0]} />
           </div>
-          <div className="-ml-14 rotate-[3deg] z-20">
-            <PhoneDetail />
-          </div>
-        </div>
+        )}
       </div>
     </div>
   )
