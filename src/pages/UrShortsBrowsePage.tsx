@@ -95,7 +95,7 @@ export default function UrShortsBrowsePage() {
       />
 
       {/* 상단 — 뒤로 + 제목 + 지금 보이는 편수 */}
-      <header className="sticky top-0 z-10 flex items-center gap-1 bg-[var(--bg)]/95 px-2 py-2 backdrop-blur">
+      <header className="sticky top-0 z-10 flex items-center gap-1 bg-[var(--bg)] px-2 py-2">
         <button
           type="button"
           aria-label="뒤로"

@@ -18,7 +18,7 @@ import { useFcfsDetail } from '@/features/group-buy/useFcfsDetail'
 import { SectionTitle, propertyTypeLabel, StayReviews, StayPolicyInfo } from './stay-detail/StayInfoSections'
 import StayRoomPicker from './stay-detail/StayRoomPicker'
 import { stayListPrice } from '@/shared/stay-list-price'
-import { mergeStayDayPrices } from '@/shared/stay-day-prices'
+import { addYmd, mergeStayDayPrices, nearestOpen, stayNextOpenText } from '@/shared/stay-day-prices'
 import { stayPickParam, readStayPick } from './stay-detail/stay-pick'
 import SimilarStays from './stay-detail/SimilarStays'
 import DetailGallery from './group-buy/DetailGallery'; import { detailGalleryImages, STAY_GALLERY_MAX } from '@/shared/detail-hero-image'
@@ -222,6 +222,12 @@ export default function StayDetailPage() {
   //   PC(lg+)는 pc-fullbleed 등재 + [좌 콘텐츠 / 우 sticky 예약 박스] 2단(딜 상세와 동일 패턴).
   //   선택자/탭은 JSX const 로 1회 정의해 모바일 인라인 + PC 아사이드 두 위치에 렌더(상태 공유).
   const isVoucherMode = stay.sale_mode === 'voucher' || (stay.sale_mode === 'both' && activeMode === 'voucher')
+  // 🚫 객실이 있는데 전부 찼다. 객실 목록이 비어 온 것(조회 실패 포함)은 찼다고 단정하지 않는다.
+  const soldOut = roomsTried && !isVoucherMode && rooms.length > 0 && !rooms.some((r) => r.available)
+  // 🗓️ 2026-12-24 모두 찼으면 같은 박수로 비는 가장 가까운 날을 알려 준다. 인원만 넘친 것은 만실이 아니다(날짜를 바꿔도 안 풀린다).
+  const openHit = soldOut ? nearestOpen(dayPrices, checkIn, nights) : null
+  const nextOpen = openHit && openHit.checkIn !== checkIn ? { ...openHit, nights } : null
+  const goNextOpen = (ci: string) => { setCheckIn(ci); setCheckOut(addYmd(ci, nights)) }
   const cartItems = rooms.filter((r) => (cartQty[r.room_id] || 0) > 0)
   const cartTotalQty = cartItems.reduce((s, r) => s + (cartQty[r.room_id] || 0), 0)
   const cartSubtotal = cartItems.reduce((s, r) => s + r.total_price * (cartQty[r.room_id] || 0), 0)
@@ -367,7 +373,7 @@ export default function StayDetailPage() {
         />
         {/* 🏨 2026-11-04 (대표 "왜 서로 다른거야" → "합쳐줘"): 폰 머리 = 이용권 상세와 같은 네 줄
             [유형 · 성급 · 지역] → 제목 → 별점 → 가격. 📱 모바일 전용 — PC 는 위 `DetailTitleHeader`. */}
-        <StayHeadCard stay={stay} name={stay.restaurant_name || stay.name} minPrice={minRoomPrice} listPrice={minListPrice} priceLabel={roomsPriceLabel} pricePending={!roomsTried} />
+        <StayHeadCard stay={stay} name={stay.restaurant_name || stay.name} minPrice={minRoomPrice} listPrice={minListPrice} priceLabel={roomsPriceLabel} soldOutNote={soldOut ? (nextOpen ? stayNextOpenText(nextOpen) : '다른 날짜를 골라 보세요') : null} pricePending={!roomsTried} />
 
         {/* 🗑️ 2026-11-04: 옛 '추천 할인 N% 적용' 배너 제거 — 11-03 소개 적립 통일 뒤 예약 생성은 옛 객실 할인을
             언제나 건너뛴다(`unifiedStayReferrer` on 고정). 남겨 두면 주지 않는 할인을 약속한다(이용권 상세도 10-15 에 같은 배너를 걷었다). */}
@@ -385,7 +391,7 @@ export default function StayDetailPage() {
         <div id="fcfs-apply-block" className="gbd -mx-4 empty:hidden" style={{ background: 'transparent' }}><FcfsApplyBlock productId={productId} /></div>
         <div id="stay-sec-rooms" className={`lg:hidden ${STAY_BAND}`} style={{ scrollMarginTop: 96 }}>
           <StayRoomPicker rooms={rooms} loading={roomsLoading} expect={Array.isArray(seoRooms) ? seoRooms.length : 1} guests={guests} nights={nights} readOnly={own} listPriceOf={listPriceOf}
-            selectedId={cartItems[0]?.room_id ?? null}
+            selectedId={cartItems[0]?.room_id ?? null} nextOpen={nextOpen} onNextOpen={goNextOpen}
             onSelect={(r) => setCartQty({ [r.room_id]: 1 })}
             onPickDates={() => document.getElementById('stay-sec-dates')?.scrollIntoView({ behavior: 'smooth', block: 'start' })} />
         </div>
@@ -476,7 +482,7 @@ export default function StayDetailPage() {
             cartQty={cartQty}
             setCartQty={setCartQty}
             guests={guests}
-            nights={isVoucherMode ? voucherNights : nights}
+            nights={isVoucherMode ? voucherNights : nights} nextOpen={nextOpen} onNextOpen={goNextOpen}
             listPriceOf={listPriceOf}
             cancellation={cancellationLabel(stay.cancellation_policy)}
             saleMode={isVoucherMode ? 'voucher' : 'date'}

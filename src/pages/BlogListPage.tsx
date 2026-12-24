@@ -113,7 +113,7 @@ export default function BlogListPage() {
       {/* Header — 뒤로가기 제거, 유어딜 홈 버튼 추가, non-sticky(오버랩 방지) */}
       <div className={BLOG_LIST.bar}>
         <div className={BLOG_LIST.barInner}>
-          <Link to="/blog" className={BLOG_LIST.logo}>유어딜 블로그</Link>
+          <h1><Link to="/blog" className={BLOG_LIST.logo}>유어딜 블로그</Link></h1>
           <div className={BLOG_LIST.actions}>
             <Link to="/" aria-label="유어딜 홈" className={BLOG_LIST.home}>
               <HomeIcon className="w-4 h-4" /><span className={BLOG_LIST.homeText}>유어딜 홈</span>

@@ -87,7 +87,7 @@ export function buildBlogListFirstScreen(seedJson: string | null | undefined): s
     : ''
 
   const bar =
-    `<div class="${BLOG_LIST.bar}"><div class="${BLOG_LIST.barInner}"><a href="/blog" class="${BLOG_LIST.logo}">유어딜 블로그</a>` +
+    `<div class="${BLOG_LIST.bar}"><div class="${BLOG_LIST.barInner}"><h1><a href="/blog" class="${BLOG_LIST.logo}">유어딜 블로그</a></h1>` +
     `<div class="${BLOG_LIST.actions}"><a href="/" class="${BLOG_LIST.home}">${iconSlot(16)}<span class="${BLOG_LIST.homeText}">유어딜 홈</span></a>` +
     `<a href="${blogCta().href}" class="${BLOG_LIST.cta}">${blogCta().label}</a></div></div></div>`
 

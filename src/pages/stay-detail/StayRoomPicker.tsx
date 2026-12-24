@@ -9,6 +9,7 @@
  * 여러 객실 한 번에 예약은 PC 우측 패널(B안)이 그대로 맡는다.
  */
 import { formatNumber } from '@/utils/format'
+import type { StayNextOpenDate } from '@/shared/stay-day-prices'
 import { SectionTitle, StaySoldOutCard } from './StayInfoSections'
 const injectMotionCss = (id: string, css: string) => { if (typeof document !== 'undefined' && !document.getElementById(id)) document.head.appendChild(Object.assign(document.createElement('style'), { id, textContent: css })) } // 움직임 CSS 를 이 부품이 불러올 때 한 번 꽂는다 — 공유 모듈로 빼면 묶음기가 화면마다 청크를 하나 더 만든다(2026-11-02 실측)
 // 🎬 2026-11-03 14차 ③ — 객실을 고르면 카드가 톡 눌렸다 놓이고 '선택됨' 앞에 체크가 그려진다.
@@ -27,7 +28,7 @@ export interface PickerRoom {
   nights: number
 }
 
-export default function StayRoomPicker({ rooms, loading, guests, nights, selectedId, onSelect, onPickDates, listPriceOf, expect = 1, readOnly = false }: {
+export default function StayRoomPicker({ rooms, loading, guests, nights, selectedId, onSelect, onPickDates, nextOpen, onNextOpen, listPriceOf, expect = 1, readOnly = false }: {
   rooms: PickerRoom[]
   loading: boolean
   guests: number
@@ -35,6 +36,8 @@ export default function StayRoomPicker({ rooms, loading, guests, nights, selecte
   selectedId: number | null
   onSelect: (room: PickerRoom) => void
   onPickDates: () => void
+  nextOpen?: StayNextOpenDate | null
+  onNextOpen?: (checkIn: string) => void
   /** 불러오는 동안 비워 둘 카드 수 — 상세 응답의 객실 수(아래 구역이 안 밀리게). */
   expect?: number
   /** 그 객실 총액의 정가. 모르면 null. */
@@ -48,11 +51,11 @@ export default function StayRoomPicker({ rooms, loading, guests, nights, selecte
       {loading ? (
         <div className="grid gap-2" role="status" aria-label="객실을 불러오는 중">{Array.from({ length: Math.max(1, Math.min(expect, 6)) }, (_, i) => <div key={i} className="h-[104px] rounded-2xl bg-gray-100 dark:bg-white/[0.04]" />)}</div>
       ) : rooms.length === 0 ? (
-        <StaySoldOutCard onPickDates={onPickDates} />
+        <StaySoldOutCard onPickDates={onPickDates} nextOpen={nextOpen} onNextOpen={onNextOpen} />
       ) : (
         <div className="grid gap-2" role="radiogroup" aria-label="객실 선택">
           {/* 만실이어도 목록은 남긴다 — 어떤 객실이 있는 숙소인지 잃지 않게(2026-09-14 안 B). */}
-          {rooms.every((r) => !r.available) && <StaySoldOutCard onPickDates={onPickDates} />}
+          {rooms.every((r) => !r.available) && <StaySoldOutCard onPickDates={onPickDates} nextOpen={nextOpen} onNextOpen={onNextOpen} />}
           {rooms.map((r) => {
             const tooMany = guests > r.max_guests
             const disabled = readOnly || !r.available || tooMany

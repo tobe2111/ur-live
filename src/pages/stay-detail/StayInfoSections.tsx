@@ -21,6 +21,7 @@ import DeferUntilVisible from '../group-buy/DeferUntilVisible'
 import { FoldText } from './FoldText'
 import { cancellationLabel } from './StayBookingPanel'
 import { STAY_BAND } from '@/shared/stay-head'
+import { stayDateText, stayNextOpenText, type StayNextOpenDate } from '@/shared/stay-day-prices'
 
 const ProductReviews = lazy(() => import('../product-detail/ProductReviews'))
 
@@ -107,14 +108,21 @@ export function StayReviews({ productId }: { productId: number }) {
  * 사용자가 카드를 하나씩 훑고서야 알았고 **다음에 뭘 해야 하는지**는 아무도 말하지 않았다.
  * 카드 한 장 + 주 행동(다른 날짜 고르기) 하나로 그 자리에서 끝낸다.
  */
-export function StaySoldOutCard({ onPickDates }: { onPickDates: () => void }) {
+export function StaySoldOutCard({ onPickDates, nextOpen, onNextOpen }: {
+  onPickDates: () => void
+  /** 🗓️ 2026-12-24 고른 박수만큼 비는 가장 가까운 날(달력 자료). 모르면 null: 종전 안내만 남는다. */
+  nextOpen?: StayNextOpenDate | null
+  onNextOpen?: (checkIn: string) => void
+}) {
+  const go = nextOpen && onNextOpen ? () => onNextOpen(nextOpen.checkIn) : null
   return (
     <div className="rounded-2xl p-5 text-center">
       <p className="text-[15px] font-bold tracking-[-0.02em] text-gray-900 dark:text-white">고른 날짜는 모두 예약됐어요</p>
-      <p className="mt-2 text-[13px] text-gray-500 dark:text-gray-400">날짜를 바꾸면 남은 객실을 볼 수 있어요.</p>
-      <button type="button" onClick={onPickDates} className="mt-5 w-full py-3 bg-brand text-white text-[15px] font-bold rounded-xl hover:bg-brand-dark">
-        다른 날짜 고르기
+      <p className="mt-2 text-[13px] text-gray-500 dark:text-gray-400">{nextOpen ? stayNextOpenText(nextOpen) : '날짜를 바꾸면 남은 객실을 볼 수 있어요.'}</p>
+      <button type="button" onClick={go || onPickDates} className="mt-5 w-full py-3 bg-brand text-white text-[15px] font-bold rounded-xl hover:bg-brand-dark">
+        {go && nextOpen ? `${stayDateText(nextOpen.checkIn)} 보기` : '다른 날짜 고르기'}
       </button>
+      {go && <button type="button" onClick={onPickDates} className="mt-2 min-h-[44px] px-4 text-[13px] text-gray-500 dark:text-gray-400">다른 날짜 고르기</button>}
     </div>
   )
 }

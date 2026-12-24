@@ -33,7 +33,7 @@ export const URSHORTS_FS_CARDS = URSHORTS_FIRST_CARDS // 화면 첫 렌더와 �
 
 export const URSHORTS_FS_CLASS = {
   page: 'min-h-[100dvh] bg-[var(--bg)]',
-  header: 'sticky top-0 z-10 flex items-center gap-1 bg-[var(--bg)]/95 px-2 py-2 backdrop-blur',
+  header: 'sticky top-0 z-10 flex items-center gap-1 bg-[var(--bg)] px-2 py-2',
   back: 'grid h-9 w-9 place-items-center rounded-full text-gray-700 dark:text-gray-200',
   h1: 'text-[16px] font-semibold tracking-tight text-gray-900 dark:text-white',
   dot: '-ml-[3px] text-brand-text',
