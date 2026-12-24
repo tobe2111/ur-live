@@ -133,6 +133,7 @@ describe('④ 배선 — 리포지토리가 실제로 이 SSOT 를 쓴다', () =
 
 describe('⑤ 검색 결과 UI — 이용권 행으로', () => {
   const page = codeOnly(read('pages/SearchPage.tsx'))
+  const results = codeOnly(read('components/search/SearchResultList.tsx')) // 🔎 2026-12-24 목록을 여기로 뗐다(폰 줄 · PC 카드 · 교환권 카드)
 
   it('쇼핑용 2열 카드를 쓰지 않는다', () => {
     expect(page).not.toMatch(/<ProductCard/)
@@ -140,12 +141,14 @@ describe('⑤ 검색 결과 UI — 이용권 행으로', () => {
   })
 
   it('홈이 쓰는 것과 **같은 행 컴포넌트**를 쓴다 (두 표면이 갈리지 않게)', () => {
-    expect(page).toMatch(/import RestaurantRow from '@\/pages\/restaurant-map\/RestaurantRow'/)
-    expect(page).toMatch(/<RestaurantRow/)
+    expect(page).toMatch(/<SearchResultList/)
+    expect(results).toMatch(/<GroupBuyFeedCard/)
+    expect(results).toMatch(/import RestaurantRow from '@\/pages\/restaurant-map\/RestaurantRow'/)
+    expect(results).toMatch(/<RestaurantRow/)
   })
 
   it('행을 누르면 이용권 상세로 간다 (2026-10-15: 정본 SSOT detailHref — 숙소는 /stays)', () => {
-    expect(page).toMatch(/onSelect=\{\(r\) => navigate\(detailHref\(r\)\)\}/)
+    expect(results).toMatch(/onSelect=\{\(r\) => navigate\(detailHref\(r\)\)\}/)
   })
 
   it('홈의 행 마크업은 옮기기만 했다 — 원본 파일이 그 행을 import 해 쓴다', () => {

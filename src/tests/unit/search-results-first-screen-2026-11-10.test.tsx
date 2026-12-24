@@ -15,12 +15,13 @@ import { readFileSync } from 'node:fs'
 import { buildSearchFirstScreen, searchResultsHtml } from '@/worker/utils/search-first-screen'
 import { ROW_CLS, ROW_THUMB_OPTS, ROW_PIN, ROW_NO_ADDRESS } from '@/shared/row-thumb'
 import { SR_CLS, SR_COPY, SR_SERVER_ROWS, SR_LIST_MOTION_CSS, SR_PRICE_RANGE, SR_SERVER_ROWS_ATTR } from '@/shared/search-page'
+import { FEED_PC_GRID } from '@/shared/deal-card-grid'
 import { cfImage } from '@/utils/cf-image'
 
 const read = (f: string) => readFileSync(f, 'utf8')
 const ROW = read('src/pages/restaurant-map/RestaurantRow.tsx')
 const BAR = read('src/components/search/SortFilterBar.tsx')
-const PAGE = read('src/pages/SearchPage.tsx')
+const PAGE = read('src/pages/SearchPage.tsx'), LIST = read('src/components/search/SearchResultList.tsx')
 const LOADER = '<div style="min-height:100dvh">LOADER</div>'
 const item = (id: number, over: Record<string, unknown> = {}) => ({ id, name: `가게${id} · 메뉴${id}`, restaurant_name: `가게${id}`, restaurant_address: `서울 ${id}길`, price: 7500, original_price: 14500, discount_rate: 0, image_url: `https://media.ur-team.com/up/${id}.jpg`, deal_only: 0, category: 'meal_voucher', ...over })
 const seed = (rows: unknown[]) => JSON.stringify({ success: true, data: rows })
@@ -64,8 +65,9 @@ describe('② 고르는 줄 = SearchPage 첫 렌더', () => {
     expect(drawn.length).toBe(SR_SERVER_ROWS)
     expect(drawn[0].textContent).toContain('메뉴1'); expect(drawn[1].textContent).toContain('메뉴10')
     expect(drawn.filter((r) => r.querySelector('img')!.getAttribute('loading') === 'eager').length).toBe(4)
-    const ex = dom(searchResultsHtml(seed(rows), 'exchange'))
-    expect(ex.querySelector(`[class="${SR_CLS.countNum}"]`)!.textContent).toBe('1'); expect(ex.textContent).toContain('메뉴2')
+    expect(searchResultsHtml(seed(rows), 'exchange'), '교환권은 앱이 교환권 카드로 그린다').toBe('')
+    const pc = dom(searchResultsHtml(seed(rows), 'voucher', false))
+    expect(pc.querySelector(`[class="${FEED_PC_GRID}"]`)!.children.length).toBe(SR_SERVER_ROWS); expect(pc.innerHTML).not.toContain(ROW_CLS.thumb)
   })
   it('화면이 같은 가격 범위를 쓴다', () => { expect(PAGE).toContain('useState<{ min: number; max: number }>({ ...SR_PRICE_RANGE })') })
 })
@@ -78,7 +80,7 @@ describe('③ 화면이 같은 상수를 쓴다', () => {
   it('SortFilterBar · SearchPage', () => {
     for (const k of ['bar', 'barRow', 'countWrap', 'countText', 'countNum', 'sortWrap', 'sortBtn'] as const) expect(BAR, k).toContain(`SR_CLS.${k}`)
     for (const k of ['prefix', 'suffix', 'sortRelevance'] as const) expect(BAR, k).toContain(`defaultValue: SR_COPY.${k}`)
-    expect(PAGE).toContain('${SR_CLS.list}'); expect(PAGE).toContain('${SR_CLS.listMotion}')
+    expect(LIST).toContain('${SR_CLS.list}'); expect(LIST).toContain('${SR_CLS.listMotion}'); expect(LIST).toContain('className={FEED_PC_GRID}')
     expect(PAGE).toContain('${SR_LIST_MOTION_CSS}${SR_LIST_MOTION_REDUCE_CSS}')
   })
   it('정렬 버튼 모양 = Select 소스 · 핀 = 아이콘 소스', () => {
@@ -104,7 +106,7 @@ describe('④ 움직임은 한 번', () => {
     expect(PAGE).toContain("const SERVER_DREW_ROWS = typeof document !== 'undefined' && !!document.querySelector(`#ur-first-screen [${SR_SERVER_ROWS_ATTR}]`)")
     expect(PAGE).toContain('if (`${query}|${sortBy}` !== firstListKey.current) leftFirstList.current = true')
     expect(PAGE).toContain('const skipListMotion = SERVER_DREW_ROWS && !leftFirstList.current')
-    expect(PAGE).toContain("className={`${SR_CLS.list}${skipListMotion ? '' : ` ${SR_CLS.listMotion}`}`}")
+    expect(PAGE).toContain('motion={!skipListMotion}'); expect(LIST).toContain("className={`${SR_CLS.list}${motion ? ` ${SR_CLS.listMotion}` : ''}`}")
   })
 })
 
@@ -118,6 +120,6 @@ describe('⑤ 없으면 종전 · 배선', () => {
     expect(buildSearchFirstScreen('', LOADER, 'n', true, 'X')).not.toContain('X</div>') // 검색어가 없으면 결과 자리는 없다
   })
   it('워커 배선 — SEARCH 시드일 때만', () => {
-    expect(read('src/worker/index.ts')).toContain("ssrTarget?.slot === 'SEARCH' ? searchResultsHtml(ssrPayload, searchScopeOf(url.search)) : '');")
+    expect(read('src/worker/index.ts')).toContain("ssrTarget?.slot === 'SEARCH' ? searchResultsHtml(ssrPayload, searchScopeOf(url.search), shouldRenderMobileFirstScreen(c.req.header('user-agent'))) : '');")
   })
 })

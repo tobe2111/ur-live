@@ -6,7 +6,7 @@
  * 문구는 화면이 `t(key, { defaultValue })` 로 쓴다(다국어 유지).
  */
 export const FAQ_CLS = {
-  content: 'ur-content-medium px-5 lg:px-8 pt-4 pb-20',
+  content: 'ur-content-narrow px-4 pt-4 pb-20',
   hero: 'mb-5',
   heroRow: 'flex items-center gap-2 mb-2',
   heroIcon: 'w-5 h-5 text-gray-900 dark:text-white',

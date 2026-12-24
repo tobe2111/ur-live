@@ -9,6 +9,9 @@ export interface SearchResult {
   limit: number
   // 🛡️ 2026-05-19: 0 건 시 오타 보정 제안 (Levenshtein, 백엔드 자동).
   suggested_query?: string | null
+  /** 🔎 0건일 때만: 교환권에는 있는가 · 동네를 빼고 다시 찾은 결과(`features/products/api/search-relax.ts`). */
+  has_exchange?: boolean
+  relaxed?: { query: string; dropped: string; items: Product[] }
 }
 
 // 🧹 2026-07-20 (Phase 3 죽은 검색 코드 청소): 미사용 export 제거 —
@@ -24,7 +27,7 @@ import { SEARCH_PAGE_SIZE, readSearchSeed } from '@/shared/search-page' // 🌱 
  *   온전히 결과다. 종전엔 섞인 50개를 화면이 걸러 `서울` 은 첫 장이 40개였다.
  *   ⚠️ 화면의 클라이언트 필터(SearchPage)는 그대로 둔다 — 캐시된 옛 응답에도 범위가 새지 않게.
  */
-type SearchApiBody = { data?: unknown[]; pagination?: { total?: number; page?: number; limit?: number }; suggested_query?: string | null }
+type SearchApiBody = { data?: unknown[]; pagination?: { total?: number; page?: number; limit?: number }; suggested_query?: string | null; has_exchange?: boolean; relaxed?: { query: string; dropped: string; items: unknown[] } }
 function toSearchResult(body: SearchApiBody): SearchResult {
   return {
     products: (body.data || []) as SearchResult['products'],
@@ -32,6 +35,8 @@ function toSearchResult(body: SearchApiBody): SearchResult {
     page: body.pagination?.page ?? 1,
     limit: body.pagination?.limit ?? SEARCH_PAGE_SIZE,
     suggested_query: body.suggested_query || null,
+    has_exchange: body.has_exchange,
+    relaxed: body.relaxed,
   } as SearchResult
 }
 

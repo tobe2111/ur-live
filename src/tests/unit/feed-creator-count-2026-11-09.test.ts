@@ -40,7 +40,7 @@ describe('② 카드와 서버 첫 화면', () => {
   it('둘 다 같은 함수 · 별점 줄 안', () => {
     const card = read('src/pages/main-home/GroupBuyFeedCard.tsx')
     expect(card).toMatch(/\{reviewCount > 0 && <span>\(\{formatNumber\(reviewCount\)\}\)<\/span>\}\n\s*\{Number\(p\.creator_count\) > 0 && <span className="truncate">\{creatorCountLabel\(Number\(p\.creator_count\)\)\}<\/span>\}/)
-    const ssr = read('src/worker/utils/home-first-screen.ts')
+    const ssr = read('src/worker/utils/deal-card-first-screen.ts')
     expect(ssr).toMatch(/Number\(p\.creator_count\) > 0 \? `<span class="truncate">\$\{escText\(creatorCountLabel\(Number\(p\.creator_count\)\)\)\}<\/span>`/)
   })
 })

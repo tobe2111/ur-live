@@ -141,10 +141,21 @@ const CONCEPT_WORDS: ReadonlyArray<readonly [ReadonlyArray<string>, ReadonlyArra
   [['디저트'], ['케이크', '소금빵', '베이커리']],
   [['머리', '헤어', '헤어샵'], ['염색']],
   [['방탈출'], ['공포 테마']],
+  // 2026-12-24 라이브 0건: '네일아트' · '피부관리' · '빵집' · '만화방' (파는 이름은 네일·패디큐어 / 아쿠아필·광채 관리 / 베이커리·소금빵 / 만화카페).
+  [['네일아트', '젤네일', '매니큐어'], ['네일', '패디큐어']],
+  [['피부관리', '에스테틱'], ['아쿠아필', '광채 관리', '등 관리']],
+  [['빵', '빵집', '제과점'], ['베이커리', '소금빵']],
+  [['만화방', '만화'], ['만화카페']],
 ]
 export function conceptVariants(token: string): string[] {
   const t = token.trim()
   return CONCEPT_WORDS.filter(([words]) => words.includes(t)).flatMap(([, names]) => [...names])
+}
+
+/** 🏪 가게를 부르는 꼬리말을 뗀 말 (2026-12-24 라이브: '왁싱' 7건인데 '왁싱샵' 0건). 남는 말이 두 글자 이상일 때만('술집' → '술' 은 안 한다). */
+export function shopStem(token: string): string[] {
+  const m = /^(.{2,}?)(전문점|샵|숍|집|가게)$/.exec(token.trim())
+  return m ? [m[1]] : []
 }
 
 /** 낱말 하나가 펼치는 표기 수의 합 상한. 표기 하나가 물음표 7개(where 6 + 앞줄 판정 1)를 쓰고 D1 은 한 문장에 100개까지다. */
@@ -216,7 +227,7 @@ export function buildSearchClause(
   const head = ['name', 'restaurant_name', 'restaurant_address', 'category'].map(c => `COALESCE(${p}${c}, '')`).join(" || ' ' || ")
 
   for (const token of tokens) {
-    const variants = [...new Set([token, ...regionVariants(token), ...categoryVariants(token), ...conceptVariants(token), ...expand(token)])].slice(0, perToken)
+    const variants = [...new Set([token, ...regionVariants(token), ...categoryVariants(token), ...conceptVariants(token), ...shopStem(token), ...expand(token)])].slice(0, perToken)
     const ors: string[] = []
     for (const v of variants) {
       const like = `%${escapeLike(v)}%`

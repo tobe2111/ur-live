@@ -62,7 +62,7 @@ describe('SearchStates', () => {
     )
 
     expect(screen.getByText('검색어를 입력해주세요')).toBeDefined()
-    expect(screen.getByText('상품명 또는 판매자명으로 검색할 수 있습니다')).toBeDefined()
+    expect(screen.getByText('가게 이름, 메뉴, 동네로 찾을 수 있어요')).toBeDefined()
   })
 
   it('renders no results state', () => {

@@ -4267,7 +4267,7 @@
     "loadMore": "Voir plus"
   },
   "cart": {
-    "continueShop": "Continuer mes achats",
+    "continueShop": "Voir les bons",
     "empty": "Your cart is empty",
     "goToCheckout": "Proceed to Checkout",
     "itemAdded": "Item added to cart",
@@ -6080,7 +6080,7 @@
   },
   "search": {
     "pickedKeywords": "Recherches suggérées",
-    "inputPlaceholder": "Rechercher produits, marques, vendeurs",
+    "inputPlaceholder": "Rechercher boutiques, zones, bons",
     "related": {},
     "endOfList": "Vous avez tout vu",
     "closeTyping": "Fermer la recherche"
@@ -7157,6 +7157,9 @@
       "call": "[TODO:fr] 전화",
       "directions": "[TODO:fr] 길찾기",
       "addressWord": "adresse"
+    },
+    "similar": {
+      "title": "Pass similaires"
     },
     "otherDeals": {
       "title": "[TODO:fr] 이 가게의 다른 이용권",

@@ -14,10 +14,12 @@ import { formatNumber } from '@/utils/format'
 import { priceDisplay } from '@/shared/price-display'
 import { useTranslation } from '@/lib/i18n-lite'
 
-export interface OtherDeal { id: number; name: string; price: number; original_price?: number | null; image_url?: string | null; discount_pct?: number | null }
+export interface OtherDeal { id: number; name: string; price: number; original_price?: number | null; image_url?: string | null; discount_pct?: number | null; store?: string | null }
 
-export default function OtherDealsRow({ deals, sellerHandle, sellerUsername }: {
+export default function OtherDealsRow({ deals, title, sellerHandle, sellerUsername }: {
   deals: OtherDeal[]
+  /** 비우면 '이 가게의 다른 이용권'. */
+  title?: string
   sellerHandle?: string | null
   sellerUsername?: string | null
 }) {
@@ -27,7 +29,7 @@ export default function OtherDealsRow({ deals, sellerHandle, sellerUsername }: {
     <>
       <div style={{ padding: '22px 0' }}>
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '0 18px' }}>
-          <div style={{ fontSize: 15, fontWeight: 700, color: 'var(--gbd-ink)', letterSpacing: '-.01em' }}>{t('pass.otherDeals.title', { defaultValue: '이 가게의 다른 이용권' })}</div>
+          <div style={{ fontSize: 15, fontWeight: 700, color: 'var(--gbd-ink)', letterSpacing: '-.01em' }}>{title ?? t('pass.otherDeals.title', { defaultValue: '이 가게의 다른 이용권' })}</div>
           {(sellerHandle || sellerUsername) && <a href={sellerHandle ? `/u/${sellerHandle}` : `/profile/${sellerUsername}`} style={{ fontSize: 12, fontWeight: 500, color: 'var(--gbd-accent)', textDecoration: 'none', whiteSpace: 'nowrap' }}>{t('pass.otherDeals.viewAll', { defaultValue: '전체보기' })}</a>}
         </div>
         <div className="scrollbar-hide" style={{ display: 'flex', gap: 12, overflowX: 'auto', padding: '14px 18px 2px', scrollSnapType: 'x proximity', scrollPaddingInline: 18 }}>
@@ -38,7 +40,8 @@ export default function OtherDealsRow({ deals, sellerHandle, sellerUsername }: {
               <a key={o.id} href={`/pass/${o.id}`} style={{ flex: '0 0 152px', textDecoration: 'none', scrollSnapAlign: 'start' }}>
                 <div style={{ position: 'relative', width: 152, height: 152, borderRadius: 14, overflow: 'hidden', backgroundColor: 'var(--gbd-chip)', backgroundImage: o.image_url ? `url("${cfImage(o.image_url, { width: 300, format: 'auto' }) || o.image_url}")` : undefined, backgroundSize: 'cover', backgroundPosition: 'center' }}>
                 </div>
-                <div style={{ marginTop: 9, fontSize: 13, fontWeight: 500, color: 'var(--gbd-ink)', lineHeight: 1.35, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{o.name}</div>
+                {o.store && <div style={{ marginTop: 9, fontSize: 12, color: 'var(--gbd-sub)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{o.store}</div>}
+                <div style={{ marginTop: o.store ? 2 : 9, fontSize: 13, fontWeight: 500, color: 'var(--gbd-ink)', lineHeight: 1.35, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{o.name}</div>
                 <div style={{ display: 'flex', alignItems: 'baseline', gap: 5, marginTop: 4 }}>
                   {pct > 0 && <span style={{ fontSize: 15, fontWeight: 700, color: 'var(--gbd-danger)' }}>{pct}%</span>}
                   <span style={{ fontSize: 15, fontWeight: 700, color: 'var(--gbd-ink)' }}>{t('pass.price.won', { defaultValue: '{{price}}원', price: formatNumber(o.price) })}</span>

@@ -9,15 +9,17 @@
  * 그리지 않는 것: 최근 검색어(기기 저장값 — 바로 뒤 스크립트가 **있으면 안내 그림을 걷어낸다**, React 가 그 자리에 칩을 그린다) ·
  *   인기 검색어(API) · 아이콘 그림(뒤로·가방은 같은 크기의 빈 칸 — 두 벌 금지; 돋보기만 공유 path 로 그린다).
  *
- * 🖥️ PC: `MobileAppLayout` 이 이 화면을 430 액자로 감싼다(`/search` 는 풀폭 목록에 없다) → 게스트 탭과 같은 [네비 높이 예약 + 액자].
+ * 🖥️ PC(2026-12-24): 앱은 풀폭이고 검색창은 전역 네비 하나다 → [상단 네비] + [본문]. 결과는 홈과 같은 사진 카드 격자다.
+ *   종전엔 옛 규칙(430 액자)으로 그려서 앱이 켜지는 순간 화면이 넓어졌다.
  */
 import { SEARCH_CLS, SEARCH_COPY, SEARCH_LENS, SEARCH_HERO_MASCOT, RECENT_SEARCHES_KEY, searchQueryOf, SR_CLS, SR_COPY, SR_SERVER_ROWS, SR_LIST_MOTION_CSS, SR_LIST_MOTION_REDUCE_CSS, SR_PRICE_RANGE, SR_SERVER_ROWS_ATTR, type SearchScope } from '../../shared/search-page'
 import { esc, escAttr, passRowHtml, type SeedRow } from './pass-row-html'
 import { priceDisplay } from '../../shared/price-display'
 import { searchRowVisible } from './search-thumb-preload'
 import { UDAL_HELLO_SRC, UDAL_HELLO_ART } from '../../shared/mascot-art'
-import { PC_HOME_FS } from '../../shared/pc-home-first-screen'
-import { GUEST_PC_FRAME } from './guest-first-screen'
+import { FEED_PC_GRID } from '../../shared/deal-card-grid'
+import { cardHtml } from './deal-card-first-screen'
+import { pcTopNavBlockHtml } from './pc-topnav-first-screen'
 
 export { searchQueryOf } // 2026-11-10 shared/search-page.ts 로 옮겼다(시드 경로도 같은 함수) — 워커·가드가 여기서도 읽는다
 
@@ -52,9 +54,9 @@ export function searchFirstScreenGuardScript(nonce: string): string {
  * 결과 구역 — [총 N개 · 관련도순] + 앞 `SR_SERVER_ROWS` 줄. 시드가 없거나(마감 초과) 보일 줄이 0이면 '' (그땐 종전대로 로더).
  * 고르는 줄은 `SearchPage` 의 첫 렌더와 같다: 범위 필터(`searchRowVisible`) + 가격 기본 범위, 정렬은 관련도(응답 순서).
  */
-export function searchResultsHtml(ssrPayload: string | null | undefined, scope: SearchScope): string {
+export function searchResultsHtml(ssrPayload: string | null | undefined, scope: SearchScope, isMobile = true): string {
   try {
-    if (!ssrPayload) return ''
+    if (!ssrPayload || scope === 'exchange') return '' // 교환권 카드는 앱이 그린다(`SearchResultList`)
     const parsed = JSON.parse(ssrPayload) as { data?: SeedRow[] }
     if (!Array.isArray(parsed?.data)) return ''
     const rows = parsed.data.filter((p) => { const price = priceDisplay(p).price; return price >= SR_PRICE_RANGE.min && price <= SR_PRICE_RANGE.max && searchRowVisible(p, scope) })
@@ -63,21 +65,20 @@ export function searchResultsHtml(ssrPayload: string | null | undefined, scope: 
     const bar = `<div class="${SR_CLS.bar}"><div class="${SR_CLS.barRow}"><div class="${SR_CLS.countWrap}">` +
       `<span class="${SR_CLS.countText}">${SR_COPY.prefix}</span><span class="${SR_CLS.countNum}">${rows.length}</span><span class="${SR_CLS.countText}">${SR_COPY.suffix}</span></div>` +
       `<div class="${SR_CLS.sortWrap}"><span class="${SR_CLS.sortBtn} ${SR_CLS.sortBtnTail}"><span class="${SR_CLS.sortLabel}">${SR_COPY.sortRelevance}</span>${chevron}</span></div></div></div>`
+    if (!isMobile) return `${bar}<div class="${FEED_PC_GRID}" ${SR_SERVER_ROWS_ATTR}="">${rows.slice(0, SR_SERVER_ROWS).map((p, i) => cardHtml(p as never, i < 4)).join('')}</div>`
     const list = `<div class="${SR_CLS.list} ${SR_CLS.listMotion}" ${SR_SERVER_ROWS_ATTR}="">${rows.slice(0, SR_SERVER_ROWS).map((p, i) => passRowHtml(p, i < 4)).join('')}</div>`
     return `<style>${SR_LIST_MOTION_CSS}${SR_LIST_MOTION_REDUCE_CSS}</style>${bar}${list}`
   } catch { return '' }
 }
 
 /**
- * @param isMobile 폰·크롤러면 화면 그대로. PC 면 [네비 높이 예약 + 430 액자](게스트 탭과 같은 상수).
+ * @param isMobile 폰·크롤러면 화면 그대로. PC 면 [상단 네비 + 본문](폰 검색 헤더는 CSS 로 숨는다 — `md:hidden`).
  */
 export function buildSearchFirstScreen(query: string, loaderHtml: string, nonce: string, isMobile = true, resultsHtml = ''): string {
   const body = query
     ? `<div class="${SEARCH_CLS.content}">${resultsHtml}</div>`
     : `<div class="${SEARCH_CLS.content}"><div class="${SEARCH_CLS.states}">${hero()}</div></div>`
   const page = `<div class="${SEARCH_CLS.root}">${header(query)}${body}</div>`
-  const topnav = isMobile ? '' : `<div class="${PC_HOME_FS.topnav}"><div class="${PC_HOME_FS.topnavRow1}"></div><div class="${PC_HOME_FS.topnavRow2}"></div></div>`
-  const framed = isMobile ? page : `<div class="${GUEST_PC_FRAME.cls}" data-mobile-only="false" style="--app-frame:${GUEST_PC_FRAME.width}">${page}</div>`
   // 🧷 노드 id 는 다른 첫 화면과 같다 — `lib/boot-first-screen.ts` 가 이 노드를 Suspense 폴백에 도로 붙인다.
-  return `<div id="ur-first-screen">${topnav}${framed}</div>${query ? '' : searchFirstScreenGuardScript(nonce)}${query && resultsHtml ? '' : loaderHtml.replace('min-height:100dvh', 'min-height:34dvh')}`
+  return `<div id="ur-first-screen">${isMobile ? '' : pcTopNavBlockHtml('/search')}${page}</div>${query ? '' : searchFirstScreenGuardScript(nonce)}${query && resultsHtml ? '' : loaderHtml.replace('min-height:100dvh', 'min-height:34dvh')}`
 }

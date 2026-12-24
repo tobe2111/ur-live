@@ -4267,7 +4267,7 @@
     "loadMore": "Cargar más"
   },
   "cart": {
-    "continueShop": "Seguir comprando",
+    "continueShop": "Ver bonos",
     "empty": "Your cart is empty",
     "goToCheckout": "Proceed to Checkout",
     "itemAdded": "Item added to cart",
@@ -5386,7 +5386,7 @@
     "mapErrorTitle": "No se puede cargar el mapa",
     "mapErrorSub": "Consulta los restaurantes en la hoja de abajo",
     "mapLoading": "Cargando mapa...",
-    "searchPlaceholder": "Busca por nombre o zona del restaurante",
+    "searchPlaceholder": "Busca por nombre o zona",
     "recentSearch": "Búsquedas recientes",
     "nearMe": "Cerca de mí",
     "sort": {
@@ -6080,7 +6080,7 @@
   },
   "search": {
     "pickedKeywords": "Búsquedas sugeridas",
-    "inputPlaceholder": "Buscar productos, marcas, vendedores",
+    "inputPlaceholder": "Buscar locales, zonas, bonos",
     "related": {},
     "endOfList": "Has llegado al final",
     "closeTyping": "Cerrar búsqueda"
@@ -7157,6 +7157,9 @@
       "call": "[TODO:es] 전화",
       "directions": "[TODO:es] 길찾기",
       "addressWord": "dirección"
+    },
+    "similar": {
+      "title": "Pases similares"
     },
     "otherDeals": {
       "title": "[TODO:es] 이 가게의 다른 이용권",

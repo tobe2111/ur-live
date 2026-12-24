@@ -207,10 +207,16 @@ export default function DesktopTopNav() {
     return false
   }
 
+  const exchangeScope = location.pathname.startsWith('/vouchers') || (location.pathname === '/search' && new URLSearchParams(location.search).get('scope') === 'exchange')
+  // 🔎 2026-12-24 PC 검색 화면은 이 검색창 하나뿐이라, 지금 찾은 말을 여기에 보여 준다.
+  const urlQuery = location.pathname === '/search' ? new URLSearchParams(location.search).get('q') || '' : ''
+  useEffect(() => { setSearchQuery(urlQuery) }, [urlQuery])
+
   const handleSearch = (e: React.FormEvent) => {
     e.preventDefault()
     const q = searchQuery.trim()
-    if (q) navigate(`/search?q=${encodeURIComponent(q)}`)
+    // 🎟️ 교환권 화면(또는 교환권 검색 중)에서 찾으면 교환권을 찾는다 — 종전엔 이용권만 찾아 '스타벅스' 가 0건이었다.
+    if (q) navigate(`/search?q=${encodeURIComponent(q)}${exchangeScope ? '&scope=exchange' : ''}`)
   }
 
   /**

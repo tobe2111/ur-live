@@ -341,7 +341,7 @@
   "cart": {
     "title": "购物车",
     "empty": "购物车为空",
-    "continueShop": "继续购物",
+    "continueShop": "浏览使用券",
     "goToCheckout": "Proceed to Checkout",
     "itemAdded": "Item added to cart",
     "itemRemoved": "Item removed from cart",
@@ -5386,7 +5386,7 @@
     "mapErrorTitle": "无法加载地图",
     "mapErrorSub": "请在下方滑出查看餐厅",
     "mapLoading": "正在加载地图...",
-    "searchPlaceholder": "按名称或地区搜索餐厅",
+    "searchPlaceholder": "按店名或地区搜索",
     "recentSearch": "最近搜索",
     "nearMe": "附近",
     "sort": {
@@ -6080,7 +6080,7 @@
   },
   "search": {
     "pickedKeywords": "推荐搜索",
-    "inputPlaceholder": "搜索商品、品牌、卖家",
+    "inputPlaceholder": "搜索店铺、地区、使用券",
     "related": {},
     "endOfList": "已经到底了",
     "closeTyping": "关闭搜索"
@@ -7157,6 +7157,9 @@
       "call": "[TODO:zh] 전화",
       "directions": "[TODO:zh] 길찾기",
       "addressWord": "地址"
+    },
+    "similar": {
+      "title": "相似使用券"
     },
     "otherDeals": {
       "title": "[TODO:zh] 이 가게의 다른 이용권",

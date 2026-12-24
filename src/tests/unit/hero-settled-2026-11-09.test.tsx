@@ -54,6 +54,6 @@ describe('배선', () => {
     expect(g).toContain('return () => markHeroSettled()')
   })
   it('상세: 같은 가게 목록도 사진 뒤', () => {
-    expect(read('src/pages/GroupBuyDetailPage.tsx')).toContain('if (!sid || !otherDealsInView || !heroSettled) return')
+    expect(read('src/pages/GroupBuyDetailPage.tsx')).toContain('if (!detail || !otherDealsInView || !heroSettled) return')
   })
 })

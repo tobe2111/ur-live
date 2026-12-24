@@ -341,7 +341,7 @@
   "cart": {
     "title": "カート",
     "empty": "カートは空です",
-    "continueShop": "買い物を続ける",
+    "continueShop": "利用券を見る",
     "goToCheckout": "Proceed to Checkout",
     "itemAdded": "Item added to cart",
     "itemRemoved": "Item removed from cart",
@@ -6080,7 +6080,7 @@
   },
   "search": {
     "pickedKeywords": "おすすめ検索",
-    "inputPlaceholder": "商品名・ブランド・セラーを検索",
+    "inputPlaceholder": "お店・エリア・利用券を検索",
     "related": {},
     "endOfList": "ここまでですべてです",
     "closeTyping": "検索を閉じる"
@@ -7157,6 +7157,9 @@
       "call": "[TODO:ja] 전화",
       "directions": "[TODO:ja] 길찾기",
       "addressWord": "住所"
+    },
+    "similar": {
+      "title": "似た利用券"
     },
     "otherDeals": {
       "title": "[TODO:ja] 이 가게의 다른 이용권",

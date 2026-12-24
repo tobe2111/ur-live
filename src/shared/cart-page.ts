@@ -25,7 +25,7 @@ export const CART_COPY = {
   loading: '로딩 중...',
   empty: '장바구니가 비어있습니다',
   emptySubtitle: '마음에 드는 상품을 담아보세요',
-  continueShop: '쇼핑 계속하기',
+  continueShop: '이용권 둘러보기',
 } as const
 
 /**

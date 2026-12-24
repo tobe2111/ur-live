@@ -5,7 +5,7 @@
  *   ① 서버 HTML 이 `shared/search-page.ts` 의 클래스·문구 **전부**를 쓰고, 뿌리는 `SEARCH_CLS.root` · 헤더가 첫 자식
  *   ② `SearchPage`·`SearchHeader`·`SearchStates` 도 같은 상수를 쓴다 — 손으로 다시 적은 클래스 문자열이 없다(갈리면 마운트 때 모양이 바뀐다)
  *   ③ 검색어가 있으면 입력창에 되돌려 넣고(이스케이프) 안내 그림·가드 스크립트는 없다 · 없으면 유달이(eager · 96px · 공개 주소) + 안내 + 최근 검색어 가드
- *   ④ PC 면 [네비 높이 예약] + [430 액자] — 게스트 탭과 같은 상수 · 폰은 종전 그대로
+ *   ④ PC 면 [상단 네비] + [풀폭 본문] (2026-12-24 — 종전 430 액자는 앱과 달랐다) · 폰은 종전 그대로
  *   ⑤ 워커 배선(UA 는 빌더 인자) · `firstScreenApplies` 폰·PC 모두 · 표면 이름 `search` ↔ 생성기 ROOTS
  * ⚠️ 못 보는 것: 실제 픽셀 위치(jsdom) · 최근 검색어가 있는 사람의 마운트 모양(React 가 칩을 그린다 — 서버는 그 자리를 비운다).
  */
@@ -15,8 +15,7 @@ import { stripComments } from '../helpers/source-text'
 import { buildSearchFirstScreen, searchQueryOf, searchFirstScreenGuardScript } from '@/worker/utils/search-first-screen'
 import { SEARCH_CLS, SEARCH_COPY, SEARCH_LENS, SEARCH_HERO_MASCOT, RECENT_SEARCHES_KEY, SEARCH_QUERY_MAX } from '@/shared/search-page'
 import { UDAL_HELLO_SRC } from '@/shared/mascot-art'
-import { PC_HOME_FS } from '@/shared/pc-home-first-screen'
-import { GUEST_PC_FRAME } from '@/worker/utils/guest-first-screen'
+import { isFullBleedPcPath } from '@/shared/pc-fullbleed'
 import { firstScreenApplies, criticalSurfaceOf, criticalCssFor } from '@/worker/utils/css-first-boot'
 // @ts-expect-error — .mjs 생성기(타입 없음)
 import { SURFACE_ROOTS } from '../../../scripts/generate-critical-css.mjs'
@@ -91,15 +90,15 @@ describe('③ 검색어 유무', () => {
   })
 })
 
-describe('④ PC = 네비 높이 예약 + 430 액자 · 폰은 그대로', () => {
-  it('PC', () => {
+describe('④ PC = 상단 네비 + 풀폭 본문 · 폰은 그대로', () => {
+  it('PC — 액자가 없고, 폰 검색 헤더는 CSS 로 숨는다(검색창은 네비 하나)', () => {
     const d = dom(buildSearchFirstScreen('', LOADER, 'n', false))
     const fs = d.querySelector('#ur-first-screen')!
-    expect(fs.children[0].getAttribute('class')).toBe(PC_HOME_FS.topnav)
-    expect(fs.children[0].children[0].getAttribute('class')).toBe(PC_HOME_FS.topnavRow1); expect(fs.children[0].children[1].getAttribute('class')).toBe(PC_HOME_FS.topnavRow2)
-    const frame = fs.children[1] as HTMLElement
-    expect(frame.getAttribute('class')).toBe(GUEST_PC_FRAME.cls); expect(frame.getAttribute('style')).toBe(`--app-frame:${GUEST_PC_FRAME.width}`)
-    expect(frame.firstElementChild!.getAttribute('class')).toBe(SEARCH_CLS.root)
+    expect(fs.children[0].querySelector('form[action="/search"] input[name="q"]')).not.toBeNull()
+    expect(d.innerHTML).not.toContain('app-framed')
+    expect(fs.children[1].getAttribute('class')).toBe(SEARCH_CLS.root)
+    expect(SEARCH_CLS.header).toMatch(/\bmd:hidden\b/)
+    expect(isFullBleedPcPath('/search'), '풀폭이 아니면 서버 그림이 다시 어긋난다').toBe(true)
   })
   it('폰·기본값: 액자 없음, 뿌리가 첫 자식', () => {
     const fs = dom(buildSearchFirstScreen('', LOADER, 'n')).querySelector('#ur-first-screen')!
@@ -111,7 +110,7 @@ describe('④ PC = 네비 높이 예약 + 430 액자 · 폰은 그대로', () =>
 describe('⑤ 배선', () => {
   it('워커: /search 분기 — UA 는 빌더 인자 · 검색어는 searchQueryOf', () => {
     const w = readFileSync('src/worker/index.ts', 'utf8') // ⚠️ worker/index.ts 엔 stripComments 를 쓰지 않는다('/*' 라우트 문자열이 가운데를 날린다 — source-text 머리말)
-    expect(w).toContain("url.pathname === '/search') { const searchFirst = buildSearchFirstScreen(searchQueryOf(url.search), urdealLoaderHtml, nonce, shouldRenderMobileFirstScreen(c.req.header('user-agent')), ssrTarget?.slot === 'SEARCH' ? searchResultsHtml(ssrPayload, searchScopeOf(url.search)) : '');")
+    expect(w).toContain("url.pathname === '/search') { const searchFirst = buildSearchFirstScreen(searchQueryOf(url.search), urdealLoaderHtml, nonce, shouldRenderMobileFirstScreen(c.req.header('user-agent')), ssrTarget?.slot === 'SEARCH' ? searchResultsHtml(ssrPayload, searchScopeOf(url.search), shouldRenderMobileFirstScreen(c.req.header('user-agent'))) : '');")
   })
   it('첫 화면 CSS 자격: 폰·PC 둘 다 · 표면 이름 search ↔ 생성기', () => {
     expect(firstScreenApplies('/search', PHONE)).toBe(true); expect(firstScreenApplies('/search/', PHONE)).toBe(true)

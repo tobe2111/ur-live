@@ -24,7 +24,8 @@ export interface SellerCardDetail {
   seller_facebook?: string | null
 }
 
-export default function SellerCard({ d, onProfile }: { d: SellerCardDetail; onProfile: () => void }) {
+/** @param storeShown 매장 카드(이름 + '가게 보기')가 바로 아래 있는가. 있으면 같은 이름·같은 버튼을 두 번 그리지 않고 SNS 만 남긴다(2026-12-24). */
+export default function SellerCard({ d, onProfile, storeShown = false }: { d: SellerCardDetail; onProfile: () => void; storeShown?: boolean }) {
   const { t } = useTranslation()
   if (!d.seller_name) return null
   const snsLinks = [
@@ -33,11 +34,12 @@ export default function SellerCard({ d, onProfile }: { d: SellerCardDetail; onPr
     d.seller_tiktok && { icon: Music2, url: d.seller_tiktok, label: 'TikTok' },
     d.seller_facebook && { icon: Facebook, url: d.seller_facebook, label: 'Facebook' },
   ].filter(Boolean) as { icon: typeof Instagram; url: string; label: string }[]
+  if (storeShown && snsLinks.length === 0) return null
   const normalizeUrl = (u: string) => /^https?:\/\//i.test(u) ? u : `https://${u}`
 
   return (
     <div style={{ padding: '16px 18px' }}>
-      <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+      {!storeShown && <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
         {d.seller_avatar
           ? <div role="img" aria-label={d.seller_name} style={{ width: 44, height: 44, borderRadius: '50%', flex: '0 0 auto', backgroundColor: 'var(--gbd-chip)', backgroundImage: `url("${cfImage(d.seller_avatar, { width: 120, format: 'auto' }) || d.seller_avatar}")`, backgroundSize: 'cover', backgroundPosition: 'center' }} />
           : <div style={{ width: 44, height: 44, borderRadius: '50%', flex: '0 0 auto', background: 'var(--gbd-chip)' }} />}
@@ -53,9 +55,9 @@ export default function SellerCard({ d, onProfile }: { d: SellerCardDetail; onPr
         <button onClick={onProfile} style={{ display: 'inline-flex', alignItems: 'center', gap: 1, padding: '8px 12px', border: '1px solid var(--rule-strong)', borderRadius: 10, background: 'var(--gbd-card)', color: 'var(--gbd-ink2)', fontSize: 12, fontWeight: 500, cursor: 'pointer', whiteSpace: 'nowrap', flex: '0 0 auto' }}>
           {t('pass.seller.profile', { defaultValue: '프로필' })}<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="M9 18l6-6-6-6" /></svg>
         </button>
-      </div>
+      </div>}
       {snsLinks.length > 0 && (
-        <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginTop: 12 }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginTop: storeShown ? 0 : 12 }}>
           {snsLinks.map(({ icon: Icon, url, label }) => (
             <a key={label} href={normalizeUrl(url)} target="_blank" rel="noopener noreferrer" aria-label={label} style={{ width: 36, height: 36, borderRadius: '50%', background: 'var(--gbd-chip)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--gbd-ink)' }}>
               <Icon style={{ width: 16, height: 16 }} />

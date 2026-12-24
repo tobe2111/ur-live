@@ -50,6 +50,6 @@ describe('🔍 /search 자체 헤더가 md+ 에서 전역 네비와 자리를 �
   it('🔒 모바일(<md)은 고정 그대로 — 거기엔 네비가 없다', () => {
     const root = headerCls()
     expect(root).toMatch(/^<div className="sticky top-0\b/)
-    expect(root).not.toMatch(/\bhidden\b/)   // 모바일에서 통째로 숨기면 검색창이 사라진다
+    expect(root).not.toMatch(/(^|[\s"])hidden\b/)   // 모바일에서 통째로 숨기면 검색창이 사라진다
   })
 })
