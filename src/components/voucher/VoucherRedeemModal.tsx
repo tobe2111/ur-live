@@ -42,6 +42,8 @@ export default function VoucherRedeemModal({
   storeAddress,
   onClose,
   onRedeemed,
+  onCancelled,
+  needStoreCode = false,
   productId,
 }: {
   code: string
@@ -49,6 +51,10 @@ export default function VoucherRedeemModal({
   storeAddress?: string
   onClose: () => void
   onRedeemed?: () => void
+  /** 사용을 취소했다 — 🩸 2026-12-24: 종전엔 취소해도 `onRedeemed` 를 불러 뒤 화면에 '사용 완료' 도장이 남았다. */
+  onCancelled?: () => void
+  /** 확인코드 매장이면 처음부터 코드 칸을 보인다(한 번 헛누르지 않게). */
+  needStoreCode?: boolean
   /** 있으면 취소 시간이 끝난 뒤 "어떠셨어요?" 별점이 뜬다(셀러 쪽 사용처리는 안 넘긴다). */
   productId?: number
 }) {
@@ -58,7 +64,7 @@ export default function VoucherRedeemModal({
   const [now, setNow] = useState<number>(Date.now())
   const [store, setStore] = useState(storeName || '매장')
   // 🎟️ 2026-07-02 (매장별 사용 방식): store_code 매장이면 확인코드 입력 표시 / scan_only 면 직원확인 안내.
-  const [needCode, setNeedCode] = useState(false)
+  const [needCode, setNeedCode] = useState(needStoreCode)
   const [storeCode, setStoreCode] = useState('')
   const [scanOnly, setScanOnly] = useState(false)
   const timerRef = useRef<ReturnType<typeof setInterval> | null>(null)
@@ -112,10 +118,10 @@ export default function VoucherRedeemModal({
     try {
       await api.post(`/api/group-buy/vouchers/${encodeURIComponent(code)}/cancel-redeem`)
       toast.success('사용을 취소했어요')
-      onRedeemed?.()
+      onCancelled?.()
       onClose()
-    } catch {
-      toast.error('취소 가능 시간이 지났어요')
+    } catch (e) {
+      toast.error((e as { response?: { data?: { error?: string } } }).response?.data?.error || '취소하지 못했어요. 다시 눌러 주세요')
     }
   }
 
@@ -142,12 +148,9 @@ export default function VoucherRedeemModal({
 
         {phase === 'confirm' && !scanOnly && (
           <>
-            <p className="text-[16px] font-semibold text-gray-900 dark:text-white">이 이용권을 사용할까요?</p>
+            <p className="text-[16px] font-semibold text-gray-900 dark:text-white">{store}에서 사용할까요?</p>
             <p className="text-[13px] text-gray-500 dark:text-gray-400 mt-2">
-              <b className="text-gray-900 dark:text-white">{store}</b> 에서 지금 사용합니다.<br />
-              {needCode
-                ? '카운터에 비치된 매장 확인코드를 입력해주세요.'
-                : '사용 후 환불은 불가하며, 실수 시 60초 내 취소할 수 있어요.'}
+              {needCode ? '계산대에 있는 매장 확인코드를 적어 주세요. 사용하면 환불할 수 없어요.' : '사용하면 환불할 수 없어요.'}
             </p>
             {needCode && (
               <input
@@ -187,17 +190,19 @@ export default function VoucherRedeemModal({
             <p className="text-[28px] font-bold text-gray-900 dark:text-white tabular-nums mt-2 tracking-tight">{clock}</p>
             <p className="text-[12px] text-gray-400 dark:text-gray-500 mt-1">직원에게 이 화면을 보여주세요</p>
 
-            {cancelLeft > 0 ? (
-              <button onClick={cancel} className="ur-btn ur-btn-md ur-btn-block mt-5 bg-gray-100 dark:bg-[#1D1F29] text-gray-600 dark:text-gray-300">
-                잘못 눌렀어요 · 취소 ({cancelLeft}초)
+            {/* 🚪 2026-12-24 처음 60초 동안 취소 버튼뿐이라 창을 닫을 수 없었다 — 완료를 늘 두고, 취소는 글자 버튼으로. */}
+            <button onClick={onClose} className="ur-btn ur-btn-lg ur-btn-block mt-5 ur-btn-primary">완료</button>
+            {cancelLeft > 0 && (
+              <button onClick={cancel} className="mt-1 min-h-[44px] w-full text-[13px] text-gray-500 dark:text-gray-400 tabular-nums">
+                잘못 눌렀어요 ({cancelLeft}초)
               </button>
-            ) : (
-              <button onClick={onClose} className="ur-btn ur-btn-lg ur-btn-block mt-5 ur-btn-primary">완료</button>
             )}
 
             {/* 🦦 2026-10-09 (대표 확정 시안 ①): 직원 확인(첫 60초)이 끝난 뒤에만 별점 — 그 전엔 확인 화면을 흐리지 않는다. */}
             {cancelLeft === 0 && productId ? <RedeemReviewCard productId={productId} /> : null}
 
+            {/* 직원이 확인하는 동안(취소 시간)에는 아래 둘을 숨긴다 — 확인 화면에 다른 부탁을 섞지 않는다. */}
+            {cancelLeft === 0 && (<>
             {/* 🗺️ 2026-06-23 카카오맵 후기 유도(아웃링크) — 리뷰는 가져올 수 없으니 작성을 유도(가게 평판↑). */}
             <a
               href={`https://map.kakao.com/?q=${encodeURIComponent(storeAddress ? `${store} ${storeAddress}` : store)}`}
@@ -213,6 +218,7 @@ export default function VoucherRedeemModal({
             <div className="text-left">
               <SellerConversionNudge />
             </div>
+            </>)}
           </div>
         )}
 

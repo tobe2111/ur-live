@@ -503,7 +503,8 @@ export default defineConfig({
             id.includes('/src/features/group-buy/FcfsBadge') || id.includes('/src/features/group-buy/useFcfs')
           ) return 'app-home'
           // 셀러/어드민 페이지만 사용하는 utils.
-          if (id.includes('/src/utils/product-template')) return 'app-seller-components'
+          // 📄 2026-12-24 엑셀 올리기(읽기·판독)는 상품 등록 창만 쓴다 — catch-all 로 가면 모든 손님이 6KB 를 받는다(예산 검사가 잡았다).
+          if (/\/src\/(?:utils\/product-template|lib\/(?:product-sheet|read-table-file))\./.test(id)) return 'app-seller-components'
           // 🛡️ 2026-05-28 (SSR phase 5): 메인 페이지 미사용 lib 별도 chunk.
           //   이전: app-utils chunk 에 같이 묶여 메인 진입 시도 다운로드.
           //   변경: 셀러 페이지 / Kakao 사용 시점만 fetch.

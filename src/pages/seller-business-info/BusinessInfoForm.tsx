@@ -1,4 +1,5 @@
 import { useTranslation } from '@/lib/i18n-lite'
+import { noEnterSubmit } from '@/lib/no-enter-submit'
 import { Loader2 } from 'lucide-react'
 import AddressField from '@/components/address/AddressField'
 import Fold from '@/pages/owner-kit/Fold'
@@ -41,7 +42,7 @@ export default function BusinessInfoForm({
   )
 
   return (
-    <form onSubmit={onSubmit} className="space-y-5">
+    <form onSubmit={onSubmit} onKeyDown={noEnterSubmit} className="space-y-5">
       {field('business_number', t('seller.businessNumber'), '000-00-00000', { required: true, maxLength: 12, inputMode: 'numeric' })}
       {field('business_name', t('seller.businessName'), t('seller.businessNamePlaceholder'), { required: true })}
       {field('ceo_name', t('seller.representative'), t('seller.representativePlaceholder'), { required: true })}

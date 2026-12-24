@@ -1,4 +1,5 @@
 import { useTranslation } from '@/lib/i18n-lite'
+import { noEnterSubmit } from '@/lib/no-enter-submit'
 import { Button } from '@/components/ui/button'
 import { Loader2 } from 'lucide-react'
 import type { BankInfo } from './types'
@@ -17,7 +18,7 @@ export default function BankInfoSection({ bankInfo, setBankInfo, submitting, onS
   const { t } = useTranslation()
 
   return (
-      <form onSubmit={onSubmit} className="space-y-5" id="bank-info-section">
+      <form onSubmit={onSubmit} onKeyDown={noEnterSubmit} className="space-y-5" id="bank-info-section">
         <div>
           <label className="mb-2 block text-[13px] font-medium text-gray-700">
             {t('seller.bankName', { defaultValue: '은행명' })}

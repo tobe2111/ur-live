@@ -11,6 +11,7 @@
  * 화이트 테마 (쇼핑/결제 페이지) — text-gray-900 dark:text-white 등
  */
 import AddressField from '@/components/address/AddressField'
+import { noEnterSubmit } from '@/lib/no-enter-submit'
 import { useEffect, useState } from 'react'
 import { GiftBoxIcon, OkIcon, BadIcon, PinIcon, MessageIcon } from '@/components/icons/urdeal-icons'
 import { Link, useParams } from 'react-router-dom'
@@ -189,7 +190,7 @@ export default function GiftClaimPage() {
         )}
 
         {canClaim && (
-          <form onSubmit={handleSubmit} className="bg-surface rounded-2xl border border-gray-100 dark:border-[#2C2F35] p-5 shadow-sm">
+          <form onSubmit={handleSubmit} onKeyDown={noEnterSubmit} className="bg-surface rounded-2xl border border-gray-100 dark:border-[#2C2F35] p-5 shadow-sm">
             <h3 className="font-bold text-gray-900 dark:text-white mb-5 flex items-center gap-2">
               <PinIcon className="w-4 h-4 text-brand-text" /> {t('giftClaim.addressTitle')}
             </h3>
