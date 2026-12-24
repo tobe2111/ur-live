@@ -2,6 +2,8 @@
  * 📊 상권 리포트(`/area-report`, `/area-report/:지역`)의 모양·문구 한 벌 (2026-12-23 대표 "응 모두 해줘").
  *   앱 화면(`AreaReportPage`)과 서버 첫 화면(`area-report-first-screen`)이 같이 읽는다. 한쪽만 고치면 앱이 붙는 순간 글자가 움직인다.
  */
+import { openingKind } from './opening-kind'
+
 export interface AreaRecent { biz_name: string; category: string | null; uptae: string | null; addr_road: string | null; apv_perm_ymd: string | null }
 export interface AreaResp {
   success: boolean; region?: string
@@ -21,7 +23,8 @@ export const areaSeedPath = (region: string): string => `/api/public/area-report
 
 export const AREA_COPY = {
   sub: '최근 90일 동안 새로 문을 연 식당·카페·미용 가게를 지역별로 보여 드립니다. 공공 인허가 데이터 기반이고 무료입니다.',
-  pick: '위에서 지역을 고르면 새로 연 가게가 나옵니다.',
+  /** 지역을 아직 안 골랐을 때 목록의 머리. 종전엔 "위에서 고르면 나옵니다" 한 줄뿐이라 화면이 비어 보였다(2026-12-24). */
+  pick: '지역별 새로 연 가게',
   none: '최근 90일 안에 새로 연 가게가 아직 없어요.',
   total: '최근 90일, 새로 연 가게 ',
   recent: '최근 개업',
@@ -42,7 +45,9 @@ export const AREA_CLS = {
   chip: 'shrink-0 px-3 py-2 rounded-full text-[12px] font-medium border',
   chipOn: 'bg-brand text-white border-brand dark:border-white',
   chipOff: 'bg-surface text-ink-soft border-line',
-  pick: 'mt-8 text-[15px] text-gray-500 dark:text-gray-400',
+  pick: 'mt-8 text-[16px] font-semibold text-ink',
+  pickList: 'mt-2 grid grid-cols-1 lg:grid-cols-2 lg:gap-x-8',
+  pickRow: 'flex w-full items-center justify-between min-h-[48px] border-b border-rule text-left text-[15px]',
   total: 'mt-8 text-[20px] font-bold text-ink',
   totalNum: 'text-brand-text tabular-nums',
   asOf: 'mt-1 text-[13px] text-gray-500 dark:text-gray-400',
@@ -60,7 +65,7 @@ export const AREA_CLS = {
 
 export const areaNum = (n: unknown): string => String(Math.max(0, Math.floor(Number(n) || 0))).replace(/\B(?=(\d{3})+$)/g, ',')
 const ymdDots = (y: string | null) => (y && y.length === 8 ? `${y.slice(0, 4)}.${y.slice(4, 6)}.${y.slice(6, 8)}` : '')
-export const areaRecentMeta = (r: AreaRecent): string => ` · ${[r.uptae || r.category, ymdDots(r.apv_perm_ymd)].filter(Boolean).join(' · ')}`
+export const areaRecentMeta = (r: AreaRecent): string => ` · ${[openingKind(r.uptae, r.category), ymdDots(r.apv_perm_ymd)].filter(Boolean).join(' · ')}`
 
 /** 서버가 실은 응답. 다른 지역 것이면 쓰지 않는다. */
 export function parseArea(json: string | null | undefined, region: string): AreaResp | null {

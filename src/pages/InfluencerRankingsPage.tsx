@@ -60,7 +60,10 @@ export default function InfluencerRankingsPage() {
         ) : isError ? (
           <ListLoadError className="py-20" onRetry={() => { void refetch() }} />
         ) : list.length === 0 ? (
-          <p className="py-20 text-center text-[13px] text-gray-500 dark:text-gray-400">아직 순위가 없어요</p>
+          <div className="py-20 text-center">
+            <p className="text-[15px] text-gray-500 dark:text-gray-400">{period === 'month' ? '이번 달은 아직 순위가 없어요' : '아직 순위가 없어요'}</p>
+            <Link to="/influencer" className="mt-5 inline-flex items-center min-h-[44px] px-5 rounded-xl bg-brand text-white text-[15px] font-medium">소개 시작하는 법 보기</Link>
+          </div>
         ) : (
           <ol className="mt-3">
             {list.map((r) => {

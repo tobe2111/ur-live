@@ -2,6 +2,8 @@
  * 🎉 새 가게(`/new-openings`) 화면의 모양·문구 한 벌 (2026-12-23 대표 "새 가게 화면도 서버가 먼저 그리게 고쳐줘").
  *   앱 화면(`NewOpeningsPage`)과 서버 첫 화면(`new-openings-first-screen`)이 같이 읽는다. 한쪽만 고치면 앱이 붙는 순간 글자가 움직인다.
  */
+import { openingKind } from './opening-kind'
+
 export interface Opening { biz_name: string; category: string | null; uptae: string | null; region: string | null; addr_road: string | null; apv_perm_ymd: string | null }
 export interface OpeningsResp { success: boolean; days: number; openings: Opening[]; regions: Array<{ k: string; n: number }> }
 
@@ -41,7 +43,7 @@ export const OPENINGS_CLS = {
   dayOld: 'text-ink-soft',
 } as const
 
-export const openingMeta = (o: Opening) => [o.region, o.uptae || o.category].filter(Boolean).join(' · ')
+export const openingMeta = (o: Pick<Opening, 'region' | 'uptae' | 'category'>) => [o.region, openingKind(o.uptae, o.category)].filter(Boolean).join(' · ')
 /** 문 연 지 며칠. 하루 안이면 '오늘', 날짜를 모르면 '새로'. (종전 'D+2' 는 만든 사람의 말이라 손님이 못 읽는다.) */
 export function openingDay(ymd: string | null, now = Date.now()): string {
   if (!ymd || ymd.length !== 8) return '새로'

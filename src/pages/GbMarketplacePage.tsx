@@ -1,18 +1,18 @@
 /**
  * 🎟️ 공구 마켓플레이스 — 인플루언서 딜 탐색·수익 뷰 (2026-07-06 공구 엔진 §4)
  *   현재 promo 걸린 공구를 promo% 높은 순으로 탐색 → "내 예상 소개비" → 담기(기존 핀 재사용).
- *   ⚠️ GB_ENGINE_ENABLED(클라) + 서버 platform_settings.gb_engine_enabled 이중 게이트.
+ *   ⚠️ 서버 platform_settings.gb_engine_enabled 게이트(꺼져 있으면 목록이 빈다).
  *   소비자/인플루언서 대면 — 다크 토글 지원.
  */
 import { useEffect, useState } from 'react'
-import { ChevronLeft, Megaphone, Loader2, Plus } from 'lucide-react'
+import { Link } from 'react-router-dom'
+import { ChevronLeft, Plus } from 'lucide-react'
 import api from '@/lib/api'
 import SEO from '@/components/SEO'
 import { CONSUMER_SURFACE_SEO } from '@/shared/seo/consumer-surfaces'
 import { formatNumber } from '@/utils/format'
 import DealRow from '@/components/deal/DealRow'
 import { usePinAction } from '@/features/curator/hooks/usePinAction'
-import { GB_ENGINE_ENABLED } from '@/shared/feature-flags'
 import GbMyProposals from './gb-market/GbMyProposals'
 import GbMyPerformance from './gb-market/GbMyPerformance'
 import BrandLoader from '@/components/brand/BrandLoader'
@@ -49,15 +49,13 @@ export default function GbMarketplacePage() {
       <div className="sticky top-0 z-30 bg-white/90 dark:bg-[#11141C]/90 backdrop-blur border-b border-gray-100 dark:border-[#2C2F35]">
         <div className="ur-content-wide flex items-center gap-3 px-5 py-3">
           <button onClick={goBack} aria-label="뒤로" className="text-gray-900 dark:text-white"><ChevronLeft className="w-5 h-5" /></button>
-          <h1 className="text-[16px] font-semibold text-gray-900 dark:text-white flex items-center gap-2">
-            <Megaphone className="w-4 h-4 text-emerald-500" /> 공구 마켓
-          </h1>
+          <h1 className="text-[16px] font-semibold text-gray-900 dark:text-white">소개 마켓</h1>
         </div>
       </div>
 
       <div className="ur-content-wide px-5 pt-4">
         <p className="text-[12px] text-gray-500 dark:text-gray-400 mb-5 leading-relaxed">
-          지금 <strong className="text-gray-700 dark:text-gray-200">소개비가 걸린 공구</strong>를 소개비 높은 순으로 모았어요.
+          지금 <strong className="text-gray-700 dark:text-gray-200">소개비가 걸린 이용권</strong>을 소개비 높은 순으로 모았어요.
           담으면 내 유어샵에 추가되고, 내 추천 링크로 팔린 만큼 소개비를 받아요.
         </p>
 
@@ -71,8 +69,9 @@ export default function GbMarketplacePage() {
           /* 🚑 2026-07-10 로더 통일: Loader2 → BrandLoader */
           <BrandLoader />
         ) : deals.length === 0 ? (
-          <div className="text-center py-16 text-gray-400 dark:text-gray-500 text-[15px]">
-            {GB_ENGINE_ENABLED ? '지금 진행 중인 공구가 없어요.' : '공구 마켓 준비 중이에요.'}
+          <div className="text-center py-16">
+            <p className="text-[15px] text-gray-500 dark:text-gray-400">지금은 소개비가 걸린 이용권이 없어요</p>
+            <Link to="/" className="mt-5 inline-flex items-center min-h-[44px] px-5 rounded-xl bg-brand text-white text-[15px] font-medium">이용권 둘러보기</Link>
           </div>
         ) : (
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
