@@ -159,8 +159,8 @@ export default function SnsLinkList({ links, available, only, returnTo, onChange
                 <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-brand-tint px-2 py-1 text-[12px] font-medium text-brand-text">
                   <OkIcon size={13} /> 연동됨
                 </span>
-              ) : (
-                <button type="button" disabled={!!busy || !available[p]} onClick={() => connect(p)}
+              ) : available[p] && ( // 준비 중인 곳에 못 누르는 버튼을 세우지 않는다(2026-12-24)
+                <button type="button" disabled={!!busy} onClick={() => connect(p)}
                   className="shrink-0 rounded-full bg-brand px-4 py-2 text-[13px] font-medium text-white disabled:bg-warm disabled:text-gray-500">
                   연동하기
                 </button>

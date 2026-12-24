@@ -1,11 +1,13 @@
-import { useState } from 'react'
+import { lazy, Suspense, useState } from 'react'
 import { confirmDialog } from '@/components/ui/confirm-dialog'
 import { toast } from '@/hooks/useToast'
 import { panelInputCls } from './AgencyAuthShell'
 import { agencyRequest } from './agency-api'
 import { agencyStaffLoginLabel, KAKAO_SOLO_NOTICE } from '@/shared/agency-kakao'
-import { AgencyStaffStoresEditor } from './AgencyStaffStoresEditor'
 import { Select } from '@/components/ui/select'
+
+// 누를 때만 받는다 — 탭 부품 하나가 공용 묶음과 lucide 를 첫 화면으로 끌고 왔다(2026-12-24)
+const AgencyStaffStoresEditor = lazy(() => import('./AgencyStaffStoresEditor').then((m) => ({ default: m.AgencyStaffStoresEditor })))
 
 export interface StaffRow {
   id: number
@@ -114,8 +116,8 @@ export function AgencyStaffPanel({ staff, canManage, onChanged, bare = false, so
                 )}
               </div>
               {editing === s.id && (
-                <AgencyStaffStoresEditor staffId={s.id} who={s.name || s.email}
-                  onClose={() => setEditing(null)} onSaved={onChanged} />
+                <Suspense fallback={null}><AgencyStaffStoresEditor staffId={s.id} who={s.name || s.email}
+                  onClose={() => setEditing(null)} onSaved={onChanged} /></Suspense>
               )}
               </li>
             ))}

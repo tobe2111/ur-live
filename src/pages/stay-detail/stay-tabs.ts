@@ -12,6 +12,6 @@ export function stayTabs(has: { intro: boolean; map: boolean }): DetailSectionTa
     ...(has.intro ? [{ id: 'stay-sec-intro', label: '소개' }] : []),
     { id: 'stay-sec-policy', label: '이용 안내' },
     ...(has.map ? [{ id: 'stay-sec-map', label: '위치' }] : []),
-    { id: 'stay-sec-reviews', label: '후기' },
+    { id: 'stay-sec-reviews', label: '리뷰' },
   ]
 }

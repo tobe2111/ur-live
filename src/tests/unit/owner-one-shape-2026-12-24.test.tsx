@@ -143,3 +143,13 @@ describe('쓸 일이 없는 칸은 안 보인다', () => {
     expect(readCode('src/pages/SellerPublicPage.tsx')).toMatch(/onClick=\{\(\) => navigate\('\/seller\/meal-voucher\/new'\)\} className="ur-btn ur-btn-md ur-btn-primary/)
   })
 })
+
+describe('유어딜 안에 쓰는 글은 리뷰, 밖(카카오맵·블로그)에 쓰는 글은 후기', () => {
+  it.each(['src/pages/my-stays/StayReviewSheet.tsx', 'src/pages/stay-detail/stay-tabs.ts', 'src/pages/MyStaysPage.tsx', 'src/pages/my-orders/OrderDetailModal.tsx', 'src/shared/deal-earn-hint.ts', 'src/worker/cron/seller-daily-report.ts', 'src/worker/cron/stay-no-show.ts'])('%s', (f) => {
+    expect(readCode(f)).toContain('리뷰')
+    expect(readCode(f)).not.toContain('후기')
+  })
+  it('준비 중인 SNS 에는 못 누르는 버튼을 세우지 않는다', () => {
+    expect(readCode('src/components/seeding/SnsLinkList.tsx')).toMatch(/available\[p\] && \(\s*<button/)
+  })
+})

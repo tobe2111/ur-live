@@ -2,6 +2,16 @@
 const test = 'src/tests/unit/owner-one-shape-2026-12-24.test.tsx'
 export default [
   {
+    name: '🧩 숙소에서만 리뷰를 후기라고 부른다', file: 'src/pages/stay-detail/stay-tabs.ts',
+    find: "label: '리뷰'", replace: "label: '후기'", test,
+    why: '같은 것을 화면마다 다르게 부르면 사장님이 리뷰 관리에서 숙소 후기를 못 찾는다.',
+  },
+  {
+    name: '🧩 준비 중인 틱톡에 연동 버튼이 다시 선다', file: 'src/components/seeding/SnsLinkList.tsx',
+    find: ') : available[p] && (', replace: ') : (', test,
+    why: '누를 수 없는 버튼은 고장으로 읽힌다.',
+  },
+  {
     name: '🧩 고치고 돌아와도 묵은 목록을 그대로 보인다', file: 'src/pages/user-profile/my-sales/VoucherManager.tsx',
     find: 'if (stale.current) void vouchersQ.refetch()', replace: 'if (false) void vouchersQ.refetch()', test,
     why: '가격을 고쳤는데 옛 가격이 1분간 보이면 저장이 안 된 줄 알고 다시 고친다.',

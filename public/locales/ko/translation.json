@@ -6441,7 +6441,7 @@
     "emptyOwnerSellerTitle": "매장을 등록하면 시작돼요",
     "emptyOwnerSellerDesc": "매장을 등록하면 이용권을 올릴 수 있어요. 올린 이용권이 여기 진열됩니다.",
     "stepRegisterStore": "매장 등록",
-    "statReviews": "후기 {{n}}",
+    "statReviews": "리뷰 {{n}}",
     "statSold": "판매 {{n}}"
   },
   "shipping": {
@@ -7275,7 +7275,7 @@
     "payCard": "카드",
     "payDeal": "딜",
     "call": "매장에 전화하기",
-    "review": "후기 쓰기"
+    "review": "리뷰 쓰기"
   },
   "returnRequest": {
     "cancelSubmit": "취소 요청",

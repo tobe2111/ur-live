@@ -323,7 +323,7 @@ export default function OrderDetailModal({ order, onClose, onCancel, onHide }: P
             )}
             {['delivered', 'done'].includes(order.status.toLowerCase()) && order.items?.[0]?.product_id && (
               <Link to={`/products/${order.items[0].product_id}`} replace className={ROW}>
-                {t('orderSheet.review', { defaultValue: '후기 쓰기' })}
+                {t('orderSheet.review', { defaultValue: '리뷰 쓰기' })}
                 <ChevronRight className="h-4 w-4 text-gray-400 dark:text-gray-500" aria-hidden="true" />
               </Link>
             )}

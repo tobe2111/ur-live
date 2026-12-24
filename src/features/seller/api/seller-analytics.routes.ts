@@ -116,7 +116,7 @@ sellerAnalyticsRoutes.post('/reviews/:id/reply', requireAuth(), async (c) => {
   // 🏡 2026-12-21 숙소 후기 답글('stay-<번호>') — 손님 화면(숙소 상세 후기)이 이미 seller_reply 를 보여 준다.
   if (reviewId.startsWith('stay-')) {
     const r = await (await import('../../reviews/api/stay-reviews')).replyStayReview(c.env.DB, reviewId, sellerId, reply.trim())
-    return r === 'ok' ? c.json({ success: true }) : c.json({ success: false, error: '후기를 찾을 수 없어요' }, r === 'bad_id' ? 400 : 404)
+    return r === 'ok' ? c.json({ success: true }) : c.json({ success: false, error: '리뷰를 찾을 수 없어요' }, r === 'bad_id' ? 400 : 404)
   }
 
   // 🛡️ 2026-05-20: 테이블명 product_reviews (migration 0132). 'reviews' 는 존재 안 함.

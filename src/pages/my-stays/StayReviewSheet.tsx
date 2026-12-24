@@ -50,11 +50,11 @@ export default function StayReviewSheet({ booking, token, onClose, onSubmitted }
         rating_value: parts.value,
         comment: comment.trim(),
       }, { headers: { Authorization: `Bearer ${token}` } })
-      if (r.data?.success) { toast.success('후기를 남겼어요'); onSubmitted() }
-      else toast.error(r.data?.error || '후기를 남기지 못했어요. 다시 눌러 주세요')
+      if (r.data?.success) { toast.success('리뷰를 남겼어요'); onSubmitted() }
+      else toast.error(r.data?.error || '리뷰를 남기지 못했어요. 다시 눌러 주세요')
     } catch (err: unknown) {
       const ax = err as { response?: { data?: { error?: string } } }
-      toast.error(ax.response?.data?.error || '후기를 남기지 못했어요. 다시 눌러 주세요')
+      toast.error(ax.response?.data?.error || '리뷰를 남기지 못했어요. 다시 눌러 주세요')
     } finally { setSubmitting(false) }
   }
 
@@ -66,7 +66,7 @@ export default function StayReviewSheet({ booking, token, onClose, onSubmitted }
       locked={submitting}
       action={
         <button type="button" onClick={submit} disabled={submitting || !overall} className="ur-btn ur-btn-lg ur-btn-block ur-btn-primary">
-          {submitting ? '남기는 중…' : overall ? '후기 남기기' : '별점을 골라 주세요'}
+          {submitting ? '남기는 중…' : overall ? '리뷰 남기기' : '별점을 골라 주세요'}
         </button>
       }
     >
