@@ -399,17 +399,10 @@ export default function SellerPublicPage({ sellerIdOverride, curator, sellerNume
           shopProducts.length === 0 ? (
             // 🎨 2026-07-07 리디자인: 밋밋한 "상품 0" 행 → "쇼핑몰을 채워보세요" 초대 카드(소유자 동기부여).
             //   내 상품이 유어샵의 주인공이라는 메시지 + 정식 등록 풀페이지로.
-            <div className="mt-7 rounded-[var(--dash-radius,16px)] border border-dashed border-gray-300 dark:border-[#2E2E2E] bg-gray-50 dark:bg-[#101010] px-5 py-7 text-center">
-              <div className="w-12 h-12 mx-auto mb-3 rounded-[var(--dash-radius,16px)] bg-gray-900 dark:bg-white text-white dark:text-[#11141C] flex items-center justify-center">
-                <svg className="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
-              </div>
-              <h3 className="text-[15px] font-extrabold text-gray-900 dark:text-white">{t('seller.publicPage.emptyShopTitle', { defaultValue: '첫 이용권을 올려 유어샵을 채워보세요' })}</h3>
-              <p className="mt-1.5 text-[12.5px] leading-relaxed text-gray-500 dark:text-gray-400">{t('seller.publicPage.emptyShopDesc', { defaultValue: '내 이용권이 유어샵의 주인공이에요. 등록하면 방문자에게 바로 판매되고 정산까지 이어집니다.' })}</p>
-              <button
-                onClick={() => navigate('/seller/products/new')}
-                className="ur-btn ur-btn-md ur-btn-primary mt-4 inline-flex items-center gap-1 dark:bg-white dark:text-[#11141C] text-[13px] active:scale-95"
-              >
-                + {t('seller.publicPage.addProduct', { defaultValue: '상품 등록' })}
+            <div className="mt-8 px-5 py-8 text-center">
+              <h3 className="text-[16px] font-semibold text-gray-900 dark:text-white">{t('seller.publicPage.emptyShopTitle', { defaultValue: '첫 이용권을 올려 보세요' })}</h3>
+              <button type="button" onClick={() => navigate('/seller/meal-voucher/new')} className="ur-btn ur-btn-md ur-btn-primary mt-5">
+                {t('seller.registerVoucher', { defaultValue: '이용권 등록' })}
               </button>
             </div>
           ) : (

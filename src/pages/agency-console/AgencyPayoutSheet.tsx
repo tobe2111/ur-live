@@ -7,6 +7,7 @@
  * 금액은 전부 서버가 잰 값이다. 화면은 계산하지 않는다(정산 분기·원천징수는 서버 `planAgencyPayout`).
  */
 import { useCallback, useEffect, useState, type ReactNode } from 'react'
+import { ChevronRight } from 'lucide-react'
 import { confirmDialog } from '@/components/ui/confirm-dialog'
 import { toast } from '@/hooks/useToast'
 import { formatNumber } from '@/utils/format'
@@ -78,9 +79,9 @@ export default function AgencyPayoutSheet({ canManage, initial, onClose, onChang
 
   return (
     <FullPage title={title} onClose={onClose}>
-      <div className="min-h-full bg-[#F8F7FC] dark:bg-[#11141C] p-4" data-testid="agency-payout-sheet">
+      <div className="px-5 py-5" data-testid="agency-payout-sheet">
         {error ? (
-          <div className="rounded-2xl bg-white dark:bg-[#1D1F29] p-5 shadow-lift">
+          <div>
             <p className="text-[15px] text-gray-700 dark:text-gray-200">{error}</p>
             <button type="button" onClick={() => { void load() }} className="mt-3 h-10 rounded-xl bg-brand px-4 text-[15px] font-medium text-white">다시 시도</button>
           </div>
@@ -90,7 +91,7 @@ export default function AgencyPayoutSheet({ canManage, initial, onClose, onChang
           <p className="py-8 text-center text-[13px] text-gray-500 dark:text-gray-400">아직 유어딜 지급을 쓰지 않아요. 매장과 직접 정산해 주세요.</p>
         ) : (
           <>
-            <div className="rounded-2xl bg-white dark:bg-[#1D1F29] p-5 shadow-lift">
+            <div>
               <p className="text-[13px] text-gray-500 dark:text-gray-400">지금 받을 수 있어요</p>
               <p className="mt-1 text-[28px] font-bold tabular-nums tracking-[-0.01em] text-gray-900 dark:text-white">
                 <span key={sent} className={sent ? 'ur-po-in' : undefined}>{formatNumber(b.available)}</span><span className="ml-1 text-[16px] font-bold">원</span>
@@ -107,17 +108,18 @@ export default function AgencyPayoutSheet({ canManage, initial, onClose, onChang
             </div>
             {canManage && (
               <button type="button" onClick={() => setTaxSheet(true)} data-testid="agency-taxid-open"
-                className="mt-3 flex h-12 w-full items-center justify-between rounded-xl bg-surface px-4 text-[15px] font-medium text-gray-900 dark:text-white shadow-lift">
-                <span>주민등록번호</span>
+                className="mt-5 flex min-h-[52px] w-full items-center gap-2 border-t border-rule text-left text-[15px] text-gray-900 dark:text-white active:opacity-70">
+                <span className="flex-1">주민등록번호</span>
                 <span className="text-[13px] text-gray-500 dark:text-gray-400">{taxId ?? '사업자가 아니면 필요해요'}</span>
+                <ChevronRight className="h-4 w-4 shrink-0 text-gray-400 dark:text-gray-500" aria-hidden="true" />
               </button>
             )}
 
             {data.payouts.length > 0 && (<>
-              <h3 className="mt-8 px-1 text-[15px] font-bold text-gray-900 dark:text-white">지급 내역</h3>
-              <ul className="mt-2 divide-y divide-rule rounded-2xl bg-white dark:bg-[#1D1F29] shadow-lift">
+              <h3 className="mt-8 text-[16px] font-semibold text-gray-900 dark:text-white">지급 내역</h3>
+              <ul className="mt-2 divide-y divide-rule">
                 {data.payouts.map((p) => (
-                  <li key={p.id} className="flex items-center gap-3 px-4 py-3">
+                  <li key={p.id} className="flex items-center gap-3 py-3">
                     <span className="min-w-0 flex-1">
                       <span className="block text-[15px] font-medium tabular-nums text-gray-900 dark:text-white">{formatNumber(p.net_amount)}원</span>
                       <span className="block text-[12px] text-gray-400 dark:text-gray-500">
@@ -136,7 +138,7 @@ export default function AgencyPayoutSheet({ canManage, initial, onClose, onChang
         )}
         {footer}
         {data?.enabled && b && (
-          <Fold title="지급일과 세금" className="mt-3 rounded-2xl bg-white dark:bg-[#1D1F29] px-5 shadow-lift" testId="agency-payout-rules">
+          <Fold title="지급일과 세금" className="mt-5 border-t border-rule" testId="agency-payout-rules">
             <ul className="flex flex-col gap-2 text-[13px] leading-relaxed text-gray-600 dark:text-gray-300">
               <li>{payDay}에 보내요. 신청하지 않아도 그날 {formatNumber(min)}원 이상이면 자동으로 신청돼요.</li>
               <li>환불되면 그만큼 빠져요.</li>

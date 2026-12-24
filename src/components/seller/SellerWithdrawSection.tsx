@@ -95,7 +95,7 @@ export default function SellerWithdrawSection() {
                   {rows.map(r => (
                     <div key={r.label} className="rounded-xl border border-gray-200 p-3">
                       <p className="text-[13px] font-bold text-gray-900">
-                        {r.label} <span className="text-tone-bad">{r.money ? `₩${r.n.toLocaleString()}` : `${r.n}건`}</span>
+                        {r.label} <span className="text-tone-bad">{r.money ? `${r.n.toLocaleString()}원` : `${r.n}건`}</span>
                       </p>
                       <p className="text-[11px] text-gray-500 mt-0.5 leading-relaxed">{r.hint}</p>
                     </div>

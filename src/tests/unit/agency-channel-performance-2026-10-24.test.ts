@@ -229,7 +229,7 @@ describe('화면 배선', () => {
     expect(readCode('src/pages/user-profile/my-sales/SalesParts.tsx')).toMatch(/if \(isError \|\| !data\) return null/)
   })
   it('에이전시 판에 판매 내역 · 판매 알림은 그 시트를 연다', () => {
-    expect(readCode('src/pages/agency-console/AgencyStorePlate.tsx')).toContain('판매 내역 · 통계')
+    expect(readCode('src/pages/agency-console/AgencyStorePlate.tsx')).toContain('>판매 내역</span>')
     expect(readCode('src/pages/agency-console/AgencyStoresPanel.tsx')).toMatch(/if \(n\.type === 'agency_sale'\) \{/)
   })
 })

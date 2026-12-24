@@ -143,7 +143,7 @@ export default function AgencyStorePlate({ store, staffId, initialPath, onOpenSa
             onClick={onOpenSales}
             className="mt-2 w-full flex items-center gap-3 px-4 lg:px-5 min-h-[48px] rounded-[10px] text-left active:bg-gray-50 dark:active:bg-white/5"
           >
-            <span className="flex-1 min-w-0 text-[15px] font-medium text-gray-900 dark:text-white truncate">판매 내역 · 통계</span>
+            <span className="flex-1 min-w-0 text-[15px] font-medium text-gray-900 dark:text-white truncate">판매 내역</span>
             <ChevronRight className="w-4 h-4 shrink-0 text-gray-400 dark:text-gray-500" aria-hidden="true" />
           </button>
         )}

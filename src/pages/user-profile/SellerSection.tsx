@@ -27,10 +27,10 @@
  */
 import { Suspense, lazy, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
 import { Link } from 'react-router-dom'
-import { ChevronDown, ChevronRight, Loader2, Search } from 'lucide-react'
-// 🎨 2026-09-28: 판매 도구의 뜻 아이콘. lucide 로 남긴 넷은 전부 **조작**이다(펼치기·이동·로딩·검색).
+import { ChevronDown, ChevronRight, Loader2 } from 'lucide-react'
+// 🎨 2026-09-28: 판매 도구의 뜻 아이콘. lucide 로 남긴 셋은 전부 **조작**이다(펼치기·이동·로딩).
 import {
-  OrdersIcon, WonCoinIcon, TicketStubIcon, ChartIcon,
+  GridIcon, OrdersIcon, WonCoinIcon, TicketStubIcon, ChartIcon,
 } from '@/components/icons/urdeal-icons'
 import { QrScanIcon } from '@/components/icons/qr-scan-icon' // 32 그리드라 24 그리드 세트와 파일을 나눴다
 const injectMotionCss = (id: string, css: string) => { if (typeof document !== 'undefined' && !document.getElementById(id)) document.head.appendChild(Object.assign(document.createElement('style'), { id, textContent: css })) } // 움직임 CSS 를 이 부품이 불러올 때 한 번 꽂는다 — 공유 모듈로 빼면 묶음기가 화면마다 청크를 하나 더 만든다(2026-11-02 실측)
@@ -437,7 +437,7 @@ export default function SellerSection({ state }: { state: MyStoresState }) {
         </>)}
         {/* 🧹 바로가기는 **하루에 몇 번 여는가**로 남긴다(2026-09-30 ⑥). 나머지는 `전체 도구` 가 같은 시트로 연다. */}
         <ToolRow
-          icon={<Search className="w-[18px] h-[18px]" aria-hidden="true" />}
+          icon={<GridIcon className="w-[18px] h-[18px]" aria-hidden="true" />}
           label="전체 도구"
           busy={entering}
           onClick={() => openTool('tools')}

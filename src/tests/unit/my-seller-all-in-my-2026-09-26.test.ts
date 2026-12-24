@@ -182,11 +182,19 @@ describe('④ 지도를 손으로 적지 않는다 — 라우트 표가 지도�
     expect(readCode('src/pages/user-profile/seller-section/FullPage.tsx')).toContain('if (onBack) { onBack(); return }')
   })
 
-  it('전체 도구가 나가는 것을 표시한다', () => {
+  it('전체 도구는 여는 방식을 스스로 판정하고, 줄 모양은 전부 같다', () => {
     const code = readCode(ALL_TOOLS)
     expect(code).toContain('canOpenInSheet')
-    expect(code, '무엇이 화면을 바꾸는지 누르기 전에 알려 주지 않으면 튕겼다고 느낀다')
-      .toMatch(/leaves\s*\n?\s*\?\s*<ExternalLink/)
+    // 2026-12-24: '사용처리' 한 줄에만 붙던 바깥 표시를 뺐다 — 전부 화면을 다 쓰는 지금은 다른 데로 나가는 것처럼 읽혔다.
+    expect(code).not.toContain('ExternalLink')
+  })
+  it('도구마다 제 그림 — 처음 목록의 그림이 서로 겹치지 않는다', () => {
+    const icons = readCode('src/pages/user-profile/seller-section/tool-icons.tsx')
+    const map = new Map([...icons.matchAll(/'(\/seller\/[^']+)': (\w+),/g)].map((m) => [m[1], m[2]] as const))
+    const shown = [...readCode('src/pages/user-profile/seller-section/all-tools-groups.ts').split('ALL_TOOLS_HINTS')[0].matchAll(/'(\/seller\/[^']+)'/g)].map((m) => m[1])
+    expect(shown.length).toBeGreaterThan(12)
+    expect(shown.filter((p) => !map.has(p)), '그림이 없는 도구').toEqual([])
+    expect(new Set(map.values()).size).toBe(map.size)
   })
 })
 

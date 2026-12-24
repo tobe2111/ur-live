@@ -1,7 +1,7 @@
 /**
- * 🏷️ "같은 주인 지점에서도 사용" 스위치 — 이용권 한 줄을 펼쳤을 때 (2026-10-18 대표 *"선택하게 하는게 좋지 않아?"*)
+ * 🏷️ "같은 주인 지점에서도 사용" 스위치 — 이용권을 눌러 자세히 볼 때 (2026-10-18 대표 *"선택하게 하는게 좋지 않아?"*)
  *
- * 펼친 뒤에만 묻는다(접힌 줄 수십 개가 매번 부르지 않게). 대부분의 매장은 브랜드가 없다 —
+ * 자세히 볼 때만 묻는다(목록 수십 줄이 매번 부르지 않게). 대부분의 매장은 브랜드가 없다 —
  * 그 경우(`NO_BRAND`)와 운영자 좌석(`NOT_OWNER`)은 **아무것도 그리지 않는다**(쓸 수 없는 스위치를 보여 주지 않는다).
  * 가맹점이 섞여 받아 줄 지점이 없으면(`NO_SAME_OWNER_BRANCH`) 그 이유만 한 줄로 알린다.
  *
@@ -12,6 +12,7 @@ import { useEffect, useState } from 'react'
 import { useTranslation } from '@/lib/i18n-lite'
 import api from '@/lib/api'
 import { toast } from '@/hooks/useToast'
+import { PlateRow, SaleSwitch } from '@/pages/user-profile/my-sales/ui'
 
 interface State {
   enabled: boolean
@@ -61,30 +62,18 @@ export default function BrandWideToggle({ productId }: { productId: number }) {
 
   const canFlip = s.enabled || s.settable
   const cross = s.cross_owner_count ?? 0
+  const label = !s.settable
+    ? t('seller.vouchers.brandWideTitleOff', { defaultValue: '다른 지점에서도 사용' })
+    : cross > 0
+      ? t('seller.vouchers.brandWideTitleAll', { defaultValue: '브랜드 지점 {{count}}곳에서도 사용', count: s.accepting_count ?? 0 })
+      : t('seller.vouchers.brandWideTitle', { defaultValue: '같은 주인 지점 {{count}}곳에서도 사용', count: s.accepting_count ?? 0 })
+  const note = !canFlip
+    ? s.reason
+    : cross > 0
+      ? t('seller.vouchers.brandWideNoteCross', { defaultValue: '같은 주인 지점에서 쓰면 이 지점으로, 다른 점주 지점에서 쓰면 그 지점으로 정산돼요. 소개비가 붙은 이용권은 같은 주인 지점에서만 쓸 수 있어요.' })
+      : t('seller.vouchers.brandWideNote', { defaultValue: '그 지점의 확인코드·스캔으로 사용 처리돼요. 정산은 이 지점으로 들어와요.' })
   return (
-    <div className="flex items-center justify-between gap-3 rounded-lg bg-gray-50 px-3 py-3">
-      <div className="min-w-0">
-        <p className="text-[13px] font-bold text-gray-900">
-          {!s.settable
-            ? t('seller.vouchers.brandWideTitleOff', { defaultValue: '다른 지점에서도 사용' })
-            : cross > 0
-              ? t('seller.vouchers.brandWideTitleAll', { defaultValue: '브랜드 지점 {{count}}곳에서도 사용', count: s.accepting_count ?? 0 })
-              : t('seller.vouchers.brandWideTitle', { defaultValue: '같은 주인 지점 {{count}}곳에서도 사용', count: s.accepting_count ?? 0 })}
-        </p>
-        <p className="mt-0.5 text-[12px] text-gray-500">
-          {!(s.settable || s.enabled)
-            ? s.reason
-            : cross > 0
-              ? t('seller.vouchers.brandWideNoteCross', { defaultValue: '같은 주인 지점에서 쓰면 이 지점으로, 다른 점주 지점에서 쓰면 그 지점으로 정산돼요. 소개비가 붙은 이용권은 같은 주인 지점에서만 쓸 수 있어요.' })
-              : t('seller.vouchers.brandWideNote', { defaultValue: '그 지점의 확인코드·스캔으로 사용 처리돼요. 정산은 이 지점으로 들어와요.' })}
-        </p>
-      </div>
-      {canFlip && (
-        <button type="button" role="switch" aria-checked={s.enabled} onClick={flip} disabled={busy}
-          className={`relative h-6 w-11 shrink-0 rounded-full transition-colors disabled:opacity-50 ${s.enabled ? 'bg-brand' : 'bg-gray-300'}`}>
-          <span className={`absolute top-0.5 h-5 w-5 rounded-full bg-white shadow transition-all ${s.enabled ? 'left-[22px]' : 'left-0.5'}`} />
-        </button>
-      )}
-    </div>
+    <PlateRow label={label} desc={note}
+      right={canFlip ? <SaleSwitch on={s.enabled} busy={busy} label={label} onChange={() => { void flip() }} /> : undefined} />
   )
 }

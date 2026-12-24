@@ -73,15 +73,15 @@ export function AgencyStaffPanel({ staff, canManage, onChanged, bare = false, so
   return (
     <section className={bare ? '' : 'mt-8'}>
       {!bare && <h2 className="text-[16px] font-bold text-gray-500 dark:text-gray-400">직원</h2>}
-      <div className={`${bare ? '' : 'mt-3 '}rounded-2xl bg-white dark:bg-[#1D1F29] shadow-lift`}>
+      <div className={bare ? '-mx-5' : 'mt-3 rounded-2xl bg-surface'}>
         {staff === null ? (
           <p className="p-6 text-[13px] text-gray-500 dark:text-gray-400">불러오는 중…</p>
         ) : (
           <ul className="divide-y divide-rule">
             {staff.map((s) => (
               <li key={s.id}>
-              <div className="flex min-h-[56px] items-center gap-3 px-6 py-3">
-                <div className="min-w-0 flex-1">
+              <div className="px-5 py-3">
+                <div className="min-w-0">
                   <p className="truncate text-[15px] font-medium text-gray-900 dark:text-white">
                     {s.name || agencyStaffLoginLabel(s.email)}
                     {s.isMe && <span className="ml-2 text-[12px] font-medium text-gray-500 dark:text-gray-400">나</span>}
@@ -92,21 +92,25 @@ export function AgencyStaffPanel({ staff, canManage, onChanged, bare = false, so
                     {s.role === 'staff' && <span> · {s.storeScope === 'assigned' ? `매장 ${s.assignedCount ?? 0}곳` : '매장 전부'}</span>}
                   </p>
                 </div>
+                {canManage && !s.isMe && (
+                <div className="-ml-3 mt-1 flex items-center">
                 {canManage && s.role === 'staff' && (
                   <button type="button" onClick={() => setEditing(editing === s.id ? null : s.id)} aria-expanded={editing === s.id}
-                    className="h-9 shrink-0 rounded-full px-3 text-[13px] font-medium text-brand-text hover:bg-[#F8F7FC] dark:hover:bg-[#11141C]">
+                    className="h-9 shrink-0 rounded-full px-3 text-[13px] font-medium text-brand-text hover:bg-gray-50 dark:hover:bg-white/5">
                     매장 배정
                   </button>
                 )}
                 {canManage && s.status === 'invited' && (
-                  <button type="button" onClick={() => resend(s)} className="h-9 shrink-0 rounded-full px-3 text-[13px] font-medium text-brand-text hover:bg-[#F8F7FC] dark:hover:bg-[#11141C]">
+                  <button type="button" onClick={() => resend(s)} className="h-9 shrink-0 rounded-full px-3 text-[13px] font-medium text-brand-text hover:bg-gray-50 dark:hover:bg-white/5">
                     다시 보내기
                   </button>
                 )}
                 {canManage && !s.isMe && !s.isOwner && (
-                  <button type="button" onClick={() => remove(s)} className="h-9 shrink-0 rounded-full px-3 text-[13px] font-medium text-gray-500 dark:text-gray-400 hover:bg-[#F8F7FC] dark:hover:bg-[#11141C]">
+                  <button type="button" onClick={() => remove(s)} className="h-9 shrink-0 rounded-full px-3 text-[13px] font-medium text-gray-500 dark:text-gray-400 hover:bg-gray-50 dark:hover:bg-white/5">
                     내보내기
                   </button>
+                )}
+                </div>
                 )}
               </div>
               {editing === s.id && (
@@ -120,19 +124,18 @@ export function AgencyStaffPanel({ staff, canManage, onChanged, bare = false, so
       </div>
 
       {solo ? (
-        <div className="mt-4 rounded-2xl bg-white dark:bg-[#1D1F29] p-6 shadow-lift" data-testid="agency-solo-notice">
+        <div className="mt-5 border-t border-rule pt-8" data-testid="agency-solo-notice">
           <p className="text-[15px] font-medium text-gray-900 dark:text-white">혼자 쓰는 계정이에요</p>
           <p className="mt-1 text-[13px] leading-relaxed text-gray-500 dark:text-gray-400">{KAKAO_SOLO_NOTICE}</p>
           {onMove && (
-            <button type="button" onClick={onMove} className="mt-5 h-11 rounded-xl bg-brand px-5 text-[15px] font-medium text-white">
+            <button type="button" onClick={onMove} className="mt-5 h-12 w-full rounded-xl bg-brand px-5 text-[15px] font-medium text-white">
               이메일 계정으로 옮기기
             </button>
           )}
         </div>
       ) : canManage ? (
-        <form onSubmit={invite} className="mt-4 rounded-2xl bg-white dark:bg-[#1D1F29] p-6 shadow-lift">
+        <form onSubmit={invite} className="mt-5 border-t border-rule pt-8">
           <p className="text-[15px] font-medium text-gray-900 dark:text-white">직원 초대</p>
-          <p className="mt-1 text-[13px] text-gray-500 dark:text-gray-400">초대 메일의 링크는 7일 동안 쓸 수 있어요.</p>
           <div className="mt-5 flex flex-col gap-3 sm:flex-row">
             <input type="email" required value={email} onChange={(e) => setEmail(e.target.value)} disabled={busy}
               placeholder="직원 업무용 이메일" aria-label="직원 이메일" className={`${panelInputCls} sm:flex-1`} />

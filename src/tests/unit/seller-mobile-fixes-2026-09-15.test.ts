@@ -54,7 +54,7 @@ describe('④ 상담 FAB 과 하단 고정 바가 같은 띠를 쓰지 않는다
 
 describe('⑤ 이용권이 없을 때 등록 버튼이 둘 뜨지 않는다', () => {
   it('목록이 비면 고정 바를 안 그린다 (빈 상태 카드가 이미 CTA 를 세운다)', () => {
-    expect(GB).toMatch(/products\.length > 0 && \(\s*<SellerBottomBar>/)
+    expect(GB).toMatch(/\{products\.length > 0 && pickedId == null && \(\s*<>[\s\S]{0,500}?<SellerBottomBar>/)
   })
   it('고정 바는 손으로 그리지 않고 공용 부품을 쓴다', () => {
     expect(GB).toContain('SellerBottomBar')

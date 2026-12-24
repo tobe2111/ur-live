@@ -17,6 +17,7 @@
 import { lazy, Suspense } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import SellerLayout from '@/components/SellerLayout'
+import SegmentedTabs from '@/components/ui/segmented-tabs'
 import BrandLoader from '@/components/brand/BrandLoader'
 import { useApiQuery } from '@/hooks/queries/useApiQuery'
 
@@ -63,14 +64,10 @@ export default function SellerBookingsPage() {
       {waiting ? <BrandLoader /> : (
         <>
           {tabs.length > 1 && (
-            <div className="mx-auto max-w-5xl mb-4 flex gap-2" role="tablist" aria-label="예약 종류">
-              {BOOKING_TABS.filter((t) => tabs.includes(t.key)).map((t) => (
-                <button key={t.key} type="button" role="tab" aria-selected={tab === t.key}
-                  onClick={() => setParams(t.key === tabs[0] ? {} : { tab: t.key }, { replace: true })}
-                  className={`px-4 py-2 rounded-full text-[13px] font-medium ${tab === t.key ? 'bg-brand text-white' : 'bg-white text-gray-700 border border-gray-200 hover:bg-gray-50'}`}>
-                  {t.label}
-                </button>
-              ))}
+            <div className="mx-auto mb-5 max-w-5xl">
+              <SegmentedTabs<BookingsTab> ariaLabel="예약 종류" className="md:w-fit" value={tab}
+                onChange={(k) => setParams(k === tabs[0] ? {} : { tab: k }, { replace: true })}
+                items={BOOKING_TABS.filter((t) => tabs.includes(t.key)).map((t) => ({ id: t.key, label: t.label }))} />
             </div>
           )}
           <Suspense fallback={<BrandLoader />}>

@@ -13,8 +13,9 @@ import { useApiQuery } from '@/hooks/queries/useApiQuery'
 import SellerLayout from '@/components/SellerLayout'
 import { EmbeddedFrame } from './seller-bookings/EmbeddedFrame'
 import { DashboardPageHeader, DashboardLoading } from '@/components/dashboard'
-import { Building2, Calendar, AlertTriangle, CheckCircle, XCircle, LogIn, LogOut as LogOutIcon, Phone } from 'lucide-react'
+import { Building2, AlertTriangle, CheckCircle, XCircle, LogIn, LogOut as LogOutIcon, Phone } from 'lucide-react'
 import { formatNumber } from '@/utils/format'
+import NextStep from './owner-kit/NextStep'
 import { Select } from '@/components/ui/select'
 
 interface KPI {
@@ -133,7 +134,7 @@ export default function SellerStaysBookingsPage({ embedded = false }: { embedded
 
   // 🏡 2026-12-21 사장님 취소(매장 사정) — 손님에게 **전액 환불**. 체크인 전(확정·대기)만.
   async function cancelBooking(b: Booking) {
-    const reason = (await promptDialog({ message: `이 예약을 취소하고 손님에게 전액(₩${formatNumber(b.total_amount)}) 환불할까요?\n게스트: ${b.guest_name}\n취소 사유를 적어 주세요 (손님에게 안내돼요)`, prompt: {} }))
+    const reason = (await promptDialog({ message: `이 예약을 취소하고 손님에게 전액(${formatNumber(b.total_amount)}원) 환불할까요?\n게스트: ${b.guest_name}\n취소 사유를 적어 주세요 (손님에게 안내돼요)`, prompt: {} }))
     if (!reason || reason.trim().length < 2) { if (reason !== null && reason !== undefined) toast.error('취소 사유를 두 글자 이상 적어 주세요'); return }
     try {
       const token = localStorage.getItem('seller_token')
@@ -218,10 +219,7 @@ export default function SellerStaysBookingsPage({ embedded = false }: { embedded
         {loading ? (
           <DashboardLoading />
         ) : bookings.length === 0 ? (
-          <div className="bg-white rounded-xl border border-gray-200 p-12 text-center">
-            <Calendar className="w-10 h-10 text-gray-200 mx-auto mb-3" />
-            <p className="text-sm text-gray-500">예약이 없습니다</p>
-          </div>
+          <NextStep title="아직 숙소 예약이 없어요" />
         ) : (
           <div className="rounded-[var(--dash-radius,16px)] border border-rule bg-white overflow-hidden">
             <div className="overflow-x-auto">
@@ -255,7 +253,7 @@ export default function SellerStaysBookingsPage({ embedded = false }: { embedded
                           )}
                         </td>
                         <td className="px-3 py-3 text-gray-700 text-center">{b.guest_count}명</td>
-                        <td className="px-3 py-3 font-bold text-gray-900">₩{formatNumber(b.total_amount)}</td>
+                        <td className="px-3 py-3 font-bold text-gray-900">{formatNumber(b.total_amount)}원</td>
                         <td className="px-3 py-3">
                           <span className={`inline-flex px-2 py-0.5 text-[10px] font-semibold rounded-full ${status.color}`}>
                             {status.label}

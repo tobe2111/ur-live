@@ -29,9 +29,9 @@ import { describe, it, expect } from 'vitest'
 import { readFileSync } from 'node:fs'
 import { stripComments as strip } from '../helpers/source-text'
 
-// 📱 2026-09-14 (M4 재설계와 같은 날 머지): 관리 화면의 행 하나가 `seller-group-buy/VoucherRow.tsx` 로 나갔다 —
-//   수정·삭제 진입점은 그 행 안에 있다(페이지 파일엔 목록·세그먼트만 남았다).
-const MANAGE = strip(readFileSync('src/pages/seller-group-buy/VoucherRow.tsx', 'utf8'))
+// 🎟️ 2026-12-24: 관리 화면이 마이와 셀러 두 벌이던 것을 `VoucherManager` 한 벌로 합쳤다 — 진입점은 거기, 동작은 `voucher-actions`.
+const MANAGE = strip(readFileSync('src/pages/user-profile/my-sales/VoucherManager.tsx', 'utf8'))
+const ACTIONS = strip(readFileSync('src/pages/user-profile/my-sales/voucher-actions.ts', 'utf8'))
 const EDIT = strip(readFileSync('src/pages/SellerProductEditPage.tsx', 'utf8'))
 const PRICE_FIELDS = strip(readFileSync('src/pages/seller-product-edit/PriceStockFields.tsx', 'utf8'))
 const SERVER = strip(readFileSync('src/features/seller/api/seller-orders.routes.ts', 'utf8'))
@@ -48,14 +48,15 @@ function fnBody(src: string, name: string): string {
   const start = src.indexOf(name)
   if (start < 0) return ''
   const rest = src.slice(start + name.length)
-  const end = rest.search(/\n  (?:async )?function /)
+  const end = rest.search(/\nexport (?:async )?function /)
   return end > 0 ? rest.slice(0, end) : rest
 }
-const DELETE_FN = fnBody(MANAGE, 'async function deleteVoucher')
+const DELETE_FN = fnBody(ACTIONS, 'async function deleteVoucher')
 
 describe('① 삭제 — 버튼이 있고, 서버가 지켜 준다', () => {
   it('관리 카드에 삭제 버튼이 있다', () => {
-    expect(MANAGE).toMatch(/onClick=\{\(\) => deleteVoucher\(\)\}/)
+    expect(MANAGE).toContain('<PlateRow label="이용권 삭제" danger onClick={onDelete} />')
+    expect(MANAGE).toMatch(/onDelete=\{async \(\) => \{ if \(await deleteVoucher\(picked\)\)/)
   })
 
   it('삭제는 되돌릴 수 없으니 확인을 받는다 — 거절하면 **아무 일도 안 일어난다**', () => {
@@ -65,12 +66,13 @@ describe('① 삭제 — 버튼이 있고, 서버가 지켜 준다', () => {
   })
 
   it('DELETE 를 그 상품 id 로 부른다', () => {
-    expect(MANAGE).toContain('api.delete(`/api/seller/products/${v.id}`')
+    expect(DELETE_FN).toContain('api.delete(`/api/seller/products/${v.id}`')
   })
 
   it('🔒 서버 거절 사유를 그대로 보여준다 — "삭제 실패" 만으로는 할 수 있는 게 없다', () => {
     // 진행 중 공구(참여자 1명 이상)는 409 + 사람이 읽을 이유를 준다. 삼키면 그 이유가 사라진다.
-    expect(DELETE_FN).toContain('e?.response?.data?.error')
+    expect(DELETE_FN).toMatch(/catch \(err\) \{ toast\.error\(errOf\(err,/)
+    expect(ACTIONS).toMatch(/const errOf = [^\n]*response\?\.data\?\.error \|\| fb/)
   })
 
   it('🔒 서버가 소유권과 진행 중 공구를 막는다 (화면 확인만 믿지 않는다)', () => {
@@ -83,8 +85,7 @@ describe('① 삭제 — 버튼이 있고, 서버가 지켜 준다', () => {
   })
 
   it('삭제 뒤 목록을 다시 읽는다 — 안 하면 지운 행이 남아 있다', () => {
-    // 행은 부모(목록)의 refetch 를 `onChanged` 로 받는다.
-    expect(DELETE_FN).toContain('onChanged()')
+    expect(MANAGE).toMatch(/if \(await deleteVoucher\(picked\)\) \{ onPick\(null\); refresh\(\) \}/)
   })
 
   it('🛡️ 본문 자르기가 실제로 함수에서 끝난다 (측정 0/과다는 통과가 아니다)', () => {

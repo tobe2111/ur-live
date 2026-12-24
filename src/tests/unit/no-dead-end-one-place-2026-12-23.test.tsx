@@ -37,9 +37,8 @@ describe('빈 화면에 다음 할 일이 있다', () => {
     ['src/pages/SellerPromoSpendPage.tsx', "navigate('/seller/influencer-deals')"],
     ['src/pages/SellerInfluencersPage.tsx', "navigate('/seller/influencer-deals')"],
     ['src/pages/SellerFollowersPage.tsx', 'copyStoreLink()'],
-    ['src/pages/SellerGroupBuyPage.tsx', "setSeg('off')"],
-    // 🩸 마이 안의 주문·이용권은 대시보드 화면과 **다른 파일**이다 — 처음엔 대시보드 쪽만 고쳐 사장님 화면이 그대로였다.
-    ['src/pages/user-profile/my-sales/MyVouchersSheet.tsx', "setSeg('off')"],
+    // 🩸 마이 안의 주문은 대시보드 화면과 **다른 파일**이다(이용권은 2026-12-24 한 벌로 합쳤다) — 처음엔 대시보드 쪽만 고쳐 사장님 화면이 그대로였다.
+    ['src/pages/user-profile/my-sales/VoucherManager.tsx', "setSeg('off')"],
     ['src/pages/user-profile/my-sales/MyOrdersSheet.tsx', 'onClick: onVouchers'],
     ['src/pages/user-profile/SellerSection.tsx', "onVouchers={(from) => { setPageFrom(from); setTool('myVouchers') }}"],
   ])('%s', (file, next) => {

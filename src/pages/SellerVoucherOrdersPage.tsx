@@ -71,7 +71,7 @@ export default function SellerVoucherOrdersPage() {
           </div>
           <div className="bg-white rounded-xl p-4 border border-gray-100">
             <p className="text-xs text-gray-500 font-medium">누적 차감액</p>
-            <p className="dash-num text-[length:var(--dash-stat,24px)] font-extrabold leading-tight tracking-tight text-gray-900 mt-1">₩{totalAmount.toLocaleString()}</p>
+            <p className="dash-num text-[length:var(--dash-stat,24px)] font-extrabold leading-tight tracking-tight text-gray-900 mt-1">{totalAmount.toLocaleString()}원</p>
             <p className="text-[10px] text-gray-400">발송 성공 건 기준</p>
           </div>
         </div>
@@ -130,7 +130,7 @@ export default function SellerVoucherOrdersPage() {
                           </span>
                         </td>
                         <td className="px-3 py-3 font-bold text-brand-text">
-                          ₩{o.total_amount.toLocaleString()}
+                          {o.total_amount.toLocaleString()}원
                         </td>
                         <td className="px-3 py-3">
                           <span className={`inline-flex items-center gap-1 px-2 py-0.5 text-[10px] font-semibold rounded-full ${st.color}`}>

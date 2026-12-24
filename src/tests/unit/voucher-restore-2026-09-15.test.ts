@@ -34,8 +34,9 @@ import { buildSellerProductsQuery } from '@/features/seller/api/seller-products-
 
 const SERVER = strip(readFileSync('src/features/seller/api/seller-orders.routes.ts', 'utf8'))
 const HOOK = strip(readFileSync('src/pages/seller-page/useSellerHome.ts', 'utf8'))
-const ROW = strip(readFileSync('src/pages/seller-group-buy/VoucherRow.tsx', 'utf8'))
-const PAGE = strip(readFileSync('src/pages/SellerGroupBuyPage.tsx', 'utf8'))
+// 2026-12-24 두 벌이던 이용권 관리를 한 벌로 — 목록·자세히는 `VoucherManager`, 동작은 `voucher-actions`.
+const PAGE = strip(readFileSync('src/pages/user-profile/my-sales/VoucherManager.tsx', 'utf8'))
+const ACTIONS = strip(readFileSync('src/pages/user-profile/my-sales/voucher-actions.ts', 'utf8'))
 
 /** `sellerOrdersRoutes.get('/products'` 핸들러 **본문만**. 창이 넘치면 옆 핸들러의 같은 문장에 걸린다. */
 function handler(marker: string): string {
@@ -132,11 +133,12 @@ describe('② 목록이 화면에 필요한 필드를 준다 (이번에 실제�
 
 describe('③ 복구 — 새 서버 경로를 만들지 않는다', () => {
   it('기존 PUT 을 `{ is_active: true, status: ACTIVE }` 로 부른다', () => {
-    expect(ROW).toMatch(/api\.put\(`\/api\/seller\/products\/\$\{v\.id\}`, \{ is_active: next, status: next \? 'ACTIVE' : 'HIDDEN' \}/)
+    expect(ACTIONS).toMatch(/api\.put\(`\/api\/seller\/products\/\$\{v\.id\}`, \{ is_active: next, status: next \? 'ACTIVE' : 'HIDDEN' \}/)
     // 🩸 처음엔 `toMatch(/setSale\(true,/)` 였는데, 호출을 `undefined && setSale(true, …)` 로 막아도
     //   문자열은 남아 초록이었다(주입 검증이 잡았다). ⇒ **onClick 이 곧바로 그 호출인지** 모양을 본다.
-    expect(ROW, '복구 버튼의 onClick 과 setSale 사이에 무엇이 끼면 눌러도 아무 일이 안 일어난다')
-      .toMatch(/onClick=\{\(\) => setSale\(true, t\('seller\.vouchers\.restored'/)
+    expect(PAGE, '복구 줄과 실제 호출 사이에 무엇이 끼면 눌러도 아무 일이 안 일어난다').toContain('<PlateRow label="다시 판매하기" onClick={onRestore} />')
+    expect(PAGE).toMatch(/onRestore=\{\(\) => sale\(picked, true, /)
+    expect(PAGE).toMatch(/if \(await setVoucherSale\(v, next, msg\)\) refresh\(\)/)
   })
 
   it('🔒 서버 PUT 이 그 전이를 받아 준다 (소유권 조회가 삭제분을 배제하지 않는다)', () => {
@@ -147,11 +149,11 @@ describe('③ 복구 — 새 서버 경로를 만들지 않는다', () => {
   })
 
   it('삭제된 행은 **복구만** 보여 준다 — 판매 스위치·삭제·편집은 의미가 없다', () => {
-    const del = ROW.slice(ROW.indexOf("if (v.status === 'DELETED')"), ROW.indexOf('return (\n    <div className="border-b border-rule'))
-    expect(del.length, '삭제 행 분기를 못 찾았다').toBeGreaterThan(300)
-    expect(del).toMatch(/seller\.vouchers\.restore/)
-    expect(del).not.toContain('deleteVoucher')
-    expect(del).not.toContain("role=\"switch\"")
+    const del = PAGE.slice(PAGE.indexOf("if (v.status === 'DELETED') {"), PAGE.indexOf('{head(`${v.is_active'))
+    expect(del.length, '삭제 행 분기를 못 찾았다').toBeGreaterThan(200)
+    expect(del).toContain('다시 판매하기')
+    expect(del).not.toContain('onDelete')
+    expect(del).not.toContain('SaleSwitch')
     expect(del).not.toContain('goEdit')
   })
 })

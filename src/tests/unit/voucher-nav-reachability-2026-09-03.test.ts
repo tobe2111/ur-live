@@ -24,8 +24,8 @@ const items = NAV_GROUPS.flatMap(g => g.items)
 const byPath = (p: string) => items.find(i => i.path === p)
 // 📱 2026-09-14 (모바일 우선 재설계): 심플 nav(매장 단독 3메뉴)는 삭제됐다 — 다섯 대분류 하단 탭이 그 역할이다.
 import { SELLER_PRIMARY_NAV, activePrimaryKey, isCoveredByPrimary } from '@/components/seller/seller-primary-nav'
-// 📱 2026-09-14 (M4): 행 하나가 `seller-group-buy/VoucherRow.tsx` 로 나갔다 — 수정 진입점은 그 행 안에 있다.
-const MANAGE_PAGE = readFileSync('src/pages/seller-group-buy/VoucherRow.tsx', 'utf8')
+// 🎟️ 2026-12-24: 이용권 관리의 몸통이 `VoucherManager` 한 벌이 됐다 — 수정 진입점은 그 자세히 화면 안에 있다.
+const MANAGE_PAGE = readFileSync('src/pages/user-profile/my-sales/VoucherManager.tsx', 'utf8')
 // ⚠️ 셀러 라우트는 **두 파일에 흩어져 있다** — 대부분은 `routes/seller.routes.tsx` 인데
 //   `/seller/proxy-products` 같은 일부는 `App.tsx` 에 남아 있다. 한쪽만 보면 '라우트 없음'
 //   오판이 난다(이 테스트를 처음 짤 때 실제로 그렇게 틀렸다).
@@ -137,7 +137,7 @@ describe('④ 관리 → 수정 진입점이 살아 있다', () => {
     // `/seller/products`(목록)는 SELLER_STORE_ONLY_MODE 로 nav 에서 빠져 있어, 이 링크가 끊기면
     // 이용권을 수정할 방법이 화면에서 사라진다.
     // 🏨 2026-11-03 숙소도 같은 수정 화면(아래 '숙소 관리'에 객실·달력) — 다시 한 갈래.
-    expect(MANAGE_PAGE).toMatch(/navigate\(`\/seller\/products\/\$\{v\.id\}\/edit`\)/)
+    expect(MANAGE_PAGE).toMatch(/onOpen\(`\/seller\/products\/\$\{v\.id\}\/edit`, '이용권 고치기'\)/)
     expect(ROUTES).toContain('path="/seller/products/:id/edit"')
   })
 
@@ -145,16 +145,16 @@ describe('④ 관리 → 수정 진입점이 살아 있다', () => {
   //   `restaurant_phone` 이 **없을 때만** 뜨는 '연락처 등록 →' 배너 안에 있었다 — 연락처가 등록된 매장은
   //   수정 화면에 닿을 방법이 아예 없었는데도 이 검사는 초록이었다. 라이브 실측: 셀러 소유 활성 이용권은
   //   1건뿐이고(홍대돈까스) 연락처가 등록돼 있어 **정확히 그 경우**였다. ⇒ "있다" 가 아니라 "조건 없이 보인다" 를 본다.
-  //   M4 행에서는 진입점이 `goEdit` 하나이고, 그 버튼이 연락처 분기 **앞**(행 헤더)에 있어야 한다.
+  //   M4 행에서는 진입점이 `goEdit` 하나이고, 그 버튼이 연락처 분기 **앞**(가격 줄)에 있어야 한다.
   it('🔒 수정 버튼이 연락처 분기 **밖**에 있다 — 조건부면 그 조건을 만족 못 하는 매장은 갇힌다', () => {
     const code = strip(MANAGE_PAGE)
     const editBtn = code.indexOf('onClick={goEdit}')
-    const phoneBranch = code.indexOf('v.restaurant_phone ?')
+    const phoneBranch = code.search(/v\.restaurant_phone\s*\?/)
     expect(editBtn, '수정 진입점이 없다').toBeGreaterThan(-1)
     expect(phoneBranch, '연락처 분기를 못 찾았다 — 이 검사가 헛돌고 있다').toBeGreaterThan(-1)
     expect(editBtn, '수정 진입점이 연락처 분기 안에만 있다').toBeLessThan(phoneBranch)
     // 그리고 그 진입점이 실제로 수정 화면으로 간다(이름만 남고 몸통이 빈 경우 차단).
-    expect(code).toMatch(/const goEdit = \(\) => navigate\(`\/seller\/products\/\$\{v\.id\}\/edit`\)/)
+    expect(code).toMatch(/const goEdit = \(\) => onOpen\(`\/seller\/products\/\$\{v\.id\}\/edit`, /)
   })
 })
 

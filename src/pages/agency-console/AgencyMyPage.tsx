@@ -89,7 +89,7 @@ export default function AgencyMyPage() {
 
         {pwOpen && (
           <Sheet title="비밀번호 바꾸기" onClose={() => setPwOpen(false)}>
-            <div className="min-h-full bg-[#F8F7FC] dark:bg-[#11141C] p-4">
+            <div className="px-5 py-5">
               <Suspense fallback={null}><AgencyPasswordPanel onDone={() => setPwOpen(false)} /></Suspense>
             </div>
           </Sheet>

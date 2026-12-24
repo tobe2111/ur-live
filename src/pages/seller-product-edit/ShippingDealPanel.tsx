@@ -9,7 +9,7 @@
 import { useEffect, useState } from 'react'
 import { Loader2, X } from 'lucide-react'
 import api from '@/lib/api'
-import { formatWon } from '@/utils/format'
+import { formatPrice } from '@/utils/format'
 import { isAgencySeatToken } from '@/shared/agency-seat-token'
 import { Select } from '@/components/ui/select'
 import { DateInput } from '@/components/ui/date-input'
@@ -87,7 +87,7 @@ function Panel({ productId, listPrice }: { productId: number; listPrice: number 
   return (
     <section className="rounded-xl bg-white p-5">
       <h2 className="text-[16px] font-semibold text-gray-900">기간 한정 특가</h2>
-      <p className="mt-1 text-[13px] text-gray-500">정한 날까지 모든 손님에게 특가로 팔아요. 지금 판매가 {formatWon(listPrice)}보다 낮아야 해요.</p>
+      <p className="mt-1 text-[13px] text-gray-500">정한 날까지 모든 손님에게 특가로 팔아요. 지금 판매가 {formatPrice(listPrice)}보다 낮아야 해요.</p>
       <div className="mt-3 grid grid-cols-2 gap-2">
         <input className={input} inputMode="numeric" placeholder="특가(원)" value={gbPrice} onChange={(e) => setGbPrice(e.target.value.replace(/\D/g, ''))} />
         <DateInput type="date" className={input} min={today} value={gbDate} onChange={(e) => setGbDate(e.target.value)} aria-label="특가 마감일" />
@@ -105,7 +105,7 @@ function Panel({ productId, listPrice }: { productId: number; listPrice: number 
         <ul className="mt-3 divide-y divide-gray-100">
           {list.map((x) => (
             <li key={x.influencerId} className="flex items-center justify-between py-2 text-[15px]">
-              <span className="text-gray-900">{x.name || `유저 ${x.influencerId}`} · <b className="font-bold">{formatWon(x.price)}</b>
+              <span className="text-gray-900">{x.name || `유저 ${x.influencerId}`} · <b className="font-bold">{formatPrice(x.price)}</b>
                 <span className="ml-2 text-[13px] text-gray-500">{x.live ? `${kstDate(x.deadline)}까지` : '진행 중 아님'}</span></span>
               <button type="button" aria-label="전용 특가 지우기" disabled={busy} onClick={() => removeExclusive(x.influencerId)} className="p-1 text-gray-400"><X className="h-4 w-4" /></button>
             </li>

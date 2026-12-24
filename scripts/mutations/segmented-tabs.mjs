@@ -20,9 +20,9 @@ export default [
   },
   {
     name: '🧭 이용권 관리 탭을 다시 손으로 그린다',
-    file: 'src/pages/SellerGroupBuyPage.tsx',
-    find: '        <SegmentedTabs<Seg>',
-    replace: '        <SegmentedTabsRemoved<Seg>',
+    file: 'src/pages/user-profile/my-sales/VoucherManager.tsx',
+    find: '            <SegmentedTabs<Seg>',
+    replace: '            <SegmentedTabsRemoved<Seg>',
     test: 'src/tests/unit/segmented-tabs-2026-10-06.test.ts',
     why: '부품을 빠져나가면 다음에 누가 칸 여백을 고치는 순간 같은 결함이 그 화면에서만 돌아온다.',
   },

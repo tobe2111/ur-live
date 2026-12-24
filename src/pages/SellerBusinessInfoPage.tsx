@@ -7,6 +7,7 @@ import { toast } from '@/hooks/useToast'
 import { compressForDocument } from '@/lib/image-compress'
 import { BUSINESS_CERT_MAX_FILE_BYTES } from '@/shared/upload-limits'
 import SellerLayout from '@/components/SellerLayout'
+import SegmentedTabs from '@/components/ui/segmented-tabs'
 import { DashboardPageHeader, DashboardLoading } from '@/components/dashboard'
 import {
   Building2,
@@ -382,24 +383,18 @@ export default function SellerBusinessInfoPage() {
         )}
 
         {/* 탭 — 셋을 같은 폭으로(2026-12-22: 가로로 밀어야 셋째가 보였다). URL ?tab= 동기화 */}
-        <div className="grid grid-cols-3 gap-2">
-          {([
-            ['business', t('seller.businessInfo')],
-            ['bank', t('seller.bankInfo', { defaultValue: '정산 계좌' })],
-            ['certificate', '사업자등록증'],
-          ] as const).map(([key, label]) => (
-            <button key={key} type="button" onClick={() => switchTab(key)} aria-pressed={activeTab === key}
-              className={`min-h-[44px] rounded-lg px-1 text-[13px] font-medium ${activeTab === key ? 'bg-brand-tint text-brand-text' : 'bg-gray-100 text-gray-700'}`}>
-              {label}
-            </button>
-          ))}
-        </div>
+        <SegmentedTabs ariaLabel="사업자 정보" value={activeTab} onChange={switchTab}
+          items={[
+            { id: 'business' as const, label: t('seller.businessInfo') },
+            { id: 'bank' as const, label: t('seller.bankInfo', { defaultValue: '정산 계좌' }) },
+            { id: 'certificate' as const, label: '사업자등록증' },
+          ]} />
 
         {/* 🏪 2026-09-03 (대표 "입력했던 정보가 저장이 안되어있나?"): 저장은 돼 있었는데 **다른 테이블**
             이었다 — 매장 등록 때 낸 값은 `sellers` 에, 이 화면은 `seller_business_info` 를 읽는다.
             이제 등록 때 값을 채워 보여 주되, **아직 정식 등록이 아니라는 사실을 숨기지 않는다.** */}
         {activeTab === 'business' && businessInfo?.from_registration && (
-          <p className="text-[13px] font-medium text-brand-text">{t('seller.bizFromRegistrationDesc', { defaultValue: '저장하면 등록돼요' })}</p>
+          <p className="text-[13px] text-ink-soft">{t('seller.bizFromRegistrationDesc', { defaultValue: '저장하면 등록돼요' })}</p>
         )}
 
         {/* Form */}

@@ -8,7 +8,7 @@
  * ⚠️ **안 바뀌면 묻지 않는다.** 저장마다 뜨면 사람이 눌러 넘기는 습관이 생겨 진짜 변경에서도 안 읽는다.
  */
 import { confirmDialog } from '@/components/ui/confirm-dialog'
-import { formatWon } from '@/utils/format'
+import { formatPrice } from '@/utils/format'
 
 type T = (key: string, opts?: { defaultValue?: string }) => string
 
@@ -27,7 +27,7 @@ export async function confirmPriceChange(
   if (nextPrice === basePrice) return true
   return confirmDialog({
     title: t('seller.priceChangeTitle', { defaultValue: '판매가를 바꿉니다' }),
-    message: `${formatWon(basePrice)} → ${formatWon(nextPrice)}\n\n${t('seller.priceChangeWarn', { defaultValue: '손님에게 보이는 값이 바로 바뀝니다.' })}`,
+    message: `${formatPrice(basePrice)} → ${formatPrice(nextPrice)}\n\n${t('seller.priceChangeWarn', { defaultValue: '손님에게 보이는 값이 바로 바뀝니다.' })}`,
     confirmText: t('seller.priceChangeConfirm', { defaultValue: '바꾸고 저장' }),
     danger: true,
   })

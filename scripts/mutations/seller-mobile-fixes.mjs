@@ -26,8 +26,8 @@ export default [
   {
     name: '📱 이용권이 0건인데도 고정 바를 그린다 (등록 버튼 둘)',
     file: 'src/pages/SellerGroupBuyPage.tsx',
-    find: '        {products.length > 0 && (\n          <SellerBottomBar>',
-    replace: '        {true && (\n          <SellerBottomBar>',
+    find: '        {products.length > 0 && pickedId == null && (',
+    replace: '        {pickedId == null && (',
     test: TEST,
     why: '빈 상태 카드가 이미 같은 버튼을 세우고 있어 한 화면에 [이용권 등록]이 둘이 된다.',
   },

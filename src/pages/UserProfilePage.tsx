@@ -13,7 +13,7 @@ import { useNotificationSheet } from '@/components/notifications/useNotification
 // 🎨 2026-09-28: 남은 lucide 는 `ChevronRight`(프로필 편집 화살표) 하나뿐 — 조작이라 그대로 둔다.
 //    2026-09-30 수익·추천 구역이 빠지며 `ReceiptIcon`·`UrShopIcon` 소비처는 사라졌다.
 import { AgencyInviteDoor, AgencyTitleDoor, AgencyHeadDoor, warmAgencyZone } from '@/pages/user-profile/agency-doors'
-import { BellIcon, LogOutIcon, ScanIcon, MessageIcon, InfoIcon, ReceiptIcon, GridIcon } from '@/components/icons/urdeal-icons'
+import { BellIcon, LogOutIcon, ScanIcon, MessageIcon, InfoIcon, ReceiptIcon } from '@/components/icons/urdeal-icons'
 import { ListRow, rowIcon, SectionTitle } from './user-profile/list-grammar'
 import MyStats from './user-profile/MyStats'
 import AccountPcBand from './user-profile/AccountPcBand'
@@ -175,7 +175,7 @@ export default function UserProfilePage() {
    *   (`seller-reserve.ts`)가 있으면 지난번에 가게가 있었다는 뜻이다. 조회가 끝나면 늘 실제 값으로 돌아간다.
    * 📐 2026-12-23 처음 온 기기엔 잰 높이가 없다 — 사장님 로그인(`ownerSectionShown`)이면 처음부터 두 칸이다(PC 첫 방문 밀림 0.51 → 0).
    */
-  /** '사장님 · 내 가게' 제목 — `SellerSectionLazy` 가 판을 세우는 조건과 같다(조회 중엔 셀러 토큰, 끝나면 매장 수). */
+  /** '내 가게' 제목 — `SellerSectionLazy` 가 판을 세우는 조건과 같다(조회 중엔 셀러 토큰, 끝나면 매장 수). */
   const ownerSectionShown = sellerSeats.loading
     ? (() => { try { return !!localStorage.getItem('seller_token') } catch { return false } })()
     : !sellerSeats.failed && sellerSeats.stores.length > 0
@@ -216,9 +216,6 @@ export default function UserProfilePage() {
           onClick={() => window.open('http://pf.kakao.com/_AITdn/chat', '_blank', 'noopener,noreferrer')} />
         <ListRow icon={rowIcon(InfoIcon)} label={t('userProfile.faq', { defaultValue: '자주 묻는 질문' })} to="/faq" />
         <ListRow icon={rowIcon(ReceiptIcon)} label={t('guest.my.terms', { defaultValue: '약관·정책' })} to="/terms" />
-        {/* 🔑 2026-12-14 대표 *"메뉴 진입점"* — 파트너 API 키(공개 API 2단계). 개발자 문서에서만 들어갈 수 있었다. */}
-        <ListRow icon={rowIcon(GridIcon)} label={t('userProfile.developerApi', { defaultValue: '개발자 API' })}
-          to="/account/api-keys" />
         <ListRow icon={rowIcon(LogOutIcon)} label={t('userProfile.logout')} onClick={handleLogout} />
       </div>
     </SettingsGroup>
@@ -416,10 +413,10 @@ export default function UserProfilePage() {
       <>
       {/* 🏪 2026-09-25 (대표 확정 §14 — "하는 것도 마이에서"): 판매가 **맨 위**.
           사장님은 하루에 이 화면을 가장 많이 열고, 그때 보려는 건 오늘 숫자다. 셀러가 아니면 렌더 0. */}
-      {/* 👤 2026-11-03 대표 *"사장님이라고도 표시"* — 에이전시가 없으면 판 위 제목은 '사장님 · 내 가게'. 에이전시가 있으면 그 이름이 제목이다(아래 문).
+      {/* 👤 2026-11-03 대표 *"사장님이라고도 표시"* — 사장님이라는 말은 이름 옆 칩이 한다(2026-12-24 — 바로 아래서 또 말하지 않는다). 에이전시가 없으면 판 위 제목은 '내 가게'. 에이전시가 있으면 그 이름이 제목이다(아래 문).
           ⚠️ 조건은 **판(`SellerSectionLazy`)이 서는 조건과 같아야** 한다 — 조회 중엔 셀러 토큰이 있으면 판이 먼저 서는데, 제목이 응답 뒤에
              끼어들면 판 전체가 49px 밀린다(CI `layout-shift` 마이(셀러) 첫 방문에서 실측). */}
-      {!tabbed && !agencyPresence.on && ownerSectionShown && <SectionTitle>{t('userProfile.ownerTitle', { defaultValue: '사장님 · 내 가게' })}</SectionTitle>}
+      {!tabbed && !agencyPresence.on && ownerSectionShown && <SectionTitle>{t('userProfile.ownerTitle', { defaultValue: '내 가게' })}</SectionTitle>}
       {showAgency && <>
         {/* 🧾 2026-11-03 토스 참고 안 — 에이전시 탭에서는 매장 판도 둥근 판(카드) 하나에 담는다. 제목 대신 판이 묶는다. */}
         {!tabbed && <AgencyTitleDoor storeCount={sellerSeats.stores.length} />}
@@ -463,7 +460,7 @@ export default function UserProfilePage() {
               <ScanIcon className="w-6 h-6 text-white dark:text-gray-900" aria-hidden="true" />
             </span>
             <span className="text-left min-w-0">
-              <span className="block text-[15px] font-bold text-white dark:text-gray-900">{t('userProfile.storeCheckout', { defaultValue: '매장 계산대' })}</span>
+              <span className="block text-[15px] font-bold text-white dark:text-gray-900">{t('userProfile.storeCheckout', { defaultValue: '사용처리' })}</span>
               <span className="block text-[12px] text-white/75 dark:text-gray-900/70 mt-1">{t('userProfile.storeCheckoutDesc', { defaultValue: '손님 이용권 QR을 스캔해 바로 사용 처리' })}</span>
             </span>
           </button>
@@ -548,7 +545,9 @@ export default function UserProfilePage() {
       {showMe && <div className="ur-content-medium px-5 lg:px-8 pt-2 pb-8 flex items-start justify-between gap-3">
         {/* 새 버전이 있을 때만 서는 파란 버튼이 이 칸 폭을 다 쓰도록 flex-1 */}
         <div className="flex-1 min-w-0"><AppVersionSection /></div>
-        <div className="shrink-0 pt-2">
+        <div className="shrink-0 pt-2 flex items-center gap-3">
+          {/* 🔑 2026-12-14 대표 *"메뉴 진입점"* — 파트너 API 키. 손님·사장님이 매일 보는 설정 줄에서 이 조용한 자리로(2026-12-24). */}
+          <Link to="/account/api-keys" className="text-[12px] text-gray-400 dark:text-gray-500 active:opacity-70">{t('userProfile.developerApi', { defaultValue: '개발자 API' })}</Link>
           <DeleteAccountLink />
         </div>
       </div>}

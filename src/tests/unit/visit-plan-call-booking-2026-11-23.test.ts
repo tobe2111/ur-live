@@ -197,7 +197,7 @@ describe('배선', () => {
     expect(readFileSync('src/pages/my-vouchers/QRModal.tsx', 'utf8')).toMatch(/<CallBookingBlock code=\{voucher\.code\}/)
     expect(readFileSync('src/pages/group-buy/PaymentCompleteTicket.tsx', 'utf8')).toMatch(/<CallBookingBlock code=\{issued\.code\}/)
     expect(readFileSync('src/pages/seller-meal-voucher/booking-submit.ts', 'utf8')).toMatch(/form\.booking_mode === 'call'/)
-    expect(readFileSync('src/pages/seller-group-buy/VoucherRow.tsx', 'utf8')).toMatch(/<CallBookingToggle productId=\{v\.id\} \/>/)
+    expect(readFileSync('src/pages/user-profile/my-sales/VoucherManager.tsx', 'utf8')).toMatch(/<CallBookingToggle productId=\{v\.id\} \/>/)
     expect(readFileSync('src/pages/SellerBookingsPage.tsx', 'utf8')).toMatch(/tab === 'call' \? <CallBookingsPanel \/>/)
     expect(readFileSync('src/pages/store-new/FirstVoucherPage.tsx', 'utf8')).toMatch(/if \(callBooking && newId > 0\)/)
   })

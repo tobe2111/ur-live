@@ -63,7 +63,7 @@ describe('② 이용권 가격 확인 — 바뀔 때만 한 번 더 묻는다', 
     const s = code(PRICE)
     expect(s, '가격 확인 단계가 사라졌다').toContain('confirmDialog(')
     expect(s, '전/후 가격을 보여 주지 않으면 무엇이 바뀌는지 모른다')
-      .toMatch(/formatWon\(basePrice\)[\s\S]{0,40}formatWon\(nextPrice\)/)
+      .toMatch(/formatPrice\(basePrice\)[\s\S]{0,40}formatPrice\(nextPrice\)/)
   })
 
   it('안 바뀌면 묻지 않는다 — 조건이 `===` 로 조기 통과한다', () => {

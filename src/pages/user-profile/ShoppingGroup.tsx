@@ -78,7 +78,7 @@ export default function ShoppingGroup({ counts, head }: { counts: MyCounts; head
     ...(SHOPPING_TAB_HIDDEN ? [] : [{ Icon: BellIcon, label: t('shopping.interestList', { defaultValue: '관심 맛집' }), path: '/interest-list' }]),
     /* 🧾 2026-10-20 (대표 "2,3,4 모두 다 고쳐줘") — '주문 내역' 줄을 목록에서 뺐다. 쇼핑 탭이 숨겨진 지금
        거기 들어 있는 건 이용권·교환권·숙소를 산 **결제 기록**이라, 바로 위 세 줄과 같은 물건을 한 번 더 가리켰다.
-       갈 길은 지우지 않는다 — 구역 제목 오른쪽 '결제 내역 ›' 가 같은 화면(/my-orders)으로 간다(영수증·환불 확인). */
+       갈 길은 지우지 않는다 — 구역 제목 오른쪽 '주문내역 ›' 가 같은 화면(/my-orders)으로 간다(영수증·환불 확인). */
     ...(SHOPPING_TAB_HIDDEN ? [] : [{ Icon: PinIcon, label: t('userProfile.addressManage', { defaultValue: '배송지 관리' }), path: '/mypage/addresses' }]),
     { Icon: ReviewIcon, label: t('userProfile.myReviews', { defaultValue: '내 리뷰' }), path: '/my-reviews' },
   ]
@@ -87,7 +87,7 @@ export default function ShoppingGroup({ counts, head }: { counts: MyCounts; head
     /* 🧱 가로 패딩을 **주지 않는다** — 평면 행이 자기 `px-4` 를 갖는다(문법 머리말 참조).
        여기에 px-4 를 또 주면 글자가 32px 들어가 구역 제목과 왼쪽 끝이 어긋난다. */
     <div className="ur-content-medium lg:px-5 ur-pc-card">
-      <SectionTitle action={{ label: t('shopping.paymentHistory', { defaultValue: '결제 내역' }), onClick: () => navigate('/my-orders') }}>
+      <SectionTitle action={{ label: t('shopping.paymentHistory', { defaultValue: '주문내역' }), onClick: () => navigate('/my-orders') }}>
         {/* 🏷️ 2026-11-02 대표 *"마이페이지에 '내가 산 것' 이 아니라 '마이 딜'로 해줘"* */}
         {t('shopping.sectionTitle', { defaultValue: '마이 딜' })}
       </SectionTitle>

@@ -53,8 +53,10 @@ export function SaleSwitch({ on, busy, onChange, label }: { on: boolean; busy?: 
 }
 
 /** 판 안의 한 줄 — [제목 … 값 ›]. 누를 수 없으면 화살표가 없다. */
-export function PlateRow({ label, value, onClick, danger, right }: {
+export function PlateRow({ label, desc, value, onClick, danger, right }: {
   label: string
+  /** 스위치처럼 켜면 무엇이 달라지는지 한 줄이 꼭 필요한 자리에만. */
+  desc?: ReactNode
   value?: ReactNode
   onClick?: () => void
   danger?: boolean
@@ -62,7 +64,10 @@ export function PlateRow({ label, value, onClick, danger, right }: {
 }) {
   const inner = (
     <>
-      <span className={`flex-1 min-w-0 truncate text-[15px] ${danger ? 'text-tone-bad' : 'text-gray-900 dark:text-white'}`}>{label}</span>
+      <span className="flex-1 min-w-0">
+        <span className={`block truncate text-[15px] ${danger ? 'text-tone-bad' : 'text-gray-900 dark:text-white'}`}>{label}</span>
+        {desc && <span className="mt-1 block break-keep text-[13px] leading-[1.5] text-gray-500 dark:text-gray-400">{desc}</span>}
+      </span>
       {value != null && <span className="shrink-0 text-[13px] text-gray-500 dark:text-gray-400 tabular-nums">{value}</span>}
       {right}
       {onClick && !right && <ChevronRight className="w-4 h-4 shrink-0 text-gray-400 dark:text-gray-500" aria-hidden="true" />}

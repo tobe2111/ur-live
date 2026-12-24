@@ -1,6 +1,6 @@
 import { useTranslation } from '@/lib/i18n-lite'
 import { ImageIcon } from 'lucide-react'
-import { formatWon } from '@/utils/format'
+import { formatPrice } from '@/utils/format'
 import { cfImage, cfImageOnError } from '@/utils/cf-image'
 import type { ProductFormData } from './types'
 
@@ -51,10 +51,10 @@ export default function ProductPreviewRail({ formData, categoryLabel }: Props) {
                 {formData.name || t('seller.productNamePlaceholderForm')}
               </p>
               <div className="mt-1.5 flex items-baseline gap-1.5">
-                <span className="text-lg font-extrabold text-gray-900">{formatWon(price)}</span>
+                <span className="text-lg font-extrabold text-gray-900">{formatPrice(price)}</span>
                 {formData.live_price_enabled && Number(formData.live_only_price) > 0 && (
                   <span className="rounded bg-tone-warn-bg px-1.5 py-0.5 text-[10px] font-bold text-tone-warn">
-                    {t('seller.liveOnly')} {formatWon(Number(formData.live_only_price))}
+                    {t('seller.liveOnly')} {formatPrice(Number(formData.live_only_price))}
                   </span>
                 )}
               </div>

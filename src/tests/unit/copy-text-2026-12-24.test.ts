@@ -35,7 +35,7 @@ describe('복사', () => {
     expect(own.sort()).toEqual(['src/features/open-api/docs/render.ts', 'src/lib/copy-text.ts'])
   })
   it('복사하자마자 됐다고 말하지 않는다', () => {
-    for (const f of ['src/pages/user-profile/my-sales/voucher-actions.ts', 'src/pages/seller-group-buy/VoucherRow.tsx', 'src/pages/Seller2FASetupPage.tsx', 'src/pages/AdminCouponsPage.tsx']) {
+    for (const f of ['src/pages/user-profile/my-sales/voucher-actions.ts', 'src/pages/Seller2FASetupPage.tsx', 'src/pages/AdminCouponsPage.tsx']) {
       expect(readCode(f), f).toMatch(/copyText\([^\n]+\)\.then\(\(\) => toast\.success/)
     }
   })

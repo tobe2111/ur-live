@@ -32,7 +32,7 @@ export function AgencyMoveToEmailSheet() {
 
   if (sent) {
     return (
-      <div className="rounded-2xl bg-white dark:bg-[#1D1F29] p-6 shadow-lift" data-testid="agency-move-sent">
+      <div data-testid="agency-move-sent">
         <p className="text-[15px] font-medium text-gray-900 dark:text-white">메일을 확인해 주세요</p>
         <p className="mt-2 text-[13px] leading-relaxed text-gray-500 dark:text-gray-400">{sent} 버튼을 누르기 전까지는 지금처럼 카카오로 쓰면 돼요.</p>
       </div>
@@ -40,7 +40,7 @@ export function AgencyMoveToEmailSheet() {
   }
 
   return (
-    <form onSubmit={submit} className="flex flex-col gap-4 rounded-2xl bg-white dark:bg-[#1D1F29] p-6 shadow-lift">
+    <form onSubmit={submit} className="flex flex-col gap-4">
       <p className="text-[13px] leading-relaxed text-gray-500 dark:text-gray-400">
         옮기면 이 이메일로 로그인하고, 직원을 한 명씩 초대해 함께 쓸 수 있어요. 맡은 매장과 이용권, 성과는 그대로예요.
       </p>

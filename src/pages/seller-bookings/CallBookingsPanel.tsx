@@ -11,6 +11,7 @@ import { useApiQuery } from '@/hooks/queries/useApiQuery'
 import { toast } from '@/hooks/useToast'
 import { DateInput } from '@/components/ui/date-input'
 import { formatKSTDate } from '@/utils/date'
+import NextStep from '@/pages/owner-kit/NextStep'
 import { visitWhen } from '@/pages/my-vouchers/CallBookingBlock'
 
 interface Row {
@@ -56,10 +57,7 @@ export default function CallBookingsPanel() {
   }
   if (rows.length === 0) {
     return (
-      <div className="mx-auto max-w-5xl rounded-xl bg-white p-6 text-center shadow-lift">
-        <p className="text-[15px] font-semibold text-gray-900">전화 예약을 기다리는 손님이 없어요</p>
-        <p className="mt-1 text-[13px] leading-relaxed text-gray-500">이용권 목록에서 [방문 전 전화 예약]을 켠 이용권이 팔리면 여기에 떠요.</p>
-      </div>
+      <NextStep title="전화로 예약할 손님이 없어요" desc="[방문 전 전화 예약]을 켠 이용권이 팔리면 여기에 떠요." />
     )
   }
 

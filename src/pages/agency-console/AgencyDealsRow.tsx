@@ -1,6 +1,6 @@
 /**
  * 🤝💰 에이전시 매장 판 — **'인플루언서 소개비'** 줄 (2026-12-14 대표 *"그 안으로 전부 진행해줘"* ④)
- *   판매 내역 시트 맨 아래 숨어 있던 것을 판 위의 자기 줄로 꺼낸다. 오른쪽 값 = 걸린 계약 수 · 적용 중 최대 %.
+ *   판매 내역 시트 맨 아래 숨어 있던 것을 판 위의 자기 줄로 꺼낸다. 오른쪽 값 = 걸린 계약 수 · 사장님 승인을 기다리는 수(% 까지 적으면 폰에서 줄 이름이 잘린다, 2026-12-24).
  *   스위치가 꺼져 있으면(`enabled:false`) 줄을 그리지 않는다. 조회 실패면 값 자리만 비운다(0 으로 위장하지 않는다).
  */
 import { Suspense, lazy, useCallback, useEffect, useState } from 'react'
@@ -14,7 +14,6 @@ export function dealsRowValue(s: AgencyDealsSummary | null): string {
   if (!s) return ''
   if (s.count === 0) return '아직 없음'
   const parts = [`${s.count}건`]
-  if (s.maxActivePct > 0) parts.push(`최대 ${s.maxActivePct}%`)
   if (s.pending > 0) parts.push(`승인 대기 ${s.pending}`)
   return parts.join(' · ')
 }

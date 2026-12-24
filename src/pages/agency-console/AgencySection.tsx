@@ -145,7 +145,7 @@ export default function AgencySection({ stacked = false, headless = false, ownSe
 
       {sheet === 'staff' && me && (
         <FullPage title="직원" onClose={() => setSheet(null)}>
-          <div className="min-h-full bg-[#F8F7FC] dark:bg-[#11141C] p-4">
+          <div className="px-5 py-5">
             <AgencyStaffPanel staff={staff} canManage={canManage} onChanged={load} bare solo={solo}
               onMove={canMove ? () => setSheet('move') : undefined} />
           </div>
@@ -154,11 +154,11 @@ export default function AgencySection({ stacked = false, headless = false, ownSe
       <Suspense fallback={null}>
       {sheet === 'payout' && payouts?.enabled && (
         <AgencyPayoutSheet title="수익" canManage={canManage} initial={payouts} onChanged={setPayouts} onClose={() => setSheet(null)}
-          footer={<div className="mt-5 rounded-2xl bg-white dark:bg-[#1D1F29] p-5 shadow-lift" data-testid="agency-money-in-payout"><AgencyMoneyExplainer /></div>} />
+          footer={<div className="mt-8 border-t border-rule pt-8" data-testid="agency-money-in-payout"><AgencyMoneyExplainer /></div>} />
       )}
       {sheet === 'money' && (
         <FullPage title="수익" onClose={() => setSheet(null)}>
-          <div className="min-h-full bg-white dark:bg-[#1D1F29] p-5">
+          <div className="px-5 py-5">
             <AgencyMoneyExplainer />
           </div>
         </FullPage>
@@ -166,14 +166,14 @@ export default function AgencySection({ stacked = false, headless = false, ownSe
       </Suspense>
       {sheet === 'move' && canMove && (
         <Sheet title="이메일 계정으로 옮기기" onClose={() => setSheet(null)}>
-          <div className="min-h-full bg-[#F8F7FC] dark:bg-[#11141C] p-4">
+          <div className="px-5 py-5">
             <AgencyMoveToEmailSheet />
           </div>
         </Sheet>
       )}
       {sheet === 'info' && canManage && me && (
         <FullPage title="에이전시 정보" onClose={() => setSheet(null)}>
-          <div className="min-h-full bg-[#F8F7FC] dark:bg-[#11141C] p-4">
+          <div className="px-5 py-5">
             <AgencyInfoPanel agency={me.agency} onSaved={load} bare />
           </div>
         </FullPage>

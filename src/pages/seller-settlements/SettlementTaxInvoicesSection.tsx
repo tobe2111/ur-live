@@ -3,7 +3,7 @@ import { useTranslation } from '@/lib/i18n-lite'
 import api from '@/lib/api'
 import { useApiQuery } from '@/hooks/queries/useApiQuery'
 import { toast } from '@/hooks/useToast'
-import { formatWon } from '@/utils/format'
+import { formatPrice } from '@/utils/format'
 import { FileText, CheckCircle } from 'lucide-react'
 
 // 🧾 2026-07-01: 정산 매입세금계산서 역발행(셀러→플랫폼) — 셀러 목록 + 승인.
@@ -93,9 +93,9 @@ export default function SettlementTaxInvoicesSection() {
               return (
                 <tr key={inv.id}>
                   <td className="px-4 py-3 text-gray-900">{inv.period || `#${inv.settlement_id}`}</td>
-                  <td className="px-4 py-3 text-right text-gray-700">{formatWon(inv.supply_amount)}</td>
-                  <td className="px-4 py-3 text-right text-gray-500 hidden sm:table-cell">{formatWon(inv.vat_amount)}</td>
-                  <td className="px-4 py-3 text-right font-semibold text-gray-900">{formatWon(inv.total_amount)}</td>
+                  <td className="px-4 py-3 text-right text-gray-700">{formatPrice(inv.supply_amount)}</td>
+                  <td className="px-4 py-3 text-right text-gray-500 hidden sm:table-cell">{formatPrice(inv.vat_amount)}</td>
+                  <td className="px-4 py-3 text-right font-semibold text-gray-900">{formatPrice(inv.total_amount)}</td>
                   <td className="px-4 py-3 text-center">
                     <span className={`inline-block px-2 py-0.5 rounded-full text-[11px] font-medium ${st.cls}`}>{st.label}</span>
                   </td>

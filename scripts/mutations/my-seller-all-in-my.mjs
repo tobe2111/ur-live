@@ -144,12 +144,12 @@ export default [
       'BulkUploadModal 까지 통째로 끌고 온다(이 레포가 이미 네 번 밟은 함정).',
   },
   {
-    name: '🚪 나가는 도구를 표시하지 않는다',
-    file: ALL,
-    find: '                    {leaves\n                      ? <ExternalLink',
-    replace: '                    {false\n                      ? <ExternalLink',
+    name: '🧰 환불 요청이 다시 다른 도구와 같은 그림이 된다',
+    file: 'src/pages/user-profile/seller-section/tool-icons.tsx',
+    find: "  '/seller/returns': WalletIcon,",
+    replace: "  '/seller/returns': OrdersIcon,",
     test: TEST,
-    why: '무엇이 화면을 바꾸는지 누르기 전에 알려 주지 않으면 사장님은 앱이 튕겼다고 느낀다.',
+    why: '그림이 같으면 사장님이 글자를 하나씩 읽어야 한다. 2026-12-24 까지 환불·리뷰·문의가 모두 같은 가방이었다.',
   },
   {
     name: '🔗 UserProfilePage 가 게이트를 우회한다',

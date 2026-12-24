@@ -19,6 +19,7 @@ const SECTION = readFileSync('src/pages/user-profile/SellerSection.tsx', 'utf8')
 const HOST = readFileSync('src/pages/user-profile/my-sales/MySalesSheets.tsx', 'utf8')
 const ORDERS = readFileSync('src/pages/user-profile/my-sales/MyOrdersSheet.tsx', 'utf8')
 const VOUCHERS = readFileSync('src/pages/user-profile/my-sales/MyVouchersSheet.tsx', 'utf8')
+const MANAGER = readFileSync('src/pages/user-profile/my-sales/VoucherManager.tsx', 'utf8')
 const ACTIONS = readFileSync('src/pages/user-profile/my-sales/voucher-actions.ts', 'utf8')
 const SELLER_ORDERS = readFileSync('src/pages/SellerOrdersPage.tsx', 'utf8')
 
@@ -49,7 +50,10 @@ describe('③ 데이터 한 벌', () => {
     expect(SELLER_ORDERS, '셀러 화면이 환불을 따로 부르면 두 벌이 된다').not.toMatch(/api\.post\(`\/api\/seller\/orders\/\$\{orderNumber\}\/refund`/)
   })
   it('이용권: 같은 훅 · 같은 서버 계약(ACTIVE/HIDDEN)', () => {
-    expect(VOUCHERS).toMatch(/useSellerVouchers, useSellerDeletedVouchers, useSellerWithdrawable/)
+    // 2026-12-24 몸통이 셀러 화면과 한 벌이 됐다 — 두 껍데기가 같은 것을 그린다.
+    expect(VOUCHERS).toContain('<VoucherManager')
+    expect(readFileSync('src/pages/SellerGroupBuyPage.tsx', 'utf8')).toContain('<VoucherManager')
+    expect(MANAGER).toMatch(/useSellerVouchers, useSellerDeletedVouchers, useSellerWithdrawable/)
     expect(ACTIONS).toContain("status: next ? 'ACTIVE' : 'HIDDEN'")
   })
 })
