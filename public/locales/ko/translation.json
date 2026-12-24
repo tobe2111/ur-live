@@ -575,15 +575,11 @@
     "claiming": "쿠폰 발급 중...",
     "celebrate": "축하합니다!",
     "issuedHint": "쿠폰이 발급되었습니다",
-    "couponLabel": "COUPON",
     "discount": "할인",
-    "footerNote": "결제 시 자동 적용 · 다른 쿠폰과 중복 사용 불가",
-    "goShop": "쇼핑하러 가기",
-    "browseProducts": "상품 둘러보기 →",
+    "footerNote": "결제할 때 자동으로 적용돼요",
+    "goShop": "상품 둘러보기",
     "alreadyTitle": "이미 받은 쿠폰입니다",
-    "alreadyHint": "결제 시 자동으로 적용됩니다",
     "goHome": "홈으로 가기",
-    "errorTitle": "쿠폰 발급 실패",
     "scratch": "긁어서 확인"
   },
   "liveList": {
@@ -5571,8 +5567,7 @@
     "labelDiscountRate": "할인율",
     "labelDiscount": "할인",
     "labelMaxDiscount": "최대 {{amount}}원",
-    "minOrder": "{{amount}}원 이상 결제 시",
-    "footerNote": "쿠폰은 결제 페이지에서 선택하여 적용할 수 있습니다"
+    "minOrder": "{{amount}}원 이상 결제 시"
   },
   "myReviews": {
     "title": "내 리뷰",
@@ -6467,7 +6462,7 @@
   "returns": {
     "title": "내 반품",
     "backToOrders": "주문 목록",
-    "empty": "반품 내역이 없습니다",
+    "empty": "반품 내역이 없어요",
     "trackingTitle": "반품 회수 추적",
     "submitShipping": "회수 송장 등록"
   },

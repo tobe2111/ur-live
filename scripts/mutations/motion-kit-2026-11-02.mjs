@@ -113,8 +113,8 @@ export default [
   {
     name: '🎬 쿠폰 받기 상자가 다시 끝없이 튄다',
     file: 'src/pages/CouponClaimPage.tsx',
-    find: 'shadow-lg ur-cp-pop">',
-    replace: 'shadow-lg animate-bounce">',
+    find: 'ur-cp-pop block mx-auto',
+    replace: 'animate-bounce block mx-auto',
     test: TEST,
     why: '끝없이 움직이는 것은 눈을 계속 끌어 아래 버튼을 못 읽게 한다(움직임은 한 번만 재생).',
   },

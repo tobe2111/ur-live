@@ -28,8 +28,14 @@ export function funnelSilenceWarnings(counts: Record<string, number>): string[] 
   return out
 }
 
+/**
+ * 🛒 2026-12-24: 상품 조회는 **지금 살 수 있는 진짜 가게 상품**만 센다. 실측으로 조회 378건 중 352건이 살 수 없는
+ * 예시 상품(검색 로봇이 주로 연다)이라, 구매 0 이 당연한데도 매일 "계측 끊김" 경고가 나갔다.
+ */
 export async function loadFunnel7d(DB: D1Database): Promise<Record<string, number>> {
-  const r = await DB.prepare(`SELECT event, COUNT(*) n FROM funnel_events WHERE created_at > datetime('now', '-7 days') GROUP BY event`)
+  const r = await DB.prepare(`SELECT event, COUNT(*) n FROM funnel_events WHERE created_at > datetime('now', '-7 days')
+       AND (event != 'product_viewed' OR json_extract(meta, '$.p') IN (SELECT id FROM products WHERE seller_id IS NOT NULL AND is_active = 1))
+     GROUP BY event`)
     .all<{ event: string; n: number }>().catch(() => ({ results: [] as { event: string; n: number }[] }))
   return Object.fromEntries((r.results ?? []).map((x) => [x.event, Number(x.n) || 0]))
 }

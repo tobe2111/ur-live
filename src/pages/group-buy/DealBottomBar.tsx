@@ -20,6 +20,7 @@
 import { useFcfsDetail } from '@/features/group-buy/useFcfsDetail'
 import { useEffect, useState, type ReactNode } from 'react'
 import { formatNumber } from '@/utils/format'
+import { trackFunnel } from '@/lib/funnel'
 import { Z } from '@/constants/z-index'
 import { FieldCard, FieldRow } from '@/components/ticket/FieldCard'
 import DealUseChooser, { coversAll, defaultDealUse } from './DealUseChooser'
@@ -86,6 +87,7 @@ export default function DealBottomBar({
   }
   // 구매가 불가능해지면(품절 등) 열린 창을 닫는다 — 누를 수 없는 결제 버튼만 남지 않게.
   useEffect(() => { if (!isJoinable) setOpen(false) }, [isJoinable])
+  useEffect(() => { if (open) trackFunnel('buy_clicked', { p: productId }) }, [open, productId]) // 🛒 구매 창이 열린 것부터 센다
   // 🛒 2026-10-20: AI 비서가 건넨 결제 링크면 그 수량으로 창을 연다(결제는 손님이 누른다).
   const fromAgent = useAgentHandoff({ ready: isJoinable && buyable && !isPrelaunch && !isOwner, maxQty, setQuantity, setOpen })
   // 🪙 2026-10-06: 딜이 총액을 다 덮으면 카드를 안 탄다 — 버튼도 그렇게 말한다("N딜로 결제하기").

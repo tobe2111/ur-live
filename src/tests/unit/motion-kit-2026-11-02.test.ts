@@ -283,7 +283,7 @@ describe('⑦ 6차 — 동작 계약', () => {
   it('쿠폰 받기 화면: 끝없이 통통 튀던 상자가 한 번만 톡 — 움직임은 한 번', () => {
     const src = R('src/pages/CouponClaimPage.tsx')
     expect(src).not.toContain('animate-bounce')
-    expect(src).toContain('shadow-lg ur-cp-pop')
+    expect(src).toContain('ur-cp-pop block mx-auto')
   })
   it('프로필 사진: 새로 고른 사진만 커지며 들어온다(처음 연 사진은 그대로)', () => {
     const src = R('src/pages/user-profile/profile-edit/ProfileEditSheet.tsx')

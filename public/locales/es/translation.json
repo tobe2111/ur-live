@@ -4582,15 +4582,11 @@
     "claiming": "Reclamando cupón...",
     "celebrate": "¡Felicidades!",
     "issuedHint": "Tu cupón ha sido emitido",
-    "couponLabel": "CUPÓN",
     "discount": "Descuento",
     "footerNote": "Aplicado automáticamente al pagar · No combinable",
-    "goShop": "Empezar a comprar",
-    "browseProducts": "Explorar productos →",
+    "goShop": "Ver productos",
     "alreadyTitle": "Ya tienes este cupón",
-    "alreadyHint": "Se aplicará automáticamente al pagar",
     "goHome": "Ir al inicio",
-    "errorTitle": "Reclamo de cupón fallido",
     "scratch": "Rasca para ver"
   },
   "liveList": {
@@ -5571,8 +5567,7 @@
     "labelDiscountRate": "Descuento",
     "labelDiscount": "Off",
     "labelMaxDiscount": "Máx. {{amount}} KRW",
-    "minOrder": "Pedido mínimo {{amount}} KRW",
-    "footerNote": "Los cupones se pueden seleccionar y aplicar al pagar"
+    "minOrder": "Pedido mínimo {{amount}} KRW"
   },
   "myReviews": {
     "title": "Mis reseñas",

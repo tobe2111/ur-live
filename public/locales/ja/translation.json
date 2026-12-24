@@ -575,15 +575,11 @@
     "claiming": "クーポン発行中...",
     "celebrate": "おめでとうございます！",
     "issuedHint": "クーポンが発行されました",
-    "couponLabel": "COUPON",
     "discount": "割引",
     "footerNote": "決済時に自動適用 · 他クーポンとの併用不可",
-    "goShop": "ショッピングする",
-    "browseProducts": "商品を見る →",
+    "goShop": "商品を見る",
     "alreadyTitle": "既に受け取り済みのクーポンです",
-    "alreadyHint": "決済時に自動適用されます",
     "goHome": "ホームへ",
-    "errorTitle": "クーポン発行失敗",
     "scratch": "こすって確認"
   },
   "liveList": {
@@ -5571,8 +5567,7 @@
     "labelDiscountRate": "割引率",
     "labelDiscount": "割引",
     "labelMaxDiscount": "最大 {{amount}}ウォン",
-    "minOrder": "{{amount}}ウォン以上のお買い物時",
-    "footerNote": "クーポンは決済ページで選択して適用できます"
+    "minOrder": "{{amount}}ウォン以上のお買い物時"
   },
   "myReviews": {
     "title": "マイレビュー",

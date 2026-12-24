@@ -123,9 +123,6 @@ export default function MyCouponsPage() {
               )
             })}
 
-            <p className="text-[12px] text-gray-400 dark:text-gray-500 text-center pt-2">
-              {t('myCoupons.footerNote')}
-            </p>
           </div>
         )}
       </main>
