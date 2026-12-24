@@ -372,7 +372,8 @@ export async function runSchemaRepair(DB: D1Database): Promise<SchemaRepairResul
 
   // 🎨 2026-12-24 견본 상품의 만든 사진을 업종 그림으로(대표 "사진만 바꾸기"). 멱등. 매시 회차도 같은 함수를 쓴다.
   try {
-    const { applyDemoOwnPhotos } = await import('../utils/demo-own-photos');
+    const { applyDemoOwnPhotos, restoreDemoStorePhotos } = await import('../utils/demo-own-photos');
+    tableResults.push({ name: `backfill:demo-store-photos (${await restoreDemoStorePhotos(DB)}건)`, status: 'ok' });
     tableResults.push({ name: `backfill:demo-pass-art (${(await applyDemoOwnPhotos(DB)).applied}건)`, status: 'ok' });
   } catch (e: any) {
     tableResults.push({ name: 'backfill:demo-pass-art', status: 'error', error: String(e?.message || e).slice(0, 200) });
