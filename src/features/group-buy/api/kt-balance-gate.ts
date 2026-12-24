@@ -58,7 +58,7 @@ async function currentBalance(env: Env, maxAgeMs: number): Promise<number | null
     const { balance } = await Promise.race([
       getBizMoneyBalance(env as never, s.userId),
       new Promise<never>((_, no) => { timer = setTimeout(() => no(new Error('KT 잔액 조회 시간 초과')), KT_TIMEOUT_MS) }),
-    ]).finally(() => clearTimeout(timer))
+    ]).finally(() => { if (timer) clearTimeout(timer) })
     const put = "INSERT INTO platform_settings (key, value, updated_at) VALUES (?, ?, datetime('now')) ON CONFLICT(key) DO UPDATE SET value = excluded.value, updated_at = excluded.updated_at"
     await env.DB.batch([
       env.DB.prepare(put).bind(BALANCE_KEY, String(balance)),
