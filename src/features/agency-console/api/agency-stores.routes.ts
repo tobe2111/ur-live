@@ -241,97 +241,113 @@ agencyStoresRoutes.post('/stores/:sellerId/seat', cors(), requireAgencyStaff(),
     }
   })
 
-// ── 🔗 매장 초대 링크 (관리자) — 에이전시가 사장님께 카톡으로 보내는 링크 ─────────────────
+// ── 🔗 매장 영입 링크 — 에이전시가 사장님께 카톡으로 보내는 링크 ─────────────────
 //   링크를 만든 것 자체가 에이전시의 수락이다 → 사장님이 [맡기기] 를 누르면 요청 단계 없이 바로 운영 시작.
-//   에이전시당 살아 있는 링크는 하나 — 새로 만들면 옛 링크는 그 순간 끊긴다(잘못 퍼진 링크를 거둘 방법).
+//   🤝 2026-12-25 — **수수료는 링크마다 다르다.** 다른 % 로 만들어도 먼저 보낸 링크는 제 % 그대로 살아 있고,
+//   같은 조건이면 있던 링크를 다시 준다. 거둘 때는 하나씩(`revoke {id}`) 또는 전부.
 export function storeInviteUrl(env: { FRONTEND_URL?: string }, token: string): string {
   return `${frontendBase(env)}/store/agency/${token}`
 }
 
-// 🔗 2026-10-31 대표 *"모두 진행해줘"* — 읽기는 **직원도** 한다. 매장에 찾아가는 사람은 대개 직원이다.
-//   만들기·끊기는 관리자만(링크가 에이전시당 하나라 직원이 새로 만들면 다른 직원이 보낸 링크가 죽는다).
+interface InviteRow { id: number; token: string; expires_at: string; use_count: number; share_pct: number; budget_pct: number; sent_at: string | null }
+const INVITE_SELECT = `SELECT i.id, i.token, i.expires_at, i.use_count, t.share_pct, t.budget_pct, t.sent_at
+  FROM agency_store_invites i JOIN agency_store_invite_terms t ON t.invite_id = i.id
+  WHERE i.agency_id = ? AND i.revoked_at IS NULL`
+const inviteView = (env: { FRONTEND_URL?: string }, r: InviteRow) => ({
+  id: r.id, url: storeInviteUrl(env, r.token), expiresAt: r.expires_at, useCount: r.use_count,
+  sharePct: Number(r.share_pct) || 0, budgetPct: Number(r.budget_pct) || 0, sentAt: r.sent_at,
+})
+/** 이 에이전시가 마지막으로 보낸 조건 — 다음 링크의 시작값. */
+async function lastInviteTerms(DB: D1Database, agencyId: number): Promise<{ share: number; budget: number }> {
+  const r = await DB.prepare(`SELECT t.share_pct, t.budget_pct FROM agency_store_invites i JOIN agency_store_invite_terms t ON t.invite_id = i.id
+    WHERE i.agency_id = ? ORDER BY t.sent_at IS NULL, t.sent_at DESC, i.id DESC LIMIT 1`)
+    .bind(agencyId).first<{ share_pct: number | null; budget_pct: number | null }>()
+  return { share: Number(r?.share_pct) || 0, budget: Number(r?.budget_pct) || 0 }
+}
+
+// 🔗 읽기는 **직원도** 한다(매장에 찾아가는 사람은 대개 직원이다). 수수료를 정하는 만들기·끊기는 관리자만.
 agencyStoresRoutes.get('/store-invite', requireAgencyStaff(), async (c) => {
   try {
     const me = c.get('agencyStaff')
     await ensureAgencyConsoleTables(c.env.DB)
-    const row = await c.env.DB.prepare(
-      `SELECT token, expires_at, use_count FROM agency_store_invites
-        WHERE agency_id = ? AND revoked_at IS NULL AND expires_at > datetime('now')
-        ORDER BY id DESC LIMIT 1`,
-    ).bind(me.agencyId).first<{ token: string; expires_at: string; use_count: number }>()
-    const ag = await c.env.DB.prepare(
-      'SELECT a.name, d.pct AS default_share_pct, bd.pct AS default_budget_pct FROM agency_accounts a LEFT JOIN agency_share_defaults d ON d.agency_id = a.id LEFT JOIN agency_budget_defaults bd ON bd.agency_id = a.id WHERE a.id = ? LIMIT 1',
-    ).bind(me.agencyId).first<{ name: string | null; default_share_pct: number | null; default_budget_pct: number | null }>().catch(() => null)
+    const { results } = await c.env.DB.prepare(
+      `${INVITE_SELECT} AND i.expires_at > datetime('now') AND (t.sent_at IS NOT NULL OR i.use_count > 0) ORDER BY t.sent_at DESC, i.id DESC LIMIT 50`,
+    ).bind(me.agencyId).all<InviteRow>()
+    const last = await lastInviteTerms(c.env.DB, me.agencyId)
     // 🧮 2026-12-13 — 이 에이전시가 맡은 매장의 유어딜 수수료(맡는 순간 중개 채널, 운영사 에이전시는 직접 채널).
     //   화면이 "유어딜 수수료는 따로" 를 숫자로 보여 주려고 준다. 요율은 어드민 값(loadFeeRates) — 하드코딩하지 않는다.
     const rates = await loadFeeRates(c.env.DB)
     const urdealFeePct = channelForAgencyLink(me.agencyId) === 'brokered' ? rates.platformPct : rates.platformPctDirect
-    return c.json({
-      urdealFeePct,
-      success: true,
-      agencyName: ag?.name || '',
-      sharePct: Number(ag?.default_share_pct) > 0 ? Number(ag?.default_share_pct) : 0, // 🤝 미리 정해 둔 수수료 %
-      budgetPct: Number(ag?.default_budget_pct) > 0 ? Number(ag?.default_budget_pct) : 0, // 💰 총 마케팅 비용 상한(2026-11-11)
-      invite: row ? { url: storeInviteUrl(c.env, row.token), expiresAt: row.expires_at, useCount: row.use_count } : null,
-    })
+    const invites = (results || []).map((r) => inviteView(c.env, r))
+    return c.json({ urdealFeePct, success: true, sharePct: last.share, budgetPct: last.budget, invites, invite: invites[0] ?? null })
   } catch (err) {
     return safeError(c, err, '초대 링크를 불러오지 못했어요', '[agency-console:store-invite]')
   }
 })
 
 agencyStoresRoutes.post('/store-invite', cors(), requireAgencyStaff({ adminOnly: true }),
-  rateLimit({ action: 'agency_store_invite', max: 20, windowSec: 3600 }), async (c) => {
+  rateLimit({ action: 'agency_store_invite', max: 120, windowSec: 3600 }), async (c) => {
     try {
       const me = c.get('agencyStaff')
       const DB = c.env.DB
       await ensureAgencyConsoleTables(DB)
-      const token = newLinkToken()
-      await DB.batch([
-        DB.prepare("UPDATE agency_store_invites SET revoked_at = datetime('now') WHERE agency_id = ? AND revoked_at IS NULL").bind(me.agencyId),
-        DB.prepare(
-          `INSERT INTO agency_store_invites (agency_id, token, created_by_staff_id, expires_at)
-           VALUES (?, ?, ?, datetime('now', '+${AGENCY_STORE_INVITE_DAYS} days'))`,
-        ).bind(me.agencyId, token, me.staffId),
-      ])
-      return c.json({ success: true, invite: { url: storeInviteUrl(c.env, token), useCount: 0 }, message: '새 초대 링크를 만들었어요. 예전 링크는 이제 쓸 수 없어요.' })
+      const body = await c.req.json<{ pct?: unknown; budget_pct?: unknown }>().catch(() => ({} as { pct?: unknown; budget_pct?: unknown }))
+      const last = body.pct === undefined ? await lastInviteTerms(DB, me.agencyId) : null
+      const v = validateSharePct(last ? last.share : body.pct)
+      if (!v.ok) return c.json({ success: false, error: v.error }, 400)
+      // 💰 총 마케팅 비용 상한(수수료 + 소개비) — 비우면 0(정하지 않음). 정했다면 수수료보다 작을 수 없다.
+      const b = validateBudgetPct(last ? last.budget : body.budget_pct === undefined || body.budget_pct === '' ? 0 : body.budget_pct, v.pct)
+      if (!b.ok) return c.json({ success: false, error: b.error }, 400)
+      // 같은 조건의 링크가 넉넉히 남았으면 그것을 준다 — 숫자를 오갈 때마다 링크가 늘지 않는다.
+      const find = () => DB.prepare(
+        `${INVITE_SELECT} AND i.expires_at > datetime('now', '+14 days') AND t.share_pct = ? AND t.budget_pct = ? ORDER BY i.id DESC LIMIT 1`,
+      ).bind(me.agencyId, v.pct, b.pct).first<InviteRow>()
+      let row = await find()
+      if (!row) {
+        // 링크와 조건은 함께 생긴다(한 묶음) — 조건 없는 링크가 나가지 않게.
+        const token = newLinkToken()
+        await DB.batch([
+          DB.prepare(
+            `INSERT INTO agency_store_invites (agency_id, token, created_by_staff_id, expires_at)
+             VALUES (?, ?, ?, datetime('now', '+${AGENCY_STORE_INVITE_DAYS} days'))`,
+          ).bind(me.agencyId, token, me.staffId),
+          DB.prepare('INSERT INTO agency_store_invite_terms (invite_id, share_pct, budget_pct) SELECT id, ?, ? FROM agency_store_invites WHERE token = ?').bind(v.pct, b.pct, token),
+        ])
+        row = await find()
+      }
+      if (!row) return c.json({ success: false, error: '링크를 만들지 못했어요. 다시 시도해 주세요.' }, 500)
+      return c.json({ success: true, invite: inviteView(c.env, row) })
     } catch (err) {
       return safeError(c, err, '초대 링크를 만들지 못했어요', '[agency-console:store-invite]')
     }
   })
 
-// 🤝 2026-11-11 — 에이전시가 **미리 정해 두는 몫 %**(관리자). 사장님이 초대 화면에서 보고 [맡기기] 하면 그 매장의 몫이 된다.
-//   이미 맡은 매장의 % 는 바뀌지 않는다(그건 사장님이 셀러 화면에서 정한다). 0 = 정하지 않음.
-agencyStoresRoutes.post('/store-invite/share', cors(), requireAgencyStaff({ adminOnly: true }),
-  rateLimit({ action: 'agency_store_invite_share', max: 30, windowSec: 3600 }), async (c) => {
-    try {
-      const me = c.get('agencyStaff')
-      const body = await c.req.json<{ pct?: unknown; budget_pct?: unknown }>().catch(() => ({} as { pct?: unknown; budget_pct?: unknown }))
-      const v = validateSharePct(body.pct)
-      if (!v.ok) return c.json({ success: false, error: v.error }, 400)
-      // 💰 총 마케팅 비용 상한 — 비우면 0(정하지 않음). 정했다면 수수료보다 작을 수 없다.
-      const b = validateBudgetPct(body.budget_pct === undefined || body.budget_pct === '' ? 0 : body.budget_pct, v.pct)
-      if (!b.ok) return c.json({ success: false, error: b.error }, 400)
-      await ensureAgencyConsoleTables(c.env.DB)
-      await c.env.DB.prepare(
-        `INSERT INTO agency_share_defaults (agency_id, pct, updated_at) VALUES (?, ?, datetime('now'))
-         ON CONFLICT(agency_id) DO UPDATE SET pct = excluded.pct, updated_at = excluded.updated_at`,
-      ).bind(me.agencyId, v.pct).run()
-      await c.env.DB.prepare(
-        `INSERT INTO agency_budget_defaults (agency_id, pct, updated_at) VALUES (?, ?, datetime('now'))
-         ON CONFLICT(agency_id) DO UPDATE SET pct = excluded.pct, updated_at = excluded.updated_at`,
-      ).bind(me.agencyId, b.pct).run()
-      return c.json({ success: true, sharePct: v.pct, budgetPct: b.pct, message: '저장했어요. 새로 맡기는 매장부터 적용돼요.' })
-    } catch (err) {
-      return safeError(c, err, '수수료를 저장하지 못했어요', '[agency-console:store-invite]')
-    }
-  })
+// 📮 카톡으로 보냈거나 복사했다 — 그때부터 '보낸 링크' 목록에 선다(숫자만 만져 본 조건은 안 쌓인다).
+agencyStoresRoutes.post('/store-invite/sent', cors(), requireAgencyStaff(), async (c) => {
+  try {
+    const me = c.get('agencyStaff')
+    const id = posInt((await c.req.json<{ id?: unknown }>().catch(() => ({} as { id?: unknown }))).id)
+    if (!id) return c.json({ success: false, error: '잘못된 요청이에요.' }, 400)
+    await ensureAgencyConsoleTables(c.env.DB)
+    await c.env.DB.prepare(
+      "UPDATE agency_store_invite_terms SET sent_at = datetime('now') WHERE invite_id = (SELECT id FROM agency_store_invites WHERE id = ? AND agency_id = ? AND revoked_at IS NULL)",
+    ).bind(id, me.agencyId).run()
+    return c.json({ success: true })
+  } catch (err) {
+    return safeError(c, err, '처리 중 오류가 발생했어요', '[agency-console:store-invite]')
+  }
+})
 
 agencyStoresRoutes.post('/store-invite/revoke', cors(), requireAgencyStaff({ adminOnly: true }), async (c) => {
   try {
     const me = c.get('agencyStaff')
     await ensureAgencyConsoleTables(c.env.DB)
-    await c.env.DB.prepare("UPDATE agency_store_invites SET revoked_at = datetime('now') WHERE agency_id = ? AND revoked_at IS NULL")
-      .bind(me.agencyId).run()
+    // id 가 있으면 그 링크만, 없으면 전부.
+    const raw = (await c.req.json<{ id?: unknown }>().catch(() => ({} as { id?: unknown }))).id
+    const id = raw === undefined ? null : posInt(raw)
+    if (raw !== undefined && !id) return c.json({ success: false, error: '잘못된 요청이에요.' }, 400)
+    await c.env.DB.prepare("UPDATE agency_store_invites SET revoked_at = datetime('now') WHERE agency_id = ? AND revoked_at IS NULL AND (? IS NULL OR id = ?)")
+      .bind(me.agencyId, id, id).run()
     return c.json({ success: true, message: '초대 링크를 끊었어요.' })
   } catch (err) {
     return safeError(c, err, '처리 중 오류가 발생했어요', '[agency-console:store-invite]')

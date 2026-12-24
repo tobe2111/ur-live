@@ -20,8 +20,8 @@ export default [
   {
     name: '[간소화] 저장 안 한 조건인데 보내기가 보인다',
     file: 'src/pages/agency-console/AgencyInviteLinkCard.tsx',
-    find: 'canManage && dirty ? null : invite ?',
-    replace: 'invite ?',
+    find: 'const ready = made[key] ?? (canManage ? undefined : sent[0])',
+    replace: 'const ready = made[key] ?? sent[0]',
     test: T,
     why: '화면엔 새 % 가 적혀 있는데 사장님께는 옛 % 로 나간다.',
   },

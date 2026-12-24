@@ -65,14 +65,15 @@ describe('소개 정산 화면', () => {
   it('세금 표시는 지급 경로와 같다 — 설정한 적 없으면 사업소득 3.3%, 기타소득을 고른 사람만 8.8%', async () => {
     get.mockImplementation(async (url: string) => (url.includes('/me') ? me({ payout_method: 'cash', tax_type: null }) : { data: { success: false } }))
     const a = mount()
-    await waitFor(() => expect(a.container.textContent).toContain('사업소득 3.3%'))
-    expect(a.container.textContent).not.toContain('8.8%')
-    fireEvent.click(screen.getByTestId('settle-info-open'))
+    // 2026-12-25: 세금 줄이 '받는 계좌와 세금' 한 줄로 합쳐졌다 — 열면 보인다.
+    fireEvent.click(await screen.findByTestId('settle-info-open'))
+    await waitFor(() => expect(document.body.textContent).toContain('사업소득 3.3%'))
     expect(a.container.textContent).not.toContain('원천징수 안 함')
     a.unmount()
 
     get.mockImplementation(async (url: string) => (url.includes('/me') ? me({ payout_method: 'cash', tax_type: 'other_income' }) : { data: { success: false } }))
     const b = mount()
-    await waitFor(() => expect(b.container.textContent).toContain('기타소득 8.8%'))
+    fireEvent.click(await screen.findByTestId('settle-info-open'))
+    await waitFor(() => expect(document.body.textContent).toContain('기타소득 8.8%'))
   })
 })

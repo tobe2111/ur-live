@@ -63,8 +63,8 @@ export default [
   {
     name: '초대링크 — 직원 화면이 스스로 링크를 만들려 한다',
     file: 'src/pages/agency-console/AgencyInviteLinkCard.tsx',
-    find: '    if (!canManage) { setInvite(null); return }\n',
-    replace: '',
+    find: 'if (!canManage || !loaded || has) return',
+    replace: 'if (!loaded || has) return',
     test: T,
     why: '직원이 열 때마다 서버가 거절해 오류 토스트가 뜬다.',
   },

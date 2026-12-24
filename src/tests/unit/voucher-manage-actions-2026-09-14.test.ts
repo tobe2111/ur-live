@@ -85,7 +85,7 @@ describe('① 삭제 — 버튼이 있고, 서버가 지켜 준다', () => {
   })
 
   it('삭제 뒤 목록을 다시 읽는다 — 안 하면 지운 행이 남아 있다', () => {
-    expect(MANAGE).toMatch(/if \(await deleteVoucher\(picked\)\) \{ onPick\(null\); refresh\(\) \}/)
+    expect(MANAGE).toMatch(/if \(await deleteVoucher\(picked\)\) \{ onPick\(null\); void refresh\(\) \}/)
   })
 
   it('🛡️ 본문 자르기가 실제로 함수에서 끝난다 (측정 0/과다는 통과가 아니다)', () => {

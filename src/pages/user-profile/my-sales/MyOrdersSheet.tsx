@@ -20,7 +20,8 @@ const OrderDetailModal = lazy(() => import('@/pages/seller-orders/OrderDetailMod
  * 종전엔 셀러 주문 화면(`SellerOrdersPage`)을 시트에 그대로 띄웠다 — 흰 바탕 위 테두리 카드라 "붕 떠 보였다".
  * 같은 것을 쓴다: 목록은 **같은 요청·같은 캐시 키**(`['seller','orders']`, limit 200), 단계는 SSOT `orderStageOf`,
  *   한 건에 하는 일(주문 확인·취소·환불·운송장)은 `useOrderActions`(셀러 화면과 한 벌), 상세는 같은 `OrderDetailModal`.
- * ⇒ 이 파일이 새로 하는 것은 **모양**뿐이다(위 숫자 두 칸 · 탭 · 날짜별 흰 판).
+ * ⇒ 이 파일이 새로 하는 것은 **모양**뿐이다(탭 · 날짜별 흰 판).
+ * 🧹 2026-12-25 — 위 숫자 두 칸을 뺐다. '사용 대기' 는 바로 아래 탭 숫자와, '이번 달 주문' 은 매출 화면과 같은 값이었다.
  */
 type Tab = 'waiting' | 'preparing' | 'unused' | 'done' | 'refunded' | 'all'
 const DOW = ['일', '월', '화', '수', '목', '금', '토']
@@ -49,8 +50,6 @@ export default function MyOrdersSheet({ onClose, onVouchers, under }: { onClose:
   const hasVoucher = kinds.has('voucher') || orders.length === 0
   const auto: Tab = counts.waiting > 0 ? 'waiting' : hasVoucher && counts.unused > 0 ? 'unused' : 'all'
   const tab: Tab = picked ?? auto
-  const monthKey = todayKey().slice(0, 7)
-  const monthOrders = orders.filter((o) => kstParts(o.created_at)?.key.startsWith(monthKey)).length
 
   const groups = useMemo(() => {
     const rows = orders.filter((o) => tab === 'all' || st(o) === tab)
@@ -76,25 +75,14 @@ export default function MyOrdersSheet({ onClose, onVouchers, under }: { onClose:
     { id: 'refunded', label: '취소·환불', n: counts.refunded, show: counts.refunded > 0 || tab === 'refunded' },
     { id: 'all', label: '전체', show: true },
   ]
-  const waitingTotal = counts.waiting + counts.unused
 
   return (
     <FullPage title="주문" onClose={onClose} under={under}>
       <div className="pb-8" data-testid="my-orders-sheet">
-        <Card className="px-5 py-4 grid grid-cols-2" testId="my-orders-summary">
-          <div>
-            <p className="text-[13px] text-gray-500 dark:text-gray-400">{hasShipping ? '처리할 주문' : '사용 대기'}</p>
-            <p className={`mt-1 text-[20px] font-bold tabular-nums ${waitingTotal > 0 ? 'text-brand-text' : 'text-gray-900 dark:text-white'}`}>{q.isLoading ? '—' : `${formatNumber(waitingTotal)}건`}</p>
-          </div>
-          <div className="pl-5 border-l border-rule">
-            <p className="text-[13px] text-gray-500 dark:text-gray-400">이번 달 주문</p>
-            <p className="mt-1 text-[20px] font-bold tabular-nums text-gray-900 dark:text-white">{q.isLoading ? '—' : `${formatNumber(monthOrders)}건`}</p>
-          </div>
-        </Card>
-        <div className="mx-3 mt-3">
-          <SegmentedTabs<Tab> value={tab} onChange={setPicked}
+        {orders.length > 0 && <div className="mx-3 mt-3">
+          <SegmentedTabs<Tab> value={tab} onChange={setPicked} ariaLabel="주문 상태"
             items={TABS.filter((x) => x.show).map((x) => ({ id: x.id, label: x.label, count: x.n != null && x.n > 0 ? x.n : undefined }))} />
-        </div>
+        </div>}
         {act.error && <p className="mx-5 mt-3 text-[13px] text-tone-bad">{act.error}</p>}
         {q.isLoading ? <PlateLoading /> : groups.length === 0 ? (
           orders.length === 0

@@ -7,6 +7,7 @@ import { ListLoadError } from '@/components/ui/list-load-error'
 import { formatNumber, formatPrice, safeNum } from '@/utils/format'
 import { kstToday, type SalesMonth } from '@/shared/sales-month'
 import { useAgencyPayoutOn } from '@/hooks/useAgencyPayoutOn'
+import NextStep from '@/pages/owner-kit/NextStep'
 import SalesCalendar, { MonthStepper, RunningTotal } from './SalesCalendar'
 import { Guests, QuietHours, WhatSold, WhoSold, useWhoSold } from './SalesParts'
 import StoresSales, { type StoreRow } from './StoresSales'
@@ -75,7 +76,7 @@ export default function SalesReport({ onNew, onStores }: { onNew: () => void; on
           <StoresSales rows={stores} onStores={onStores} />
         </>
       ) : fresh ? (
-        <FirstSale today={today} hasVoucher={d.active_products > 0} onNew={onNew} />
+        <FirstSale hasVoucher={d.active_products > 0} onNew={onNew} />
       ) : (
         <>
           <MonthStepper month={month} thisMonth={thisMonth} firstMonth={firstMonth} onMonth={go} />
@@ -92,20 +93,16 @@ export default function SalesReport({ onNew, onStores }: { onNew: () => void; on
   )
 }
 
-/** 첫 판매 전 — 숫자 0 을 늘어놓지 않는다. 무엇이 채워질지 빈 달력으로 보여 주고 할 일 하나를 준다. */
-function FirstSale({ today, hasVoucher, onNew }: { today: string; hasVoucher: boolean; onNew: () => void }) {
-  const month = today.slice(0, 7)
+/** 첫 판매 전 — 빈 달력과 0 을 늘어놓지 않고 할 일 하나만 준다. */
+function FirstSale({ hasVoucher, onNew }: { hasVoucher: boolean; onNew: () => void }) {
   async function copy() {
     const id = localStorage.getItem('seller_id')
     try { await copyText(`${window.location.origin}/s/${id}`); toast.success('가게 링크를 복사했어요') } catch { toast.error('복사하지 못했어요') }
   }
   return (
     <div data-testid="my-analytics-empty">
-      <h2 className="text-[24px] font-semibold leading-tight tracking-[-0.02em] text-ink">첫 판매를 기다리고 있어요</h2>
-      <p className="mt-2 text-[15px] leading-[1.55] text-ink-soft">{hasVoucher ? '이용권은 올라가 있어요. 가게 링크를 단골손님에게 먼저 보내 보세요.' : '이용권을 올리면 손님이 살 수 있어요.'}</p>
-      <button type="button" onClick={hasVoucher ? () => { void copy() } : onNew} className="mt-5 ur-btn ur-btn-md ur-btn-primary">{hasVoucher ? '가게 링크 복사' : '이용권 등록하기'}</button>
-      <p className="mb-3 mt-12 flex items-center gap-2 text-[13px] text-ink-soft"><span className="h-3 w-3 rounded-full bg-brand" aria-hidden="true" />팔린 날은 파랗게 차고, 그 아래 금액이 적혀요</p>
-      <SalesCalendar month={month} days={[]} today={today} />
+      <NextStep title="첫 판매를 기다리고 있어요" desc={hasVoucher ? '가게 링크를 단골손님에게 먼저 보내 보세요' : undefined}
+        action={hasVoucher ? { label: '가게 링크 복사', onClick: () => { void copy() } } : { label: '이용권 등록하기', onClick: onNew }} />
     </div>
   )
 }

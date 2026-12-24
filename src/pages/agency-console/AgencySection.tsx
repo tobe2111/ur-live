@@ -138,7 +138,7 @@ export default function AgencySection({ stacked = false, headless = false, ownSe
       <Suspense fallback={null}>
         {sheet === 'payout' && payouts?.enabled ? (
           <AgencyPayoutSheet title="수익" canManage={canManage} initial={payouts} onChanged={setPayouts} onClose={() => setSheet(null)}
-            footer={<div className="mt-8 border-t border-rule pt-8" data-testid="agency-money-in-payout"><AgencyMoneyExplainer /></div>} />
+            footer={<div className="mt-8 border-t border-rule" data-testid="agency-money-in-payout"><AgencyMoneyExplainer folded /></div>} />
         ) : sheet && sheet !== 'payout' && me ? (
           <AgencyScreens screen={sheet} agency={me.agency} staff={staff} canManage={canManage} solo={solo} onChanged={load}
             onMove={canMove ? () => setSheet('move') : undefined} onClose={() => setSheet(null)} />

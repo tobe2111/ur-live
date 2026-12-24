@@ -1,7 +1,7 @@
 /**
  * 💸 에이전시 돈이 지나가는 길 — 기다리는 중 → 신청 → 처리 중 → 받은 돈 (2026-12-23 대표 *"심플해야하고"* · *"모션그래픽도"*)
  *   종전엔 숫자 세 칸과 네 줄 설명이 따로 있었다. 어디에 얼마가 있는지와 다음에 무슨 일이 일어나는지를 한 줄로 합쳤다.
- *   🔴 금액은 서버가 준 값만 그린다. 채워진 칸 = 돈이 실제로 있는 칸.
+ *   🔴 금액은 서버가 준 값만 그린다. 채워진 칸 = 돈이 실제로 있는 칸. 0원은 적지 않는다.
  */
 import { formatNumber } from '@/utils/format'
 import type { AgencyShareBalance } from './agency-payout-model'
@@ -32,7 +32,7 @@ export default function AgencyMoneyPath({ balance: b, payDay, sent }: { balance:
                 </span>
               </span>
               <span className={`mt-2 block text-[13px] font-medium ${on ? 'text-gray-900 dark:text-white' : 'text-gray-500 dark:text-gray-400'}`}>{s.name}</span>
-              {s.amount !== null && <span className={`block truncate text-[13px] tabular-nums ${on ? 'font-medium text-gray-900 dark:text-white' : 'text-gray-500 dark:text-gray-400'}`}>{formatNumber(s.amount)}원</span>}
+              {Number(s.amount) > 0 && <span className="block truncate text-[13px] font-medium tabular-nums text-gray-900 dark:text-white">{formatNumber(s.amount)}원</span>}
               {s.sub && <span className="block text-[12px] text-gray-500 dark:text-gray-400">{s.sub}</span>}
             </li>
           )

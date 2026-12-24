@@ -12,33 +12,6 @@ export function Card({ children, className = 'px-5 py-4', testId }: { children: 
   return <div className={`${MY_CARD_CLS} ${className}`} data-testid={testId}>{children}</div>
 }
 
-/** 큰 숫자 한 줄 + 아래 세 칸(판매·사용 대기·정산 예정 같은). 모르는 값은 `—`(0 으로 위장하지 않는다). */
-export function BigNumberCard({ caption, value, sub, cells, testId }: {
-  caption: string
-  value: string
-  sub?: ReactNode
-  cells?: Array<{ label: string; value: string; hot?: boolean }>
-  testId?: string
-}) {
-  return (
-    <Card className="px-5 pt-5 pb-4" testId={testId}>
-      <p className="text-[13px] text-gray-500 dark:text-gray-400">{caption}</p>
-      <p className="mt-1 text-[28px] font-bold tabular-nums leading-tight tracking-[-0.02em] text-gray-900 dark:text-white">{value}</p>
-      {sub}
-      {cells && cells.length > 0 && (
-        <div className="mt-5 -mx-5 px-5 pt-4 grid border-t border-rule" style={{ gridTemplateColumns: `repeat(${cells.length}, minmax(0, 1fr))` }}>
-          {cells.map((c, i) => (
-            <div key={c.label} className={`text-center ${i > 0 ? 'border-l border-rule' : ''}`}>
-              <p className="text-[12px] text-gray-500 dark:text-gray-400">{c.label}</p>
-              <p className={`mt-1 text-[16px] font-semibold tabular-nums ${c.hot ? 'text-brand-text' : 'text-gray-900 dark:text-white'}`}>{c.value}</p>
-            </div>
-          ))}
-        </div>
-      )}
-    </Card>
-  )
-}
-
 /** 판매 켜기/끄기 — 켜짐 = 브랜드 면. */
 export function SaleSwitch({ on, busy, onChange, label }: { on: boolean; busy?: boolean; onChange: (next: boolean) => void; label: string }) {
   return (

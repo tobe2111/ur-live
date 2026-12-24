@@ -24,17 +24,11 @@ export interface SettleForm {
   ranking_public: boolean
 }
 
-export const TAX_LABEL: Record<TaxType, string> = {
-  business_income: '사업소득 3.3%',
-  other_income: '기타소득 8.8%',
-  unreported: '사업소득 3.3%',
-}
-
 const BANKS = ['KB국민은행', '신한은행', '우리은행', '하나은행', 'NH농협은행', 'IBK기업은행', '케이뱅크', '카카오뱅크', '토스뱅크', '새마을금고', '신협', '우체국']
 const labelCls = 'block text-[13px] font-medium text-gray-700 dark:text-gray-200 mb-1'
 const inputCls = 'w-full h-12 px-3 rounded-xl bg-gray-100 dark:bg-white/[0.06] text-[15px] text-gray-900 dark:text-white placeholder:text-gray-400 outline-none focus:ring-2 focus:ring-brand/40'
 
-export default function SettleInfoSheet({ form, setForm, dealBonusPct = 0, payoutMin = 0, saving, onSave, onClose }: {
+export default function SettleInfoSheet({ form, setForm, dealBonusPct = 0, payoutMin = 0, saving, onSave, onClose, onOverseas }: {
   form: SettleForm
   setForm: (f: (prev: SettleForm) => SettleForm) => void
   /** 딜 수령 보너스 %(서버 설정값). 0 이면 '+N%' 를 적지 않는다 — 2026-11-25 까지 상수 '+20%' 였다(설정은 0). */
@@ -44,6 +38,8 @@ export default function SettleInfoSheet({ form, setForm, dealBonusPct = 0, payou
   saving: boolean
   onSave: () => void
   onClose: () => void
+  /** 해외에 사는 사람은 국내 계좌 대신 이쪽 — 이미 등록했으면 화면에 줄로 서 있다. */
+  onOverseas?: () => void
 }) {
   const choice = (on: boolean) =>
     `p-3 rounded-xl text-left transition-colors ${on ? 'bg-brand-tint ring-2 ring-inset ring-brand' : 'bg-gray-100 dark:bg-white/[0.06]'}`
@@ -118,6 +114,7 @@ export default function SettleInfoSheet({ form, setForm, dealBonusPct = 0, payou
             aria-label="예금주"
             className={inputCls}
           />
+          {onOverseas && <button type="button" onClick={onOverseas} data-testid="settle-overseas-link" className="flex h-11 items-center text-[13px] font-medium text-brand-text">해외 계좌로 받기</button>}
         </div>
 
         <label className="flex items-center justify-between gap-3 cursor-pointer">

@@ -16,8 +16,8 @@ export default [
   {
     name: '눈금 — 안 닿는 히트영역을 문장 속 링크에 다시 선언한다',
     file: 'src/pages/SellerStoreInfoPage.tsx',
-    find: 'className="font-semibold text-brand-text underline">사업자 정보</Link>',
-    replace: 'className="tap-reach font-semibold text-brand-text underline">사업자 정보</Link>',
+    find: '<Link to="/seller/business-info" className="flex min-h-[48px]',
+    replace: '<Link to="/seller/business-info" className="tap-reach flex min-h-[48px]',
     test: 'src/tests/unit/seller-rung-40-2026-10-06.test.ts',
     why: '실측(reachDead 1)으로 안 닿는 것이 확인된 자리다 — 선언만 남으면 감사가 "정상"으로 세어 더 나쁘다.',
   },

@@ -128,8 +128,7 @@ describe('지급 한 주기 — 에이전시 몫 · 인플루언서 현금 · �
     const STAFF = insert(raw, 'agency_staff', { agency_id: AGENCY, email: 'agency@example.test', name: '시험담당', role: 'admin', is_owner: 1, status: 'active', tokens_valid_after: 0 })
     const aTok = (await issueAgencyStaffToken(SECRET, { id: STAFF, agency_id: AGENCY })).token
     const ownerCookie = `ur_session=${await sign({ sub: String(OWNER_USER), name: '시험사장', email: 'owner@example.test', type: 'user', isDbId: true, iat: now(), exp: now() + 3600 }, SECRET)}`
-    await call('POST', '/api/agency-console/store-invite/share', aTok, { pct: 10, budget_pct: 20 })
-    const mk = await call('POST', '/api/agency-console/store-invite', aTok)
+    const mk = await call('POST', '/api/agency-console/store-invite', aTok, { pct: 10, budget_pct: 20 })
     const invToken = String((mk.json.invite as { url?: string } | undefined)?.url || '').split('/').pop() || ''
     const acc = await call('POST', '/api/store-agency-invite/accept', null, { token: invToken, seller_ids: [SELLER], share_pct: 10, budget_pct: 20 }, { Cookie: ownerCookie })
     const link = q1<{ status: string }>(raw, 'SELECT status FROM agency_store_links WHERE agency_id = ? AND seller_id = ?', AGENCY, SELLER)

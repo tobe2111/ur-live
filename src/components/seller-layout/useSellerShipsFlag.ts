@@ -9,6 +9,8 @@
 import { useEffect, useState } from 'react'
 import api from '@/lib/api'
 import { currentSeatId } from '@/lib/seller-seat'
+import { getSellerToken } from '@/lib/seller-auth'
+import { isAgencySeatToken } from '@/shared/agency-seat-token'
 
 const KEY = (id: number) => `ur_seller_ships_v1:${id}`
 const TTL_MS = 30 * 60 * 1000
@@ -43,7 +45,7 @@ export function useSellerShipsFlag(): boolean {
   const seatId = currentSeatId()
   const [ships, setShips] = useState<boolean>(() => readCached(seatId)?.ships === true)
   useEffect(() => {
-    if (!seatId) return
+    if (!seatId || isAgencySeatToken(getSellerToken())) return // 에이전시 좌석엔 서버가 막는 값이다(403) — 묻지 않는다
     const cached = readCached(seatId)
     setShips(cached?.ships === true)
     if (cached && Date.now() - cached.at < TTL_MS) return
