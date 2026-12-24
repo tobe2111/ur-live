@@ -1,11 +1,12 @@
 /**
- * 📷 시범 상품 사진은 우리가 만든 사진만 쓴다 (2026-12-22 대표 "응 추천한 대로 세 가지 모두 진행해줘").
+ * 🎨 시범 상품에는 사진 대신 업종 그림만 쓴다 (2026-12-24 대표 "사진만 바꾸기"). 종전(12-22)엔 우리가 만든 사진이었다.
  *   진짜 SQLite 와 실제 파일로 판정한다. ⚠️ 못 막는 것: 사진이 이름과 어울리는지(눈으로 본다) · 라이브 D1 의 실제 행.
  */
 import { describe, it, expect, beforeEach } from 'vitest'
 import { createRequire } from 'node:module'
 import { existsSync, readFileSync, statSync } from 'node:fs'
 import { applyDemoOwnPhotos, DEMO_PHOTO_KEYS, demoOwnPhotos, demoPhotoUrl } from '@/worker/utils/demo-own-photos'
+import { CATEGORY_PALETTE } from '@/shared/category-palette'
 import { stripComments } from '../helpers/source-text'
 
 const { DatabaseSync } = createRequire(import.meta.url)('node:sqlite') as typeof import('node:sqlite')
@@ -59,17 +60,22 @@ describe('사진 목록', () => {
     expect(LIVE.length).toBeGreaterThan(50)
     expect(LIVE.filter(([cat, name]) => demoOwnPhotos(name, cat).length === 0)).toEqual([])
   })
-  it('③ 같은 이름이 나란히 있으면 첫 장이 갈리고, 모르는 이름은 비운다', () => {
+  it('③ 같은 업종이 나란히 있으면 바탕이 갈리고, 모르는 이름은 비운다', () => {
     expect(demoOwnPhotos('입주청소 20평', 'home_voucher', 1)[0]).not.toBe(demoOwnPhotos('입주청소 20평', 'home_voucher', 2)[0])
     expect(demoOwnPhotos('족발 대', 'meal_voucher')).toEqual([])
     expect(demoOwnPhotos('소금빵', 'beauty_voucher')).toEqual([])
+  })
+  it('③-2 만든 사진(`/assets/deals/`)은 어떤 이름에도 안 나간다. 색은 카테고리 팔레트와 같다', () => {
+    for (const [cat, name] of LIVE) for (const seed of [1, 2]) expect(demoOwnPhotos(name, cat, seed).join()).toMatch(/^\/assets\/pass-art\/[a-z]+-[12]-v1\.webp$/)
+    const src = readFileSync('scripts/pass-art/build.mjs', 'utf8')
+    for (const c of Object.values(CATEGORY_PALETTE)) expect(src).toContain(`['${c.main}', '${c.dark}']`)
   })
 })
 
 describe('이미 올라간 시범 상품 바꾸기', () => {
   it('④ 사진이 우리 것으로 바뀌고 원본 주소와 소개는 어드민 메타에 남는다', async () => {
     expect(await applyDemoOwnPhotos(D1())).toEqual({ applied: 2, hidden: 1 })
-    expect(P(1)).toMatchObject({ image_url: '/assets/deals/salt-bread-v1.webp', long_description: null, is_active: 1 })
+    expect(P(1)).toMatchObject({ image_url: '/assets/pass-art/bread-2-v1.webp', long_description: null, is_active: 1 })
     expect(meta(1, 'demo_src_image')).toBe('https://store.example/front.jpg')
     expect(meta(1, 'demo_src_long')).toBe('사진 보고 쓴 소개')
   })
@@ -81,8 +87,8 @@ describe('이미 올라간 시범 상품 바꾸기', () => {
   it('⑥ 객실 사진도 바뀐다. 이름을 모르는 방은 숙소 사진을 쓴다', async () => {
     await applyDemoOwnPhotos(D1())
     const pics = (id: number) => (db.prepare('SELECT image_urls AS v FROM product_stay_rooms WHERE id = ?').get(id) as { v: string }).v
-    expect(pics(11)).toContain('stay-standard')
-    expect(pics(12)).toContain('stay-ocean')
+    expect(pics(11)).toContain('/assets/pass-art/stay-')
+    expect(pics(12)).toContain('/assets/pass-art/stay-')
     expect(pics(11) + pics(12)).not.toContain('store.example')
   })
   it('⑦ 맞는 사진이 없는 상품은 지우지 않고 내린다. 사람이 다시 켜면 그대로 둔다', async () => {
@@ -97,8 +103,21 @@ describe('이미 올라간 시범 상품 바꾸기', () => {
     expect(await applyDemoOwnPhotos(D1())).toEqual({ applied: 0, hidden: 0 })
     db.exec("UPDATE products SET name = '돼지국밥 2인' WHERE id = 1")
     expect(await applyDemoOwnPhotos(D1())).toEqual({ applied: 1, hidden: 0 })
-    expect(P(1).image_url).toBe('/assets/deals/gukbap-v1.webp')
+    expect(P(1).image_url).toBe('/assets/pass-art/soup-2-v1.webp')
     expect(meta(1, 'demo_src_image')).toBe('https://store.example/front.jpg')
+  })
+})
+
+describe('2026-12-24 만든 사진 걷어내기', () => {
+  it('⑪ 만든 사진이 붙은 상품은 그림으로 바뀌고, 맨 처음 원본 기록은 그대로다', async () => {
+    await applyDemoOwnPhotos(D1())
+    db.exec(`UPDATE products SET image_url = '/assets/deals/salt-bread-v1.webp', images = '["/assets/deals/salt-bread-v1.webp"]' WHERE id = 1`)
+    expect(await applyDemoOwnPhotos(D1())).toEqual({ applied: 1, hidden: 0 })
+    expect(P(1)).toMatchObject({ image_url: '/assets/pass-art/bread-2-v1.webp', images: '["/assets/pass-art/bread-2-v1.webp"]', is_active: 1 })
+    expect(meta(1, 'demo_src_image')).toBe('https://store.example/front.jpg')
+  })
+  it('⑫ 배포 직후 정비 회차도 바로 바꾼다', () => {
+    expect(code('src/worker/routes/repair-schema.routes.ts')).toContain('applyDemoOwnPhotos(DB)')
   })
 })
 
