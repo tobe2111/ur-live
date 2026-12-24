@@ -4582,15 +4582,11 @@
     "claiming": "Réclamation du coupon...",
     "celebrate": "Félicitations !",
     "issuedHint": "Votre coupon a été émis",
-    "couponLabel": "COUPON",
     "discount": "Réduction",
     "footerNote": "Appliqué automatiquement au paiement · Non cumulable",
-    "goShop": "Commencer à acheter",
-    "browseProducts": "Voir les produits →",
+    "goShop": "Voir les produits",
     "alreadyTitle": "Vous avez déjà ce coupon",
-    "alreadyHint": "Il sera appliqué automatiquement au paiement",
     "goHome": "Aller à l'accueil",
-    "errorTitle": "Échec de la réclamation",
     "scratch": "Grattez pour voir"
   },
   "liveList": {
@@ -5571,8 +5567,7 @@
     "labelDiscountRate": "Réduction",
     "labelDiscount": "Off",
     "labelMaxDiscount": "Max {{amount}} KRW",
-    "minOrder": "Commande min {{amount}} KRW",
-    "footerNote": "Les coupons peuvent être sélectionnés et appliqués au paiement"
+    "minOrder": "Commande min {{amount}} KRW"
   },
   "myReviews": {
     "title": "Mes avis",

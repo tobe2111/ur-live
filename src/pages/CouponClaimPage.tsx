@@ -1,11 +1,10 @@
 import { useEffect, useState, useRef } from 'react'
-import { GiftBoxIcon, OkIcon, BadIcon, BagIcon } from '@/components/icons/urdeal-icons'
+import Udal from '@/components/mascot/Udal'
 import { useParams, useNavigate } from 'react-router-dom'
 import { useTranslation } from '@/lib/i18n-lite'
 import BrandLoader from '@/components/brand/BrandLoader'
 import api from '@/lib/api'
 import SEO from '@/components/SEO'
-import { Loader2 } from 'lucide-react'
 import { formatNumber } from '@/utils/format'
 import { hasConsumerSession } from '@/utils/auth'
 // 🎬 2026-11-02 시안 8차 "쿠폰 받기"(대표 "8차에서는 QR 화면 밝아짐 빼고 다 넣어줘") — 받은 쿠폰이 살짝 기운 채 아래에서 올라와 바로 선다.
@@ -207,20 +206,18 @@ export default function CouponClaimPage() {
         {/* 🎯 2026-07-18 로딩 단일화 — 커스텀 Gift 애니메이션 → 유어딜 BrandLoader(라벨). */}
         {status === 'loading' && <BrandLoader label={t('couponClaim.claiming')} />}
 
+        {status !== 'loading' && <Udal mood={status === 'success' ? 'yay' : status === 'already' ? 'empty' : 'lost'} size={104} className="ur-cp-pop block mx-auto mb-5" />}
+
         {status === 'success' && coupon && (
           <div className={`transition-all duration-700 ${showContent ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'}`}>
-            <div className="w-24 h-24 mx-auto bg-gray-700 rounded-full flex items-center justify-center mb-5 shadow-lg ur-cp-pop">
-              <GiftBoxIcon className="w-12 h-12 text-white" />
-            </div>
 
             <h1 className="text-[20px] font-semibold text-gray-900 dark:text-white mb-1">{t('couponClaim.celebrate')}</h1>
             <p className="text-[15px] text-gray-500 dark:text-gray-400 mb-8">{t('couponClaim.issuedHint')}</p>
 
-            <div className="ur-cp-in relative bg-surface rounded-3xl p-6 border-2 border-dashed border-rule shadow-xl overflow-hidden">
+            <div className="ur-cp-in relative bg-surface rounded-2xl p-5 border-2 border-dashed border-rule overflow-hidden">
               <div className="absolute -left-3 top-1/2 -translate-y-1/2 w-6 h-6 bg-gradient-to-b from-gray-50 to-white dark:bg-none dark:bg-[#11141C] rounded-full" />
               <div className="absolute -right-3 top-1/2 -translate-y-1/2 w-6 h-6 bg-gradient-to-b from-gray-50 to-white dark:bg-none dark:bg-[#11141C] rounded-full" />
 
-              <p className="text-[12px] text-brand-text font-medium mb-1">{t('couponClaim.couponLabel')}</p>
               <p className="text-[15px] font-bold text-gray-900 dark:text-white mb-3">{coupon.name}</p>
               <div className="relative -mx-2 px-2 rounded-2xl">
                 <p className="text-[34px] font-bold text-brand-text">
@@ -234,44 +231,22 @@ export default function CouponClaimPage() {
               </div>
             </div>
 
-            <button onClick={() => navigate('/')}
-              className="w-full mt-8 py-4 bg-brand text-white font-bold rounded-2xl active:scale-[0.97] transition-transform flex items-center justify-center gap-2 shadow-lg">
-              <BagIcon className="w-5 h-5" />
-              {t('couponClaim.goShop')}
-            </button>
-
-            <button onClick={() => navigate('/browse')}
-              className="w-full mt-2 py-3 text-[15px] text-gray-500 dark:text-gray-400 font-medium">
-              {t('couponClaim.browseProducts')}
-            </button>
+            <button onClick={() => navigate('/browse')} className="mt-8 h-12 w-full rounded-xl bg-brand text-[15px] font-medium text-white active:opacity-90">{t('couponClaim.goShop')}</button>
+            <button onClick={() => navigate('/my-coupons')} className="mt-2 h-11 w-full text-[15px] text-gray-500 dark:text-gray-400">{t('myCoupons.title')}</button>
           </div>
         )}
 
         {status === 'already' && (
           <div className="animate-fade-in">
-            <div className="w-20 h-20 mx-auto bg-amber-100 dark:bg-amber-900/20 rounded-full flex items-center justify-center mb-5">
-              <GiftBoxIcon className="w-10 h-10 text-amber-500" />
-            </div>
-            <h1 className="text-[16px] font-semibold text-gray-900 dark:text-white mb-2">{t('couponClaim.alreadyTitle')}</h1>
-            <p className="text-[15px] text-gray-500 dark:text-gray-400">{t('couponClaim.alreadyHint')}</p>
-            <button onClick={() => navigate('/')}
-              className="w-full mt-8 py-4 bg-brand text-white font-bold rounded-xl active:scale-[0.98]">
-              {t('couponClaim.goHome')}
-            </button>
+            <h1 className="text-[20px] font-semibold text-gray-900 dark:text-white">{t('couponClaim.alreadyTitle')}</h1>
+            <button onClick={() => navigate('/my-coupons', { replace: true })} className="mt-8 h-12 w-full rounded-xl bg-brand text-[15px] font-medium text-white active:opacity-90">{t('myCoupons.title')}</button>
           </div>
         )}
 
         {status === 'error' && (
           <div className="animate-fade-in">
-            <div className="w-20 h-20 mx-auto bg-red-100 dark:bg-red-900/20 rounded-full flex items-center justify-center mb-5">
-              <BadIcon className="w-10 h-10 text-red-500" />
-            </div>
-            <h1 className="text-[16px] font-semibold text-gray-900 dark:text-white mb-2">{t('couponClaim.errorTitle')}</h1>
-            <p className="text-[15px] text-gray-500 dark:text-gray-400">{errorMsg}</p>
-            <button onClick={() => navigate('/')}
-              className="w-full mt-8 py-4 bg-brand text-white font-bold rounded-xl active:scale-[0.98]">
-              {t('couponClaim.goHome')}
-            </button>
+            <h1 className="text-[20px] font-semibold text-gray-900 dark:text-white mb-2">{errorMsg}</h1>
+            <button onClick={() => navigate('/')} className="mt-8 h-12 w-full rounded-xl bg-brand text-[15px] font-medium text-white active:opacity-90">{t('couponClaim.goHome')}</button>
           </div>
         )}
       </div>

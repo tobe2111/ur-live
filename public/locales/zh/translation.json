@@ -575,15 +575,11 @@
     "claiming": "正在领取优惠券...",
     "celebrate": "恭喜您！",
     "issuedHint": "优惠券已成功发放",
-    "couponLabel": "COUPON",
     "discount": "折扣",
     "footerNote": "结账时自动应用 · 不可与其他优惠券同时使用",
-    "goShop": "去购物",
-    "browseProducts": "浏览商品 →",
+    "goShop": "浏览商品",
     "alreadyTitle": "已领取过此优惠券",
-    "alreadyHint": "结账时自动应用",
     "goHome": "返回首页",
-    "errorTitle": "优惠券领取失败",
     "scratch": "刮开查看"
   },
   "liveList": {
@@ -5571,8 +5567,7 @@
     "labelDiscountRate": "折扣率",
     "labelDiscount": "折扣",
     "labelMaxDiscount": "最多 {{amount}} 韩元",
-    "minOrder": "消费满 {{amount}} 韩元",
-    "footerNote": "优惠券可在结账页面选择并应用"
+    "minOrder": "消费满 {{amount}} 韩元"
   },
   "myReviews": {
     "title": "我的评价",

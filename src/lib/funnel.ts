@@ -14,7 +14,7 @@ export type FunnelEvent =
   | 'login_wall_shown'
   | 'login_succeeded'
   | 'product_viewed'          // 👀 이용권 상세를 봤다(2026-12-22, 세션·상품당 1회)
-  | 'buy_clicked'             // 🛒 구매하기를 눌렀다(로그인 전이어도 센다)
+  | 'buy_clicked'             // 🛒 구매하기를 눌렀다(로그인 전이어도 센다, 세션·상품당 1회)
   | 'checkout_started'
   | 'payment_succeeded'
   | 'empty_region_shown'
@@ -45,9 +45,9 @@ export function trackFunnel(event: FunnelEvent, meta?: Record<string, unknown>):
       if (sessionStorage.getItem(SESSION_OPEN_KEY)) return
       sessionStorage.setItem(SESSION_OPEN_KEY, '1')
     }
-    // 상품 조회는 세션·상품당 1회(새로고침·뒤로가기를 다시 세지 않는다)
-    if (event === 'product_viewed') {
-      const k = `ur_fv_${String(meta?.p ?? '')}`
+    // 상품 조회·구매 누름은 세션·상품당 1회(새로고침·뒤로가기, 시트 열기 뒤 결제 누름을 두 번 세지 않는다)
+    if (event === 'product_viewed' || event === 'buy_clicked') {
+      const k = `${event === 'buy_clicked' ? 'ur_fb_' : 'ur_fv_'}${String(meta?.p ?? '')}`
       if (sessionStorage.getItem(k)) return
       sessionStorage.setItem(k, '1')
     }

@@ -575,15 +575,11 @@
     "claiming": "Claiming coupon...",
     "celebrate": "Congratulations!",
     "issuedHint": "Your coupon has been issued",
-    "couponLabel": "COUPON",
     "discount": "Off",
     "footerNote": "Auto-applied at checkout · Cannot be combined",
-    "goShop": "Start shopping",
-    "browseProducts": "Browse products →",
+    "goShop": "Browse products",
     "alreadyTitle": "You already have this coupon",
-    "alreadyHint": "It will be auto-applied at checkout",
     "goHome": "Go home",
-    "errorTitle": "Coupon claim failed",
     "scratch": "Scratch to reveal"
   },
   "liveList": {
@@ -5571,8 +5567,7 @@
     "labelDiscountRate": "Discount",
     "labelDiscount": "Off",
     "labelMaxDiscount": "Max {{amount}} KRW",
-    "minOrder": "Min order {{amount}} KRW",
-    "footerNote": "Coupons can be selected and applied on the checkout page"
+    "minOrder": "Min order {{amount}} KRW"
   },
   "myReviews": {
     "title": "My reviews",
