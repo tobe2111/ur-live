@@ -19,6 +19,7 @@ import { searchRowVisible } from './search-thumb-preload'
 import { UDAL_HELLO_SRC, UDAL_HELLO_ART } from '../../shared/mascot-art'
 import { FEED_PC_GRID } from '../../shared/deal-card-grid'
 import { cardHtml } from './deal-card-first-screen'
+import { HOME_CARD_IMG_WIDTH_LG } from '../../shared/home-card-image'
 import { pcTopNavBlockHtml } from './pc-topnav-first-screen'
 
 export { searchQueryOf } // 2026-11-10 shared/search-page.ts 로 옮겼다(시드 경로도 같은 함수) — 워커·가드가 여기서도 읽는다
@@ -65,7 +66,7 @@ export function searchResultsHtml(ssrPayload: string | null | undefined, scope: 
     const bar = `<div class="${SR_CLS.bar}"><div class="${SR_CLS.barRow}"><div class="${SR_CLS.countWrap}">` +
       `<span class="${SR_CLS.countText}">${SR_COPY.prefix}</span><span class="${SR_CLS.countNum}">${rows.length}</span><span class="${SR_CLS.countText}">${SR_COPY.suffix}</span></div>` +
       `<div class="${SR_CLS.sortWrap}"><span class="${SR_CLS.sortBtn} ${SR_CLS.sortBtnTail}"><span class="${SR_CLS.sortLabel}">${SR_COPY.sortRelevance}</span>${chevron}</span></div></div></div>`
-    if (!isMobile) return `${bar}<div class="${FEED_PC_GRID}" ${SR_SERVER_ROWS_ATTR}="">${rows.slice(0, SR_SERVER_ROWS).map((p, i) => cardHtml(p as never, i < 4)).join('')}</div>`
+    if (!isMobile) return `${bar}<div class="${FEED_PC_GRID}" ${SR_SERVER_ROWS_ATTR}="">${rows.slice(0, SR_SERVER_ROWS).map((p, i) => cardHtml(p as never, i < 4, undefined, false, HOME_CARD_IMG_WIDTH_LG)).join('')}</div>`
     const list = `<div class="${SR_CLS.list} ${SR_CLS.listMotion}" ${SR_SERVER_ROWS_ATTR}="">${rows.slice(0, SR_SERVER_ROWS).map((p, i) => passRowHtml(p, i < 4)).join('')}</div>`
     return `<style>${SR_LIST_MOTION_CSS}${SR_LIST_MOTION_REDUCE_CSS}</style>${bar}${list}`
   } catch { return '' }

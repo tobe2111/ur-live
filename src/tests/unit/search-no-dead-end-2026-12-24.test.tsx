@@ -13,6 +13,9 @@ import { relaxSearch, splitCompound, type RelaxRow } from '@/features/products/a
 import { searchHref } from '@/shared/search-page'
 import { pickSimilar } from '@/pages/group-buy/similar-passes'
 import SellerCard from '@/pages/group-buy/SellerCard'
+import { buildRegionFirstScreen } from '@/worker/utils/region-first-screen'
+import { HOME_CARD_IMG_WIDTH_BASE, HOME_CARD_IMG_WIDTH_LG } from '@/shared/home-card-image'
+import { cfImage } from '@/utils/cf-image'
 import { stripComments } from '../helpers/source-text'
 vi.mock('@/hooks/queries/usePopularSearches', () => ({ usePopularSearches: () => [] }))
 vi.mock('@/components/search/SearchResultList', () => ({ default: ({ products }: { products: { id: number; name: string }[] }) => <ul>{products.map((p) => <li key={p.id}>{p.name}</li>)}</ul> }))
@@ -69,6 +72,15 @@ describe('③ 화면', () => {
     expect(searchHref('라떼', 'exchange')).toContain('&scope=exchange'); expect(searchHref('라떼')).not.toContain('scope')
     expect(code('src/pages/SearchPage.tsx')).toContain('navigate(searchHref(searchQuery, scope))')
     expect(code('src/components/main/DesktopTopNav.tsx')).toContain("${exchangeScope ? '&scope=exchange' : ''}")
+  })
+})
+
+describe('📸 PC 첫 화면 사진은 앱과 같은 크기', () => {
+  it('지역 화면도 PC 면 큰 카드 폭, 폰이면 종전 폭', () => {
+    const seed = JSON.stringify({ success: true, data: [{ id: 9, name: '국밥 2인', category: 'meal_voucher', price: 9000, image_url: '/assets/pass-art/soup-1-v1.webp', restaurant_address: '서울 강남구 테헤란로 1' }] })
+    const src = (pc?: string) => { const d = document.createElement('div'); d.innerHTML = buildRegionFirstScreen('/region/서울', null, '', seed, pc); return d.querySelector('[src*="pass-art"]')?.getAttribute('src') }
+    expect(src('/region/서울')).toBe(cfImage('/assets/pass-art/soup-1-v1.webp', { width: HOME_CARD_IMG_WIDTH_LG, format: 'auto' }))
+    expect(src()).toBe(cfImage('/assets/pass-art/soup-1-v1.webp', { width: HOME_CARD_IMG_WIDTH_BASE, format: 'auto' }))
   })
 })
 

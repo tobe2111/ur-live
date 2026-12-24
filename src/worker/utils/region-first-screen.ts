@@ -12,6 +12,7 @@ import { REGION_CLS as C, REGION_COPY as T, REGION_CATEGORY_CHIPS, regionDealCou
 import { parseRegionPath, regionLabel, regionPath, addressInRegion, type SidoStat } from '../../shared/constants/region-slugs'
 import { FEED_PC_GRID, feedSoldOf } from '../../shared/deal-card-grid'
 import { cardHtml } from './deal-card-first-screen'
+import { HOME_CARD_IMG_WIDTH_LG } from '../../shared/home-card-image'
 import { pcTopNavBlockHtml } from './pc-topnav-first-screen'
 
 const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
@@ -67,7 +68,7 @@ export function buildRegionFirstScreen(pathname: string, regionsJson: string | n
     `<a href="/map?q=${esc(encodeURIComponent(label))}" class="${C.mapLink}">${slot('w-3.5 h-3.5')}${esc(T.map)}</a></div>`
   // 🗺️ 카드 — 홈과 같은 카드 함수(`cardHtml`)·같은 격자 상수. 0장이면 안 그린다(화면의 빈 상태 문구는 화면이 그린다).
   const cards = regionFirstCards(mainSeedJson, ref)
-  const grid = cards.length ? `<div><div class="${FEED_PC_GRID} ur-cv-grid">${cards.map((p) => cardHtml(p as never, true)).join('')}</div></div>` : ''
+  const grid = cards.length ? `<div><div class="${FEED_PC_GRID} ur-cv-grid">${cards.map((p) => cardHtml(p as never, true, undefined, false, pcPath ? HOME_CARD_IMG_WIDTH_LG : undefined)).join('')}</div></div>` : ''
   const body = `<div class="${C.page}"><div class="${C.wrap}">${nav}<header class="${C.header}"><h1 class="${C.h1}">${esc(label)} 이용권·동네딜</h1><p class="${C.sub}">${sub}</p></header>${chips}${grid}</div></div>`
   return `<div id="ur-first-screen">${pcPath ? pcTopNavBlockHtml(pcPath) : ''}${body}</div>${loaderHtml.replace('min-height:100dvh', 'min-height:34dvh')}`
 }

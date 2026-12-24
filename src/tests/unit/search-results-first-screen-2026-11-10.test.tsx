@@ -16,6 +16,7 @@ import { buildSearchFirstScreen, searchResultsHtml } from '@/worker/utils/search
 import { ROW_CLS, ROW_THUMB_OPTS, ROW_PIN, ROW_NO_ADDRESS } from '@/shared/row-thumb'
 import { SR_CLS, SR_COPY, SR_SERVER_ROWS, SR_LIST_MOTION_CSS, SR_PRICE_RANGE, SR_SERVER_ROWS_ATTR } from '@/shared/search-page'
 import { FEED_PC_GRID } from '@/shared/deal-card-grid'
+import { HOME_CARD_IMG_WIDTH_LG } from '@/shared/home-card-image'
 import { cfImage } from '@/utils/cf-image'
 
 const read = (f: string) => readFileSync(f, 'utf8')
@@ -68,6 +69,9 @@ describe('② 고르는 줄 = SearchPage 첫 렌더', () => {
     expect(searchResultsHtml(seed(rows), 'exchange'), '교환권은 앱이 교환권 카드로 그린다').toBe('')
     const pc = dom(searchResultsHtml(seed(rows), 'voucher', false))
     expect(pc.querySelector(`[class="${FEED_PC_GRID}"]`)!.children.length).toBe(SR_SERVER_ROWS); expect(pc.innerHTML).not.toContain(ROW_CLS.thumb)
+    // 📸 2026-12-24 라이브: 서버가 작은 폭(200)을 그려 앱의 큰 폭(400)과 갈렸고, 첫 화면 사진을 전부 두 번 받아 LCP 가 1.1 → 2.2초가 됐다.
+    expect(pc.querySelector('img')!.getAttribute('src')).toBe(cfImage(item(1).image_url, { width: HOME_CARD_IMG_WIDTH_LG, format: 'auto' }))
+    expect(LIST).toContain('imgWidth={HOME_CARD_IMG_WIDTH_LG}')
   })
   it('화면이 같은 가격 범위를 쓴다', () => { expect(PAGE).toContain('useState<{ min: number; max: number }>({ ...SR_PRICE_RANGE })') })
 })
