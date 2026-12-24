@@ -5,7 +5,7 @@
 import { describe, it, expect, beforeEach } from 'vitest'
 import { createRequire } from 'node:module'
 import { existsSync, readFileSync, statSync } from 'node:fs'
-import { applyDemoOwnPhotos, DEMO_PHOTO_KEYS, demoOwnPhotos, demoPhotoUrl } from '@/worker/utils/demo-own-photos'
+import { applyDemoOwnPhotos, restoreDemoStorePhotos, DEMO_PHOTO_KEYS, demoOwnPhotos, demoPhotoUrl } from '@/worker/utils/demo-own-photos'
 import { CATEGORY_PALETTE } from '@/shared/category-palette'
 import { stripComments } from '../helpers/source-text'
 
@@ -118,6 +118,39 @@ describe('2026-12-24 만든 사진 걷어내기', () => {
   })
   it('⑫ 배포 직후 정비 회차도 바로 바꾼다', () => {
     expect(code('src/worker/routes/repair-schema.routes.ts')).toContain('applyDemoOwnPhotos(DB)')
+  })
+})
+
+describe('2026-12-24 예전 네이버 · 카카오맵 사진으로 되돌리기', () => {
+  const art = async () => { await applyDemoOwnPhotos(D1()) }
+  it('⑬ 보관본이 상품과 객실에 돌아오고, 다음 회차가 다시 그림으로 덮지 않는다', async () => {
+    db.exec(`UPDATE products SET images = '["https://store.example/front.jpg","https://store.example/menu.jpg"]' WHERE id = 1`)
+    await art()
+    expect(await restoreDemoStorePhotos(D1())).toBe(2)
+    expect(P(1)).toMatchObject({ image_url: 'https://store.example/front.jpg', images: '["https://store.example/front.jpg","https://store.example/menu.jpg"]', long_description: null })
+    expect((db.prepare('SELECT image_urls AS v FROM product_stay_rooms WHERE id = 11').get() as { v: string }).v).toContain('store.example/room.jpg')
+    expect(await applyDemoOwnPhotos(D1())).toEqual({ applied: 0, hidden: 0 })
+    // 이관 회차가 주소를 우리 저장소로 바꿔도, 이름이 바뀌어도 그대로다.
+    db.exec(`UPDATE products SET image_url = '/api/media/x.webp', name = '돼지국밥 2인' WHERE id = 1`)
+    expect(await restoreDemoStorePhotos(D1())).toBe(0); await art()
+    expect(P(1).image_url).toBe('/api/media/x.webp')
+  })
+  it('⑭ 언론사 · 우리가 만든 사진은 되돌리지 않는다. 보관본이 없으면 업종 그림이 남는다', async () => {
+    await art()
+    db.exec(`UPDATE product_supply_meta SET value = 'https://img.yna.co.kr/a.jpg' WHERE key = 'demo_src_image' AND product_id = 1;
+             UPDATE product_supply_meta SET value = '["/assets/deals/salt-bread-v1.webp"]' WHERE key = 'demo_src_images' AND product_id = 1;
+             DELETE FROM product_supply_meta WHERE product_id = 3 AND key = 'demo_src_image'`)
+    expect(await restoreDemoStorePhotos(D1())).toBe(0)
+    expect(P(1).image_url).toBe('/assets/pass-art/bread-2-v1.webp'); expect(P(3).image_url).toContain('/assets/pass-art/')
+  })
+  it('⑮ 진짜 매장은 건드리지 않고, 매시 회차와 배포 직후 정비가 부른다', async () => {
+    // 견본이던 상품을 입점 매장이 넘겨받은 경우: 옛 메타가 남아 있어도 매장 것은 그대로다.
+    db.exec(`UPDATE products SET image_url = '/assets/pass-art/bread-1-v1.webp' WHERE id = 2; INSERT INTO product_supply_meta VALUES (2,'demo_src_image','https://store.example/old.jpg','')`)
+    const before = P(2); await art(); await restoreDemoStorePhotos(D1()); expect(P(2)).toEqual(before)
+    const cron = code('src/worker/cron/demo-image-rehost.ts')
+    expect(cron.indexOf('await restoreDemoStorePhotos(DB)')).toBeGreaterThan(-1)
+    expect(cron.indexOf('await applyDemoOwnPhotos(DB)')).toBeGreaterThan(cron.indexOf('await restoreDemoStorePhotos(DB)'))
+    expect(code('src/worker/routes/repair-schema.routes.ts')).toContain('await restoreDemoStorePhotos(DB)')
   })
 })
 

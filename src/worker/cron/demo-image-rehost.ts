@@ -14,7 +14,7 @@ import { rehostImageToR2, isExternalImageUrl } from '../utils/rehost-image'
 import { hotlinkBlockedSql, isHotlinkBlockedUrl } from '../../shared/hotlink-blocked-hosts'
 import { getSupplyMeta, setSupplyMeta, ensureSupplyMetaTable } from '../utils/product-supply-meta'
 import { isBlockedPhotoUrl } from '../utils/blocked-photo-hosts'
-import { applyDemoOwnPhotos } from '../utils/demo-own-photos'
+import { applyDemoOwnPhotos, restoreDemoStorePhotos } from '../utils/demo-own-photos'
 
 const REHOST_PER_RUN = 2
 const MAX_IMAGES_PER_PRODUCT = 5
@@ -137,6 +137,7 @@ export async function handleDemoImageRehost(env: Env): Promise<{ migrated: numbe
   // 🏪 시범 상품을 실제 상호로 되돌리고 전화만 숨긴다(2026-12-22 대표 "2"). 끝나면 할 일이 없다.
   const storesRestored = await restoreDemoStores(DB).catch(() => 0)
   // 📷 우리 사진으로 바꾼다. R2 와 무관한 DB 작업이라 아래 조기반환보다 앞에 둔다.
+  await restoreDemoStorePhotos(DB).catch(() => 0) // 🗺️ 2026-12-24 보관해 둔 가게 사진 먼저. 없는 것만 아래에서 업종 그림
   const own = await applyDemoOwnPhotos(DB).catch(() => null)
   const result: Awaited<ReturnType<typeof handleDemoImageRehost>> = { migrated: 0, images: 0, done: 0 }
   if (storesRestored) result.storesRestored = storesRestored
