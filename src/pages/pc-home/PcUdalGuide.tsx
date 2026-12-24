@@ -12,7 +12,7 @@ import { canonicalDetailPath } from '@/shared/product-flow'
 import type { RegionHero } from '@/shared/home-region-hero'
 import { usePopularDeals } from './usePopularDeals'
 import {
-  GUIDE_MOODS, GUIDE_STEPS, availableActs, bestDeal, bringLine, discountOf, FIRST_ENTRANCE, guidePicks, introLines, isMeal, isStay,
+  GUIDE_MOODS, GUIDE_STEPS, availableActs, bestDeal, bringLine, discountOf, FIRST_ENTRANCE, guidePicks, INTRO_LINES, isMeal, isStay,
   mealTitle, nextAct, nextEntrance, OWNER_STEPS, quizDeal, quizOptions, type ActId, type Entrance, type GuideDeal,
 } from './udal-guide'
 
@@ -72,7 +72,7 @@ const writeLast = (a: ActId) => { try { localStorage.setItem(LAST_KEY, a) } catc
 const hasStore = () => { try { return !!localStorage.getItem('seller_token') } catch { return false } }
 const still = () => { try { return window.matchMedia('(prefers-reduced-motion: reduce)').matches } catch { return true } }
 
-export default function PcUdalGuide({ scene, count, nearKey }: { scene: RegionHero | null; count: number; nearKey: string }) {
+export default function PcUdalGuide({ scene, nearKey }: { scene: RegionHero | null; nearKey: string }) {
   const { data: popularRaw, isLoading } = usePopularDeals()
   const popular = useMemo(() => (popularRaw ?? []) as GuideDeal[], [popularRaw])
   // 섹션과 **같은 키·같은 주소**(`HomeSections`) — 위치를 알 때만 읽고, 이미 받은 것을 나눠 쓴다.
@@ -83,7 +83,7 @@ export default function PcUdalGuide({ scene, count, nearKey }: { scene: RegionHe
   })
   const [owner] = useState(hasStore)
   const picks = useMemo(() => guidePicks(near, popular, scene), [near, popular, scene])
-  const avail = useMemo(() => availableActs({ picks, popular, count, owner }), [picks, popular, count, owner])
+  const avail = useMemo(() => availableActs({ picks, popular, owner }), [picks, popular, owner])
   const [act, setAct] = useState<{ id: ActId; n: number; enter: Entrance } | null>(null)
   const [entering, setEntering] = useState(false)
   const [mood, setMood] = useState<UdalMood>('wave')
@@ -133,7 +133,7 @@ export default function PcUdalGuide({ scene, count, nearKey }: { scene: RegionHe
         <section key={`say-${act.n}`} aria-label="유달이의 안내" className="ur-guide-say pointer-events-auto absolute right-[200px] bottom-6 w-[380px] rounded-2xl bg-surface p-5">
           <span className="absolute -right-1 bottom-12 w-4 h-4 rotate-45 bg-surface" aria-hidden="true" />
           <div className="ur-guide-in" onClickCapture={() => setHeld(true)}>
-            <Act id={act.id} picks={picks} popular={popular} scene={scene} count={count} onMood={setMood} onPop={pop} />
+            <Act id={act.id} picks={picks} popular={popular} scene={scene} onMood={setMood} onPop={pop} />
           </div>
           <NextButton ms={AUTO_MS[act.id] ?? AUTO_DEFAULT_MS} auto={!held && autos.current < AUTO_MAX && !still()} onClick={another}
             onAuto={() => { autos.current += 1; another() }} />
@@ -191,13 +191,13 @@ const FIRST_MOOD: Record<ActId, UdalMood> = {
   intro: 'wave', ask: 'wave', bring: 'gift', pick: 'gift', meal: 'phone', stay: 'phone', quiz: 'hello', mood: 'hello', spin: 'phone', best: 'gift', owner: 'wave', refer: 'hello',
 }
 
-interface ActProps { id: ActId; picks: GuideDeal[]; popular: GuideDeal[]; scene: RegionHero | null; count: number; onMood: (m: UdalMood) => void; onPop: () => void }
+interface ActProps { id: ActId; picks: GuideDeal[]; popular: GuideDeal[]; scene: RegionHero | null; onMood: (m: UdalMood) => void; onPop: () => void }
 
 function Act(p: ActProps) {
   switch (p.id) {
-    case 'intro': return <Intro lines={introLines(p.scene, p.count)} onMood={p.onMood} />
+    case 'intro': return <Intro lines={INTRO_LINES} onMood={p.onMood} />
     case 'ask': return <Ask {...p} />
-    case 'bring': return <><Say>{bringLine(p.scene, p.count)}</Say><Flip small title="맨 위에 있던 건 이거예요" deals={p.picks} /></>
+    case 'bring': return <><Say>{bringLine(p.scene)}</Say><Flip small title="맨 위에 있던 건 이거예요" deals={p.picks} /></>
     case 'meal': return <Flip title={mealTitle(new Date().getHours())} deals={p.picks.filter(isMeal)} />
     case 'stay': return <Flip title="하루 떠나 볼까요?" deals={p.popular.filter((d) => isStay(d) && d.image_url)} />
     case 'quiz': return <Quiz picks={p.picks} onMood={p.onMood} onPop={p.onPop} />
@@ -230,7 +230,7 @@ const Chip = ({ on, onClick, children }: { on?: boolean; onClick: () => void; ch
 )
 
 /** 네 마디 자기소개 — 3초마다 한 마디. 마우스를 올리면 멈추고, 한 바퀴만 돈다. */
-function Intro({ lines, onMood }: { lines: string[]; onMood: (m: UdalMood) => void }) {
+function Intro({ lines, onMood }: { lines: readonly string[]; onMood: (m: UdalMood) => void }) {
   const [i, setI] = useState(0)
   const [hold, setHold] = useState(false)
   useEffect(() => { onMood((['wave', 'phone', 'hello', 'gift'] as const)[i]) }, [i, onMood])
@@ -253,13 +253,13 @@ function Intro({ lines, onMood }: { lines: string[]; onMood: (m: UdalMood) => vo
   )
 }
 
-function Ask({ picks, scene, count, onMood }: ActProps) {
+function Ask({ picks, onMood }: ActProps) {
   const [t, setT] = useState<'hi' | 'what' | 'how' | 'pick'>('hi')
   const go = (k: typeof t, m: UdalMood) => { setT(k); onMood(m) }
   return (
     <>
       {t === 'hi' && <><Say>유어딜이 처음이세요?</Say><p className="mt-1 text-[15px] text-gray-600 dark:text-gray-300">저는 유달이예요. 궁금한 걸 눌러 보세요.</p></>}
-      {t === 'what' && <Say>{`동네 가게 이용권을 할인가에 사서 바로 쓰는 곳이에요. ${introLines(scene, count)[3]}`}</Say>}
+      {t === 'what' && <Say>동네 가게 이용권을 할인가에 사서 바로 쓰는 곳이에요</Say>}
       {t === 'how' && <Steps items={GUIDE_STEPS} />}
       {t === 'pick' && <Flip title="오늘은 여기 어때요?" deals={picks} />}
       <div className="mt-3 flex gap-1">
