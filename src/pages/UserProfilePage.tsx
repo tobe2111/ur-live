@@ -418,14 +418,15 @@ export default function UserProfilePage() {
              끼어들면 판 전체가 49px 밀린다(CI `layout-shift` 마이(셀러) 첫 방문에서 실측). */}
       {!tabbed && !agencyPresence.on && ownerSectionShown && <SectionTitle>{t('userProfile.ownerTitle', { defaultValue: '내 가게' })}</SectionTitle>}
       {showAgency && <>
-        {/* 🧾 2026-11-03 토스 참고 안 — 에이전시 탭에서는 매장 판도 둥근 판(카드) 하나에 담는다. 제목 대신 판이 묶는다. */}
+        {/* 폰 탭이면 이름은 머리가 갖는다(AgencyHeadDoor) — 여기 제목은 탭이 없는 화면에서만. */}
         {!tabbed && <AgencyTitleDoor storeCount={sellerSeats.stores.length} />}
         {/* ⏳ 좌석 조회 중에도 판을 세워 둔다(SellerSection 이 자리를 예약한다) — 늦게 생기면 아래가 밀린다. */}
         {/* 🏪 2026-12-07 에이전시 직원 *"프로필 눌렀을 때 바로 휴일도로 안 넘어가서 불편"* — 폰 '에이전시' 탭은 내 가게 판을
             구역에 맡겨 **고른 맡은 매장 판 아래**에 세운다(`AgencyStoresPanel` mineSlot). PC·탭 없는 화면은 종전 그대로. */}
         {!tabbed && <SellerSection state={sellerSeats} />}
         <MyAgencyZone ownSellerIds={ownSellerIds} inHead={tabbed} mineSlot={tabbed && (sellerSeats.loading || sellerSeats.stores.length > 0) ? (
-          <div className="rounded-2xl bg-surface overflow-hidden py-2" data-testid="agency-store-card"><SellerSection state={sellerSeats} /></div>
+          // 🏪 2026-12-24 — 제목을 단다. 맡은 매장과 내 가게에 같은 이름의 버튼·줄이 있어, 제목이 없으면 어느 가게 것인지 알 수 없었다.
+          <div data-testid="agency-store-card"><SectionTitle>{t('userProfile.ownerTitle', { defaultValue: '내 가게' })}</SectionTitle><SellerSection state={sellerSeats} /></div>
         ) : undefined} />
       </>}
 

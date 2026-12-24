@@ -126,7 +126,7 @@ describe('⑤ 놓인 곳', () => {
     const s = code('src/pages/agency-console/AgencySection.tsx')
     // 🧾 2026-12-21 '수익' 한 줄 — 지급이 꺼져 있으면 설명 한 장, 켜져 있으면 정산 시트 아래에 같은 설명.
     expect(s).toMatch(/label="수익"[\s\S]{0,300}onClick=\{\(\) => setSheet\(payouts\?\.enabled \? 'payout' : 'money'\)\}/)
-    expect(s).toMatch(/sheet === 'money' && \([\s\S]{0,200}<AgencyMoneyExplainer \/>/)
+    expect(code('src/pages/agency-console/AgencyScreens.tsx')).toMatch(/screen === 'money'\) return \([\s\S]{0,200}<AgencyMoneyExplainer \/>/)
     expect(s).toMatch(/footer=\{<div[^\n]*<AgencyMoneyExplainer \/><\/div>\}/)
   })
 })

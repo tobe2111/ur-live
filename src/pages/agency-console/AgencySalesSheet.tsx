@@ -7,17 +7,17 @@
  */
 import { useEffect, useState } from 'react'
 import SegmentedTabs from '@/components/ui/segmented-tabs'
-import { formatNumber, formatPrice } from '@/utils/format'
+import { formatPrice } from '@/utils/format'
 import { formatKSTShort } from '@/utils/date'
 import FullPage from '@/pages/user-profile/seller-section/FullPage'
 import NextStep from '@/pages/owner-kit/NextStep'
-import { BigNumberCard, Card, PlateRow } from '@/pages/user-profile/my-sales/ui'
+import { PlateRow } from '@/pages/user-profile/my-sales/ui'
+import AgencySalesFlow, { type AgencySalesSummary as Summary } from './AgencySalesFlow'
 import { agencyRequest } from './agency-api'
 import { useAgencyPayoutOn } from '@/hooks/useAgencyPayoutOn'
 import { agencySalesNote } from '@/shared/agency-share-note'
 
 type Period = 'month' | '30d' | 'all'
-interface Summary { sold: number; revenue: number; used: number; refunded: number }
 interface Share { pct: number | null; amount: number }
 interface SaleItem { id: number; productName: string; price: number; status: string; soldAt: string; usedAt: string | null }
 
@@ -26,27 +26,26 @@ const PERIODS: { key: Period; label: string }[] = [
   { key: '30d', label: '최근 30일' },
   { key: 'all', label: '전체' },
 ]
-const STATUS_LABEL: Record<string, string> = { unused: '사용 전', used: '사용함', refunded: '환불', expired: '기간 지남' }
+const STATUS_LABEL: Record<string, string> = { unused: '미사용', used: '사용', refunded: '환불', expired: '기간 지남' }
 
 export default function AgencySalesSheet({ sellerId, storeName, onClose }: { sellerId: number; storeName: string; onClose: () => void }) {
   const [period, setPeriod] = useState<Period>('month')
   const payoutOn = useAgencyPayoutOn()
-  const [data, setData] = useState<{ summary: Summary; items: SaleItem[]; share?: Share } | null>(null)
+  const [data, setData] = useState<{ period: Period; summary: Summary; items: SaleItem[]; share?: Share } | null>(null)
   const [error, setError] = useState('')
   const [nonce, setNonce] = useState(0)
 
   useEffect(() => {
     let alive = true
-    setData(null); setError('')
+    setError('') // 🎬 종전 기간의 그림은 새 답이 올 때까지 남겨 둔다 — 지웠다 다시 그리면 화면이 깜빡이고 무엇이 바뀌었는지 안 보인다.
     void agencyRequest<{ data: { summary: Summary; items: SaleItem[]; share?: Share } }>(`/stores/${sellerId}/sales?period=${period}`).then((r) => {
       if (!alive) return
       if (!r.ok || !r.data.data) { setError(r.data.error || '판매 내역을 불러오지 못했어요'); return }
-      setData(r.data.data)
+      setData({ ...r.data.data, period })
     })
     return () => { alive = false }
   }, [sellerId, period, nonce])
 
-  const s = data?.summary
   return (
     <FullPage title={`${storeName} 판매 내역`} onClose={onClose}>
       <div className="mx-3 mt-3">
@@ -61,22 +60,17 @@ export default function AgencySalesSheet({ sellerId, storeName, onClose }: { sel
       ) : !data ? (
         <p className="px-4 py-8 text-center text-[13px] text-gray-500 dark:text-gray-400">불러오는 중…</p>
       ) : (
-        <>
-          <BigNumberCard caption="우리 이용권 매출" value={formatPrice(s?.revenue ?? 0)} testId="agency-sales-summary"
-            cells={[
-              { label: '판매', value: `${formatNumber(s?.sold ?? 0)}장` },
-              { label: '사용', value: `${formatNumber(s?.used ?? 0)}장` },
-              { label: '환불', value: `${formatNumber(s?.refunded ?? 0)}장` },
-            ]} />
-          <Card className="px-5 py-1">
-            <PlateRow label="우리 수수료" desc={agencySalesNote(payoutOn)}
+        <div className={data.period === period ? 'transition-opacity' : 'opacity-60 transition-opacity'} aria-busy={data.period !== period || undefined}>
+          <AgencySalesFlow summary={data.summary} period={data.period} />
+          <div className="mt-3 px-4">
+            <PlateRow label="우리 수수료" desc={agencySalesNote(payoutOn) || undefined}
               value={data.share?.pct == null ? '아직 안 정함' : `${formatPrice(data.share.amount)} (${data.share.pct}%)`} />
-          </Card>
+          </div>
           {/* 🤝💰 인플루언서 소개비는 2026-12-14 매장 판의 자기 줄(AgencyDealsRow)로 옮겼다 — 여기 묻혀 있어서 못 찾았다. */}
           {data.items.length === 0 ? (
             <NextStep title="이 기간에 팔린 것이 없어요" />
           ) : (
-            <ul className="mx-3 mt-3 divide-y divide-rule px-5">
+            <ul className="mt-3 divide-y divide-rule px-4">
               {data.items.map((it) => (
                 <li key={it.id} className="flex items-center gap-3 py-3">
                   <span className="min-w-0 flex-1">
@@ -93,8 +87,8 @@ export default function AgencySalesSheet({ sellerId, storeName, onClose }: { sel
               ))}
             </ul>
           )}
-          {data.items.length >= 100 && <p className="px-8 py-3 text-[13px] text-gray-500 dark:text-gray-400">최근 100건까지 보여요</p>}
-        </>
+          {data.items.length >= 100 && <p className="px-4 py-3 text-[13px] text-gray-500 dark:text-gray-400">최근 100건까지 보여요</p>}
+        </div>
       )}
     </FullPage>
   )

@@ -201,7 +201,7 @@ describe('⑥ 돈은 안 움직인다', () => {
     expect(editor).toContain("{payoutOn === null ? '' : payoutOn ? AGENCY_SHARE_NOTE_PAID : AGENCY_SHARE_NOTE}")
     expect(perf).toContain('agencies.length > 0 && payoutOn !== null &&')
     expect(perf).toContain('{payoutOn ? AGENCY_SHARE_NOTE_PAID : AGENCY_SHARE_NOTE}')
-    expect(sales).toContain('{agencySalesNote(payoutOn)}')
+    expect(sales).toContain('{agencySalesNote(payoutOn) || undefined}')
     for (const s of [editor, perf, sales]) expect(s).not.toContain('직접 보내고')
     expect(AGENCY_SHARE_NOTE_PAID).toContain('따로 보내지 않아도')
     expect(agencySalesNote(true)).not.toContain('매장이 직접')

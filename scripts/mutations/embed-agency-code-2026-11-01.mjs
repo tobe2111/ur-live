@@ -45,8 +45,8 @@ export default [
     name: '홈페이지에넣기 — 에이전시 화면에 입구가 되살아난다',
     file: A,
     // 🔁 2026-11-03 재조준 — 대표 *"홈페이지에 넣기는 빼줘"* 로 입구를 걷었다. 되살아나지 않게 지킨다.
-    find: '{hasNotifs && <FlatRow',
-    replace: '<FlatRow icon={null} label="홈페이지에 넣기" hint="코드 받기" onClick={() => openEmbedCode(\'agency\', 1)} />{hasNotifs && <FlatRow',
+    find: '{hasNotifs && <ListRow',
+    replace: '<ListRow icon={null} label="홈페이지에 넣기" hint="코드 받기" onClick={() => openEmbedCode(\'agency\', 1)} />{hasNotifs && <ListRow',
     test: T,
     why: '대표가 빼라고 한 입구다.',
   },

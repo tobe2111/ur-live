@@ -2,8 +2,9 @@
  * 🏢 에이전시 콘솔 — 고른 매장의 **판** (2026-10-12, 셀러 대시보드 제거 2단계 · 대표 확정 안 A)
  *   대표: *"A안으로 해줘. 이건 PC버전도 중요해"*
  *
- * 마이의 판매 구역(`src/pages/user-profile/SellerSection.tsx`)과 **같은 판**이다 —
- * 오늘 숫자(누르면 매출 분석) · 이용권 사용처리 티켓 · 이용권 등록·관리(유일한 진한 블루) · 주문 · 정산 · 전체 도구.
+ * 🔁 2026-12-24 대표 *"응 해줘. 그리고 불필요하거나 중복되는건 없애주고. 헷갈리게 해선 안돼"* — 사장님 마이와 **같은 한 줄 목록**이다:
+ *   [이용권 등록·관리](유일한 진한 블루) · 오늘 매출(누르면 판매 내역) · 인플루언서 소개비. 카드·'확인 대기'(에이전시가 처리할 수 없는
+ *   배송 주문 수였다)·'역할 보기'·'판매 내역' 줄(오늘 매출과 같은 곳)은 없앴다. 역할 그림은 처음 한 번만 뜬다.
  * 도구는 대시보드로 보내지 않고 **같은 시트**(`ToolPageSheet` = 대시보드 화면을 시트 안에 그대로)로 연다.
  * 그래서 에이전시 직원이 셀러 대시보드 껍데기를 볼 일이 없어진다 — 그게 이 단계의 목적이다.
  *
@@ -29,12 +30,15 @@
  * 정산은 **보기만** 열린다. 출금·계좌·PIN 은 서버가 매장 주인만 받는다(`store-actor`) — 그래서 마이의
  * 출금 시트(`WithdrawSheet`)를 여기 두지 않고 정산 화면을 시트로 연다.
  */
-import { Suspense, lazy, useState } from 'react'
+import { Suspense, lazy, useRef, useState } from 'react'
 import { leaveAfterClose } from '@/pages/user-profile/seller-section/sheet-history'
-import { ChevronRight, Loader2, Plus } from 'lucide-react'
+import { ChevronRight, Loader2 } from 'lucide-react'
+import { ChartIcon } from '@/components/icons/urdeal-icons'
 import { formatNumber } from '@/utils/format'
 import { toast } from '@/hooks/useToast'
-import { LIST_PLATE_CLS } from '@/pages/user-profile/list-grammar'
+import { ListRow } from '@/pages/user-profile/list-grammar'
+import TodayRevenueCount from '@/pages/user-profile/seller-section/TodayRevenueCount'
+import AgencyTicketFeed from './AgencyTicketFeed'
 import { STORE_SCAN_PATH, ownPathFor, wantsDetailedVoucher } from '@/lib/seller-deep-link'
 import { enterAgencyStore, isMyAgencySeat } from './agency-api'
 import { isAgencyScreen, type StoreRow } from './agency-stores-model'
@@ -59,11 +63,13 @@ export const AGENCY_STATUS_NOTE: Record<string, string> = {
  */
 export const AGENCY_SCAN_PATH = STORE_SCAN_PATH
 
-export default function AgencyStorePlate({ store, staffId, initialPath, onOpenSales }: {
+export default function AgencyStorePlate({ store, staffId, initialPath, onOpenSales, onChanged }: {
   store: StoreRow
   staffId: number
   /** 📊 우리 이용권 판매 내역·통계 시트(2026-10-24) — 패널이 연다(판매 알림을 눌러도 같은 시트). 좌석 없이 본다. */
-  onOpenSales?: () => void
+  onOpenSales: () => void
+  /** 🔢 이용권 화면을 닫았다 — 목록을 다시 읽어 '판매 중 N개' 가 방금 한 일을 바로 말한다(종전엔 새로고침해야 바뀌었다). */
+  onChanged?: () => void
   /**
    * 🚪 깊은 링크(`/agency?tool=`)로 온 화면 — 처음부터 시트로 열어 둔다. **좌석 판정은 호출부(패널)가 이미 했다**
    *   (이 직원의 이 매장 좌석일 때만 넘긴다). 그래서 여기서는 발급하지 않고 effect 도 없다.
@@ -83,6 +89,10 @@ export default function AgencyStorePlate({ store, staffId, initialPath, onOpenSa
   const suspended = store.storeStatus === 'suspended'
   const note = store.storeStatus ? AGENCY_STATUS_NOTE[store.storeStatus] : undefined
   const busy = entering || suspended
+  // 🎬 개수가 바뀐 순간에만 표가 한 장 더 나오고 숫자가 넘어간다. 처음 그릴 때의 값은 '바뀐 것' 이 아니다.
+  const active = today?.activeProducts
+  const firstActive = useRef(active)
+  const counted = active !== undefined && firstActive.current !== undefined && active !== firstActive.current
 
   async function ensureSeat(): Promise<boolean> {
     if (entering || suspended) return false
@@ -99,37 +109,23 @@ export default function AgencyStorePlate({ store, staffId, initialPath, onOpenSa
     setPage({ path, title })
     setTool('page')
   }
+  const closeTool = () => { setPage(null); setTool(null); onChanged?.() }
 
   return (
     <>
       {roles.shown && !suspended && <AgencyRoleMap onClose={roles.close} />}
-      <div className={LIST_PLATE_CLS}>
-        {/* 🤝 오늘 숫자 = **이 에이전시가 맡은 이용권** 몫. 매장 전체 매출이 아니라서 매출 분석(매장 전체)으로 보내지 않는다. */}
-        <div className="border-b border-rule px-4 pt-4 pb-4 lg:px-5 lg:py-5">
-          <div className="flex items-baseline justify-between gap-2">
-            <span className="text-[12px] font-medium text-gray-400 dark:text-gray-500">오늘 · 우리 이용권</span>
-          </div>
-          <p className="mt-2 text-[28px] font-bold tabular-nums leading-none whitespace-nowrap text-gray-900 dark:text-white">
-            {today ? formatNumber(today.todayRevenue) : '—'}
-            <span className="text-[15px] font-bold text-gray-500 dark:text-gray-400 ml-1">원</span>
-          </p>
-          <p className="mt-2 text-[13px] text-gray-500 dark:text-gray-400 min-w-0 truncate">
-            {today ? `주문 ${formatNumber(today.todayOrders)}건` : '오늘 숫자를 불러오지 못했어요'}
-            {today && today.pending > 0 && <> · 확인 대기 {formatNumber(today.pending)}건</>}
-          </p>
-        </div>
-        {note && <p className="text-[13px] leading-[1.55] text-gray-500 dark:text-gray-400 px-4 py-3 border-b border-rule lg:px-5">{note}</p>}
-        <div className="p-3">
+      <div className="px-4">
+        {note && <p className="mb-3 text-[13px] leading-[1.55] text-gray-500 dark:text-gray-400">{note}</p>}
         <button
           type="button"
           disabled={busy}
           onClick={() => openPage('/seller/group-buy', '우리 이용권')}
-          className="w-full flex items-center gap-3 px-4 lg:px-5 min-h-[52px] py-2 rounded-[10px] bg-brand text-white text-left active:opacity-90 disabled:opacity-60"
+          className="w-full flex items-center gap-3 px-4 lg:px-5 min-h-[52px] py-2 rounded-2xl bg-brand text-white text-left active:opacity-90 disabled:opacity-60"
         >
-          <Plus className="w-[18px] h-[18px] shrink-0" aria-hidden="true" />
-          <span className="flex-1 min-w-0 text-[15px] font-bold truncate">이용권 등록 · 관리</span>
+          <AgencyTicketFeed key={active} />
+          <span className="flex-1 min-w-0 text-[15px] font-bold truncate">이용권 등록·관리</span>
           {today && (
-            <span className="shrink-0 text-[13px] text-white/75 tabular-nums">
+            <span key={today.activeProducts} className={`shrink-0 text-[13px] text-white/75 tabular-nums${counted ? ' ur-ag-count' : ''}`}>
               {today.activeProducts > 0 ? `판매 중 ${formatNumber(today.activeProducts)}개` : '아직 0개'}
             </span>
           )}
@@ -137,32 +133,35 @@ export default function AgencyStorePlate({ store, staffId, initialPath, onOpenSa
             ? <Loader2 className="w-4 h-4 shrink-0 animate-spin text-white/70" aria-hidden="true" />
             : <ChevronRight className="w-4 h-4 shrink-0 text-white/70" aria-hidden="true" />}
         </button>
-        {onOpenSales && (
-          <button
-            type="button"
-            onClick={onOpenSales}
-            className="mt-2 w-full flex items-center gap-3 px-4 lg:px-5 min-h-[48px] rounded-[10px] text-left active:bg-gray-50 dark:active:bg-white/5"
-          >
-            <span className="flex-1 min-w-0 text-[15px] font-medium text-gray-900 dark:text-white truncate">판매 내역</span>
-            <ChevronRight className="w-4 h-4 shrink-0 text-gray-400 dark:text-gray-500" aria-hidden="true" />
-          </button>
-        )}
+      </div>
+      {/* 🤝 오늘 숫자 = **이 에이전시가 맡은 이용권** 몫. 누르면 그 내역이다(숫자와 '판매 내역' 이 따로 서 있던 것을 한 줄로 — 2026-12-24). */}
+      <div className="ur-my-flat mt-2">
+        <ListRow
+          icon={<ChartIcon className="w-[18px] h-[18px]" aria-hidden="true" />}
+          label="오늘 매출"
+          hint={today ? (
+            <>
+              <b className={`text-[15px] font-bold ${today.todayRevenue > 0 ? 'text-gray-900 dark:text-white' : 'text-gray-400 dark:text-gray-500'}`}>
+                <TodayRevenueCount value={today.todayRevenue} resetKey={store.sellerId} />
+              </b>원{today.todayOrders > 0 && ` · ${formatNumber(today.todayOrders)}건`}
+            </>
+          ) : '—'}
+          onClick={onOpenSales}
+          testId="agency-today-row"
+        />
         {!suspended && <AgencyDealsRow sellerId={store.sellerId} storeName={store.name} />}
-        {/* ✂️ 설명 문장 대신 버튼 하나. 역할 판이 펼쳐져 있으면 이 버튼도 없다(2026-12-23). */}
-        {!roles.shown && <button type="button" disabled={suspended} onClick={roles.open} className="mt-2 min-h-[44px] px-1 text-[13px] font-medium text-brand-text active:opacity-70">역할 보기</button>}
-        </div>
       </div>
 
       <Suspense fallback={null}>
         {tool === 'voucherNew' && (
           /* 등록 완료 화면의 '내 이용권 보기' 가 부른다 — 대시보드 대신 같은 이용권 목록을 시트로. */
-          <VoucherNewSheet onClose={() => setTool(null)} onCreated={() => { setPage({ path: '/seller/group-buy', title: '우리 이용권' }); setTool('page') }} />
+          <VoucherNewSheet onClose={closeTool} onCreated={() => { setPage({ path: '/seller/group-buy', title: '우리 이용권' }); setTool('page') }} />
         )}
         {tool === 'page' && page && (
           <ToolPageSheet
             path={page.path}
             title={page.title}
-            onClose={() => { setPage(null); setTool(null) }}
+            onClose={closeTool}
             /* 🚪 안쪽이 셀러 밖을 가리켰다 — 메모리 라우터엔 그 주소가 없어 빈 화면이 된다. 닫고 진짜로 보낸다. */
             onLeave={(to) => { setPage(null); setTool(null); leaveAfterClose(to) }}
           />

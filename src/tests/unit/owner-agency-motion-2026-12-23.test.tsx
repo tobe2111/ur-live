@@ -3,7 +3,7 @@
  *   ① 시작하기 3단계 — 카드 동작. 판정(SQL)은 `store-start-step-2026-12-23.test.ts`
  *   ② 정산 — 돈이 지나가는 길은 서버 금액이 있는 곳까지만 채운다
  *   ③ 에이전시 수익 막대 — 시험은 `agency-money-explainer-2026-12-13`
- *   ④ 역할 나누기 — 처음 한 번 열리고, 닫으면 '역할 보기' 로 다시
+ *   ④ 역할 나누기 — 처음 한 번 열리고, 확인하면 다시 안 뜬다
  * 못 보는 것: 움직임의 느낌 · 실제 폰의 공유 창.
  */
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
@@ -74,13 +74,11 @@ describe('② 돈이 지나가는 길', () => {
 
 describe('④ 역할 나누기', () => {
   const row = { linkId: 1, sellerId: 401, status: 'active', name: '가게', storeStatus: 'approved', requestedAt: '', acceptedAt: '', today: { todayRevenue: 0, todayOrders: 0, pending: 0, activeProducts: 0 } } as StoreRow
-  it('처음엔 열려 있고, 닫으면 다음에도 닫혀 있고, 역할 보기로 다시 연다', () => {
-    render(<AgencyStorePlate store={row} staffId={7} />)
+  it('처음엔 열려 있고, 확인하면 다음에도 닫혀 있다', () => {
+    render(<AgencyStorePlate store={row} staffId={7} onOpenSales={() => {}} />)
     fireEvent.click(screen.getByText('확인했어요'))
-    cleanup(); render(<AgencyStorePlate store={row} staffId={7} />)
+    cleanup(); render(<AgencyStorePlate store={row} staffId={7} onOpenSales={() => {}} />)
     expect(screen.queryByTestId('agency-role-map')).toBeNull()
-    fireEvent.click(screen.getByText('역할 보기'))
-    expect(screen.getByTestId('agency-role-map')).toBeTruthy()
   })
   it('사장님 일로 적은 것은 실제로 에이전시 판에 없다(소개비는 우리 일)', () => {
     const s = code('src/pages/agency-console/AgencyRoleMap.tsx')

@@ -2,10 +2,10 @@
 const T = 'src/tests/unit/owner-agency-simpler-2026-12-22.test.ts'
 export default [
   {
-    name: '[간소화] 할 일이 없어도 할 일 칸이 선다',
+    name: '[간소화] 할 일이 없어도 맡김 요청 줄이 선다',
     file: 'src/pages/agency-console/AgencyStoresPanel.tsx',
-    find: '{hasTodo && <TossCard title="할 일"',
-    replace: '{<TossCard title="할 일"',
+    find: '{pending.length > 0 && <ListRow',
+    replace: '{<ListRow',
     test: T,
     why: "'없음 · 없음' 두 줄이 늘 서서 무엇을 하라는 건지 헷갈린다.",
   },

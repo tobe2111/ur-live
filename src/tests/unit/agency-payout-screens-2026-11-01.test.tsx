@@ -81,7 +81,7 @@ describe('배선', () => {
     // 🔁 2026-11-03 — 이름이 '에이전시 정산'(매장 판의 '매장 정산' 과 가르려고).
     // 🔁 2026-12-21 — '수익' 한 줄로 합쳤다. 정산 시트는 여전히 스위치가 켜졌을 때만 열린다.
     expect(s).toMatch(/onClick=\{\(\) => setSheet\(payouts\?\.enabled \? 'payout' : 'money'\)\}/)
-    expect(s).toMatch(/sheet === 'payout' && payouts\?\.enabled &&/)
+    expect(s).toMatch(/sheet === 'payout' && payouts\?\.enabled \?/)
   })
   it('정산 조회는 다른 조회와 같은 묶음에서 나간다(직렬 왕복 금지)', () => {
     const s = code('src/pages/agency-console/AgencySection.tsx')
