@@ -35,7 +35,7 @@ describe('agencyCostBreakdown — 세 줄과 합계', () => {
 
 describe('카드 문구 — 상한이 합계라는 것을 말한다', () => {
   it('수수료와 상한이 함께면 "합쳐"', () => {
-    expect(agencyCostLine(5, 15)).toBe('에이전시 수수료 판매액의 5% · 인플루언서 소개비까지 합쳐 최대 15%. ')
+    expect(agencyCostLine(5, 15)).toBe('에이전시 수수료 판매액의 5% · 인플루언서 소개비 최대 10%. ')
     expect(agencyCostLine(5, 15)).not.toMatch(/소개비 포함 총 마케팅 비용/)
   })
   it('수수료 없이 상한만이면 그 전부가 소개비', () => {
@@ -45,18 +45,20 @@ describe('카드 문구 — 상한이 합계라는 것을 말한다', () => {
 
 describe('배선 — 서버가 유어딜 수수료를 주고 화면이 그린다', () => {
   const route = readCode('src/features/agency-console/api/agency-stores.routes.ts')
-  const card = readCode('src/pages/agency-console/AgencyInviteLinkCard.tsx')
+  const card = readCode('src/pages/agency-console/AgencyInviteTerms.tsx') // 2026-12-25 조건 칸이 표가 됐다
   it('GET /store-invite 가 urdealFeePct 를 어드민 요율로 계산해 준다(하드코딩 아님)', () => {
     expect(route).toMatch(/const rates = await loadFeeRates\(c\.env\.DB\)/)
     expect(route).toMatch(/channelForAgencyLink\(me\.agencyId\) === 'brokered' \? rates\.platformPct : rates\.platformPctDirect/)
     expect(route).toMatch(/urdealFeePct,/)
   })
   it('카드가 내역을 그리고, 유어딜 수수료 줄이 있다', () => {
-    expect(card).toMatch(/<CostBreakdown urdealPct=\{urdealFeePct\}/)
-    expect(card).toMatch(/row\('유어딜 수수료'/)
+    expect(card).toMatch(/agencyCostBreakdown\(urdealPct \?\? 0, fee, inviteBudget\(fee, intro\)\)/)
+    expect(card).toMatch(/유어딜 수수료/)
+    expect(card, '못 받은 요율을 0% 로 적지 않는다').toMatch(/urdealPct == null \? '별도'/)
     expect(card).toMatch(/data-testid="agency-invite-cost-breakdown"/)
   })
-  it('상한 라벨이 소개비까지 합친 값이라고 말한다', () => {
-    expect(card).toMatch(/소개비까지 합쳐 최대/)
+  it('적는 칸은 소개비 몫이고, 합계는 화면이 더해 준다(합친 값을 사람이 계산하지 않는다)', () => {
+    expect(card).toMatch(/label="인플루언서 소개비"/)
+    expect(card).not.toMatch(/합쳐 최대/)
   })
 })

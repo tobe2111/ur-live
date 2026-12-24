@@ -138,7 +138,7 @@ export default function AgencyPayoutSheet({ canManage, initial, onClose, onChang
         )}
         {footer}
         {data?.enabled && b && (
-          <Fold title="지급일과 세금" className="mt-5 border-t border-rule" testId="agency-payout-rules">
+          <Fold title="지급일과 세금" className={footer ? 'border-t border-rule' : 'mt-5 border-t border-rule'} testId="agency-payout-rules">
             <ul className="flex flex-col gap-2 text-[13px] leading-relaxed text-gray-600 dark:text-gray-300">
               <li>{payDay}에 보내요. 신청하지 않아도 그날 {formatNumber(min)}원 이상이면 자동으로 신청돼요.</li>
               <li>환불되면 그만큼 빠져요.</li>

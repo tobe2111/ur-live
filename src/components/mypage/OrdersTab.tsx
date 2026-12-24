@@ -206,6 +206,8 @@ export function OrdersTab({ orders, onCancelOrder, onSelectOrder, onConfirmOrder
     return Array.from(map.values())
   }, [filtered])
 
+  // 산 것이 하나도 없으면 찾을 것도 거를 것도 없다 — 검색칸과 탭을 그리지 않는다.
+  if (orders.length === 0 && statusValue === 'all') return <EmptyState kindFilter="all" searching={false} t={t} />
   return (
     <div className="space-y-3">
       {/* 검색 — 무신사 스타일 상단 검색바 */}
@@ -308,7 +310,7 @@ export function OrdersTab({ orders, onCancelOrder, onSelectOrder, onConfirmOrder
               </h2>
               <div className="space-y-3">
                 {group.rows.map(({ order, kind }) => (
-                  // 🎬 2026-11-03 14차 ⑦ — 지울 때 이 줄을 찾아 접는 표지(MyOrdersPage `collapseOrderRow`).
+                  // 🎬 2026-11-03 14차 ⑦ — 지울 때 이 줄을 찾아 접는 표지(MyOrdersPage → `rowLeave`).
                   <div key={order.id} data-order-row={order.id}>
                   <OrderCard
                     order={order}
@@ -568,7 +570,7 @@ function EmptyState({ kindFilter, searching, t }: { kindFilter: KindFilter; sear
       {!searching && (
         <Link
           to="/"
-          className="inline-flex items-center justify-center px-6 py-3 bg-brand text-white text-[15px] font-medium rounded-full hover:bg-brand-dark active:bg-gray-700 transition-colors"
+          className="ur-btn ur-btn-md ur-btn-primary"
         >
           {t('ordersTab.goToLive', { defaultValue: '둘러보기' })}
         </Link>

@@ -53,7 +53,7 @@ describe('③ 데이터 한 벌', () => {
     // 2026-12-24 몸통이 셀러 화면과 한 벌이 됐다 — 두 껍데기가 같은 것을 그린다.
     expect(VOUCHERS).toContain('<VoucherManager')
     expect(readFileSync('src/pages/SellerGroupBuyPage.tsx', 'utf8')).toContain('<VoucherManager')
-    expect(MANAGER).toMatch(/useSellerVouchers, useSellerDeletedVouchers, useSellerWithdrawable/)
+    expect(MANAGER).toMatch(/useSellerVouchers, useSellerDeletedVouchers/)
     expect(ACTIONS).toContain("status: next ? 'ACTIVE' : 'HIDDEN'")
   })
 })

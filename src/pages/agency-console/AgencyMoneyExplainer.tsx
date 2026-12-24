@@ -19,7 +19,7 @@ import { agencyRequest } from './agency-api'
  */
 type Facts = { urdealFeePct: number; dealsEnabled: boolean; payoutEnabled: boolean }
 
-export function AgencyMoneyExplainer({ className = '' }: { className?: string }) {
+export function AgencyMoneyExplainer({ className = '', folded = false }: { className?: string; /** 돈을 보러 온 화면(수익)에서는 제목 한 줄로 접는다. */ folded?: boolean }) {
   const [facts, setFacts] = useState<Facts | null>(null)
   useEffect(() => {
     let alive = true
@@ -34,13 +34,8 @@ export function AgencyMoneyExplainer({ className = '' }: { className?: string })
   const { feePct, budgetPct, price } = AGENCY_MONEY_EXAMPLE
   const ex = facts ? agencyMoneyExample(facts.urdealFeePct) : null
 
-  return (
-    <section aria-label="에이전시 수익 구조" data-testid="agency-money-explainer" className={className}>
-      <h2 className="text-[20px] font-semibold leading-tight text-gray-900 dark:text-white">돈은 이렇게 나뉘어요</h2>
-      <p className="mt-2 text-[13px] text-gray-600 dark:text-gray-300">가입비와 월 이용료는 없어요.</p>
-
-      {ex && facts && (
-        <div className="mt-5" data-testid="agency-money-example">
+  const split = ex && facts && (
+        <div className={folded ? undefined : 'mt-5'} data-testid="agency-money-example">
           <MoneySplit
             price={price} cases={[{ label: '인플루언서 링크로', split: ex.withLink }, { label: '링크 없이', split: ex.withoutLink }]}
             labels={{ store: '사장님이 받는 돈', influencer: `인플루언서 소개비 ${ex.dealPct}%`, agency: `에이전시 수수료 ${feePct}%`, urdeal: `유어딜 수수료 ${facts.urdealFeePct}%` }}
@@ -49,6 +44,16 @@ export function AgencyMoneyExplainer({ className = '' }: { className?: string })
             예시: 합쳐서 최대 {budgetPct}%로 정한 매장. 유어딜 수수료의 부가세는 별도예요.
           </p>
         </div>
+  )
+
+  return (
+    <section aria-label="에이전시 수익 구조" data-testid="agency-money-explainer" className={className}>
+      {folded ? split && <Fold title="돈은 이렇게 나뉘어요" testId="agency-money-fold">{split}</Fold> : (
+        <>
+          <h2 className="text-[20px] font-semibold leading-tight text-gray-900 dark:text-white">돈은 이렇게 나뉘어요</h2>
+          <p className="mt-2 text-[13px] text-gray-600 dark:text-gray-300">가입비와 월 이용료는 없어요.</p>
+          {split}
+        </>
       )}
 
       {facts && !(facts.dealsEnabled && facts.payoutEnabled) && (
@@ -58,7 +63,7 @@ export function AgencyMoneyExplainer({ className = '' }: { className?: string })
         </div>
       )}
 
-      <Fold title="자주 묻는 것" className="mt-3 border-t border-rule" testId="agency-money-rules">
+      <Fold title="자주 묻는 것" className={folded ? 'border-t border-rule' : 'mt-3 border-t border-rule'} testId="agency-money-rules">
         <dl className="flex flex-col gap-3">
           <Rule q="직접 홍보해도 되나요?" a="돼요. 본인 유어샵 링크로 팔리면 수수료와 소개비를 둘 다 받아요." />
           <Rule q="소개비를 더 주고 싶어요" a="합친 값이 상한을 넘으면 사장님 승인이 필요해요." />

@@ -293,7 +293,7 @@ export default function SellerProductEditPage() {
           </div>
         )}{/* 🏨 2026-12-20 현정 보고 — 숙소는 객실·달력·정책이 본론이라 맨 위로(아래 일반 칸은 공통 정보). */}{formData.category === 'stay_voucher' && <Suspense fallback={null}><StayManagePanel productId={Number(id)} /></Suspense>}
         {/* Form */}
-        <form id={EDIT_FORM_ID} onSubmit={handleSubmit} onKeyDown={noEnterSubmit} className="rounded-[var(--dash-radius,16px)] border border-rule bg-white p-4 sm:p-6 space-y-5">
+        <form id={EDIT_FORM_ID} onSubmit={handleSubmit} onKeyDown={noEnterSubmit} className="space-y-5">
           {/* 👀 2026-12-23: 할인율 설명 글 대신 적는 대로 바뀌는 손님 화면. 할인율은 소비자 카드와 같은 SSOT. */}
           <GuestPreview photo={formData.photos[0] || formData.image_url} store={formData.restaurant_name} name={formData.name}
             price={Number(formData.price) || 0} originalPrice={Number(formData.original_price) || 0}
@@ -301,7 +301,7 @@ export default function SellerProductEditPage() {
 
           {/* Product Name */}
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">
+            <label className="block text-[13px] font-medium text-gray-700 mb-2">
               {isVoucherCategory(formData.category) ? t('seller.mealVoucher.voucherNameLabel') : t('seller.productName')} <span className="text-tone-bad">*</span>
             </label>
             <input
@@ -334,7 +334,7 @@ export default function SellerProductEditPage() {
 
           {/* Description */}
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">
+            <label className="block text-[13px] font-medium text-gray-700 mb-2">
               {isVoucherCategory(formData.category) ? t('seller.edit.about', { defaultValue: '소개' }) : t('seller.productDescription')}
             </label>
             <textarea
@@ -371,7 +371,7 @@ export default function SellerProductEditPage() {
             <div className="space-y-6">
           {/* Category Selection */}
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">
+            <label className="block text-[13px] font-medium text-gray-700 mb-2">
               {t('common.category')} <span className="text-tone-bad">*</span>
             </label>
             <Select
@@ -405,7 +405,7 @@ export default function SellerProductEditPage() {
           {/* Detail Images */}
           <div>
             <div className="flex items-center justify-between mb-2">
-              <label className="block text-sm font-medium text-gray-700">{t('seller.productDetailImages')}</label>
+              <label className="block text-[13px] font-medium text-gray-700">{t('seller.productDetailImages')}</label>
               <Button type="button" onClick={addDetailImage} className="ur-btn ur-btn-sm ur-btn-primary">
                 {t('seller.addImage')}
               </Button>

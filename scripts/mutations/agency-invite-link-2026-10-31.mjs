@@ -38,24 +38,24 @@ export default [
   {
     name: '영입 링크 — 링크가 없으면 만들지 않는다',
     file: 'src/pages/agency-console/AgencyInviteLinkCard.tsx',
-    find: '    if (!(await create())) setInvite(null)',
-    replace: '    setInvite(null)',
+    find: 'const t = setTimeout(() => { void make() }, 350)',
+    replace: 'const t = setTimeout(() => {}, 350)',
     test: T,
     why: '시트를 열어도 보낼 링크가 없어 [만들기] 를 한 번 더 눌러야 한다.',
   },
   {
     name: '영입 링크 — 살아 있는 링크를 무시하고 매번 새로 만든다',
     file: 'src/pages/agency-console/AgencyInviteLinkCard.tsx',
-    find: '    if (r.data.invite) { setInvite(r.data.invite); return }',
-    replace: '',
+    find: 'if (!canManage || !loaded || has) return',
+    replace: 'if (!canManage || !loaded) return',
     test: T,
-    why: '시트를 열 때마다 옛 링크가 끊긴다 — 이미 사장님들께 보낸 링크가 전부 죽는다.',
+    why: '시트를 열 때마다 같은 조건의 링크가 하나씩 더 생긴다.',
   },
   {
     name: '영입 링크 — 카톡 카드에서 에이전시 이름이 빠진다',
     file: 'src/pages/agency-console/AgencyInviteLinkCard.tsx',
-    find: '    const c = agencyInviteCardCopy(agencyName, sharePct, budgetPct)', // 2026-11-11 수수료 인자 추가 — 이름 불변식은 그대로
-    replace: '    const c = agencyInviteCardCopy(null, sharePct, budgetPct)',
+    find: '    const c = agencyInviteCardCopy(agencyName, i.sharePct, i.budgetPct)', // 2026-11-11 수수료 인자 추가 — 이름 불변식은 그대로
+    replace: '    const c = agencyInviteCardCopy(null, i.sharePct, i.budgetPct)',
     test: T,
     why: '사장님이 어느 에이전시인지 모르는 카드를 받는다.',
   },

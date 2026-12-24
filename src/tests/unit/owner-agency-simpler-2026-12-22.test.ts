@@ -49,8 +49,10 @@ describe('③ 에이전시 — 매장 늘리는 길은 하나, 없는 일은 안
     expect(code('src/pages/agency-console/AgencyInviteSheet.tsx')).toContain('new Event(AGENCY_STORES_CHANGED)')
     expect(code('src/pages/agency-console/agency-stores-model.ts')).toContain('window.addEventListener(AGENCY_STORES_CHANGED, on)')
   })
-  it('바꾼 조건을 저장하기 전에는 보내기 버튼이 없다(옛 조건으로 나가지 않게)', () => {
-    expect(code('src/pages/agency-console/AgencyInviteLinkCard.tsx')).toMatch(/canManage && dirty \? null : invite \?/)
+  it('화면의 % 와 링크의 % 가 같을 때만 보내기가 눌린다(옛 조건으로 나가지 않게)', () => {
+    const c = code('src/pages/agency-console/AgencyInviteLinkCard.tsx')
+    expect(c).toContain('const ready = made[key] ?? (canManage ? undefined : sent[0])')
+    expect(c).toMatch(/disabled=\{!ready\} onClick=\{\(\) => \{ if \(ready\) void sendKakao\(ready\) \}\}/)
   })
   it('사장님이 받는 링크는 urdeal.kr 이다', () => {
     expect(code('src/features/agency-console/api/agency-auth.routes.ts')).toMatch(/live\\\.ur-team\\\.com\$\/i\.test\(base\)\) return 'https:\/\/urdeal\.kr'/)

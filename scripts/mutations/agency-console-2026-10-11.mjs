@@ -181,10 +181,10 @@ export default [
     why: '위임받은 운영자·아무 손님이 남의 매장을 다른 대행에 넘긴다.',
   },
   {
-    name: '🔗 새 초대 링크를 만들어도 옛 링크가 산다',
+    name: '🔗 [끊기] 를 눌러도 링크가 산다',
     file: 'src/features/agency-console/api/agency-stores.routes.ts',
-    find: "DB.prepare(\"UPDATE agency_store_invites SET revoked_at = datetime('now') WHERE agency_id = ? AND revoked_at IS NULL\").bind(me.agencyId),",
-    replace: "DB.prepare('SELECT 1').bind(),",
+    find: "UPDATE agency_store_invites SET revoked_at = datetime('now') WHERE agency_id = ?",
+    replace: "UPDATE agency_store_invites SET revoked_at = NULL WHERE agency_id = ?",
     test: STORES,
     why: '잘못 퍼진 링크를 거둘 방법이 사라진다.',
   },

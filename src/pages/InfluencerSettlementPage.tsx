@@ -25,7 +25,7 @@ import api from '@/lib/api'
 import { toast } from '@/hooks/useToast'
 import SEO from '@/components/SEO'
 import { SectionTitle, ListPlate, ListRow } from './user-profile/list-grammar'
-import SettleInfoSheet, { TAX_LABEL, type SettleForm } from './influencer-settlement/SettleInfoSheet'
+import SettleInfoSheet, { type SettleForm } from './influencer-settlement/SettleInfoSheet'
 import DisputeSheet from './influencer-settlement/DisputeSheet'
 import TaxIdSheet from './influencer-settlement/TaxIdSheet'
 import OverseasPayeeSheet, { type OverseasStatus } from './influencer-settlement/OverseasPayeeSheet'
@@ -265,10 +265,9 @@ export default function InfluencerSettlementPage() {
         {/* 받는 곳 — 처음 한 번 채우는 폼이라 요약 줄만 두고, 고칠 때 시트로 연다. */}
         <div className="mt-8"><SectionTitle>받는 곳</SectionTitle></div>
         <ListPlate>
-          <ListRow icon={rowIco(WalletIcon)} label="받는 방법과 계좌" hint={payoutHint} onClick={() => setSheet('info')} testId="settle-info-open" />
-          <ListRow icon={rowIco(ReceiptIcon)} label="세금" hint={TAX_LABEL[balance?.tax_type === 'other_income' ? 'other_income' : 'business_income']} onClick={() => setSheet('info')} />
+          <ListRow icon={rowIco(WalletIcon)} label="받는 계좌와 세금" hint={payoutHint} onClick={() => setSheet('info')} testId="settle-info-open" />
           {!balance?.business_number && !overseas?.registered && <ListRow icon={rowIco(ReceiptIcon)} label="주민등록번호" hint={taxIdMasked ?? '세금 신고에 필요'} onClick={() => setSheet('taxid')} testId="settle-taxid-open" />}
-          <ListRow icon={rowIco(WalletIcon)} label="해외에서 받기" hint={overseas?.registered ? `${overseas.country} · ${overseas.masked}` : undefined} onClick={() => setSheet('overseas')} testId="settle-overseas-open" />
+          {overseas?.registered && <ListRow icon={rowIco(WalletIcon)} label="해외에서 받기" hint={`${overseas.country} · ${overseas.masked}`} onClick={() => setSheet('overseas')} testId="settle-overseas-open" />}
         </ListPlate>
 
         <div className="mt-8"><SectionTitle>더 보기</SectionTitle></div>
@@ -284,7 +283,7 @@ export default function InfluencerSettlementPage() {
       )}
 
       {sheet === 'info' && (
-        <SettleInfoSheet form={form} setForm={setForm} dealBonusPct={dealBonusPct} payoutMin={payoutMin} saving={saving} onSave={save} onClose={() => setSheet(null)} />
+        <SettleInfoSheet form={form} setForm={setForm} dealBonusPct={dealBonusPct} payoutMin={payoutMin} saving={saving} onSave={save} onClose={() => setSheet(null)} onOverseas={overseas?.registered ? undefined : () => setSheet('overseas')} />
       )}
       {sheet === 'profile' && profile && (
         <PublicProfileSheet profile={profile.data} options={profile.options} onClose={() => setSheet(null)} onSaved={(data) => setProfile({ ...profile, data })} />

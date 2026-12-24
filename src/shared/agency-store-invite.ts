@@ -24,7 +24,7 @@ export function isAgencyInviteToken(v: unknown): v is string {
 
 /**
  * 💰 사장님이 낼 비용 한 줄(2026-11-11 대표 확정 — 총 마케팅 비용 상한). 카드·초대 화면·등록 띠가 같은 문장을 쓴다.
- *   수수료만 → "에이전시 수수료 판매액의 3%. " · 상한까지 → "에이전시 수수료 판매액의 3% · 소개비 포함 총 마케팅 비용 최대 15%. "
+ *   수수료만 → "에이전시 수수료 판매액의 3%. " · 소개비까지 → "에이전시 수수료 판매액의 3% · 인플루언서 소개비 최대 12%. "
  *   둘 다 0 이면 빈 문자열(종전 문장 그대로).
  */
 export function agencyCostLine(feePct?: number | null, budgetPct?: number | null): string {
@@ -34,9 +34,10 @@ export function agencyCostLine(feePct?: number | null, budgetPct?: number | null
   const b = Number.isFinite(budget) && budget > 0 ? budget : 0
   const parts: string[] = []
   if (f > 0) parts.push(`에이전시 수수료 판매액의 ${f}%`)
-  // 🧭 2026-12-13 — 종전 "소개비 포함 총 마케팅 비용 최대 15%" 는 **수수료도 그 안에 든다**는 말이 없어
-  //   에이전시가 "상한 = 인플루언서 몫" 으로 읽었다(대표도 그렇게 설명했다). 합계라는 것을 문장이 말한다.
-  if (b > 0) parts.push(f > 0 ? `인플루언서 소개비까지 합쳐 최대 ${b}%` : `인플루언서 소개비 최대 ${b}%`)
+  // 🧭 2026-12-25 — 에이전시가 고르는 숫자가 '소개비' 로 바뀌었다 → 사장님도 **같은 숫자**를 본다(합친 값을 다시 빼 보게 하지 않는다).
+  //   저장·동의되는 값은 그대로 합계(b)다. 합계가 수수료 이하면 소개비 몫이 없으므로 말하지 않는다.
+  const intro = Math.round((b - f) * 10) / 10
+  if (b > 0 && intro > 0) parts.push(`인플루언서 소개비 최대 ${intro}%`)
   return parts.length ? `${parts.join(' · ')}. ` : ''
 }
 

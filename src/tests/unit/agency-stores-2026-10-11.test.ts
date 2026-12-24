@@ -84,8 +84,8 @@ const staffToken = async (id: number, agency: number) => (await issueAgencyStaff
 function agencyApp(DB: D1Database) {
   const app = new Hono<{ Bindings: { DB: D1Database; JWT_SECRET: string } }>()
   app.route('/api/agency-console', agencyStoresRoutes)
-  return (method: string, path: string, token: string) =>
-    app.request(`/api/agency-console${path}`, { method, headers: { Authorization: `Bearer ${token}` } }, { DB, JWT_SECRET: SECRET })
+  return (method: string, path: string, token: string, body?: unknown) =>
+    app.request(`/api/agency-console${path}`, { method, headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' }, ...(body ? { body: JSON.stringify(body) } : {}) }, { DB, JWT_SECRET: SECRET })
 }
 
 function ownerApp(DB: D1Database, owner = { userId: 100, sellerId: 7 }) {
@@ -366,10 +366,10 @@ describe('⑤ 매장 초대 링크 — 에이전시가 보내고 사장님이 [�
     void DB
   })
 
-  it('새로 만들면 옛 링크는 그 순간 죽는다 · 끊기도 마찬가지', async () => {
+  it('다른 % 로 새로 만들어도 옛 링크는 산다 · 끊으면 전부 죽는다 (2026-12-25 — 종전: 새로 만들면 옛 링크가 죽었다)', async () => {
     const { agency, inv, token } = await withInvite()
-    const r2 = await (await agency('POST', '/store-invite', await staffToken(5, 1))).json() as { invite: { url: string } }
-    expect((await inv.lookup(token)).status).toBe(404)
+    const r2 = await (await agency('POST', '/store-invite', await staffToken(5, 1), { pct: 7 })).json() as { invite: { url: string } }
+    expect((await inv.lookup(token)).status).toBe(200)
     const t2 = tokenOf(r2.invite.url)
     expect((await inv.lookup(t2)).status).toBe(200)
     expect((await agency('POST', '/store-invite/revoke', await staffToken(5, 1))).status).toBe(200)

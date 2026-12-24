@@ -81,7 +81,7 @@ function ProductShortsFieldInner({ productId }: { productId?: number }) {
 
   return (
     <div>
-      <label className="mb-2 block text-sm font-medium text-gray-700">
+      <label className="mb-2 block text-[13px] font-medium text-gray-700">
         유어쇼츠
         <span className="ml-2 text-xs font-normal text-gray-500">
           유튜브 쇼츠를 붙이면 유어딜 홈에 이 이용권과 함께 나갑니다

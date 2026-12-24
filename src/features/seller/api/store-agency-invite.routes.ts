@@ -37,8 +37,10 @@ const TOKEN_RE = /^[0-9a-f]{64}$/
 
 async function liveInvite(DB: D1Database, token: string) {
   return DB.prepare(
-    `SELECT i.id, i.agency_id, i.created_by_staff_id, a.name AS agency_name, d.pct AS share_pct, bd.pct AS budget_pct
+    `SELECT i.id, i.agency_id, i.created_by_staff_id, a.name AS agency_name,
+            COALESCE(t.share_pct, d.pct) AS share_pct, COALESCE(t.budget_pct, bd.pct) AS budget_pct
        FROM agency_store_invites i JOIN agency_accounts a ON a.id = i.agency_id
+       LEFT JOIN agency_store_invite_terms t ON t.invite_id = i.id
        LEFT JOIN agency_share_defaults d ON d.agency_id = i.agency_id
        LEFT JOIN agency_budget_defaults bd ON bd.agency_id = i.agency_id
       WHERE i.token = ? AND i.revoked_at IS NULL AND i.expires_at > datetime('now') AND a.status = 'active'
@@ -46,7 +48,7 @@ async function liveInvite(DB: D1Database, token: string) {
   ).bind(token).first<{ id: number; agency_id: number; created_by_staff_id: number; agency_name: string; share_pct: number | null; budget_pct: number | null }>()
 }
 
-/** 에이전시가 미리 정해 둔 몫 % — 정하지 않았으면 0. */
+/** 에이전시가 이 링크에 적어 보낸 몫 % — 정하지 않았으면 0. */
 export function inviteSharePct(inv: { share_pct?: number | null } | null | undefined): number {
   const n = Number(inv?.share_pct)
   return Number.isFinite(n) && n > 0 ? n : 0

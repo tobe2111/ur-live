@@ -167,6 +167,15 @@ export async function ensureAgencyConsoleTables(DB: D1Database): Promise<void> {
     DB.prepare("CREATE TABLE IF NOT EXISTS agency_budget_defaults (agency_id INTEGER PRIMARY KEY, pct REAL NOT NULL, updated_at TEXT NOT NULL DEFAULT (datetime('now')))"),
     DB.prepare('CREATE TABLE IF NOT EXISTS agency_budget_terms (id INTEGER PRIMARY KEY AUTOINCREMENT, seller_id INTEGER NOT NULL, agency_id INTEGER NOT NULL, pct REAL NOT NULL, effective_from TEXT NOT NULL, set_by_user_id INTEGER)'),
     DB.prepare('CREATE INDEX IF NOT EXISTS idx_agency_budget_terms_pair ON agency_budget_terms(seller_id, agency_id, effective_from)'),
+    // 🔗 2026-12-25 대표 *"매장영입 수수료 퍼센트도 매번 다르게 해서 카톡 공유링크 보낼 수 있어?"* — 조건은 **링크에** 붙는다.
+    //   종전엔 에이전시에 값이 하나라, 바꾸면 이미 보낸 링크의 % 까지 따라 바뀌었다. sent_at = 실제로 내보낸 때(목록에 설 것).
+    DB.prepare('CREATE TABLE IF NOT EXISTS agency_store_invite_terms (invite_id INTEGER PRIMARY KEY, share_pct REAL NOT NULL, budget_pct REAL NOT NULL, sent_at TEXT)'),
+    // 조건이 안 적힌 옛 링크에는 지금 값을 박아 둔다 — 나중에 바뀌지 않게. 멱등.
+    DB.prepare(`INSERT OR IGNORE INTO agency_store_invite_terms (invite_id, share_pct, budget_pct, sent_at)
+      SELECT i.id, COALESCE(d.pct, 0), COALESCE(b.pct, 0), i.created_at FROM agency_store_invites i
+        LEFT JOIN agency_share_defaults d ON d.agency_id = i.agency_id
+        LEFT JOIN agency_budget_defaults b ON b.agency_id = i.agency_id
+       WHERE NOT EXISTS (SELECT 1 FROM agency_store_invite_terms t WHERE t.invite_id = i.id)`),
   ])
   // ⚡ 2026-11-02 대표 *"매장 영입 링크 생성하는데에도 시간이 왜이리 걸려?"* — 아래 뒷정리(채우기 1 + 열 추가 5
   //   + 인덱스 1)는 **하나씩 차례로** 돌아 새 워커마다 DB 왕복이 7번 더 붙었다(영입 링크 시트는 읽기 → 만들기

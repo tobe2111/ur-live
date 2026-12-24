@@ -41,18 +41,13 @@ describe('① 직원은 읽고, 관리자만 만들고 끊는다', () => {
     expect(readCode('src/pages/agency-console/AgencyInviteSheet.tsx')).toContain('<AgencyInviteLinkCard canManage={canManage} />')
     expect(readCode('src/pages/agency-console/AgencyInviteSheet.tsx')).toMatch(/\{canManage && \(\s*<button type="button" onClick=\{\(\) => setByHand\(true\)\}/)
   })
-  it('카드의 새로 만들기·끊기는 canManage 안에만 있다', () => {
-    const i = CARD.indexOf('{canManage && (')
+  it('보낸 링크 목록과 끊기는 canManage 안에만 있다', () => {
+    const i = CARD.indexOf('{canManage && sent.length > 0 && (')
     expect(i).toBeGreaterThan(0)
-    const seg = CARD.slice(i, i + 900)
-    expect(seg).toContain('void renew()')
-    expect(seg).toContain('void revoke()')
+    expect(CARD.indexOf('void revoke(i)')).toBeGreaterThan(i)
   })
   it('직원 화면은 링크가 없어도 스스로 만들지 않는다(서버가 거절한다)', () => {
-    const i = CARD.indexOf('if (!canManage) { setInvite(null); return }')
-    const j = CARD.indexOf('if (!(await create())) setInvite(null)')
-    expect(i).toBeGreaterThan(0)
-    expect(j).toBeGreaterThan(i)
+    expect(CARD).toContain('if (!canManage || !loaded || has) return')
   })
 })
 
@@ -64,7 +59,7 @@ describe('② 카톡 카드 문구는 한 곳', () => {
   })
   it('카톡 보내기 버튼과 서버 메타가 같은 함수를 쓴다(서버는 조회한 에이전시 이름을 넣는다)', () => {
     // 2026-11-11 — 두 길 모두 에이전시 수수료 % 도 함께 넘긴다(agency-invite-fee-label 시험).
-    expect(CARD).toMatch(/agencyInviteCardCopy\(agencyName, sharePct, budgetPct\)/)
+    expect(CARD).toMatch(/agencyInviteCardCopy\(agencyName, i\.sharePct, i\.budgetPct\)/)
     expect(readCode('src/worker/utils/store-invite-ssr.ts')).toMatch(/agencyInviteCardCopy\(name, /)
   })
 })

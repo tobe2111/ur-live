@@ -92,8 +92,9 @@ describe('🧾 정산 — 조회 전용이고 금액을 지어내지 않는다',
 
   it('0행일 때 빈 목록이 아니라 무슨 일인지 말한다', () => {
     const code = stripComments(PAYOUT)
-    // ⚠️ '아직 없어요' 만 찾으면 "정산 계좌가 아직 없어요" 에도 걸려 빈 목록 문구를 지워도 초록이다.
-    expect(code).toContain('아직 없어요. 이용권이 사용되면')
+    // 2026-12-25: 빈 '정산 내역' 제목과 문장을 없앴다 — 언제 어떻게 들어오는지는 돈의 길 그림(`OwnerMoneyPath`)이 말한다.
+    expect(code).toMatch(/data\.payouts\.length > 0 && \(<>/)
+    expect(code).toMatch(/<\w*MoneyPath/)
     expect(code, '실패와 0건은 다르게 말해야 한다').toContain('불러오지 못했어요')
   })
 

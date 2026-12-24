@@ -34,35 +34,35 @@ export default function VoucherFields({
   const { id: productId } = useParams<{ id: string }>()
   const handleChange = onChange
   return (
-    <div className="space-y-3">
+    <div className="space-y-5">
       <div>
-        <label className="block text-sm font-medium text-gray-700 mb-1">{t('seller.products.storeName', { defaultValue: '매장명' })}</label>
-        <input name="restaurant_name" value={formData.restaurant_name} onChange={handleChange} className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm text-gray-900" />
+        <label className="block text-[13px] font-medium text-gray-700 mb-1">{t('seller.products.storeName', { defaultValue: '매장명' })}</label>
+        <input name="restaurant_name" value={formData.restaurant_name} onChange={handleChange} className="w-full px-3 py-2 border border-gray-300 rounded-lg text-[15px] text-gray-900" />
       </div>
       <div>
-        <p className="block text-sm font-medium text-gray-700 mb-1">{t('seller.products.storeAddress', { defaultValue: '매장 주소' })}</p>
-        <AddressField detail label={t('seller.products.storeAddress', { defaultValue: '매장 주소' })} value={formData.restaurant_address} className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm text-gray-900"
+        <p className="block text-[13px] font-medium text-gray-700 mb-1">{t('seller.products.storeAddress', { defaultValue: '매장 주소' })}</p>
+        <AddressField detail label={t('seller.products.storeAddress', { defaultValue: '매장 주소' })} value={formData.restaurant_address} className="w-full px-3 py-2 border border-gray-300 rounded-lg text-[15px] text-gray-900"
           onChange={(v) => handleChange({ target: { name: 'restaurant_address', value: v } } as React.ChangeEvent<HTMLInputElement>)} />
       </div>
       <div>
-        <label className="block text-sm font-medium text-gray-700 mb-1">{t('seller.products.storePhone', { defaultValue: '매장 전화번호' })}</label>
-        <input name="restaurant_phone" value={formData.restaurant_phone} onChange={handleChange} className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm text-gray-900" />
+        <label className="block text-[13px] font-medium text-gray-700 mb-1">{t('seller.products.storePhone', { defaultValue: '매장 전화번호' })}</label>
+        <input name="restaurant_phone" value={formData.restaurant_phone} onChange={handleChange} className="w-full px-3 py-2 border border-gray-300 rounded-lg text-[15px] text-gray-900" />
       </div>
       <div>
-        <label className="block text-sm font-medium text-gray-700 mb-1">{t('seller.products.voucherTerms')}</label>
-        <input name="voucher_terms" value={formData.voucher_terms} onChange={handleChange} className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm text-gray-900" />
+        <label className="block text-[13px] font-medium text-gray-700 mb-1">{t('seller.products.voucherTerms')}</label>
+        <input name="voucher_terms" value={formData.voucher_terms} onChange={handleChange} className="w-full px-3 py-2 border border-gray-300 rounded-lg text-[15px] text-gray-900" />
       </div>
       {/* 🚫📅 2026-11-29 사용 불가 날짜 — 이 칸은 넣고 빼는 즉시 저장된다(상품 저장 버튼과 별개). */}
       <UnusableDatesField productId={Number(productId) || null} />
       {/* 🧹 2026-12-23: '공구 목표 인원' 칸 제거 — 이용권은 모여서 사는 것이 아니다. 저장된 값은 그대로 보낸다. */}
       <div>
-        <label className="block text-sm font-medium text-gray-700 mb-1">{t('seller.products.expiryDate')}</label>
-        <DateInput type="date" name="voucher_expiry" value={formData.voucher_expiry} onChange={handleChange} className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm text-gray-900" />
+        <label className="block text-[13px] font-medium text-gray-700 mb-1">{t('seller.products.expiryDate')}</label>
+        <DateInput type="date" name="voucher_expiry" value={formData.voucher_expiry} onChange={handleChange} className="w-full px-3 py-2 border border-gray-300 rounded-lg text-[15px] text-gray-900" />
       </div>
       {/* 🎯 2026-07-01 (대표 "결제 최대 한도 갯수 1인 당"): 1인당 구매 수량 제한 (0=무제한). */}
       <div>
-        <label className="block text-sm font-medium text-gray-700 mb-1">1인당 최대 구매 수량</label>
-        <input type="number" name="max_per_person" value={formData.max_per_person} onChange={handleChange} min={0} max={99} placeholder="0 = 무제한" className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm text-gray-900" />
+        <label className="block text-[13px] font-medium text-gray-700 mb-1">1인당 최대 구매 수량</label>
+        <input type="number" name="max_per_person" value={formData.max_per_person} onChange={handleChange} min={0} max={99} placeholder="0 = 무제한" className="w-full px-3 py-2 border border-gray-300 rounded-lg text-[15px] text-gray-900" />
         {/* 문구는 서버가 실제로 하는 판정과 같아야 한다 — 서버는 이번 주문 수량이 아니라
             **이미 보유한 이용권(미사용+사용)까지 합쳐** 한도를 넘는지 본다
             (`group-buy.routes.ts /join`). "한 번에 N개"로 읽히면 셀러가 오해한다. */}
@@ -72,8 +72,8 @@ export default function VoucherFields({
       </div>
       {/* 🗓️ 2026-09-04 (대표 "마감 개념은 없어"): '판매 마감' 입력 제거. */}
       <div>
-        <label className="block text-sm font-medium text-gray-700 mb-1">{t('seller.products.storeVerifyPin')}</label>
-        <input name="store_verify_pin" value={formData.store_verify_pin} onChange={handleChange} className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm text-gray-900" />
+        <label className="block text-[13px] font-medium text-gray-700 mb-1">{t('seller.products.storeVerifyPin')}</label>
+        <input name="store_verify_pin" value={formData.store_verify_pin} onChange={handleChange} className="w-full px-3 py-2 border border-gray-300 rounded-lg text-[15px] text-gray-900" />
       </div>
     </div>
   )

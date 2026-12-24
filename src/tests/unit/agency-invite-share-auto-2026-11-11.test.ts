@@ -130,7 +130,7 @@ describe('④ 대기 요청이 링크로 수락되면 그때 저장된다', () =
 describe('⑤ 배선', () => {
   it('몫을 정하는 엔드포인트는 관리자만', () => {
     expect(readCode('src/features/agency-console/api/agency-stores.routes.ts'))
-      .toMatch(/post\('\/store-invite\/share', cors\(\), requireAgencyStaff\(\{ adminOnly: true \}\)/)
+      .toMatch(/post\('\/store-invite', cors\(\), requireAgencyStaff\(\{ adminOnly: true \}\)/)
   })
   it('사장님 두 화면(초대 · 등록)이 본 % 를 같이 보낸다', () => {
     expect(readCode('src/pages/StoreAgencyInvitePage.tsx')).toMatch(/seller_ids: picked, share_pct: sharePct, budget_pct: budgetPct/)
@@ -171,7 +171,7 @@ describe('⑥ 💰 총 마케팅 비용 상한(2026-11-11 대표 확정)', () =>
   })
   it('카드 한 줄 문구가 수수료와 상한을 함께 말한다', async () => {
     const { agencyCostLine } = await import('@/shared/agency-store-invite')
-    expect(agencyCostLine(3, 15)).toBe('에이전시 수수료 판매액의 3% · 인플루언서 소개비까지 합쳐 최대 15%. ') // 2026-12-13 문구 — 합계임을 말한다
+    expect(agencyCostLine(3, 15)).toBe('에이전시 수수료 판매액의 3% · 인플루언서 소개비 최대 12%. ') // 2026-12-25 에이전시가 고른 숫자 그대로
     expect(agencyCostLine(3, 0)).toBe('에이전시 수수료 판매액의 3%. ')
     expect(agencyCostLine(0, 0)).toBe('')
   })

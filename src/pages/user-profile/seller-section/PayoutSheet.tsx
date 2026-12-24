@@ -129,7 +129,7 @@ export function PayoutBody({ data, hasBank }: { data: PayoutData; hasBank: boole
         </p>
       )}
 
-      <dl className="mt-5 pt-4 border-t border-rule space-y-3">
+      {(held > 0 || sent > 0 || (scheduled > 0 && nextRun > 0)) && <dl className="mt-5 pt-4 border-t border-rule space-y-3">
         {held > 0 && (
           <div className="flex items-baseline justify-between gap-3">
             <dt className="text-[13px] text-gray-500 dark:text-gray-400">
@@ -148,11 +148,13 @@ export function PayoutBody({ data, hasBank }: { data: PayoutData; hasBank: boole
             <dd className="text-[15px] font-bold tabular-nums text-gray-900 dark:text-white">{formatNumber(nextRun)}원</dd>
           </div>
         )}
-        <div className="flex items-baseline justify-between gap-3">
-          <dt className="text-[13px] text-gray-500 dark:text-gray-400">지금까지 받은 돈</dt>
-          <dd className={`text-[15px] font-bold tabular-nums ${sent > 0 ? 'text-gray-900 dark:text-white' : 'text-gray-400 dark:text-gray-500'}`}>{formatNumber(sent)}원</dd>
-        </div>
-      </dl>
+        {sent > 0 && (
+          <div className="flex items-baseline justify-between gap-3">
+            <dt className="text-[13px] text-gray-500 dark:text-gray-400">지금까지 받은 돈</dt>
+            <dd className="text-[15px] font-bold tabular-nums text-gray-900 dark:text-white">{formatNumber(sent)}원</dd>
+          </div>
+        )}
+      </dl>}
 
       <details className="group mt-5 border-t border-rule pt-1">
         <summary className="flex h-11 cursor-pointer list-none items-center justify-between text-[13px] font-medium text-gray-900 dark:text-white [&::-webkit-details-marker]:hidden">
@@ -165,18 +167,9 @@ export function PayoutBody({ data, hasBank }: { data: PayoutData; hasBank: boole
         </p>
       </details>
 
-      {hasBank === false && (
-        <p className="mt-5 pt-4 border-t border-rule text-[13px] leading-[1.6] text-gray-900 dark:text-white">
-          정산 계좌가 아직 없어요. 계좌를 넣어 두면 다음 정산부터 그리로 보내요.
-        </p>
-      )}
-
-      <p className="mt-5 pt-4 border-t border-rule text-[13px] font-medium text-gray-900 dark:text-white">정산 내역</p>
-      {data.payouts.length === 0 ? (
-        <p className="mt-2 text-[13px] leading-[1.6] text-gray-500 dark:text-gray-400">
-          아직 없어요. 이용권이 사용되면 그 금액이 매주 모여 여기에 쌓여요.
-        </p>
-      ) : (
+      {/* 받은 돈이 아직 없으면 제목도 세우지 않는다 — 언제 어떻게 들어오는지는 위의 길 그림이 말한다. 계좌가 없으면 아래 버튼이 말한다. */}
+      {data.payouts.length > 0 && (<>
+        <p className="mt-5 pt-4 border-t border-rule text-[13px] font-medium text-gray-900 dark:text-white">정산 내역</p>
         <ul className="mt-2 divide-y divide-rule">
           {data.payouts.map((p) => (
             <li key={p.id} className="flex items-start justify-between gap-3 py-3">
@@ -193,7 +186,7 @@ export function PayoutBody({ data, hasBank }: { data: PayoutData; hasBank: boole
             </li>
           ))}
         </ul>
-      )}
+      </>)}
 
       {/* 한 건씩 보는 기록은 여기서만 연다 — '정산' 과 '돈 들어온 기록' 이 따로 서 있어 어디를 볼지 헷갈렸다. */}
       <Link to="/seller/ledger" className="mt-5 flex min-h-[48px] items-center justify-between border-y border-rule text-[15px] font-medium text-gray-900 dark:text-white">

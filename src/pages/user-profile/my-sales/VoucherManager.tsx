@@ -6,10 +6,11 @@ import { cfImage, cfImageOnError } from '@/utils/cf-image'
 import { formatNumber, formatPrice, safeNum } from '@/utils/format'
 import { GB_ENGINE_ENABLED } from '@/shared/feature-flags'
 import { isAgencySeatToken } from '@/shared/agency-seat-token'
-import { useSellerStats, useSellerVouchers, useSellerDeletedVouchers, useSellerWithdrawable, monthRevenue, type HomeVoucher } from '@/pages/seller-page/useSellerHome'
+import { useSellerVouchers, useSellerDeletedVouchers, type HomeVoucher } from '@/pages/seller-page/useSellerHome'
 import Fold from '@/pages/owner-kit/Fold'
 import NextStep from '@/pages/owner-kit/NextStep'
-import { BigNumberCard, Card, PlateLoading, PlateRow, SaleSwitch } from './ui'
+import { Card, PlateLoading, PlateRow, SaleSwitch } from './ui'
+import { rowLeave } from '@/lib/row-leave'
 import { copyStoreLink, deleteVoucher, resendStoreLink, setVoucherSale } from './voucher-actions'
 
 const BranchCopySheet = lazy(() => import('@/pages/seller-group-buy/BranchCopySheet'))
@@ -23,7 +24,7 @@ const GroupBuyOpenPanel = lazy(() => import('@/pages/seller-group-buy/GroupBuyOp
  *   고치기를 마치고 돌아오거나 에이전시가 열면 다른 모양이 떠서 다른 곳에 온 것 같았고, 예약 시간·전화 예약·지점 사용은 한쪽에만 있었다.
  *   ⇒ 목록·자세히·동작을 여기 한 벌로 두고 두 껍데기(`MyVouchersSheet` · `SellerGroupBuyPage`)가 이것을 그린다.
  *   모양은 2026-11-03 대표 확정 시안 M1·M2(`docs/design/my-seller-sheets-2026-11-03.md`).
- * 🤝 에이전시 좌석은 매장 전체 숫자를 못 본다(서버가 막는다) — 막힌 값을 0 으로 그리지 않고 판매 건수만 말한다.
+ * 🧹 2026-12-25 — 맨 위 큰 숫자와 세 칸을 뺐다. 이번 달 판매는 '매출', 사용 대기는 '주문', 정산 예정은 '정산' 이 같은 값을 말한다. 여기는 이용권을 고르는 화면이다.
  */
 type Seg = 'on' | 'off' | 'ended' | 'deleted'
 interface VoucherStat { product_id: number; total: number; used: number; unused: number; expired: number }
@@ -41,8 +42,6 @@ export default function VoucherManager({ pickedId, onPick, onOpen, onNew }: {
   const headers = { Authorization: `Bearer ${localStorage.getItem('seller_token')}` }
   const vouchersQ = useSellerVouchers()
   const deletedQ = useSellerDeletedVouchers()
-  const statsQ = useSellerStats()
-  const balanceQ = useSellerWithdrawable()
   const products = vouchersQ.data ?? []
   const ids = products.map((p) => p.id).join(',')
   const statQ = useApiQuery<Record<number, VoucherStat>>(['seller', 'gb-voucher-stats', ids], '/api/group-buy/seller-voucher-stats', {
@@ -55,6 +54,7 @@ export default function VoucherManager({ pickedId, onPick, onOpen, onNew }: {
   })
   const [seg, setSeg] = useState<Seg>('on')
   const [busy, setBusy] = useState(false)
+  const list = useRef<HTMLDivElement | null>(null)
   const [copying, setCopying] = useState<HomeVoucher | null>(null)
 
   const deleted = deletedQ.data ?? []
@@ -67,21 +67,23 @@ export default function VoucherManager({ pickedId, onPick, onOpen, onNew }: {
       ended, deleted,
     }
   }, [products, deleted])
-  const refresh = () => { void vouchersQ.refetch(); void deletedQ.refetch(); void statQ.refetch() }
+  const refresh = async () => { void deletedQ.refetch(); void statQ.refetch(); await vouchersQ.refetch() }
   // 🔄 이용권을 고치거나 새로 올리고 돌아오면 1분 묵은 목록이 옛 값을 보였다(2026-12-24). 들어올 때마다 뒤에서 한 번 다시 읽는다.
   const stale = useRef(vouchersQ.data !== undefined)
   useEffect(() => { if (stale.current) void vouchersQ.refetch() }, []) // eslint-disable-line react-hooks/exhaustive-deps
   const picked = pickedId == null ? null : [...products, ...deleted].find((p) => p.id === pickedId) ?? null
 
-  const totalSold = products.reduce((s, p) => s + safeNum(p.sold), 0)
-  const unused = statQ.data ? Object.values(statQ.data).reduce((s, x) => s + safeNum(x.unused), 0) : null
-  const month = statsQ.data ? monthRevenue(statsQ.data.daily ?? []) : null
   const log = logQ.data
 
   async function sale(v: HomeVoucher, next: boolean, msg: string) {
     if (busy) return
     setBusy(true)
-    if (await setVoucherSale(v, next, msg)) refresh()
+    if (await setVoucherSale(v, next, msg)) {
+      // 🎬 끈 이용권은 '중지' 로 옮겨 간다 — 줄이 접히고 옮겨 간 탭의 숫자가 바뀐다. 말없이 사라지면 지워진 줄 안다.
+      const back = await rowLeave(list.current?.querySelector(`[data-voucher="${v.id}"]`))
+      await refresh()
+      back()
+    }
     setBusy(false)
   }
 
@@ -94,24 +96,11 @@ export default function VoucherManager({ pickedId, onPick, onOpen, onNew }: {
           onRestore={() => sale(picked, true, '이용권을 다시 판매합니다')}
           onOpen={onOpen}
           onCopyBranches={() => setCopying(picked)}
-          onDelete={async () => { if (await deleteVoucher(picked)) { onPick(null); refresh() } }}
+          onDelete={async () => { if (await deleteVoucher(picked)) { onPick(null); void refresh() } }}
         />
       ) : (
         <>
-          {agencySeat ? (
-            <BigNumberCard caption="우리가 맡은 이용권" value={`판매 ${formatNumber(totalSold)}건`} testId="my-vouchers-summary" />
-          ) : (
-            <BigNumberCard
-              caption="이번 달 판매" testId="my-vouchers-summary"
-              value={month == null ? '—' : formatPrice(month)}
-              cells={[
-                { label: '총 판매', value: `${formatNumber(totalSold)}건` },
-                { label: '사용 대기', value: unused == null ? '—' : `${formatNumber(unused)}건`, hot: (unused ?? 0) > 0 },
-                { label: '정산 예정', value: balanceQ.data == null ? '—' : formatPrice(balanceQ.data) },
-              ]}
-            />
-          )}
-          <div className="mx-3 mt-3">
+          {products.length + deleted.length > 0 && <div className="mx-3 mt-3">
             <SegmentedTabs<Seg>
               value={seg} onChange={setSeg} ariaLabel="이용권 상태"
               items={[
@@ -121,7 +110,7 @@ export default function VoucherManager({ pickedId, onPick, onOpen, onNew }: {
                 ...(buckets.deleted.length > 0 ? [{ id: 'deleted' as Seg, label: '삭제', count: buckets.deleted.length }] : []),
               ]}
             />
-          </div>
+          </div>}
           {log && log.total > 5 && log.pin_errors > log.success_count && (
             <p className="mx-3 mt-3 rounded-xl bg-tone-warn-bg px-5 py-3 text-[13px] font-medium text-tone-warn">
               최근 7일, 확인코드가 {formatNumber(log.pin_errors)}번 틀렸어요. 가게에 적어 둔 코드를 확인해 주세요.
@@ -133,9 +122,9 @@ export default function VoucherManager({ pickedId, onPick, onOpen, onNew }: {
             <NextStep title={seg === 'on' ? '지금 파는 이용권이 없어요' : '여기에는 이용권이 없어요'}
               action={seg === 'on' && buckets.off.length > 0 ? { label: `중지한 이용권 ${buckets.off.length}개 보기`, onClick: () => setSeg('off') } : undefined} />
           ) : (
-            <Card className="px-5 py-1" testId="my-vouchers-list">
+            <Card className="px-5 py-1" testId="my-vouchers-list"><div ref={list}>
               {buckets[seg].map((v) => (
-                <div key={v.id} className="flex items-center gap-3 py-3 border-b border-rule last:border-b-0">
+                <div key={v.id} data-voucher={v.id} className="flex items-center gap-3 py-3 border-b border-rule last:border-b-0">
                   <button type="button" onClick={() => onPick(v.id)} className="flex-1 min-w-0 flex items-center gap-3 text-left active:opacity-70">
                     <Thumb v={v} />
                     <span className="flex-1 min-w-0">
@@ -155,7 +144,7 @@ export default function VoucherManager({ pickedId, onPick, onOpen, onNew }: {
                   )}
                 </div>
               ))}
-            </Card>
+            </div></Card>
           )}
         </>
       )}

@@ -358,9 +358,7 @@ describe('숙박 전체 흐름 — 사장님 · 유저 · 에이전시 (로컬 �
     const nowS = Math.floor(Date.now() / 1000)
     const ownerCookie = `ur_session=${await sign({ sub: String(OWNER_USER), name: '시험사장', email: 'owner@example.test', type: 'user', isDbId: true, iat: nowS, exp: nowS + 3600 }, SECRET)}`
 
-    const share = await call('POST', '/api/agency-console/store-invite/share', aTok, { pct: 5, budget_pct: 10 })
-    R.check('에이전시: 수수료 5% · 마케팅 상한 10% 저장(어제 고친 화면)', share.status === 200, fail(share))
-    const mk = await call('POST', '/api/agency-console/store-invite', aTok)
+    const mk = await call('POST', '/api/agency-console/store-invite', aTok, { pct: 5, budget_pct: 10 })
     const inv = await call('GET', '/api/agency-console/store-invite', aTok)
     const url = String((mk.json.invite as { url?: string } | undefined)?.url || (inv.json.invite as { url?: string } | undefined)?.url || '')
     const invToken = url.split('/').pop() || ''

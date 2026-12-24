@@ -138,7 +138,7 @@ describe('③ 복구 — 새 서버 경로를 만들지 않는다', () => {
     //   문자열은 남아 초록이었다(주입 검증이 잡았다). ⇒ **onClick 이 곧바로 그 호출인지** 모양을 본다.
     expect(PAGE, '복구 줄과 실제 호출 사이에 무엇이 끼면 눌러도 아무 일이 안 일어난다').toContain('<PlateRow label="다시 판매하기" onClick={onRestore} />')
     expect(PAGE).toMatch(/onRestore=\{\(\) => sale\(picked, true, /)
-    expect(PAGE).toMatch(/if \(await setVoucherSale\(v, next, msg\)\) refresh\(\)/)
+    expect(PAGE).toMatch(/if \(await setVoucherSale\(v, next, msg\)\) \{[\s\S]{0,320}await refresh\(\)/)
   })
 
   it('🔒 서버 PUT 이 그 전이를 받아 준다 (소유권 조회가 삭제분을 배제하지 않는다)', () => {
