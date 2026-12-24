@@ -8,8 +8,8 @@
 export const SEARCH_CLS = {
   /** `SearchPage` 뿌리 — 100dvh(룰 #8 · 인앱 하단 네비 실종 방지). */
   root: 'bg-white dark:bg-[#11141C] pb-safe-nav md:pb-20 min-h-[100dvh]',
-  /** `SearchHeader` — 폰은 상단 고정, md+ 는 흐름(전역 네비와 겹치지 않게 · 2026-09-15). */
-  header: 'sticky top-0 md:static z-50 bg-white dark:bg-[#11141C]',
+  /** `SearchHeader` — 폰만. md+ 는 전역 네비의 검색창 하나만 쓴다(2026-12-24 — 검색창이 위아래로 둘이었다). */
+  header: 'sticky top-0 md:hidden z-50 bg-white dark:bg-[#11141C]',
   headerRow: 'flex items-center gap-2 px-3 py-2',
   iconBtn: 'shrink-0 p-1',
   backIcon: 'w-6 h-6 text-gray-900 dark:text-white',
@@ -34,10 +34,10 @@ export const SEARCH_CLS = {
 } as const
 
 export const SEARCH_COPY = {
-  placeholder: '상품명, 브랜드, 셀러 검색',
+  placeholder: '가게, 동네, 이용권 검색',
   closeTyping: '검색 닫기',
   heroTitle: '검색어를 입력해주세요',
-  heroSub: '상품명 또는 판매자명으로 검색할 수 있습니다',
+  heroSub: '가게 이름, 메뉴, 동네로 찾을 수 있어요',
 } as const
 
 /** 🎬 돋보기 ↔ 닫기 화살표(같은 그림이 이어서 바뀐다) — 서버와 앱이 같은 path 를 그린다. */
@@ -77,6 +77,11 @@ export type SearchScope = 'voucher' | 'exchange'
 /** `?scope=exchange` 만 교환권, 그 외 전부 이용권 — `SearchPage` 의 판정과 같다. */
 export function searchScopeOf(search: string): SearchScope {
   try { return new URLSearchParams(search).get('scope') === 'exchange' ? 'exchange' : 'voucher' } catch { return 'voucher' }
+}
+
+/** 검색 화면 주소 — 교환권 범위를 잃지 않게 한 곳에서 만든다. */
+export function searchHref(q: string, scope = ''): string {
+  return `/search?q=${encodeURIComponent(q)}${scope === 'exchange' ? '&scope=exchange' : ''}`
 }
 
 /** 훅(`useSearchInfinite`)의 첫 장 요청 경로. 검색어가 2자 미만이면 ''(시드 없음 — 훅도 `enabled: false`). */
@@ -127,6 +132,8 @@ export const SR_CLS = {
   sortChevron: 'w-4 h-4 shrink-0 opacity-60',
   list: 'flex flex-col divide-y divide-rule',
   listMotion: 'ur-sr-list',
+  /** 교환권 결과(`SearchResultList`) — 교환권 화면 격자와 같은 열 수. */
+  exchangeGrid: 'grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-x-3 gap-y-5',
 } as const
 export const SR_COPY = { prefix: '총', suffix: '개', sortRelevance: '관련도순' } as const
 /** 서버가 그리는 줄 수 — 폰 한 화면(약 5줄) + 여유. 나머지는 앱이 마운트 때 잇는다(아래로만 자란다). */

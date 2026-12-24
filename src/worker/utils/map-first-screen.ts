@@ -71,7 +71,7 @@ export const MAP_FS_CLASS = {
 } as const
 const C = MAP_FS_CLASS
 /** ko 사전 값 그대로(`public/locales/ko/translation.json`) — 시험이 대조한다. */
-export const MAP_FS_TEXT = { mapLoading: '지도를 불러오는 중...', searchPlaceholder: '맛집 이름·지역 검색', searchAria: '검색', nearMe: '내 주변', count: '곳', sortDefault: '할인율순', filterAria: '지역·카테고리 필터 열기', sortAria: '정렬' } as const
+export const MAP_FS_TEXT = { mapLoading: '지도를 불러오는 중...', searchPlaceholder: '가게 이름·지역 검색', searchAria: '검색', nearMe: '내 주변', count: '곳', sortDefault: '할인율순', filterAria: '지역·카테고리 필터 열기', sortAria: '정렬' } as const
 export const MAP_FS_CHIP_LABELS: Record<string, string> = { all: '전체', meal_voucher: '식사', beauty_voucher: '미용', stay_voucher: '숙소', home_voucher: '생활', etc_voucher: '기타' }
 
 const blank = (cls: string) => `<span class="${cls}" aria-hidden="true"></span>`

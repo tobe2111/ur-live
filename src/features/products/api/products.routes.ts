@@ -250,6 +250,15 @@ productsRoutes.get('/', cors(), async (c) => {
     // 🛡️ 2026-05-19: 검색 결과 0 건 + 검색어 있음 → 오타 보정 제안.
     //   popular_searches 와 Levenshtein distance ≤ 2 인 후보 찾아 응답에 동봉.
     //   "혹시 'X' 를 찾으세요?" UX. 일반 list 조회 시는 호출 안 됨.
+    let relax: import('./search-relax').RelaxResult = {}
+    if (safeSearch && resultsCount === 0 && searchScope === 'voucher' && pagination.page === 1) {
+      try { // 🔎 2026-12-24 0건이면 동네를 뺀 결과와 교환권 유무를 같이 준다(search-relax.ts)
+        const { relaxSearch } = await import('./search-relax')
+        const { ProductRepository } = await import('../repositories/ProductRepository')
+        const repo = new ProductRepository(publicReadDb(DB))
+        relax = await relaxSearch(safeSearch, (q, s, n) => repo.searchByText(q, s === 'exchange' ? { dealOnly: true } : { voucherOnly: true }, 0, n))
+      } catch { /* 못 구하면 종전 0건 화면 */ }
+    }
     let suggested_query: string | null = null
     if (safeSearch && resultsCount === 0) {
       try {
@@ -277,7 +286,7 @@ productsRoutes.get('/', cors(), async (c) => {
       success: true,
       data: result.data,
       pagination: result.pagination,
-      ...(result.searchMode ? { search_mode: result.searchMode } : {}), ...(suggested_query ? { suggested_query } : {}), // 🔦 search_mode 2026-11-02
+      ...(result.searchMode ? { search_mode: result.searchMode } : {}), ...(suggested_query ? { suggested_query } : {}), ...relax, // 🔦 search_mode 2026-11-02
     });
     
   } catch (error) {

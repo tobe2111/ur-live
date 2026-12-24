@@ -14,7 +14,7 @@ import { render, screen, fireEvent, act } from '@testing-library/react'
 import { BrowserRouter } from 'react-router-dom'
 import SearchHeader from '@/components/search/SearchHeader'
 
-const PLACEHOLDER = '상품명, 브랜드, 셀러 검색'
+const PLACEHOLDER = '가게, 동네, 이용권 검색'
 
 describe('SearchHeader', () => {
   const mockOnSearch = vi.fn()

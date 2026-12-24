@@ -176,7 +176,7 @@ export default function BlogDetailPage() {
               aria-label="공유" className={BLOG_DETAIL.iconBtn}>
               <Share2 className="w-4 h-4" />
             </button>
-            <Link to="/" className={BLOG_DETAIL.homeLink}>
+            <Link to="/" aria-label="유어딜 홈" className={BLOG_DETAIL.homeLink}>
               <HomeIcon className="w-4 h-4" />유어딜 홈
             </Link>
             <Link to={blogCta(tags).href} className={BLOG_DETAIL.cta}>{blogCta(tags).label}</Link>

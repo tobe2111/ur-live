@@ -1,6 +1,4 @@
 import { useEffect, useRef, useState } from 'react'
-import { detailHref } from '@/shared/product-flow'
-import { usePrefetchMapDetail } from './restaurant-map/prefetch-detail'
 import { useSearchParams, useNavigate } from 'react-router-dom'
 import { useTranslation } from '@/lib/i18n-lite'
 import SEO from '@/components/SEO'
@@ -11,10 +9,10 @@ import { isVoucherCategory } from '@/shared/constants/voucher-categories'
 import SearchHeader from '@/components/search/SearchHeader'
 import SearchStates, { addRecentSearch } from '@/components/search/SearchStates'
 import SearchSuggestPanel from '@/components/search/SearchSuggestPanel'
-import RestaurantRow from '@/pages/restaurant-map/RestaurantRow'
+import SearchResultList from '@/components/search/SearchResultList'
 import SortFilterBar from '@/components/search/SortFilterBar'
 import { priceDisplay } from '@/shared/price-display'
-import { SEARCH_CLS, SR_CLS, SR_LIST_MOTION_CSS, SR_LIST_MOTION_REDUCE_CSS, SR_PRICE_RANGE, SR_SERVER_ROWS_ATTR } from '@/shared/search-page' // 🔎 2026-11-10 서버 첫 화면(worker/utils/search-first-screen.ts)과 같은 클래스
+import { SEARCH_CLS, searchHref, SR_LIST_MOTION_CSS, SR_LIST_MOTION_REDUCE_CSS, SR_PRICE_RANGE, SR_SERVER_ROWS_ATTR } from '@/shared/search-page' // 🔎 2026-11-10 서버 첫 화면(worker/utils/search-first-screen.ts)과 같은 클래스
 const injectMotionCss = (id: string, css: string) => { if (typeof document !== 'undefined' && !document.getElementById(id)) document.head.appendChild(Object.assign(document.createElement('style'), { id, textContent: css })) } // 움직임 CSS 를 이 부품이 불러올 때 한 번 꽂는다 — 공유 모듈로 빼면 묶음기가 화면마다 청크를 하나 더 만든다(2026-11-02 실측)
 // 🎬 2026-11-03 14차 ⑥ — 검색어·정렬이 바뀌어 결과가 새로 그려지면 첫 여덟 줄이 차례로 떠오른다(더보기로 붙는 줄은 그대로).
 injectMotionCss('ur-m-search', `${SR_LIST_MOTION_CSS}${SR_LIST_MOTION_REDUCE_CSS}@keyframes ur-sr-end { from { opacity: 0; transform: translateY(8px); } }@keyframes ur-sr-ck { to { stroke-dashoffset: 0; } }.ur-sr-end { opacity: 0; }.ur-sr-end.on { opacity: 1; animation: ur-sr-end .35s cubic-bezier(.2,.9,.3,1); }.ur-sr-end.on path { stroke-dasharray: 20; stroke-dashoffset: 20; animation: ur-sr-ck .3s .15s ease-out forwards; }@media (prefers-reduced-motion: reduce){.ur-sr-end.on,.ur-sr-end.on path{animation:none!important;stroke-dashoffset:0}}`)
@@ -61,7 +59,6 @@ interface SearchSuggestion {
 export default function SearchPage() {
   const [searchParams] = useSearchParams()
   const navigate = useNavigate()
-  const prefetchDetail = usePrefetchMapDetail() // 🧭 2026-10-15: 손가락이 닿은 순간 상세를 데운다(지도와 같은 훅)
   const { t } = useTranslation()
   const query = searchParams.get('q') || ''
   /** 🎟️ 검색 범위 — 'exchange'(교환권 전용, `/vouchers` 에서 진입) / 그 외 = 이용권만(기본). */
@@ -131,7 +128,7 @@ export default function SearchPage() {
   const handleSearch = (searchQuery: string) => {
     // 🛡️ 2026-05-19: 최근 검색어 저장 (사용자 요청).
     addRecentSearch(searchQuery)
-    navigate(`/search?q=${encodeURIComponent(searchQuery)}`)
+    navigate(searchHref(searchQuery, scope)) // 🎟️ 교환권만 찾던 중이면 계속 교환권만(종전엔 풀려서 '스타벅스' 가 0건이었다)
   }
 
   const loadSuggestions = async (value: string) => {
@@ -246,6 +243,9 @@ export default function SearchPage() {
           query={query}
           hasResults={hasResults}
           suggestedQuery={infiniteData?.pages?.[0]?.suggested_query ?? null}
+          scope={scope}
+          hasExchange={infiniteData?.pages?.[0]?.has_exchange}
+          relaxed={infiniteData?.pages?.[0]?.relaxed}
         />
 
         {/* Results Grid */}
@@ -260,36 +260,7 @@ export default function SearchPage() {
               onSortChange={setSortBy}
             />
 
-            {/* 🎫 2026-09-03 (대표 — "이용권 UI 가 원래 쓰는 것대로 안 나오네. 5줄짜리 말이야"):
-                결과는 **이용권만**인데(위 필터) 그리는 옷이 쇼핑용 2열 카드였다 — 장바구니 ➕ 와
-                무료배송 칩이 붙는, 배송 상품의 UI. 홈(지도 목록)이 쓰는 **같은 행 컴포넌트**로 통일한다.
-                검색엔 위치가 없으므로 `userLoc=null`(거리 미표시), 선택 개념도 없어 `isSelected=false`. */}
-            <div key={`${query}|${sortBy}`} className={`${SR_CLS.list}${skipListMotion ? '' : ` ${SR_CLS.listMotion}`}`}>
-              {products.map((product) => (
-                <RestaurantRow
-                  key={product.id}
-                  r={{
-                    id: product.id,
-                    name: product.name,
-                    restaurant_name: product.restaurant_name || '',
-                    restaurant_address: product.restaurant_address || '',
-                    restaurant_phone: product.restaurant_phone || '',
-                    restaurant_lat: product.restaurant_lat ?? 0,
-                    restaurant_lng: product.restaurant_lng ?? 0,
-                    price: product.price,
-                    original_price: product.original_price,
-                    image_url: product.image_url,
-                    discount_rate: product.discount_rate ?? null,
-                    rating: product.avg_rating ?? 0,
-                    category: product.category,
-                  }}
-                  isSelected={false}
-                  userLoc={null}
-                  onSelect={(r) => navigate(detailHref(r))}
-                  onIntent={prefetchDetail}
-                />
-              ))}
-            </div>
+            <SearchResultList key={`${query}|${sortBy}`} products={products} exchange={scope === 'exchange'} motion={!skipListMotion} />
 
             {/* 🛡️ 2026-05-19: 무한 스크롤 sentinel + 로딩/더보기 UI */}
             {hasNextPage && (

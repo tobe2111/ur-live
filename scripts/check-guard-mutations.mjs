@@ -9914,7 +9914,7 @@ canvas {
   },
   {
     name: '🎫 검색 결과가 다시 쇼핑 카드로 (이용권에 장바구니·무료배송 UI)',
-    file: 'src/pages/SearchPage.tsx',
+    file: 'src/components/search/SearchResultList.tsx',
     find: "import RestaurantRow from '@/pages/restaurant-map/RestaurantRow'",
     replace: "import ProductCard from '@/components/search/ProductCard'",
     test: 'src/tests/unit/search-engine-rebuild.test.ts',

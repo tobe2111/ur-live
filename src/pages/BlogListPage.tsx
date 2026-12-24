@@ -115,7 +115,7 @@ export default function BlogListPage() {
         <div className={BLOG_LIST.barInner}>
           <Link to="/blog" className={BLOG_LIST.logo}>유어딜 블로그</Link>
           <div className={BLOG_LIST.actions}>
-            <Link to="/" className={BLOG_LIST.home}>
+            <Link to="/" aria-label="유어딜 홈" className={BLOG_LIST.home}>
               <HomeIcon className="w-4 h-4" /><span className={BLOG_LIST.homeText}>유어딜 홈</span>
             </Link>
             <Link to={blogCta().href} className={BLOG_LIST.cta}>

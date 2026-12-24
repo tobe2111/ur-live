@@ -6,5 +6,5 @@ export default [
   { name: '검색썸네일 — preload 가 다른 폭을 쓴다', file: B, find: '.map((src) => cfImage(src, ROW_THUMB_OPTS))', replace: '.map((src) => cfImage(src, { width: 240 }))', test: T, why: '브라우저가 미리 받은 것을 버리고 줄의 주소로 다시 받는다(무게만 는다).' },
   { name: '검색썸네일 — 범위 필터 없이 앞 4줄을 당긴다', file: B, find: 'return parsed.data.filter((p) => searchRowVisible(p, scope)).slice(0, n)', replace: 'return parsed.data.slice(0, n)', test: T, why: '화면이 안 그리는 줄(교환권·비이용권)의 사진을 받는다.' },
   { name: '검색썸네일 — 교환권 범위 판정이 뒤집힌다', file: B, find: "if (scope === 'exchange') return Number(p.deal_only) === 1", replace: "if (scope === 'exchange') return Number(p.deal_only) !== 1", test: T, why: '교환권 검색에서 이용권 사진을 당긴다.' },
-  { name: '검색썸네일 — 워커가 안 싣는다', file: 'src/worker/index.ts', find: "if (ssrTarget?.slot === 'SEARCH' && ssrPayload) for (const th of searchThumbPreloadHrefs(ssrPayload, searchScopeOf(url.search))) appendLcpLink(c.res.headers, th, 'auto');", replace: '', test: T, why: '첫 줄 사진이 다시 마운트 뒤에 출발한다(LCP 2.6s 재발).' },
+  { name: '검색썸네일 — 워커가 안 싣는다', file: 'src/worker/index.ts', find: "if (ssrTarget?.slot === 'SEARCH' && ssrPayload && shouldRenderMobileFirstScreen(c.req.header('user-agent'))) for (const th of searchThumbPreloadHrefs(ssrPayload, searchScopeOf(url.search))) appendLcpLink(c.res.headers, th, 'auto');", replace: '', test: T, why: '첫 줄 사진이 다시 마운트 뒤에 출발한다(LCP 2.6s 재발).' },
 ]

@@ -5,7 +5,8 @@ import { X } from 'lucide-react'
 import BrandLoader from '@/components/brand/BrandLoader'
 import { usePopularSearches } from '@/hooks/queries/usePopularSearches'
 import Udal from '@/components/mascot/Udal'
-import { SEARCH_CLS, SEARCH_COPY, SEARCH_HERO_MASCOT, RECENT_SEARCHES_KEY } from '@/shared/search-page' // 🔎 2026-11-10 서버 첫 화면과 같은 클래스·문구·저장 키
+import SearchResultList, { type SearchProduct } from './SearchResultList'
+import { SEARCH_CLS, SEARCH_COPY, searchHref, SEARCH_HERO_MASCOT, RECENT_SEARCHES_KEY } from '@/shared/search-page' // 🔎 2026-11-10 서버 첫 화면과 같은 클래스·문구·저장 키
 const injectMotionCss = (id: string, css: string) => { if (typeof document !== 'undefined' && !document.getElementById(id)) document.head.appendChild(Object.assign(document.createElement('style'), { id, textContent: css })) } // 움직임 CSS 를 이 부품이 불러올 때 한 번 꽂는다 — 공유 모듈로 빼면 묶음기가 화면마다 청크를 하나 더 만든다(2026-11-02 실측)
 // 🎬 2026-11-02 10차 ② — 지운 검색어는 작아지며 사라지고, 남은 검색어는 제자리로 미끄러져 빈자리를 채운다(FLIP).
 injectMotionCss('ur-m-chipout', `@keyframes ur-chip-out { to { opacity: 0; transform: scale(.6); } }.ur-rise.ur-chip-out { pointer-events: none; animation: ur-chip-out .2s ease-in forwards; }@media (prefers-reduced-motion: reduce){.ur-rise.ur-chip-out{animation:none!important;opacity:0}}`)
@@ -18,6 +19,11 @@ interface SearchStatesProps {
   hasResults: boolean
   // 🛡️ 2026-05-19: 0 건 시 오타 보정 제안 (Levenshtein, 백엔드 자동).
   suggestedQuery?: string | null
+  scope?: string
+  /** 이용권엔 없지만 교환권엔 있다. */
+  hasExchange?: boolean
+  /** 동네를 빼고 다시 찾은 결과. `dropped` 는 뺀 말. */
+  relaxed?: { query: string; dropped: string; items: unknown[] }
 }
 
 // 🛡️ 2026-05-19: 최근 검색어 — localStorage 'recent_searches' (최대 10개, 24h ~ 영구).
@@ -45,7 +51,7 @@ export function addRecentSearch(query: string): void {
   saveRecent(list)
 }
 
-export default function SearchStates({ loading, error, query, hasResults, suggestedQuery }: SearchStatesProps) {
+export default function SearchStates({ loading, error, query, hasResults, suggestedQuery, scope = '', hasExchange, relaxed }: SearchStatesProps) {
   const navigate = useNavigate()
   const [recent, setRecent] = useState<string[]>([])
   /**
@@ -149,7 +155,7 @@ export default function SearchStates({ loading, error, query, hasResults, sugges
                   className={`ur-rise${leaving === q ? ' ur-chip-out' : ''} inline-flex items-center gap-2 pl-3 pr-1 py-2 bg-gray-100 dark:bg-[#1D1F29] rounded-full text-[12px] text-gray-700 dark:text-gray-300`}
                 >
                   <button
-                    onClick={() => navigate(`/search?q=${encodeURIComponent(q)}`)}
+                    onClick={() => navigate(searchHref(q, scope))}
                     className="hover:text-gray-900 dark:hover:text-white transition-colors"
                   >
                     {q}
@@ -185,7 +191,7 @@ export default function SearchStates({ loading, error, query, hasResults, sugges
                 <button
                   key={q}
                   type="button"
-                  onClick={() => navigate(`/search?q=${encodeURIComponent(q)}`)}
+                  onClick={() => navigate(searchHref(q, scope))}
                   className="px-3 py-2 rounded-full border border-line text-[13px] text-ink-soft font-medium hover:bg-surface transition-colors"
                 >
                   {q}
@@ -198,27 +204,39 @@ export default function SearchStates({ loading, error, query, hasResults, sugges
     )
   }
 
-  // No Results State — 🛡️ 2026-05-19: 오타 보정 제안 + 추천 검색어.
+  // No Results State — 막다른 길을 만들지 않는다(2026-12-24): 교환권에 있으면 그리로, 동네만 없으면 다른 동네 것을 이어 준다.
   if (query && !hasResults) {
+    const items = (relaxed?.items ?? []) as SearchProduct[]
     return (
       <div className="py-10">
-        <div className="flex flex-col items-center justify-center mb-8">
+        <div className="flex flex-col items-center justify-center mb-8 text-center">
           {/* 🦦 2026-10-07 유달이 — 찾는 게 없을 땐 갸웃. */}
-          <Udal mood="notFound" size={112} className="mb-3" />
-          <p className="text-[15px] font-medium text-gray-900 dark:text-white mb-1">'{query}' 검색 결과가 없어요</p>
-          <p className="text-[13px] text-gray-500 dark:text-gray-400">다른 검색어를 시도해보세요</p>
+          <Udal mood="notFound" size={items.length || hasExchange ? 80 : 112} className="mb-3" />
+          <p className="text-[15px] font-medium text-gray-900 dark:text-white mb-1">
+            {relaxed?.dropped ? `'${query}' 이용권은 아직 없어요` : `'${query}' 검색 결과가 없어요`}
+          </p>
+          <p className="text-[13px] text-gray-500 dark:text-gray-400">
+            {hasExchange ? '교환권에서는 찾을 수 있어요' : items.length ? `대신 '${relaxed?.query}' 이용권을 보여 드려요` : '다른 검색어를 시도해보세요'}
+          </p>
+          {hasExchange && (
+            <button type="button" onClick={() => navigate(searchHref(query, 'exchange'))} className="mt-5 h-12 px-5 rounded-xl bg-brand text-white text-[15px] font-medium active:scale-[0.98] transition-transform">
+              교환권에서 보기
+            </button>
+          )}
         </div>
 
+        {items.length > 0 && <div className="mb-8"><SearchResultList products={items} /></div>}
+
         {/* 오타 보정 제안 — distance ≤ 2 인 popular 키워드 */}
-        {suggestedQuery && (
-          <div className="mx-auto max-w-md mb-8 p-5 rounded-2xl bg-rose-50 dark:bg-rose-500/10 border border-rose-200 dark:border-rose-500/30 text-center">
+        {suggestedQuery && !items.length && !hasExchange && (
+          <div className="mx-auto max-w-md mb-8 p-5 rounded-2xl bg-wash text-center">
             <p className="text-[13px] text-gray-700 dark:text-gray-300 mb-2">혹시 이걸 찾으셨나요?</p>
             <button
               type="button"
-              onClick={() => navigate(`/search?q=${encodeURIComponent(suggestedQuery)}`)}
-              className="text-[16px] font-semibold text-rose-600 dark:text-rose-300 hover:underline"
+              onClick={() => navigate(searchHref(suggestedQuery, scope))}
+              className="text-[16px] font-semibold text-brand-text hover:underline"
             >
-              {suggestedQuery} →
+              {suggestedQuery}
             </button>
           </div>
         )}
@@ -234,7 +252,7 @@ export default function SearchStates({ loading, error, query, hasResults, sugges
                 <button
                   key={q}
                   type="button"
-                  onClick={() => navigate(`/search?q=${encodeURIComponent(q)}`)}
+                  onClick={() => navigate(searchHref(q, scope))}
                   className="px-3 py-2 rounded-full border border-line text-[13px] text-ink-soft font-medium hover:bg-surface transition-colors"
                 >
                   {q}

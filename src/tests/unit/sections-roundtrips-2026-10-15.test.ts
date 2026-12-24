@@ -332,12 +332,13 @@ describe('D1 읽기 복제 — 공개 편성 읽기만 사본으로', () => {
     expect(hits.length, '쓰는 곳이 0 이면 복제를 켜도 아무 효과가 없다').toBeGreaterThan(0)
     for (const f of hits) expect(ALLOWED.has(f), `${f} 는 허용 목록 밖 — 사본 지연을 견디는 공개 읽기인지 판단 후 목록에 추가`).toBe(true)
   })
-  it('🔎 2026-11-13 상품 목록·검색 — 사본은 GET / 의 목록 읽기 한 곳만 · 검색 기록 쓰기는 원본', () => {
+  it('🔎 2026-11-13 상품 목록·검색 — 사본은 GET / 의 목록 읽기(+ 0건일 때 이어 찾기)만 · 검색 기록 쓰기는 원본', () => {
     const src = readCode('src/features/products/api/products.routes.ts')
-    expect((src.match(/publicReadDb\(/g) || []).length).toBe(1)
+    // 🔎 2026-12-24 0건일 때 이어 찾기(`search-relax`)도 같은 공개 GET 안의 읽기다 — 둘 다 이 핸들러 안이어야 한다(아래 get).
+    expect((src.match(/publicReadDb\(/g) || []).length).toBe(2)
     expect(src).toContain('new ProductService(publicReadDb(DB))')
     const get = src.slice(src.indexOf("productsRoutes.get('/', cors()"), src.indexOf('productsRoutes.get(', src.indexOf("productsRoutes.get('/', cors()") + 10))
-    expect(get, '사본은 공개 목록 GET 안에만').toContain('publicReadDb(DB)')
+    expect((get.match(/publicReadDb\(DB\)/g) || []).length, '사본은 공개 목록 GET 안에만').toBe(2)
     expect(get.slice(0, 300)).not.toMatch(/requireAuth|requireAdmin|requireSeller/)
     expect(get, '검색 기록은 원본 DB 로').toMatch(/new ProductRepository\(DB\)/)
   })

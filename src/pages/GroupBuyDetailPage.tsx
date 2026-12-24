@@ -6,6 +6,7 @@ import StoreShortsPill from './group-buy/StoreShortsPillLazy'
 import { detailGalleryImages } from '@/shared/detail-hero-image'
 import UsageGuide from './group-buy/UsageGuide'
 import SellerCard from './group-buy/SellerCard'
+import { pickSimilar, type SimilarPass } from './group-buy/similar-passes'
 import StoreIntro, { hasStoreIntro } from './group-buy/StoreIntro'
 import { formatNumber } from '@/utils/format'
 import PassHeadCard from './group-buy/PassHeadCard'
@@ -256,6 +257,7 @@ export default function GroupBuyDetailPage() {
   //   마운트 즉시 전체 active 목록을 받던 것을 IntersectionObserver 로 게이팅 — 사용자가 그 근처까지
   //   스크롤할 때만 1회 fetch. HomeProductsRail 과 동일 패턴(600px rootMargin). SSR seed·폴링·below-fold
   //   lazy 전부 불변(additive — 관찰 게이트 1개 추가). 대다수(빠른 이탈/구매) 뷰에서 요청 자체가 사라짐.
+  const [similar, setSimilar] = useState<SimilarPass[]>([]) // 🧭 2026-12-24 이 가게 것이 더 없으면 비슷한 이용권(같은 응답에서 고른다 — 요청 0 추가)
   const [otherDealsInView, setOtherDealsInView] = useState(false)
   const otherDealsSentinelRef = useRef<HTMLDivElement | null>(null)
   useEffect(() => {
@@ -273,18 +275,19 @@ export default function GroupBuyDetailPage() {
   const heroSettled = useHeroSettled()
   useEffect(() => {
     const sid = detail?.seller_id
-    if (!sid || !otherDealsInView || !heroSettled) return
+    if (!detail || !otherDealsInView || !heroSettled) return
     let cancelled = false
     api.get('/api/group-buy/products?status=active')
       .then(r => {
         if (cancelled) return
         const list = (r.data?.data || r.data || []) as Array<{ id: number; name: string; price: number; original_price?: number | null; image_url?: string | null; seller_id?: number; discount_rate?: number | null; current_price?: number | null }>
         const mine = (Array.isArray(list) ? list : [])
-          .filter(p => Number(p.seller_id) === Number(sid) && Number(p.id) !== productId)
+          .filter(p => !!sid && Number(p.seller_id) === Number(sid) && Number(p.id) !== productId)
           .slice(0, 8)
           // 🐛 2026-10-14: `discount_rate` 생값은 라이브에서 전부 0 이라 배지가 영영 안 뜬다 → SSOT 로 계산.
           .map(p => ({ id: p.id, name: p.name, price: Number(p.current_price ?? p.price), original_price: p.original_price, image_url: p.image_url, discount_pct: priceDisplay({ price: Number(p.current_price ?? p.price), original_price: p.original_price, discount_rate: p.discount_rate }).discount || null }))
         setOtherDeals(mine)
+        if (!mine.length) setSimilar(pickSimilar(Array.isArray(list) ? list : [], { id: productId, category: detail.category, lat: detail.restaurant_lat, lng: detail.restaurant_lng }))
       })
       .catch(() => { /* silent */ })
     return () => { cancelled = true }
@@ -715,7 +718,7 @@ export default function GroupBuyDetailPage() {
 
         {/* 🃏 2026-10-11 (대표 확정 D안 — PC 포함): 섹션 구분은 하이라인이 아니라 **카드**(`PASS_CARD`).
             셀러 카드는 모바일에선 걷고(가게 입구는 매장 카드 '가게 보기') PC 에선 카드로 남긴다 — SNS 링크가 여기만 있다. */}
-        <div className={`hidden lg:block ${PASS_CARD}`}><SellerCard d={detail} onProfile={goStore} /></div>
+        <div className={`hidden lg:block lg:empty:hidden ${PASS_CARD}`}><SellerCard d={detail} onProfile={goStore} storeShown={!!(detail.restaurant_address || (detail.restaurant_lat && detail.restaurant_lng))} /></div>
 
         {/* 🏪 상품 구성 + 가게 소개 — 2026-09-24 대표 문서 ①("소개란이 따로 있었으면 좋겠다").
             `description` 이 `UsageGuide` 꼬리에 붙어 있던 것을 여기로 옮기고, 서버가 이미 보내면서
@@ -803,6 +806,7 @@ export default function GroupBuyDetailPage() {
         <div ref={otherDealsSentinelRef} aria-hidden style={{ height: 1 }} />
         {/* 이 셀러의 다른 공구 — 가로 스크롤. 추출: OtherDealsRow(fetch/IO 게이팅은 여기 소유 — 불변) */}
         <div className={`${PASS_CARD} empty:hidden`}><OtherDealsRow deals={otherDeals} sellerHandle={detail.seller_handle} sellerUsername={detail.seller_username} /></div>
+        <div className={`${PASS_CARD} empty:hidden`}><OtherDealsRow deals={similar} title={t('pass.similar.title', { defaultValue: '비슷한 이용권' })} /></div>
 
         <div className="lg:hidden" style={{ height: 112 }} />
       </main>

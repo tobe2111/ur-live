@@ -345,7 +345,7 @@
     "quantity": "수량",
     "price": "가격",
     "total": "합계",
-    "continueShop": "쇼핑 계속하기",
+    "continueShop": "이용권 둘러보기",
     "goToCheckout": "결제하기",
     "itemAdded": "장바구니에 추가되었습니다",
     "itemRemoved": "장바구니에서 삭제되었습니다",
@@ -5386,7 +5386,7 @@
     "mapErrorTitle": "지도를 불러올 수 없습니다",
     "mapErrorSub": "아래 시트에서 맛집을 확인하세요",
     "mapLoading": "지도를 불러오는 중...",
-    "searchPlaceholder": "맛집 이름·지역 검색",
+    "searchPlaceholder": "가게 이름·지역 검색",
     "recentSearch": "최근 검색",
     "nearMe": "내 주변",
     "sort": {
@@ -6332,7 +6332,7 @@
   },
   "search": {
     "pickedKeywords": "추천 검색어",
-    "inputPlaceholder": "상품명, 브랜드, 셀러 검색",
+    "inputPlaceholder": "가게, 동네, 이용권 검색",
     "endOfList": "여기까지 다 봤어요",
     "closeTyping": "검색 닫기"
   },
@@ -7153,6 +7153,9 @@
       "call": "전화",
       "directions": "길찾기",
       "addressWord": "주소"
+    },
+    "similar": {
+      "title": "비슷한 이용권"
     },
     "otherDeals": {
       "title": "이 가게의 다른 이용권",

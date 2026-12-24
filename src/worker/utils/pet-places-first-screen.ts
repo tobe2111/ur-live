@@ -6,7 +6,7 @@
 import { PET_CLS as C, PET_COPY as T, parsePetPlaces, petConditions, petMapHref, petMeta, type PetPlace } from '../../shared/pet-places-page'
 import { FEED_PC_GRID } from '../../shared/deal-card-grid'
 import { cfImage } from '../../utils/cf-image'
-import { cardHtml } from './home-first-screen'
+import { cardHtml } from './deal-card-first-screen'
 import { pcTopNavBlockHtml } from './pc-topnav-first-screen'
 
 export const PET_FS_ROWS = 12

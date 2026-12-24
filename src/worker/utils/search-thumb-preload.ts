@@ -30,7 +30,7 @@ export function searchRowVisible(p: Row, scope: SearchScope): boolean {
 
 export function searchThumbPreloadHrefs(ssrPayload: string | null | undefined, scope: SearchScope, n = SEARCH_THUMB_PRELOAD_COUNT): string[] {
   try {
-    if (!ssrPayload) return []
+    if (!ssrPayload || scope === 'exchange') return [] // 교환권은 다른 카드(다른 폭)로 그린다
     const parsed = JSON.parse(ssrPayload) as { data?: Row[] }
     if (!Array.isArray(parsed?.data)) return []
     return parsed.data.filter((p) => searchRowVisible(p, scope)).slice(0, n)

@@ -113,7 +113,7 @@ export default function SearchHeader({
   return (
     <div className={SEARCH_CLS.header}>
       <div className={SEARCH_CLS.headerRow}>
-        <button onClick={goBack} className={SEARCH_CLS.iconBtn}>
+        <button onClick={goBack} aria-label={t('common.back', { defaultValue: '뒤로가기' })} className={SEARCH_CLS.iconBtn}>
           <ChevronLeft className={SEARCH_CLS.backIcon} />
         </button>
         <div className={SEARCH_CLS.field}>
@@ -145,13 +145,13 @@ export default function SearchHeader({
               className={`${SEARCH_CLS.inputBase} ${isFocused ? SEARCH_CLS.inputFocus : SEARCH_CLS.inputIdle}`}
             />
             {inputValue && (
-              <button type="button" onClick={() => { setInputValue(''); onPanelChange(false, '') }} className="absolute right-3.5 top-1/2 -translate-y-1/2">
+              <button type="button" onClick={() => { setInputValue(''); onPanelChange(false, '') }} aria-label={t('search.clear', { defaultValue: '검색어 지우기' })} className="absolute right-3.5 top-1/2 -translate-y-1/2">
                 <X className="w-4 h-4 text-gray-400 dark:text-gray-500" />
               </button>
             )}
           </form>
         </div>
-        <button onClick={() => navigate('/cart')} className={SEARCH_CLS.iconBtn}>
+        <button onClick={() => navigate('/cart')} aria-label={t('cart.title', { defaultValue: '장바구니' })} className={SEARCH_CLS.iconBtn}>
           <BagIcon className={SEARCH_CLS.bagIcon} />
         </button>
       </div>

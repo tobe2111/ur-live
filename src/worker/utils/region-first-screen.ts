@@ -11,7 +11,7 @@
 import { REGION_CLS as C, REGION_COPY as T, REGION_CATEGORY_CHIPS, regionDealCount } from '../../shared/region-page'
 import { parseRegionPath, regionLabel, regionPath, addressInRegion, type SidoStat } from '../../shared/constants/region-slugs'
 import { FEED_PC_GRID, feedSoldOf } from '../../shared/deal-card-grid'
-import { cardHtml } from './home-first-screen'
+import { cardHtml } from './deal-card-first-screen'
 import { pcTopNavBlockHtml } from './pc-topnav-first-screen'
 
 const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')

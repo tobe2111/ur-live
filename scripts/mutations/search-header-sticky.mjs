@@ -6,7 +6,7 @@ export default [
   {
     name: '🔍 검색 헤더가 전역 네비를 덮음 (md+ 반쪽 바)',
     file: 'src/shared/search-page.ts', // 🔎 2026-11-10 클래스 SSOT 가 옮겨갔다(서버 첫 화면과 공유)
-    find: "header: 'sticky top-0 md:static z-50",
+    find: "header: 'sticky top-0 md:hidden z-50",
     replace: "header: 'sticky top-0 z-50",
     test: 'src/tests/unit/search-header-sticky.test.ts',
     why:
@@ -17,7 +17,7 @@ export default [
   {
     name: '🔍 네비 높이를 외운 오프셋으로 회귀 (드리프트 재발)',
     file: 'src/shared/search-page.ts',
-    find: "header: 'sticky top-0 md:static z-50",
+    find: "header: 'sticky top-0 md:hidden z-50",
     replace: "header: 'sticky top-0 md:top-[114px] z-50",
     test: 'src/tests/unit/search-header-sticky.test.ts',
     why:

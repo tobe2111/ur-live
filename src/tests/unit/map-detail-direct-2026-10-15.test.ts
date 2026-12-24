@@ -33,7 +33,7 @@ describe('② 지도·검색이 /products 를 거치지 않는다', () => {
     'src/pages/restaurant-map/SelectedDealCard.tsx',
     'src/pages/restaurant-map/SelectedPeekCard.tsx',
     'src/pages/restaurant-map/SelectedDetailCard.tsx',
-    'src/pages/SearchPage.tsx',
+    'src/components/search/SearchResultList.tsx',
   ]
   for (const f of files) {
     it(f, () => {
@@ -54,7 +54,7 @@ describe('③ 누르기 전에 상세를 데운다', () => {
     expect(code('src/pages/restaurant-map/RestaurantRow.tsx')).toMatch(/onPointerDown=\{\(e\) => \{\s*onIntent\?\.\(r\)/)
     expect(code('src/pages/restaurant-map/RestaurantList.tsx')).toMatch(/onIntent=\{onIntent\} \/>\s*$/m)
     expect(code('src/pages/RestaurantMapPage.tsx')).toMatch(/onIntent=\{prefetchDetail\}/)
-    expect(code('src/pages/SearchPage.tsx')).toMatch(/onIntent=\{prefetchDetail\}/)
+    expect(code('src/components/search/SearchResultList.tsx')).toMatch(/onIntent=\{prefetchDetail\}/)
   })
   it('홈 카드와 같은 캐시 키 · 같은 lazy 모듈', () => {
     const s = code('src/pages/restaurant-map/prefetch-detail.ts')

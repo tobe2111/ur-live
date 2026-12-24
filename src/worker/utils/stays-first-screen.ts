@@ -21,7 +21,7 @@
  * ## 실패하면
  * 빈 문자열 — 호출부가 종전 `<noscript>` + 로더로 되돌아간다.
  */
-import { cardHtml, escText } from './home-first-screen'
+import { cardHtml, escText } from './deal-card-first-screen'
 import { pcTopNavBlockHtml } from './pc-topnav-first-screen'
 import { stayRegionLabel } from '../../shared/stay-address'
 import { STAYS_LIST, STAYS_CHIPS, STAYS_ICON, buildStayCurations, stayCardHref, stayCellClass, STAY_SOLO_IMG_W, stayDateChipLabel, type StaySearchItem } from '../../shared/stays-list'

@@ -46,8 +46,8 @@ describe('② 고르는 줄', () => {
     expect(hrefs).toEqual([img(2), img(5), img(6)].map((u) => cfImage(u, ROW_THUMB_OPTS)))
     expect(SEARCH_THUMB_PRELOAD_COUNT).toBe(4)
   })
-  it('교환권 범위: deal_only=1 만', () => {
-    expect(searchThumbPreloadHrefs(seed(rows), 'exchange')).toEqual([cfImage(img(1), ROW_THUMB_OPTS)])
+  it('교환권 범위: 교환권 카드는 사진 폭이 달라 미리 받지 않는다(안 쓰는 사진을 받게 된다)', () => {
+    expect(searchThumbPreloadHrefs(seed(rows), 'exchange')).toEqual([])
   })
   it('판정이 SearchPage 의 필터와 같은 문장이다', () => {
     expect(PAGE).toContain("if (scope === 'exchange') return Number(product.deal_only) === 1")
@@ -64,8 +64,8 @@ describe('② 고르는 줄', () => {
 })
 
 describe('③ 워커', () => {
-  it('SEARCH 슬롯에서만 · auto 우선순위', () => {
+  it('SEARCH 슬롯에서만 · 폰에서만(PC 는 큰 카드 사진) · auto 우선순위', () => {
     const w = readFileSync('src/worker/index.ts', 'utf8') // ⚠️ stripComments 금지(source-text 머리말)
-    expect(w).toContain("if (ssrTarget?.slot === 'SEARCH' && ssrPayload) for (const th of searchThumbPreloadHrefs(ssrPayload, searchScopeOf(url.search))) appendLcpLink(c.res.headers, th, 'auto');")
+    expect(w).toContain("if (ssrTarget?.slot === 'SEARCH' && ssrPayload && shouldRenderMobileFirstScreen(c.req.header('user-agent'))) for (const th of searchThumbPreloadHrefs(ssrPayload, searchScopeOf(url.search))) appendLcpLink(c.res.headers, th, 'auto');")
   })
 })

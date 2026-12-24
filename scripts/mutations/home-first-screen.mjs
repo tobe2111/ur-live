@@ -35,7 +35,7 @@ export default [
   },
   {
     name: '🏠 홈 카드 사진 폭이 preload 와 갈린다 (같은 사진을 두 번 받는다)',
-    file: UTIL,
+    file: 'src/worker/utils/deal-card-first-screen.ts',
     find: 'const w = widthOverride ?? (row ? HOME_CARD_IMG_WIDTH_ROW : HOME_CARD_IMG_WIDTH_BASE)',
     replace: 'const w = widthOverride ?? (row ? 320 : HOME_CARD_IMG_WIDTH_BASE)',
     test: T,
@@ -45,7 +45,7 @@ export default [
   },
   {
     name: '🏠 홈 카드 제목 클래스가 카드와 갈린다 (마운트 때 제목이 튄다)',
-    file: UTIL,
+    file: 'src/worker/utils/deal-card-first-screen.ts',
     // 🎯 2026-11-03 — 안 2 를 대표 안 1 이 대체해 줄 목록도 다시 `HOME_FS_CLASS.title` 로 그린다(원래 앵커로 복귀).
     find: "title: 'text-[15px] font-medium line-clamp-2 leading-snug",
     replace: "title: 'text-[14px] font-bold line-clamp-2 leading-snug",
@@ -56,7 +56,7 @@ export default [
   },
   {
     name: '🏠 홈 카드에서 평점 줄이 사라진다 (클라에만 있는 줄 = 마운트 때 밀림)',
-    file: UTIL,
+    file: 'src/worker/utils/deal-card-first-screen.ts',
     find: '    (rating > 0\n',
     replace: '    (false\n',
     test: T,
