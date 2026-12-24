@@ -120,7 +120,7 @@ export default function TrackingModal({ orderId, carrier, trackingNumber, title,
   }
 
   return (
-    <div className="fixed inset-0 z-[10001] flex items-end sm:items-center justify-center p-2 sm:p-4 ur-veil" onClick={onClose}>
+    <div className="fixed inset-0 z-[10700] flex items-end sm:items-center justify-center p-2 sm:p-4 ur-veil" onClick={onClose}>
       <div
         className="w-full sm:max-w-md max-h-[85vh] ur-glass ur-pop-card flex flex-col overflow-hidden ur-dialog-in"
         onClick={(e) => e.stopPropagation()}

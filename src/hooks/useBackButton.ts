@@ -25,7 +25,8 @@ function onPop() {
 }
 
 /**
- * @param tidy 버튼으로 닫을 때 쌓아 둔 칸도 치운다. **닫으면서 다른 주소로 가는 창에는 켜지 말 것** — 그 이동까지 되돌린다.
+ * @param tidy 버튼으로 닫을 때 쌓아 둔 칸도 치운다. 창 안의 링크로 **다른 주소로 떠나는 중**이면 치우지 않는다(그 이동까지 되돌린다)
+ *   — 창 안 링크는 `replace` 로 걸어야 쌓아 둔 칸 자리에 새 주소가 들어간다.
  */
 export function useBackButton(isOpen: boolean, onBack: () => void, tidy = false) {
   const latest = useRef(onBack)
@@ -41,7 +42,7 @@ export function useBackButton(isOpen: boolean, onBack: () => void, tidy = false)
       const i = stack.indexOf(layer)
       if (i >= 0) stack.splice(i, 1)
       if (stack.length === 0) window.removeEventListener('popstate', onPop)
-      if (!tidy || popped) return
+      if (!tidy || popped || !(window.history.state as { modalOpen?: boolean } | null)?.modalOpen) return
       // 우리가 부른 뒤로가기는 아래 창이 듣고 닫히면 안 된다. 검색창(iframe) 칸만 빠지면 소식이 안 오므로 잠깐만 기다린다.
       if (stack.length > 0) { swallow = true; setTimeout(() => { swallow = false }, 400) }
       window.history.back()

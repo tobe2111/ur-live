@@ -54,7 +54,7 @@ export default function LifeRequestDetailPage() {
   }
 
   async function cancel() {
-    const ok = await confirmDialog({ title: '요청을 취소할까요?', message: '더 이상 견적을 받지 않아요.', confirmText: '취소하기', danger: true })
+    const ok = await confirmDialog({ title: '요청을 취소할까요?', message: '더 이상 견적을 받지 않아요.', confirmText: '취소하기', cancelText: '돌아가기', danger: true })
     if (!ok) return
     setBusy(true)
     try {

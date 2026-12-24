@@ -1,17 +1,14 @@
 /**
- * 🏁 2026-06-12 (전수조사 🔴 G6): 유저 반품 신청 모달.
- *   서버 POST /api/returns/request 는 완비돼 있었는데 프론트 호출자 0 — 구매자 입구가 없던 갭.
- *   서버 스펙: { order_id, reason(필수), detail_reason? } / 게이트: 본인 주문 + DELIVERED + 7일 이내.
- * 📦 2026-12-14: 한 모달이 세 가지를 받는다 — 배송완료 뒤 **반품 / 교환**(위 버튼으로 고른다),
- *   상품 준비중 주문의 **취소 요청**(`mode='cancel'`, POST /api/returns/cancel-request).
+ * 🏁 2026-06-12: 반품 신청 창 · 📦 2026-12-14 한 창이 셋을 받는다 — 배송완료 뒤 **반품 / 교환**,
+ *   상품 준비중 주문의 **취소 요청**(`mode='cancel'`).
+ *   서버: POST /api/returns/request · /api/returns/cancel-request { order_id, reason(필수), detail_reason? }.
+ * ✂️ 2026-12-24: 이유는 칩으로 한 번에 고르고, 긴 안내 상자는 지금 고른 것에 맞는 한 줄로.
  */
 import { useState } from 'react'
-import { AlertIcon } from '@/components/icons/urdeal-icons'
-import { X } from 'lucide-react'
 import { useTranslation } from '@/lib/i18n-lite'
 import api from '@/lib/api'
 import { toast } from '@/hooks/useToast'
-import { Select } from '@/components/ui/select'
+import SheetShell, { ChipPick } from './SheetShell'
 
 interface Props {
   orderId: number | string
@@ -22,20 +19,7 @@ interface Props {
   onSubmitted: () => void
 }
 
-const AFTER_REASONS = [
-  ['단순 변심', 'returnRequest.reason1', '단순 변심'],
-  ['상품 불량/파손', 'returnRequest.reason2', '상품 불량/파손'],
-  ['상품 정보 불일치', 'returnRequest.reason3', '상품 정보 불일치'],
-  ['오배송', 'returnRequest.reason4', '오배송'],
-  ['사이즈·옵션 변경', 'returnRequest.reasonOption', '사이즈·옵션 변경'],
-  ['기타', 'returnRequest.reason5', '기타'],
-] as const
-const CANCEL_REASONS = [
-  ['단순 변심', 'returnRequest.reason1', '단순 변심'],
-  ['주문 실수', 'returnRequest.cancelReasonMistake', '주문 실수'],
-  ['배송 지연', 'returnRequest.cancelReasonDelay', '배송 지연'],
-  ['기타', 'returnRequest.reason5', '기타'],
-] as const
+const FIELD = 'w-full px-4 py-3 border border-rule-strong rounded-xl bg-surface text-[15px] text-gray-900 dark:text-white placeholder:text-gray-400 dark:placeholder:text-gray-500'
 
 export default function ReturnRequestModal({ orderId, orderNumber, mode = 'after', onClose, onSubmitted }: Props) {
   const { t } = useTranslation()
@@ -45,170 +29,97 @@ export default function ReturnRequestModal({ orderId, orderNumber, mode = 'after
   const [detail, setDetail] = useState('')
   const [option, setOption] = useState('')
   const [processing, setProcessing] = useState(false)
+  const exchange = !isCancel && kind === 'exchange'
 
-  const title = isCancel
-    ? t('returnRequest.cancelTitle', { defaultValue: '취소 요청' })
-    : t('returnRequest.title', { defaultValue: '반품/교환 신청' })
-  const submitLabel = isCancel
-    ? t('returnRequest.cancelSubmit', { defaultValue: '취소 요청' })
-    : kind === 'exchange'
-      ? t('returnRequest.exchangeSubmit', { defaultValue: '교환 신청' })
-      : t('returnRequest.submit', { defaultValue: '반품 신청' })
+  // 값(첫 칸)은 판매자 화면에 그대로 남는 한국어다.
+  const reasons: [string, string][] = isCancel
+    ? [
+        ['단순 변심', t('orderSheet.reasonMind', { defaultValue: '마음이 바뀌었어요' })],
+        ['주문 실수', t('orderSheet.reasonMistake', { defaultValue: '잘못 샀어요' })],
+        ['배송 지연', t('orderSheet.reasonDelay', { defaultValue: '배송이 늦어요' })],
+        ['기타', t('orderSheet.reasonEtc', { defaultValue: '다른 이유' })],
+      ]
+    : [
+        ['단순 변심', t('orderSheet.reasonMind', { defaultValue: '마음이 바뀌었어요' })],
+        ['상품 불량/파손', t('orderSheet.reasonBroken', { defaultValue: '불량이거나 깨졌어요' })],
+        ['상품 정보 불일치', t('orderSheet.reasonDiffer', { defaultValue: '설명과 달라요' })],
+        ['오배송', t('orderSheet.reasonWrong', { defaultValue: '다른 상품이 왔어요' })],
+        ['사이즈·옵션 변경', t('orderSheet.reasonOption', { defaultValue: '사이즈·옵션 변경' })],
+        ['기타', t('orderSheet.reasonEtc', { defaultValue: '다른 이유' })],
+      ]
 
   async function submit() {
-    if (!reason.trim()) {
-      toast.error(t('returnRequest.reasonRequired', { defaultValue: '사유를 선택해주세요' }))
-      return
-    }
     setProcessing(true)
     try {
       const payload = {
         order_id: Number(orderId),
         reason: reason.trim(),
         ...(detail.trim() ? { detail_reason: detail.trim().slice(0, 1000) } : {}),
-        ...(!isCancel && kind === 'exchange' ? { request_type: 'exchange', exchange_option: option.trim().slice(0, 200) } : {}),
+        ...(exchange ? { request_type: 'exchange', exchange_option: option.trim().slice(0, 200) } : {}),
       }
       const res = await api.post(isCancel ? '/api/returns/cancel-request' : '/api/returns/request', payload)
       if (res.data?.success) {
         toast.success(isCancel
           ? t('returnRequest.cancelSuccess', { defaultValue: '취소 요청을 보냈어요' })
-          : t('returnRequest.success', { defaultValue: '신청이 접수되었습니다' }))
+          : exchange
+            ? t('orderSheet.exchangeSent', { defaultValue: '교환을 신청했어요' })
+            : t('orderSheet.returnSent', { defaultValue: '반품을 신청했어요' }))
         onSubmitted()
       } else {
-        toast.error(res.data?.error || t('returnRequest.fail', { defaultValue: '신청에 실패했습니다' }))
+        toast.error(res.data?.error || t('orderSheet.fail', { defaultValue: '신청하지 못했어요. 다시 눌러 주세요' }))
       }
     } catch (err: unknown) {
       const e = err as { response?: { data?: { error?: string } } }
-      toast.error(e?.response?.data?.error || t('returnRequest.fail', { defaultValue: '신청에 실패했습니다' }))
+      toast.error(e?.response?.data?.error || t('orderSheet.fail', { defaultValue: '신청하지 못했어요. 다시 눌러 주세요' }))
     } finally {
       setProcessing(false)
     }
   }
 
-  const reasons = isCancel ? CANCEL_REASONS : AFTER_REASONS
-
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 ur-veil">
-      <div
-        className="ur-glass ur-pop-card max-w-md w-full p-6 overflow-hidden ur-dialog-in"
-        onClick={(e) => e.stopPropagation()}
-      >
-        <div className="flex items-center justify-between mb-5">
-          <h3 className="text-[16px] font-semibold text-gray-900 dark:text-white">{title}</h3>
-          <button
-            onClick={onClose}
-            aria-label={t('common.close', { defaultValue: '닫기' })}
-            className="text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-300 transition-colors"
-          >
-            <X className="h-6 w-6" />
-          </button>
+    <SheetShell
+      title={isCancel ? t('orderSheet.askCancelTitle', { defaultValue: '취소를 요청할까요?' }) : t('orderSheet.returnTitle', { defaultValue: '반품·교환' })}
+      sub={orderNumber}
+      onClose={onClose}
+      locked={processing}
+      action={
+        <button type="button" onClick={submit} disabled={processing || !reason} className="ur-btn ur-btn-lg ur-btn-block ur-btn-primary">
+          {processing
+            ? t('common.processing', { defaultValue: '처리중...' })
+            : isCancel
+              ? t('returnRequest.cancelSubmit', { defaultValue: '취소 요청' })
+              : exchange
+                ? t('returnRequest.exchangeSubmit', { defaultValue: '교환 신청' })
+                : t('orderSheet.returnSubmit', { defaultValue: '반품 신청' })}
+        </button>
+      }
+    >
+      {!isCancel && (
+        <div className="mb-5 grid grid-cols-2 gap-1 rounded-xl bg-gray-100 dark:bg-white/[0.06] p-1" role="radiogroup" aria-label={t('returnRequest.kindLabel', { defaultValue: '신청 종류' })}>
+          {(['return', 'exchange'] as const).map((k) => (
+            <button key={k} type="button" role="radio" aria-checked={kind === k} onClick={() => setKind(k)}
+              className={`min-h-[44px] rounded-lg text-[15px] font-medium transition-colors ${kind === k ? 'bg-surface text-gray-900 dark:text-white' : 'text-gray-500 dark:text-gray-400'}`}>
+              {k === 'return' ? t('orderSheet.kindReturn', { defaultValue: '환불받기' }) : t('orderSheet.kindExchange', { defaultValue: '새 상품으로 교환' })}
+            </button>
+          ))}
         </div>
-
-        <div className="mb-4 p-4 bg-gray-50 dark:bg-surface rounded-xl">
-          <p className="text-[15px] text-gray-500 dark:text-gray-400 mb-1">{t('cancelOrder.orderNumber', { defaultValue: '주문번호' })}</p>
-          <p className="font-medium text-gray-900 dark:text-white">{orderNumber}</p>
-        </div>
-
-        {!isCancel && (
-          <div className="mb-5 grid grid-cols-2 gap-2" role="radiogroup" aria-label={t('returnRequest.kindLabel', { defaultValue: '신청 종류' })}>
-            {(['return', 'exchange'] as const).map((k) => (
-              <button
-                key={k}
-                type="button"
-                role="radio"
-                aria-checked={kind === k}
-                onClick={() => setKind(k)}
-                className={`py-2 rounded-full text-[15px] font-medium transition-colors ${kind === k ? 'bg-brand text-white' : 'bg-gray-50 dark:bg-surface text-gray-600 dark:text-gray-300'}`}
-              >
-                {k === 'return' ? t('returnRequest.kindReturn', { defaultValue: '반품(환불)' }) : t('returnRequest.kindExchange', { defaultValue: '교환' })}
-              </button>
-            ))}
-          </div>
-        )}
-
-        <div className="mb-5">
-          <label className="block text-[15px] font-medium text-gray-600 dark:text-gray-300 mb-2">
-            {isCancel ? t('returnRequest.cancelReasonLabel', { defaultValue: '취소 사유' }) : t('returnRequest.reasonLabel', { defaultValue: '반품 사유' })} <span className="text-red-500">*</span>
-          </label>
-          <Select
-            value={reason}
-            onChange={(e) => setReason(e.target.value)}
-            className="w-full px-4 py-3 border border-rule-strong rounded-xl text-gray-900 dark:text-white focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all"
-          >
-            <option value="">{t('returnRequest.reasonPlaceholder', { defaultValue: '사유를 선택해주세요' })}</option>
-            {reasons.map(([v, key, dv]) => <option key={v} value={v}>{t(key, { defaultValue: dv })}</option>)}
-          </Select>
-        </div>
-
-        {!isCancel && kind === 'exchange' && (
-          <div className="mb-5">
-            <label className="block text-[15px] font-medium text-gray-600 dark:text-gray-300 mb-2">
-              {t('returnRequest.exchangeOptionLabel', { defaultValue: '받고 싶은 옵션 (선택)' })}
-            </label>
-            <input
-              value={option}
-              onChange={(e) => setOption(e.target.value)}
-              maxLength={200}
-              placeholder={t('returnRequest.exchangeOptionPlaceholder', { defaultValue: '예: 사이즈 M · 같은 상품으로' })}
-              className="w-full px-4 py-3 border border-rule-strong rounded-xl text-[15px] text-gray-900 dark:text-white bg-surface focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all"
-            />
-          </div>
-        )}
-
-        <div className="mb-5">
-          <label className="block text-[15px] font-medium text-gray-600 dark:text-gray-300 mb-2">
-            {t('returnRequest.detailLabel', { defaultValue: '상세 사유 (선택)' })}
-          </label>
-          <textarea
-            value={detail}
-            onChange={(e) => setDetail(e.target.value)}
-            rows={3}
-            maxLength={1000}
-            placeholder={t('returnRequest.detailPlaceholder', { defaultValue: '상세한 사유를 입력하면 처리가 빨라져요' })}
-            className="w-full px-4 py-3 border border-rule-strong rounded-xl text-[15px] text-gray-900 dark:text-white resize-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all"
-          />
-        </div>
-
-        <div className="mb-8 p-4 bg-blue-50 rounded-xl">
-          <div className="flex items-start gap-2">
-            <AlertIcon className="h-5 w-5 text-blue-500 mt-1 flex-shrink-0" />
-            <div className="text-[15px] text-blue-700">
-              <p className="font-medium mb-1">{isCancel ? t('returnRequest.cancelNoticeTitle', { defaultValue: '취소 요청 안내' }) : t('returnRequest.noticeTitle', { defaultValue: '반품 안내' })}</p>
-              {isCancel ? (
-                <>
-                  <p className="text-blue-600">• {t('returnRequest.cancelNotice1', { defaultValue: '판매자가 아직 보내지 않았다면 승인하는 즉시 결제 수단으로 환불돼요.' })}</p>
-                  <p className="text-blue-600">• {t('returnRequest.cancelNotice2', { defaultValue: '이미 발송됐다면 요청이 거절될 수 있어요. 받으신 뒤 반품을 신청해 주세요.' })}</p>
-                </>
-              ) : (
-                <>
-                  <p className="text-blue-600">• {t('returnRequest.notice1', { defaultValue: '배송완료 후 7일 이내에만 신청할 수 있습니다.' })}</p>
-                  <p className="text-blue-600">• {t('returnRequest.notice2', { defaultValue: '판매자 승인 후 회수 송장을 등록해주세요. 진행 상황은 내 반품에서 확인할 수 있어요.' })}</p>
-                  <p className="text-blue-600">• {kind === 'exchange'
-                    ? t('returnRequest.noticeExchange', { defaultValue: '검수가 끝나면 판매자가 새 상품을 보내드려요. 환불은 없어요.' })
-                    : t('returnRequest.notice3', { defaultValue: '검수 완료 후 결제 수단으로 환불됩니다.' })}</p>
-                </>
-              )}
-            </div>
-          </div>
-        </div>
-
-        <div className="flex gap-3">
-          <button
-            onClick={onClose}
-            className="flex-1 py-3 px-4 bg-gray-50 dark:bg-surface text-gray-600 dark:text-gray-300 font-medium rounded-full hover:bg-gray-100 dark:hover:bg-surface transition-colors"
-            disabled={processing}
-          >
-            {t('common.close', { defaultValue: '닫기' })}
-          </button>
-          <button
-            onClick={submit}
-            disabled={processing || !reason.trim()}
-            className="flex-1 py-3 px-4 bg-brand text-white font-medium rounded-full hover:bg-brand-dark transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
-          >
-            {processing ? t('common.processing', { defaultValue: '처리중...' }) : submitLabel}
-          </button>
-        </div>
-      </div>
-    </div>
+      )}
+      <ChipPick label={t('orderSheet.why', { defaultValue: '이유' })} options={reasons} value={reason} onChange={setReason} />
+      {exchange && (
+        <input value={option} onChange={(e) => setOption(e.target.value)} maxLength={200} className={`mt-5 ${FIELD}`}
+          aria-label={t('returnRequest.exchangeOptionLabel', { defaultValue: '받고 싶은 옵션 (선택)' })}
+          placeholder={t('returnRequest.exchangeOptionLabel', { defaultValue: '받고 싶은 옵션 (선택)' })} />
+      )}
+      <textarea value={detail} onChange={(e) => setDetail(e.target.value)} rows={2} maxLength={1000} className={`mt-5 resize-none ${FIELD}`}
+        aria-label={t('orderSheet.detail', { defaultValue: '판매자에게 남길 말 (선택)' })}
+        placeholder={t('orderSheet.detail', { defaultValue: '판매자에게 남길 말 (선택)' })} />
+      <p className="mt-3 text-[13px] leading-relaxed text-gray-500 dark:text-gray-400">
+        {isCancel
+          ? t('orderSheet.askCancelNote', { defaultValue: '아직 안 보냈으면 판매자가 승인하는 대로 환불돼요. 이미 보냈으면 받은 뒤 반품해 주세요.' })
+          : exchange
+            ? t('orderSheet.exchangeNote', { defaultValue: '승인되면 상품을 보내고 송장 번호를 적어 주세요. 확인한 뒤 새 상품을 보내드려요.' })
+            : t('orderSheet.returnNote', { defaultValue: '승인되면 상품을 보내고 송장 번호를 적어 주세요. 확인한 뒤 환불돼요.' })}
+      </p>
+    </SheetShell>
   )
 }

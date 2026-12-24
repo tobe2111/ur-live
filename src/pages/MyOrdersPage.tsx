@@ -11,7 +11,8 @@ import MobileFooter from '@/components/MobileFooter'
 import { OrdersTab } from '@/components/mypage/OrdersTab'
 import SubPageHeader, { SUB_PAGE_CLS } from '@/components/ui/sub-page-header'
 import { getUserIdSync, isLoggedInSync, requireLogin } from '@/utils/auth'
-import type { Order } from '@/types/order'
+import type { Order, OrderItem } from '@/types/order'
+import { getOrderKind } from '@/shared/order-type'
 import { isVoucherCategory } from '@/shared/constants/voucher-categories'
 import { useEscapeKey } from '@/hooks/useEscapeKey'
 import { useMyOrders } from '@/hooks/queries/useMyData'
@@ -23,7 +24,7 @@ const OrderDetailModal = lazy(() => import('./my-orders/OrderDetailModal'))
 // 🏁 2026-06-12 (전수조사 🔴 G6): 반품 신청 입구 — 배송완료 주문에서 진입.
 import { isReturnClosed } from '@/shared/return-request'
 const ReturnRequestModal = lazy(() => import('./my-orders/ReturnRequestModal'))
-import CancelOrderModal from './my-orders/CancelOrderModal'
+import CancelOrderModal, { type CancelTarget } from './my-orders/CancelOrderModal'
 
 // 🛡️ 2026-05-02: TD-018 분할 — Order/Cancel 모달을 ./my-orders/ 디렉토리로 추출.
 //   미사용 import (Badge, X, Truck, ChevronRight, formatKST, formatNumber,
@@ -124,19 +125,8 @@ export default function MyOrdersPage() {
   const [processing, setProcessing] = useState(false)
   const [selectedOrder, setSelectedOrder] = useState<Order | null>(null)
   useEscapeKey(() => { if (selectedOrder) setSelectedOrder(null) })
-  const [cancelModal, setCancelModal] = useState<{
-    isVoucher?: boolean
-    isOpen: boolean
-    orderId: number | string | null
-    orderNumber: string
-  }>({
-    isOpen: false,
-    orderId: null,
-    orderNumber: ''
-  })
+  const [cancelTarget, setCancelTarget] = useState<CancelTarget | null>(null)
   const [cancelReason, setCancelReason] = useState('')
-  const [isPartialCancel, setIsPartialCancel] = useState(false)
-  const [cancelAmount, setCancelAmount] = useState('')
   // 🛡️ 2026-06-01 Tier2: 에러는 useMyOrders 의 isError 로 대체(훅이 실패 시 캐시 fallback).
   const error = isError ? t('myOrders.errorOrders') : null
 
@@ -211,53 +201,40 @@ export default function MyOrdersPage() {
     }
   }
 
-  async function handleCancelOrder(orderId: number | string, orderNumber: string) {
-    // 🎟️ 이용권 주문이면 부분 환불이 **장 단위**다(금액 입력이 아니라). 판별은 종류 SSOT.
+  function handleCancelOrder(orderId: number | string) {
     const o = orders.find(x => String(x.id) === String(orderId))
-    const isVoucher = (o?.items ?? []).some(it => Number(it.deal_only) !== 1 && isVoucherCategory(it.category))
-    setCancelModal({ isOpen: true, orderId, orderNumber, isVoucher })
+    const items = (o?.items ?? []) as OrderItem[]
+    const paid = ['PAID', 'DONE', 'CONFIRMED'].includes(String(o?.status || '').toUpperCase())
+    const refunded = Number((o as { refunded_amount?: number | null } | undefined)?.refunded_amount) || 0
+    setCancelTarget({
+      orderId,
+      name: items[0]?.product_name || o?.order_number || '',
+      amount: paid ? Math.max(0, Number(o?.total_amount ?? 0) - refunded) : 0,
+      isProduct: getOrderKind({ items }) === 'product',
+      manyVouchers: items.some(it => Number(it.deal_only) !== 1 && isVoucherCategory(it.category) && Number(it.quantity) > 1),
+    })
     setCancelReason('')
-    setIsPartialCancel(false)
-    setCancelAmount('')
   }
 
   async function confirmCancelOrder() {
-    const { orderId } = cancelModal
-    if (!orderId) return
-    if (!cancelReason.trim()) {
-      toast.error(t('myOrders.cancelReasonRequired'))
-      return
-    }
-    if (isPartialCancel && (!cancelAmount || Number(cancelAmount) <= 0)) {
-      toast.error(cancelModal.isVoucher
-        ? t('myOrders.cancelQtyRequired', { defaultValue: '환불할 이용권 장수를 입력해 주세요' })
-        : t('myOrders.cancelAmountRequired'))
-      return
-    }
+    if (!cancelTarget || processing) return
     setProcessing(true)
     try {
-      const response = await api.post(`/api/orders/${orderId}/cancel`, {
-        reason: cancelReason,
-        // 🎟️ 이용권은 장수(cancel_qty)를 보낸다 — 금액은 서버가 계산한다(임의 금액 환불 차단).
-        ...(isPartialCancel && cancelAmount
-          ? (cancelModal.isVoucher ? { cancel_qty: Number(cancelAmount) } : { cancel_amount: Number(cancelAmount) })
-          : {}),
-      })
+      const response = await api.post(`/api/orders/${cancelTarget.orderId}/cancel`, cancelReason ? { reason: cancelReason } : {})
       if (response.data.success) {
-        const n = response.data?.data?.refunded_qty
-        toast.success(n ? t('myOrders.cancelVoucherSuccess', { count: n, defaultValue: `이용권 ${n}장이 환불되었습니다` }) : t('myOrders.cancelSuccess'))
-        setCancelModal({ isOpen: false, orderId: null, orderNumber: '' })
-        setCancelReason('')
-        setIsPartialCancel(false)
-        setCancelAmount('')
+        toast.success(t('myOrders.cancelSuccess'))
+        setCancelTarget(null)
+        setSelectedOrder(null)
         loadData()
       } else {
         toast.error(response.data.error || t('myOrders.cancelFail'))
       }
     } catch (error: unknown) {
-      const error_ = error as { response?: { data?: { error?: string; message?: string }; status?: number } };
+      const error_ = error as { response?: { data?: { error?: string; code?: string } } };
       if (import.meta.env.DEV) console.error('Failed to cancel order:', error)
       toast.error(error_.response?.data?.error || t('myOrders.cancelError'))
+      // 🏡 숙소는 날짜에 따라 환불액이 달라 '내 숙소 예약' 에서만 취소된다 — 말만 하지 않고 데려다준다.
+      if (error_.response?.data?.code === 'STAY_CANCEL') { setCancelTarget(null); navigate('/my-stays', { replace: true }) }
     } finally {
       setProcessing(false)
     }
@@ -339,18 +316,13 @@ export default function MyOrdersPage() {
       )}
 
       {/* Cancel Order Modal — extracted to ./my-orders/CancelOrderModal */}
-      {cancelModal.isOpen && (
+      {cancelTarget && (
         <CancelOrderModal
-          orderNumber={cancelModal.orderNumber}
+          target={cancelTarget}
           reason={cancelReason}
           onReasonChange={setCancelReason}
-          isVoucher={!!cancelModal.isVoucher}
-          isPartialCancel={isPartialCancel}
-          onPartialCancelChange={setIsPartialCancel}
-          cancelAmount={cancelAmount}
-          onCancelAmountChange={setCancelAmount}
           processing={processing}
-          onClose={() => { setCancelModal({ isOpen: false, orderId: null, orderNumber: '' }); setCancelReason(''); setIsPartialCancel(false); setCancelAmount('') }}
+          onClose={() => setCancelTarget(null)}
           onConfirm={confirmCancelOrder}
         />
       )}
