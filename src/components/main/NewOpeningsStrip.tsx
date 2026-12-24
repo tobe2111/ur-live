@@ -10,7 +10,8 @@ import { BedDouble, Coffee, Droplets, Dumbbell, GraduationCap, Mic, PawPrint, Pi
 import { useNavigate } from 'react-router-dom'
 import { useTranslation } from '@/lib/i18n-lite'
 import api from '@/lib/api'
-import { openingDay } from '@/shared/new-openings-page'
+import { openingDay, openingMeta } from '@/shared/new-openings-page'
+import { openingName } from '@/shared/opening-kind'
 
 interface Opening { biz_name: string; category: string | null; uptae: string | null; region: string | null; apv_perm_ymd: string | null }
 
@@ -52,8 +53,8 @@ export default function NewOpeningsStrip() {
               {(() => { const I = CAT_ICON[o.category || ''] || StoreIcon; return <I className="w-4 h-4 text-gray-400" aria-hidden="true" /> })()}
               <span className={`text-[12px] ${openingDay(o.apv_perm_ymd) === '오늘' ? 'font-medium text-brand-text' : 'text-ink-soft'}`}>{openingDay(o.apv_perm_ymd)}</span>
             </div>
-            <div className="mt-2 text-[12px] font-medium text-gray-900 dark:text-white truncate">{o.biz_name}</div>
-            <div className="text-[12px] text-gray-500 dark:text-gray-400 truncate">{[o.region, o.uptae || o.category].filter(Boolean).join(' · ')}</div>
+            <div className="mt-2 text-[12px] font-medium text-gray-900 dark:text-white truncate">{openingName(o.biz_name)}</div>
+            <div className="text-[12px] text-gray-500 dark:text-gray-400 truncate">{openingMeta(o)}</div>
           </button>
         ))}
       </div>

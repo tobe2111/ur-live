@@ -10,6 +10,7 @@ import { useNavigate, useParams } from 'react-router-dom'
 import api from '@/lib/api'
 import SEO from '@/components/SEO'
 import { resolveConsumerSurfaceSeo } from '@/shared/seo/consumer-surfaces'
+import { openingName } from '@/shared/opening-kind'
 import BrandLoader from '@/components/brand/BrandLoader'
 import { AREA_CLS as C, AREA_COPY as T, AREA_KIND_LABEL, areaAsOf, areaNum, areaRecentMeta, areaSeedPath, areaTitle, parseArea, type AreaResp } from '@/shared/area-report-page'
 
@@ -51,7 +52,7 @@ export default function AreaReportPage() {
 
         {/* 지역 선택 칩. 오기 전에는 같은 높이의 빈 칸 */}
         {!data && loading && <div className={C.chipsHold} aria-hidden="true" />}
-        {(data?.regions?.length || 0) > 0 && (
+        {region && (data?.regions?.length || 0) > 0 && (
           <div className={C.chips}>
             {data!.regions.map(r => (
               <button key={r.k} type="button" onClick={() => navigate(`/area-report/${encodeURIComponent(r.k)}`)} className={`${C.chip} ${region === r.k ? C.chipOn : C.chipOff}`}>{r.k}</button>
@@ -62,7 +63,16 @@ export default function AreaReportPage() {
         {loading ? (
           <div className="py-16 flex justify-center"><BrandLoader /></div>
         ) : !region ? (
-          <p className={C.pick}>{T.pick}</p>
+          (data?.regions?.length || 0) > 0 && (
+            <>
+              <h2 className={C.pick}>{T.pick}</h2>
+              <div className={C.pickList}>
+                {data!.regions.map(r => (
+                  <button key={r.k} type="button" onClick={() => navigate(`/area-report/${encodeURIComponent(r.k)}`)} className={C.pickRow}><span className={C.dt}>{r.k}</span><span className={C.dd}>{areaNum(r.n)}곳</span></button>
+                ))}
+              </div>
+            </>
+          )
         ) : !data?.byCategory?.length ? (
           <div className="py-16 text-center text-gray-400 dark:text-gray-500 text-[15px]">{T.none}</div>
         ) : (
@@ -81,7 +91,7 @@ export default function AreaReportPage() {
                 <h2 className={C.recentH2}>{T.recent}</h2>
                 <ul className={C.recentUl}>
                   {data.recent!.map((r, i) => (
-                    <li key={i} className={C.recentLi}><span className={C.recentName}>{r.biz_name}</span><span className={C.recentMeta}>{areaRecentMeta(r)}</span></li>
+                    <li key={i} className={C.recentLi}><span className={C.recentName}>{openingName(r.biz_name)}</span><span className={C.recentMeta}>{areaRecentMeta(r)}</span></li>
                   ))}
                 </ul>
               </div>
