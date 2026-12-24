@@ -3,7 +3,6 @@ import { regionHeroForSido, type RegionHero } from '@/shared/home-region-hero'
 import { isHomeVisibleProduct } from '@/shared/deal-cats'
 import { priceDisplay } from '@/shared/price-display'
 import { formatNumber } from '@/utils/format'
-import { FEE_DIRECT_RATE } from '@/shared/partners-facts'
 
 /**
  * 🦦 PC 홈 유달이의 **대본** — 순수한 부분만(시험이 그대로 부른다). 그리는 쪽은 `PcUdalGuide`.
@@ -58,10 +57,8 @@ export function bringLine(scene: RegionHero | null, count: number): string {
   return `${scene && scene.slug !== 'national' ? `${scene.label} ` : ''}이용권 ${formatNumber(count)}개 가져왔어요!`
 }
 
-/** 🏪 입점 안내 — 숫자는 입점 안내 화면(`/partners`)과 같은 표에서 온다. 여기서 새로 적지 않는다. */
+/** 🏪 입점 안내 — 등록하는 법만(수수료 숫자는 말하지 않는다). 순서는 입점 안내 화면(`PartnerPaths`)과 같다. */
 export const OWNER_STEPS = ['카카오맵에서 내 가게 찾기', '사업자등록증 올리기', '승인되면 이용권 올려 판매 시작'] as const
-export const OWNER_PRICES = [10_000, 30_000, 50_000] as const
-export const ownerTake = (price: number): number => price - Math.round(price * FEE_DIRECT_RATE)
 
 /** 지금 시각(0~23)에 맞는 식사 인사. 새벽·오전엔 점심 이야기를 미리 한다. */
 export function mealTitle(hour: number): string {

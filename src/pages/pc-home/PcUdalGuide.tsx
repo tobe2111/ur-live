@@ -6,14 +6,13 @@ import { cfImage, cfImageOnError } from '@/utils/cf-image'
 import { formatNumber } from '@/utils/format'
 import { stripStorePrefix } from '@/utils/deal-title'
 import { priceDisplay } from '@/shared/price-display'
-import { PARTNER_FACTS as F } from '@/shared/partners-facts'
 import { copyText } from '@/lib/copy-text'
 import { canonicalDetailPath } from '@/shared/product-flow'
 import type { RegionHero } from '@/shared/home-region-hero'
 import { usePopularDeals } from './usePopularDeals'
 import {
   GUIDE_MOODS, GUIDE_STEPS, availableActs, bestDeal, bringLine, discountOf, entranceFor, guidePicks, introLines, isMeal, isStay,
-  mealTitle, nextAct, OWNER_PRICES, OWNER_STEPS, ownerTake, quizDeal, quizOptions, type ActId, type Entrance, type GuideDeal,
+  mealTitle, nextAct, OWNER_STEPS, quizDeal, quizOptions, type ActId, type Entrance, type GuideDeal,
 } from './udal-guide'
 
 /**
@@ -193,37 +192,26 @@ function Ask({ picks, scene, count, onMood }: ActProps) {
   )
 }
 
-/** 🏪 입점 안내 — 사장님인지 먼저 묻는다. 손님이면 추천으로 돌아간다. */
+/** 🏪 입점 안내 — 사장님인지 먼저 묻고 **등록하는 법만** 알려 준다(수수료 이야기는 안 한다 — 2026-12-24 대표). 손님이면 추천으로 돌아간다. */
 function Owner({ picks, onMood }: ActProps) {
-  const [t, setT] = useState<'hi' | 'guest' | 'fee' | 'math' | 'how'>('hi')
-  const [price, setPrice] = useState<number>(OWNER_PRICES[1])
+  const [t, setT] = useState<'hi' | 'guest' | 'how'>('hi')
   const go = (k: typeof t, m: UdalMood) => { setT(k); onMood(m) }
   if (t === 'guest') return picks.length ? <Flip title="그럼 이용권 보여 드릴게요" deals={picks} /> : <Say>그럼 천천히 둘러보세요</Say>
-  if (t === 'hi') return (
+  if (t === 'how') return (
     <>
-      <Say>혹시 가게 하세요?</Say>
-      <div className="mt-3 flex gap-1">
-        <Chip onClick={() => go('fee', 'hello')}>네, 사장님이에요</Chip>
-        <Chip onClick={() => go('guest', 'gift')}>아니요, 손님이에요</Chip>
-      </div>
+      <Say>이렇게 등록하면 돼요</Say>
+      <div className="mt-2"><Steps items={OWNER_STEPS} /></div>
+      <Link to="/store/new" className="mt-3 inline-flex h-8 items-center rounded-full bg-brand px-3 text-[13px] font-medium text-white whitespace-nowrap hover:bg-brand/90 transition-colors">내 가게 등록하기</Link>
+      <span className="block" />
     </>
   )
   return (
     <>
-      {t === 'fee' && <Say>가입비도 월 이용료도 0원, 팔린 만큼만 수수료 {F.feeDirect}예요</Say>}
-      {t === 'math' && (
-        <>
-          <Say>{formatNumber(price)}원 이용권이 쓰이면 <span className="text-brand-text">{formatNumber(ownerTake(price))}원</span>이 사장님 몫이에요</Say>
-          <div className="mt-3 flex gap-1">{OWNER_PRICES.map((n) => <Chip key={n} on={n === price} onClick={() => setPrice(n)}>{n / 10_000}만원</Chip>)}</div>
-        </>
-      )}
-      {t === 'how' && <Steps items={OWNER_STEPS} />}
-      <div className="mt-3 flex items-center gap-1">
-        {t !== 'math' && <Chip onClick={() => go('math', 'gift')}>얼마 남아요?</Chip>}
-        {t !== 'how' && <Chip onClick={() => go('how', 'phone')}>어떻게 시작해요?</Chip>}
-        <Link to={t === 'how' ? '/store/new' : '/partners'} className="inline-flex h-8 items-center rounded-full bg-brand px-3 text-[13px] font-medium text-white whitespace-nowrap hover:bg-brand/90 transition-colors">
-          {t === 'how' ? '내 가게 등록하기' : '입점 안내 보기'}
-        </Link>
+      <Say>혹시 가게 하세요?</Say>
+      <p className="mt-1 text-[15px] text-gray-600 dark:text-gray-300">유어딜에 등록하는 법을 알려 드릴게요.</p>
+      <div className="mt-3 flex gap-1">
+        <Chip onClick={() => go('how', 'phone')}>네, 사장님이에요</Chip>
+        <Chip onClick={() => go('guest', 'gift')}>아니요, 손님이에요</Chip>
       </div>
     </>
   )

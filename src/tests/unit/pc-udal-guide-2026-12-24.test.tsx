@@ -6,9 +6,9 @@ import PcUdalGuide from '@/pages/pc-home/PcUdalGuide'
 import { readFileSync } from 'node:fs'
 import {
   availableActs, bestDeal, bringLine, entranceFor, guidePicks, introLines, mealTitle, nextAct, quizDeal, quizOptions, discountOf,
-  GUIDE_COUNT_MIN, OWNER_PRICES, ownerTake, type ActId, type GuideDeal,
+  GUIDE_COUNT_MIN, type ActId, type GuideDeal,
 } from '@/pages/pc-home/udal-guide'
-import { FEE_DIRECT_RATE } from '@/shared/partners-facts'
+import { readCode } from '../helpers/source-text'
 import { regionHeroForSido } from '@/shared/home-region-hero'
 
 const d = (id: number, o: Partial<GuideDeal> = {}): GuideDeal => ({
@@ -42,9 +42,10 @@ describe('입점 안내', () => {
   it('이미 입점한 사장님에겐 입점을 권하지 않는다', () => {
     expect(availableActs({ picks: [], popular: [], count: 0, owner: true })).not.toContain('owner')
   })
-  it('사장님 몫은 입점 안내 화면의 수수료와 같은 값으로 셈한다', () => {
-    for (const p of OWNER_PRICES) expect(ownerTake(p)).toBe(p - Math.round(p * FEE_DIRECT_RATE))
-    expect(ownerTake(30_000)).toBe(27_000)
+  it('등록하는 법만 말하고 수수료는 말하지 않는다 (2026-12-24 대표)', () => {
+    const src = readCode('src/pages/pc-home/PcUdalGuide.tsx') + readCode('src/pages/pc-home/udal-guide.ts')
+    expect(src).toContain('to="/store/new"')
+    expect(src).not.toMatch(/수수료|partners-facts|월 이용료/)
   })
 })
 
