@@ -5720,7 +5720,7 @@
       "title": "Cupón de descuento",
       "placeholder": "Introduce el código",
       "apply": "Aplicar",
-      "applied": "✓ Cupón aplicado",
+      "applied": "Descuento del cupón",
       "applySuccess": "{{name}}: {{amount}} KRW de descuento",
       "applyError": "Error al aplicar el cupón"
     },

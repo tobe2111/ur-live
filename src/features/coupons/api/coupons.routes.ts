@@ -2,6 +2,7 @@ import { Hono } from 'hono'
 import { requireAuth, requireUser, requireAdmin, getCurrentUser } from '@/worker/middleware/auth'
 import { rateLimit } from '@/worker/middleware/rate-limit'
 import { computeCouponDiscount } from '../coupon-discount'
+import { couponAppliesToOrder } from '../../../shared/coupon-scope'
 import type { Env } from '@/worker/types/env'
 import { userReadDb, recentWriteCookie, schemaPresent } from '@/worker/utils/d1-read-replica'
 const couponRoutes = new Hono<{ Bindings: Env }>()
@@ -22,7 +23,7 @@ couponRoutes.post('/apply', rateLimit({ action: 'coupon_apply', max: 10, windowS
   if (!user) return c.json({ success: false, error: '로그인 필요' }, 401)
   const { DB } = c.env
   await ensureTables(DB)
-  const { code, order_amount } = await c.req.json<{ code: string; order_amount: number }>()
+  const { code, order_amount, seller_ids } = await c.req.json<{ code: string; order_amount: number; seller_ids?: Array<number | string> }>()
 
   // 🛡️ 입력 검증: code 는 문자열 + 길이 제한, order_amount 는 유한 숫자
   if (typeof code !== 'string' || code.length === 0 || code.length > 50) {
@@ -35,14 +36,16 @@ couponRoutes.post('/apply', rateLimit({ action: 'coupon_apply', max: 10, windowS
   const coupon = await DB.prepare("SELECT * FROM coupons WHERE code = ? AND is_active = 1").bind(code).first<any>()
   if (!coupon) return c.json({ success: false, error: '유효하지 않은 쿠폰입니다' }, 404)
   if (coupon.expires_at && new Date(coupon.expires_at) < new Date()) return c.json({ success: false, error: '만료된 쿠폰입니다' }, 400)
+  // 🎟️ 2026-12-24 매장 쿠폰을 다른 매장 상품에 넣으면 여기서 알린다. 종전엔 '적용됨' 이라 하고 결제 직전에 주문이 취소됐다.
+  if (Array.isArray(seller_ids) && !couponAppliesToOrder(coupon, seller_ids.slice(0, 100))) return c.json({ success: false, error: '이 주문에는 쓸 수 없는 쿠폰입니다' }, 400)
   if (coupon.total_count > 0 && coupon.used_count >= coupon.total_count) return c.json({ success: false, error: '쿠폰이 모두 소진되었습니다' }, 400)
   if (order_amount < coupon.min_order_amount) return c.json({ success: false, error: `최소 주문금액 ${Number(coupon.min_order_amount ?? 0).toLocaleString('ko-KR')}원 이상` }, 400)
 
   const used = await DB.prepare("SELECT id FROM coupon_uses WHERE coupon_id = ? AND user_id = ?").bind(coupon.id, String(user.id)).first()
   if (used) return c.json({ success: false, error: '이미 사용한 쿠폰입니다' }, 400)
 
-  let discount = coupon.type === 'percent' ? Math.round(order_amount * coupon.value / 100) : coupon.value
-  if (coupon.max_discount && discount > coupon.max_discount) discount = coupon.max_discount
+  // 주문을 만들 때와 같은 계산(상품값을 넘지 않는다). 두 계산이 다르면 결제 금액이 어긋난다.
+  const discount = computeCouponDiscount(coupon, order_amount)
 
   return c.json({ success: true, data: { coupon_id: coupon.id, name: coupon.name, discount, type: coupon.type, value: coupon.value } })
 })

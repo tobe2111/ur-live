@@ -608,7 +608,7 @@ WHERE account LIKE 'user:%' GROUP BY account HAVING SUM(net) < 0;
 ### 비즈머니 잔액 모니터링
 - cron (UTC 03:00 = KST 12:00) 매일 0301 호출 → 잔액 저장
 - 10만 원 이하 시 \`admin_dashboard_notifications\` 자동 알림 (24h 중복 방지)
-- **잔액 0 시 즉시 발송 차단** — 잔액 확인 후 KT Alpha 콘솔에서 충전
+- **잔액이 교환권 값보다 적으면 그 교환권은 자동으로 '일시 품절'** 이 됩니다. 손님 딜은 빠지지 않습니다. KT Alpha 콘솔에서 충전하면 스스로 다시 팔립니다(누를 스위치 없음)
 
 ### 상품 카탈로그 sync (cron)
 - 매일 UTC 03:00 → \`runKtAlphaCatalogSync\` (\`src/worker/cron/kt-alpha-catalog-sync.ts\`)

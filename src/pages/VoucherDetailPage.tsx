@@ -29,6 +29,7 @@ import { priceDisplay } from '@/shared/price-display'
 import { useSafeBack } from '@/hooks/useSafeBack'
 import { startExchangeCardPay } from './vouchers/exchange-card-pay'
 import PayFailNotice, { usePayFail } from '@/components/payments/PayFailNotice'
+import { useVoucherPaused } from './vouchers/useVoucherPaused'
 import PhoneRegisterModal from './vouchers/PhoneRegisterModal'
 
 /**
@@ -69,6 +70,7 @@ interface VoucherProduct {
   qty_cap?: number  // 🧾 실효 상한 — 서버(`purchase-cap.ts`)가 정한다
   min_review_level?: number
   card_payable?: boolean  // 💳 카드로도 살 수 있는 교환권(서버 판정)
+  kt_paused?: boolean  // 🔋 KT 충전 잔액이 모자라 멈춤
 }
 
 /**
@@ -214,7 +216,8 @@ export default function VoucherDetailPage() {
   }, [id, qc])
 
   // 💳 2026-12-23 (대표 "교환권은 카드로도 살 수 있게 해줘") — 되는 상품에만 서버가 `card_payable` 을 준다. `?card=1` 은 시험 계정용(판정은 서버).
-  const canPayByCard = product?.card_payable === true || (typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('card') === '1')
+  const [paused, markPaused] = useVoucherPaused(product?.id, product?.kt_paused === true)
+  const canPayByCard = !paused && (product?.card_payable === true || (typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('card') === '1'))
   async function handleCardPay() {
     if (!product) return
     if (!isLoggedInSync()) {
@@ -281,6 +284,7 @@ export default function VoucherDetailPage() {
         }
         return
       }
+      if (code === 'VOUCHER_PAUSED') markPaused()
       // 🛡️ 2026-05-24: KT Alpha 상품 phone 미등록 → 즉시 입력 모달.
       if (code === 'PHONE_REQUIRED') {
         setShowPhoneModal(true)
@@ -535,8 +539,8 @@ export default function VoucherDetailPage() {
               </p>
             ) : (
               // 🔵 2026-11-03 대표 *"1300딜로 교환하기 버튼 색 변경하고 싶고"*: 주 행동은 브랜드 블루 하나(CLAUDE.md 🔵).
-              <button onClick={handleExchange} disabled={exchanging} className={`flex-1 ${PAY_CTA_CLS}`}>
-                {exchanging ? '교환 중…' : `${formatNumber(total)}딜로 교환하기`}
+              <button onClick={handleExchange} disabled={exchanging || paused} className={`flex-1 ${PAY_CTA_CLS}`}>
+                {paused ? '일시 품절' : exchanging ? '교환 중…' : `${formatNumber(total)}딜로 교환하기`}
               </button>
             )}
           </div>

@@ -116,6 +116,8 @@ export function stubOutbound(): { toss: TossCall[]; other: string[]; restore: ()
     }
     other.push(url)
     // 기프티콘 발송사(KT Alpha) — 늘 성공으로 답한다(주문번호·PIN 을 돌려준다).
+    // 충전 잔액 — 교환권은 이 값이 모자라면 안 팔린다(`kt-balance-gate`). 기본은 넉넉하게.
+    if (url.includes('giftishow') && url.endsWith('/bizmoney')) return new Response(JSON.stringify({ code: '0000', result: { balance: '1000000' } }))
     if (url.includes('bizapi.giftishow.com')) {
       return new Response(JSON.stringify({ code: '0000', message: 'OK', result: { code: '0000', message: 'OK', result: { orderNo: `KT${other.length}`, pinNo: '1234567890' } } }), { status: 200, headers: { 'Content-Type': 'application/json' } })
     }

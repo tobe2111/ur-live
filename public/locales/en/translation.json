@@ -5720,7 +5720,7 @@
       "title": "Discount coupon",
       "placeholder": "Enter coupon code",
       "apply": "Apply",
-      "applied": "✓ Coupon discount applied",
+      "applied": "Coupon discount",
       "applySuccess": "{{name}}: {{amount}} KRW off",
       "applyError": "Failed to apply coupon"
     },
