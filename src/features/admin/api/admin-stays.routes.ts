@@ -349,7 +349,7 @@ adminStaysRoutes.post('/stays/seed-demo', cors(), async (c) => {
       if (await findExistingStay(DB as never, place.name)) { skipped++; continue }
       n++
       const slug = `demo-stay-${n}`
-      const img = demoPhotoUrl('stay-standard') // 📷 임시 대표 사진. 이름이 정해진 뒤 맨 끝 applyDemoOwnPhotos 가 이름에 맞게 바꾼다
+      const img = demoPhotoUrl('stay-1') // 🎨 임시 대표 그림. 이름이 정해진 뒤 맨 끝 applyDemoOwnPhotos 가 이름에 맞게 바꾼다
       const desc = ty.desc  // 접두사 없음 — 지역·유형은 배지와 주소 줄이 이미 말해 준다
       // 객실 2종 — 인원 2~6 자동 분산(인원 필터 검색이 항상 유효하게) + 주중/주말가.
       //   products INSERT 보다 먼저 계산: 대표가(price)=최저 객실 주중가, 오퍼명이 객실명을 참조.

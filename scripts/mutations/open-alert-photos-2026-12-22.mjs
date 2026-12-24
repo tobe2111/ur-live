@@ -17,5 +17,7 @@ export default [
   { name: '우리사진 — 맞는 사진이 없어도 올려 둔다', file: OWN, find: 'SET is_active = 0, updated_at', replace: 'SET updated_at', test: P, why: '실제 가게 사진이 그대로 남는다.' },
   { name: '우리사진 — 원래 사진 주소를 잃는다', file: OWN, find: "keepMeta(DB, r.id, 'demo_src_image', r.image_url), ", replace: '', test: P, why: '되돌릴 근거가 사라진다.' },
   { name: '우리사진 — 진짜 매장 사진까지 바꾼다', file: OWN, find: "WHERE p.slug LIKE 'demo-%' AND p.seller_id IS NULL", replace: 'WHERE 1 = 1', test: P, why: '입점 매장이 올린 사진을 우리가 덮는다.' },
-  { name: '우리사진 — 소금빵 사진을 못 찾는다', file: OWN, find: "/소금빵/, ['salt-bread']", replace: "/소금빵/, ['salt-bred']", test: P, why: '없는 파일을 가리켜 깨진 그림이 나간다.' },
+  { name: '우리사진 — 소금빵 사진을 못 찾는다', file: OWN, find: "/소금빵/, 'bread'", replace: "/소금빵/, 'bred'", test: P, why: '없는 파일을 가리켜 깨진 그림이 나간다.' },
+  { name: '우리사진 — 만든 사진을 다시 쓴다', file: OWN, find: "DEMO_PHOTO_DIR = '/assets/pass-art/'", replace: "DEMO_PHOTO_DIR = '/assets/deals/'", test: P, why: '손님이 만든 사진을 그 가게의 실제 음식으로 읽는다.' },
+  { name: '우리사진 — 만든 사진이 처음 원본을 덮는다', file: OWN, find: '[DEMO_PHOTO_DIR, OLD_MADE_DIR]', replace: '[DEMO_PHOTO_DIR]', test: P, why: '맨 처음 사진 주소를 잃는다.' },
 ]

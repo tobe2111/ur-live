@@ -2006,7 +2006,7 @@ adminProductsRoutes.get('/dongnedeal/image-health', cors(), async (c) => {
       `SELECT
          COUNT(*) AS total,
          SUM(CASE WHEN COALESCE(image_url,'') = '' THEN 1 ELSE 0 END) AS no_cover,
-         SUM(CASE WHEN image_url LIKE '/assets/deals/%' OR image_url LIKE '/api/media/%' OR image_url LIKE '%media.ur-team.com%' THEN 1 ELSE 0 END) AS internal_cover,
+         SUM(CASE WHEN image_url LIKE '/assets/pass-art/%' OR image_url LIKE '/assets/deals/%' OR image_url LIKE '/api/media/%' OR image_url LIKE '%media.ur-team.com%' THEN 1 ELSE 0 END) AS internal_cover,
          SUM(CASE WHEN image_url LIKE 'http%' AND image_url NOT LIKE '%media.ur-team.com%' THEN 1 ELSE 0 END) AS external_cover,
          SUM(CASE WHEN image_url LIKE '%pstatic.net%' OR image_url LIKE '%phinf%' THEN 1 ELSE 0 END) AS naver_cover
        FROM products
