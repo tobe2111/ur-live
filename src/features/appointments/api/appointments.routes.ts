@@ -15,6 +15,7 @@ import { Hono } from 'hono'
 import { requireUser, requireSeller, getCurrentUser } from '../../../worker/middleware/auth'
 import type { Env } from '../../../worker/types/env'
 import { CALL_BOOKING_META_KEY } from '../../../worker/utils/visit-plan'
+import { appointmentOrderBlock, refundCancelledAppointment, slotPassed, type AppointmentRefund } from './appointment-rules'
 
 export const appointmentsRoutes = new Hono<{ Bindings: Env }>()
 
@@ -146,9 +147,13 @@ appointmentsRoutes.get('/products/:id/available-slots', async (c) => {
     ...s,
     booked_count: bookedMap.get(s.start_time) || 0,
     remaining: s.capacity - (bookedMap.get(s.start_time) || 0),
-  })).filter(s => s.remaining > 0)
+  })).filter(s => s.remaining > 0 && !slotPassed(date, s.start_time))
 
-  return c.json({ success: true, data: { date, day_of_week: dow, slots: available } })
+  // 여는 요일 — 화면이 닫는 날을 눌러 보게 하지 않는다.
+  const open = await DB.prepare('SELECT DISTINCT day_of_week AS d FROM product_booking_slots WHERE product_id = ? AND is_active = 1')
+    .bind(productId).all<{ d: number }>().catch(() => ({ results: [] as Array<{ d: number }> }))
+
+  return c.json({ success: true, data: { date, day_of_week: dow, open_days: (open.results || []).map(r => Number(r.d)), slots: available } })
 })
 
 // ─── User: 예약 ──────────────────────────────────────────────────────
@@ -168,8 +173,8 @@ appointmentsRoutes.post('/appointments/book', requireUser(), async (c) => {
   if (!/^\d{2}:\d{2}$/.test(startTime) || !/^\d{2}:\d{2}$/.test(endTime)) return c.json({ success: false, error: '시간 형식: HH:MM' }, 400)
   if (startTime >= endTime) return c.json({ success: false, error: '시작 시간이 종료보다 빨라야 합니다.' }, 400)
   // 과거 날짜 차단
-  if (bookingDate < new Date().toISOString().slice(0, 10)) {
-    return c.json({ success: false, error: '과거 날짜는 예약할 수 없습니다.' }, 400)
+  if (slotPassed(bookingDate, startTime)) {
+    return c.json({ success: false, error: '이미 지난 시간이에요. 다른 시간을 골라 주세요' }, 400)
   }
 
   const { DB } = c.env
@@ -177,6 +182,7 @@ appointmentsRoutes.post('/appointments/book', requireUser(), async (c) => {
   // 상품 + seller_id 조회
   const product = await DB.prepare('SELECT seller_id, name FROM products WHERE id = ?').bind(productId).first<{ seller_id: number; name: string }>()
   if (!product) return c.json({ success: false, error: '상품을 찾을 수 없습니다.' }, 404)
+  { const no = await appointmentOrderBlock(DB, { orderId, userId: String(user.id), productId }); if (no) return c.json({ success: false, error: no }, 403) }
 
   // 슬롯 capacity 검증 (요일 기준)
   const dow = new Date(bookingDate + 'T00:00:00Z').getUTCDay()
@@ -304,6 +310,8 @@ appointmentsRoutes.get('/appointments/bookable', requireUser(), async (c) => {
         AND UPPER(o.status) IN ('PAID', 'DONE', 'DELIVERED')
         AND COALESCE(p.booking_required, 0) = 1
         AND a.id IS NULL
+        AND (NOT EXISTS (SELECT 1 FROM vouchers v WHERE v.order_id = o.id AND v.product_id = p.id)
+             OR EXISTS (SELECT 1 FROM vouchers v WHERE v.order_id = o.id AND v.product_id = p.id AND LOWER(v.status) = 'unused'))
       ORDER BY o.created_at DESC
       LIMIT 50`,
   ).bind(String(user.id)).all().catch(() => ({ results: [] }))
@@ -355,96 +363,26 @@ appointmentsRoutes.patch('/appointments/:id/cancel', requireUser(), async (c) =>
   if (lateCancel && user.type !== 'admin') {
     return c.json({
       success: false,
-      error: `예약 시작 ${CANCEL_DEADLINE_HOURS}시간 이내 취소 시 환불이 불가합니다. 매장에 직접 연락 후 어드민에 문의해주세요.`,
+      error: `예약 ${CANCEL_DEADLINE_HOURS}시간 전부터는 앱에서 취소할 수 없어요. 매장에 전화해 주세요`,
       late_cancel: true,
     }, 409)
   }
 
-  await DB.prepare(
-    `UPDATE appointment_bookings SET status = 'cancelled', cancelled_at = datetime('now'), cancel_reason = ? WHERE id = ?`,
+  const claimed = await DB.prepare(
+    `UPDATE appointment_bookings SET status = 'cancelled', cancelled_at = datetime('now'), cancel_reason = ? WHERE id = ? AND status = 'confirmed'`,
   ).bind(body.cancel_reason || '사용자 취소', id).run()
+  if ((claimed.meta?.changes ?? 0) !== 1) return c.json({ success: false, error: '이미 처리된 예약입니다.' }, 409)
 
-  // 🛡️ 2026-05-21 Phase B-2: 자동 환불 처리.
-  //   결제 방식별 분기:
-  //     - payment_method='deal': 즉시 딜 환급 (point_transactions INSERT + user_points UPDATE)
-  //     - payment_method='toss': refund_status='pending' 마킹 (어드민이 토스 cancel API 호출)
-  //   영구성: refund_status 컬럼으로 중복 환불 차단 + 처리 상태 추적.
-  let refundResult: { method: 'deal' | 'toss' | 'none'; amount?: number; status: string } = { method: 'none', status: 'no_order' }
-
-  if (!lateCancel && apt.order_id && (apt.refund_status === null || apt.refund_status === '')) {
+  // 환불은 주문 취소와 같은 규칙·같은 함수가 한다(`appointment-rules.ts`).
+  let refundResult: AppointmentRefund = { method: 'none', status: 'no_order' }
+  if (!lateCancel && apt.order_id && !apt.refund_status) {
     try {
-      const order = await DB.prepare(
-        'SELECT id, payment_method, total_amount, status, user_id FROM orders WHERE id = ?',
-      ).bind(apt.order_id).first<{ id: number; payment_method: string | null; total_amount: number; status: string; user_id: string }>()
-
-      if (order && order.user_id === String(user.id)) {
-        const payMethod = (order.payment_method || '').toLowerCase()
-        if (payMethod === 'deal' || payMethod === 'deal_points') {
-          // 🛡️ 2026-06-11 머니 감사: 동시 취소 더블 딜환급(이중 적립) 차단 — 주문 취소를 CAS 로 claim.
-          //   기존엔 refund_status 사전체크만으로 가드(원자성 X) → 동시/더블탭 취소 시 포인트 이중 적립.
-          //   order status PAID→CANCELLED 를 원자적으로 잡은 thread 만 환급. 진 thread 는 멱등 skip.
-          const orderClaim = await DB.prepare(
-            `UPDATE orders SET status = 'CANCELLED' WHERE id = ? AND UPPER(status) != 'CANCELLED'`,
-          ).bind(order.id).run().catch(() => null)
-          if (orderClaim && (orderClaim.meta?.changes ?? 0) > 0) {
-            // 즉시 딜 환급 — 독립 write 원자 배치(라운드트립 절감 + 부분실패 방지).
-            // 💸 2026-07-05 버킷: 원거래(주문 원장) 무상 차감분 산출 후 대칭 복원.
-            const { computeFreeRestorePortion, bucketRestoreUpsertStatement, ensureDealBuckets } = await import('../../../worker/utils/point-buckets')
-            await ensureDealBuckets(DB)
-            const orderNumRow = await DB.prepare('SELECT order_number FROM orders WHERE id = ?')
-              .bind(order.id).first<{ order_number: string }>().catch(() => null)
-            const freePortion = await computeFreeRestorePortion(
-              DB, [orderNumRow?.order_number, String(order.id)], order.total_amount, String(user.id),
-            )
-            await DB.batch([
-              DB.prepare(
-                `INSERT INTO point_transactions (user_id, amount, type, description, order_id, free_delta, created_at)
-                 VALUES (?, ?, 'refund', ?, ?, ?, datetime('now'))`,
-              ).bind(String(user.id), order.total_amount, `예약 취소 환불 (appointment #${id})`, orderNumRow?.order_number || null, freePortion),
-              bucketRestoreUpsertStatement(DB, { userId: String(user.id), amount: order.total_amount, freePortion }),
-              DB.prepare(
-                `UPDATE appointment_bookings SET refund_status = 'refunded', refund_processed_at = datetime('now') WHERE id = ?`,
-              ).bind(id),
-            ])
-            refundResult = { method: 'deal', amount: order.total_amount, status: 'refunded' }
-          } else {
-            refundResult = { method: 'deal', amount: order.total_amount, status: 'already_refunded' }
-          }
-        } else {
-          // 🛡️ 2026-05-21 Phase TD-A1: 토스 자동 환불 (기존엔 'pending' 마킹만).
-          const orderRow = await DB.prepare("SELECT payment_key FROM orders WHERE id = ?").bind(order.id).first<{ payment_key: string }>()
-          if (orderRow?.payment_key) {
-            const { tossCancelPayment } = await import('../../../worker/utils/toss-refund')
-            const result = await tossCancelPayment(c.env as unknown as { TOSS_SECRET_KEY?: string; DB?: D1Database }, orderRow.payment_key, {
-              reason: body.cancel_reason || '예약 취소',
-              amount: order.total_amount,
-              idempotencyKey: `appointment-${id}-refund`,
-            })
-            if (result.ok) {
-              await DB.prepare(
-                `UPDATE appointment_bookings SET refund_status = 'refunded', refund_processed_at = datetime('now') WHERE id = ?`,
-              ).bind(id).run()
-              await DB.prepare("UPDATE orders SET status = 'REFUNDED' WHERE id = ?").bind(order.id).run().catch(() => null)
-              refundResult = { method: 'toss', amount: order.total_amount, status: 'refunded' }
-            } else {
-              // 실패 → pending 으로 마킹 + 어드민이 처리
-              await DB.prepare(
-                `UPDATE appointment_bookings SET refund_status = 'failed' WHERE id = ?`,
-              ).bind(id).run()
-              refundResult = { method: 'toss', amount: order.total_amount, status: `failed: ${result.error_message || result.error_code}` }
-            }
-          } else {
-            await DB.prepare(
-              `UPDATE appointment_bookings SET refund_status = 'pending' WHERE id = ?`,
-            ).bind(id).run()
-            refundResult = { method: 'toss', amount: order.total_amount, status: 'pending_admin_action' }
-          }
-        }
-      }
+      refundResult = await refundCancelledAppointment(DB, c.env as unknown as { TOSS_SECRET_KEY?: string }, {
+        appointmentId: id, orderId: Number(apt.order_id), userId: String(apt.user_id), reason: body.cancel_reason || '예약 취소',
+      })
     } catch (e) {
       if (import.meta.env?.DEV) console.warn('[appointment refund]', e)
-      // 환불 실패해도 취소 자체는 성공 — refund_status 마킹으로 admin 가능
-      refundResult = { method: 'none', status: 'failed' }
+      refundResult = { method: 'none', status: 'failed' } // 환불이 실패해도 예약 취소는 유효하다 — 관리자가 이어서 처리한다
     }
   }
 

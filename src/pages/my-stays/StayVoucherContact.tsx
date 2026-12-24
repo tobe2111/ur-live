@@ -23,7 +23,7 @@ export function kakaoChatHref(url: string | null | undefined): string {
   } catch { return '' }
 }
 
-const KAKAO_BTN = 'h-9 px-4 inline-flex items-center rounded-full bg-gray-100 dark:bg-white/[0.06] text-gray-900 dark:text-white text-[13px] font-medium'
+const KAKAO_BTN = 'min-h-[44px] px-4 inline-flex items-center rounded-full bg-gray-100 dark:bg-white/[0.06] text-gray-900 dark:text-white text-[13px] font-medium'
 
 /** 문자 앱에 미리 채울 문구 — 코드가 있으면 같이 적는다. `?&body=` 는 iOS·안드로이드 양쪽에서 열린다. */
 export function smsHref(phone: string, productName: string, code: string | null | undefined): string {
@@ -88,11 +88,10 @@ export function StayBookingContact({ phone, productName, checkIn, kakao }: { pho
   if (!tel && !chat) return null
   const body = `유어딜에서 '${productName}'${checkIn ? ` ${checkIn}` : ''} 예약한 손님이에요. 요청: `
   return (
-    <div className="mt-2" data-stay-booking-contact>
-      <p className="text-[12px] text-gray-500 dark:text-gray-400">바베큐 같은 추가 요청이나 문의는 숙소에 바로 연락하세요.</p>
-      <div className="mt-2 flex gap-2">
-        {tel && <a href={`tel:${tel}`} className="h-9 px-4 inline-flex items-center rounded-full bg-brand text-white text-[13px] font-medium">전화하기</a>}
-        {tel && <a href={`sms:${tel}?&body=${encodeURIComponent(body)}`} className="h-9 px-4 inline-flex items-center rounded-full bg-gray-100 dark:bg-white/[0.06] text-gray-900 dark:text-white text-[13px] font-medium">문자 보내기</a>}
+    <div className="mt-3" data-stay-booking-contact>
+      <div className="flex gap-2">
+        {tel && <a href={`tel:${tel}`} className={KAKAO_BTN}>전화하기</a>}
+        {tel && <a href={`sms:${tel}?&body=${encodeURIComponent(body)}`} className={KAKAO_BTN}>문자 보내기</a>}
         {chat && <a href={chat} target="_blank" rel="noopener noreferrer" className={KAKAO_BTN}>카톡 문의</a>}
       </div>
     </div>

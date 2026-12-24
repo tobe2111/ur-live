@@ -118,15 +118,9 @@ export default function GiftVoucherSheet({ voucher, onClose, onPendingChange }: 
         </div>
         <p className="mt-1 text-[13px] text-gray-500 dark:text-gray-400">{voucher.product_name}{voucher.restaurant_name ? ` · ${voucher.restaurant_name}` : ''}</p>
 
-        <ul className="mt-5 space-y-1">
-          {[
-            '친구가 받으면 이 이용권은 친구 지갑으로 옮겨가요',
-            '선물 링크를 만들면 친구가 받기 전까지 이 이용권은 쓸 수 없어요(선물 보내기를 취소하면 다시 쓸 수 있어요)',
-            '받은 뒤에는 보낸 사람도 받은 사람도 직접 취소·환불할 수 없어요',
-          ].map((s) => (
-            <li key={s} className="flex gap-2 text-[13px] text-gray-600 dark:text-gray-300 leading-snug"><span aria-hidden>·</span><span>{s}</span></li>
-          ))}
-        </ul>
+        <p className="mt-3 text-[15px] leading-relaxed text-gray-700 dark:text-gray-200">
+          {pending ? '친구가 받기 전까지 이 이용권은 잠겨 있어요.' : '친구가 받으면 친구 지갑으로 옮겨가요. 받은 뒤에는 환불할 수 없어요.'}
+        </p>
 
         {loading ? (
           <div className="mt-5 h-[52px] rounded-2xl bg-gray-100 dark:bg-gray-800 animate-pulse" />
@@ -140,19 +134,18 @@ export default function GiftVoucherSheet({ voucher, onClose, onPendingChange }: 
                 <path d="M55 30 C40 12 26 22 38 30 M55 30 C70 12 84 22 72 30" stroke="var(--brand)" fill="none" strokeWidth="5" strokeLinecap="round" strokeLinejoin="round" />
               </svg>
             )}
-            <p className="mt-5 text-[13px] font-medium text-gray-900 dark:text-white">선물 링크가 준비됐어요. 친구에게 보내 주세요</p>
-            <button type="button" onClick={() => share(pending.url)}
+                        <button type="button" onClick={() => share(pending.url)}
               className="mt-3 w-full py-4 rounded-2xl bg-brand text-white text-[15px] font-bold active:scale-[0.98] transition-transform">
               카카오톡으로 보내기
             </button>
             <div className="mt-2 grid grid-cols-2 gap-2">
               <button type="button" onClick={() => copy(pending.url)}
                 aria-live="polite"
-                className={`py-3 rounded-xl border text-[13px] font-medium transition-colors ${copied ? 'border-transparent bg-brand-tint text-brand-text' : 'border-rule-strong text-gray-900 dark:text-white'}`}>
+                className={`min-h-[44px] rounded-xl border text-[13px] font-medium transition-colors ${copied ? 'border-transparent bg-brand-tint text-brand-text' : 'border-rule-strong text-gray-900 dark:text-white'}`}>
                 {copied ? <span key="ok" className="ur-popin inline-block">복사했어요</span> : '링크 복사'}
               </button>
               <button type="button" onClick={() => revoke(pending.token)} disabled={busy}
-                className="py-3 rounded-xl border border-rule-strong text-gray-500 dark:text-gray-400 text-[13px] font-medium disabled:opacity-50">
+                className="min-h-[44px] rounded-xl border border-rule-strong text-gray-500 dark:text-gray-400 text-[13px] font-medium disabled:opacity-50">
                 선물 보내기 취소
               </button>
             </div>

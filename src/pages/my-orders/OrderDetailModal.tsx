@@ -4,7 +4,7 @@
  */
 import { useState } from 'react'
 import { TruckIcon, BoxIcon } from '@/components/icons/urdeal-icons'
-import { useNavigate } from 'react-router-dom'
+import { Link } from 'react-router-dom'
 import { useTranslation } from '@/lib/i18n-lite'
 import { ChevronRight } from 'lucide-react'
 import { Badge } from '@/components/ui/badge'
@@ -18,7 +18,11 @@ import type { Order, OrderItem } from '@/types/order'
 import { orderItemLineTotal } from '@/types/order'
 import { getOrderKind } from '@/shared/order-type'
 import { isPurchaseConfirmed } from '@/shared/purchase-confirm'
+import { canCancelOrderNow } from '@/shared/order-cancel-window'
+import SheetShell from './SheetShell'
 import api from '@/lib/api'
+
+const ROW = 'w-full min-h-[48px] flex items-center justify-between text-left text-[15px] font-medium text-gray-900 dark:text-white'
 
 interface Props {
   order: Order
@@ -31,7 +35,6 @@ interface Props {
 export default function OrderDetailModal({ order, onClose, onCancel, onHide }: Props) {
   const { t } = useTranslation()
   const [showTracking, setShowTracking] = useState(false)
-  const navigate = useNavigate()
   // 🛡️ 2026-06-18: 종류 분류 — 교환권/공구는 배송 섹션·배송비 숨김.
   const kind = getOrderKind(order as { items?: OrderItem[] })
   const isProduct = kind === 'product'
@@ -45,6 +48,13 @@ export default function OrderDetailModal({ order, onClose, onCancel, onHide }: P
   // 🧾 카드(Toss) 결제만 영수증이 있다 — 딜 결제·취소된 주문 중 미결제는 없다.
   const hasCardReceipt = !!(order.toss_payment_key || order.payment_key) && order.payment_method !== 'deal_points'
   const [receiptLoading, setReceiptLoading] = useState(false)
+  // 'card'·'deal_points' 같은 내부 값이 그대로 보이던 것 — 아는 것만 우리말로, 모르는 영문 코드는 안 보인다.
+  const pm = String(order.payment_method || '')
+  const payLabel = pm === 'deal_points' ? t('orderSheet.payDeal', { defaultValue: '딜' })
+    : /^card$/i.test(pm) ? t('orderSheet.payCard', { defaultValue: '카드' })
+      : /[가-힣]/.test(pm) ? pm : ''
+  const contactUrl = order.seller_kakao_chat_url as string | undefined
+  const contactTel = String(order.seller_phone || '').replace(/[^0-9+]/g, '')
   async function openReceipt() {
     // 팝업 차단을 피하려고 누르는 순간 빈 창을 먼저 열고, 주소를 받으면 그 창을 보낸다.
     const win = window.open('', '_blank')
@@ -68,28 +78,16 @@ export default function OrderDetailModal({ order, onClose, onCancel, onHide }: P
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 ur-veil" onClick={onClose} role="presentation">
-      <div className="ur-glass ur-pop-card w-full max-h-[80dvh] overflow-y-auto ur-dialog-in" onClick={(e) => e.stopPropagation()} role="dialog" aria-modal="true" aria-label={t('orderDetail.title', { defaultValue: '주문 상세' })}>
-        <div className="sticky top-0 bg-white dark:bg-[#11141C] border-b border-gray-100 dark:border-[#2C2F35] p-4 flex items-center justify-between">
-          <h3 className="text-[16px] font-semibold text-gray-900 dark:text-white">{t('orderDetail.title', { defaultValue: '주문 상세' })}</h3>
-          <button
-            onClick={onClose}
-            aria-label={t('orderDetail.closeAria', { defaultValue: '닫기' })}
-            className="text-gray-500 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white"
-          >
-            ✕
-          </button>
-        </div>
-
-        <div className="p-6 space-y-5">
+    <>
+    <SheetShell
+      title={t('orderDetail.title', { defaultValue: '주문 상세' })}
+      sub={order.order_number}
+      onClose={onClose}
+    >
+        <div className="space-y-5">
           {/* Order Info */}
           <div>
-            <h4 className="text-[15px] font-medium text-gray-900 dark:text-white mb-3">{t('orderDetail.sectionOrderInfo', { defaultValue: '주문 정보' })}</h4>
             <div className="space-y-2 text-[15px]">
-              <div className="flex justify-between">
-                <span className="text-gray-500 dark:text-gray-400">{t('orderDetail.orderNumber', { defaultValue: '주문번호' })}</span>
-                <span className="font-medium text-gray-900 dark:text-white">{order.order_number}</span>
-              </div>
               <div className="flex justify-between">
                 <span className="text-gray-500 dark:text-gray-400">{t('orderDetail.orderDate', { defaultValue: '주문일시' })}</span>
                 <span className="font-medium text-gray-900 dark:text-white">
@@ -133,15 +131,12 @@ export default function OrderDetailModal({ order, onClose, onCancel, onHide }: P
           </div>
 
           {/* Order Items */}
-          <div>
-            <h4 className="text-[15px] font-medium text-gray-900 dark:text-white mb-3">
-              {t('orderDetail.sectionItemsCount', { count: items.length, defaultValue: `주문 상품 ${items.length}개` })}
-            </h4>
+          <div className="border-t border-rule pt-5">
             <div className="space-y-3">
               {items.map((item, idx) => {
                 const src = item.product_thumbnail || item.image_url
                 return (
-                  <div key={idx} className="flex gap-3 p-3 bg-gray-50 dark:bg-[#1D1F29] rounded-xl">
+                  <div key={idx} className="flex gap-3">
                     {src ? (
                       <img
                         src={cfImage(src, { width: 128, height: 128, fit: 'cover' })}
@@ -184,9 +179,8 @@ export default function OrderDetailModal({ order, onClose, onCancel, onHide }: P
 
           {/* Shipping Info — 🛡️ 2026-06-18: 상품 주문만 (교환권/공구는 배송 없음) */}
           {isProduct && (
-          <div>
-            <h4 className="text-[15px] font-medium text-gray-900 dark:text-white mb-3">{t('orderDetail.sectionShipping', { defaultValue: '배송 정보' })}</h4>
-            <div className="p-4 bg-gray-50 dark:bg-[#1D1F29] rounded-xl space-y-2 text-[15px]">
+          <div className="border-t border-rule pt-5">
+            <div className="space-y-2 text-[15px]">
               <div className="flex gap-2">
                 <span className="text-gray-500 dark:text-gray-400 min-w-[60px]">{t('orderDetail.recipient', { defaultValue: '받는분' })}</span>
                 <span className="font-medium text-gray-900 dark:text-white">{order.shipping_name}</span>
@@ -202,9 +196,9 @@ export default function OrderDetailModal({ order, onClose, onCancel, onHide }: P
                     const addr = order.shipping_address
                     if (typeof addr === 'object' && addr !== null) {
                       const a = addr as { postal_code?: string; address1?: string; address2?: string }
-                      return `[${a.postal_code || ''}] ${a.address1 || ''} ${a.address2 || ''}`
+                      return [a.postal_code && `[${a.postal_code}]`, a.address1, a.address2].filter(Boolean).join(' ')
                     }
-                    return `[${order.shipping_postal_code || ''}] ${addr || ''} ${order.shipping_address_detail || ''}`
+                    return [order.shipping_postal_code && `[${order.shipping_postal_code}]`, addr, order.shipping_address_detail].filter(Boolean).join(' ')
                   })()}
                 </span>
               </div>
@@ -272,8 +266,7 @@ export default function OrderDetailModal({ order, onClose, onCancel, onHide }: P
           )}
 
           {/* Payment Info — 🛡️ 2026-06-18: 하드코딩 3,000원 제거, 실 subtotal/shipping_fee/discount 로 분해 */}
-          <div>
-            <h4 className="text-[15px] font-medium text-gray-900 dark:text-white mb-3">{t('orderDetail.sectionPayment', { defaultValue: '결제 정보' })}</h4>
+          <div className="border-t border-rule pt-5">
             <div className="space-y-2 text-[15px]">
               <div className="flex justify-between">
                 <span className="text-gray-500 dark:text-gray-400">{t('orderDetail.productAmount', { defaultValue: '상품 금액' })}</span>
@@ -297,10 +290,10 @@ export default function OrderDetailModal({ order, onClose, onCancel, onHide }: P
                 <span className="text-gray-900 dark:text-white font-medium">{t('orderDetail.totalAmount', { defaultValue: '총 결제금액' })}</span>
                 <span className="text-[16px] font-bold text-gray-900 dark:text-white">{formatNumber(totalAmount)}원</span>
               </div>
-              {order.payment_method && (
+              {payLabel && (
                 <div className="flex justify-between">
                   <span className="text-gray-500 dark:text-gray-400">{t('orderDetail.paymentMethod', { defaultValue: '결제수단' })}</span>
-                  <span className="font-medium text-gray-900 dark:text-white">{order.payment_method}</span>
+                  <span className="font-medium text-gray-900 dark:text-white">{payLabel}</span>
                 </div>
               )}
               {/* 🧾 2026-12-14 카드 영수증 — 결제 직후 화면에서만 보이던 것을 여기서 다시 연다(서버가 Toss 조회). */}
@@ -320,66 +313,36 @@ export default function OrderDetailModal({ order, onClose, onCancel, onHide }: P
             </div>
           </div>
 
-          {/* 매장 문의 */}
-          <button
-            onClick={() => {
-              const kakao = order.seller_kakao_chat_url as string | undefined
-              const phone = order.seller_phone as string | undefined
-              if (kakao) {
-                window.open(kakao, '_blank', 'noopener,noreferrer')
-              } else if (phone) {
-                toast.info(t('orderDetail.sellerPhoneInfo', { phone, defaultValue: '매장 연락처: {{phone}}' }))
-              } else {
-                toast.info(t('orderDetail.sellerNoContact', { defaultValue: '매장 연락처가 등록되지 않았습니다' }))
-              }
-            }}
-            className="w-full py-3 text-[15px] font-medium text-blue-600 border border-blue-500 rounded-xl hover:bg-gray-900 hover:text-white transition-colors"
-          >
-            {t('orderDetail.sellerInquiry', { defaultValue: '매장 문의' })}
-          </button>
-
-          {/* 리뷰 작성 (배송완료 상태) */}
-          {['delivered', 'done'].includes(order.status.toLowerCase()) && order.items?.[0]?.product_id && (
-            <button
-              onClick={() => {
-                onClose()
-                navigate(`/products/${order.items?.[0]?.product_id || ''}`)
-              }}
-              className="w-full py-3 text-[15px] font-medium text-brand-text border border-brand rounded-xl hover:bg-brand/[0.06] transition-colors"
-            >
-              {t('orderDetail.writeReview', { defaultValue: '★ 리뷰 작성하기' })}
-            </button>
-          )}
-
-          {/* Actions */}
-          {['pending', 'paid', 'confirmed', 'done'].includes(order.status.toLowerCase()) && (
-            <button
-              onClick={() => {
-                onClose()
-                onCancel(order.id, order.order_number ?? String(order.id))
-              }}
-              className="w-full py-3 text-[15px] font-medium text-red-500 border border-red-500 rounded-xl hover:bg-red-500 hover:text-white transition-colors"
-            >
-              {t('orderDetail.cancelOrder', { defaultValue: '주문 취소' })}
-            </button>
-          )}
-
-          {/* 🛡️ 2026-06-18: 구매 내역 삭제(숨김) — 종료 상태 주문만 (진행 중은 추적 손실 방지) */}
-          {onHide && ['delivered', 'done', 'cancelled', 'refunded'].includes(order.status.toLowerCase()) && (
-            <button
-              onClick={() => {
-                onClose()
-                onHide(order.id, order.order_number ?? String(order.id))
-              }}
-              className="w-full py-3 text-[15px] font-medium text-gray-400 dark:text-gray-500 hover:text-gray-600 dark:hover:text-gray-300 transition-colors"
-            >
-              {t('orderDetail.hideOrder', { defaultValue: '구매 내역 삭제' })}
-            </button>
-          )}
+          {/* 할 수 있는 일 — 되는 것만 한 줄씩 */}
+          <div className="divide-y divide-rule border-t border-rule">
+            {(contactUrl || contactTel) && (
+              <a href={contactUrl || `tel:${contactTel}`} {...(contactUrl ? { target: '_blank', rel: 'noopener noreferrer' } : {})} className={ROW}>
+                {contactUrl ? t('orderDetail.sellerInquiry', { defaultValue: '매장 문의' }) : t('orderSheet.call', { defaultValue: '매장에 전화하기' })}
+                <ChevronRight className="h-4 w-4 text-gray-400 dark:text-gray-500" aria-hidden="true" />
+              </a>
+            )}
+            {['delivered', 'done'].includes(order.status.toLowerCase()) && order.items?.[0]?.product_id && (
+              <Link to={`/products/${order.items[0].product_id}`} replace className={ROW}>
+                {t('orderSheet.review', { defaultValue: '후기 쓰기' })}
+                <ChevronRight className="h-4 w-4 text-gray-400 dark:text-gray-500" aria-hidden="true" />
+              </Link>
+            )}
+            {canCancelOrderNow(order, isProduct) && (
+              <button type="button" onClick={() => { onClose(); onCancel(order.id, order.order_number ?? String(order.id)) }} className={ROW}>
+                {t('orderDetail.cancelOrder', { defaultValue: '주문 취소' })}
+              </button>
+            )}
+            {/* 🛡️ 2026-06-18: 구매 내역 삭제(숨김) — 종료 상태 주문만 (진행 중은 추적 손실 방지) */}
+            {onHide && ['delivered', 'done', 'cancelled', 'refunded'].includes(order.status.toLowerCase()) && (
+              <button type="button" onClick={() => { onClose(); onHide(order.id, order.order_number ?? String(order.id)) }} className={`${ROW} text-gray-500 dark:text-gray-400`}>
+                {t('orderDetail.hideOrder', { defaultValue: '구매 내역 삭제' })}
+              </button>
+            )}
+          </div>
         </div>
-      </div>
+    </SheetShell>
       {/* 🛡️ 2026-05-25 (migration 0279): 인앱 추적 timeline (tracker.delivery) */}
       {showTracking && <TrackingModal orderId={order.id} onClose={() => setShowTracking(false)} />}
-    </div>
+    </>
   )
 }

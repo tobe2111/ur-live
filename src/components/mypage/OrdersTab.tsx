@@ -6,12 +6,12 @@ import { ChevronRight, Search } from 'lucide-react'
 import { useTranslation } from '@/lib/i18n-lite'
 import type { TFunction } from '@/lib/i18n-lite'
 import { safeDate } from '@/utils/safe-date'
-import { toast } from '@/hooks/useToast'
 import type { Order, OrderItem } from '@/types/order'
 import { orderItemLineTotal } from '@/types/order'
 import { formatNumber } from '@/utils/format'
 import { cfImage, cfImageOnError } from '@/utils/cf-image'
 import { getOrderKind, type OrderKind } from '@/shared/order-type'
+import { canCancelOrderNow } from '@/shared/order-cancel-window'
 import { canConfirmPurchase, isPurchaseConfirmed } from '@/shared/purchase-confirm'
 import { SHOPPING_TAB_HIDDEN } from '@/shared/feature-flags'
 import { Select } from '@/components/ui/select'
@@ -152,9 +152,8 @@ export function OrdersTab({ orders, onCancelOrder, onSelectOrder, onConfirmOrder
     if (kakao) {
       window.open(kakao, '_blank', 'noopener,noreferrer')
     } else if (phone) {
-      toast.info(t('ordersTab.sellerContact', { phone, defaultValue: `판매자 연락처: ${phone}` }))
-    } else {
-      toast.info(t('ordersTab.sellerNoContact', { defaultValue: '매장 연락처가 등록되지 않았습니다' }))
+      // 번호를 잠깐 띄웠다 사라지게 하지 않고 바로 건다.
+      window.location.href = `tel:${phone.replace(/[^0-9+]/g, '')}`
     }
   }
 
@@ -352,7 +351,7 @@ function OrderCard({
   const confirmed = isPurchaseConfirmed(order as { settlement_status?: string | null })
   const status = getStatusInfo(order.status, kind, t, confirmed)
   const s = (order.status || '').toLowerCase()
-  const canCancel  = ['pending', 'paid', 'confirmed', 'done'].includes(s)
+  const canCancel = canCancelOrderNow(order, kind === 'product')
   // 📦 2026-12-14 배송완료(추적이 잡은 것)에서도 확정 버튼이 남는다 — 종전엔 배송중에만 떠서 추적이 먼저 잡으면 확정할 길이 없었다.
   const canConfirm = kind === 'product' && canConfirmPurchase(order as { status?: string; settlement_status?: string | null }) && !returnStatus && !!onConfirmOrder
   const canReturn  = kind === 'product' && ['delivered', 'done'].includes(s) && !confirmed && !!onRequestReturn && !returnStatus
@@ -474,14 +473,14 @@ function OrderCard({
           </p>
         </div>
         <div className="flex items-center gap-2 flex-wrap justify-end">
-          <button
+          {(order.seller_kakao_chat_url || order.seller_phone) && <button
             onClick={() => onSellerContact(order)}
             className="flex items-center gap-1 px-2 py-2 text-[12px] font-medium text-gray-600 dark:text-gray-300 bg-white dark:bg-[#11141C] border border-line rounded-full hover:bg-gray-50 dark:hover:bg-[#1D1F29] transition-colors"
             aria-label={t('ordersTab.inquiry', { defaultValue: '매장 문의' })}
           >
             <MessageIcon className="h-3 w-3" aria-hidden="true" />
             {t('ordersTab.inquiry', { defaultValue: '문의' })}
-          </button>
+          </button>}
           {returnStatus && (
             /* 🚦 진행 *상태* 다(누르는 것이 아니다) — 중화되지 않는 tone 으로. */
             <span className="px-2 py-2 text-[12px] font-medium text-tone-warn bg-tone-warn-bg rounded-full">

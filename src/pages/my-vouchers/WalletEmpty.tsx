@@ -3,7 +3,7 @@
 // 🦦 2026-10-07 (대표 허가 "이용권 0장"): 스택 티켓 일러스트(TicketShape·WalletEmptyGlyph) → 유달이(졸린 얼굴).
 import { Fragment } from 'react'
 import { BagIcon, WalletIcon, GiftBoxIcon, StoreIcon } from '@/components/icons/urdeal-icons'
-import { ArrowRight, QrCode, Smartphone, type LucideIcon } from 'lucide-react'
+import { QrCode, Smartphone, type LucideIcon } from 'lucide-react'
 import Udal from '@/components/mascot/Udal'
 const injectMotionCss = (id: string, css: string) => { if (typeof document !== 'undefined' && !document.getElementById(id)) document.head.appendChild(Object.assign(document.createElement('style'), { id, textContent: css })) } // 움직임 CSS 를 이 부품이 불러올 때 한 번 꽂는다 — 공유 모듈로 빼면 묶음기가 화면마다 청크를 하나 더 만든다(2026-11-02 실측)
 // 🎬 2026-11-03 17차 ④ — 빈 지갑의 사용 순서 그림 셋이 **선을 따라 그려지며** 차례로 나타난다(빈 화면이 고장 난 화면처럼 보이지 않게).
@@ -100,10 +100,9 @@ export function EmptyVouchers({ mode, onExplore, t }: {
 
       <button
         onClick={onExplore}
-        className="mt-8 w-full max-w-[300px] py-4 rounded-2xl text-[15px] font-bold bg-brand hover:bg-brand-dark text-white active:scale-[0.98] transition-all flex items-center justify-center gap-2 shadow-[0_8px_22px_rgba(28,105,239,0.32)] dark:shadow-[0_8px_22px_rgba(28,105,239,0.2)]"
+        className="mt-8 w-full max-w-[300px] py-4 rounded-2xl text-[15px] font-bold bg-brand hover:bg-brand-dark text-white active:scale-[0.98] transition-all flex items-center justify-center gap-2"
       >
         {cta}
-        <ArrowRight className="w-[17px] h-[17px]" strokeWidth={2.4} />
       </button>
     </div>
   )
