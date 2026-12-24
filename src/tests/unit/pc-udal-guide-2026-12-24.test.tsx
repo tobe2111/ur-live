@@ -5,7 +5,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import PcUdalGuide from '@/pages/pc-home/PcUdalGuide'
 import { readFileSync } from 'node:fs'
 import {
-  availableActs, bestDeal, bringLine, entranceFor, guidePicks, introLines, mealTitle, nextAct, quizDeal, quizOptions, discountOf,
+  availableActs, bestDeal, bringLine, FIRST_ENTRANCE, nextEntrance, guidePicks, introLines, mealTitle, nextAct, quizDeal, quizOptions, discountOf,
   GUIDE_COUNT_MIN, type ActId, type GuideDeal,
 } from '@/pages/pc-home/udal-guide'
 import { readCode } from '../helpers/source-text'
@@ -62,8 +62,9 @@ describe('무작위 뽑기', () => {
   it('rnd 가 1 에 닿아도 빈 장면이 안 나온다', () => {
     expect(all).toContain(nextAct(all, { last: null, first: false, rnd: 1 }))
   })
-  it('이용권을 가져오는 장면은 늘 달려온다', () => {
-    for (const r of rnds) expect(entranceFor('bring', r)).toBe('run')
+  it('처음엔 달려오고, 그 뒤엔 세 가지로 섞여 나온다', () => {
+    expect(FIRST_ENTRANCE).toBe('run')
+    expect(new Set(rnds.map(nextEntrance))).toEqual(new Set(['hop', 'peek', 'run']))
   })
 })
 
@@ -100,11 +101,25 @@ describe('그리기', () => {
     render(<QueryClientProvider client={qc}><MemoryRouter><PcUdalGuide scene={seoul} count={57} nearKey="" /></MemoryRouter></QueryClientProvider>)
     await screen.findByLabelText('유달이의 안내', {}, { timeout: 5000 })
     for (let i = 0; i < 6; i++) {
-      fireEvent.click(screen.getByText('다른 얘기 해 줘요'))
+      fireEvent.click(screen.getByLabelText('다음 이야기'))
       await waitFor(() => expect(screen.getAllByLabelText('유달이의 안내')).toHaveLength(1), { timeout: 3000 })
     }
     vi.unstubAllGlobals()
   }, 20_000)
+})
+
+describe('모션', () => {
+  const src = readCode('src/pages/pc-home/PcUdalGuide.tsx')
+  it('움직임 줄이기를 켠 사람에겐 이 부품의 움직임이 하나도 남지 않는다', () => {
+    const used = new Set([...src.matchAll(/^\.(ur-guide-[a-z]+) \{[^}]*animation:/gm)].map((m) => m[1]))
+    const off = src.slice(src.indexOf('prefers-reduced-motion: reduce) {'))
+    expect(used.size).toBeGreaterThan(8)
+    for (const c of used) expect(off, c).toContain(`.${c}`)
+  })
+  it('저절로 넘어가는 것은 횟수가 정해져 있고, 말풍선에 손을 올리면 멈춘다', () => {
+    expect(src).toMatch(/autos\.current < AUTO_MAX/)
+    expect(src).toMatch(/section:hover > button \.ur-guide-ring, section:focus-within > button \.ur-guide-ring \{ animation-play-state: paused/)
+  })
 })
 
 describe('첫 화면을 무겁게 하지 않는다', () => {

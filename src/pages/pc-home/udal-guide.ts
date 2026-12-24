@@ -119,8 +119,7 @@ export function nextAct(avail: ActId[], o: { last: ActId | null; first: boolean;
   const l = pool.length ? pool : avail
   return l[Math.min(l.length - 1, Math.floor(o.rnd * l.length))]
 }
-/** 등장 방식 — 이용권을 가져오는 장면은 늘 달려온다. */
-export function entranceFor(act: ActId, rnd: number): Entrance {
-  if (act === 'bring') return 'run'
-  return rnd < 0.4 ? 'run' : rnd < 0.7 ? 'peek' : 'hop'
-}
+/** 처음 나타날 때 — 이용권을 안고 달려온다. */
+export const FIRST_ENTRANCE: Entrance = 'run'
+/** 다음 이야기로 넘어갈 때 — 대개 폴짝, 가끔 숨었다 나오거나 다시 달려온다. */
+export function nextEntrance(rnd: number): Entrance { return rnd < 0.6 ? 'hop' : rnd < 0.88 ? 'peek' : 'run' }
