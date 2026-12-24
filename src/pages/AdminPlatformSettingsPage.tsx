@@ -107,6 +107,13 @@ export const OPS_POLICY_FIELDS: Array<{ key: string; label: string; hint: string
     text: true,
   },
   {
+    // ✉️ 2026-12-14 (대표 "칸 만들어줘"): 읽는 코드(ops-report.ts)는 있는데 **넣을 칸이 없었다** — DB 에 직접 넣어야만 했다.
+    key: 'ops_digest_email',
+    label: '운영 요약 메일 받는 주소',
+    hint: '비우면 매일 운영 요약·주간 리포트·정산 준비 알림이 메일로 안 가고 어드민 벨·디스코드로만 간다. 예: jiwon@ur-team.com',
+    text: true,
+  },
+  {
     key: 'operator_support_contact',
     label: '운영자 문의 연락처',
     hint: '비우면 셀러 화면의 문의 카드가 **아예 안 뜬다**(현재 상태). 전화·이메일·카카오 링크 중 하나',
@@ -447,7 +454,7 @@ export default function AdminPlatformSettingsPage() {
           {/* 🥡 운영 정책 — 결정은 있었는데 넣을 화면이 없던 값들(2026-08-03 실측) */}
           <div className="bg-white rounded-xl border border-gray-200">
             <div className="px-5 pt-4 pb-2">
-              <h3 className="text-sm font-bold text-gray-900">운영 정책 (미수령 · 문의)</h3>
+              <h3 className="text-sm font-bold text-gray-900">운영 정책 (미수령 · 문의 · 운영 알림)</h3>
               <p className="text-xs text-gray-400 mt-0.5">
                 비워 두면 <span className="font-semibold text-gray-600">소비자에게 유리한 기본값</span>(전액 환불)으로 동작한다 — 0 이 아니다.
                 미수령 정책의 실제 적용은 게이트 <code className="text-[11px]">pickup_unclaimed_policy_enabled</code>(기본 OFF, 시스템 모니터링)가 켜져야 한다.

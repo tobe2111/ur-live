@@ -85,6 +85,13 @@ function optionalIntRange(min: number, max: number): Validator {
 function optionalText(max: number): Validator {
   return (value) => (value.length <= max ? null : `${max}자 이하여야 합니다`)
 }
+/** 빈 값 = 미설정(메일 안 보냄). 값이 있으면 주소 하나 — 오타로 운영 메일이 조용히 사라지지 않게. */
+function optionalEmail(value: string): string | null {
+  const v = value.trim()
+  if (!v) return null
+  if (v.length > 200) return '200자 이하여야 합니다'
+  return /^[^\s@,;]+@[^\s@,;]+\.[^\s@,;]+$/.test(v) ? null : '이메일 주소 하나를 넣어 주세요 (예: name@example.com)'
+}
 
 /** key → 검증 규칙. read-site 주석은 규칙 근거(범위 출처). */
 const SETTING_VALIDATORS: Record<string, Validator> = {
@@ -102,6 +109,8 @@ const SETTING_VALIDATORS: Record<string, Validator> = {
   map_highlight_discount_pct: optionalIntRange(1, 99),
   // ── 운영자 문의 연락처 — read-site: features/seller/api/seller-gb.routes.ts ──
   operator_support_contact: optionalText(200),
+  // ── 운영 요약 메일 받는 주소 — read-site: worker/utils/ops-report.ts (getOpsSetting 'ops_digest_email') ──
+  ops_digest_email: optionalEmail,
   // ── boolean 스위치 (read-site === 'true') ──
   commission_budget_enabled: boolStr,          // order-commissions.ts:252
   // 💸 2026-09-19 중개사 몫 직접 송금(결재 2026-09-16 안 1) — read-site: broker-share.ts creditBrokerShare.
