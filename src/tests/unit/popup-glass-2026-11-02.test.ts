@@ -71,7 +71,6 @@ describe('③ 소비자 화면은 뒤 막을 손으로 적지 않는다', () => 
     'src/components/auth/SellerPinPrompt.tsx': '셀러 PIN(대시보드 도구)',
     'src/components/voucher/VoucherScanner.tsx': '매장용 스캐너(카메라 위)',
     'src/pages/MallHomePage.tsx': '공구 서비스(운영자 몰) — 다른 서비스',
-    'src/pages/StoreStatsPage.tsx': '전체화면 확대 보기',
     'src/pages/group-buy/DetailGallery.tsx': '전체화면 사진 보기',
     'src/pages/marketing/AdsTossPayModal.tsx': '유어애즈 — 다른 서비스',
   }

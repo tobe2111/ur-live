@@ -7,6 +7,7 @@
  * ⚠️ 2026-09-04 일몰된 옛 에이전시(`agencies`)가 아니다.
  * ⚠️ 어드민 = 라이트 고정(`dark:` 금지).
  */
+import { agencyLabel } from '@/shared/agency-store-invite'
 import { useCallback, useEffect, useState } from 'react'
 import api from '@/lib/api'
 import AdminLayout from '@/components/AdminLayout'
@@ -62,8 +63,8 @@ export default function AdminAgencyAccountsPage() {
 
   async function setSuspended(row: AgencyRow, suspend: boolean) {
     const message = suspend
-      ? `${row.name} 에이전시를 정지할까요? 직원 ${row.staff_count}명이 지금부터 로그인·매장 운영을 할 수 없어요. 매장 ${row.store_count}곳은 사장님께 그대로 남아요.`
-      : `${row.name} 에이전시의 정지를 풀까요?`
+      ? `${agencyLabel(row.name)}를 정지할까요? 직원 ${row.staff_count}명이 지금부터 로그인·매장 운영을 할 수 없어요. 매장 ${row.store_count}곳은 사장님께 그대로 남아요.`
+      : `${agencyLabel(row.name)}의 정지를 풀까요?`
     if (!(await confirmDialog({ message, danger: suspend }))) return
     setBusy(row.id)
     try {
@@ -98,7 +99,7 @@ export default function AdminAgencyAccountsPage() {
 
   // ✅ 2026-11-04: 인증 메일이 안 닿은 '인증 전' 에이전시를 어드민이 직접 연다.
   async function approve(row: AgencyRow) {
-    const message = `${row.name} 에이전시를 승인할까요? ${row.owner_email || '가입자'} 가 가입할 때 쓴 비밀번호로 바로 로그인할 수 있게 돼요.`
+    const message = `${agencyLabel(row.name)}를 승인할까요? ${row.owner_email || '가입자'} 가 가입할 때 쓴 비밀번호로 바로 로그인할 수 있게 돼요.`
     if (!(await confirmDialog({ message }))) return
     setBusy(row.id)
     try {

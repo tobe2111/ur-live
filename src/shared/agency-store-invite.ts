@@ -17,6 +17,21 @@ export const AGENCY_INVITE_QUERY = 'agency_invite'
 
 const TOKEN_RE = /^[0-9a-f]{64}$/
 
+/**
+ * 🏷️ 문장 속 에이전시 이름(2026-12-25) — 이름이 이미 '에이전시' 로 끝나면 덧붙이지 않는다.
+ *   종전엔 열 몇 곳이 `${name} 에이전시` 를 손으로 적어 *"부산로컬 에이전시 에이전시가 …"* 라고 말했다.
+ *   늘 '에이전시' 로 끝나므로 뒤 조사는 '가 · 를 · 에' 하나로 맞다.
+ */
+export function agencyLabel(name?: string | null): string {
+  const n = (name || '').trim()
+  if (!n) return '에이전시'
+  return n.endsWith('에이전시') ? n : `${n} 에이전시`
+}
+
+/** 맡긴 매장에서 누가 무엇을 하나 — 에이전시 화면과 사장님 초대 화면이 같은 목록을 말한다(서버가 여는 범위 = `agency-product-scope`). */
+export const AGENCY_DOES = ['이용권 등록', '판매 내역 보기', '소개비 정하기'] as const
+export const OWNER_DOES = ['손님 QR 찍기', '주문과 환불', '정산 계좌'] as const
+
 /** 초대 토큰 모양인가 — 서버(`store-agency-invite.routes`)와 같은 규칙. 쿼리로 들어온 값을 그대로 믿지 않는다. */
 export function isAgencyInviteToken(v: unknown): v is string {
   return typeof v === 'string' && TOKEN_RE.test(v)
@@ -68,11 +83,10 @@ export function agencyCostBreakdown(urdealPct: number, feePct: number, budgetPct
  *   에이전시가 정해 둔 수수료가 있으면 카드 첫머리에 적는다(맡기기 전에 사장님이 알아야 하는 숫자다). 0 이면 안 적는다.
  */
 export function agencyInviteCardCopy(agencyName?: string | null, feePct?: number | null, budgetPct?: number | null): { title: string; description: string; button: string } {
-  const name = (agencyName || '').trim()
   const feeText = agencyCostLine(feePct, budgetPct)
   return {
-    title: name ? `${name} 에이전시가 매장 운영을 맡겠다고 해요` : '에이전시가 매장 운영을 맡겠다고 해요',
-    description: `${feeText}링크를 열어 [맡기기] 한 번이면 이용권 등록·주문 관리를 대신 해 드려요. 아직 유어딜에 없는 매장도 등록하면 바로 연결돼요.`,
+    title: `${agencyLabel(agencyName)}가 매장 운영을 맡겠다고 해요`,
+    description: `${feeText}링크를 열어 [맡기기] 한 번이면 이용권 등록과 판매를 대신 해 드려요. 아직 유어딜에 없는 매장도 등록하면 바로 연결돼요.`,
     button: '매장 맡기기',
   }
 }

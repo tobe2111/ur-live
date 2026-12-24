@@ -480,20 +480,6 @@
     "blockedToast": "有需要先处理的事项，无法注销",
     "lockedHint": "处理完上方事项后即可注销"
   },
-  "storeStats": {
-    "authFail": "验证失败",
-    "authFailedMsg": "验证失败",
-    "seoTitle": "餐厅统计",
-    "seoDesc": "团购餐厅统计页面",
-    "passwordPlaceholder": "输入密码",
-    "confirm": "确认",
-    "fallbackRestaurant": "餐厅",
-    "titleSuffix": "{{name}} 统计",
-    "labelUsed": "已使用",
-    "labelUnused": "未使用",
-    "labelExpired": "已过期",
-    "labelTotal": "总发放"
-  },
   "referralPage": {
     "inviteLinkInvalid": "邀请链接无效",
     "joinSuccess": "参与成功！",

@@ -13,6 +13,7 @@
  *
  * 🔐 셋 다 **현재 매장의 소유자**만 — 운영자·에이전시 직원은 다른 대행을 부르거나 자를 수 없다.
  */
+import { agencyLabel } from '../../../shared/agency-store-invite'
 import type { Context, Hono } from 'hono'
 import type { Env } from '@/worker/types/env'
 import { rateLimit } from '@/worker/middleware/rate-limit'
@@ -95,7 +96,7 @@ export function registerAgencyLinkRoutes(app: Hono<{ Bindings: Env }>, requireOw
         "INSERT OR IGNORE INTO agency_store_links (agency_id, seller_id, status, requested_by_user_id) VALUES (?, ?, 'pending', ?)",
       ).bind(agency.id, g.sellerId, g.userId).run()
       if ((ins.meta?.changes ?? 0) === 0) {
-        return c.json({ success: false, code: 'ALREADY_LINKED', error: `이미 ${agency.name} 에이전시에 맡겼거나 요청 중이에요.` }, 409)
+        return c.json({ success: false, code: 'ALREADY_LINKED', error: `이미 ${agencyLabel(agency.name)}에 맡겼거나 요청 중이에요.` }, 409)
       }
       const store = await DB.prepare('SELECT business_name, name FROM sellers WHERE id = ? LIMIT 1')
         .bind(g.sellerId).first<{ business_name: string | null; name: string | null }>()
@@ -109,12 +110,12 @@ export function registerAgencyLinkRoutes(app: Hono<{ Bindings: Env }>, requireOw
           subject: `[유어딜] ${storeName} 사장님이 매장 운영을 맡기셨어요`,
           html: buildSystemEmailHtml({
             title: `${storeName} 운영 요청`, greeting: '안녕하세요.',
-            body: `${storeName} 사장님이 ${agency.name} 에이전시에 매장 운영을 맡기셨어요.\n에이전시 화면에서 수락하면 직원 누구나 이 매장을 운영할 수 있어요.`,
+            body: `${storeName} 사장님이 ${agencyLabel(agency.name)}에 매장 운영을 맡기셨어요.\n에이전시 화면에서 수락하면 직원 누구나 이 매장을 운영할 수 있어요.`,
             actionLabel: '요청 보기', actionUrl: `${frontendBase(c.env)}/agency`,
           }),
         }, { ignorePreference: true }).catch(() => {})
       }
-      return c.json({ success: true, message: `${agency.name} 에이전시에 요청했어요. 수락하면 알려 드릴게요.`, data: { agencyName: agency.name } })
+      return c.json({ success: true, message: `${agencyLabel(agency.name)}에 요청했어요. 수락하면 알려 드릴게요.`, data: { agencyName: agency.name } })
     } catch (err) {
       return safeError(c, err, '요청 중 오류가 발생했어요', '[seller-agency-link]')
     }

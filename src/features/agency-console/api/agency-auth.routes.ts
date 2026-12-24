@@ -13,6 +13,7 @@
  * (이미 있는 계정이면 "이미 가입돼 있어요 — 로그인하세요" 메일). 응답이 다르면 남의 이메일이
  * 에이전시인지 알아낼 수 있다.
  */
+import { agencyLabel } from '../../../shared/agency-store-invite'
 import { Hono } from 'hono'
 import { PLATFORM_OPERATOR_AGENCY_IDS } from '@/worker/utils/ledger-commission-policy'
 import { cors } from 'hono/cors'
@@ -235,7 +236,7 @@ agencyConsoleRoutes.post('/signup', cors(), rateLimit({ action: 'agency_signup',
     }
 
     const raw = await issueLinkToken(DB, staffId, 'verify')
-    await mail(c.env, email, '[유어딜] 에이전시 이메일 인증', `${name} 에이전시 만들기`,
+    await mail(c.env, email, '[유어딜] 에이전시 이메일 인증', `${agencyLabel(name)} 만들기`,
       '아래 버튼을 누르면 이메일 인증이 끝나고 에이전시가 만들어져요. 링크는 24시간 동안 쓸 수 있어요.',
       '이메일 인증하고 시작하기', `${base}/agency/verify?token=${raw}`)
     return c.json({ success: true, message: GENERIC_SIGNUP_MSG })

@@ -23,7 +23,7 @@ import { enrichSellerOrderRows } from '../../../worker/utils/order-list-enrich';
 import { rateLimit } from '../../../worker/middleware/rate-limit';
 import { buildShippingMessage, buildCancellationMessage } from '../../alimtalk/messages';
 import { swallow } from '@/worker/utils/swallow';
-import { VOUCHER_CATEGORY_SET, canonicalCategory, isVoucherCategory, voucherMinPriceError } from '@/shared/constants/voucher-categories';
+import { VOUCHER_CATEGORY_SET, VOUCHER_CATEGORY_SQL_IN, canonicalCategory, isVoucherCategory, voucherMinPriceError } from '@/shared/constants/voucher-categories';
 import { writeDigitalProductFields, writeVoucherProductFields, writeProductText, productLongTextUpdates, fieldTooLargeResponse } from './product-field-writers';
 
 import { invalidateGroupBuyProductsCache } from '../../group-buy/api/cache-keys';
@@ -1307,10 +1307,10 @@ sellerOrdersRoutes.post('/products/:id/resend-store-link', async (c) => {
 
     // 소유권 확인 + 이용권 + 메타 조회
     const product = await db.prepare(
-      "SELECT id, name, seller_id, restaurant_name, restaurant_phone, store_owner_token FROM products WHERE id = ? AND seller_id = ? AND category = 'meal_voucher'"
+      `SELECT id, name, seller_id, category, restaurant_name, restaurant_phone, store_owner_token FROM products WHERE id = ? AND seller_id = ? AND category IN (${VOUCHER_CATEGORY_SQL_IN})`
     ).bind(productId, sellerId).first<any>();
     if (!product) return c.json({ success: false, error: '이용권 상품을 찾을 수 없습니다' }, 404);
-    if (!product.restaurant_phone) return c.json({ success: false, error: '식당 연락처가 등록되지 않았습니다' }, 400);
+    if (!product.restaurant_phone) return c.json({ success: false, error: '매장 전화번호가 없어요. 매장 정보에서 먼저 넣어 주세요' }, 400);
 
     const { generateStoreOwnerToken, sendStoreOwnerAlimtalk } = await import('../../group-buy/api/group-buy.routes');
     let token: string = product.store_owner_token;

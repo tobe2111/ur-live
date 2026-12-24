@@ -5,6 +5,7 @@
  * 한 번 펼쳐 두고, 확인하면 접히며 사라진다(2026-12-24 — 늘 서 있던 '역할 보기' 버튼은 뺐다). 서버가 막는 범위(`agency-product-scope`)와 같은 말이다.
  */
 import { useState } from 'react'
+import { AGENCY_DOES, OWNER_DOES } from '@/shared/agency-store-invite'
 
 const injectMotionCss = (id: string, css: string) => { if (typeof document !== 'undefined' && !document.getElementById(id)) document.head.appendChild(Object.assign(document.createElement('style'), { id, textContent: css })) }
 injectMotionCss('ur-m-rolemap', `@keyframes ur-role-trip { 0% { transform: translateX(-216px); } 35%, 50% { transform: translateX(-108px); } 100% { transform: none; } }@keyframes ur-role-in { from { opacity: 0; } to { opacity: 1; } }.ur-role-trip { animation: ur-role-trip 2.4s cubic-bezier(.5,0,.3,1) .3s both; }.ur-role-2 { animation: ur-role-in .3s 1.2s both; }.ur-role-3 { animation: ur-role-in .3s 2.4s both; }.ur-role-fold { display: grid; grid-template-rows: 1fr; transition: grid-template-rows .32s cubic-bezier(.4,0,.2,1), opacity .2s; }.ur-role-fold[data-closing] { grid-template-rows: 0fr; opacity: 0; }@media (prefers-reduced-motion: reduce) { .ur-role-trip, .ur-role-2, .ur-role-3 { animation: none; } .ur-role-fold { transition: none; } }`)
@@ -23,8 +24,6 @@ export function useRoleMap() {
   }
 }
 
-const OURS = ['이용권 등록', '판매 내역 보기', '소개비 정하기']
-const OWNER = ['손님 QR 찍기', '주문과 환불', '정산 계좌']
 
 export default function AgencyRoleMap({ onClose }: { onClose: () => void }) {
   // 🎬 툭 사라지지 않고 접힌다 — 아래 버튼과 줄이 제자리로 올라오는 게 보인다.
@@ -42,11 +41,11 @@ export default function AgencyRoleMap({ onClose }: { onClose: () => void }) {
       <div className="grid grid-cols-2 gap-2">
         <div className="rounded-xl bg-brand p-3 text-white">
           <h3 className="text-[15px] font-medium">우리가 해요</h3>
-          <ul className="mt-2">{OURS.map((t) => <li key={t} className="border-t border-white/25 py-2 text-[13px]">{t}</li>)}</ul>
+          <ul className="mt-2">{AGENCY_DOES.map((t) => <li key={t} className="border-t border-white/25 py-2 text-[13px]">{t}</li>)}</ul>
         </div>
         <div className="rounded-xl bg-gray-100 dark:bg-white/5 p-3">
           <h3 className="text-[15px] font-medium text-gray-900 dark:text-white">사장님이 해요</h3>
-          <ul className="mt-2">{OWNER.map((t) => <li key={t} className="border-t border-rule py-2 text-[13px] text-gray-700 dark:text-gray-200">{t}</li>)}</ul>
+          <ul className="mt-2">{OWNER_DOES.map((t) => <li key={t} className="border-t border-rule py-2 text-[13px] text-gray-700 dark:text-gray-200">{t}</li>)}</ul>
         </div>
       </div>
       <svg viewBox="0 0 340 84" className="mt-3 block w-full" role="img" aria-label="우리가 이용권을 등록하면 손님이 사고, 사장님이 QR을 찍어요">

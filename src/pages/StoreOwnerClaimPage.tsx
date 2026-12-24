@@ -26,7 +26,7 @@ import { formatKSTDate } from '@/utils/date'
 import { ChevronLeft } from 'lucide-react'
 
 import BrokerTermsConsent, { type BrokerTerms } from './store-claim/BrokerTermsConsent'
-import { formatBizNo } from '@/utils/format-kr' // 🔢 사업자등록번호 000-00-00000 자동 하이픈(2026-11-03 대표 — 모든 입력란)
+import { bizNoOf, formatFindKey } from './store-claim/find-key'
 import { useSafeBack } from '@/hooks/useSafeBack'
 import { formatPhone } from '@/utils/format-phone' // 📞 휴대폰 000-0000-0000 자동 하이픈(2026-11-03 대표)
 const injectMotionCss = (id: string, css: string) => { if (typeof document !== 'undefined' && !document.getElementById(id)) document.head.appendChild(Object.assign(document.createElement('style'), { id, textContent: css })) } // 움직임 CSS 를 이 부품이 불러올 때 한 번 꽂는다 — 공유 모듈로 빼면 묶음기가 화면마다 청크를 하나 더 만든다(2026-11-02 실측)
@@ -74,9 +74,8 @@ export default function StoreOwnerClaimPage() {
   const navigate = useNavigate()
   const goBack = useSafeBack('/')
   const [params] = useSearchParams()
-  const [bno, setBno] = useState('')
-  // 🔑 2026-09-19 (대표 확정 플로우 3번): 대행사가 준 **사장님 승계 코드**로 매장을 찾는다 — 사업자번호 조회의 대안 입구.
-  const [claimCode, setClaimCode] = useState('')
+  // 🔑 2026-09-19 (대표 확정 플로우 3번): 대행사가 준 **사장님 승계 코드** 또는 사업자번호 — 같은 칸에 적는다.
+  const [key, setKey] = useState('')
   const [stores, setStores] = useState<FoundStore[] | null>(null)
   const [picked, setPicked] = useState<number | null>(null)
   const [certUrl, setCertUrl] = useState('')
@@ -101,12 +100,12 @@ export default function StoreOwnerClaimPage() {
   // 링크(`/store/find?code=`)로 왔으면 코드를 채우고 바로 찾는다 — 로그인 왕복 뒤에도 쿼리가 남아 있다(returnUrl 보존).
   useEffect(() => {
     const c = String(params.get('code') || '').trim()
-    if (c && isLoggedInSync()) { setClaimCode(c); void lookupByCode(c) }
+    if (c && isLoggedInSync()) { setKey(formatFindKey(c)); void lookupByCode(c) }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [params])
 
-  async function lookupByCode(raw?: string) {
-    const c = String(raw ?? claimCode).replace(/[^A-Za-z0-9]/g, '').toUpperCase()
+  async function lookupByCode(raw: string) {
+    const c = raw.replace(/[^A-Za-z0-9]/g, '').toUpperCase()
     if (c.length < 6) { toast.error('코드를 확인해주세요'); return }
     setBusy(true)
     try {
@@ -129,9 +128,15 @@ export default function StoreOwnerClaimPage() {
   }, [])
   useEffect(() => { void loadMine() }, [loadMine])
 
-  async function lookup() {
-    const n = bno.replace(/-/g, '')
-    if (!/^\d{10}$/.test(n)) { toast.error('사업자번호를 숫자 10자리로 입력해주세요'); return }
+  /** 적은 것이 무엇인지는 화면이 가른다 — 숫자 10자리면 사업자번호, 그 밖엔 코드. */
+  function find() {
+    const bizNo = bizNoOf(key)
+    if (bizNo) return lookup(bizNo)
+    if (/^\d+$/.test(key.replace(/-/g, '')) && key.replace(/-/g, '').length !== 8) { toast.error('사업자번호는 숫자 10자리예요'); return }
+    return lookupByCode(key)
+  }
+
+  async function lookup(n: string) {
     setBusy(true)
     try {
       const res = await api.get(`/api/seller/stores/lookup-by-business?business_number=${n}`)
@@ -152,7 +157,7 @@ export default function StoreOwnerClaimPage() {
     try {
       const res = await api.post('/api/seller/store-claims', {
         seller_id: picked,
-        business_number: bno.replace(/-/g, '') || undefined,
+        business_number: bizNoOf(key) || undefined,
         business_cert_url: certUrl,
         contact_phone: phone || undefined,
         note: note || undefined,
@@ -241,31 +246,17 @@ export default function StoreOwnerClaimPage() {
         {/* ── ① 찾기 ─────────────────────────────────────── */}
         {!picked && (
           <section className="bg-white rounded-2xl p-5">
-            {/* 🔑 코드 입구 — 대행사가 매장을 대신 등록했다면 사장님은 코드를 받았다. 번호 조회는 그 아래 그대로. */}
-            <label className="block text-[13px] font-medium mb-2 text-gray-900">받은 코드가 있나요?</label>
-            <div className="flex gap-2 mb-5">
-              <input
-                value={claimCode} onChange={(e) => setClaimCode(e.target.value.toUpperCase())}
-                onKeyDown={(e) => { if (e.key === 'Enter') void lookupByCode() }}
-                placeholder="예: AB3K-9QXP" maxLength={12}
-                className="flex-1 min-w-0 border border-gray-200 rounded-xl px-3 h-12 text-[15px] tabular-nums tracking-wider text-gray-900"
-              />
-              <button onClick={() => void lookupByCode()} disabled={busy}
-                className="shrink-0 whitespace-nowrap px-5 h-12 rounded-xl bg-brand text-white text-[15px] font-bold disabled:opacity-40">
-                찾기
-              </button>
-            </div>
-            <p className="text-[12px] text-gray-500 mb-5 -mt-2">에이전시가 보내 준 코드예요. 없으면 아래에 사업자번호를 적어 주세요.</p>
-            <label className="block text-[13px] font-medium mb-2 text-gray-900">사업자등록번호</label>
+            {/* 🔑 칸은 하나 — 숫자만 적으면 사업자번호, 글자가 섞이면 에이전시가 준 코드다(2026-12-25: 종전엔 칸 둘·[찾기] 둘이라 어디에 적을지 골라야 했다). */}
+            <label htmlFor="store-find-key" className="block text-[13px] mb-2 text-gray-900">사업자등록번호 또는 받은 코드</label>
             <div className="flex gap-2">
-              <input
-                value={bno} onChange={(e) => setBno(formatBizNo(e.target.value))}
-                onKeyDown={(e) => { if (e.key === 'Enter') void lookup() }}
-                inputMode="numeric" maxLength={12} placeholder="000-00-00000"
-                className="flex-1 min-w-0 border border-gray-200 rounded-xl px-3 h-12 text-[15px] text-gray-900"
+              <input id="store-find-key"
+                value={key} onChange={(e) => setKey(formatFindKey(e.target.value))}
+                onKeyDown={(e) => { if (e.key === 'Enter' && !e.nativeEvent.isComposing) void find() }}
+                autoCapitalize="characters" autoComplete="off" maxLength={14} placeholder="000-00-00000"
+                className="flex-1 min-w-0 border border-gray-200 rounded-xl px-3 h-12 text-[16px] tabular-nums text-gray-900"
               />
-              <button onClick={() => void lookup()} disabled={busy}
-                className="shrink-0 whitespace-nowrap px-5 h-12 rounded-xl bg-brand text-white text-[15px] font-bold disabled:opacity-40">
+              <button onClick={() => void find()} disabled={busy || !key}
+                className="shrink-0 whitespace-nowrap px-5 h-12 rounded-xl bg-brand text-white text-[15px] font-medium disabled:opacity-40">
                 찾기
               </button>
             </div>
@@ -340,7 +331,7 @@ export default function StoreOwnerClaimPage() {
             </button>
             <p className="text-[12px] text-gray-400 leading-relaxed">
               신청하면 유어딜이 등록증을 확인한 뒤 소유자로 등록해 드립니다. 사업자번호가 같다는 것만으로는
-              바로 넘겨드릴 수 없어요 — 번호는 누구나 볼 수 있기 때문이에요.
+              바로 넘겨드릴 수 없어요. 번호는 누구나 볼 수 있어서예요.
             </p>
           </section>
         )}

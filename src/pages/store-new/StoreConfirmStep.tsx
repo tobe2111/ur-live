@@ -12,6 +12,7 @@
  *   똑같이 `terms_agreed_version` 을 받아 다시 검사하고 기록한다(`seller-stores.routes`).
  * 🕳️ 이미 등록된 매장(409 STORE_EXISTS)은 막다른 길이 아니라 `StoreTakenPanel` 로 간다.
  */
+import { agencyLabel } from '@/shared/agency-store-invite'
 import { useState } from 'react'
 import api from '@/lib/api'
 import RestaurantMiniMap from '@/components/RestaurantMiniMap'
@@ -123,7 +124,7 @@ export default function StoreConfirmStep({ place, phone, phoneFromAccount, onPho
         </button>
         <p className="mt-3 text-center text-[12px] leading-relaxed text-ink-soft">
           {agencyName
-            ? <>등록 0원. 누르면 판매자 이용약관에 동의하고 <b className="font-medium">{agencyName}</b> 에이전시에 운영을 맡기는 것으로 봐요.</>
+            ? <>등록 0원. 누르면 판매자 이용약관에 동의하고 <b className="font-medium">{agencyLabel(agencyName)}</b>에 운영을 맡기는 것으로 봐요.</>
             : <>등록 0원. 누르면 판매자 이용약관에 동의하는 것으로 봐요.</>}
           {' '}<a href="/terms/seller" target="_blank" rel="noopener noreferrer" className="underline">약관 보기</a>
         </p>

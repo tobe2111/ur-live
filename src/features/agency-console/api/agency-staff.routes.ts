@@ -8,6 +8,7 @@
  * 내보내기는 행을 지우지 않는다(`status='removed'`) — 누가 무엇을 했는지 남겨야 하고,
  * 같은 사람을 다시 초대할 때 같은 행이 살아난다.
  */
+import { agencyLabel } from '../../../shared/agency-store-invite'
 import { Hono } from 'hono'
 import { cors } from 'hono/cors'
 import { hashPassword, hashToken, validatePasswordComplexity } from '@/lib/password'
@@ -69,11 +70,11 @@ agencyStaffRoutes.get('/staff', requireAgencyStaff(), async (c) => {
 
 async function sendInviteMail(env: Bindings, email: string, agencyName: string, raw: string) {
   await sendSystemEmail(env, email, {
-    subject: `[유어딜] ${agencyName} 에이전시에서 초대했어요`,
+    subject: `[유어딜] ${agencyLabel(agencyName)}에서 초대했어요`,
     html: buildSystemEmailHtml({
       title: `${agencyName}에 합류해 주세요`,
       greeting: '안녕하세요.',
-      body: `${agencyName} 에이전시가 맡은 매장을 함께 운영하도록 초대했어요.\n아래 버튼을 눌러 이름과 비밀번호를 정하면 바로 들어올 수 있어요. 링크는 7일 동안 쓸 수 있어요.`,
+      body: `${agencyLabel(agencyName)}가 맡은 매장을 함께 운영하도록 초대했어요.\n아래 버튼을 눌러 이름과 비밀번호를 정하면 바로 들어올 수 있어요. 링크는 7일 동안 쓸 수 있어요.`,
       actionLabel: '합류하기',
       actionUrl: `${frontendBase(env)}/agency/invite?token=${raw}`,
     }),

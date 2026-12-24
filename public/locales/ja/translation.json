@@ -480,20 +480,6 @@
     "blockedToast": "先に整理が必要な項目があるため退会できません",
     "lockedHint": "上の項目を整理すると退会できます"
   },
-  "storeStats": {
-    "authFail": "認証失敗",
-    "authFailedMsg": "認証に失敗しました",
-    "seoTitle": "店舗統計",
-    "seoDesc": "共同購入 店舗統計ページ",
-    "passwordPlaceholder": "パスワード入力",
-    "confirm": "確認",
-    "fallbackRestaurant": "店舗",
-    "titleSuffix": "{{name}} 統計",
-    "labelUsed": "使用済み",
-    "labelUnused": "未使用",
-    "labelExpired": "期限切れ",
-    "labelTotal": "総発行"
-  },
   "referralPage": {
     "inviteLinkInvalid": "招待リンクが無効です",
     "joinSuccess": "参加完了！",

@@ -480,20 +480,6 @@
     "blockedToast": "먼저 정리할 것이 있어 탈퇴할 수 없어요",
     "lockedHint": "맨 위 항목을 정리하면 탈퇴할 수 있어요"
   },
-  "storeStats": {
-    "authFail": "인증 실패",
-    "authFailedMsg": "인증에 실패했습니다",
-    "seoTitle": "식당 통계",
-    "seoDesc": "공동구매 식당 통계 페이지",
-    "passwordPlaceholder": "비밀번호 입력",
-    "confirm": "확인",
-    "fallbackRestaurant": "식당",
-    "titleSuffix": "{{name}} 통계",
-    "labelUsed": "사용 완료",
-    "labelUnused": "미사용",
-    "labelExpired": "만료됨",
-    "labelTotal": "총 발급"
-  },
   "referralPage": {
     "inviteLinkInvalid": "초대 링크가 유효하지 않습니다",
     "joinSuccess": "참여 완료!",

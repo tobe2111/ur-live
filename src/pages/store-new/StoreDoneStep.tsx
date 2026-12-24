@@ -6,6 +6,7 @@
  * 사업자등록증은 종전처럼 **선택**이고, 승인되면 메인에 노출된다는 사실도 종전 문구 그대로다.
  * 🎬 유달이가 하이파이브하며 올라오고(`Udal motion`), 할 일 줄이 차례로 올라온다(`ur-rise`).
  */
+import { agencyLabel } from '@/shared/agency-store-invite'
 import { Link } from 'react-router-dom'
 import { ChevronRight } from 'lucide-react'
 import Udal from '@/components/mascot/Udal'
@@ -22,7 +23,7 @@ interface Props {
 
 export default function StoreDoneStep({ storeName, agencyName, onFirstVoucher, onLater }: Props) {
   const todos = [
-    { n: 1, title: '첫 이용권 올리기', desc: agencyName ? `직접 올리거나 ${agencyName}에 맡겨도 돼요` : '이름과 가격만 정하면 돼요', first: true },
+    { n: 1, title: '첫 이용권 올리기', desc: agencyName ? `직접 올리거나 ${agencyLabel(agencyName)}에 맡겨도 돼요` : '이름과 가격만 정하면 돼요', first: true },
     { n: 2, title: '사업자등록증 올리기', desc: '보통 하루 안에 확인해요. 승인되면 메인에 노출돼요', to: STORE_BIZ_CERT_PATH },
     { n: 3, title: '정산 받을 계좌 등록', desc: '판매 금액이 들어갈 곳이에요', to: STORE_BANK_PATH },
   ]
@@ -35,7 +36,7 @@ export default function StoreDoneStep({ storeName, agencyName, onFirstVoucher, o
           <h1 className="mt-2 text-[20px] font-semibold tracking-[-0.02em] leading-snug text-gray-900 dark:text-white">가게 등록이 끝났어요</h1>
           <p className="mt-2 text-[15px] leading-relaxed text-ink-soft">
             {agencyName
-              ? <>이제 <b className="font-medium text-gray-900 dark:text-white">{agencyName}</b> 에이전시가<br />이 가게의 이용권 판매를 도와요.</>
+              ? <>이제 <b className="font-medium text-gray-900 dark:text-white">{agencyLabel(agencyName)}</b>가<br />이 가게의 이용권 판매를 도와요.</>
               : <>승인을 확인하는 동안<br />첫 이용권을 미리 올려 둘 수 있어요.</>}
           </p>
         </div>

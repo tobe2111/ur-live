@@ -16,6 +16,7 @@
  * ## 💰 돈은 안 움직인다
  * 에이전시 몫·정산 분기는 3단계(머니 경로 — staging 실결제 뒤). 여기는 운영 권한만 연다.
  */
+import { agencyLabel } from '../../../shared/agency-store-invite'
 import { Hono } from 'hono'
 import type { Context } from 'hono'
 import { cors } from 'hono/cors'
@@ -144,7 +145,7 @@ agencyStoresRoutes.post('/stores/:linkId/accept', cors(), requireAgencyStaff({ a
     const name = await agencyName(c.env.DB, c.get('agencyStaff').agencyId)
     if (d.row.requested_by_user_id) {
       await notifyUser(c.env.DB, String(d.row.requested_by_user_id), 'agency_link_accepted',
-        '에이전시가 매장 운영을 맡았어요', `${name} 에이전시가 운영을 시작합니다. 언제든 셀러 화면에서 끊을 수 있어요.`,
+        '에이전시가 매장 운영을 맡았어요', `${agencyLabel(name)}가 운영을 시작합니다. 언제든 셀러 화면에서 끊을 수 있어요.`,
         '/seller/operators').catch(() => {})
     }
     return c.json({ success: true, message: '매장을 맡았어요.' })
@@ -160,7 +161,7 @@ agencyStoresRoutes.post('/stores/:linkId/decline', cors(), requireAgencyStaff({ 
     const name = await agencyName(c.env.DB, c.get('agencyStaff').agencyId)
     if (d.row.requested_by_user_id) {
       await notifyUser(c.env.DB, String(d.row.requested_by_user_id), 'agency_link_declined',
-        '에이전시가 맡김 요청을 거절했어요', `${name} 에이전시가 이번 요청을 받지 않았어요.`, '/seller/operators').catch(() => {})
+        '에이전시가 맡김 요청을 거절했어요', `${agencyLabel(name)}가 이번 요청을 받지 않았어요.`, '/seller/operators').catch(() => {})
     }
     return c.json({ success: true, message: '요청을 거절했어요.' })
   } catch (err) {
@@ -175,7 +176,7 @@ agencyStoresRoutes.post('/stores/:linkId/release', cors(), requireAgencyStaff({ 
     const name = await agencyName(c.env.DB, c.get('agencyStaff').agencyId)
     if (d.row.requested_by_user_id) {
       await notifyUser(c.env.DB, String(d.row.requested_by_user_id), 'agency_link_released',
-        '에이전시가 매장 운영을 내려놓았어요', `${name} 에이전시가 더 이상 이 매장을 운영하지 않아요.`, '/seller/operators').catch(() => {})
+        '에이전시가 매장 운영을 내려놓았어요', `${agencyLabel(name)}가 더 이상 이 매장을 운영하지 않아요.`, '/seller/operators').catch(() => {})
     }
     return c.json({ success: true, message: '매장 운영을 내려놓았어요.' })
   } catch (err) {

@@ -48,7 +48,7 @@ import { enterStoreSeat } from '@/utils/enter-store'
 import { isLoggedInSync } from '@/utils/auth'
 import { toast } from '@/hooks/useToast'
 import { captureStoreReferrer } from '@/utils/store-referrer'
-import { AGENCY_INVITE_QUERY, isAgencyInviteToken } from '@/shared/agency-store-invite'
+import { AGENCY_INVITE_QUERY, agencyLabel, isAgencyInviteToken } from '@/shared/agency-store-invite'
 import { useSafeBack } from '@/hooks/useSafeBack'
 import { useUserProfile } from '@/hooks/queries/useUserProfile'
 import StoreFindStep from './store-new/StoreFindStep'
@@ -139,7 +139,7 @@ export default function StoreClaimPage() {
     if (!inviteToken || !sellerId) return
     try {
       const r = await api.post('/api/store-agency-invite/accept', { token: inviteToken, seller_id: sellerId, share_pct: inviteShare, budget_pct: inviteBudget })
-      if (r.data?.success) { toast.success(`${r.data.agencyName || '에이전시'} 에이전시에 매장을 맡겼어요`); return }
+      if (r.data?.success) { toast.success(`${agencyLabel(r.data.agencyName)}에 매장을 맡겼어요`); return }
       throw new Error(r.data?.error)
     } catch (e: any) {
       toast.error(e?.response?.data?.error || '에이전시에 맡기지 못했어요. 받은 링크를 다시 열어 [맡기기] 를 눌러 주세요.')

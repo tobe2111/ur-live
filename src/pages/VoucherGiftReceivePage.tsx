@@ -79,7 +79,7 @@ export default function VoucherGiftReceivePage() {
       <SEO title="이용권 선물 - 유어딜" description="친구가 보낸 이용권 선물이에요" url={`/gift/v/${token}`} noindex />
       <div className="mx-auto max-w-[420px]">
         <div className="flex justify-center">
-          <Udal mood={dead ? 'lost' : 'yay'} size={112} />
+          <Udal mood={dead && gift?.state !== 'accepted' ? 'lost' : 'yay'} size={112} />
         </div>
         <h1 className="mt-5 text-center text-[20px] font-semibold text-gray-900 dark:text-white">
           {dead ? dead : `${gift?.sender_name || '친구'}님이 이용권을 선물했어요`}
@@ -106,9 +106,9 @@ export default function VoucherGiftReceivePage() {
         )}
 
         {dead ? (
-          <button type="button" onClick={() => navigate('/')}
+          <button type="button" onClick={() => navigate(gift?.state === 'accepted' ? '/my-vouchers' : '/')}
             className="mt-8 w-full py-4 rounded-2xl bg-brand text-white text-[15px] font-bold">
-            유어딜 둘러보기
+            {gift?.state === 'accepted' ? '내 이용권 보기' : '유어딜 둘러보기'}
           </button>
         ) : (
           <>
@@ -116,9 +116,8 @@ export default function VoucherGiftReceivePage() {
               className="mt-8 w-full py-4 rounded-2xl bg-brand text-white text-[15px] font-bold disabled:opacity-50 active:scale-[0.98] transition-transform">
               {busy ? '받는 중…' : getUserIdSync() ? '선물 받기' : '로그인하고 선물 받기'}
             </button>
-            <p className="mt-3 text-center text-[12px] text-gray-500 dark:text-gray-400 leading-relaxed">
-              받으면 내 이용권 지갑에 들어가요. 매장에서 QR을 보여 주고 쓰면 돼요.<br />
-              선물 받은 이용권은 직접 취소·환불할 수 없어요.
+            <p className="mt-3 text-center text-[12px] text-gray-500 dark:text-gray-400">
+              선물 받은 이용권은 직접 취소·환불할 수 없어요
             </p>
           </>
         )}

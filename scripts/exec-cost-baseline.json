@@ -232,40 +232,40 @@
       ]
     },
     "마이(판매 구역)": {
-      "execKB": 317.3,
-      "loadedKB": 703.4,
+      "execKB": 308.3,
+      "loadedKB": 712.4,
       "top": [
         [
           "react-core.js",
-          66.3
-        ],
-        [
-          "locale-ko.js",
-          44.3
+          61
         ],
         [
           "index.js",
-          37.6
+          38.8
+        ],
+        [
+          "locale-ko.js",
+          38.7
         ],
         [
           "app-utils.js",
-          26.4
-        ],
-        [
-          "lz-common.js",
-          21.5
+          28.4
         ],
         [
           "UserProfilePage.js",
           19.1
         ],
         [
+          "lz-common.js",
+          18.7
+        ],
+        [
           "react-router.js",
           14.3
         ],
         [
-          "SellerSection.js",
-          13.2
+          "tanstack-query.js",
+          13
         ]
       ]
     },
@@ -564,6 +564,13 @@
       "reason": "개선 잠금(줄어든 값 반영)",
       "changes": [
         "어드민: 실행된 JS 473.6 → 465.5 KB 로 줄었다 — 개선을 잠그라(--rebaseline)"
+      ]
+    },
+    {
+      "date": "2026-12-24",
+      "reason": "링크 화면 정리(2026-12-25) — 마이 첫 화면이 돌리는 코드가 9KB 줄어 잠근다",
+      "changes": [
+        "마이(판매 구역): 실행된 JS 317.3 → 308.3 KB 로 줄었다 — 개선을 잠그라(--rebaseline)"
       ]
     }
   ]

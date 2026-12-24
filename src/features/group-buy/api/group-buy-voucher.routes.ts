@@ -20,7 +20,7 @@ import type { GroupBuyProductRow } from '@/shared/db/group-buy-types'
 import { sendBuyerVoucherUsedAlimtalk, sendSellerVoucherUsedAlimtalk } from './helpers'
 import { ensureTables, clawbackVoucherCommission, sendRefundAlimtalk } from './helpers'
 // 🛡️ 2026-05-21: 카테고리 라벨 동적 (이용권 hardcode 제거).
-import { getVoucherShortLabel } from '@/shared/constants/voucher-categories'
+import { VOUCHER_CATEGORY_SQL_IN, getVoucherShortLabel } from '@/shared/constants/voucher-categories'
 import { checkStoreCodeRequired } from '../../../worker/utils/voucher-redeem-guard'
 import { resolveSellerNotifyTarget } from '../../../worker/utils/seller-notify-phone'
 import { storeGoUrl } from '../../../shared/store-deep-link'
@@ -707,13 +707,13 @@ export function registerVoucherEndpoints(router: Hono<{ Bindings: Env }>): void 
 
       try {
         // 🛡️ CAS 패턴: token/PIN 검증과 조회를 한 번에 (timing attack 방어)
-        type StoreStatsProduct = Pick<GroupBuyProductRow, 'id' | 'name' | 'restaurant_name' | 'group_buy_target' | 'group_buy_current'>
+        type StoreStatsProduct = Pick<GroupBuyProductRow, 'id' | 'name' | 'seller_id' | 'restaurant_name'>
         const product = tokenFromQuery
           ? await DB.prepare(
-              "SELECT id, name, restaurant_name, group_buy_target, group_buy_current FROM products WHERE id = ? AND category = 'meal_voucher' AND store_owner_token = ?"
+              `SELECT id, name, seller_id, restaurant_name FROM products WHERE id = ? AND category IN (${VOUCHER_CATEGORY_SQL_IN}) AND store_owner_token = ?`
             ).bind(productId, tokenFromQuery).first<StoreStatsProduct>()
           : await DB.prepare(
-              "SELECT id, name, restaurant_name, group_buy_target, group_buy_current FROM products WHERE id = ? AND category = 'meal_voucher' AND store_verify_pin = ?"
+              `SELECT id, name, seller_id, restaurant_name FROM products WHERE id = ? AND category IN (${VOUCHER_CATEGORY_SQL_IN}) AND store_verify_pin = ?`
             ).bind(productId, pin).first<StoreStatsProduct>()
 
         if (!product) {
@@ -721,7 +721,7 @@ export function registerVoucherEndpoints(router: Hono<{ Bindings: Env }>): void 
           return c.json({ success: false, error: '상품을 찾을 수 없거나 인증이 올바르지 않습니다' }, 403)
         }
 
-        // 바우처 통계
+        // 🩸 2026-12-25 — 종전 조건은 식사(`meal_voucher`)만이라 뷰티·숙소·생활 이용권 사장님은 받은 링크가 403 이었다.
         const stats = await DB.prepare(`
           SELECT
             COUNT(*) as total_vouchers,
@@ -740,8 +740,7 @@ export function registerVoucherEndpoints(router: Hono<{ Bindings: Env }>): void 
             used: stats?.used || 0,
             unused: stats?.unused || 0,
             expired: stats?.expired || 0,
-            group_buy_current: product.group_buy_current || 0,
-            group_buy_target: product.group_buy_target || 0,
+            seller_id: product.seller_id ?? null, // [손님 QR 찍기] 가 이 매장 계산대로 간다(권한은 좌석 발급이 판정)
           },
         })
       } catch {

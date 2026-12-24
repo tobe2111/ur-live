@@ -81,8 +81,9 @@ describe('④ 역할 나누기', () => {
     expect(screen.queryByTestId('agency-role-map')).toBeNull()
   })
   it('사장님 일로 적은 것은 실제로 에이전시 판에 없다(소개비는 우리 일)', () => {
-    const s = code('src/pages/agency-console/AgencyRoleMap.tsx')
-    expect(s).toMatch(/OWNER = \['손님 QR 찍기', '주문과 환불', '정산 계좌'\]/)
+    // 2026-12-25 — 목록은 사장님 초대 화면과 함께 쓰는 한 곳(`shared/agency-store-invite`)에 있다.
+    expect(code('src/shared/agency-store-invite.ts')).toMatch(/OWNER_DOES = \['손님 QR 찍기', '주문과 환불', '정산 계좌'\]/)
+    expect(code('src/pages/agency-console/AgencyRoleMap.tsx')).toMatch(/OWNER_DOES\.map/)
   })
 })
 
