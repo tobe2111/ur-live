@@ -173,11 +173,17 @@ const PIECES = Array.from({ length: 16 }, (_, i) => {
 })
 const TONE = ['w-7 h-4 rounded bg-brand', 'w-3 h-3 rounded-full bg-brand/50', 'w-6 h-4 rounded bg-white dark:bg-gray-200', 'w-2 h-2 rounded-full bg-sale']
 function Burst() {
+  // ✂️ 조각은 이 상자 안에서만 난다 — 화면 오른쪽 밖으로 나가면 페이지가 옆으로 밀린다(2026-12-24 라이브에서 117px). 끝나면 걷는다.
+  const [done, setDone] = useState(false)
+  useEffect(() => { const t = window.setTimeout(() => setDone(true), 1700); return () => window.clearTimeout(t) }, [])
+  if (done) return null
   return (
-    <div className="absolute left-1/2 top-1/2" aria-hidden="true">
-      {PIECES.map((p, i) => (
-        <span key={i} className={`ur-guide-fly absolute ${TONE[p.k]}`} style={{ '--x': `${p.x}px`, '--y': `${p.y}px`, '--r': `${p.r}deg`, animationDelay: `${p.w}ms` } as CSSProperties} />
-      ))}
+    <div className="absolute -right-6 -top-[200px] h-[400px] w-[640px] overflow-hidden" aria-hidden="true">
+      <div className="absolute right-[116px] top-[300px]">
+        {PIECES.map((p, i) => (
+          <span key={i} className={`ur-guide-fly absolute ${TONE[p.k]}`} style={{ '--x': `${p.x}px`, '--y': `${p.y}px`, '--r': `${p.r}deg`, animationDelay: `${p.w}ms` } as CSSProperties} />
+        ))}
+      </div>
     </div>
   )
 }
