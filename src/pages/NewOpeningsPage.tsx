@@ -3,6 +3,7 @@
  *   공공 인허가 데이터의 개업 감지분을 소비자에게 — 동네에 뭐가 새로 생겼는지 한눈에.
  *   화이트 테마(+dark variant) · 지역 칩 필터 · 연락처 미노출(상호·업종·주소·개업일만).
  */
+import { openingName } from '@/shared/opening-kind'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import api from '@/lib/api'
 import SEO from '@/components/SEO'
@@ -69,7 +70,7 @@ export default function NewOpeningsPage() {
               <div key={i} className={C.card}>
                 <div className={C.row}>
                   <div className="min-w-0">
-                    <div className={C.name}>{o.biz_name}</div>
+                    <div className={C.name}>{openingName(o.biz_name)}</div>
                     <div className={C.meta}>{openingMeta(o)}</div>
                     {o.addr_road && <div className={C.addr}>{o.addr_road}</div>}
                   </div>

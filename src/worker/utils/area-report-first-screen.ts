@@ -5,6 +5,7 @@
  *   같은 응답(`__SSR_INITIAL_AREA__`)으로 앱도 첫 렌더한다. 시드가 없으면(마감 초과) 제목·소개와 칩 자리만 그린다.
  */
 import { AREA_CLS as C, AREA_COPY as T, AREA_KIND_LABEL, areaAsOf, areaNum, areaOf, areaRecentMeta, areaTitle, parseArea } from '../../shared/area-report-page'
+import { openingName } from '../../shared/opening-kind'
 import { pcTopNavBlockHtml } from './pc-topnav-first-screen'
 
 const esc = (s: string) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
@@ -14,15 +15,15 @@ export function buildAreaReportFirstScreen(pathname: string, seedJson: string | 
   const region = areaOf(pathname)
   if (region === null) return ''
   const d = parseArea(seedJson, region)
-  const chips = !d ? `<div class="${C.chipsHold}" aria-hidden="true"></div>` : d.regions.length
+  const chips = d && !region ? '' : !d ? `<div class="${C.chipsHold}" aria-hidden="true"></div>` : d.regions.length
     ? `<div class="${C.chips}">` + d.regions.map((r) => `<button type="button" class="${C.chip} ${region === r.k ? C.chipOn : C.chipOff}">${esc(r.k)}</button>`).join('') + `</div>` : ''
   let main = ''
-  if (d && !region) main = `<p class="${C.pick}">${T.pick}</p>`
+  if (d && !region) main = d.regions.length ? `<h2 class="${C.pick}">${T.pick}</h2><div class="${C.pickList}">` + d.regions.map((r) => `<button type="button" class="${C.pickRow}"><span class="${C.dt}">${esc(r.k)}</span><span class="${C.dd}">${areaNum(r.n)}곳</span></button>`).join('') + `</div>` : ''
   else if (d?.byCategory?.length) {
     main = `<p class="${C.total}">${T.total}<span class="${C.totalNum}">${areaNum(d.totals?.opened_90d)}곳</span></p>${areaAsOf(d) ? `<p class="${C.asOf}">${areaAsOf(d)}</p>` : ''}<dl class="${C.dl}">` +
       d.byCategory.map((r) => `<div class="${C.row}"><dt class="${C.dt}">${esc(AREA_KIND_LABEL[r.k] ?? r.k)}</dt><dd class="${C.dd}">${areaNum(r.opened_90d)}곳</dd></div>`).join('') + `</dl>`
     if (d.recent?.length) main += `<div class="${C.recentBox}"><h2 class="${C.recentH2}">${T.recent}</h2><ul class="${C.recentUl}">` +
-      d.recent.map((r) => `<li class="${C.recentLi}"><span class="${C.recentName}">${esc(r.biz_name)}</span><span class="${C.recentMeta}">${esc(areaRecentMeta(r))}</span></li>`).join('') + `</ul></div>`
+      d.recent.map((r) => `<li class="${C.recentLi}"><span class="${C.recentName}">${esc(openingName(r.biz_name))}</span><span class="${C.recentMeta}">${esc(areaRecentMeta(r))}</span></li>`).join('') + `</ul></div>`
   }
   const body = `<div class="${C.page.replace('min-h-[100dvh] ', '')}"><div class="${C.wrap}"><h1 class="${C.h1}">${esc(areaTitle(region))}</h1><p class="${C.sub}">${T.sub}</p>${chips}${main}</div></div>`
   return `<div id="ur-first-screen">${pcPath ? pcTopNavBlockHtml(pcPath) : ''}${body}</div>${loaderHtml.replace('min-height:100dvh', 'min-height:34dvh')}`

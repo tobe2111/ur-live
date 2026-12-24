@@ -204,10 +204,6 @@ export default function AboutServicePage() {
                     <dt className="w-24 lg:w-36 shrink-0 ur-tone-mu">수행 사업</dt>
                     <dd className="ur-tone-fg">서초구 상권 활성화 사업</dd>
                   </div>
-                  <div className="flex gap-3 lg:gap-5 py-1 lg:py-3">
-                    <dt className="w-24 lg:w-36 shrink-0 ur-tone-mu">방배 파일럿</dt>
-                    <dd className="ur-tone-mu">10월 실측 예정. 결과는 이 자리에 올립니다.</dd>
-                  </div>
                 </dl>
                 <Link to="/about/print" className="mt-8 lg:mt-8 inline-flex items-center gap-2 text-[13px] lg:text-[15px] font-medium ur-tone-fg underline underline-offset-4">
                   <FileText className="w-4 h-4" /> 상세 소개서 보기 (PDF 저장 가능)
@@ -234,7 +230,7 @@ export default function AboutServicePage() {
               </Link>
               <Link to="/influencer"
                 className="sm:flex-1 h-[52px] lg:h-[60px] rounded-2xl bg-white/[0.10] border border-white/20 flex items-center justify-center gap-2 text-[15px] lg:text-[16px] font-bold text-white">
-                소개하고 커미션 받기
+                소개하고 소개비 받기
               </Link>
             </div>
             <p className="mt-12 lg:mt-12 text-[12px] lg:text-[13px] leading-relaxed text-white/45">

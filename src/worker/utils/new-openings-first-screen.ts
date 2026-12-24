@@ -7,6 +7,7 @@
  * 시드가 없으면(마감 초과) 제목·소개와 칩 자리만 그리고 아래는 로더. 앱의 첫 렌더와 같은 모양이다.
  */
 import { OPENINGS_CLS as C, OPENINGS_COPY as T, openingDay, openingMeta, parseOpenings, type Opening } from '../../shared/new-openings-page'
+import { openingName } from '../../shared/opening-kind'
 import { pcTopNavBlockHtml } from './pc-topnav-first-screen'
 
 /** 서버가 그리는 가게 수. 폰 첫 화면 다섯 · PC 세 열 네 줄. */
@@ -15,7 +16,7 @@ const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replac
 
 function card(o: Opening): string {
   const d = openingDay(o.apv_perm_ymd)
-  return `<div class="${C.card}"><div class="${C.row}"><div class="min-w-0"><div class="${C.name}">${esc(String(o.biz_name || ''))}</div>` +
+  return `<div class="${C.card}"><div class="${C.row}"><div class="min-w-0"><div class="${C.name}">${esc(openingName(o.biz_name))}</div>` +
     `<div class="${C.meta}">${esc(openingMeta(o))}</div>${o.addr_road ? `<div class="${C.addr}">${esc(o.addr_road)}</div>` : ''}</div>` +
     `<span class="${C.day} ${d === '오늘' ? C.dayNew : C.dayOld}">${d}</span></div></div>`
 }
