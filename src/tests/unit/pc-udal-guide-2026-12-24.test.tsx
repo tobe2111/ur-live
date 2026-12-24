@@ -6,8 +6,9 @@ import PcUdalGuide from '@/pages/pc-home/PcUdalGuide'
 import { readFileSync } from 'node:fs'
 import {
   availableActs, bestDeal, bringLine, entranceFor, guidePicks, introLines, mealTitle, nextAct, quizDeal, quizOptions, discountOf,
-  GUIDE_COUNT_MIN, type ActId, type GuideDeal,
+  GUIDE_COUNT_MIN, OWNER_PRICES, ownerTake, type ActId, type GuideDeal,
 } from '@/pages/pc-home/udal-guide'
+import { FEE_DIRECT_RATE } from '@/shared/partners-facts'
 import { regionHeroForSido } from '@/shared/home-region-hero'
 
 const d = (id: number, o: Partial<GuideDeal> = {}): GuideDeal => ({
@@ -17,12 +18,12 @@ const seoul = regionHeroForSido('서울')
 const busan = regionHeroForSido('부산')
 
 describe('PC 홈 유달이 — 재료가 있는 장면만 뽑힌다', () => {
-  it('이용권 목록이 비면 소개 둘만 남는다', () => {
-    expect(availableActs({ picks: [], popular: [], count: 0 })).toEqual(['intro', 'ask'])
+  it('이용권 목록이 비면 소개와 입점 안내만 남는다', () => {
+    expect(availableActs({ picks: [], popular: [], count: 0 })).toEqual(['intro', 'ask', 'refer', 'owner'])
   })
-  it('재료가 다 있으면 열 장면이 모두 나올 수 있다', () => {
+  it('재료가 다 있으면 열두 장면이 모두 나올 수 있다', () => {
     const popular = [d(1), d(2), d(3), d(4), d(5), d(6, { category: 'beauty_voucher' }), d(7, { category: 'stay_voucher' })]
-    expect(new Set(availableActs({ picks: popular, popular, count: 50 })).size).toBe(10)
+    expect(new Set(availableActs({ picks: popular, popular, count: 50 })).size).toBe(12)
   })
   it(`이용권이 ${GUIDE_COUNT_MIN}개보다 적은 지역에선 숫자를 말하지 않는다`, () => {
     expect(availableActs({ picks: [d(1)], popular: [d(1)], count: GUIDE_COUNT_MIN - 1 })).not.toContain('bring')
@@ -34,6 +35,16 @@ describe('PC 홈 유달이 — 재료가 있는 장면만 뽑힌다', () => {
     const l = [d(1, { original_price: 8000 })]
     const a = availableActs({ picks: l, popular: l, count: 50 })
     expect(a).not.toContain('quiz'); expect(a).not.toContain('best')
+  })
+})
+
+describe('입점 안내', () => {
+  it('이미 입점한 사장님에겐 입점을 권하지 않는다', () => {
+    expect(availableActs({ picks: [], popular: [], count: 0, owner: true })).not.toContain('owner')
+  })
+  it('사장님 몫은 입점 안내 화면의 수수료와 같은 값으로 셈한다', () => {
+    for (const p of OWNER_PRICES) expect(ownerTake(p)).toBe(p - Math.round(p * FEE_DIRECT_RATE))
+    expect(ownerTake(30_000)).toBe(27_000)
   })
 })
 

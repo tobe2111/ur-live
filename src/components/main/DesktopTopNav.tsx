@@ -169,11 +169,13 @@ export default function DesktopTopNav() {
   const catLabelSig = categoryItems.map(i => i.label).join('|')
   useEffect(() => {
     if (typeof window === 'undefined') return
-    syncCatArrow()
     window.addEventListener('resize', syncCatArrow)
     const el = catScrollRef.current
     const ro = typeof ResizeObserver !== 'undefined' && el ? new ResizeObserver(syncCatArrow) : null
-    ro?.observe(el!)
+    // ⏱️ 첫 측정은 관찰자가 한다 — `observe` 는 배치가 **끝난 뒤** 반드시 한 번 부른다. 여기서 바로 재면 그리는 도중에
+    //    배치를 강제로 돌려 PC 홈에서 이 함수 하나가 약 0.19초였다(2026-12-24 라이브 프로파일, CPU 4배).
+    if (ro) ro.observe(el!)
+    else syncCatArrow()
     return () => {
       window.removeEventListener('resize', syncCatArrow)
       ro?.disconnect()
