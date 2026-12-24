@@ -55,7 +55,6 @@ export default function QRModal({ voucher: initialVoucher, onClose }: { voucher:
   const isOnline = useOnlineStatus()
   const [voucher, setVoucher] = useState(initialVoucher)
   const [now, setNow] = useState(Date.now())
-  const [wakeActive, setWakeActive] = useState(false)  // 🎨 개선 #3: 화면 꺼짐 방지 활성 표시
   const qrUrl = `https://urdeal.kr/v/${voucher.code}`
 
   // 🛡️ 2026-05-30: 즉시판매 단일가 모델 — 사용자 셀프 구매취소(청약철회). 미사용 + 구매 7일 이내만.
@@ -195,13 +194,12 @@ export default function QRModal({ voucher: initialVoucher, onClose }: { voucher:
     let lock: { release: () => Promise<void> } | null = null
     let released = false
     const wl = (typeof navigator !== 'undefined' ? (navigator as unknown as { wakeLock?: { request: (t: string) => Promise<{ release: () => Promise<void> }> } }).wakeLock : undefined)
-    const request = async () => { try { if (wl && !released) { lock = await wl.request('screen'); setWakeActive(true) } } catch { /* unsupported/denied */ } }
+    const request = async () => { try { if (wl && !released) { lock = await wl.request('screen') } } catch { /* unsupported/denied */ } }
     request()
     const onVis = () => { if (typeof document !== 'undefined' && document.visibilityState === 'visible') request() }
     if (typeof document !== 'undefined') document.addEventListener('visibilitychange', onVis)
     return () => {
       released = true
-      setWakeActive(false)
       if (typeof document !== 'undefined') document.removeEventListener('visibilitychange', onVis)
       try { lock?.release() } catch { /* ignore */ }
     }
@@ -234,34 +232,6 @@ export default function QRModal({ voucher: initialVoucher, onClose }: { voucher:
     } catch { toast.error(t('common.copyFailed', { defaultValue: '복사하지 못했어요' })) }
   }
 
-  // 🎟️ 2026-07-06 이용 안내 — 사용 절차(사용방식별) + 유효기간 + 매장정보 + 주의사항.
-  const usageSteps = redemptionMode === 'scan_only'
-    ? [
-        t('wallet.qr.stepScanOnly1', { defaultValue: '매장 방문 후 이 QR 화면을 직원에게 보여주세요' }),
-        t('wallet.qr.stepScanOnly2', { defaultValue: '직원이 QR을 스캔해 사용 처리해요' }),
-        t('wallet.qr.stepCheckDone', { defaultValue: '‘사용 완료’ 화면을 확인하세요' }),
-      ]
-    : redemptionMode === 'store_code'
-      ? [
-          t('wallet.qr.stepTapUseNow', { defaultValue: '매장 방문 후 아래 ‘현장에서 사용하기’를 누르세요' }),
-          t('wallet.qr.stepStoreCode2', { defaultValue: '카운터에 비치된 매장 확인코드를 입력하세요' }),
-          t('wallet.qr.stepCheckDone', { defaultValue: '‘사용 완료’ 화면을 확인하세요' }),
-        ]
-      : redemptionMode === 'self_free'
-        ? [
-            t('wallet.qr.stepTapUseNow', { defaultValue: '매장 방문 후 아래 ‘현장에서 사용하기’를 누르세요' }),
-            t('wallet.qr.stepSelfFree2', { defaultValue: '바로 사용 처리돼요 (실수 시 60초 내 취소)' }),
-            t('wallet.qr.stepCheckDone', { defaultValue: '‘사용 완료’ 화면을 확인하세요' }),
-          ]
-        : [
-            t('wallet.qr.stepDefault1', { defaultValue: '매장 방문 후 이 화면을 직원에게 보여주세요' }),
-            t('wallet.qr.stepDefault2', { defaultValue: '직원 확인 후 사용 처리됩니다' }),
-            t('wallet.qr.stepCheckDone', { defaultValue: '‘사용 완료’ 화면을 확인하세요' }),
-          ]
-  const modeLabel = redemptionMode === 'scan_only' ? t('wallet.qr.modeScanOnly', { defaultValue: '직원 확인' })
-    : redemptionMode === 'store_code' ? t('wallet.qr.modeStoreCode', { defaultValue: '매장 확인코드' })
-    : redemptionMode === 'self_free' ? t('wallet.qr.modeSelfFree', { defaultValue: '바로 사용' })
-    : t('wallet.qr.modeOnSite', { defaultValue: '현장 사용' })
   const expDate = safeDate(voucher.expires_at)
   const expiresLabel = expDate ? t('wallet.qr.expiresUntil', { defaultValue: '{{date}}까지', date: `${expDate.getFullYear()}.${String(expDate.getMonth() + 1).padStart(2, '0')}.${String(expDate.getDate()).padStart(2, '0')}` }) : null
 
@@ -282,7 +252,7 @@ export default function QRModal({ voucher: initialVoucher, onClose }: { voucher:
         <div className="flex-1 min-h-0 overflow-y-auto overflow-x-hidden overscroll-contain">
           <p className="text-center text-[16px] font-semibold tracking-tight text-gray-900 dark:text-white mb-1">{voucher.product_name}</p>
           {voucher.restaurant_name && (
-            <p className="flex items-center justify-center gap-1 text-center text-[12px] text-gray-500 dark:text-gray-400 mb-5">
+            <p className="flex items-center justify-center gap-1 text-center text-[12px] text-gray-500 dark:text-gray-400 mb-3">
               <PinIcon className="w-3 h-3 shrink-0" />{voucher.restaurant_name}
               {mapUrl && (
                 <a href={mapUrl} target="_blank" rel="noopener noreferrer"
@@ -292,17 +262,8 @@ export default function QRModal({ voucher: initialVoucher, onClose }: { voucher:
               )}
             </p>
           )}
-          <div className="flex justify-center mb-5">
-            <div className={`relative p-4 rounded-2xl bg-surface border border-gray-100 dark:border-[#2C2F35] ${justUsed ? 'ur-thud' : ''}`} style={{ boxShadow: '0 2px 12px rgba(10,10,10,0.06)' }}>
-              {/* 스캔 프레임 코너 브래킷 (사용 가능 시) */}
-              {!blocked && (
-                <>
-                  <span className="absolute top-2 left-2 w-3.5 h-3.5 border-t-2 border-l-2 rounded-tl-[3px] border-gray-900 dark:border-white" aria-hidden />
-                  <span className="absolute top-2 right-2 w-3.5 h-3.5 border-t-2 border-r-2 rounded-tr-[3px] border-gray-900 dark:border-white" aria-hidden />
-                  <span className="absolute bottom-2 left-2 w-3.5 h-3.5 border-b-2 border-l-2 rounded-bl-[3px] border-gray-900 dark:border-white" aria-hidden />
-                  <span className="absolute bottom-2 right-2 w-3.5 h-3.5 border-b-2 border-r-2 rounded-br-[3px] border-gray-900 dark:border-white" aria-hidden />
-                </>
-              )}
+          <div className="flex justify-center mb-3">
+            <div className={`relative p-2 rounded-2xl bg-surface border border-gray-100 dark:border-[#2C2F35] ${justUsed ? 'ur-thud' : ''}`} style={{ boxShadow: '0 2px 12px rgba(10,10,10,0.06)' }}>
               <div className={blocked ? 'opacity-20 grayscale' : ''}>
                 <ScannableQr value={qrUrl} />
               </div>
@@ -359,7 +320,7 @@ export default function QRModal({ voucher: initialVoucher, onClose }: { voucher:
             </div>
           </div>
           <div className="bg-gray-100 dark:bg-[#1D1F29] rounded-xl px-3 py-2 text-center">
-            <code className={`text-[15px] tabular-nums font-bold tracking-[0.08em] ${blocked ? 'text-gray-400 line-through' : 'text-gray-900 dark:text-white'}`}>{voucher.code}</code>
+            <code className={`${voucher.code.length <= 8 ? 'text-[28px] leading-9' : 'text-[15px]'} font-sans tabular-nums font-bold tracking-[0.08em] ${blocked ? 'text-gray-400 line-through' : 'text-gray-900 dark:text-white'}`}>{voucher.code}</code>
           </div>
           {/* 🛡️ 캡쳐 도용 방지 — 실시간 시간 + 🟢 pulse (흑백 리디자인 화면3) */}
           {!blocked && (
@@ -370,11 +331,8 @@ export default function QRModal({ voucher: initialVoucher, onClose }: { voucher:
               </span>
             </div>
           )}
-          {/* 🎨 개선 #3: 화면 꺼짐 방지 활성 안내 (스캔 중 디밍 차단) */}
-          {!blocked && wakeActive && (
-            <p className="text-center text-[12px] text-gray-400 dark:text-gray-500 mt-2">
-              {t('voucher.wakeOn', { defaultValue: '화면 꺼짐 방지 중 — 스캔하기 좋게' })}
-            </p>
+          {voucher.status === 'unused' && !giftLocked && (
+            <p className="mt-3 text-center text-[15px] font-medium text-gray-900 dark:text-white">{t('wallet.qr.showStaff', { defaultValue: '결제는 끝났어요. 직원에게 보여 주세요' })}</p>
           )}
           {/* 🌐 2026-07-12 (앱-레디): 오프라인이어도 이 QR/코드는 저장돼 있어 매장에서 그대로 사용 가능 —
               지하·신호 약한 매장에서 "안 열릴까" 불안 제거(저장된 데이터로 렌더). */}
@@ -386,56 +344,30 @@ export default function QRModal({ voucher: initialVoucher, onClose }: { voucher:
 
           {/* 📞 2026-11-23 전화 예약형 이용권 — 매장에 전화해 날짜를 정한다(그 밖의 이용권에선 안 그린다). */}
           {voucher.status === 'unused' && <CallBookingBlock code={voucher.code} className="mt-5" />}
-          {/* 🎟️ 2026-07-06 이용 안내 — 사용 절차(사용방식별 단계) + 유효기간 + 매장 정보 + 주의사항 통합. */}
+          {/* 🧾 2026-12-24 계산대 앞에서 볼 것만: 기한 · 이 매장의 조건 · 접힌 나머지. 단계 설명·상자·'이미 결제' 안내는 위 한 줄로 줄였다. */}
           {voucher.status === 'unused' && (
-            <div className="mt-5 rounded-xl border border-rule-strong overflow-hidden text-left">
-              <div className="px-4 py-2 border-b border-rule bg-gray-50 dark:bg-white/[0.04]">
-                <p className="text-[12px] font-medium text-gray-900 dark:text-white">{t('voucher.usageInfo', { defaultValue: '이용 안내' })}</p>
-              </div>
-              <div className="px-4 py-3 space-y-3">
-                {/* 사용 방법 (단계) */}
-                <div>
-                  <p className="text-[12px] font-medium text-gray-900 dark:text-white mb-2">{t('wallet.qr.howToUse', { defaultValue: '사용 방법' })} · {modeLabel}</p>
-                  <ol className="space-y-1">
-                    {usageSteps.map((s, i) => (
-                      <li key={i} className="flex gap-2 text-[12px] text-gray-600 dark:text-gray-300 leading-snug">
-                        <span className="shrink-0 w-4 h-4 rounded-full bg-brand text-white text-[12px] font-medium flex items-center justify-center mt-px">{i + 1}</span>
-                        <span>{s}</span>
-                      </li>
-                    ))}
-                  </ol>
-                </div>
-
+            <div className="mt-3 border-t border-rule pt-3 text-left space-y-2">
                 {/* 매장 안내 — 사장님이 선택한 사용조건(표준 문구) + 상품별 자유 안내(usage_guide) */}
                 {(storeConditions.length > 0 || voucher.usage_guide) && (
                   <div>
-                    <p className="text-[12px] font-medium text-gray-900 dark:text-white mb-1">{t('voucher.storeGuide', { defaultValue: '매장 안내' })}</p>
                     {storeConditions.length > 0 && (
                       <ul className="space-y-1 mb-1">
                         {storeConditions.map((cnd, i) => (
-                          <li key={i} className="flex gap-2 text-[12px] text-gray-500 dark:text-gray-400 leading-snug"><span aria-hidden>·</span><span>{cnd}</span></li>
+                          <li key={i} className="text-[13px] text-gray-900 dark:text-white leading-snug">{cnd}</li>
                         ))}
                       </ul>
                     )}
                     {voucher.usage_guide && (
-                      <p className="text-[12px] text-gray-500 dark:text-gray-400 whitespace-pre-wrap leading-snug">{voucher.usage_guide}</p>
+                      <p className="text-[13px] text-gray-900 dark:text-white whitespace-pre-wrap leading-snug">{voucher.usage_guide}</p>
                     )}
                   </div>
-                )}
-
-                {/* 🎬 19차 ② — 사장님이 찍는 순간을 기다리는 중(5초마다 확인)이라는 표시 */}
-                {voucher.status === 'unused' && voucher.source !== 'kt_alpha' && (
-                  <p className="flex items-center gap-2 text-[12px] text-gray-500 dark:text-gray-400">
-                    <span aria-hidden="true" className="ur-qr-live w-2 h-2 rounded-full bg-brand shrink-0" />
-                    {t('wallet.qr.liveHint', { defaultValue: '사장님이 찍으면 바로 바뀌어요' })}
-                  </p>
                 )}
 
                 {/* 유효기간 */}
                 {expiresLabel && (
                   <div className="flex items-center gap-2">
-                    <span className="text-[12px] font-medium text-gray-900 dark:text-white">{t('wallet.qr.validity', { defaultValue: '유효기간' })}</span>
-                    <span className="text-[12px] font-medium text-gray-600 dark:text-gray-300">{expiresLabel}</span>
+                    <span className="text-[13px] text-gray-500 dark:text-gray-400">{t('wallet.qr.validity', { defaultValue: '유효기간' })}</span>
+                    <span className="text-[13px] font-medium text-gray-900 dark:text-white tabular-nums">{expiresLabel}</span>
                     {/* 📅 2026-10-11 만료일 톡캘린더 알림 — 게이트 꺼져 있으면 아무것도 안 그린다 */}
                     {voucher.status === 'unused' && voucher.source !== 'kt_alpha' && <span className="ml-auto"><TalkCalendarButton code={voucher.code} /></span>}
                   </div>
@@ -446,7 +378,7 @@ export default function QRModal({ voucher: initialVoucher, onClose }: { voucher:
                   type="button"
                   onClick={() => setMoreOpen((o) => !o)}
                   aria-expanded={moreOpen}
-                  className="w-full flex items-center justify-between text-[12px] font-medium text-gray-900 dark:text-white active:opacity-60"
+                  className="w-full min-h-[44px] flex items-center justify-between text-[13px] text-gray-900 dark:text-white active:opacity-60"
                 >
                   <span>{t('wallet.qr.moreInfo', { defaultValue: '매장 정보·주의사항' })}</span>
                   <span className="text-gray-400 dark:text-gray-500">{moreOpen ? t('wallet.qr.fold', { defaultValue: '접기' }) : t('wallet.qr.unfold', { defaultValue: '보기' })}</span>
@@ -493,18 +425,6 @@ export default function QRModal({ voucher: initialVoucher, onClose }: { voucher:
                 </div>
                   </>
                 )}
-              </div>
-            </div>
-          )}
-
-          {/* 🛡️ 선결제 안내 — "이미 결제 완료" 🟢 체크 (선물 X, 추가결제 X) */}
-          {voucher.status === 'unused' && !giftLocked && (
-            <div className="mt-5 flex items-start gap-2 bg-gray-50 dark:bg-white/[0.04] rounded-xl px-4 py-3">
-              <OkIcon className="w-4 h-4 mt-1 shrink-0 text-tone-ok" />
-              <div className="text-left">
-                <p className="text-[13px] font-medium text-gray-900 dark:text-white">{t('voucher.alreadyPaidTitle', { defaultValue: '이미 결제 완료된 이용권이에요' })}</p>
-                <p className="text-[12px] leading-relaxed text-gray-500 dark:text-gray-400 mt-1">{t('voucher.alreadyPaidDesc', { defaultValue: '매장에서 추가 결제 없이 이 화면만 보여주세요' })}</p>
-              </div>
             </div>
           )}
 
@@ -522,40 +442,26 @@ export default function QRModal({ voucher: initialVoucher, onClose }: { voucher:
           )}
           {voucher.status === 'unused' && !giftLocked && (
             <>
-              {/* 🎟️ 2026-06-20 현장 사용 — 가장 강조(잉크 풀폭). 매장에서 이걸 눌러 사용처리. */}
-              {isStay ? (
-                <a href="/my-stays" data-stay-qr-note
-                  className="mt-5 block w-full py-4 rounded-2xl bg-brand text-white text-center text-[15px] font-bold active:scale-[0.98] transition-transform">
-                  {t('wallet.qr.stayManage', { defaultValue: '예약 확인·취소는 내 숙소 예약에서' })}
-                </a>
-              ) : (
-              <button
-                onClick={() => setShowRedeem(true)}
-                className="mt-5 w-full py-4 rounded-2xl bg-brand text-white text-[15px] font-bold active:scale-[0.98] transition-transform"
-              >
-                {t('voucher.useNow', { defaultValue: '현장에서 사용하기' })}
-              </button>
-              )}
-              <div className={`mt-2 grid gap-2 ${ACTION_COLS[(canGift ? 1 : 0) + (canSelfCancel || canRequestRefund ? 1 : 0)]}`}>
+              <div className={`mt-1 grid gap-2 ${ACTION_COLS[(canGift ? 1 : 0) + (canSelfCancel || canRequestRefund ? 1 : 0)]}`}>
                 <button onClick={shareVoucher}
-                  className="py-3 rounded-xl border border-rule-strong text-gray-900 dark:text-white text-[13px] font-medium flex items-center justify-center gap-2 active:scale-[0.98] transition-transform">
+                  className="min-h-[44px] text-gray-900 dark:text-white text-[13px] font-medium flex items-center justify-center gap-2 active:scale-[0.98] transition-transform">
                   <Share2 className="w-4 h-4" /> {t('voucher.share', { defaultValue: '공유' })}
                 </button>
                 {canGift && (
                   <button onClick={() => setShowGift(true)}
-                    className="py-3 rounded-xl border border-rule-strong text-gray-900 dark:text-white text-[13px] font-medium flex items-center justify-center gap-2 active:scale-[0.98] transition-transform">
+                    className="min-h-[44px] text-gray-900 dark:text-white text-[13px] font-medium flex items-center justify-center gap-2 active:scale-[0.98] transition-transform">
                     <GiftBoxIcon size={16} /> {t('wallet.qr.gift', { defaultValue: '선물하기' })}
                   </button>
                 )}
                 {canSelfCancel && (
                   <button onClick={handleSelfCancel} disabled={cancelling}
-                    className="py-3 rounded-xl border border-rule-strong text-gray-500 dark:text-gray-400 text-[13px] font-medium disabled:opacity-50 active:scale-[0.98] transition-transform">
+                    className="min-h-[44px] text-gray-500 dark:text-gray-400 text-[13px] font-medium disabled:opacity-50 active:scale-[0.98] transition-transform">
                     {cancelling ? t('voucher.cancelling', { defaultValue: '취소 처리 중…' }) : t('voucher.cancelRefund', { defaultValue: '구매 취소·환불' })}
                   </button>
                 )}
                 {canRequestRefund && (
                   <button onClick={handleRefundRequest} disabled={cancelling || refundRequested}
-                    className="py-3 rounded-xl border border-rule-strong text-gray-500 dark:text-gray-400 text-[13px] font-medium disabled:opacity-50 active:scale-[0.98] transition-transform">
+                    className="min-h-[44px] text-gray-500 dark:text-gray-400 text-[13px] font-medium disabled:opacity-50 active:scale-[0.98] transition-transform">
                     {refundRequested ? t('voucher.refundRequestedShort', { defaultValue: '환불 요청 접수됨' }) : t('voucher.requestRefundShort', { defaultValue: '환불 요청' })}
                   </button>
                 )}
@@ -579,6 +485,26 @@ export default function QRModal({ voucher: initialVoucher, onClose }: { voucher:
             </>
           )}
         </div>
+        {/* 👇 2026-12-24 할 일은 늘 보이는 바닥에 하나 — 종전엔 긴 안내 글 아래라 계산대 앞에서 스크롤해야 나왔다. */}
+        {voucher.status === 'unused' && !giftLocked && (
+          <div className="shrink-0 pt-3" data-qr-action>
+            {isStay ? (
+              <a href="/my-stays" data-stay-qr-note className="ur-btn ur-btn-lg ur-btn-block ur-btn-primary">
+                {t('wallet.qr.stayManage', { defaultValue: '예약 확인·취소는 내 숙소 예약에서' })}
+              </a>
+            ) : redemptionMode === 'scan_only' ? (
+              // 직원만 찍을 수 있는 매장 — 눌러도 안 되는 버튼 대신 기다리는 중이라고 말한다(실제로 5초마다 확인한다).
+              <p className="flex h-12 items-center justify-center gap-3 text-[15px] text-gray-500 dark:text-gray-400">
+                <span aria-hidden="true" className="ur-qr-live w-2 h-2 rounded-full bg-brand shrink-0" />
+                {t('wallet.qr.liveHint', { defaultValue: '사장님이 찍으면 바로 바뀌어요' })}
+              </p>
+            ) : (
+              <button onClick={() => setShowRedeem(true)} className="ur-btn ur-btn-lg ur-btn-block ur-btn-primary">
+                {redemptionMode === 'store_code' ? t('wallet.qr.enterStoreCode', { defaultValue: '매장 확인코드 입력' }) : t('voucher.useNow', { defaultValue: '현장에서 사용하기' })}
+              </button>
+            )}
+          </div>
+        )}
       </div>
       {showGift && (
         <GiftVoucherSheet voucher={voucher} onClose={() => setShowGift(false)}
@@ -591,7 +517,9 @@ export default function QRModal({ voucher: initialVoucher, onClose }: { voucher:
           storeAddress={voucher.restaurant_address}
           productId={voucher.product_id}
           onClose={() => setShowRedeem(false)}
+          needStoreCode={redemptionMode === 'store_code'}
           onRedeemed={() => { setVoucher(v => ({ ...v, status: 'used' })); invalidateVouchers() }}
+          onCancelled={() => { setVoucher(v => ({ ...v, status: 'unused', used_at: undefined })); invalidateVouchers() }}
         />
       )}
     </div>

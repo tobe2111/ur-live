@@ -21,6 +21,7 @@
  * ⚠️ 폼·검증·제출 payload·임시저장은 **한 글자도 안 바뀐다** — 시험이 그것을 고정한다.
  */
 import { useEffect, useRef, useState } from 'react'
+import { noEnterSubmit } from '@/lib/no-enter-submit'
 import SeedingOfferFields from '@/components/seeding/SeedingOfferFields'
 import { isAgencySeatToken } from '@/shared/agency-seat-token'
 import { DEFAULT_OFFER, type SeedingOffer } from '@/shared/seeding'
@@ -419,7 +420,7 @@ export default function SellerMealVoucherNewPage({ embedded = false, onClose, on
           ))}
         </div>
 
-        <form onSubmit={handleSubmit} className="space-y-4">
+        <form onSubmit={handleSubmit} onKeyDown={noEnterSubmit} className="space-y-4">
           <div key={step} className={`space-y-4 ${stepDir.current < 0 ? 'ur-step-back' : 'ur-step-fwd'}`}>
           {step === 0 && (
             <StoreStep

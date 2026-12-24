@@ -10,8 +10,8 @@ export default [
   {
     name: '이용권 코드를 다시 터미널 고정폭으로 되돌린다',
     file: 'src/pages/my-vouchers/QRModal.tsx',
-    find: 'text-[15px] tabular-nums font-bold',
-    replace: 'text-[15px] font-mono font-bold',
+    find: 'font-sans tabular-nums font-bold',
+    replace: 'font-mono font-bold',
     test: 'src/tests/unit/consumer-font-mono-2026-09-23.test.ts',
     why:
       '`font-mono` 는 우리가 고른 글꼴이 아니라 `ui-monospace, Menlo, …` 터미널 폴백이다. ' +

@@ -1,4 +1,5 @@
 import { useTranslation } from '@/lib/i18n-lite'
+import { noEnterSubmit } from '@/lib/no-enter-submit'
 import { useState, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
 import api from '@/lib/api'
@@ -176,7 +177,7 @@ export default function SellerProductNewPage() {
           </div>
         )}
 
-        <form id={FORM_ID} onSubmit={handleSubmit}>
+        <form id={FORM_ID} onSubmit={handleSubmit} onKeyDown={noEnterSubmit}>
           <div className="grid grid-cols-1 gap-5 lg:grid-cols-[minmax(0,1fr)_340px] lg:items-start">
             {/* ── 좌: 입력 폼 ── */}
             <div className="space-y-8">

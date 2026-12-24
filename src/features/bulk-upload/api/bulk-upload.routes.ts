@@ -214,7 +214,8 @@ bulkUploadRoutes.post('/upload', requireSellerOrAdmin(), async (c) => {
       results.push({ row: i + 1, status: 'success', name });
       successCount++;
     } catch (err) {
-      results.push({ row: i + 1, status: 'error', name: p['상품명*'] || '', error: (err as Error).message });
+      const msg = (err as Error).message || ''; // 사진 주소 검증 문구만 그대로, DB 오류는 내보내지 않는다
+      results.push({ row: i + 1, status: 'error', name: p['상품명*'] || p['name'] || '', error: /^(메인|상세)이미지URL/.test(msg) ? msg : '저장하지 못했어요' });
     }
   }
 

@@ -1,4 +1,5 @@
 import { useTranslation } from '@/lib/i18n-lite'
+import { noEnterSubmit } from '@/lib/no-enter-submit'
 import { useState, useEffect, lazy, Suspense } from 'react'; const StayManagePanel = lazy(() => import('./seller-product-edit/StayManagePanel')); const ShippingDealPanel = lazy(() => import('./seller-product-edit/ShippingDealPanel')); const SearchVisibilityPanel = lazy(() => import('./seller-product-edit/SearchVisibilityPanel')) // 🏨 숙소면 객실·달력·정책(2026-11-03 수정 화면 하나로) · 📦 택배 상품이면 기간 한정 특가·인플루언서 전용 특가(2026-12-13)
 import { useNavigate, useParams } from 'react-router-dom'
 import api from '@/lib/api'
@@ -292,7 +293,7 @@ export default function SellerProductEditPage() {
           </div>
         )}{/* 🏨 2026-12-20 현정 보고 — 숙소는 객실·달력·정책이 본론이라 맨 위로(아래 일반 칸은 공통 정보). */}{formData.category === 'stay_voucher' && <Suspense fallback={null}><StayManagePanel productId={Number(id)} /></Suspense>}
         {/* Form */}
-        <form id={EDIT_FORM_ID} onSubmit={handleSubmit} className="rounded-[var(--dash-radius,16px)] border border-rule bg-white p-4 sm:p-6 space-y-5">
+        <form id={EDIT_FORM_ID} onSubmit={handleSubmit} onKeyDown={noEnterSubmit} className="rounded-[var(--dash-radius,16px)] border border-rule bg-white p-4 sm:p-6 space-y-5">
           {/* 👀 2026-12-23: 할인율 설명 글 대신 적는 대로 바뀌는 손님 화면. 할인율은 소비자 카드와 같은 SSOT. */}
           <GuestPreview photo={formData.photos[0] || formData.image_url} store={formData.restaurant_name} name={formData.name}
             price={Number(formData.price) || 0} originalPrice={Number(formData.original_price) || 0}

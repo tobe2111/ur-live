@@ -11,11 +11,12 @@ import AddressField from '@/components/address/AddressField'
 import { isSeatableStoreStatus } from '@/shared/seller-status'
 import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from '@/lib/i18n-lite'
-import { MapPin, CheckCircle, Store, Loader2, Search } from 'lucide-react'
+import { Loader2 } from 'lucide-react'
 import api from '@/lib/api'
 import { toast } from '@/hooks/useToast'
 import KakaoMapPicker, { type KakaoPlace } from '@/components/KakaoMapPicker'
 import StoreRegisterModal, { type RegisterPlace } from '@/components/seller/StoreRegisterModal'
+import { stayChip } from './stay-chip'
 import type { StoreContext, VoucherForm } from './voucher-form'
 
 interface OperableStore {
@@ -119,7 +120,7 @@ export default function StoreStep({ form, update, onApplyContext, onPlaceSelect,
   }
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-6">
       {/* 🏪 매장 선택 칩 — **전환할 곳이 있을 때만** 보인다.
           2026-09-02 정정: 종전 조건은 `stores.length >= 2` 였다. 그러면 **매장이 딱 하나인데
             개인 좌석에 앉아 있는 사람**에게 칩이 하나도 안 보인다 — 자기 매장이 있는데 고를 수가 없고,
@@ -127,11 +128,8 @@ export default function StoreStep({ form, update, onApplyContext, onPlaceSelect,
             "**앉아 있지 않은 매장이 하나라도 있는가**" 로 바꾼다. 이미 그 매장에 앉아 있으면 여전히
             안 보인다(1곳뿐일 때 소음을 막던 원래 의도는 그대로). */}
       {stores.some(s => s.seller_id !== currentId) && (
-        <div className="bg-white rounded-xl border border-gray-200 p-4">
-          <p className="text-sm font-bold text-gray-900 mb-2 flex items-center gap-1.5">
-            <Store className="w-4 h-4 text-gray-500" />
-            {t('seller.mealVoucher.pickStore', { defaultValue: '어느 매장의 이용권인가요?' })}
-          </p>
+        <div>
+          <p className="mb-3 text-[16px] font-semibold text-gray-900">{t('seller.mealVoucher.pickStore', { defaultValue: '어느 매장의 이용권인가요?' })}</p>
           <div className="flex flex-wrap gap-2">
             {stores.map(s => {
               const active = s.seller_id === currentId
@@ -141,23 +139,20 @@ export default function StoreStep({ form, update, onApplyContext, onPlaceSelect,
                   type="button"
                   onClick={() => pickStore(s)}
                   disabled={switching != null}
-                  className={`px-3 py-2 rounded-lg border text-xs font-semibold flex items-center gap-1.5 transition-colors disabled:opacity-60 ${
-                    active ? 'border-brand bg-brand-tint text-brand-text'
-                      : seatable(s) ? 'border-gray-200 bg-white text-gray-700 hover:border-gray-300'
-                      /* 정지 — 눌러도 서버가 거부한다. 숨기지 않고 '왜 못 고르는지'를 보여준다. */
-                      : 'border-gray-200 bg-gray-50 text-gray-400'
-                  }`}
+                  aria-pressed={active}
+                  /* 정지 — 눌러도 서버가 거부한다. 숨기지 않고 '왜 못 고르는지'를 보여준다. */
+                  className={`${stayChip(active)} flex items-center gap-1 disabled:opacity-60 ${seatable(s) ? '' : 'opacity-50'}`}
                 >
-                  {switching === s.seller_id ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : active && <CheckCircle className="w-3.5 h-3.5" />}
+                  {switching === s.seller_id && <Loader2 className="w-4 h-4 animate-spin" />}
                   <span className="max-w-[160px] truncate">{storeLabel(s)}</span>
                   {!seatable(s) && (
-                    <span className="text-[10px] font-bold text-gray-600 bg-gray-200 px-1 py-0.5 rounded">정지</span>
+                    <span className="text-[12px] font-normal text-gray-500">정지</span>
                   )}
                   {seatable(s) && s.status === 'pending' && (
-                    <span className="text-[10px] font-bold text-gray-500 bg-gray-100 px-1 py-0.5 rounded">심사 중</span>
+                    <span className="text-[12px] font-normal text-gray-500">심사 중</span>
                   )}
                   {seatable(s) && s.role === 'operator' && (
-                    <span className="text-[10px] font-bold text-tone-warn bg-tone-warn-bg px-1 py-0.5 rounded">위임</span>
+                    <span className="text-[12px] font-normal text-gray-500">위임</span>
                   )}
                 </button>
               )
@@ -166,30 +161,19 @@ export default function StoreStep({ form, update, onApplyContext, onPlaceSelect,
         </div>
       )}
 
-      <div className="bg-white rounded-xl border border-gray-200 p-6">
-        <div className="flex items-center gap-2 mb-4">
-          <MapPin className="w-5 h-5 text-tone-warn" />
-          <h2 className="text-base font-bold text-gray-900">{t('seller.mealVoucher.restaurantInfo')}</h2>
-        </div>
-
-        <div className="space-y-4">
+      <section>
+        <h2 className="mb-3 text-[16px] font-semibold text-gray-900">{t('seller.mealVoucher.restaurantInfo')}</h2>
+        <div className="space-y-5">
           {/* 자동 상속된 매장 요약 — 있으면 지도 대신 이 카드가 먼저 */}
           {hasStoreInfo && !showMap && (
-            <div className="bg-white border border-rule rounded-xl p-4 flex items-start justify-between gap-3">
+            <div className="flex items-start justify-between gap-3">
               <div className="min-w-0">
-                <p className="text-sm font-bold text-gray-900 flex items-center gap-1.5">
-                  <CheckCircle className="w-4 h-4 text-tone-ok shrink-0" />
-                  <span className="truncate">{form.restaurant_name}</span>
-                </p>
-                {form.restaurant_address && <p className="text-xs text-gray-600 mt-1 truncate">{form.restaurant_address}</p>}
-                {form.restaurant_phone && <p className="text-[11px] text-gray-500 mt-0.5">{form.restaurant_phone}</p>}
+                <p className="truncate text-[15px] font-medium text-gray-900">{form.restaurant_name}</p>
+                {form.restaurant_address && <p className="mt-1 truncate text-[13px] text-gray-500">{form.restaurant_address}</p>}
+                {form.restaurant_phone && <p className="mt-1 text-[13px] text-gray-500 tabular-nums">{form.restaurant_phone}</p>}
               </div>
-              <button
-                type="button"
-                onClick={() => { mapAutoOpened.current = true; setShowMap(true) }}
-                className="shrink-0 px-3 py-2 bg-white border border-gray-200 rounded-lg text-xs font-semibold text-gray-700 flex items-center gap-1 hover:border-gray-300"
-              >
-                <Search className="w-3.5 h-3.5" />
+              <button type="button" onClick={() => { mapAutoOpened.current = true; setShowMap(true) }}
+                className="min-h-[44px] shrink-0 text-[15px] font-medium text-brand-text">
                 {t('seller.mealVoucher.searchAgain', { defaultValue: '다시 검색' })}
               </button>
             </div>
@@ -197,16 +181,7 @@ export default function StoreStep({ form, update, onApplyContext, onPlaceSelect,
 
           {/* 카카오맵 매장 검색 — 매장 정보가 없으면 이게 1단계의 주역 */}
           {showMap && (
-            <div className="bg-gray-50 border border-gray-200 rounded-xl p-4">
-              <div className="flex items-center justify-between mb-3">
-                <label className="block text-sm font-bold text-gray-900">{t('seller.mealVoucher.findOnMap')}</label>
-                {placeSelected && (
-                  <div className="flex items-center gap-1 text-xs text-tone-ok shrink-0">
-                    <CheckCircle className="w-3.5 h-3.5" />
-                    {t('seller.mealVoucher.selected')}
-                  </div>
-                )}
-              </div>
+            <div>
               <KakaoMapPicker
                 kakaoJsKey={kakaoJsKey}
                 selectedPlace={placeSelected && form.restaurant_lat ? {
@@ -224,26 +199,20 @@ export default function StoreStep({ form, update, onApplyContext, onPlaceSelect,
           {/* 🏪 지도에서 방금 찾은 매장 → 매장 관리에 바로 등록(다음부터 자동 상속 + 다매장 목록).
               storeRequired(등록 매장 0)면 이 등록이 **필수** — 완료 전엔 다음 단계가 잠긴다. */}
           {(placeSelected || storeRequired) && (
-            <div className={`flex items-center justify-between rounded-lg px-3 py-2.5 border ${
-              storeRequired ? 'bg-white border-rule' : 'bg-white border-rule'
-            }`}>
-              <p className="text-[11px] text-gray-700 leading-snug">
+            <div className="flex items-center justify-between gap-3">
+              <p className="text-[13px] text-gray-700">
                 {storeRequired
                   ? (placeSelected
-                    ? t('seller.mealVoucher.registerStoreRequired', { defaultValue: '매장 등록이 필수예요 — [매장 등록]을 완료해야 다음 단계로 갈 수 있어요' })
-                    : t('seller.mealVoucher.registerStoreFirst', { defaultValue: '첫 단계는 매장 등록이에요 — 위 지도에서 매장을 찾은 뒤 등록을 완료해주세요' }))
+                    ? t('seller.mealVoucher.registerStoreRequired', { defaultValue: '[매장 등록]을 마쳐야 다음으로 가요' })
+                    : t('seller.mealVoucher.registerStoreFirst', { defaultValue: '지도에서 매장을 찾아 등록하세요' }))
                   : hasOtherStore
                     /* 이미 운영 중인 매장이 있는데 다른 좌석에 앉아 있다 — 시켜야 할 일은 '등록'이 아니라 '선택'이다.
                        (등록을 시키면 같은 가게가 두 번 등록될 뿐이다.) */
                     ? t('seller.mealVoucher.pickStoreHint', { defaultValue: '위에서 매장을 고르거나, 새 매장이면 등록하세요' })
-                    : t('seller.mealVoucher.registerStoreHint', { defaultValue: '이 매장을 매장 관리에 등록하면 다음부터 자동으로 불러와요' })}
+                    : t('seller.mealVoucher.registerStoreHint', { defaultValue: '등록해 두면 다음부터 자동으로 채워져요' })}
               </p>
-              <button
-                type="button"
-                onClick={() => setRegistering(true)}
-                disabled={!form.restaurant_name}
-                className="shrink-0 ml-2 px-3 py-1.5 rounded-lg bg-brand-tint text-brand-text text-[11px] font-bold disabled:opacity-40"
-              >
+              <button type="button" onClick={() => setRegistering(true)} disabled={!form.restaurant_name}
+                className={`ur-btn ur-btn-md shrink-0 disabled:opacity-40 ${storeRequired ? 'ur-btn-primary' : 'bg-brand-tint text-brand-text'}`}>
                 {t('seller.mealVoucher.registerStore', { defaultValue: '매장 등록' })}
               </button>
             </div>
@@ -252,49 +221,50 @@ export default function StoreStep({ form, update, onApplyContext, onPlaceSelect,
           {/* 자동 입력된 정보 (수정 가능) — ✂️ 2026-12-21 등록된 매장이면 위 요약 카드로 충분하다. 칸은 [다시 검색]·매장 없음일 때만. */}
           {(!hasStoreInfo || showMap) && (<>
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">{t('seller.mealVoucher.restaurantNameLabel')} *</label>
+            <label className="block mb-2 text-[13px] text-gray-500">{t('seller.mealVoucher.restaurantNameLabel')} *</label>
             <input
               value={form.restaurant_name}
               onChange={e => update('restaurant_name', e.target.value)}
               placeholder={t('seller.mealVoucher.restaurantNamePlaceholder')}
-              className="w-full px-3 py-2.5 border border-gray-300 rounded-lg text-sm text-gray-900 focus:border-brand focus:outline-none"
+              className="w-full px-3 py-3 border border-gray-300 rounded-lg text-[15px] text-gray-900 focus:border-brand focus:outline-none"
               required
             />
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">{t('seller.mealVoucher.addressLabel')}</label>
+            <label className="block mb-2 text-[13px] text-gray-500">{t('seller.mealVoucher.addressLabel')}</label>
             <AddressField detail label={t('seller.mealVoucher.addressLabel')} value={form.restaurant_address}
               onChange={(a) => update('restaurant_address', a)}
               onCoords={(c) => { if (c) { update('restaurant_lat', String(c.lat)); update('restaurant_lng', String(c.lng)) } }}
-              className="w-full px-3 py-2.5 border border-gray-300 rounded-lg text-sm text-gray-900 focus:border-brand focus:outline-none" />
+              className="w-full px-3 py-3 border border-gray-300 rounded-lg text-[15px] text-gray-900 focus:border-brand focus:outline-none" />
           </div>
 
           <div className="grid grid-cols-2 gap-4">
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">{t('seller.mealVoucher.phoneLabel')}</label>
+              <label className="block mb-2 text-[13px] text-gray-500">{t('seller.mealVoucher.phoneLabel')}</label>
               <input
                 value={form.restaurant_phone}
                 onChange={e => update('restaurant_phone', e.target.value)}
-                placeholder={t('seller.mealVoucher.addressPlaceholder')}
-                className="w-full px-3 py-2.5 border border-gray-300 rounded-lg text-sm text-gray-900 focus:border-brand focus:outline-none"
+                type="tel"
+                placeholder="051-000-0000"
+                className="w-full px-3 py-3 border border-gray-300 rounded-lg text-[15px] text-gray-900 focus:border-brand focus:outline-none"
               />
             </div>
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">
-                {t('seller.mealVoucher.storeVerifyPin')} <span className="text-xs text-gray-400">(선택)</span>
+              <label className="block mb-2 text-[13px] text-gray-500">
+                {t('seller.mealVoucher.storeVerifyPin')} <span className="text-gray-400">(선택)</span>
               </label>
               <input
                 value={form.store_verify_pin}
                 onChange={e => update('store_verify_pin', e.target.value)}
                 placeholder={t('seller.mealVoucher.pinPlaceholder')}
-                className="w-full px-3 py-2.5 border border-gray-300 rounded-lg text-sm text-gray-900 focus:border-brand focus:outline-none"
+                className="w-full px-3 py-3 border border-gray-300 rounded-lg text-[15px] text-gray-900 focus:border-brand focus:outline-none"
               />
             </div>
           </div>
           </>)}
         </div>
-      </div>
+      </section>
 
       {/* 매장 등록 모달 — 지도에서 찾은 매장이 미리 선택된 채 열린다 */}
       {registering && (
