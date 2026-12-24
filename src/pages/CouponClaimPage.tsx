@@ -231,8 +231,7 @@ export default function CouponClaimPage() {
               </div>
             </div>
 
-            <button onClick={() => navigate('/browse')} className="mt-8 h-12 w-full rounded-xl bg-brand text-[15px] font-medium text-white active:opacity-90">{t('couponClaim.goShop')}</button>
-            <button onClick={() => navigate('/my-coupons')} className="mt-2 h-11 w-full text-[15px] text-gray-500 dark:text-gray-400">{t('myCoupons.title')}</button>
+            <button onClick={() => navigate('/my-coupons')} className="mt-8 h-12 w-full rounded-xl bg-brand text-[15px] font-medium text-white active:opacity-90">{t('myCoupons.title')}</button>
           </div>
         )}
 
