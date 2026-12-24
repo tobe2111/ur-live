@@ -6,12 +6,13 @@ import { cfImage, cfImageOnError } from '@/utils/cf-image'
 import { formatNumber } from '@/utils/format'
 import { stripStorePrefix } from '@/utils/deal-title'
 import { priceDisplay } from '@/shared/price-display'
+import { copyText } from '@/lib/copy-text'
 import { canonicalDetailPath } from '@/shared/product-flow'
 import type { RegionHero } from '@/shared/home-region-hero'
 import { usePopularDeals } from './usePopularDeals'
 import {
   GUIDE_MOODS, GUIDE_STEPS, availableActs, bestDeal, bringLine, discountOf, entranceFor, guidePicks, introLines, isMeal, isStay,
-  mealTitle, nextAct, quizDeal, quizOptions, type ActId, type Entrance, type GuideDeal,
+  mealTitle, nextAct, OWNER_STEPS, quizDeal, quizOptions, type ActId, type Entrance, type GuideDeal,
 } from './udal-guide'
 
 /**
@@ -41,6 +42,7 @@ const CSS = `
 
 const readLast = (): ActId | null => { try { return localStorage.getItem(LAST_KEY) as ActId | null } catch { return null } }
 const writeLast = (a: ActId) => { try { localStorage.setItem(LAST_KEY, a) } catch { /* 저장 불가 브라우저 — 늘 첫인사부터 */ } }
+const hasStore = () => { try { return !!localStorage.getItem('seller_token') } catch { return false } }
 const still = () => { try { return window.matchMedia('(prefers-reduced-motion: reduce)').matches } catch { return true } }
 
 export default function PcUdalGuide({ scene, count, nearKey }: { scene: RegionHero | null; count: number; nearKey: string }) {
@@ -52,8 +54,9 @@ export default function PcUdalGuide({ scene, count, nearKey }: { scene: RegionHe
     staleTime: 5 * 60_000,
     select: nearProducts,
   })
+  const [owner] = useState(hasStore)
   const picks = useMemo(() => guidePicks(near, popular, scene), [near, popular, scene])
-  const avail = useMemo(() => availableActs({ picks, popular, count }), [picks, popular, count])
+  const avail = useMemo(() => availableActs({ picks, popular, count, owner }), [picks, popular, count, owner])
   const [act, setAct] = useState<{ id: ActId; n: number; enter: Entrance } | null>(null)
   const [entering, setEntering] = useState(false)
   const [mood, setMood] = useState<UdalMood>('wave')
@@ -119,7 +122,7 @@ function nearProducts(raw: unknown): GuideDeal[] {
   return r?.success && Array.isArray(r.data) ? r.data.filter((s) => s.near).flatMap((s) => s.products ?? []) : NONE
 }
 const FIRST_MOOD: Record<ActId, UdalMood> = {
-  intro: 'wave', ask: 'wave', bring: 'gift', pick: 'gift', meal: 'phone', stay: 'phone', quiz: 'hello', mood: 'hello', spin: 'phone', best: 'gift',
+  intro: 'wave', ask: 'wave', bring: 'gift', pick: 'gift', meal: 'phone', stay: 'phone', quiz: 'hello', mood: 'hello', spin: 'phone', best: 'gift', owner: 'wave', refer: 'hello',
 }
 
 interface ActProps { id: ActId; picks: GuideDeal[]; popular: GuideDeal[]; scene: RegionHero | null; count: number; onMood: (m: UdalMood) => void }
@@ -134,6 +137,8 @@ function Act(p: ActProps) {
     case 'quiz': return <Quiz picks={p.picks} onMood={p.onMood} />
     case 'mood': return <Feel popular={p.popular} onMood={p.onMood} />
     case 'spin': return <Spin picks={p.picks} onMood={p.onMood} />
+    case 'owner': return <Owner {...p} />
+    case 'refer': return <Refer onMood={p.onMood} />
     case 'best': { const d = bestDeal(p.picks); return d ? <><Say>제가 본 것 중 할인이 제일 커요</Say><Deal deal={d} /></> : null }
     default: return <Flip title="오늘은 여기 어때요?" deals={p.picks} />
   }
@@ -176,11 +181,7 @@ function Ask({ picks, scene, count, onMood }: ActProps) {
     <>
       {t === 'hi' && <><Say>유어딜이 처음이세요?</Say><p className="mt-1 text-[15px] text-gray-600 dark:text-gray-300">저는 유달이예요. 궁금한 걸 눌러 보세요.</p></>}
       {t === 'what' && <Say>동네 가게 이용권을 할인가에 사서 바로 쓰는 곳이에요. {introLines(scene, count)[3]}</Say>}
-      {t === 'how' && (
-        <ol className="flex flex-col gap-1 text-[16px] font-medium leading-7 text-gray-900 dark:text-white">
-          {GUIDE_STEPS.map((s, i) => <li key={s}><b className="mr-2 font-bold text-brand-text">{i + 1}</b>{s}</li>)}
-        </ol>
-      )}
+      {t === 'how' && <Steps items={GUIDE_STEPS} />}
       {t === 'pick' && <Flip title="오늘은 여기 어때요?" deals={picks} />}
       <div className="mt-3 flex gap-1">
         <Chip on={t === 'what'} onClick={() => go('what', 'hello')}>유어딜이 뭐예요?</Chip>
@@ -190,6 +191,50 @@ function Ask({ picks, scene, count, onMood }: ActProps) {
     </>
   )
 }
+
+/** 🏪 입점 안내 — 사장님인지 먼저 묻고 **등록하는 법만** 알려 준다(수수료 이야기는 안 한다 — 2026-12-24 대표). 손님이면 추천으로 돌아간다. */
+function Owner({ picks, onMood }: ActProps) {
+  const [t, setT] = useState<'hi' | 'guest' | 'how'>('hi')
+  const go = (k: typeof t, m: UdalMood) => { setT(k); onMood(m) }
+  if (t === 'guest') return picks.length ? <Flip title="그럼 이용권 보여 드릴게요" deals={picks} /> : <Say>그럼 천천히 둘러보세요</Say>
+  if (t === 'how') return (
+    <>
+      <Say>이렇게 등록하면 돼요</Say>
+      <div className="mt-2"><Steps items={OWNER_STEPS} /></div>
+      <Link to="/store/new" className="mt-3 inline-flex h-8 items-center rounded-full bg-brand px-3 text-[13px] font-medium text-white whitespace-nowrap hover:bg-brand/90 transition-colors">내 가게 등록하기</Link>
+      <span className="block" />
+    </>
+  )
+  return (
+    <>
+      <Say>혹시 가게 하세요?</Say>
+      <p className="mt-1 text-[15px] text-gray-600 dark:text-gray-300">유어딜에 등록하는 법을 알려 드릴게요.</p>
+      <div className="mt-3 flex gap-1">
+        <Chip onClick={() => go('how', 'phone')}>네, 사장님이에요</Chip>
+        <Chip onClick={() => go('guest', 'gift')}>아니요, 손님이에요</Chip>
+      </div>
+    </>
+  )
+}
+
+/** 단골 가게 사장님께 전할 입점 안내 주소를 복사해 준다. 손님에게 돌아가는 돈은 없으니 약속하지 않는다. */
+function Refer({ onMood }: { onMood: (m: UdalMood) => void }) {
+  const [s, setS] = useState<'idle' | 'done' | 'fail'>('idle')
+  const copy = () => copyText('https://urdeal.kr/partners').then(() => { setS('done'); onMood('gift') }, () => setS('fail'))
+  return (
+    <>
+      <Say>{s === 'done' ? '복사했어요. 사장님께 보내 주세요!' : '단골 가게가 유어딜에 없나요?'}</Say>
+      {s !== 'done' && <p className="mt-1 text-[15px] text-gray-600 dark:text-gray-300">{s === 'fail' ? '복사가 안 돼요. urdeal.kr/partners 를 알려 주세요.' : '사장님께 입점 안내를 전해 주세요.'}</p>}
+      {s === 'idle' && <div className="mt-3"><Chip onClick={copy}>입점 안내 링크 복사</Chip></div>}
+    </>
+  )
+}
+
+const Steps = ({ items }: { items: readonly string[] }) => (
+  <ol className="flex flex-col gap-1 text-[16px] font-medium leading-7 text-gray-900 dark:text-white">
+    {items.map((s, i) => <li key={s}><b className="mr-2 font-bold text-brand-text">{i + 1}</b>{s}</li>)}
+  </ol>
+)
 
 function Quiz({ picks, onMood }: { picks: GuideDeal[]; onMood: (m: UdalMood) => void }) {
   const [deal] = useState(() => quizDeal(picks, Math.floor(Math.random() * 8)))

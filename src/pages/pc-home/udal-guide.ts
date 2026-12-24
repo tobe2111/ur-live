@@ -21,6 +21,8 @@ export type ActId =
   | 'quiz' // 몇 % 할인일까요
   | 'mood' // 오늘 기분은 어때요
   | 'spin' // 대신 골라 드릴게요
+  | 'owner' // 사장님이세요? — 입점 안내
+  | 'refer' // 단골 가게에 유어딜 알려 주기
   | 'best' // 제가 본 것(추천 목록) 중 할인이 제일 큰 것 — 전체 1위라고 말하지 않는다
 export type Entrance = 'run' | 'peek' | 'hop'
 
@@ -54,6 +56,9 @@ const whereLabel = (scene: RegionHero | null) => (scene && scene.slug !== 'natio
 export function bringLine(scene: RegionHero | null, count: number): string {
   return `${scene && scene.slug !== 'national' ? `${scene.label} ` : ''}이용권 ${formatNumber(count)}개 가져왔어요!`
 }
+
+/** 🏪 입점 안내 — 등록하는 법만(수수료 숫자는 말하지 않는다). 순서는 입점 안내 화면(`PartnerPaths`)과 같다. */
+export const OWNER_STEPS = ['카카오맵에서 내 가게 찾기', '사업자등록증 올리기', '승인되면 이용권 올려 판매 시작'] as const
 
 /** 지금 시각(0~23)에 맞는 식사 인사. 새벽·오전엔 점심 이야기를 미리 한다. */
 export function mealTitle(hour: number): string {
@@ -94,8 +99,9 @@ export const quizDeal = (picks: GuideDeal[], at = 0): GuideDeal | null => {
   return l.length ? l[at % l.length] : null
 }
 
-export function availableActs(o: { picks: GuideDeal[]; popular: GuideDeal[]; count: number }): ActId[] {
-  const a: ActId[] = ['intro', 'ask']
+export function availableActs(o: { picks: GuideDeal[]; popular: GuideDeal[]; count: number; owner?: boolean }): ActId[] {
+  const a: ActId[] = ['intro', 'ask', 'refer']
+  if (!o.owner) a.push('owner') // 이미 입점한 사장님에겐 입점을 권하지 않는다
   if (o.count >= GUIDE_COUNT_MIN) a.push('bring')
   if (o.picks.length) a.push('pick')
   if (o.picks.some(isMeal)) a.push('meal')
