@@ -13,6 +13,7 @@ const get = vi.hoisted(() => vi.fn())
 vi.mock('@/lib/api', () => ({ default: { get } }))
 vi.mock('@/utils/auth', () => ({ hasConsumerSession: () => true }))
 import CouponClaimPage from '@/pages/CouponClaimPage'
+import { readCode } from '../helpers/source-text'
 import ko from '../../../public/locales/ko/translation.json'
 
 const show = () => render(<HelmetProvider><MemoryRouter initialEntries={['/coupon/AAA']}><Routes>
@@ -23,14 +24,15 @@ const show = () => render(<HelmetProvider><MemoryRouter initialEntries={['/coupo
 beforeEach(() => { get.mockReset(); HTMLCanvasElement.prototype.getContext = (() => null) as never })
 
 describe('쿠폰 받기', () => {
-  it('받으면 버튼은 둘뿐이고 서로 다른 곳으로 간다', async () => {
+  it('받으면 갈 곳은 쿠폰함 하나 — 쿠폰을 못 쓰는 교환권 목록으로 보내지 않는다', async () => {
     get.mockResolvedValue({ data: { success: true, data: { name: '감사 쿠폰', type: 'fixed', value: 3000 } } })
     show()
     await screen.findByText('감사 쿠폰')
     expect(document.body.textContent).toContain('3,000원')
-    const names = screen.getAllByRole('button').map((b) => b.textContent).filter((x) => /couponClaim|둘러보기|myCoupons|쿠폰함/.test(x || ''))
-    expect(names.length).toBe(2)
-    expect(new Set(names).size).toBe(2)
+    const names = screen.getAllByRole('button').filter((b) => b.tagName === 'BUTTON').map((b) => b.textContent || '')
+    expect(names.length).toBe(1)
+    expect(names[0]).toMatch(/쿠폰함|myCoupons\.title/)
+    expect(readCode('src/pages/CouponClaimPage.tsx')).not.toContain("navigate('/browse')")
   })
   it('이미 받은 쿠폰이면 쿠폰함으로 보낸다', async () => {
     get.mockResolvedValue({ data: { success: false, already_claimed: true } })
