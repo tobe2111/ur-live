@@ -167,9 +167,10 @@ export default function CouponClaimPage() {
   }, [code])
 
   useEffect(() => {
-    if (status === 'success') {
-      setTimeout(() => setShowContent(true), 300)
-    }
+    if (status !== 'success') return
+    // 화면을 떠나면 타이머도 걷는다 — 남아 있으면 단위 시험이 가끔 `window is not defined` 로 깨져 main 배포가 멎는다(2026-12-24).
+    const t = setTimeout(() => setShowContent(true), 300)
+    return () => clearTimeout(t)
   }, [status])
 
   async function claimCoupon() {
