@@ -11,7 +11,7 @@
 
 import { Hono } from 'hono';
 import { cors } from 'hono/cors';
-import { requireAuth, getCurrentUser } from '@/worker/middleware/auth';
+import { requireAuth, requireSeller, getCurrentUser } from '@/worker/middleware/auth';
 import type { Env } from '@/worker/types/env';
 import {TOSS_PAYMENT_URL } from '@/shared/constants';
 import { createDashboardNotification } from '@/features/notifications/api/dashboard-notifications.routes';
@@ -71,7 +71,8 @@ youtubeGrowthRoutes.get('/packages', (c) => {
 });
 
 // POST /request — 결제 시작
-youtubeGrowthRoutes.post('/request', requireAuth(), async (c) => {
+// 🔐 2026-12-24: 사장님 토큰만 — 손님·어드민 번호를 `sellers.id` 로 읽지 않는다.
+youtubeGrowthRoutes.post('/request', requireSeller(), async (c) => {
   const user = getCurrentUser(c);
   if (!user) return c.json({ success: false, error: '로그인이 필요합니다' }, 401);
 
@@ -89,8 +90,8 @@ youtubeGrowthRoutes.post('/request', requireAuth(), async (c) => {
   if (!pkg) return c.json({ success: false, error: '유효하지 않은 패키지입니다' }, 400);
 
   // 셀러 ID 조회
-  const seller = await DB.prepare('SELECT id, name FROM sellers WHERE id = ? OR username = ?')
-    .bind(user.id, user.id).first<{ id: number; name: string }>();
+  const seller = await DB.prepare('SELECT id, name FROM sellers WHERE id = ?')
+    .bind(String(user.id)).first<{ id: number; name: string }>();
   if (!seller) return c.json({ success: false, error: '셀러 정보를 찾을 수 없습니다' }, 403);
 
   // 중복 신청 체크 (결제 완료된 것 중)
@@ -120,7 +121,7 @@ youtubeGrowthRoutes.post('/request', requireAuth(), async (c) => {
 });
 
 // POST /confirm — 토스 결제 확인
-youtubeGrowthRoutes.post('/confirm', requireAuth(), async (c) => {
+youtubeGrowthRoutes.post('/confirm', requireSeller(), async (c) => {
   const user = getCurrentUser(c);
   if (!user) return c.json({ success: false, error: '로그인이 필요합니다' }, 401);
 
@@ -137,8 +138,8 @@ youtubeGrowthRoutes.post('/confirm', requireAuth(), async (c) => {
   const { DB } = c.env;
 
   // 셀러 조회
-  const seller = await DB.prepare('SELECT id FROM sellers WHERE id = ? OR username = ?')
-    .bind(user.id, user.id).first<{ id: number }>();
+  const seller = await DB.prepare('SELECT id FROM sellers WHERE id = ?')
+    .bind(String(user.id)).first<{ id: number }>();
   if (!seller) return c.json({ success: false, error: '셀러 정보를 찾을 수 없습니다' }, 403);
 
   // pending 레코드 확인
@@ -201,15 +202,15 @@ youtubeGrowthRoutes.post('/confirm', requireAuth(), async (c) => {
 });
 
 // GET /my — 셀러 내 신청 목록
-youtubeGrowthRoutes.get('/my', requireAuth(), async (c) => {
+youtubeGrowthRoutes.get('/my', requireSeller(), async (c) => {
   const user = getCurrentUser(c);
   if (!user) return c.json({ success: false, error: '로그인이 필요합니다' }, 401);
 
   const { DB } = c.env;
   await ensureTable(DB);
 
-  const seller = await DB.prepare('SELECT id FROM sellers WHERE id = ? OR username = ?')
-    .bind(user.id, user.id).first<{ id: number }>();
+  const seller = await DB.prepare('SELECT id FROM sellers WHERE id = ?')
+    .bind(String(user.id)).first<{ id: number }>();
   if (!seller) return c.json({ success: true, data: [] });
 
   const { results } = await DB.prepare(

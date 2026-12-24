@@ -8,7 +8,7 @@
 
 import { Hono } from 'hono';
 import { cors } from 'hono/cors';
-import { requireAuth, getCurrentUser } from '@/worker/middleware/auth';
+import { requireSellerOrAdmin, getCurrentUser } from '@/worker/middleware/auth';
 import { validateImageUrl } from '@/worker/utils/validation';
 import type { Env } from '@/worker/types/env';
 const bulkUploadRoutes = new Hono<{ Bindings: Env }>();
@@ -80,7 +80,9 @@ bulkUploadRoutes.get('/template', async (c) => {
 });
 
 // POST /api/bulk-upload/upload — CSV 업로드 → 상품 일괄 등록
-bulkUploadRoutes.post('/upload', requireAuth(), async (c) => {
+// 🔐 2026-12-24: 사장님·어드민 토큰만. 종전 `requireAuth()` 는 손님 로그인도 받고 그 유저 번호를 `sellers.id` 로 읽어,
+//   번호가 같은 **남의 매장**에 상품을 넣을 수 있었다(2026-04-22·11-25 `getSellerId` 사고와 같은 모양).
+bulkUploadRoutes.post('/upload', requireSellerOrAdmin(), async (c) => {
   const user = getCurrentUser(c);
   if (!user) return c.json({ success: false, error: '로그인이 필요합니다' }, 401);
 
@@ -93,8 +95,8 @@ bulkUploadRoutes.post('/upload', requireAuth(), async (c) => {
 
   if (!isAdmin) {
     // 셀러 ID 조회
-    const seller = await DB.prepare('SELECT id FROM sellers WHERE username = ? OR id = ?')
-      .bind(user.id, user.id).first<{ id: number }>();
+    const seller = await DB.prepare('SELECT id FROM sellers WHERE id = ?')
+      .bind(String(user.id)).first<{ id: number }>();
     if (!seller) return c.json({ success: false, error: '셀러 정보를 찾을 수 없습니다' }, 403);
     sellerId = seller.id;
   }
