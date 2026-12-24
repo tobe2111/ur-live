@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import SegmentedTabs from '@/components/ui/segmented-tabs'
 import { toast } from '@/hooks/useToast'
 import { agencyRequest } from './agency-api'
 
@@ -60,7 +61,7 @@ export function AgencyStaffStoresEditor({ staffId, who, onClose, onSaved }: {
   }
 
   return (
-    <div className="border-t border-rule bg-[#F8F7FC] dark:bg-[#11141C] px-6 py-4">
+    <div className="border-t border-rule px-5 py-5">
       <p className="text-[13px] font-medium text-gray-700 dark:text-gray-200">{who} 님이 들어갈 수 있는 매장</p>
       {error ? (
         <p role="alert" className="mt-2 text-[13px] text-tone-bad">{error}</p>
@@ -68,14 +69,8 @@ export function AgencyStaffStoresEditor({ staffId, who, onClose, onSaved }: {
         <p className="mt-2 text-[13px] text-gray-500 dark:text-gray-400">불러오는 중…</p>
       ) : (
         <>
-          <div className="mt-3 flex gap-2">
-            {(['all', 'assigned'] as const).map((v) => (
-              <button key={v} type="button" onClick={() => setScope(v)} aria-pressed={scope === v}
-                className={`h-9 rounded-full px-4 text-[13px] font-medium ${scope === v ? 'bg-brand text-white' : 'bg-white dark:bg-[#1D1F29] text-gray-600 dark:text-gray-300 shadow-lift'}`}>
-                {v === 'all' ? '맡은 매장 전부' : '고른 매장만'}
-              </button>
-            ))}
-          </div>
+          <SegmentedTabs<'all' | 'assigned'> className="mt-3" ariaLabel="들어갈 매장" value={scope} onChange={setScope}
+            items={[{ id: 'all', label: '맡은 매장 전부' }, { id: 'assigned', label: '고른 매장만' }]} />
           {scope === 'assigned' && (
             stores.length === 0 ? (
               <p className="mt-3 text-[13px] text-gray-500 dark:text-gray-400">아직 운영 중인 매장이 없어요.</p>
@@ -83,7 +78,7 @@ export function AgencyStaffStoresEditor({ staffId, who, onClose, onSaved }: {
               <ul className="mt-3 max-h-64 space-y-1 overflow-y-auto">
                 {stores.map((s) => (
                   <li key={s.sellerId}>
-                    <label className="flex min-h-[40px] items-center gap-3 rounded-xl bg-white dark:bg-[#1D1F29] px-3 text-[15px] text-gray-900 dark:text-white">
+                    <label className="flex min-h-[40px] items-center gap-3 rounded-xl text-[15px] text-gray-900 dark:text-white">
                       <input type="checkbox" checked={picked.has(s.sellerId)} onChange={() => toggle(s.sellerId)}
                         className="h-4 w-4 shrink-0 accent-brand" />
                       <span className="truncate">{s.name}</span>
@@ -95,7 +90,7 @@ export function AgencyStaffStoresEditor({ staffId, who, onClose, onSaved }: {
           )}
           {problem && <p className="mt-2 text-[12px] text-gray-500 dark:text-gray-400">{problem}</p>}
           <div className="mt-5 flex gap-2">
-            <button type="button" onClick={onClose} className="h-10 rounded-xl px-4 text-[13px] font-medium text-gray-600 dark:text-gray-300 hover:bg-white dark:hover:bg-[#1D1F29]">닫기</button>
+            <button type="button" onClick={onClose} className="h-10 rounded-xl px-4 text-[13px] font-medium text-gray-600 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-white/5">닫기</button>
             <button type="button" disabled={busy || !!problem} onClick={save}
               className="h-10 flex-1 rounded-xl bg-brand px-4 text-[15px] font-medium text-white disabled:opacity-50">
               {busy ? '저장 중…' : '저장'}

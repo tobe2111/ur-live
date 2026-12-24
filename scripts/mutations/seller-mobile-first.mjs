@@ -30,7 +30,7 @@ export default [
   },
   {
     name: '🎟️ 판매 스위치가 PAUSED 를 보낸다 (서버 400)',
-    file: 'src/pages/seller-group-buy/VoucherRow.tsx',
+    file: 'src/pages/user-profile/my-sales/voucher-actions.ts',
     find: "status: next ? 'ACTIVE' : 'HIDDEN'",
     replace: "status: next ? 'ACTIVE' : 'PAUSED'",
     test: 'src/tests/unit/seller-mobile-first-2026-09-14.test.ts',

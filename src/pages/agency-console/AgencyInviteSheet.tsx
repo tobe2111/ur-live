@@ -16,7 +16,7 @@ export default function AgencyInviteSheet({ canManage, onClose }: { canManage: b
   const [byHand, setByHand] = useState(false)
   return (
     <FullPage title={byHand ? '매장 대신 등록' : '매장 영입'} onClose={onClose} onBack={byHand ? () => setByHand(false) : undefined}>
-      <div className="min-h-full bg-[#F8F7FC] dark:bg-[#11141C] p-4 [&>*:first-child]:mt-0">
+      <div className="px-5 py-5 [&>*:first-child]:mt-0 [&>*:first-child]:rounded-none [&>*:first-child]:p-0 [&>*:first-child]:shadow-none">
         {byHand ? (
           <AgencyRegisterStoreCard startOpen onRegistered={() => window.dispatchEvent(new Event(AGENCY_STORES_CHANGED))} />
         ) : (

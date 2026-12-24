@@ -35,7 +35,7 @@ import SellerLayout from '@/components/SellerLayout'
 import NextStep from '@/pages/owner-kit/NextStep'
 import SEO from '@/components/SEO'
 import api from '@/lib/api'
-import { formatWon } from '@/utils/format'
+import { formatPrice } from '@/utils/format'
 import { formatKSTDate } from '@/utils/date'
 import { requestTypeName } from '@/shared/return-request'
 
@@ -169,7 +169,7 @@ export default function SellerReturnsPage() {
                       {r.shipping_name || '-'}
                     </span>
                     <span className="text-base font-extrabold text-[#1A1719] tracking-[-0.03em] shrink-0">
-                      {formatWon(r.order_total)}
+                      {formatPrice(r.order_total)}
                     </span>
                   </div>
 

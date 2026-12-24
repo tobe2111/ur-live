@@ -179,9 +179,10 @@ describe('③ 어드민 키 목록·회수', () => {
 })
 
 describe('④ 진입점', () => {
-  it('마이 › 설정에 개발자 API 줄', () => {
+  it('마이 맨 아래에 개발자 API 입구 — 손님·사장님이 매일 보는 설정 줄에는 없다(2026-12-24)', () => {
     const src = readFileSync('src/pages/UserProfilePage.tsx', 'utf8')
-    expect(src).toMatch(/label=\{t\('userProfile\.developerApi'[^\n]*\n[^\n]*to="\/account\/api-keys"/)
+    expect(src).toMatch(/<Link to="\/account\/api-keys"[^\n]*t\('userProfile\.developerApi'/)
+    expect(src).not.toMatch(/label=\{t\('userProfile\.developerApi'/)
   })
   it('어드민 메뉴·라우트에 API 키', () => {
     expect(readFileSync('src/components/admin/admin-nav-config.ts', 'utf8')).toContain("path: '/admin/partner-keys'")

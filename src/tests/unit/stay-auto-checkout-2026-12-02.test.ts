@@ -46,7 +46,7 @@ describe('기간이 지난 숙소 예약 → 체크아웃(이용 완료)', () =>
     for (const m of ['date', 'voucher']) {
       const n = stayAutoCheckoutNotice(m, '바다펜션')
       expect(n.body).toContain('환불은 되지 않아요')
-      expect(n.body).toContain('후기')
+      expect(n.body).toContain('리뷰')
       expect(n.body).not.toMatch(/체크인 기록 없이|노쇼/)
     }
   })

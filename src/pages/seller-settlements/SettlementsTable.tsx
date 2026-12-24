@@ -87,7 +87,7 @@ export default function SettlementsTable({ settlements, onDownload }: {
                   </td>
                   <td className="px-6 py-4 whitespace-nowrap">
                     <div className="text-sm font-medium text-gray-900">
-                      ₩{formatNumber(settlement.total_sales)}
+                      {formatNumber(settlement.total_sales)}원
                     </div>
                   </td>
                   <td className="px-6 py-4 whitespace-nowrap">
@@ -97,12 +97,12 @@ export default function SettlementsTable({ settlements, onDownload }: {
                   </td>
                   <td className="px-6 py-4 whitespace-nowrap">
                     <div className="text-sm text-tone-bad font-medium">
-                      -₩{formatNumber(settlement.commission_amount)}
+                      -{formatNumber(settlement.commission_amount)}원
                     </div>
                   </td>
                   <td className="px-6 py-4 whitespace-nowrap">
                     <div className="text-sm text-tone-ok font-bold">
-                      ₩{formatNumber(settlement.settlement_amount)}
+                      {formatNumber(settlement.settlement_amount)}원
                     </div>
                   </td>
                   <td className="px-6 py-4 whitespace-nowrap">

@@ -70,7 +70,7 @@ export default function StoreScanPage() {
           <ChevronLeft className="w-5 h-5 shrink-0 text-gray-700 dark:text-gray-200" />
           {backToMy && <span className="text-[13px] font-medium text-gray-700 dark:text-gray-200">마이</span>}
         </button>
-        <h1 className="text-[15px] font-bold text-gray-900 dark:text-white">매장 계산대</h1>
+        <h1 className="text-[15px] font-bold text-gray-900 dark:text-white">사용처리</h1>
         {/* ✂️ 2026-11-03 대표 *"너무 필요이상으로 글자가 많아. 심플하고 간결하며 세련되게"* — 안내 두 문단을 걷었다.
             · 되돌릴 수 없다는 말은 **사용 처리 확인창**이 한다(2026-10-06 — 비추면 바로 쓰이지 않고 그 창을 거친다).
             · 어느 가게로 처리되는지는 여기 **가게 이름 한 칸**이 말한다(값은 표시 전용 — 대상은 서버가 좌석 토큰으로 정한다). */}

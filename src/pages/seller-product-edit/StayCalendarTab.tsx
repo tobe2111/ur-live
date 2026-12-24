@@ -225,7 +225,7 @@ export default function CalendarTab({ productId, rooms, calendar, onChanged }: {
                     ) : (
                       <>
                         <p className="text-[8px] text-gray-600 mt-0.5">잔 {left}</p>
-                        <p className="text-[9px] font-bold text-gray-900">₩{(price / 1000).toFixed(0)}K</p>
+                        <p className="text-[9px] font-bold text-gray-900">{(price / 10000).toFixed(1).replace('.0', '')}만</p>
                       </>
                     )}
                   </>

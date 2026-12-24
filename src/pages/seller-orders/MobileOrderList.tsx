@@ -26,7 +26,7 @@ import { shortOrderNo } from '@/shared/order-number-display'
 import { useTranslation } from '@/lib/i18n-lite'
 import SegmentedTabs from '@/components/ui/segmented-tabs'
 import { parseUTCDate } from '@/utils/date'
-import { formatWon } from '@/utils/format'
+import { formatPrice } from '@/utils/format'
 import { orderStageOf, type OrderStage } from '@/shared/order-stage'
 import { orderKindOf } from '@/shared/order-kind'
 import type { Order } from './types'
@@ -158,7 +158,7 @@ export default function MobileOrderList({ orders, onSelect, onConfirm, confirmin
                         : (o.shipping_name || o.user_name || '-')}
                     </p>
                     <p className="mt-0.5 text-[13px] text-gray-500">
-                      {(o.shipping_name || o.user_name || '-')} · {formatWon(o.total_amount)}
+                      {(o.shipping_name || o.user_name || '-')} · {formatPrice(o.total_amount)}
                       {pick && <> · {t('seller.ordersM3.pickupAt', { defaultValue: '사용 예정 {{date}}', date: `${pick.month}/${pick.day}` })}</>}
                       {stage === 'refunded' && <> · {t('seller.ordersM3.refunded', { defaultValue: '취소·환불' })}</>}
                       {stage === 'done' && (isVoucher

@@ -14,7 +14,6 @@ import AgencyNotificationsSheet, { type AgencyNotification } from './AgencyNotif
 import { useAgencyStores, type StoreRow } from './agency-stores-model'
 import AgencyStorePlate from './AgencyStorePlate'
 import { ROLE_MAP_PX, roleMapUnseen } from './AgencyRoleMap'
-import AgencySalesSheet from './AgencySalesSheet'
 import { AgencyRegisterStoreCard } from './AgencyRegisterStoreCard'
 import { ROW_LABEL_CLS } from '@/pages/user-profile/list-grammar'
 import { readReservedHeight, writeReservedHeight } from '@/pages/user-profile/seller-reserve'
@@ -22,6 +21,8 @@ import { MailIcon, StoreIcon } from '@/components/icons/urdeal-icons'
 import { AgencyRowStyle, AgencyTodayCard, TossCard, TossTile, TOSS_CARD_CLS, useAgencyRowStyle } from './agency-toss'
 
 /** 🚀 매장 0곳 첫 화면(2026-11-04 안 A) — 그 상태일 때만 받는다(첫 화면 실행 비용 예산). */
+// 📊 누를 때만 받는다 — 창 부품(판매 숫자·탭·줄)이 첫 화면에서 같이 실행됐다(실행 비용 실측 405 → 453KB, 2026-12-24).
+const AgencySalesSheet = lazy(() => import('./AgencySalesSheet'))
 const AgencyGettingStarted = lazy(() => import('./AgencyGettingStarted').then((m) => ({ default: m.AgencyGettingStarted })))
 
 /**
@@ -401,7 +402,7 @@ export function AgencyStoresPanel({ onExpired, staffId, agencyRows, trailingRows
       )}
 
       {sheet === 'sales' && salesFor && (
-        <AgencySalesSheet sellerId={salesFor.sellerId} storeName={salesFor.name} onClose={() => setSheet(null)} />
+        <Suspense fallback={null}><AgencySalesSheet sellerId={salesFor.sellerId} storeName={salesFor.name} onClose={() => setSheet(null)} /></Suspense>
       )}
 
       {sheet === 'notifs' && (
@@ -445,7 +446,7 @@ export function AgencyStoresPanel({ onExpired, staffId, agencyRows, trailingRows
 
       {sheet === 'register' && canManage && (
         <FullPage title="매장 대신 등록" onClose={() => setSheet(null)}>
-          <div className="min-h-full bg-[#F8F7FC] dark:bg-[#11141C] p-4 [&>*:first-child]:mt-0">
+          <div className="px-5 py-5 [&>*:first-child]:mt-0 [&>*:first-child]:rounded-none [&>*:first-child]:p-0 [&>*:first-child]:shadow-none">
             <AgencyRegisterStoreCard startOpen onRegistered={load} />
           </div>
         </FullPage>

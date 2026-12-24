@@ -21,10 +21,11 @@
  * 무엇이 화면을 바꾸는지 누르기 전에 알려 주지 않으면 사장님은 튕겼다고 느낀다.
  */
 import { useMemo, useState } from 'react'
-import { ChevronRight, ExternalLink, Search } from 'lucide-react'
+import { ChevronRight, Search } from 'lucide-react'
 import { useSellerNavModel } from '@/components/seller-layout/useSellerNavModel'
 import { canOpenInSheet, ownPathFor, tabOnly, type OwnPath } from './tool-pages'
 import { ALL_TOOLS_GROUPS, ALL_TOOLS_HINTS, ALL_TOOLS_NEVER, matchesTool, shortToolLabel } from './all-tools-groups'
+import { TOOL_ICONS } from './tool-icons'
 import FullPage from './FullPage'
 import SellerSupportContact from './SellerSupportContact'
 // 🎬 2026-11-02 시안 마이 "전체 도구 열기"(대표 "다 해주고") — 도구 묶음이 위에서부터 차례로 올라온다.
@@ -74,7 +75,7 @@ export default function AllToolsSheet({ onPick, onClose }: {
 
   return (
     <FullPage title="전체 도구" onClose={onClose}>
-      <div className="px-4 pt-3 pb-2">
+      <div className="px-5 pt-3">
         {/* ✂️ 2026-12-21 맨 위 설명 세 줄(가게 이름 + 여기서 열린다는 말)을 뺐다 — 열어 보면 아는 것이고,
             전체 화면으로 나가는 도구는 줄 끝 표시가 이미 말한다. */}
         <div className="relative">
@@ -95,29 +96,27 @@ export default function AllToolsSheet({ onPick, onClose }: {
         </p>
       )}
 
-      <div className="px-4 pb-4 space-y-3">
+      <div className="px-5 pb-8">
         {groups.map(([group, items], gi) => (
-          <section key={group} className="ur-tools-in" style={{ ['--i' as string]: gi }}>
-            {group && <h3 className="px-1 mb-2 text-[12px] font-medium text-gray-400">{group}</h3>}
-            <div className="overflow-hidden rounded-xl bg-surface shadow-lift">
-              {items.map(({ path, label, icon: Icon }) => {
+          <section key={group} className="ur-tools-in pt-8 first:pt-5" style={{ ['--i' as string]: gi }}>
+            {group && <h3 className="mb-1 text-[13px] font-medium text-gray-500 dark:text-gray-400">{group}</h3>}
+            <div>
+              {items.map(({ path, label, icon }) => {
+                const Icon = TOOL_ICONS[path] ?? icon
                 // 🚪 대시보드 대신 갈 **전용 길**(`OWN_PATH`). 등록은 시트라 나가지 않고, 계산대만 전체화면이다.
                 const own = ownPathFor(path)
-                const leaves = own ? own === 'scan' : !canOpenInSheet(path)
                 return (
                   <button
                     key={path}
                     type="button"
                     onClick={() => onPick(path, label, canOpenInSheet(path), own)}
-                    className="w-full flex items-center gap-3 px-4 py-3 text-left border-b border-rule last:border-b-0 active:opacity-70"
+                    className="w-full flex items-center gap-3 min-h-[52px] py-3 text-left border-b border-rule last:border-b-0 active:opacity-70"
                   >
                     <Icon size={18} strokeWidth={1.8} className="shrink-0 text-gray-400" aria-hidden="true" />
                     <span className="min-w-0 flex-1 truncate text-[15px] font-medium text-gray-900 dark:text-white">{label}</span>
                     {ALL_TOOLS_HINTS[path] && <span className="shrink-0 text-[13px] text-gray-500 dark:text-gray-400">{ALL_TOOLS_HINTS[path]}</span>}
-                    {/* 나가는 도구만 표시한다 — 대부분은 여기서 열리므로 표시가 없는 게 기본이다. */}
-                    {leaves
-                      ? <ExternalLink size={14} className="shrink-0 text-gray-300 dark:text-gray-600" aria-label="전체 화면으로 열림" />
-                      : <ChevronRight size={16} className="shrink-0 text-gray-300 dark:text-gray-600" aria-hidden="true" />}
+                    {/* 🚪 2026-12-24 '사용처리' 에만 붙던 바깥 표시를 뺐다 — 전부 화면을 다 쓰는 지금은 다른 데로 나가는 것처럼 읽혔다. */}
+                    <ChevronRight size={16} className="shrink-0 text-gray-400 dark:text-gray-500" aria-hidden="true" />
                   </button>
                 )
               })}
@@ -126,7 +125,7 @@ export default function AllToolsSheet({ onPick, onClose }: {
         ))}
         {/* 🔎 처음 목록에 없는 도구도 색인엔 그대로 있다 — 어디서 찾는지 한 줄로 말한다. */}
         {!q.trim() && (
-          <p className="px-1 text-[12px] text-gray-500 dark:text-gray-400">다른 도구는 위 검색창에 이름을 치면 나와요.</p>
+          <p className="pt-5 text-[13px] text-gray-500 dark:text-gray-400">다른 도구는 위 검색창에 이름을 치면 나와요.</p>
         )}
         {/* ☎️ 운영자 문의 — 대시보드 홈에 있던 것을 막혔을 때 찾는 이 자리로(2026-10-12). 미설정이면 아무것도 안 그린다. */}
         <SellerSupportContact />

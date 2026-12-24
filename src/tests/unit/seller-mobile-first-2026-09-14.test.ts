@@ -50,9 +50,9 @@ describe('T2 홈 M2 — 매장 게이트가 흔들리지 않는다', () => {
 
 describe('T3 이용권 M4 · 주문 M3', () => {
   it('🔒 판매 스위치는 상품 관리와 같은 계약(HIDDEN) — PAUSED 는 서버가 400 을 준다', () => {
-    const row = read('src/pages/seller-group-buy/VoucherRow.tsx')
-    expect(row).toMatch(/status: next \? 'ACTIVE' : 'HIDDEN'/)
-    expect(row).toMatch(/role="switch"/)
+    expect(read('src/pages/user-profile/my-sales/voucher-actions.ts')).toMatch(/status: next \? 'ACTIVE' : 'HIDDEN'/)
+    expect(read('src/pages/user-profile/my-sales/VoucherManager.tsx')).toMatch(/<SaleSwitch on=\{!!v\.is_active\}/)
+    expect(read('src/pages/user-profile/my-sales/ui.tsx')).toMatch(/role="switch"/)
   })
   it('🔒 폰 주문 타임라인의 [주문 확인]이 실제 상태 전이에 배선돼 있다', () => {
     const page = read('src/pages/SellerOrdersPage.tsx')

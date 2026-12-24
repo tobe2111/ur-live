@@ -51,9 +51,13 @@ describe('① 부품이 세 규칙을 갖고 있다', () => {
   })
 })
 
-describe('② 세 화면이 부품을 쓴다', () => {
+describe('② 고르는 칸은 화면마다 같은 부품이다', () => {
   for (const f of [
-    'src/pages/SellerGroupBuyPage.tsx',
+    'src/pages/user-profile/my-sales/VoucherManager.tsx',
+    'src/pages/SellerBookingsPage.tsx',
+    'src/pages/SellerBusinessInfoPage.tsx',
+    'src/pages/agency-console/AgencySalesSheet.tsx',
+    'src/pages/agency-console/AgencyStaffStoresEditor.tsx',
     'src/pages/seller-orders/MobileOrderList.tsx',
     'src/pages/user-profile/my-sales/SalesReport.tsx',
   ]) {

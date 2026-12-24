@@ -7,7 +7,7 @@
  */
 import { useTranslation } from '@/lib/i18n-lite'
 import { useApiQuery } from '@/hooks/queries/useApiQuery'
-import { formatWon, formatNumber } from '@/utils/format'
+import { formatPrice, formatNumber } from '@/utils/format'
 
 interface RestaurantSettlement {
   id: number
@@ -94,12 +94,12 @@ export default function RestaurantSettlementsSection() {
                   </td>
                   <td className="py-2.5 pr-3 text-gray-900 font-medium">{r.restaurant_name}</td>
                   <td className="py-2.5 pr-3 text-right text-gray-600">{formatNumber(r.total_vouchers_used)}</td>
-                  <td className="py-2.5 pr-3 text-right text-gray-600">{formatWon(r.total_revenue)}</td>
+                  <td className="py-2.5 pr-3 text-right text-gray-600">{formatPrice(r.total_revenue)}</td>
                   <td className="py-2.5 pr-3 text-right text-gray-500 whitespace-nowrap">
-                    −{formatWon(r.commission_amount)}
+                    −{formatPrice(r.commission_amount)}
                     <span className="text-[11px] text-gray-400"> ({formatNumber(r.commission_rate)}%)</span>
                   </td>
-                  <td className="py-2.5 pr-3 text-right font-bold text-gray-900">{formatWon(r.settlement_amount)}</td>
+                  <td className="py-2.5 pr-3 text-right font-bold text-gray-900">{formatPrice(r.settlement_amount)}</td>
                   <td className="py-2.5">
                     <span className={`inline-block px-2 py-0.5 rounded-full text-[11px] font-semibold ${STATUS_STYLE[r.status] || STATUS_STYLE.pending}`}>
                       {statusLabel(r.status)}

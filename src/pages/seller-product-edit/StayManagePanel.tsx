@@ -249,11 +249,11 @@ function RoomsTab({ productId, rooms, onChanged }: { productId: number; rooms: S
               <div className="grid grid-cols-2 gap-2 text-xs">
                 <div className="p-2 bg-gray-50 rounded">
                   <p className="text-gray-500">평일</p>
-                  <p className="font-bold text-gray-900">₩{formatNumber(r.base_price_weekday)}</p>
+                  <p className="font-bold text-gray-900">{formatNumber(r.base_price_weekday)}원</p>
                 </div>
                 <div className="p-2 border border-rule bg-white rounded">
                   <p className="text-tone-warn">주말</p>
-                  <p className="font-bold text-gray-900">₩{formatNumber(r.base_price_weekend)}</p>
+                  <p className="font-bold text-gray-900">{formatNumber(r.base_price_weekend)}원</p>
                 </div>
               </div>
               {!r.is_active && (

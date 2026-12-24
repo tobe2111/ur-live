@@ -32,14 +32,14 @@ export function buildReportHTML(sellerName: string, date: string, s: DailyReport
   const tip = s.sold === 0 && s.used > 0
     ? '어제는 새로 팔린 이용권은 없었지만 손님이 다녀갔어요. 사진이나 가격을 한 번 점검해 보세요.'
     : s.sold > 0 ? '어제 판매가 있었어요. 손님이 오면 QR 로 사용 처리를 꼭 해 주세요(정산 근거가 됩니다).'
-      : '새 후기를 확인해 보세요.'
+      : '새 리뷰를 확인해 보세요.'
   return `<!DOCTYPE html><html lang="ko"><head><meta charset="UTF-8"><title>${escHtml(sellerName)} 일일 리포트</title></head>
 <body style="margin:0;padding:24px;background:#f8f7fc;font-family:-apple-system,BlinkMacSystemFont,sans-serif;color:#16181c">
 <div style="max-width:520px;margin:0 auto;background:#fff;border-radius:16px;overflow:hidden">
 <div style="background:#1c69ef;color:#fff;padding:20px 24px"><div style="font-size:13px;opacity:.85">${escHtml(date)} 일일 리포트</div><div style="font-size:20px;font-weight:700;margin-top:4px">${escHtml(sellerName)}</div></div>
 <div style="padding:8px 24px 20px"><table style="width:100%;border-collapse:collapse">
 ${row('팔린 이용권', `${s.sold}장`)}${row('이용권 판매액', won(s.soldAmount))}${row('손님이 사용한 이용권', `${s.used}장`)}
-${s.orders ? row('쇼핑 주문', `${s.orders}건 · ${won(s.orderAmount)}`) : ''}${row('새 후기', s.newReviews ? `${s.newReviews}건 · 평균 ${s.avgRating.toFixed(1)}점` : '0건')}
+${s.orders ? row('쇼핑 주문', `${s.orders}건 · ${won(s.orderAmount)}`) : ''}${row('새 리뷰', s.newReviews ? `${s.newReviews}건 · 평균 ${s.avgRating.toFixed(1)}점` : '0건')}
 </table><p style="margin:16px 0 0;padding:14px;background:#f8f7fc;border-radius:10px;font-size:13px;color:#4f545a">${tip}</p>
 <div style="text-align:center;margin-top:20px"><a href="https://urdeal.kr/user/profile" style="display:inline-block;padding:12px 22px;background:#1c69ef;color:#fff;text-decoration:none;border-radius:10px;font-weight:700;font-size:15px">내 가게 보기</a></div></div>
 <div style="padding:12px;text-align:center;font-size:12px;color:#81868c">유어딜 · 리포트를 그만 받으려면 jiwon@ur-team.com 으로 알려 주세요.</div>

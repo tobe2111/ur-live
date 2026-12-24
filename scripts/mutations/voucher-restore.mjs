@@ -10,7 +10,7 @@
 const SERVER = 'src/features/seller/api/seller-orders.routes.ts'
 const QUERY = 'src/features/seller/api/seller-products-query.ts'
 const HOOK = 'src/pages/seller-page/useSellerHome.ts'
-const ROW = 'src/pages/seller-group-buy/VoucherRow.tsx'
+const ROW = 'src/pages/user-profile/my-sales/VoucherManager.tsx'
 const TEST = 'src/tests/unit/voucher-restore-2026-09-15.test.ts'
 
 export default [
@@ -89,8 +89,8 @@ export default [
   {
     name: '🕳️ 복구 버튼에서 실제 호출을 뗀다 (버튼은 있는데 아무 일도 안 일어난다)',
     file: ROW,
-    find: "onClick={() => setSale(true, t('seller.vouchers.restored'",
-    replace: "onClick={() => undefined && setSale(true, t('seller.vouchers.restored'",
+    find: 'onRestore={() => sale(picked, true,',
+    replace: 'onRestore={() => undefined && sale(picked, true,',
     test: TEST,
     why:
       '이 레포가 반복해 당한 "조용한 부재" 다 — 눌러도 에러가 없고 화면도 안 바뀌어서 ' +
@@ -99,8 +99,8 @@ export default [
   {
     name: '🕳️ 삭제된 행에 삭제 버튼을 도로 넣는다 (이미 지운 것을 또 지우라고 권한다)',
     file: ROW,
-    find: "          <RotateCcw size={13} /> {t('seller.vouchers.restore', { defaultValue: '복구' })}",
-    replace: "          <RotateCcw size={13} /> {t('seller.vouchers.restore', { defaultValue: '복구' })} {String(deleteVoucher)}",
+    find: '<PlateRow label="다시 판매하기" onClick={onRestore} /></Card>',
+    replace: '<PlateRow label="다시 판매하기" onClick={onRestore} /><PlateRow label="이용권 삭제" danger onClick={onDelete} /></Card>',
     test: TEST,
     why: '삭제된 상품에 의미 있는 행동은 복구 하나뿐이다. 선택지를 늘리면 무엇이 되돌리는 것인지 흐려진다.',
   },

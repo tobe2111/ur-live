@@ -5,7 +5,7 @@ import type { HomeVoucher } from '@/pages/seller-page/useSellerHome'
 import { copyText } from '@/lib/copy-text'
 
 /**
- * 🎟️ 마이 이용권 시트의 동작 — 서버 계약은 셀러 이용권 화면(`seller-group-buy/VoucherRow`)과 **같은 호출**이다.
+ * 🎟️ 이용권 관리의 동작 한 벌 — 마이와 셀러 화면이 같은 몸통(`VoucherManager`)으로 부른다.
  *   새 서버 경로를 만들지 않는다. 판매 스위치·복구 = `PUT /api/seller/products/:id { is_active, status }`
  *   (허용 status 는 ACTIVE/HIDDEN · 삭제는 soft delete 라 복구도 같은 호출) · 삭제 = `DELETE` · 사장님 링크 = `resend-store-link`.
  */
@@ -31,10 +31,12 @@ export async function deleteVoucher(v: Pick<HomeVoucher, 'id' | 'name'>): Promis
   return false
 }
 
-export async function resendStoreLink(v: Pick<HomeVoucher, 'id'>): Promise<boolean> {
+/** @param rotate 링크를 새로 만들어 보낸다. 전에 보낸 링크는 그 순간 안 열리므로 먼저 묻는다. */
+export async function resendStoreLink(v: Pick<HomeVoucher, 'id'>, rotate = false): Promise<boolean> {
+  if (rotate && !(await confirmDialog('새 링크를 만들어 보낼까요?\n전에 보낸 링크는 더 이상 열리지 않아요.'))) return false
   try {
-    const r = await api.post(`/api/seller/products/${v.id}/resend-store-link`, { rotate: false }, { headers: authHeaders() })
-    if (r.data?.success) { toast.success('사장님께 알림톡이 발송되었습니다'); return true }
+    const r = await api.post(`/api/seller/products/${v.id}/resend-store-link`, { rotate }, { headers: authHeaders() })
+    if (r.data?.success) { toast.success(rotate ? '새 링크를 보냈어요' : '판매 현황 링크를 알림톡으로 보냈어요'); return true }
     toast.error(r.data?.error || '발송하지 못했어요')
   } catch (err) { toast.error(errOf(err, '발송하지 못했어요')) }
   return false
@@ -42,5 +44,5 @@ export async function resendStoreLink(v: Pick<HomeVoucher, 'id'>): Promise<boole
 
 export function copyStoreLink(v: Pick<HomeVoucher, 'id' | 'store_owner_token'>) {
   const url = `${window.location.origin}/store/stats/${v.id}${v.store_owner_token ? `?t=${v.store_owner_token}` : ''}`
-  copyText(url).then(() => toast.success('사장님 링크를 복사했어요'), () => toast.error('복사하지 못했어요'))
+  copyText(url).then(() => toast.success('판매 현황 링크를 복사했어요'), () => toast.error('복사하지 못했어요'))
 }

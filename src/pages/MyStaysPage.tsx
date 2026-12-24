@@ -139,14 +139,14 @@ export default function MyStaysPage() {
                       체크인 코드 <span className="text-[20px] font-bold tabular-nums tracking-wider text-gray-900 dark:text-white">{b.check_in_code}</span>
                     </p>
                   )}
-                  {canReview && <button type="button" onClick={() => setReviewModalFor(b)} className={MAIN}>후기 쓰기</button>}
+                  {canReview && <button type="button" onClick={() => setReviewModalFor(b)} className={MAIN}>리뷰 쓰기</button>}
                   {b.sale_mode === 'voucher'
                     ? b.status === 'confirmed' && !b.voucher_used_at && !stayVoucherExpired(b.voucher_expires_at) && <StayVoucherContact phone={b.store_phone} productName={b.product_name} code={b.check_in_code} kakao={b.store_kakao_chat} />
                     : <>{stayBookingContactOpen(b.status, b.check_out_date) && <StayBookingContact phone={b.store_phone} productName={b.product_name} checkIn={b.check_in_date} kakao={b.store_kakao_chat} />}</>}
                   <StayArrival b={b} />
                   <div className="mt-3 flex min-h-[44px] items-center justify-between">
                     <p className="text-[15px] font-bold text-gray-900 dark:text-white">{formatNumber(b.total_amount)}원</p>
-                    {b.status === 'checked_out' && !!Number(b.reviewed) && <span className="text-[13px] text-gray-500 dark:text-gray-400">후기를 남겼어요</span>}
+                    {b.status === 'checked_out' && !!Number(b.reviewed) && <span className="text-[13px] text-gray-500 dark:text-gray-400">리뷰를 남겼어요</span>}
                     {canCancel && <button type="button" onClick={() => cancel(b)} className="min-h-[44px] pl-4 text-[13px] font-medium text-gray-500 dark:text-gray-400">예약 취소</button>}
                   </div>
                 </div>

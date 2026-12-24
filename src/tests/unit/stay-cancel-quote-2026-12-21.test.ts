@@ -63,8 +63,8 @@ describe('배선 — 화면 금액 = 실제 환불 금액', () => {
 
 describe('cancelQuoteLine — 문장', () => {
   it('0원이면 환불금이 없다고 먼저 말한다', () => expect(cancelQuoteLine({ rate: 0, amount: 0, expired: false })).toMatch(/환불금이 없어요/))
-  it('전액', () => expect(cancelQuoteLine({ rate: 1, amount: 144000, expired: false })).toBe('지금 취소하면 ₩144,000 전액 환불돼요.'))
-  it('일부', () => expect(cancelQuoteLine({ rate: 0.5, amount: 72000, expired: false })).toMatch(/50%인 ₩72,000이 환불돼요/))
+  it('전액', () => expect(cancelQuoteLine({ rate: 1, amount: 144000, expired: false })).toBe('지금 취소하면 144,000원 전액 환불돼요.'))
+  it('일부', () => expect(cancelQuoteLine({ rate: 0.5, amount: 72000, expired: false })).toMatch(/50%인 72,000원이 환불돼요/))
   it('옛 응답(금액 없음)이면 null — 종전 문구만', () => {
     expect(cancelQuoteLine(undefined)).toBeNull()
     expect(cancelQuoteLine({ rate: NaN, amount: 0, expired: false })).toBeNull()

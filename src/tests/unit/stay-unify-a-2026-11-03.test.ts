@@ -33,13 +33,14 @@ describe('숙소 통일 A', () => {
   })
 
   it('③ 이용권 탭의 숙소 행 — 숙소 편집 · 예약 현황, 재발행 없음', () => {
-    const row = read('src/pages/seller-group-buy/VoucherRow.tsx')
+    const row = read('src/pages/user-profile/my-sales/VoucherManager.tsx')
     expect(row).toContain("const isStay = v.category === 'stay_voucher'")
     // 🏨 2026-11-03 후속: 숙소도 같은 수정 화면 하나(아래 '숙소 관리' — StayManagePanel). 옛 /seller/stays/:id 는 그리로 리다이렉트.
-    expect(row).toContain('const goEdit = () => navigate(`/seller/products/${v.id}/edit`)')
+    expect(row).toContain("const goEdit = () => onOpen(`/seller/products/${v.id}/edit`, '이용권 고치기')")
     expect(read('src/pages/SellerProductEditPage.tsx')).toContain("{formData.category === 'stay_voucher' && <Suspense fallback={null}><StayManagePanel productId={Number(id)} />")
     expect(read('src/routes/seller.routes.tsx')).toContain('<Route path="/seller/stays/:id" element={<StayEditRedirect />} />')
-    expect(row).toMatch(/\{isStay \? \(\s*<button[^\n]*navigate\('\/seller\/bookings\?tab=stay'\)/) // 🗓️ 2026-11-04 예약 화면 하나
+    expect(row).toMatch(/\{isStay\s*\? <PlateRow label="예약 현황" onClick=\{\(\) => onOpen\('\/seller\/bookings\?tab=stay'/)
+    expect(row).toMatch(/\{!isStay && <PlateRow label="같은 내용으로 재발행"/) // 🗓️ 2026-11-04 예약 화면 하나
   })
 
   it('③ 등록 폼의 숙박은 같은 위저드 안에서 객실까지 받는다(①, 같은 날 A 의 숙소 화면 우회를 대체)', () => {

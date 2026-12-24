@@ -311,6 +311,7 @@ export default defineConfig({
           if (id.includes('/src/components/ui/sub-page-header')) return 'app-subpage'
           // 🔎 2026-10-19 지도 목록 한 줄 — 근거는 위 MAP_ROW_MODULES 주석
           if (MAP_ROW_MODULES.some((p) => id.includes(p))) return 'app-map-row'
+          if (id.includes('/src/components/group-buy/recently-viewed')) return 'app-recent' // 🕘 2026-12-24 최근 본 것 저장소 — 읽는 화면(지도·게스트 마이)만. 이름이 없으면 lz-common(전 화면)에 실린다
           // 🏪 2026-10-19 마이 목록 부품 — 근거는 위 OWNER_KIT_MODULES 주석
           if (OWNER_KIT_MODULES.some((p) => id.includes(p))) return 'app-owner-kit'
           if (OWNER_UI_MODULES.some((p) => id.includes(p))) return 'app-owner-ui'

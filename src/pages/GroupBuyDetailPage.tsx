@@ -43,7 +43,6 @@ import { safeDate, safeTime } from '@/utils/safe-date'
 import { publicSellerHandle } from '@/shared/seller-handle'
 import { cfImage } from '@/utils/cf-image'
 import { reportFunnel } from '@/lib/web-vitals-report'
-import { recordRecentlyViewed } from '@/components/group-buy/RecentlyViewedStrip'
 import { useInvalidateMyVouchers } from '@/hooks/queries'
 import { useQueryClient } from '@tanstack/react-query'
 import { queryKeys } from '@/hooks/queries/queryKeys'
@@ -236,16 +235,9 @@ export default function GroupBuyDetailPage() {
       if (detailData) {
         setDetail(detailData)
         reportFunnel('view', productId)  // funnel: page view
-        // 🛡️ 2026-05-15: 최근 본 공구 기록 (localStorage 12개 제한)
-        try {
-          recordRecentlyViewed({
-            id: detailData.id,
-            name: detailData.name,
-            image_url: detailData.image_url,
-            restaurant_name: detailData.restaurant_name,
-            price: detailData.price,
-          })
-        } catch { /* silent */ }
+        // 최근 본 이용권 기록 — 적기만 하므로 늦게 불러온다(첫 화면 무게에 안 들어가게)
+        const { id, name, image_url, restaurant_name, price } = detailData
+        import('@/components/group-buy/recently-viewed').then((m) => m.recordRecentlyViewed({ id, name, image_url, restaurant_name, price })).catch(() => { /* silent */ })
       }
     }).catch((e) => { if (e?.response?.status !== 404) toast.error(e?.response?.data?.error || t('pass.toast.networkError', { defaultValue: '네트워크 오류' })) }) // 404 는 아래 화면이 말한다. 영어 원문(e.message)은 안 띄운다
       .finally(() => !cancelled && setLoading(false))

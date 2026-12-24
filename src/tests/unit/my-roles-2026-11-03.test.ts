@@ -33,7 +33,7 @@ describe('마이 역할 표시', () => {
     expect(PAGE).toContain("defaultValue: '사장님 · 매장 {{n}}곳', n: sellerSeats.stores.length")
   })
   it('③ 판 위 제목은 에이전시가 없을 때 — 판(SellerSectionLazy)이 서는 조건과 같다(늦게 끼어들어 판을 밀지 않는다)', () => {
-    expect(PAGE).toContain("{!tabbed && !agencyPresence.on && ownerSectionShown && <SectionTitle>{t('userProfile.ownerTitle', { defaultValue: '사장님 · 내 가게' })}</SectionTitle>}")
+    expect(PAGE).toContain("{!tabbed && !agencyPresence.on && ownerSectionShown && <SectionTitle>{t('userProfile.ownerTitle', { defaultValue: '내 가게' })}</SectionTitle>}")
     expect(PAGE).toMatch(/const ownerSectionShown = sellerSeats\.loading\s*\? \(\(\) => \{ try \{ return !!localStorage\.getItem\('seller_token'\) \}[^\n]*\n\s*: !sellerSeats\.failed && sellerSeats\.stores\.length > 0/)
     const LAZY = readCode('src/pages/user-profile/SellerSectionLazy.tsx')
     expect(LAZY).toContain("isSeller = !!localStorage.getItem('seller_token')")

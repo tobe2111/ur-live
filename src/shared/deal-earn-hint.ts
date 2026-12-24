@@ -6,7 +6,7 @@
  * 딜 충전도 종료됐다(`TOPUP_DISABLED`). 지금 딜이 생기는 길은 **구매 후기 보상**이다(`reviews.routes.ts` · 글 100 / 사진 300 / 영상 500 기본).
  * 길이 바뀌면 이 파일만 고친다. 숫자는 어드민 설정값이라 문구에 넣지 않는다.
  */
-export const DEAL_EARN_HINT = '딜은 구매 후기를 쓰면 받을 수 있어요'
+export const DEAL_EARN_HINT = '딜은 리뷰를 쓰면 받을 수 있어요'
 
 /** 딜이 모자라 결제가 거절됐을 때의 안내. */
 export const DEAL_SHORT_MESSAGE = `딜이 부족해요. ${DEAL_EARN_HINT}.`

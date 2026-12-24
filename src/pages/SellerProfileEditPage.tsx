@@ -14,6 +14,7 @@ import SellerLayout from '@/components/SellerLayout'
 import { KakaoLinkButton } from '@/components/auth/KakaoLinkButton'
 import { SellerPinSetup } from '@/components/auth/SellerPinPrompt'
 import { formatNumber } from '@/utils/format'
+import { useSellerShipsFlag } from '@/components/seller-layout/useSellerShipsFlag'
 import Fold from './owner-kit/Fold'
 
 const MAX_WON = 10_000_000
@@ -58,7 +59,8 @@ export default function SellerProfileEditPage() {
     }
   }
 
-  const fee = Number(shippingData.base_shipping_fee) || 0
+  const fee = Number(profileQ.data?.base_shipping_fee) || 0
+  const ships = useSellerShipsFlag()
 
   return (
     <SellerLayout title="로그인과 보안">
@@ -66,7 +68,8 @@ export default function SellerProfileEditPage() {
         <KakaoLinkButton role="seller" />
         <SellerPinSetup />
         {/* 값을 읽기 전에 저장하면 0원으로 덮인다. 읽은 뒤에만 보여 준다. */}
-        {profileQ.data && (
+        {/* 📦 택배로 보내는 가게에만 — 이용권만 파는 사장님에겐 고를 일이 없는 칸이다(2026-12-24). 기본값 3,000원이 모두에게 있어 값으로는 가를 수 없다. */}
+        {profileQ.data && ships && (
           <Fold title={t('seller.shippingSettings', { defaultValue: '배송비' })} hint={fee > 0 ? `${formatNumber(fee)}원` : '택배 상품만'} className="border-b border-rule py-2">
             <div className="grid grid-cols-2 gap-3">
               {([['base_shipping_fee', t('seller.baseShippingFee', { defaultValue: '배송비 (원)' }), '0'],

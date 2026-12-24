@@ -1074,12 +1074,12 @@
     "businessInfo": "사업자 정보",
     "reviews": {
       "title": "리뷰 관리",
-      "empty": "받은 리뷰가 없습니다",
-      "customer": "고객",
+      "empty": "아직 받은 리뷰가 없어요",
+      "customer": "손님",
       "sellerReply": "사장님 답글",
-      "replyPlaceholder": "답글 작성...",
+      "replyPlaceholder": "손님에게 답하기",
       "replySubmitted": "답글이 등록되었습니다",
-      "replyFailed": "답글 등록 실패",
+      "replyFailed": "답을 저장하지 못했어요",
       "writeReply": "답글 작성",
       "subtitle": "구매자 리뷰 / 답변"
     },
@@ -1716,7 +1716,7 @@
     "confirmDeleteStream": "정말 이 스트림을 삭제하시겠습니까?",
     "streamDeleted": "스트림이 삭제되었습니다",
     "streamDeleteFailed": "삭제 실패",
-    "businessInfoManagement": "사업자·계좌 정보",
+    "businessInfoManagement": "사업자 정보",
     "businessInfoDesc": "돈을 받고 세금계산서를 받는 데 필요해요.",
     "verificationApproved": "승인 완료",
     "verifiedAt": "승인일시: {{date}}",
@@ -1978,7 +1978,7 @@
       "recommendToggleOn": "추천 ON",
       "recommendToggleOff": "추천 OFF",
       "recommendPreviewNote": "방문자에게는 숨겨져 있어요 — 상단 \"추천 OFF\" 버튼으로 켤 수 있습니다",
-      "emptyShopTitle": "첫 이용권을 올려 유어샵을 채워보세요"
+      "emptyShopTitle": "첫 이용권을 올려 보세요"
     },
     "storeIntro": "스토어 소개",
     "shippingInfo": "배송 정보",
@@ -5851,7 +5851,7 @@
     "coupons": "쿠폰함",
     "orders": "주문 내역",
     "ordersSub": "최근 3개월",
-    "paymentHistory": "결제 내역",
+    "paymentHistory": "주문내역",
     "myStays": "내 숙소 예약",
     "lifeRequests": "내 견적 요청",
     "myStaysSub": "체크인 코드 / voucher 유효기간",
@@ -6441,7 +6441,7 @@
     "emptyOwnerSellerTitle": "매장을 등록하면 시작돼요",
     "emptyOwnerSellerDesc": "매장을 등록하면 이용권을 올릴 수 있어요. 올린 이용권이 여기 진열됩니다.",
     "stepRegisterStore": "매장 등록",
-    "statReviews": "후기 {{n}}",
+    "statReviews": "리뷰 {{n}}",
     "statSold": "판매 {{n}}"
   },
   "shipping": {
@@ -7275,7 +7275,7 @@
     "payCard": "카드",
     "payDeal": "딜",
     "call": "매장에 전화하기",
-    "review": "후기 쓰기"
+    "review": "리뷰 쓰기"
   },
   "returnRequest": {
     "cancelSubmit": "취소 요청",

@@ -8,8 +8,9 @@
  * 가드: src/tests/unit/voucher-manage-actions-2026-09-14.test.ts
  *       src/tests/unit/voucher-nav-reachability-2026-09-03.test.ts (④ 강화분)
  */
-// 📱 2026-09-14: M4 재설계로 행이 `VoucherRow.tsx` 로 나갔다 — 수정·삭제 진입점은 거기 있다.
-const MANAGE = 'src/pages/seller-group-buy/VoucherRow.tsx'
+// 🎟️ 2026-12-24: 두 벌이던 관리 화면이 한 벌 — 진입점은 `VoucherManager`, 동작은 `voucher-actions`.
+const MANAGE = 'src/pages/user-profile/my-sales/VoucherManager.tsx'
+const ACTIONS = 'src/pages/user-profile/my-sales/voucher-actions.ts'
 const EDIT = 'src/pages/SellerProductEditPage.tsx'
 const CHARGE = 'src/worker/utils/gb-order-pricing.ts'
 
@@ -20,8 +21,8 @@ export default [
   {
     name: '🕳️ 이용권 삭제 버튼을 뗀다 (셀러가 자기 이용권을 내릴 방법이 사라진다)',
     file: MANAGE,
-    find: 'onClick={() => deleteVoucher()}',
-    replace: 'onClick={() => undefined}',
+    find: 'danger onClick={onDelete} />',
+    replace: 'danger onClick={() => undefined} />',
     test: ACTIONS_TEST,
     why:
       '`/seller/products` 목록은 SELLER_STORE_ONLY_MODE 로 nav 에서 빠져 있어 우회로가 없다. ' +
@@ -29,17 +30,17 @@ export default [
   },
   {
     name: '🕳️ 삭제를 확인 없이 즉시 실행한다 (오탭 한 번에 판매가 멈춘다)',
-    file: MANAGE,
-    find: "    if (!(await confirmDialog(t('seller.vouchers.deleteConfirm',",
-    replace: "    if (false && !(await confirmDialog(t('seller.vouchers.deleteConfirm',",
+    file: ACTIONS,
+    find: "  if (!(await confirmDialog(`'${v.name}' 이용권을",
+    replace: "  if (false && !(await confirmDialog(`'${v.name}' 이용권을",
     test: ACTIONS_TEST,
     why: '되돌릴 수 없는 동작이다. 확인 없이 도는 삭제는 사고가 아니라 시간문제다.',
   },
   {
     name: '🕳️ 서버 거절 사유를 삼킨다 (진행 중 공구 409 가 "삭제 실패" 로만 보인다)',
-    file: MANAGE,
-    find: "      toast.error(e?.response?.data?.error || t('seller.vouchers.deleteFailed', { defaultValue: '삭제 실패' }))",
-    replace: "      toast.error(t('seller.vouchers.deleteFailed', { defaultValue: '삭제 실패' }))",
+    file: ACTIONS,
+    find: "catch (err) { toast.error(errOf(err, '삭제하지 못했어요')) }",
+    replace: "catch { toast.error('삭제하지 못했어요') }",
     test: ACTIONS_TEST,
     why:
       '서버는 "참여자 환불 후 삭제하세요" 라고 무엇을 해야 하는지 알려 준다. ' +
@@ -48,10 +49,9 @@ export default [
   {
     name: '🕳️ 수정 버튼을 연락처 분기 안으로 되돌린다 (연락처 있는 매장은 갇힌다)',
     file: MANAGE,
-    // M4 행: 진입점은 행 헤더의 `onClick={goEdit}` 하나다(aria-label 로 앵커를 고정 — 연락처 분기 안의
-    //    같은 `onClick={goEdit}` 와 구분). 이걸 죽이면 남는 건 연락처 없는 매장만 보는 배너뿐 = 2026-09-14 의 그 상태.
-    find: 'onClick={goEdit} aria-label=',
-    replace: 'onClick={() => undefined} aria-label=',
+    // 이름만 남기고 몸통을 비우면 연락처 분기 밖의 가격·사진 줄이 눌러도 아무 데도 안 간다 = 2026-09-14 의 그 상태.
+    find: "const goEdit = () => onOpen(`/seller/products/${v.id}/edit`, '이용권 고치기')",
+    replace: 'const goEdit = () => undefined',
     test: REACH_TEST,
     why:
       '이것이 2026-09-14 에 실제로 발견한 상태다. 라이브의 유일한 실제 매장이 정확히 그 경우였고, ' +

@@ -71,8 +71,8 @@ export function stayAutoCheckoutSql(): string {
 export function stayAutoCheckoutNotice(saleMode: string | null, productName: string | null): { title: string; body: string } {
   const name = productName || '숙소'
   return saleMode === 'voucher'
-    ? { title: '숙박권이 이용 완료로 처리됐어요', body: `${name} 숙박권의 유효기간이 지나 이용 완료로 처리됐어요. 환불은 되지 않아요. 다녀오셨다면 후기를 남겨 주세요.` }
-    : { title: '숙박이 이용 완료로 처리됐어요', body: `${name} 숙박 기간이 끝나 이용 완료(체크아웃)로 처리됐어요. 환불은 되지 않아요. 즐거우셨다면 후기를 남겨 주세요.` }
+    ? { title: '숙박권이 이용 완료로 처리됐어요', body: `${name} 숙박권의 유효기간이 지나 이용 완료로 처리됐어요. 환불은 되지 않아요. 다녀오셨다면 리뷰를 남겨 주세요.` }
+    : { title: '숙박이 이용 완료로 처리됐어요', body: `${name} 숙박 기간이 끝나 이용 완료(체크아웃)로 처리됐어요. 환불은 되지 않아요. 즐거우셨다면 리뷰를 남겨 주세요.` }
 }
 
 interface NoShowRow {

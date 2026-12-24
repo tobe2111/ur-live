@@ -32,13 +32,13 @@ describe('③ 거는 창 — 바로 되는 선을 먼저 보인다', () => {
     expect(instantHeadroom(2.5, 10)).toBe(7.5)
     expect(read('src/features/agency-console/api/agency-influencer-deals.ts')).toMatch(/return feePct \+ dealPct <= budgetPct|feePct \+ dealPct/)
   })
-  it('한도 안이면 "걸기", 넘게 적으면 "사장님께 승인 요청" + 경고 한 줄', async () => {
+  it('한도 안이면 "소개비 걸기", 넘게 적으면 "사장님께 승인 요청" + 경고 한 줄', async () => {
     agencyRequest.mockResolvedValue({ ok: true, data: { enabled: true, deals: [], fee: 5, budget: 10 } })
     render(<AgencyDealsSection sellerId={30} />)
     expect((await screen.findByTestId('agency-deals-headroom')).textContent).toMatch(/5%까지는 바로 적용돼요/)
     const pct = screen.getByLabelText('소개비 %')
     fireEvent.change(pct, { target: { value: '5' } })
-    expect(screen.getByTestId('agency-deals-submit').textContent).toBe('걸기')
+    expect(screen.getByTestId('agency-deals-submit').textContent).toBe('소개비 걸기')
     expect(screen.queryByTestId('agency-deals-over')).toBeNull()
     fireEvent.change(pct, { target: { value: '6' } })
     expect(screen.getByTestId('agency-deals-submit').textContent).toBe('사장님께 승인 요청')
@@ -55,13 +55,13 @@ describe('③ 거는 창 — 바로 되는 선을 먼저 보인다', () => {
 })
 
 describe('④ 매장 판의 자기 줄', () => {
-  it('줄 값 = 건수 · 적용 중 최대 % · 승인 대기', () => {
+  it('줄 값 = 건수 · 승인 대기', () => {
     const s = summarizeDeals([
       { id: 1, pct: 5, status: 'active', handle: 'a', influencer_name: null },
       { id: 2, pct: 3, status: 'active', handle: 'b', influencer_name: null },
       { id: 3, pct: 9, status: 'pending_owner', handle: 'c', influencer_name: null },
     ])
-    expect(dealsRowValue(s)).toBe('3건 · 최대 5% · 승인 대기 1')
+    expect(dealsRowValue(s)).toBe('3건 · 승인 대기 1') // % 까지 적으면 폰에서 줄 이름이 잘렸다(2026-12-24)
     expect(dealsRowValue(summarizeDeals([]))).toBe('아직 없음')
     expect(dealsRowValue(null)).toBe('')
   })

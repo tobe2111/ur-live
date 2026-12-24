@@ -46,8 +46,8 @@ describe('내 숙소 예약 목록', () => {
     expect(screen.getByText('결제하기').getAttribute('href')).toBe('/checkout?order_id=77&stay=1')
     expect(screen.getByText('결제 안 함')).toBeTruthy()
     expect(container.textContent).not.toContain('expired')
-    expect(screen.getByText('후기를 남겼어요')).toBeTruthy()
-    expect(screen.queryByText('후기 쓰기')).toBeNull()
+    expect(screen.getByText('리뷰를 남겼어요')).toBeTruthy()
+    expect(screen.queryByText('리뷰 쓰기')).toBeNull()
   })
 })
 

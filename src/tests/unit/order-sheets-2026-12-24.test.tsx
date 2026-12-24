@@ -80,7 +80,7 @@ describe('숙소 후기', () => {
     render(<StayReviewSheet booking={{ id: 3, product_name: '펜션' } as MyBooking} token="" onClose={noop} onSubmitted={done} />)
     expect((screen.getByRole('button', { name: '별점을 골라 주세요' }) as HTMLButtonElement).disabled).toBe(true)
     fireEvent.click(screen.getByLabelText('전체 별점 4점'))
-    const b = screen.getByRole('button', { name: '후기 남기기' }); expect(pinned(b)).toBe(true)
+    const b = screen.getByRole('button', { name: '리뷰 남기기' }); expect(pinned(b)).toBe(true)
     fireEvent.click(b); await waitFor(() => expect(done).toHaveBeenCalled())
     expect((post.mock.calls[0] as unknown[])[1]).toMatchObject({ rating_overall: 4, comment: '' })
   })

@@ -49,7 +49,7 @@ export function stayMetaDescriptionCore(
   const parts: string[] = [name ? `${name}, ${where}` : where]
   const from = stayFromPrice(rooms)
   if (from > 0) parts.push(`객실 1박 ${from.toLocaleString('ko-KR')}원부터.`)
-  if (v.rating > 0 && v.reviews > 0) parts.push(`평점 ${v.rating.toFixed(1)}, 후기 ${v.reviews}개.`)
+  if (v.rating > 0 && v.reviews > 0) parts.push(`평점 ${v.rating.toFixed(1)}, 리뷰 ${v.reviews}개.`)
   const body = v.body.replace(/\s+/g, ' ').trim()
   if (body) parts.push(body)
   return clipMetaDescription(padMetaDescription(parts.join(' '), STAY_DESC_PAD, 110, META_DESC_CLIP), META_DESC_CLIP)

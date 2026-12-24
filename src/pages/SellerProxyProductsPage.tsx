@@ -11,7 +11,7 @@ import SellerLayout from '@/components/SellerLayout'
 import { DashboardLoading } from '@/components/dashboard'
 import NextStep from '@/pages/owner-kit/NextStep'
 import { toast } from '@/hooks/useToast'
-import { formatWon } from '@/utils/format'
+import { formatPrice } from '@/utils/format'
 import { confirmDialog } from '@/components/ui/confirm-dialog'
 
 interface ProxyProduct {
@@ -64,7 +64,7 @@ export default function SellerProxyProductsPage() {
                   {p.image_url && <img src={p.image_url} alt="" width={64} height={64} onError={(e) => { e.currentTarget.style.display = 'none' }} className="h-16 w-16 shrink-0 rounded-xl object-cover" />}
                   <div className="min-w-0 flex-1">
                     <p className="truncate text-[15px] font-medium text-ink">{p.name}</p>
-                    <p className="mt-1 text-[16px] font-bold tabular-nums text-ink">{formatWon(p.price)}</p>
+                    <p className="mt-1 text-[16px] font-bold tabular-nums text-ink">{formatPrice(p.price)}</p>
                     {p.registrar_handle && <p className="text-[13px] text-ink-soft">@{p.registrar_handle} 님이 올렸어요</p>}
                   </div>
                 </div>
