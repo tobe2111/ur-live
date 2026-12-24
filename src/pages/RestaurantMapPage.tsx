@@ -714,6 +714,7 @@ export default function RestaurantMapPage({ home = false, mode = 'map' }: { home
         description={home ? t('seo.home.description', { defaultValue: '내 주변 동네딜을 지도에서 한눈에. 식사·숙소·뷰티 이용권을 가까운 순으로.' }) : '지금 있는 자리에서 가까운 순으로 동네 이용권을 봅니다. 맛집·카페·뷰티·숙소를 지도에서 고르고 할인가로 사서 그 매장에서 바로 쓰세요. 지도를 움직이면 보이는 동네의 매장이 목록 위로 올라오고, 매장마다 거리와 할인가가 함께 보입니다. 정렬과 거리, 가격대는 필터에서 바꿀 수 있어요.'}
         url={home ? '/' : '/map'}
       />
+      <h1 className="sr-only">내 주변 동네딜 지도</h1>
 
       {/* ═══ 풀스크린 카카오맵 (배경) ═══
           🛡️ 2026-04-30 CLS: mapRef 컨테이너 항상 렌더 → SDK load 시 placeholder

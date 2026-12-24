@@ -42,6 +42,24 @@ export const LOGIN_COPY = {
   agencyLogin: '에이전시 로그인',
 } as const
 
+/**
+ * 🔐 2026-12-24 어디서 왔는지에 맞춘 한 줄. 찜·주문·알림을 눌렀는데 똑같은 소개 문구만 나와 왜 로그인하라는지 알 수 없었다.
+ * 서버 첫 화면과 `LoginPage` 가 같은 함수로 정한다. 모르는 곳이면 null(기본 문구).
+ */
+const LOGIN_REASONS: Array<[RegExp, string]> = [
+  [/^\/wishlist(?:[/?#]|$)/, '로그인하면 찜한 가게를 볼 수 있어요'],
+  [/^\/(?:my-orders|orders)(?:[/?#]|$)/, '로그인하면 주문 내역을 볼 수 있어요'],
+  [/^\/notifications(?:[/?#]|$)/, '로그인하면 알림을 볼 수 있어요'],
+  [/^\/cart(?:[/?#]|$)/, '로그인하면 장바구니를 볼 수 있어요'],
+  [/^\/my-stays(?:[/?#]|$)/, '로그인하면 숙소 예약을 볼 수 있어요'],
+  [/^\/my-vouchers(?:[/?#]|$)/, '로그인하면 내 이용권을 볼 수 있어요'],
+  [/^\/stays\/\d+/, '로그인하면 고른 객실로 이어서 예약해요'],
+  [/^\/(?:pass|group-buy)\/\d+/, '로그인하면 보던 이용권으로 돌아가요'],
+]
+export function loginReason(returnUrl: string | null | undefined): string | null {
+  return LOGIN_REASONS.find(([re]) => re.test(returnUrl || ''))?.[1] ?? null
+}
+
 /** 로그인하면 입점 신청으로 돌아가는 길인가. 서버 첫 화면과 `LoginPage` 가 같은 함수로 정한다(다르면 문구가 바뀌어 보인다). */
 export function isStoreLogin(returnUrl: string | null | undefined): boolean {
   return /^\/store\/new(?:[/?#]|$)/.test(returnUrl || '')

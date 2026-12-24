@@ -19,6 +19,7 @@ import { CONSUMER_SURFACE_SEO } from '@/shared/seo/consumer-surfaces'
 import { Search, SlidersHorizontal, X } from 'lucide-react'
 import { useStaysSearch } from '@/hooks/queries/useStaysSearch'
 import { stayYmd } from '@/shared/stays-early'
+import { stayDateText } from '@/shared/stay-day-prices'
 import { STAYS_LIST, stayCardHref, stayDateChipLabel, onlyOneShown } from '@/shared/stays-list'
 import { Select } from '@/components/ui/select'
 import { stayListPrice } from '@/shared/stay-list-price'
@@ -194,7 +195,7 @@ export default function StaysSearchPage() {
           // 🧭 2026-07-20 (대표 — 빈 화면이 막다른 골목): 차가운 '검색 결과 없음' → 안내 + 다른 딜 CTA.
           <div className="text-center py-20">
             <Search className="w-10 h-10 text-gray-400 dark:text-gray-600 mx-auto mb-3" />
-            <p className="text-[15px] font-bold text-gray-700 dark:text-gray-200 mb-1">고른 날짜에 빈 숙소가 없어요</p>
+            <p className="text-[15px] font-bold text-gray-700 dark:text-gray-200 mb-1">{stayDateText(filters.check_in)}에는 빈 숙소가 없어요</p>
             <p className="text-[12px] text-gray-500 dark:text-gray-400 mb-5">날짜나 인원을 바꿔 보세요.</p>
             <button onClick={() => setPicking('date')} className="px-5 py-2 rounded-full bg-brand text-white text-[15px] font-bold">날짜 바꾸기</button>
             <Suspense fallback={null}><StaysNextOpen qs={queryQs} today={todayIso()} checkIn={filters.check_in} checkOut={filters.check_out} guests={filters.guests} /></Suspense>

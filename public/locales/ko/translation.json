@@ -5384,7 +5384,7 @@
     "geoNotSupported": "이 기기는 위치 서비스를 지원하지 않습니다.",
     "geoPermissionDenied": "위치 권한이 필요합니다. 브라우저 설정에서 허용해주세요.",
     "mapErrorTitle": "지도를 불러올 수 없습니다",
-    "mapErrorSub": "아래 시트에서 맛집을 확인하세요",
+    "mapErrorSub": "아래 목록에서 가게를 볼 수 있어요",
     "mapLoading": "지도를 불러오는 중...",
     "searchPlaceholder": "가게 이름·지역 검색",
     "recentSearch": "최근 검색",

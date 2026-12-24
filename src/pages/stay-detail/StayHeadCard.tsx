@@ -22,7 +22,7 @@ import { STAY_HEAD, staySubLine } from '@/shared/stay-head'
 
 const goTo = (id: string) => document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' })
 
-export default function StayHeadCard({ stay, name, minPrice, listPrice = null, priceLabel, pricePending = false }: {
+export default function StayHeadCard({ stay, name, minPrice, listPrice = null, priceLabel, soldOutNote = null, pricePending = false }: {
   stay: { property_type?: string | null; star_rating?: number | null; address?: string | null; region_sido?: string | null; region_sigungu?: string | null; avg_rating?: number | null; review_count?: number | null }
   name: string
   /** 고른 날짜·인원에 팔 수 있는 객실의 최저 총액. 모르면(조회 중·매진) 가격 줄을 안 그린다. */
@@ -31,7 +31,9 @@ export default function StayHeadCard({ stay, name, minPrice, listPrice = null, p
   listPrice?: number | null
   /** 가격이 무엇의 값인지 — `2박 총액` · `숙소 이용권 1박` */
   priceLabel: string
-  /** 객실 조회가 아직 한 번도 안 끝났다 — 가격 줄 자리를 비워 둔다(끝나면 가격이 그 자리에 온다 · 매진이면 접힌다). */
+  /** 🚫 2026-12-24 모두 찬 날의 한 줄. 가격 자리를 **같은 높이로** 채운다: 접으면 아래가 68px 올라온다(라이브 CLS 0.031). */
+  soldOutNote?: string | null
+  /** 객실 조회가 아직 한 번도 안 끝났다 — 가격 줄 자리를 비워 둔다(끝나면 가격이 그 자리에 온다 · 매진이면 `soldOutNote`). */
   pricePending?: boolean
 }) {
   const rv = Number(stay.avg_rating) || 0
@@ -50,6 +52,12 @@ export default function StayHeadCard({ stay, name, minPrice, listPrice = null, p
         </div>
       )}
       {pricePending && !(minPrice != null && minPrice > 0) && <div className={STAY_HEAD.pricePending} aria-hidden="true" />}
+      {soldOutNote && !(minPrice != null && minPrice > 0) && (
+        <div className="mt-3" data-stay-sold-out>
+          <div className="text-[13px] text-gray-500 dark:text-gray-400">{soldOutNote}</div>
+          <div className="text-[24px] font-bold tracking-[-.02em] text-gray-500 dark:text-gray-400">모두 예약됨</div>
+        </div>
+      )}
       {minPrice != null && minPrice > 0 && (
         <div className="mt-3">
           <div className="text-[13px] text-gray-500 dark:text-gray-400">{priceLabel}{listPrice ? <s className="ml-2 tabular-nums">{formatNumber(listPrice)}원</s> : null}</div>

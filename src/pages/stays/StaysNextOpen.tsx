@@ -7,24 +7,10 @@ import { Link } from 'react-router-dom'
 import api from '@/lib/api'
 import { formatNumber } from '@/utils/format'
 import { cfImage, cfImageOnError } from '@/utils/cf-image'
-import { mergeStayDayPrices, stayDateText, type StayDayPrice } from '@/shared/stay-day-prices'
+import { addYmd, mergeStayDayPrices, nearestOpen, stayDateText } from '@/shared/stay-day-prices'
 import { stayCardHref, type StaySearchItem } from '@/shared/stays-list'
 
-export const addYmd = (ymd: string, n: number) => new Date(Date.parse(`${ymd}T00:00:00Z`) + n * 86400000).toISOString().slice(0, 10)
-
-/** 밤 `nights` 개가 이어서 비는 첫 체크인. 고른 날에 가까운 순, 같으면 뒤쪽 날. */
-export function nearestOpen(days: StayDayPrice[], wanted: string, nights: number): { checkIn: string; total: number } | null {
-  const by = new Map(days.map((d) => [d.date, d]))
-  let best: { checkIn: string; total: number; gap: number } | null = null
-  for (const d of days) {
-    let total = 0, ok = true
-    for (let i = 0; i < nights && ok; i++) { const x = by.get(addYmd(d.date, i)); if (!x?.available || !x.price) ok = false; else total += x.price }
-    if (!ok) continue
-    const gap = Math.abs(Date.parse(d.date) - Date.parse(wanted))
-    if (!best || gap < best.gap || (gap === best.gap && d.date > best.checkIn)) best = { checkIn: d.date, total, gap }
-  }
-  return best && { checkIn: best.checkIn, total: best.total }
-}
+export { addYmd, nearestOpen }
 
 type Row = { stay: StaySearchItem; checkIn: string; total: number }
 

@@ -12,6 +12,7 @@
  *   - 모바일(<lg)은 이 패널을 안 쓴다 — 페이지의 객실 카드 + 하단바가 종전대로 담당.
  */
 import { formatNumber } from '@/utils/format'
+import { stayDateText, stayNextOpenText, type StayNextOpenDate } from '@/shared/stay-day-prices'
 import { stayCancelPolicyLabel } from '@/shared/stay-cancel-policy'
 import { stayAutoCompleteNotice } from '@/shared/stay-auto-complete-notice'
 import RollingNumber from '@/components/ui/RollingNumber' // 🎬 2026-11-03 14차 ④ — 객실 수·합계가 바뀌면 숫자가 위아래로 넘어간다
@@ -35,7 +36,7 @@ export function cancellationLabel(policy?: string | null): string {
 }
 
 export default function StayBookingPanel({
-  modeTabs, selector, rooms, roomsLoading, cartQty, setCartQty, guests, nights, cancellation, saleMode, onBook, listPriceOf, raffle,
+  modeTabs, selector, rooms, roomsLoading, cartQty, setCartQty, guests, nights, cancellation, saleMode, onBook, listPriceOf, raffle, nextOpen, onNextOpen,
 }: {
   modeTabs: React.ReactNode
   selector: React.ReactNode
@@ -49,6 +50,9 @@ export default function StayBookingPanel({
   /** 🏨 2026-12-02 결제 전 '기간 지나면 이용 완료' 안내의 문장 갈래 */
   saleMode?: 'date' | 'voucher'
   onBook: () => void
+  /** 🗓️ 2026-12-24 모두 찼을 때 누르면 그 날로 옮겨 주는 가장 가까운 빈 날. */
+  nextOpen?: StayNextOpenDate | null
+  onNextOpen?: (checkIn: string) => void
   /** 그 객실 총액의 정가. 모르면 null. */
   listPriceOf?: (room: PanelRoom) => number | null
   /** 🎯 2026-10-27: 추첨 상품(당첨 전)이면 예약 대신 응모 — 폰 하단 바·이용권 상자와 같은 `useFcfsDetail` 값. */
@@ -74,7 +78,7 @@ export default function StayBookingPanel({
         {roomsLoading ? (
           <p className="py-3 text-[12px] text-gray-500 dark:text-gray-400">가용 객실 조회 중...</p>
         ) : rooms.length === 0 ? (
-          <p className="py-3 text-[12px] text-gray-500 dark:text-gray-400">해당 기간 가용 객실이 없습니다</p>
+          <p className="py-3 text-[12px] text-gray-500 dark:text-gray-400">고른 날짜는 모두 예약됐어요</p>
         ) : rooms.map((r) => {
           const qty = cartQty[r.room_id] || 0
           const tooMany = guests > r.max_guests
@@ -102,6 +106,12 @@ export default function StayBookingPanel({
             </div>
           )
         })}
+        {nextOpen && onNextOpen && !roomsLoading && (
+          <div className="pt-3 border-t border-rule">
+            <p className="text-[13px] text-gray-500 dark:text-gray-400">{stayNextOpenText(nextOpen)}</p>
+            <button type="button" onClick={() => onNextOpen(nextOpen.checkIn)} className="mt-2 w-full h-11 rounded-xl bg-wash text-brand-text text-[15px] font-medium">{stayDateText(nextOpen.checkIn)} 보기</button>
+          </div>
+        )}
       </div>
 
       <div className="flex justify-between items-baseline pt-3 border-t border-rule">

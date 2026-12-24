@@ -92,7 +92,7 @@ describe('④ 로그인', () => {
     expect(isStoreLogin('/store/new')).toBe(true); expect(isStoreLogin('/store/new?from=x')).toBe(true)
     for (const p of [null, '', '/', '/store/newer', '/my-vouchers']) expect(isStoreLogin(p), String(p)).toBe(false)
     expect(loginFirstScreenBody('/store/new')).toContain(LOGIN_COPY.heroStore)
-    expect(loginFirstScreenBody('/my-vouchers')).toContain(LOGIN_COPY.heroTitle)
+    expect(loginFirstScreenBody('/browse')).toContain(LOGIN_COPY.heroTitle)
     expect(readFileSync('src/pages/LoginPage.tsx', 'utf8')).toContain("isStoreLogin(searchParams.get('returnUrl')) ? t('login.heroStore'")
   })
 })
