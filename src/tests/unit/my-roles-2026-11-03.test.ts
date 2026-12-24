@@ -3,7 +3,7 @@
  * 시안: `docs/design/my-roles-2026-11-03.md`
  *
  * 지키는 것:
- *   ① '에이전시 운영' 줄(FlatRow)이 마이(폰) 평면 규칙에 걸린다 — 선이 사라져 '맡은 매장' 줄과 같은 모양
+ *   ① '에이전시' 줄이 마이(폰) 평면 규칙에 걸린다 — 선이 사라져 '맡은 매장' 줄과 같은 모양
  *   ② 에이전시 로그인이 없을 때만 맨 아래 "에이전시이신가요? 에이전시 로그인" → /agency/login
  *   ③ 가게가 있으면 이름 옆 `사장님 · 매장 N곳` (조회 중엔 안 그린다) + 판 위 '사장님 · 내 가게'(에이전시 없을 때)
  *   ④ 일반 유저의 사장님 입구 이름 = '사장님이세요? › 내 가게 이용권 팔기'(목적지 /store/new 그대로)
@@ -22,7 +22,8 @@ const KO = JSON.parse(readFileSync('public/locales/ko/translation.json', 'utf8')
 
 describe('마이 역할 표시', () => {
   it('① 에이전시 운영 줄이 폰 마이의 평면 규칙에 걸린다', () => {
-    expect(PANEL).toContain("${last ? '' : 'border-b border-rule last:border-b-0'}")
+    expect(PANEL).toContain('<div className="ur-my-flat" data-testid="agency-rows">')
+    expect(readCode('src/pages/user-profile/list-grammar.tsx')).toContain('border-b border-rule last:border-b-0')
     expect(CSS).toMatch(/\.ur-my-flat \.border-b\.border-rule\.last\\:border-b-0 \{ border-bottom-width: 0; \}/)
   })
   it('② 에이전시 로그인 줄은 에이전시 로그인이 없을 때만, /agency/login 으로', () => {

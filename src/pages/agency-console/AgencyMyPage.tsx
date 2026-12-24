@@ -2,7 +2,6 @@ import { lazy, Suspense, useCallback, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import SEO from '@/components/SEO'
 import { PersonIcon, MessageIcon, EditIcon, LogOutIcon } from '@/components/icons/urdeal-icons'
-import Sheet from '@/pages/user-profile/seller-section/Sheet'
 import { SectionTitle, ListRow } from '@/pages/user-profile/list-grammar'
 import ThemeToggleSection from '@/components/settings/ThemeToggleSection'
 import { toast } from '@/hooks/useToast'
@@ -14,6 +13,7 @@ import AgencyAvatar from './AgencyAvatar'
 import { useMySnapshot } from '@/pages/user-profile/useMySnapshot'
 
 // 🔑 비밀번호 바꾸기는 누를 때만 받는다 — 첫 화면 실행 비용(`check-exec-cost`)을 늘리지 않게.
+const Sheet = lazy(() => import('@/pages/user-profile/seller-section/Sheet'))
 const AgencyPasswordPanel = lazy(() => import('./AgencyPasswordPanel').then((m) => ({ default: m.AgencyPasswordPanel })))
 
 /**
@@ -73,7 +73,7 @@ export default function AgencyMyPage() {
 
         {/* ✂️ 2026-12-21 미리보기 — 여기 mt-8 과 안쪽 매장 판의 mt-8 이 겹쳐 머리 밑이 한 화면의 1/6 비어 있었다. 안쪽 것 하나만 둔다. */}
         <div>
-          <AgencySection headless toss hideLogout onStoresReady={onStoresReady} onSessionEnd={onSessionEnd} />
+          <AgencySection headless hideLogout onStoresReady={onStoresReady} onSessionEnd={onSessionEnd} />
         </div>
 
         <SectionTitle>설정</SectionTitle>
@@ -88,11 +88,11 @@ export default function AgencyMyPage() {
         </div>
 
         {pwOpen && (
-          <Sheet title="비밀번호 바꾸기" onClose={() => setPwOpen(false)}>
-            <div className="px-5 py-5">
-              <Suspense fallback={null}><AgencyPasswordPanel onDone={() => setPwOpen(false)} /></Suspense>
-            </div>
-          </Sheet>
+          <Suspense fallback={null}>
+            <Sheet title="비밀번호 바꾸기" onClose={() => setPwOpen(false)}>
+              <div className="px-5 py-5"><AgencyPasswordPanel onDone={() => setPwOpen(false)} /></div>
+            </Sheet>
+          </Suspense>
         )}
       </div>
     </div>

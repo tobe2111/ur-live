@@ -4,8 +4,8 @@
  *   시안: `docs/design/agency-first-screen-2026-11-04.md`.
  *
  * 지키는 것:
- *   ① 매장 0곳 관리자(토스 판)에는 오늘 매출 `—`·할 일 판 대신 '시작하기' 3단계가 서고, 빈 '맡은 매장' 판은 숨는다
- *   ② 시작하기: 0/3 · 맡김 요청이 있으면 1단계가 '요청 보기' · 직원 2명이면 3단계 완료(1/3)
+ *   ① 매장 0곳 관리자에게는 빈 줄 대신 첫 매장 맡기 하나가 서고, 빈 '맡은 매장' 자리는 숨는다
+ *   ② 할 일은 하나 — 링크 보내기, 맡김 요청이 있으면 요청 보기
  *   ③ `POST /me/password` — 지금 비밀번호 확인 · 틀리면 잠금 카운트 · 바꾸면 다른 로그인 끊고 새 토큰 · 카카오 계정 409
  *   ④ 에이전시 전용 마이: 비밀번호 바꾸기 · 문의하기 · 로그아웃이 설정 맨 아래
  *   ⑤ 에이전시로만 로그인한 사람이 유어샵 탭(손님 화면)을 보면 '마이에서 관리' 줄
@@ -30,14 +30,13 @@ const noop = () => {}
 
 describe('① 매장 0곳 첫 화면 배선', () => {
   const s = code('src/pages/agency-console/AgencyStoresPanel.tsx')
-  it('토스 판 · 응답 옴 · 오류 없음 · 운영 매장 0 · 관리자일 때만', () => {
-    expect(s).toMatch(/const firstRun = toss && !error && rows !== null && active\.length === 0 && canManage/)
+  it('응답 옴 · 오류 없음 · 운영 매장 0 · 관리자일 때만', () => {
+    expect(s).toMatch(/const firstRun = !error && rows !== null && active\.length === 0 && canManage/)
   })
-  it('firstRun 이면 시작하기, 아니면 오늘 매출 + 할 일 판', () => {
-    expect(s).toMatch(/\{firstRun \? \(\s*<Suspense[^>]*>(?:<\/div>)?[^<]*<AgencyGettingStarted|\{firstRun \? \(\s*<Suspense[\s\S]{0,160}<AgencyGettingStarted/)
-    // 첫 화면 실행 비용 예산 — 매장 0곳일 때만 받는다(lazy)
+  it('그때만 받고(lazy), 할 일 줄과 겹쳐 그리지 않는다', () => {
+    expect(s).toMatch(/\{firstRun && \(\s*<Suspense[\s\S]{0,160}<AgencyGettingStarted/)
     expect(s).toMatch(/const AgencyGettingStarted = lazy\(/)
-    expect(s).toMatch(/<AgencyTodayCard rows=/)
+    expect(s).toContain('{!firstRun && todoRows}')
   })
   it('빈 맡은 매장 판·PC 목록은 숨는다', () => {
     expect(s).toMatch(/coveredByMine \|\| firstRun \? 'hidden'/)
@@ -45,33 +44,20 @@ describe('① 매장 0곳 첫 화면 배선', () => {
     // 🔁 2026-12-22 — 목록 맨 아래 '매장 대신 등록' 줄은 뺐다. 매장을 늘리는 길은 '매장 영입' 시트 한 곳이다.
     expect(s).not.toMatch(/label="매장 대신 등록"/)
   })
-  it('AgencySection 이 직원 수와 직원 시트를 넘긴다', () => {
-    const sec = code('src/pages/agency-console/AgencySection.tsx')
-    expect(sec).toMatch(/staffCount=\{staff \? staff\.length : null\}/)
-    expect(sec).toMatch(/onInviteStaff=\{\(\) => setSheet\('staff'\)\}/)
-  })
 })
 
-describe('② 시작하기 3단계', () => {
-  it('처음엔 0/3 · 링크 보내기 · 대신 등록 · 직원 초대', () => {
-    const r = render(<AgencyGettingStarted staffCount={1} pendingCount={0} onRegister={noop} onInviteStaff={noop} onRequests={noop} />)
-    expect(r.getByText('0 / 3')).toBeTruthy()
-    expect(r.getByText('사장님께 영입 링크 보내기')).toBeTruthy()
-    expect(r.getByText('링크 보내기')).toBeTruthy()
-    expect(r.getByText('유어딜에 없는 매장은 대신 등록')).toBeTruthy()
-    expect(r.getByText('함께 일할 직원 초대')).toBeTruthy()
+describe('② 할 일 하나 (2026-12-24 — 대신 등록 · 직원 초대는 같은 화면에 이미 있어 뺐다)', () => {
+  it('요청이 없으면 링크 보내기 하나', () => {
+    const r = render(<AgencyGettingStarted pendingCount={0} onRequests={noop} />)
+    expect(r.getAllByRole('button').map((b) => b.textContent)).toEqual(['사장님께 링크 보내기'])
+    expect(r.container.textContent).not.toMatch(/직원|대신 등록|\/ 3/)
   })
-  it('맡김 요청이 있으면 1단계가 요청 보기로 바뀌고 누르면 요청 시트', () => {
+  it('맡김 요청이 있으면 그것부터 — 누르면 요청 창', () => {
     let opened = 0
-    const r = render(<AgencyGettingStarted staffCount={1} pendingCount={2} onRegister={noop} onInviteStaff={noop} onRequests={() => { opened++ }} />)
-    expect(r.getByText('맡김 요청 2건 수락하기')).toBeTruthy()
-    fireEvent.click(r.getByText('요청 보기'))
+    const r = render(<AgencyGettingStarted pendingCount={2} onRequests={() => { opened++ }} />)
+    expect(r.container.textContent).toContain('요청 2건')
+    fireEvent.click(r.getByRole('button', { name: '요청 보기' }))
     expect(opened).toBe(1)
-  })
-  it('직원이 2명 이상이면 3단계 완료 → 1/3', () => {
-    const r = render(<AgencyGettingStarted staffCount={3} pendingCount={0} onRegister={noop} onInviteStaff={noop} onRequests={noop} />)
-    expect(r.getByText('1 / 3')).toBeTruthy()
-    expect(r.getByText('지금 3명이 함께 써요')).toBeTruthy()
   })
 })
 
@@ -175,7 +161,7 @@ describe('④ 에이전시 전용 마이 설정', () => {
     expect(AGENCY_SUPPORT.channel).toBe(COMPANY.supportChannel)
   })
   it('로그아웃은 설정 맨 아래 한 줄이고, 구역 안 로그아웃은 끈다', () => {
-    expect(s).toMatch(/<AgencySection headless toss hideLogout/)
+    expect(s).toMatch(/<AgencySection headless hideLogout/)
     const settings = s.slice(s.indexOf('<SectionTitle>설정</SectionTitle>'))
     const rows = [...settings.matchAll(/<ListRow[\s\S]*?label="([^"]+)"/g)].map((m) => m[1])
     expect(rows[rows.length - 1]).toBe('에이전시 로그아웃')

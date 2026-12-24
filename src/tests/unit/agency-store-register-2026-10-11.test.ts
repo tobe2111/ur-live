@@ -194,8 +194,8 @@ describe('② 개인 카카오 계정의 "중개" 등록 문은 닫혔다', () =
   })
 
   it('에이전시 콘솔에 [매장 대신 등록]이 있다(닫은 문의 대체 경로)', () => {
-    const panel = readFileSync('src/pages/agency-console/AgencyStoresPanel.tsx', 'utf-8')
-    expect(panel).toMatch(/<AgencyRegisterStoreCard startOpen onRegistered=\{load\} \/>/)
+    const panel = readFileSync('src/pages/agency-console/AgencyInviteSheet.tsx', 'utf-8') // 2026-12-24 매장을 늘리는 문은 '매장 영입' 하나다
+    expect(panel).toMatch(/<AgencyRegisterStoreCard startOpen onRegistered=\{/)
     const card = readFileSync('src/pages/agency-console/AgencyRegisterStoreCard.tsx', 'utf-8')
     expect(card).toMatch(/'\/stores\/register'/)
   })

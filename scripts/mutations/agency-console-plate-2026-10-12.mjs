@@ -41,10 +41,10 @@ export default [
   },
   {
     // 🤝 2026-10-24 재조준 — 판엔 사용처리 티켓이 없다(자기 이용권만). 같은 판임은 큰 숫자 모양으로 잰다.
-    name: '[에이전시판] 판의 오늘 숫자 모양이 마이와 갈린다',
+    name: '[에이전시판] 매장 구역이 다시 카드로 선다 (사장님 마이와 모양이 갈린다)',
     file: PLATE,
-    find: 'className="mt-2 text-[28px] font-bold tabular-nums leading-none whitespace-nowrap text-gray-900 dark:text-white"',
-    replace: 'className="mt-2 text-[24px] font-bold tabular-nums leading-none whitespace-nowrap text-gray-900 dark:text-white"',
+    find: '      <div className="ur-my-flat mt-2">',
+    replace: '      <div className="ur-my-flat mt-2 rounded-2xl shadow-lift">',
     test: TEST,
     why: '두 판은 같은 판이어야 한다 — 한쪽만 고치면 사장님과 에이전시가 다른 화면을 본다.',
   },
@@ -60,8 +60,8 @@ export default [
   {
     name: '[에이전시판] 콘솔이 다시 셀러 대시보드로 보낸다',
     file: PANEL,
-    find: "            <AgencyStorePlate\n              key={`${picked.sellerId}:${openPath ?? ''}:${openNonce}`}",
-    replace: "            <button type=\"button\" onClick={() => navigate('/seller')}>운영하기</button>\n            <AgencyStorePlate\n              key={`${picked.sellerId}:${openPath ?? ''}:${openNonce}`}",
+    find: "              <AgencyStorePlate\n                key={`${picked.sellerId}:${openPath ?? ''}:${openNonce}`}",
+    replace: "            <button type=\"button\" onClick={() => navigate('/seller')}>운영하기</button>\n              <AgencyStorePlate\n                key={`${picked.sellerId}:${openPath ?? ''}:${openNonce}`}",
     test: TEST,
     why: '이 단계의 목적이 대시보드 껍데기를 안 쓰는 것이다 — 되살아나면 4단계(껍데기 삭제)를 못 한다.',
   },

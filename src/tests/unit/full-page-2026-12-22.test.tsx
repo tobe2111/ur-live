@@ -136,8 +136,8 @@ describe('무엇이 보통 화면이고 무엇이 팝업인가', () => {
       `${AG}AgencyPayoutSheet.tsx`, `${AG}AgencySalesSheet.tsx`, `${AG}AgencyDealsSheet.tsx`, `${AG}AgencyInviteSheet.tsx`]) {
       expect(read(f), f).toMatch(/<FullPage\b/); expect(read(f), f).not.toMatch(/<Sheet\b/)
     }
-    for (const t of ['직원', '에이전시 정보']) expect(read(`${AG}AgencySection.tsx`)).toContain(`<FullPage title="${t}"`)
-    expect(read(`${AG}AgencyStoresPanel.tsx`)).toContain('<FullPage title="매장 대신 등록"')
+    for (const t of ['직원', '에이전시 정보']) expect(read(`${AG}AgencyScreens.tsx`)).toContain(`<FullPage title="${t}"`)
+    expect(read(`${AG}AgencyInviteSheet.tsx`)).toContain("<FullPage title={byHand ? '매장 대신 등록' : '매장 영입'}")
   })
   it('한 번에 끝나는 일은 그대로 팝업', () => {
     for (const f of ['BankSheet', 'PinSheet']) expect(read(`${MY}seller-section/${f}.tsx`), f).toMatch(/<Sheet\b/)

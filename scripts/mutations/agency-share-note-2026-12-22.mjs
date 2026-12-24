@@ -11,8 +11,8 @@ export default [
   {
     name: '[에이전시 수수료 안내] 에이전시 문구가 스위치를 거꾸로 읽는다',
     file: 'src/shared/agency-share-note.ts',
-    find: '  return payoutOn\n',
-    replace: '  return !payoutOn\n',
+    find: 'return payoutOn === false ?',
+    replace: 'return payoutOn === true ?',
     test: T,
     why: '에이전시 정산 화면과 판매 내역이 서로 다른 말을 한다.',
   },

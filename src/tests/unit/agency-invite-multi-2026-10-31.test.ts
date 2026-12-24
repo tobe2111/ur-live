@@ -39,7 +39,7 @@ describe('① 직원은 읽고, 관리자만 만들고 끊는다', () => {
     expect(BTN, '직원에게 버튼이 숨는다').toMatch(/if \(!on\) return null/)
     expect(BTN, '직원 판정이 버튼을 숨긴다').not.toMatch(/if \(!on \|\| !isAdmin\)/)
     expect(readCode('src/pages/agency-console/AgencyInviteSheet.tsx')).toContain('<AgencyInviteLinkCard canManage={canManage} />')
-    expect(PANEL).toMatch(/sheet === 'register' && canManage/)
+    expect(readCode('src/pages/agency-console/AgencyInviteSheet.tsx')).toMatch(/\{canManage && \(\s*<button type="button" onClick=\{\(\) => setByHand\(true\)\}/)
   })
   it('카드의 새로 만들기·끊기는 canManage 안에만 있다', () => {
     const i = CARD.indexOf('{canManage && (')

@@ -5,7 +5,7 @@
  * 🩸 왜 생겼나: 굵기·크기·아이콘·카드 가드 넷이 파일 **이름**에 seller/agency 가 있으면 대시보드로 보고 뺐다.
  *   그래서 마이의 '내 가게' 판(`SellerSection`)과 에이전시 구역(`agency-console/*`) 41개 파일이 체계 밖이었고
  *   (굵기 위반 104곳), 에이전시 줄만 아이콘이 없었다.
- * 지키는 것: ① 네 가드가 마이·에이전시 콘솔을 이름과 무관하게 넣는다 ② 에이전시 줄(`FlatRow`)이 마이 줄과 같은 문법이다.
+ * 지키는 것: ① 네 가드가 마이·에이전시 콘솔을 이름과 무관하게 넣는다 ② 에이전시 줄이 마이 줄과 같은 부품(`ListRow`)이다.
  * ⚠️ 못 보는 것: 그려 본 모양(간격·정렬) · `src/components/seller/*` 처럼 대시보드와 같이 쓰는 부품(여전히 이름으로 빠진다).
  */
 import { describe, it, expect } from 'vitest'
@@ -29,20 +29,15 @@ describe('① 네 가드가 마이 부품을 넣는다', () => {
 })
 
 describe('② 에이전시 줄 = 마이 줄 문법', () => {
-  const P = readFileSync('src/pages/agency-console/AgencyStoresPanel.tsx', 'utf8')
-  it('아이콘이 필수이고 제목은 ROW_LABEL_CLS', () => {
-    expect(P).toMatch(/export function FlatRow\(\{ icon, label,/)
-    expect(P).toMatch(/  icon: ReactNode\n  label: string/)
-    expect(P).toContain('<span className={ROW_LABEL_CLS}>{label}</span>')
-  })
-  it('모든 FlatRow 호출이 아이콘을 넘긴다', () => {
-    const files = ['src/pages/agency-console/AgencyStoresPanel.tsx', 'src/pages/agency-console/AgencySection.tsx']
+  const files = ['AgencyStoresPanel', 'AgencySection', 'AgencyStorePlate', 'AgencyDealsRow'].map((n) => `src/pages/agency-console/${n}.tsx`)
+  it('줄을 따로 만들지 않고 마이의 ListRow 를 쓰며, 모두 아이콘을 넘긴다', () => {
     let n = 0
     for (const f of files) {
       const s = readFileSync(f, 'utf8')
-      for (const m of s.matchAll(/<FlatRow\b([\s\S]*?)\/>/g)) { n++; expect(m[1], `${f}: 아이콘 없는 줄`).toMatch(/icon=\{</) }
+      expect(s, `${f}: 자기 줄 부품을 또 만들었다`).not.toMatch(/function FlatRow|<FlatRow/)
+      for (const m of s.matchAll(/<ListRow\b([\s\S]*?)\blabel=/g)) { n++; expect(m[1], `${f}: 아이콘 없는 줄`).toMatch(/icon=\{</) }
     }
-    expect(n, '줄을 못 셌다 — 헛도는 검사').toBeGreaterThanOrEqual(6)
+    expect(n, '줄을 못 셌다 — 헛도는 검사').toBeGreaterThanOrEqual(7)
   })
 })
 

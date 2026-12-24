@@ -180,7 +180,7 @@ export function ListRow({ icon, label, hint, accent, count, busy, onClick, to, t
    * 여덟 자 안팎으로 — "확인 대기 2건" · "최근 3개월" · "판매 중 5개". 문장을 넣지 말 것
    * (길면 잘리고, 잘린 설명은 없느니만 못하다). 숫자는 `count` 가 따로 있다.
    */
-  hint?: string
+  hint?: React.ReactNode
   /** 지금 손이 필요한 값(확인 대기 N건)일 때만 — 오른쪽 값이 브랜드 블루가 된다. */
   accent?: boolean
   /**

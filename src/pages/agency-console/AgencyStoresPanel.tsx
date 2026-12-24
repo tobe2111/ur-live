@@ -1,28 +1,31 @@
 import { leaveAfterClose } from '@/pages/user-profile/seller-section/sheet-history'
 import { lazy, Suspense, useEffect, useRef, useState, type ReactNode } from 'react'
-import { ChevronDown, ChevronRight } from 'lucide-react'
+import { ChevronDown } from 'lucide-react'
 import { confirmDialog } from '@/components/ui/confirm-dialog'
 import { toast } from '@/hooks/useToast'
 import { formatNumber } from '@/utils/format'
-import Sheet from '@/pages/user-profile/seller-section/Sheet'
-import FullPage from '@/pages/user-profile/seller-section/FullPage'
 import { currentSeatId } from '@/lib/seller-seat'
 import { readToolParam } from '@/lib/seller-deep-link'
 import { notifTarget } from '@/lib/notif-target'
 import { agencyRequest, enterAgencyStore, isMyAgencySeat } from './agency-api'
-import AgencyNotificationsSheet, { type AgencyNotification } from './AgencyNotificationsSheet'
+import type { AgencyNotification } from './AgencyNotificationsSheet'
 import { useAgencyStores, type StoreRow } from './agency-stores-model'
 import AgencyStorePlate from './AgencyStorePlate'
 import { ROLE_MAP_PX, roleMapUnseen } from './AgencyRoleMap'
-import { AgencyRegisterStoreCard } from './AgencyRegisterStoreCard'
-import { ROW_LABEL_CLS } from '@/pages/user-profile/list-grammar'
+import { ListRow, SECTION_TITLE_CLS } from '@/pages/user-profile/list-grammar'
 import { readReservedHeight, writeReservedHeight } from '@/pages/user-profile/seller-reserve'
 import { MailIcon, StoreIcon } from '@/components/icons/urdeal-icons'
-import { AgencyRowStyle, AgencyTodayCard, TossCard, TossTile, TOSS_CARD_CLS, useAgencyRowStyle } from './agency-toss'
+
+const injectMotionCss = (id: string, css: string) => { if (typeof document !== 'undefined' && !document.getElementById(id)) document.head.appendChild(Object.assign(document.createElement('style'), { id, textContent: css })) }
+// 🎬 매장을 바꾸면 목록에서 아래에 있던 매장은 오른쪽에서, 위에 있던 매장은 왼쪽에서 들어온다 — 다른 매장으로 '옮겨 갔다' 는 것이 보인다.
+injectMotionCss('ur-m-agstore', `@keyframes ur-ag-next { from { transform: translateX(28px); opacity: 0; } to { transform: none; opacity: 1; } }@keyframes ur-ag-prev { from { transform: translateX(-28px); opacity: 0; } to { transform: none; opacity: 1; } }.ur-ag-next { animation: ur-ag-next .34s cubic-bezier(.2,.8,.2,1) both; }.ur-ag-prev { animation: ur-ag-prev .34s cubic-bezier(.2,.8,.2,1) both; }@media (prefers-reduced-motion: reduce) { .ur-ag-next, .ur-ag-prev { animation: none; } }`)
 
 /** 🚀 매장 0곳 첫 화면(2026-11-04 안 A) — 그 상태일 때만 받는다(첫 화면 실행 비용 예산). */
 // 📊 누를 때만 받는다 — 창 부품(판매 숫자·탭·줄)이 첫 화면에서 같이 실행됐다(실행 비용 실측 405 → 453KB, 2026-12-24).
 const AgencySalesSheet = lazy(() => import('./AgencySalesSheet'))
+const AgencyNotificationsSheet = lazy(() => import('./AgencyNotificationsSheet'))
+const StorePickerSheet = lazy(() => import('./AgencyStoreSheets').then((m) => ({ default: m.StorePickerSheet })))
+const StoreRequestsSheet = lazy(() => import('./AgencyStoreSheets').then((m) => ({ default: m.StoreRequestsSheet })))
 const AgencyGettingStarted = lazy(() => import('./AgencyGettingStarted').then((m) => ({ default: m.AgencyGettingStarted })))
 
 /**
@@ -41,19 +44,27 @@ const STORE_STATUS_HINT: Record<string, string> = {
   suspended: '이용 정지',
 }
 
-/** 목록 한 줄의 오른쪽 짧은 값 — 할 일(확인 대기)이 먼저, 그다음 상태, 그다음 오늘 매출. */
-export function storeRowHint(r: StoreRow): { text: string; urgent: boolean } {
-  if (r.today && r.today.pending > 0) return { text: `확인 대기 ${formatNumber(r.today.pending)}`, urgent: true }
-  if (r.storeStatus && STORE_STATUS_HINT[r.storeStatus]) return { text: STORE_STATUS_HINT[r.storeStatus], urgent: false }
-  if (r.today) return { text: `오늘 ${formatNumber(r.today.todayRevenue)}원`, urgent: false }
-  return { text: '', urgent: false }
+/**
+ * 목록 한 줄의 오른쪽 짧은 값 — 상태가 먼저, 그다음 오늘 매출.
+ * ✂️ 2026-12-24 '확인 대기 N' 은 뺐다 — 배송 주문 수라 사장님만 처리할 수 있는데 파란 글씨로 떠서 할 일처럼 보였다.
+ */
+export function storeRowHint(r: StoreRow): string {
+  if (r.storeStatus && STORE_STATUS_HINT[r.storeStatus]) return STORE_STATUS_HINT[r.storeStatus]
+  return r.today ? `오늘 ${formatNumber(r.today.todayRevenue)}원` : ''
+}
+
+/** 맡은 매장이 둘 이상일 때만 말하는 오늘 합계. 하나도 못 셌으면 빈 글자 — 0 으로 지어내지 않는다. */
+export function todayTotal(active: StoreRow[]): string {
+  const known = active.filter((r) => r.today)
+  if (active.length < 2 || known.length === 0) return ''
+  return `오늘 모두 ${formatNumber(known.reduce((n, r) => n + (r.today?.todayRevenue ?? 0), 0))}원`
 }
 
 /** 잰 값이 없을 때(처음 온 기기)의 매장 판 높이. */
-const PLATE_FIRST_PX = 464
-type AgencySheet = 'picker' | 'requests' | 'register' | 'notifs' | 'sales' | null
+const PLATE_FIRST_PX = 204
+type AgencySheet = 'picker' | 'requests' | 'notifs' | 'sales' | null
 
-export function AgencyStoresPanel({ onExpired, staffId, agencyRows, trailingRows, stacked = false, toolParam, ownSellerIds, toss = false, staffCount = null, onInviteStaff, mineSlot, onStoresReady }: {
+export function AgencyStoresPanel({ onExpired, staffId, agencyRows, trailingRows, stacked = false, toolParam, ownSellerIds, mineSlot, onStoresReady }: {
   onStoresReady?: () => void
   /**
    * 🏪 2026-12-07 에이전시 직원 피드백 *"제 프로필 눌렀을 때 바로 휴일도로 안 넘어가서 좀 불편"* — 폰 '에이전시' 탭은
@@ -61,12 +72,7 @@ export function AgencyStoresPanel({ onExpired, staffId, agencyRows, trailingRows
    *   먼저**, 내 가게 판이 그다음, 에이전시 할 일·관리가 마지막이다. (한 칸 `stacked` 에서만 — 같은 order 값이면 DOM 순서.)
    */
   mineSlot?: ReactNode
-  /** 🚀 2026-11-04 안 A — 매장 0곳 첫 화면의 ③ 직원 단계(직원 수 · 직원 시트 열기). */
-  staffCount?: number | null
-  onInviteStaff?: () => void
   onExpired: () => void
-  /** 🧾 2026-11-03 토스 참고 안 — 판(카드)으로 묶고 두 줄 행 · 오늘 매출 합계 카드(`agency-toss.tsx`). */
-  toss?: boolean
   /**
    * 🧩 2026-11-02 대표 *"에이전시 계정 안에 저 업체들이 종속되는 형태잖아? 근데 왜 따로 노는 형태인거지?"* —
    *   마이(손님)에서는 이 사람이 운영자로 맡은 매장이 이미 위 '내 가게' 판에 있다. 에이전시가 맡은 매장이
@@ -92,12 +98,18 @@ export function AgencyStoresPanel({ onExpired, staffId, agencyRows, trailingRows
   /** 응답 전(rows null)에도 숨긴다 — 내 가게가 있으면 대개 같은 매장이라, 그렸다 지우면 아래가 통째로 튄다. */
   const coveredByMine = !!ownSellerIds && ownSellerIds.length > 0 && !error
     && (rows === null || active.every((r) => ownSellerIds.includes(r.sellerId)))
-  /**
-   * 🚀 2026-11-04 대표 확정 안 A — 운영 중 매장이 0곳인 관리자에게는 오늘 매출 `—`·'없음' 줄 대신 **시작 3단계**를 세운다.
-   *   토스 판(에이전시 전용 마이)에서만 — 손님 마이 안 구역(`stacked`)은 그대로다. 첫 매장이 연결되면 원래 판으로.
-   */
-  const firstRun = toss && !error && rows !== null && active.length === 0 && canManage
+  /** 🚀 운영 중 매장이 0곳인 관리자에게는 빈 줄 대신 **첫 매장 맡기** 하나를 세운다(2026-11-04 안 A). 첫 매장이 연결되면 원래 화면으로. */
+  const firstRun = !error && rows !== null && active.length === 0 && canManage
   const [sheet, setSheet] = useState<AgencySheet>(null)
+  /** 🎬 사람이 매장을 바꾼 방향. 처음 그릴 때는 비어 있다(움직이지 않는다). */
+  const [slide, setSlide] = useState('')
+  function choose(id: number) {
+    const from = active.findIndex((r) => r.sellerId === picked?.sellerId)
+    const to = active.findIndex((r) => r.sellerId === id)
+    if (from !== to) setSlide(to > from ? 'ur-ag-next' : 'ur-ag-prev')
+    setOpenPath(null)
+    pick(id)
+  }
   // 📐 2026-12-23 매장이 오기 전엔 지난번에 잰 높이만큼 자리를 잡는다 — 작은 '불러오는 중…' 이 큰 판으로 바뀌며 아래가 통째로 밀렸다(밀림 0.54).
   const plateRef = useRef<HTMLElement | null>(null)
   const [reserved] = useState(() => readReservedHeight('agency') || PLATE_FIRST_PX + (roleMapUnseen() ? ROLE_MAP_PX : 0))
@@ -204,42 +216,49 @@ export function AgencyStoresPanel({ onExpired, staffId, agencyRows, trailingRows
     setBusyId(null)
     if (!r.ok) { toast.error(r.data.error || '처리하지 못했어요.'); load(); return }
     toast.success(r.data.message || '처리했어요.')
+    if (path === 'release') setSheet(null)
     load()
   }
 
-  /**
-   * 할 일 — 판매 알림 · 맡김 요청. 평면이든 토스 판이든 **한 벌**이다(두 벌이면 한쪽만 고쳐진다).
-   * ✂️ 2026-12-22 — 없는 일은 줄을 세우지 않는다. '할 일' 밑에 '없음 · 없음' 두 줄이 늘 서 있어 무엇을 하라는 건지 헷갈렸다.
-   */
+  /** 할 일은 **있을 때만** 줄로 선다 — '없음 · 없음' 이 늘 서 있으면 무엇을 하라는 건지 헷갈린다(2026-12-22). */
   const hasNotifs = !!notifs && notifs.length > 0
-  const hasTodo = hasNotifs || pending.length > 0
   const todoRows = (
     <>
-      {pending.length > 0 && <FlatRow
+      {pending.length > 0 && <ListRow
         icon={<StoreIcon className="h-[18px] w-[18px]" aria-hidden="true" />}
         label="맡김 요청"
         hint={`새 요청 ${pending.length}`}
-        urgent
+        accent
         onClick={() => setSheet('requests')}
       />}
-      {hasNotifs && <FlatRow
+      {hasNotifs && <ListRow
         icon={<MailIcon className="h-[18px] w-[18px]" aria-hidden="true" />}
         label="판매 알림"
         hint={notifUnread > 0 ? `새 알림 ${notifUnread}` : undefined}
-        urgent={notifUnread > 0}
+        accent={notifUnread > 0}
         onClick={() => setSheet('notifs')}
       />}
     </>
   )
+  const total = todayTotal(active)
+  const releaseButton = (cls: string) => canManage && picked ? (
+    <button
+      type="button"
+      disabled={busyId === picked.linkId}
+      onClick={() => { void act(picked, 'release') }}
+      className={`${cls} min-h-[44px] px-4 text-[13px] text-gray-500 dark:text-gray-400 active:opacity-70 disabled:opacity-50`}
+    >
+      {picked.name} 운영 내려놓기
+    </button>
+  ) : null
 
   return (
-    <div className={stacked ? 'flex flex-col gap-8' : 'mt-2 flex flex-col gap-6 lg:flex-row lg:items-start lg:gap-5'}>
+    <div className={stacked ? 'flex flex-col gap-5' : 'mt-2 flex flex-col gap-5 lg:flex-row lg:items-start lg:gap-5'}>
       {/* ── 왼쪽(PC) / 아래(폰) ─────────────────────────────── */}
       <div className={stacked ? 'order-2' : firstRun ? 'order-2 w-full lg:max-w-[560px]' : 'order-2 lg:order-1 lg:w-[300px] lg:shrink-0'}>
-        <nav aria-label="맡은 매장" className={stacked || firstRun ? 'hidden' : 'hidden lg:block mb-8'}>
-          <h2 className="text-[16px] font-semibold text-gray-500 dark:text-gray-400">
-            맡은 매장{active.length > 0 && ` · ${active.length}곳`}
-          </h2>
+        <nav aria-label="맡은 매장" className={stacked || firstRun ? 'hidden' : 'hidden lg:block pt-2 mb-8'}>
+          <h2 className={`px-4 ${SECTION_TITLE_CLS}`}>맡은 매장</h2>
+          {total && <p className="mt-1 px-4 text-[13px] text-gray-500 dark:text-gray-400 tabular-nums">{total}</p>}
           <div className="mt-3 flex flex-col gap-1">
             {active.map((r) => {
               const hint = storeRowHint(r)
@@ -249,15 +268,13 @@ export function AgencyStoresPanel({ onExpired, staffId, agencyRows, trailingRows
                   key={r.linkId}
                   type="button"
                   aria-current={on || undefined}
-                  onClick={() => { setOpenPath(null); pick(r.sellerId) }}
+                  onClick={() => choose(r.sellerId)}
                   className={`flex min-h-[56px] flex-col items-start justify-center gap-1 rounded-xl px-4 py-2 text-left ${
-                    on ? 'bg-white dark:bg-[#1D1F29] shadow-lift' : 'hover:bg-white/60 dark:hover:bg-white/5'
+                    on ? 'bg-brand-tint' : 'hover:bg-gray-50 dark:hover:bg-white/5'
                   }`}
                 >
                   <span className={`w-full truncate text-[15px] ${on ? 'font-bold text-gray-900 dark:text-white' : 'font-medium text-gray-700 dark:text-gray-200'}`}>{r.name}</span>
-                  {hint.text && (
-                    <span className={`text-[12px] ${hint.urgent ? 'font-medium text-brand-text' : 'text-gray-400'}`}>{hint.text}</span>
-                  )}
+                  {hint && <span className="text-[12px] text-gray-500 dark:text-gray-400 tabular-nums">{hint}</span>}
                 </button>
               )
             })}
@@ -265,58 +282,34 @@ export function AgencyStoresPanel({ onExpired, staffId, agencyRows, trailingRows
           </div>
         </nav>
 
-        {/* 🏠 마이 안에서는 구역 제목('에이전시 · 이름')이 이미 있어 같은 말을 또 하지 않는다. */}
-
-        {toss ? (
-          /* 🧾 토스 참고 안 — [오늘 매출] · [할 일] · [관리] 판, 로그아웃은 맨 아래 조용한 글자. */
-          <AgencyRowStyle.Provider value="toss">
-            <div className="flex flex-col gap-3">
-              {firstRun ? (
-                <Suspense fallback={<div className={`${TOSS_CARD_CLS} h-[340px]`} aria-hidden="true" />}><AgencyGettingStarted
-                  staffCount={staffCount}
-                  pendingCount={pending.length}
-                  onRegister={() => setSheet('register')}
-                  onInviteStaff={() => onInviteStaff?.()}
-                  onRequests={() => setSheet('requests')}
-                /></Suspense>
-              ) : (<>
-                {/* ✂️ 2026-12-21 미리보기 — 매장이 하나면 위 매장 판(오늘 · 우리 이용권)과 같은 숫자를 한 번 더 말한다. 합계는 둘 이상일 때만. */}
-                {rows !== null && active.length > 1 && <AgencyTodayCard rows={active} />}
-                {hasTodo && <TossCard title="할 일" testId="agency-todo-card">
-                  {todoRows}
-                </TossCard>}
-              </>)}
-              <TossCard testId="agency-manage-card">
-                {agencyRows}
-              </TossCard>
-              {trailingRows}
-            </div>
-          </AgencyRowStyle.Provider>
-        ) : (<>
-        {!stacked && <h2 className="text-[16px] font-semibold text-gray-500 dark:text-gray-400">에이전시</h2>}
-        <div className={stacked ? '' : 'mt-1'}>
-          {todoRows}
+        {firstRun && (
+          <Suspense fallback={<div className="h-[340px]" aria-hidden="true" />}>
+            <AgencyGettingStarted pendingCount={pending.length} onRequests={() => setSheet('requests')} />
+          </Suspense>
+        )}
+        <h2 className={`mb-1 px-4 ${firstRun ? 'mt-8 ' : ''}${SECTION_TITLE_CLS}`}>에이전시</h2>
+        <div className="ur-my-flat" data-testid="agency-rows">
+          {!firstRun && todoRows}
           {agencyRows}
-          {trailingRows}
         </div>
-        </>)}
+        {trailingRows}
       </div>
 
       {/* 🏪 내 가게 판 — 고른 매장 판(같은 order-1, DOM 이 앞) 바로 아래. 아래 섹션 뒤에 둔다. */}
       {/* ── 오른쪽(PC) / 위(폰) — 고른 매장의 판 ──────────────────── */}
-      <section ref={plateRef} style={rows === null && !error ? { minHeight: reserved } : undefined} aria-label={picked ? `${picked.name} 판매` : '맡은 매장'} className={`${coveredByMine || firstRun ? 'hidden' : stacked ? 'order-1 min-w-0' : 'order-1 lg:order-2 min-w-0 flex-1'}${toss ? ` ${TOSS_CARD_CLS} py-4` : ''}`}>
+      <section ref={plateRef} style={rows === null && !error ? { minHeight: reserved } : undefined} aria-label={picked ? `${picked.name} 판매` : '맡은 매장'} className={`${coveredByMine || firstRun ? 'hidden' : stacked ? 'order-1 min-w-0' : 'order-1 lg:order-2 min-w-0 flex-1'}`}>
         {/* 🔗 2026-11-02 대표 확정 버튼 ① — 매장 영입 입구는 **마이 머리** 하나다(`AgencyInviteButton`).
             종전엔 이 자리에 큰 카드 + 빈 칸 안 버튼으로 두 번 있었다. ('홈페이지에 넣기' 줄은 2026-11-03 대표 지시로 걷었다.) */}
-        <div className="flex min-h-[34px] items-center gap-2">
+        <div className="flex min-h-[34px] items-center gap-2 px-4">
           {/* 🖥️ PC 는 매장 이름이 제목이다(왼쪽 목록이 고르기를 맡는다). 폰은 '맡은 매장' + 고르기 칩. */}
-          {!stacked && <h2 className="hidden lg:block min-w-0 truncate text-[16px] font-semibold text-gray-500 dark:text-gray-400">{picked?.name ?? '맡은 매장'}</h2>}
-          <h2 className={stacked ? 'text-[13px] font-medium text-gray-500 dark:text-gray-400' : 'lg:hidden text-[16px] font-semibold text-gray-500 dark:text-gray-400'}>맡은 매장</h2>
+          {!stacked && <h2 className={`hidden lg:block min-w-0 truncate ${SECTION_TITLE_CLS}`}>{picked?.name ?? '맡은 매장'}</h2>}
+          <h2 className={`${stacked ? '' : 'lg:hidden '}${SECTION_TITLE_CLS}`}>맡은 매장</h2>
           <div className="flex-1" />
           {active.length > 0 && picked && (
             <button
               type="button"
               onClick={() => setSheet('picker')}
-              className={`${stacked ? '' : 'lg:hidden '}inline-flex max-w-[60%] items-center gap-1 py-2 text-[12px] font-medium text-gray-500 dark:text-gray-400 active:opacity-70`}
+              className={`${stacked ? '' : 'lg:hidden '}inline-flex max-w-[64%] items-center gap-1 py-2 text-[13px] font-medium text-gray-500 dark:text-gray-400 active:opacity-70`}
             >
               <span className="truncate">{picked.name}</span>
               {active.length >= 2 && <span className="shrink-0">· {active.length}곳</span>}
@@ -327,176 +320,61 @@ export function AgencyStoresPanel({ onExpired, staffId, agencyRows, trailingRows
 
         <div className="mt-3">
           {error ? (
-            <div className="rounded-2xl bg-white dark:bg-[#1D1F29] p-6 shadow-lift">
+            <div className="px-4 py-2">
               <p className="text-[15px] text-gray-700 dark:text-gray-200">{error}</p>
               <button type="button" onClick={load} className="mt-5 h-10 rounded-xl bg-brand px-4 text-[15px] font-medium text-white">다시 시도</button>
             </div>
           ) : rows === null ? (
-            // 글자 대신 판 모양 — 머리 한 줄 + 숫자 자리 + 줄 셋.
+            // 글자 대신 올 모양 — 파란 버튼 자리 + 줄 둘.
             <div className="px-4" role="status" aria-label="불러오는 중" data-testid="agency-plate-loading">
-              <div className="h-10 w-32 animate-pulse rounded-lg bg-wash" />
-              <div className="mt-5 h-[88px] animate-pulse rounded-xl bg-wash" />
-              {[0, 1, 2].map((i) => <div key={i} className="mt-5 h-6 w-3/5 animate-pulse rounded-lg bg-wash" />)}
+              <div className="h-[52px] animate-pulse rounded-2xl bg-wash" />
+              {[0, 1].map((i) => <div key={i} className="mt-5 h-6 w-3/5 animate-pulse rounded-lg bg-wash" />)}
             </div>
           ) : picked ? (
             // 🔑 매장이 바뀌면 판을 새로 세운다 — 열려 있던 시트·좌석 대기 상태가 다음 매장으로 새지 않게.
-            <AgencyStorePlate
-              key={`${picked.sellerId}:${openPath ?? ''}:${openNonce}`}
-              store={picked}
-              staffId={staffId}
-              initialPath={openPath && picked.sellerId === currentSeatId() ? openPath : undefined}
-              onOpenSales={() => { setSalesFor({ sellerId: picked.sellerId, name: picked.name }); setSheet('sales') }}
-            />
+            <div key={picked.sellerId} className={slide}>
+              <AgencyStorePlate
+                key={`${picked.sellerId}:${openPath ?? ''}:${openNonce}`}
+                store={picked}
+                staffId={staffId}
+                initialPath={openPath && picked.sellerId === currentSeatId() ? openPath : undefined}
+                onOpenSales={() => { setSalesFor({ sellerId: picked.sellerId, name: picked.name }); setSheet('sales') }}
+                onChanged={load}
+              />
+            </div>
           ) : (
-            <div className="rounded-2xl bg-white dark:bg-[#1D1F29] p-6 shadow-lift">
+            <div className="px-4 py-2">
               <p className="text-[15px] font-medium text-gray-900 dark:text-white">아직 운영 중인 매장이 없어요</p>
-              <p className="mt-2 text-[13px] leading-relaxed text-gray-500 dark:text-gray-400">
-                {canManage
-                  ? <>맨 위 <b className="font-medium text-gray-700 dark:text-gray-200">매장 영입</b> 버튼으로 링크를 사장님께 카톡으로 보내세요. 아직 유어딜에 없는 사장님은 그 링크에서 매장을 등록하면 바로 연결돼요. 사장님이 셀러 화면의 <b className="font-medium text-gray-700 dark:text-gray-200">운영자 관리 → 에이전시에 맡기기</b>에 관리자 이메일을 넣어도 여기에 떠요.</>
-                  : '관리자가 매장을 맡거나 배정하면 여기에 떠요.'}
-              </p>
-              {pending.length > 0 && (
-                <button type="button" onClick={() => setSheet('requests')} className="mt-5 h-10 rounded-xl bg-brand px-4 text-[15px] font-medium text-white">
-                  맡김 요청 {pending.length}건 보기
-                </button>
-              )}
+              {/* 관리자는 여기 오지 않는다(위 '첫 매장 맡기') — 직원이 보는 말이다. */}
+              <p className="mt-1 text-[13px] text-gray-500 dark:text-gray-400">관리자가 매장을 배정하면 여기에 떠요.</p>
             </div>
           )}
         </div>
 
-        {canManage && picked && (
-          <button
-            type="button"
-            disabled={busyId === picked.linkId}
-            onClick={() => act(picked, 'release')}
-            className="mt-3 px-1 text-[13px] font-medium text-gray-400 dark:text-gray-500 hover:text-gray-600 dark:hover:text-gray-300 disabled:opacity-50"
-          >
-            이 매장 운영 내려놓기
-          </button>
-        )}
+        {/* 🖥️ PC 는 매장 고르기 창이 없어(왼쪽 목록) 여기 남는다. 폰은 그 창 맨 아래 — 가끔 쓰는 되돌리기 어려운 일이라 첫 화면에 늘 세우지 않는다. */}
+        {!stacked && <div className="hidden lg:block mt-3">{releaseButton('')}</div>}
       </section>
       {mineSlot && <div className="order-1 min-w-0" data-testid="agency-mine-slot">{mineSlot}</div>}
 
-      {sheet === 'picker' && (
-        <Sheet title="맡은 매장" onClose={() => setSheet(null)}>
-          <ul className="divide-y divide-rule">
-            {active.map((r) => {
-              const hint = storeRowHint(r)
-              const on = picked?.sellerId === r.sellerId
-              return (
-                <li key={r.linkId}>
-                  <button
-                    type="button"
-                    onClick={() => { setOpenPath(null); pick(r.sellerId); setSheet(null) }}
-                    className="flex min-h-[56px] w-full items-center gap-3 px-4 text-left active:bg-gray-50 dark:active:bg-white/5"
-                  >
-                    <span className={`min-w-0 flex-1 truncate text-[15px] ${on ? 'font-bold text-gray-900 dark:text-white' : 'font-medium text-gray-700 dark:text-gray-200'}`}>{r.name}</span>
-                    {hint.text && <span className={`shrink-0 text-[13px] ${hint.urgent ? 'font-medium text-brand-text' : 'text-gray-400'}`}>{hint.text}</span>}
-                    {on && <span className="shrink-0 text-[13px] font-medium text-brand-text">보는 중</span>}
-                  </button>
-                </li>
-              )
-            })}
-          </ul>
-        </Sheet>
-      )}
-
-      {sheet === 'sales' && salesFor && (
-        <Suspense fallback={null}><AgencySalesSheet sellerId={salesFor.sellerId} storeName={salesFor.name} onClose={() => setSheet(null)} /></Suspense>
-      )}
-
-      {sheet === 'notifs' && (
-        <AgencyNotificationsSheet
-          items={notifs}
-          unread={notifUnread}
-          onPick={(n) => { void openNotif(n) }}
-          onReadAll={() => { void readNotifs('all') }}
-          onClose={() => setSheet(null)}
-        />
-      )}
-
-      {sheet === 'requests' && (
-        <Sheet title="맡김 요청" onClose={() => setSheet(null)}>
-          {pending.length === 0 ? (
-            <p className="px-4 py-8 text-center text-[13px] text-gray-500 dark:text-gray-400">기다리는 요청이 없어요.</p>
-          ) : (
-            <ul className="divide-y divide-rule">
-              {pending.map((r) => (
-                <li key={r.linkId} className="flex min-h-[64px] flex-wrap items-center gap-3 px-4 py-3">
-                  <div className="min-w-0 flex-1">
-                    <p className="truncate text-[15px] font-medium text-gray-900 dark:text-white">{r.name}</p>
-                    <p className="text-[13px] text-brand-text">수락하면 운영을 시작해요</p>
-                  </div>
-                  {canManage ? (
-                    <div className="flex gap-2">
-                      <button type="button" disabled={busyId === r.linkId} onClick={() => act(r, 'decline')}
-                        className="h-9 rounded-full px-3 text-[13px] font-medium text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-white/10 disabled:opacity-50">거절</button>
-                      <button type="button" disabled={busyId === r.linkId} onClick={() => act(r, 'accept')}
-                        className="h-9 rounded-full bg-brand px-4 text-[13px] font-medium text-white disabled:opacity-50">수락</button>
-                    </div>
-                  ) : (
-                    <span className="text-[12px] text-gray-500 dark:text-gray-400">관리자가 수락하면 열려요</span>
-                  )}
-                </li>
-              ))}
-            </ul>
-          )}
-        </Sheet>
-      )}
-
-      {sheet === 'register' && canManage && (
-        <FullPage title="매장 대신 등록" onClose={() => setSheet(null)}>
-          <div className="px-5 py-5 [&>*:first-child]:mt-0 [&>*:first-child]:rounded-none [&>*:first-child]:p-0 [&>*:first-child]:shadow-none">
-            <AgencyRegisterStoreCard startOpen onRegistered={load} />
-          </div>
-        </FullPage>
-      )}
+      <Suspense fallback={null}>
+        {sheet === 'picker' && (
+          <StorePickerSheet rows={active} pickedId={picked?.sellerId} total={total} hintOf={storeRowHint} onPick={choose}
+            footer={releaseButton('block w-full border-t border-rule text-left')} onClose={() => setSheet(null)} />
+        )}
+        {sheet === 'requests' && (
+          <StoreRequestsSheet rows={pending} canManage={canManage} busyId={busyId} onAct={(r, kind) => { void act(r, kind) }} onClose={() => setSheet(null)} />
+        )}
+        {sheet === 'sales' && salesFor && <AgencySalesSheet sellerId={salesFor.sellerId} storeName={salesFor.name} onClose={() => setSheet(null)} />}
+        {sheet === 'notifs' && (
+          <AgencyNotificationsSheet
+            items={notifs}
+            unread={notifUnread}
+            onPick={(n) => { void openNotif(n) }}
+            onReadAll={() => { void readNotifs('all') }}
+            onClose={() => setSheet(null)}
+          />
+        )}
+      </Suspense>
     </div>
-  )
-}
-
-/**
- * 에이전시 구역의 한 줄 — 판 밖의 평면 줄(안 A 시안). 오른쪽 값이 할 일이면 블루.
- * 🧱 2026-11-03 대표 *"어떤 건 아이콘을 쓰고 통일감이 없어"* — 위 매장 판의 줄(`ListRow`)과 **같은 문법**이다:
- *   아이콘 18px(회색) · 제목 `ROW_LABEL_CLS` · 오른쪽 값 13px 회색 · 화살표. 가로 여백만 바깥 래퍼가 갖는다.
- */
-/**
- * 🧾 2026-11-03 대표 *"에이전시 운영 밑에는 왜 줄로 구분선이 쳐져있지?"* — `last:border-b-0` 를 붙여 마이(폰)의 평면 규칙
- *   (`index.css` `.ur-my-flat .border-b.border-rule.last\:border-b-0`)에 걸리게 했다. 마이 안에서는 선이 사라져 위 '맡은 매장'
- *   줄과 같은 모양이 되고, 에이전시 콘솔(`/agency`)·PC 는 그 규칙 밖이라 선이 그대로다.
- */
-export function FlatRow({ icon, label, hint, urgent = false, onClick, last = false }: {
-  icon: ReactNode
-  label: string
-  hint?: string
-  urgent?: boolean
-  onClick: () => void
-  last?: boolean
-}) {
-  const style = useAgencyRowStyle()
-  if (style === 'toss') {
-    // 🧾 토스 참고 안 — 타일 + 두 줄(제목 16·600 / 아래 13 회색), 판 안에서는 구분선 없이 여백으로 가른다.
-    return (
-      <button type="button" onClick={onClick} className="flex min-h-[64px] w-full items-center gap-3 py-2 text-left active:opacity-70">
-        <TossTile>{icon}</TossTile>
-        <span className="min-w-0 flex-1">
-          <span className="block truncate text-[16px] font-semibold text-gray-900 dark:text-white">{label}</span>
-          {hint && <span className={`block mt-1 truncate text-[13px] ${urgent ? 'font-medium text-brand-text' : 'text-gray-500 dark:text-gray-400'}`}>{hint}</span>}
-        </span>
-        <ChevronRight className="h-5 w-5 shrink-0 text-gray-400 dark:text-gray-500" aria-hidden="true" />
-      </button>
-    )
-  }
-  return (
-    <button
-      type="button"
-      onClick={onClick}
-      className={`flex min-h-[48px] w-full items-center gap-3 text-left active:opacity-70 ${last ? '' : 'border-b border-rule last:border-b-0'}`}
-    >
-      <span className="shrink-0 text-gray-500 dark:text-gray-400">{icon}</span>
-      <span className={ROW_LABEL_CLS}>{label}</span>
-      {hint && <span className={`min-w-0 truncate text-[13px] ${urgent ? 'font-medium text-brand-text' : 'text-gray-500 dark:text-gray-400'}`}>{hint}</span>}
-      <ChevronRight className="h-4 w-4 shrink-0 text-gray-400 dark:text-gray-500" aria-hidden="true" />
-    </button>
   )
 }

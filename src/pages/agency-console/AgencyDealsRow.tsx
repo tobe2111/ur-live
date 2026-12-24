@@ -4,7 +4,8 @@
  *   스위치가 꺼져 있으면(`enabled:false`) 줄을 그리지 않는다. 조회 실패면 값 자리만 비운다(0 으로 위장하지 않는다).
  */
 import { Suspense, lazy, useCallback, useEffect, useState } from 'react'
-import { ChevronRight } from 'lucide-react'
+import { ListRow } from '@/pages/user-profile/list-grammar'
+import { ProposeIcon } from '@/components/icons/urdeal-icons'
 import { agencyRequest } from './agency-api'
 import { summarizeDeals, type AgencyDealsSummary } from './AgencyDealsSection'
 
@@ -19,7 +20,8 @@ export function dealsRowValue(s: AgencyDealsSummary | null): string {
 }
 
 export default function AgencyDealsRow({ sellerId, storeName }: { sellerId: number; storeName: string }) {
-  const [enabled, setEnabled] = useState(false)
+  // 📐 답이 오기 전에도 줄은 서 있다 — 늦게 끼어들면 아래 줄이 밀린다(매장을 바꿀 때마다 그랬다). 꺼져 있다고 답하면 그때 걷는다.
+  const [enabled, setEnabled] = useState(true)
   const [summary, setSummary] = useState<AgencyDealsSummary | null>(null)
   const [open, setOpen] = useState(false)
 
@@ -37,16 +39,14 @@ export default function AgencyDealsRow({ sellerId, storeName }: { sellerId: numb
   if (!enabled) return null
   return (
     <>
-      <button
-        type="button"
+      <ListRow
+        icon={<ProposeIcon className="w-[18px] h-[18px]" aria-hidden="true" />}
+        label="인플루언서 소개비"
+        hint={dealsRowValue(summary)}
+        accent={!!summary && summary.pending > 0}
         onClick={() => setOpen(true)}
-        data-testid="agency-deals-row"
-        className="mt-2 w-full flex items-center gap-3 px-4 lg:px-5 min-h-[48px] rounded-[10px] text-left active:bg-gray-50 dark:active:bg-white/5"
-      >
-        <span className="flex-1 min-w-0 text-[15px] font-medium text-gray-900 dark:text-white truncate">인플루언서 소개비</span>
-        <span className="shrink-0 text-[13px] text-gray-500 dark:text-gray-400 tabular-nums">{dealsRowValue(summary)}</span>
-        <ChevronRight className="w-4 h-4 shrink-0 text-gray-400 dark:text-gray-500" aria-hidden="true" />
-      </button>
+        testId="agency-deals-row"
+      />
       {open && (
         <Suspense fallback={null}>
           <AgencyDealsSheet sellerId={sellerId} storeName={storeName} onClose={() => setOpen(false)} onChanged={onChanged} />

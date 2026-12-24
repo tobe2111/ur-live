@@ -2,22 +2,19 @@ import { lazy, Suspense, useCallback, useEffect, useState, type ReactNode } from
 import { confirmDialog } from '@/components/ui/confirm-dialog'
 import { toast } from '@/hooks/useToast'
 import { markAgencyLoggedOut, announceAgencyPresence } from '@/lib/agency-presence'
-import { SectionTitle } from '@/pages/user-profile/list-grammar'
-import Sheet from '@/pages/user-profile/seller-section/Sheet'
-import FullPage from '@/pages/user-profile/seller-section/FullPage'
-import { AgencyStaffPanel, type StaffRow } from './AgencyStaffPanel'
-import { AgencyInfoPanel } from './AgencyInfoPanel'
-import { AgencyMoveToEmailSheet } from './AgencyMoveToEmailSheet'
+import { ListRow, SectionTitle } from '@/pages/user-profile/list-grammar'
+import type { StaffRow } from './AgencyStaffPanel'
 import { agencyStaffLoginLabel } from '@/shared/agency-kakao'
-import { AgencyStoresPanel, FlatRow } from './AgencyStoresPanel'
-import { PeopleIcon, InfoIcon, LogOutIcon, WonCoinIcon } from '@/components/icons/urdeal-icons'
+import { AgencyStoresPanel } from './AgencyStoresPanel'
+import { PeopleIcon, InfoIcon, WonCoinIcon } from '@/components/icons/urdeal-icons'
 import { payoutRowHint, type AgencyPayoutsResponse } from './agency-payout-model'
 import {
   AGENCY_TOOL_PARAM, agencyRequest, clearAgencySession, readAgencyProfile, refreshStoredAgencyProfile,
   type AgencyInfo, type AgencyStaffInfo,
 } from './agency-api'
 
-// ⚡ '수익' 은 누를 때 받는다 — 첫 화면에 싣지 않는다(2026-12-23 실행 비용 검사).
+// ⚡ 줄을 눌러 여는 화면은 누를 때 받는다 — 첫 화면에 싣지 않는다(2026-12-23 실행 비용 검사).
+const AgencyScreens = lazy(() => import('./AgencyScreens'))
 const AgencyPayoutSheet = lazy(() => import('./AgencyPayoutSheet'))
 const AgencyMoneyExplainer = lazy(() => import('./AgencyMoneyExplainer').then((m) => ({ default: m.AgencyMoneyExplainer })))
 
@@ -43,7 +40,7 @@ export async function confirmAgencyLogout(): Promise<boolean> {
   return true
 }
 
-export default function AgencySection({ stacked = false, headless = false, ownSellerIds, onSessionEnd, toss = false, hideLogout = false, mineSlot, onStoresReady }: {
+export default function AgencySection({ stacked = false, headless = false, ownSellerIds, onSessionEnd, hideLogout = false, mineSlot, onStoresReady }: {
   /** 📸 매장 판까지 다 그려졌다 — 마이가 마지막 화면을 적어도 되는 때(2026-12-23). */
   onStoresReady?: () => void
   /** 🏪 2026-12-07 폰 '에이전시' 탭 — 이 사람의 '내 가게' 판. 고른 맡은 매장 판 **아래**에 선다(`AgencyStoresPanel`). 로딩·오류 중에도 사라지지 않는다. */
@@ -51,8 +48,6 @@ export default function AgencySection({ stacked = false, headless = false, ownSe
   /** 페이지가 로그아웃을 맨 아래에 따로 둘 때(에이전시 전용 마이 — 2026-11-04 대표 안 A). */
   hideLogout?: boolean
   stacked?: boolean
-  /** 🧾 2026-11-03 대표 *"에이전시 화면은 토스 참고 안으로"* — 판(카드) · 두 줄 행 · 오늘 매출 합계(`agency-toss.tsx`). */
-  toss?: boolean
   /** 마이에서 이미 '내 가게' 판에 있는 매장(합친 구역 — `AgencyStoresPanel` 머리말). */
   ownSellerIds?: number[]
   /** 페이지가 머리(에이전시 이름·직원)를 따로 그릴 때 — 같은 말을 두 번 하지 않게 구역 제목을 뺀다. */
@@ -100,11 +95,11 @@ export default function AgencySection({ stacked = false, headless = false, ownSe
   return (
     <section aria-label="에이전시" data-testid="my-agency-section">
       {!headless && <SectionTitle>{me ? `에이전시 · ${me.agency.name}` : '에이전시'}</SectionTitle>}
-      <div className={toss ? 'px-3 pt-3' : 'px-4'}>
-        {me && !headless && <p className="mb-3 text-[13px] text-gray-500 dark:text-gray-400">{me.staff.name || agencyStaffLoginLabel(me.staff.email)} · {role}</p>}
+      <div className="pt-3">
+        {me && !headless && <p className="mb-3 px-4 text-[13px] text-gray-500 dark:text-gray-400">{me.staff.name || agencyStaffLoginLabel(me.staff.email)} · {role}</p>}
 
         {loadError && (
-          <div className="mb-3 rounded-2xl bg-white dark:bg-[#1D1F29] p-5 shadow-lift">
+          <div className="mb-3 px-4">
             <p className="text-[15px] text-gray-700 dark:text-gray-200">{loadError}</p>
             <button type="button" onClick={() => { void load() }} className="mt-3 h-10 rounded-xl bg-brand px-4 text-[15px] font-medium text-white">다시 시도</button>
           </div>
@@ -121,63 +116,34 @@ export default function AgencySection({ stacked = false, headless = false, ownSe
             ownSellerIds={ownSellerIds}
             toolParam={AGENCY_TOOL_PARAM}
             onStoresReady={onStoresReady}
-            toss={toss}
             agencyRows={(
               <>
                 {/* 💸 2026-12-21 '수익' 한 줄 — 정산(유어딜 지급이 켜졌을 때만)과 '돈은 이렇게 나뉘어요'(2026-12-13 대표, 늘 연다)를 한 시트로. */}
-                <FlatRow icon={<WonCoinIcon className="h-[18px] w-[18px]" aria-hidden="true" />} label="수익"
-                  hint={payouts?.enabled ? payoutRowHint(payouts) : undefined} urgent={!!payouts?.enabled && (payouts.balance?.available ?? 0) > 0}
+                <ListRow icon={<WonCoinIcon className="h-[18px] w-[18px]" aria-hidden="true" />} label="수익"
+                  hint={payouts?.enabled ? payoutRowHint(payouts) : undefined} accent={!!payouts?.enabled && (payouts.balance?.available ?? 0) > 0}
                   onClick={() => setSheet(payouts?.enabled ? 'payout' : 'money')} />
-                <FlatRow icon={<PeopleIcon className="h-[18px] w-[18px]" aria-hidden="true" />} label="직원" hint={staff ? `${staff.length}명` : undefined} onClick={() => setSheet('staff')} />
-                {canManage && <FlatRow icon={<InfoIcon className="h-[18px] w-[18px]" aria-hidden="true" />} label="에이전시 정보" onClick={() => setSheet('info')} />}
+                <ListRow icon={<PeopleIcon className="h-[18px] w-[18px]" aria-hidden="true" />} label="직원" hint={staff ? `${staff.length}명` : undefined} onClick={() => setSheet('staff')} />
+                {canManage && <ListRow icon={<InfoIcon className="h-[18px] w-[18px]" aria-hidden="true" />} label="에이전시 정보" onClick={() => setSheet('info')} />}
                 {/* ✂️ 2026-12-22 '이메일 계정으로 옮기기' 줄은 뺐다 — 직원을 부를 때 필요한 일이라 '직원' 시트 안 버튼 하나로(같은 문이 둘이었다). */}
               </>
             )}
-            staffCount={staff ? staff.length : null}
-            onInviteStaff={() => setSheet('staff')}
-            trailingRows={hideLogout ? undefined : toss ? (
-              // 🧾 토스 참고 안 — 로그아웃은 일하는 줄과 같은 무게가 아니다. 맨 아래 조용한 글자.
+            trailingRows={hideLogout ? undefined : (
+              // 로그아웃은 일하는 줄과 같은 무게가 아니다. 맨 아래 조용한 글자.
               <button type="button" onClick={() => { void logout() }} className="mx-auto mt-2 mb-5 block min-h-[44px] px-5 text-[13px] text-gray-500 dark:text-gray-400 active:opacity-70">에이전시 로그아웃</button>
-            ) : <FlatRow icon={<LogOutIcon className="h-[18px] w-[18px]" aria-hidden="true" />} label="에이전시 로그아웃" onClick={() => { void logout() }} last />}
+            )}
           />
         )}
       </div>
 
-      {sheet === 'staff' && me && (
-        <FullPage title="직원" onClose={() => setSheet(null)}>
-          <div className="px-5 py-5">
-            <AgencyStaffPanel staff={staff} canManage={canManage} onChanged={load} bare solo={solo}
-              onMove={canMove ? () => setSheet('move') : undefined} />
-          </div>
-        </FullPage>
-      )}
       <Suspense fallback={null}>
-      {sheet === 'payout' && payouts?.enabled && (
-        <AgencyPayoutSheet title="수익" canManage={canManage} initial={payouts} onChanged={setPayouts} onClose={() => setSheet(null)}
-          footer={<div className="mt-8 border-t border-rule pt-8" data-testid="agency-money-in-payout"><AgencyMoneyExplainer /></div>} />
-      )}
-      {sheet === 'money' && (
-        <FullPage title="수익" onClose={() => setSheet(null)}>
-          <div className="px-5 py-5">
-            <AgencyMoneyExplainer />
-          </div>
-        </FullPage>
-      )}
+        {sheet === 'payout' && payouts?.enabled ? (
+          <AgencyPayoutSheet title="수익" canManage={canManage} initial={payouts} onChanged={setPayouts} onClose={() => setSheet(null)}
+            footer={<div className="mt-8 border-t border-rule pt-8" data-testid="agency-money-in-payout"><AgencyMoneyExplainer /></div>} />
+        ) : sheet && sheet !== 'payout' && me ? (
+          <AgencyScreens screen={sheet} agency={me.agency} staff={staff} canManage={canManage} solo={solo} onChanged={load}
+            onMove={canMove ? () => setSheet('move') : undefined} onClose={() => setSheet(null)} />
+        ) : null}
       </Suspense>
-      {sheet === 'move' && canMove && (
-        <Sheet title="이메일 계정으로 옮기기" onClose={() => setSheet(null)}>
-          <div className="px-5 py-5">
-            <AgencyMoveToEmailSheet />
-          </div>
-        </Sheet>
-      )}
-      {sheet === 'info' && canManage && me && (
-        <FullPage title="에이전시 정보" onClose={() => setSheet(null)}>
-          <div className="px-5 py-5">
-            <AgencyInfoPanel agency={me.agency} onSaved={load} bare />
-          </div>
-        </FullPage>
-      )}
     </section>
   )
 }

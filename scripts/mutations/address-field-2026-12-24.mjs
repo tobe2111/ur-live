@@ -49,6 +49,6 @@ export default [
     find: 'PLATE_FIRST_PX + (roleMapUnseen() ? ROLE_MAP_PX : 0)',
     replace: 'PLATE_FIRST_PX',
     test: 'src/tests/unit/agency-first-visit-room-2026-12-24.test.ts',
-    why: '처음 온 에이전시 화면이 매장이 뜨는 순간 242px 아래로 밀린다.',
+    why: '처음 온 에이전시 화면이 매장이 뜨는 순간 325px 아래로 밀린다.',
   },
 ]

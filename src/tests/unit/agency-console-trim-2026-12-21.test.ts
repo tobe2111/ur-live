@@ -11,6 +11,7 @@
  */
 import { describe, it, expect } from 'vitest'
 import { readFileSync } from 'node:fs'
+import { stripComments } from '../helpers/source-text'
 
 const read = (p: string) => readFileSync(p, 'utf8')
 const MY = read('src/pages/agency-console/AgencyMyPage.tsx')
@@ -21,21 +22,20 @@ const STAFF = read('src/pages/agency-console/AgencyStaffPanel.tsx')
 describe('① 머리 밑 빈칸', () => {
   it('마이 쪽에서 위 여백을 또 주지 않는다(매장 판이 이미 갖는다)', () => {
     expect(MY).not.toMatch(/<div className="mt-8">\s*<AgencySection/)
-    expect(PANEL).toContain("'mt-2 flex flex-col gap-6")
+    expect(PANEL).toContain("'mt-2 flex flex-col gap-5")
   })
 })
 
 describe('② 오늘 매출 합계는 매장이 둘 이상일 때만', () => {
   it('하나면 그리지 않는다', () => {
-    expect(PANEL).toContain('{rows !== null && active.length > 1 && <AgencyTodayCard rows={active} />}')
+    expect(PANEL).toContain("if (active.length < 2 || known.length === 0) return ''")
   })
 })
 
 describe('③ 설명 문장이 없다', () => {
-  it('매장 판 아래는 역할 보기 버튼 하나 — 역할 판이 펼쳐져 있으면 그것도 없다(2026-12-23 대표 "부연설명을 넣어달라는거 아니야")', () => {
-    const plate = readFileSync('src/pages/agency-console/AgencyStorePlate.tsx', 'utf8')
-    expect(plate).toMatch(/\{!roles\.shown && <button[^\n]*>역할 보기<\/button>\}/)
-    expect(plate).not.toContain('사장님 화면에서 해요')
+  it('매장 구역에 설명도 역할 보기 버튼도 없다(2026-12-24)', () => {
+    const plate = stripComments(readFileSync('src/pages/agency-console/AgencyStorePlate.tsx', 'utf8'))
+    expect(plate).not.toMatch(/역할 보기|사장님 화면에서 해요|판매 내역<|확인 대기/)
   })
   it('판매 내역 · 직원 시트', () => {
     expect(SALES).not.toContain('우리가 맡은 기간에 팔린 우리 이용권만 보여요')

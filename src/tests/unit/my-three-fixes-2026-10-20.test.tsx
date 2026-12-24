@@ -30,10 +30,10 @@ describe('③ 등록 줄은 사용처리 티켓과 같은 폭', () => {
     expect(scan > -1 && reg > scan, '두 칸이 한 격자 안에 나란히 있지 않다').toBe(true)
     expect((grid.slice(0, reg + 300).match(/min-w-0 flex items-center gap-2 h-16 px-3 rounded-2xl/g) ?? []).length, '두 칸의 높이·모서리가 갈렸다').toBe(2)
   })
-  // 🤝 2026-10-24 — 에이전시 판엔 사용처리 티켓이 없다(자기 이용권만). 같은 폭(좌우 12px 안쪽 · 모서리 10px)은 지킨다.
+  // 🤝 2026-10-24 — 에이전시 판엔 사용처리 티켓이 없다(자기 이용권만). 버튼은 줄의 글자와 같은 16px 안쪽에 선다(2026-12-24 카드를 걷었다).
   it('src/pages/agency-console/AgencyStorePlate.tsx', () => {
     const src = readCode('src/pages/agency-console/AgencyStorePlate.tsx')
-    expect(src).toMatch(/<div className="p-3">\s*<button[^>]*?onClick=\{\(\) => openPage\('\/seller\/group-buy', '우리 이용권'\)\}\s*className="[^"]*rounded-\[10px\] bg-brand text-white/)
+    expect(src).toMatch(/<div className="px-4">[\s\S]{0,200}?<button[^>]*?onClick=\{\(\) => openPage\('\/seller\/group-buy', '우리 이용권'\)\}\s*className="w-full [^"]*rounded-2xl bg-brand text-white/)
   })
   // 🔁 2026-10-25 — 판 안의 티켓·등록 줄 사이 구분선 문제는 안 G 에서 구조적으로 사라졌다(둘 다 판 밖의 칸이다).
   it('마이의 사용처리·등록은 판 밖이다(판 안 구분선 문제가 없다)', () => {

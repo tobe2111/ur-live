@@ -92,7 +92,7 @@ describe('⑤ 화면 테마 한 줄', () => {
     expect(readFileSync('src/pages/agency-console/AgencyMyPage.tsx', 'utf8')).toContain('<ThemeToggleSection')
   })
   it('에이전시 폰 화면은 바깥 판이 없다 — 머리·설정과 왼쪽 끝이 같다', () => {
-    expect(readFileSync('src/pages/agency-console/agency-toss.tsx', 'utf8')).toMatch(/TOSS_CARD_CLS = '[^']*max-lg:bg-transparent max-lg:px-1'/)
+    for (const f of ['AgencyStoresPanel', 'AgencyStorePlate']) expect(readCode(`src/pages/agency-console/${f}.tsx`), f).not.toMatch(/bg-surface|shadow-lift/)
   })
 })
 

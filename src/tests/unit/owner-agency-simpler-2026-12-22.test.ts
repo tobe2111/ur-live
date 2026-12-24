@@ -42,9 +42,8 @@ describe('② 메뉴 이름이 하는 일을 말한다', () => {
 describe('③ 에이전시 — 매장 늘리는 길은 하나, 없는 일은 안 보인다', () => {
   const panel = code('src/pages/agency-console/AgencyStoresPanel.tsx')
   it('할 일은 있을 때만', () => {
-    expect(panel).toMatch(/\{hasTodo && <TossCard title="할 일"/)
-    expect(panel).toMatch(/\{pending\.length > 0 && <FlatRow/)
-    expect(panel).toMatch(/\{hasNotifs && <FlatRow/)
+    expect(panel).toMatch(/\{pending\.length > 0 && <ListRow/)
+    expect(panel).toMatch(/\{hasNotifs && <ListRow/)
   })
   it('시트에서 등록하면 매장 목록이 다시 읽는다', () => {
     expect(code('src/pages/agency-console/AgencyInviteSheet.tsx')).toContain('new Event(AGENCY_STORES_CHANGED)')
