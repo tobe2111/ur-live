@@ -1062,5 +1062,11 @@
     "topic_tag": "식당창업",
     "tformat": "operator",
     "cta": "merchant:signup"
+  },
+  {
+    "platform": "threads",
+    "track": "consumer",
+    "skipped": "quality_failed",
+    "date_kst": "2026-12-24"
   }
 ]

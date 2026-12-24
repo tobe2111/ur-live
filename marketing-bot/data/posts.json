@@ -1869,5 +1869,15 @@
     "slot_kst": "12:30",
     "link": "https://urdeal.kr/store/new?utm_source=threads&utm_medium=social&utm_campaign=merchant-recruit&utm_content=th-20261223",
     "text": "대행사에 맡기면 등록과 운영은 대행사가 맡고, 수수료는 5%예요. 정산 계좌와 사업자 정보는 대행사가 볼 수 없게 막아뒀고요. 권한은 언제든 회수할 수 있어요."
+  },
+  {
+    "platform": "threads",
+    "skipped": "quality_failed",
+    "problems": [
+      "최근 스레드 3개 중 2개에 쓴 말 \"0원\" 반복 — 오늘 주제의 다른 사실을 써라"
+    ],
+    "track": "consumer",
+    "posted_at": "2026-12-24T10:49:44.467Z",
+    "date_kst": "2026-12-24"
   }
 ]
