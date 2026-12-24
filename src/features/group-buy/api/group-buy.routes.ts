@@ -8,7 +8,7 @@
  * POST /api/vouchers/:code/use       - 바우처 사용 처리
  */
 
-import { checkExchangeCard } from './exchange-card'
+import { checkExchangeCard } from './exchange-card'; import { canSendKt, VOUCHER_PAUSED } from './kt-balance-gate'
 import { sendKtAfterPurchase } from './kt-send-after-purchase'
 import { resolveVoucherExpiresAt } from '../../../shared/voucher-validity'
 import { Hono } from 'hono'; import { getCookie } from 'hono/cookie'
@@ -270,6 +270,7 @@ groupBuyRoutes.post('/join/:id', rateLimit({ action: 'group_buy_join', max: 5, w
     // 🛡️ 마감 / 종료·취소 / 바우처 만료 — 조건·순서 그대로 `gb-purchase-guards` SSOT 로 이관(2026-09-01).
     const joinBlocked = groupBuyJoinBlockReason(product)
     if (joinBlocked) return c.json({ success: false, error: joinBlocked }, 400)
+    if (Number(product.deal_only) === 1 && !(await canSendKt(c.env, [{ productId, qty }]))) return c.json(VOUCHER_PAUSED, 409) // 🔋 KT 잔액이 모자라면 딜을 빼지 않는다
 
     // ✅ BUG #26 FIX: Atomic stock reservation. Previous SELECT-then-UPDATE
     // pattern allowed two concurrent joiners to both pass the stock check and

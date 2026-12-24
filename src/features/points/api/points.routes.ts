@@ -828,7 +828,7 @@ pointsRoutes.post('/pay', rateLimit({ action: 'points_pay', max: 20, windowSec: 
     };
   });
 
-  // Group by seller to compute shipping fee per seller
+  if (normalizedItems.some(i => i.deal_only)) { const kt = await import('../../group-buy/api/kt-balance-gate'); if (!(await kt.canSendKt(c.env, normalizedItems.map(i => ({ productId: i.product_id, qty: i.quantity }))))) return c.json(kt.VOUCHER_PAUSED, 409); } // 🔋 KT 잔액 부족
   const sellerGroups = new Map<string, typeof normalizedItems>();
   for (const item of normalizedItems) {
     const sid = item.seller_id;

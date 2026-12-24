@@ -1,6 +1,7 @@
 /**
  * 🛡️ 2026-05-01: TD-018 분할 — CheckoutPage 의 쿠폰 적용 섹션 추출.
  */
+import { useState } from 'react'
 import { useTranslation } from '@/lib/i18n-lite'
 import api from '@/lib/api'
 import { toast } from '@/hooks/useToast'
@@ -11,16 +12,19 @@ interface Props {
   couponCode: string
   setCouponCode: (v: string) => void
   couponDiscount: number
-  totalAmount: number
+  /** 쿠폰이 붙는 상품값과 장바구니의 매장들(`shared/coupon-pick`). */
+  target: { amount: number; sellerIds: number[] }
   onApplied: (discount: number, couponId: number) => void
 }
 
-export default function CouponSection({ couponCode, setCouponCode, couponDiscount, totalAmount, onApplied }: Props) {
+export default function CouponSection({ couponCode, setCouponCode, couponDiscount, target, onApplied }: Props) {
   const { t } = useTranslation()
+  const [busy, setBusy] = useState(false)
   async function handleApply() {
-    if (!couponCode.trim()) return
+    if (!couponCode.trim() || busy) return
+    setBusy(true)
     try {
-      const res = await api.post('/api/coupons/apply', { code: couponCode.trim(), order_amount: totalAmount })
+      const res = await api.post('/api/coupons/apply', { code: couponCode.trim(), order_amount: target.amount, seller_ids: target.sellerIds })
       if (res.data.success) {
         onApplied(res.data.data.discount, res.data.data.coupon_id)
         toast.success(t('checkout.coupon.applySuccess', { defaultValue: '{{name}}: {{amount}}원 할인', name: res.data.data.name, amount: formatNumber(res.data.data.discount) }))
@@ -29,7 +33,7 @@ export default function CouponSection({ couponCode, setCouponCode, couponDiscoun
       }
     } catch (err: unknown) {
       toast.error(getUserFriendlyError(err, t('checkout.coupon.applyError', { defaultValue: '쿠폰 적용 실패' })))
-    }
+    } finally { setBusy(false) }
   }
 
   return (
@@ -47,15 +51,16 @@ export default function CouponSection({ couponCode, setCouponCode, couponDiscoun
         />
         <button
           onClick={handleApply}
+          disabled={busy}
           className="px-4 py-2 bg-brand text-white text-[15px] font-bold rounded-lg shrink-0"
         >
           {t('checkout.coupon.apply', { defaultValue: '적용' })}
         </button>
       </div>
       {couponDiscount > 0 && (
-        <div className="flex items-center justify-between mt-2 p-2 bg-green-50 rounded-lg border border-green-200">
-          <span className="text-[15px] text-green-700 font-medium">{t('checkout.coupon.applied', { defaultValue: '✓ 쿠폰 할인 적용됨' })}</span>
-          <span className="text-[15px] font-bold text-green-700">-{formatNumber(couponDiscount)}{t('checkout.summary.wonSuffix', { defaultValue: '원' })}</span>
+        <div className="mt-3 flex items-center justify-between text-[15px]">
+          <span className="text-gray-600 dark:text-gray-300">{t('checkout.coupon.applied', { defaultValue: '쿠폰 할인' })}</span>
+          <span className="font-bold tabular-nums text-sale">-{formatNumber(couponDiscount)}{t('checkout.summary.wonSuffix', { defaultValue: '원' })}</span>
         </div>
       )}
     </section>

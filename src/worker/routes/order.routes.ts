@@ -258,7 +258,7 @@ ordersRouter.post('/', rateLimit({ action: 'create_order', max: 10, windowSec: 6
     const gbRefRaw = String(body.referrer_id || body.ref || getCookie(c, 'affiliate_ref') || '');
     const gbPricing = await loadGbOrderPricing(c.env.DB, productIds.map(Number), Boolean(gbRefRaw), Date.now(), gbRefRaw && gbRefRaw !== String(userId) ? gbRefRaw : null);
 
-    // Build order items with pre-flight stock check (READ phase)
+    if (products.some(p => Number((p as { deal_only?: number | null }).deal_only) === 1)) { const kt = await import('../../features/group-buy/api/kt-balance-gate'); if (!(await kt.canSendKt(c.env, request.items.map(i => ({ productId: i.product_id, qty: i.quantity }))))) return c.json(kt.VOUCHER_PAUSED, 409); } // 🔋 KT 잔액 부족이면 주문도 안 만든다
     const orderItems = [];
     let subtotal = 0;
 

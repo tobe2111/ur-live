@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { AlertIcon, TicketStubIcon } from '@/components/icons/urdeal-icons'
 import { useShippingQuote } from './checkout/useShippingQuote'
 import { useNavigate, useSearchParams, useLocation } from 'react-router-dom'
@@ -23,6 +23,7 @@ import { REFERRAL_GROUP_DISCOUNT_DISABLED } from '@/shared/feature-flags'
 import CheckoutHeader from './checkout/CheckoutHeader'
 import OrderItemsList from './checkout/OrderItemsList'
 import CheckoutCouponSection from './checkout/CheckoutCouponSection'
+import { couponTarget, pickCheckoutCoupon, type CheckoutCoupon } from '@/shared/coupon-pick'
 import CheckoutOrderSummary from './checkout/CheckoutOrderSummary'
 import PaymentSection from './checkout/PaymentSection'
 // TD-018 final pass: 배송지 복합 컴포넌트 (ShippingSection + modals)
@@ -95,7 +96,8 @@ function CartCheckout() {
   const [couponCode, setCouponCode] = useState('')
   const [couponDiscount, setCouponDiscount] = useState(0)
   const [couponId, setCouponId] = useState<number | null>(null)
-  const [autoCoupon, setAutoCoupon] = useState<{ type: string; value: number; max_discount: number } | null>(null)
+  const [myCoupons, setMyCoupons] = useState<CheckoutCoupon[]>([])
+  const manualCouponRef = useRef(false) // 손님이 직접 넣은 쿠폰은 자동 고르기가 덮지 않는다
   const [dealBalance, setDealBalance] = useState(0)
   const [dealToUse, setDealToUse] = useState(0)
   const [payingWithDeals, setPayingWithDeals] = useState(false)
@@ -164,35 +166,18 @@ function CartCheckout() {
       .then(r => { if (r.data.success) setDealBalance(r.data.data.balance) })
       .catch(err => { if (import.meta.env.DEV) console.warn('[Checkout] 딜 잔액 로드 실패:', err) })
     api.get('/api/coupons/my')
-      .then(r => {
-        if (r.data.success && r.data.data?.length > 0) {
-          const best = r.data.data.reduce((a: Record<string, unknown>, b: Record<string, unknown>) =>
-            ((a.value as number) || 0) > ((b.value as number) || 0) ? a : b
-          )
-          if (best) {
-            setCouponCode(best.code as string)
-            setCouponId(best.id as number)
-            setAutoCoupon({
-              type: best.type as string,
-              value: best.value as number,
-              max_discount: best.max_discount as number || 0,
-            })
-          }
-        }
-      })
+      .then(r => { if (r.data.success && Array.isArray(r.data.data)) setMyCoupons(r.data.data) })
       .catch(err => { if (import.meta.env.DEV) console.warn('[Checkout] 쿠폰 로드 실패:', err) })
   }, [])
 
-  // Recalculate auto-applied coupon discount when cart items load
+  // 🎟️ 이 주문에 **쓸 수 있는** 쿠폰만 자동으로 넣는다. 안 맞는 쿠폰이 들어가면 결제가 계속 취소됐다(`shared/coupon-pick`).
   useEffect(() => {
-    if (!autoCoupon || cartItems.length === 0) return
-    const currentSubtotal = cartItems.reduce((sum, item) => sum + (item.price_snapshot ?? item.price ?? 0) * item.quantity, 0)
-    if (currentSubtotal <= 0) return
-    const discount = autoCoupon.type === 'percent'
-      ? Math.round(currentSubtotal * autoCoupon.value / 100)
-      : autoCoupon.value
-    setCouponDiscount(Math.min(discount, autoCoupon.max_discount || discount))
-  }, [autoCoupon, cartItems])
+    if (manualCouponRef.current || cartItems.length === 0) return
+    const best = pickCheckoutCoupon(myCoupons, cartItems)
+    setCouponCode(best?.coupon.code ?? '')
+    setCouponId(best?.coupon.id ?? null)
+    setCouponDiscount(best?.discount ?? 0)
+  }, [myCoupons, cartItems])
 
   // 셀러별 장바구니 그룹화 및 배송비 계산
   const sellerGroups = cartItems.reduce((groups, item) => {
@@ -523,8 +508,8 @@ function CartCheckout() {
                   couponCode={couponCode}
                   setCouponCode={setCouponCode}
                   couponDiscount={couponDiscount}
-                  totalAmount={totalAmount}
-                  onApplied={(discount, id) => { setCouponDiscount(discount); setCouponId(id) }}
+                  target={couponTarget(cartItems)}
+                  onApplied={(discount, id) => { manualCouponRef.current = true; setCouponDiscount(discount); setCouponId(id) }}
                 />
               )}
 

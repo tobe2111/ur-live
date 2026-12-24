@@ -5919,7 +5919,7 @@
       "title": "할인 쿠폰",
       "placeholder": "쿠폰 코드 입력",
       "apply": "적용",
-      "applied": "✓ 쿠폰 할인 적용됨",
+      "applied": "쿠폰 할인",
       "applySuccess": "{{name}}: {{amount}}원 할인",
       "applyError": "쿠폰 적용 실패"
     },

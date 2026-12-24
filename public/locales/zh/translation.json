@@ -5720,7 +5720,7 @@
       "title": "折扣优惠券",
       "placeholder": "输入优惠券码",
       "apply": "应用",
-      "applied": "✓ 已应用优惠券",
+      "applied": "优惠券折扣",
       "applySuccess": "{{name}}: 减 {{amount}}원",
       "applyError": "优惠券应用失败"
     },

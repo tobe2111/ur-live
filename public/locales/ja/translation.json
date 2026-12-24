@@ -5720,7 +5720,7 @@
       "title": "割引クーポン",
       "placeholder": "クーポンコードを入力",
       "apply": "適用",
-      "applied": "✓ クーポン割引適用済み",
+      "applied": "クーポン割引",
       "applySuccess": "{{name}}: {{amount}}원 割引",
       "applyError": "クーポン適用失敗"
     },
