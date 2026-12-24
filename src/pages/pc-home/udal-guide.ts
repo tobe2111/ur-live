@@ -2,7 +2,6 @@ import { addressInRegion, SIDO_LIST } from '@/shared/constants/region-slugs'
 import { regionHeroForSido, type RegionHero } from '@/shared/home-region-hero'
 import { isHomeVisibleProduct } from '@/shared/deal-cats'
 import { priceDisplay } from '@/shared/price-display'
-import { formatNumber } from '@/utils/format'
 
 /**
  * 🦦 PC 홈 유달이의 **대본** — 순수한 부분만(시험이 그대로 부른다). 그리는 쪽은 `PcUdalGuide`.
@@ -14,7 +13,7 @@ import { formatNumber } from '@/utils/format'
 export type ActId =
   | 'intro' // 네 마디 자기소개
   | 'ask' // 처음이세요? 묻고 답하기
-  | 'bring' // 이용권 n개 가져왔어요
+  | 'bring' // 이용권 가져왔어요
   | 'pick' // 오늘은 여기 어때요
   | 'meal' // 시간에 맞춘 식사 추천
   | 'stay' // 떠나 볼까요 (숙소)
@@ -31,8 +30,6 @@ export interface GuideDeal {
   category?: string; deal_only?: number; restaurant_name?: string | null; restaurant_address?: string | null; current_price?: number | null
 }
 
-/** 이보다 적은 지역에선 숫자를 말하지 않는다 — "1개 있어요" 는 소개가 아니다. */
-export const GUIDE_COUNT_MIN = 10
 export const GUIDE_STEPS = ['이용권 고르기', '결제하기', '가게에서 QR 보여주기'] as const
 export const GUIDE_MOODS = [
   { key: 'meal_voucher', label: '든든하게 먹고 싶어요', title: '그럼 여기요, 든든해요' },
@@ -44,18 +41,9 @@ export const discountOf = (p: GuideDeal): number => priceDisplay({ ...p, price: 
 export const isStay = (p: GuideDeal) => p.category === 'stay_voucher'
 export const isMeal = (p: GuideDeal) => p.category === 'meal_voucher'
 
-export function introLines(scene: RegionHero | null, count: number): string[] {
-  return [
-    '안녕하세요, 저는 유달이예요',
-    '동네 가게 이용권을 할인가에 골라 사고',
-    '가게에서 QR만 보여주면 끝이에요',
-    count >= GUIDE_COUNT_MIN ? `${whereLabel(scene)} 쓸 이용권이 ${formatNumber(count)}개 있어요` : '우리 동네 가게부터 찾아 볼까요?',
-  ]
-}
-const whereLabel = (scene: RegionHero | null) => (scene && scene.slug !== 'national' ? `${scene.label}에서` : '지금')
-export function bringLine(scene: RegionHero | null, count: number): string {
-  return `${scene && scene.slug !== 'national' ? `${scene.label} ` : ''}이용권 ${formatNumber(count)}개 가져왔어요!`
-}
+/** 네 마디 자기소개. 이용권이 몇 개인지는 말하지 않는다(2026-12-24 대표 *"이용권 갯수 얘긴 빼줘"*). */
+export const INTRO_LINES = ['안녕하세요, 저는 유달이예요', '동네 가게 이용권을 할인가에 골라 사고', '가게에서 QR만 보여주면 끝이에요', '우리 동네 가게부터 찾아 볼까요?'] as const
+export const bringLine = (scene: RegionHero | null): string => `${scene && scene.slug !== 'national' ? `${scene.label} ` : ''}이용권 가져왔어요!`
 
 /** 🏪 입점 안내 — 등록하는 법만(수수료 숫자는 말하지 않는다). 순서는 입점 안내 화면(`PartnerPaths`)과 같다. */
 export const OWNER_STEPS = ['카카오맵에서 내 가게 찾기', '사업자등록증 올리기', '승인되면 이용권 올려 판매 시작'] as const
@@ -99,11 +87,10 @@ export const quizDeal = (picks: GuideDeal[], at = 0): GuideDeal | null => {
   return l.length ? l[at % l.length] : null
 }
 
-export function availableActs(o: { picks: GuideDeal[]; popular: GuideDeal[]; count: number; owner?: boolean }): ActId[] {
+export function availableActs(o: { picks: GuideDeal[]; popular: GuideDeal[]; owner?: boolean }): ActId[] {
   const a: ActId[] = ['intro', 'ask', 'refer']
   if (!o.owner) a.push('owner') // 이미 입점한 사장님에겐 입점을 권하지 않는다
-  if (o.count >= GUIDE_COUNT_MIN) a.push('bring')
-  if (o.picks.length) a.push('pick')
+  if (o.picks.length) a.push('bring', 'pick')
   if (o.picks.some(isMeal)) a.push('meal')
   if (o.popular.some((p) => isStay(p) && !!p.image_url)) a.push('stay')
   if (quizDeal(o.picks)) a.push('quiz')
@@ -119,8 +106,7 @@ export function nextAct(avail: ActId[], o: { last: ActId | null; first: boolean;
   const l = pool.length ? pool : avail
   return l[Math.min(l.length - 1, Math.floor(o.rnd * l.length))]
 }
-/** 등장 방식 — 이용권을 가져오는 장면은 늘 달려온다. */
-export function entranceFor(act: ActId, rnd: number): Entrance {
-  if (act === 'bring') return 'run'
-  return rnd < 0.4 ? 'run' : rnd < 0.7 ? 'peek' : 'hop'
-}
+/** 처음 나타날 때 — 이용권을 안고 달려온다. */
+export const FIRST_ENTRANCE: Entrance = 'run'
+/** 다음 이야기로 넘어갈 때 — 대개 폴짝, 가끔 숨었다 나오거나 다시 달려온다. */
+export function nextEntrance(rnd: number): Entrance { return rnd < 0.6 ? 'hop' : rnd < 0.88 ? 'peek' : 'run' }

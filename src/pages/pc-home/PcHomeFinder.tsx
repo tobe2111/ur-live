@@ -1,6 +1,5 @@
 import { lazy, Suspense, useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { useRegionStats, countForScene } from './useRegionStats'
 import Select from '@/components/ui/select'
 import { MealIcon, BeautyIcon, StayIcon, LeisureIcon, GiftIcon } from '@/components/icons/category-icons'
 import { PC_HOME_FS as F, PC_FINDER_COPY as T, PC_HOME_CATS, pcFinderTitle } from '@/shared/pc-home-first-screen'
@@ -50,8 +49,6 @@ export default function PcHomeFinder({ region, onRegionChange, onLocate, located
   // 🌆 지역 그림은 폰 홈 머리와 같은 표에서 온다. 쿠키로 남겨 다음 방문엔 서버가 처음부터 같은 그림을 그린다.
   const scene = regionHeroFor({ regionKey: region.regionKey, loc: userLoc })
   useEffect(() => { rememberHomeScene(scene) }, [scene?.slug]) // eslint-disable-line react-hooks/exhaustive-deps
-  const { data: stats = [] } = useRegionStats()
-  const count = countForScene(stats, scene)
   const guide = useIdleReady()
   return (
     <>
@@ -61,7 +58,7 @@ export default function PcHomeFinder({ region, onRegionChange, onLocate, located
         </div>
         <div className={F.topInner}>
           {/* 🦦 찾기 판 위의 유달이 — 코드는 화면이 선 뒤에 받는다(첫 화면 무게 0). 늦게 와도 자리를 밀지 않는다(absolute). */}
-          {guide && <Suspense fallback={null}><PcUdalGuide scene={scene} count={count} nearKey={nearKey} /></Suspense>}
+          {guide && <Suspense fallback={null}><PcUdalGuide scene={scene} nearKey={nearKey} /></Suspense>}
           <form className={F.finder} role="search" aria-label="이용권 찾기" onSubmit={(e) => { e.preventDefault(); onSearch({ category: cat, price: band }) }}>
             <p className={F.finderTitle}>{pcFinderTitle(scene?.label)}</p>
             <p className={F.finderSub}>{T.sub}</p>

@@ -5,8 +5,8 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import PcUdalGuide from '@/pages/pc-home/PcUdalGuide'
 import { readFileSync } from 'node:fs'
 import {
-  availableActs, bestDeal, bringLine, entranceFor, guidePicks, introLines, mealTitle, nextAct, quizDeal, quizOptions, discountOf,
-  GUIDE_COUNT_MIN, type ActId, type GuideDeal,
+  availableActs, bestDeal, bringLine, FIRST_ENTRANCE, nextEntrance, guidePicks, INTRO_LINES, mealTitle, nextAct, quizDeal, quizOptions, discountOf,
+  type ActId, type GuideDeal,
 } from '@/pages/pc-home/udal-guide'
 import { readCode } from '../helpers/source-text'
 import { regionHeroForSido } from '@/shared/home-region-hero'
@@ -19,28 +19,26 @@ const busan = regionHeroForSido('부산')
 
 describe('PC 홈 유달이 — 재료가 있는 장면만 뽑힌다', () => {
   it('이용권 목록이 비면 소개와 입점 안내만 남는다', () => {
-    expect(availableActs({ picks: [], popular: [], count: 0 })).toEqual(['intro', 'ask', 'refer', 'owner'])
+    expect(availableActs({ picks: [], popular: [] })).toEqual(['intro', 'ask', 'refer', 'owner'])
   })
   it('재료가 다 있으면 열두 장면이 모두 나올 수 있다', () => {
     const popular = [d(1), d(2), d(3), d(4), d(5), d(6, { category: 'beauty_voucher' }), d(7, { category: 'stay_voucher' })]
-    expect(new Set(availableActs({ picks: popular, popular, count: 50 })).size).toBe(12)
+    expect(new Set(availableActs({ picks: popular, popular })).size).toBe(12)
   })
-  it(`이용권이 ${GUIDE_COUNT_MIN}개보다 적은 지역에선 숫자를 말하지 않는다`, () => {
-    expect(availableActs({ picks: [d(1)], popular: [d(1)], count: GUIDE_COUNT_MIN - 1 })).not.toContain('bring')
-    expect(introLines(busan, GUIDE_COUNT_MIN - 1).join(' ')).not.toMatch(/\d+개/)
-    expect(introLines(seoul, 57).join(' ')).toContain('57개')
-    expect(bringLine(seoul, 57)).toContain('57개')
+  it('이용권이 몇 개인지는 말하지 않는다 (2026-12-24 대표)', () => {
+    expect([...INTRO_LINES, bringLine(null), bringLine(seoul)].join(' ')).not.toMatch(/\d/)
+    expect(bringLine(seoul)).toBe('서울 이용권 가져왔어요!')
   })
   it('할인이 없으면 퀴즈·최고 할인 장면이 없다', () => {
     const l = [d(1, { original_price: 8000 })]
-    const a = availableActs({ picks: l, popular: l, count: 50 })
+    const a = availableActs({ picks: l, popular: l })
     expect(a).not.toContain('quiz'); expect(a).not.toContain('best')
   })
 })
 
 describe('입점 안내', () => {
   it('이미 입점한 사장님에겐 입점을 권하지 않는다', () => {
-    expect(availableActs({ picks: [], popular: [], count: 0, owner: true })).not.toContain('owner')
+    expect(availableActs({ picks: [], popular: [], owner: true })).not.toContain('owner')
   })
   it('등록하는 법만 말하고 수수료는 말하지 않는다 (2026-12-24 대표)', () => {
     const src = readCode('src/pages/pc-home/PcUdalGuide.tsx') + readCode('src/pages/pc-home/udal-guide.ts')
@@ -62,8 +60,9 @@ describe('무작위 뽑기', () => {
   it('rnd 가 1 에 닿아도 빈 장면이 안 나온다', () => {
     expect(all).toContain(nextAct(all, { last: null, first: false, rnd: 1 }))
   })
-  it('이용권을 가져오는 장면은 늘 달려온다', () => {
-    for (const r of rnds) expect(entranceFor('bring', r)).toBe('run')
+  it('처음엔 달려오고, 그 뒤엔 세 가지로 섞여 나온다', () => {
+    expect(FIRST_ENTRANCE).toBe('run')
+    expect(new Set(rnds.map(nextEntrance))).toEqual(new Set(['hop', 'peek', 'run']))
   })
 })
 
@@ -97,14 +96,28 @@ describe('그리기', () => {
   it('장면을 여러 번 바꿔도 말풍선은 늘 하나다', async () => {
     const qc = new QueryClient({ defaultOptions: { queries: { retry: false, staleTime: Infinity } } })
     vi.stubGlobal('fetch', vi.fn(() => Promise.reject(new Error('막힘'))))
-    render(<QueryClientProvider client={qc}><MemoryRouter><PcUdalGuide scene={seoul} count={57} nearKey="" /></MemoryRouter></QueryClientProvider>)
+    render(<QueryClientProvider client={qc}><MemoryRouter><PcUdalGuide scene={seoul} nearKey="" /></MemoryRouter></QueryClientProvider>)
     await screen.findByLabelText('유달이의 안내', {}, { timeout: 5000 })
     for (let i = 0; i < 6; i++) {
-      fireEvent.click(screen.getByText('다른 얘기 해 줘요'))
+      fireEvent.click(screen.getByLabelText('다음 이야기'))
       await waitFor(() => expect(screen.getAllByLabelText('유달이의 안내')).toHaveLength(1), { timeout: 3000 })
     }
     vi.unstubAllGlobals()
   }, 20_000)
+})
+
+describe('모션', () => {
+  const src = readCode('src/pages/pc-home/PcUdalGuide.tsx')
+  it('움직임 줄이기를 켠 사람에겐 이 부품의 움직임이 하나도 남지 않는다', () => {
+    const used = new Set([...src.matchAll(/^\.(ur-guide-[a-z]+) \{[^}]*animation:/gm)].map((m) => m[1]))
+    const off = src.slice(src.indexOf('prefers-reduced-motion: reduce) {'))
+    expect(used.size).toBeGreaterThan(8)
+    for (const c of used) expect(off, c).toContain(`.${c}`)
+  })
+  it('저절로 넘어가는 것은 횟수가 정해져 있고, 말풍선에 손을 올리면 멈춘다', () => {
+    expect(src).toMatch(/autos\.current < AUTO_MAX/)
+    expect(src).toMatch(/section:hover > button \.ur-guide-ring, section:focus-within > button \.ur-guide-ring \{ animation-play-state: paused/)
+  })
 })
 
 describe('첫 화면을 무겁게 하지 않는다', () => {
