@@ -114,6 +114,10 @@ describe('모션', () => {
     expect(used.size).toBeGreaterThan(8)
     for (const c of used) expect(off, c).toContain(`.${c}`)
   })
+  it('튀는 조각은 잘린 상자 안에서만 난다 — 페이지가 옆으로 밀리지 않게', () => {
+    const burst = src.slice(src.indexOf('function Burst()'), src.indexOf('const NONE'))
+    expect(burst).toMatch(/className="absolute -right-6 [^"]*overflow-hidden"/)
+  })
   it('저절로 넘어가는 것은 횟수가 정해져 있고, 말풍선에 손을 올리면 멈춘다', () => {
     expect(src).toMatch(/autos\.current < AUTO_MAX/)
     expect(src).toMatch(/section:hover > button \.ur-guide-ring, section:focus-within > button \.ur-guide-ring \{ animation-play-state: paused/)

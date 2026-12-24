@@ -8,4 +8,5 @@ export default [
   { name: '유달이안내 — 숙소 값에서 물결이 빠진다', file: 'src/pages/pc-home/PcStayFeature.tsx', find: '/1박~</span>', replace: '/1박</span>', test: TEST, why: '홈 144,000원, 그날 상세 270,000원 — 최저가임을 밝히지 않으면 속인 값이 된다.' },
   { name: '유달이안내 — 입점한 사장님에게도 입점을 권한다', file: G, find: "if (!o.owner) a.push('owner')", replace: "a.push('owner')", test: TEST, why: '이미 파는 사장님이 매번 가입 권유를 받으면 우리가 못 알아보는 것처럼 보인다.' },
   { name: '유달이안내 — 손을 올려도 저절로 넘어간다', file: 'src/pages/pc-home/PcUdalGuide.tsx', find: 'animation-play-state: paused;', replace: '', test: TEST, why: '읽는 도중에 말이 바뀌면 누르려던 이용권을 놓친다.' },
+  { name: '유달이안내 — 튀는 조각이 화면을 옆으로 민다', file: 'src/pages/pc-home/PcUdalGuide.tsx', find: 'w-[640px] overflow-hidden', replace: 'w-[640px]', test: TEST, why: '라이브에서 실제로 117px 옆으로 밀렸다.' },
 ]
