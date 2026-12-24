@@ -1879,5 +1879,15 @@
     "track": "consumer",
     "posted_at": "2026-12-24T10:49:44.467Z",
     "date_kst": "2026-12-24"
+  },
+  {
+    "platform": "threads",
+    "skipped": "quality_failed",
+    "problems": [
+      "최근 스레드 3개 중 2개에 쓴 말 \"0원\" 반복 — 오늘 주제의 다른 사실을 써라"
+    ],
+    "track": "consumer",
+    "posted_at": "2026-12-24T12:34:10.520Z",
+    "date_kst": "2026-12-24"
   }
 ]

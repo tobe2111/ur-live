@@ -1068,5 +1068,11 @@
     "track": "consumer",
     "skipped": "quality_failed",
     "date_kst": "2026-12-24"
+  },
+  {
+    "platform": "threads",
+    "track": "consumer",
+    "skipped": "quality_failed",
+    "date_kst": "2026-12-24"
   }
 ]
