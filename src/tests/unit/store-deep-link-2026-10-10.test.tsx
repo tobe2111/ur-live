@@ -6,6 +6,8 @@
  *  ③ 배선 — 판매·첫 판매·사용 문자와 운영자 알림이 이 링크를 쓴다 · 로그인 필요 라우트 · 크롤 차단
  * ⚠️ 못 보는 것: 실제 카카오 로그인 왕복 · 좌석 발급의 권한 판정(그건 seller-stores 시험이 본다).
  */
+import { stripComments } from '../helpers/source-text'
+import { OWNER_SHEET_COPY } from '@/components/deal/OwnerManageSheet'
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { readFileSync } from 'node:fs'
 import { render, screen, waitFor } from '@testing-library/react'
@@ -77,6 +79,12 @@ describe('③ 배선', () => {
   it('판매·첫 판매 알림이 매장 번호를 넘긴다(버튼 링크)', () => {
     const s = read('src/features/group-buy/api/seller-sale-notify.ts')
     expect(s.match(/sellerId: sale\.sellerId,/g)?.length).toBe(2)
+  })
+  // 🩸 2026-12-25 라이브: "사용 내역" 을 누른 사장님이 기프티콘 발송 이력(늘 0건)을 봤다. 이름이 비슷한 두 화면이다.
+  it('판매·사용 내역은 이용권 주문 화면을 연다 — 기프티콘 발송 이력이 아니다', () => {
+    expect(parseStoreGo('?s=26&to=orders').path).toBe('/seller/orders')
+    expect(OWNER_SHEET_COPY.pass.salesPath(1)).toBe('/seller/orders')
+    for (const f of ['src/features/group-buy/api/helpers.ts', 'src/shared/store-deep-link.ts']) expect(stripComments(read(f)), f).not.toContain('/seller/voucher-orders')
   })
   it('셀프 사용 문자가 링크를 쓴다', () => {
     expect(read('src/features/group-buy/api/group-buy-voucher.routes.ts')).toMatch(/ordersUrl: storeGoUrl\(merchantId, 'orders'\)/)
