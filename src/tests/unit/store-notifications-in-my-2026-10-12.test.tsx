@@ -5,7 +5,7 @@
  * 지키는 것:
  *   ① 사람 기준 범위 — 앉을 수 있는 매장(정지 제외)의 알림만 읽고, 읽음 처리도 그 안에서만(남의 매장 id 를 보내도 0건)
  *   ② 소비자 쿠키로 판정하는 경로라 죽은 좌석 토큰 가드에서 빠진다
- *   ③ 알림을 누르면 — 지금 가게의 셀러 화면은 시트로, 다른 가게 알림은 가게를 바꾸라고, 외부 주소는 버린다
+ *   ③ 알림을 누르면 — 지금 가게의 셀러 화면은 시트로, 다른 가게 알림은 그 가게 좌석에 앉은 뒤(2026-12-25), 외부 주소는 버린다
  *   ④ 마이 '내 가게' 머리에 배선
  *
  * 이 시험이 **못 보는 것**: 라이브 알림 데이터(배포 뒤 사장님 계정으로 종 숫자가 대시보드 종과 같은지).
@@ -27,6 +27,9 @@ type DatabaseSync = InstanceType<typeof DatabaseSync>
 const apiGet = vi.fn()
 const apiPost = vi.fn()
 vi.mock('@/lib/api', () => ({ default: { get: (...a: unknown[]) => apiGet(...a), post: (...a: unknown[]) => apiPost(...a) } }))
+const seat = vi.fn(); const leave = vi.fn()
+vi.mock('@/utils/enter-store', () => ({ enterStoreSeat: (...a: unknown[]) => seat(...a) }))
+vi.mock('@/pages/user-profile/seller-section/sheet-history', async (o) => ({ ...(await o<Record<string, unknown>>()), leaveAfterClose: (...a: unknown[]) => leave(...a) }))
 const toastError = vi.fn()
 vi.mock('@/hooks/useToast', () => ({ toast: { error: (...a: unknown[]) => toastError(...a), success: vi.fn() } }))
 
@@ -126,13 +129,35 @@ describe('③ 누르면', () => {
     expect(open).toHaveBeenCalledWith('/seller/orders')
     expect(apiPost).toHaveBeenCalledWith('/api/seller/my-stores/notifications/read', { ids: [1] })
   })
-  it('🔴 다른 가게 알림은 지금 좌석으로 열지 않는다(그 화면이 지금 가게 데이터를 보여 준다)', async () => {
+  it('🔴 다른 가게 알림은 지금 좌석으로 열지 않는다 — 그 가게 좌석에 앉은 뒤에 연다', async () => {
     const open = vi.fn()
+    seat.mockResolvedValue(true)
     render(<StoreNotifButton currentSellerId={401} onOpenPage={open} />)
     fireEvent.click(await screen.findByRole('button', { name: '판매 알림 2건' }))
     fireEvent.click(await screen.findByText('결제 확정 B'))
+    await waitFor(() => expect(leave).toHaveBeenCalledWith('/seller/orders'))
+    expect(seat).toHaveBeenCalledWith(402)
     expect(open).not.toHaveBeenCalled()
-    expect(toastError).toHaveBeenCalled()
+  })
+  it('🔴 그 가게 좌석을 못 받으면 열지 않고 말한다', async () => {
+    const open = vi.fn(); leave.mockReset(); toastError.mockReset()
+    seat.mockResolvedValue(false)
+    render(<StoreNotifButton currentSellerId={401} onOpenPage={open} />)
+    fireEvent.click(await screen.findByRole('button', { name: '판매 알림 2건' }))
+    fireEvent.click(await screen.findByText('결제 확정 B'))
+    await waitFor(() => expect(toastError).toHaveBeenCalled())
+    expect(leave).not.toHaveBeenCalled(); expect(open).not.toHaveBeenCalled()
+  })
+  it("🔴 못 불러왔으면 '새 알림 없음' 이라고 하지 않고, 다시 부를 수 있다", async () => {
+    apiGet.mockReset(); apiGet.mockRejectedValue(new Error('down'))
+    render(<StoreNotifButton currentSellerId={401} onOpenPage={vi.fn()} />)
+    await waitFor(() => expect(apiGet).toHaveBeenCalledTimes(1))
+    fireEvent.click(screen.getByRole('button', { name: '판매 알림' }))
+    const again = await screen.findByRole('button', { name: '다시 불러오기' })
+    expect(screen.queryByText('새 알림 없음')).toBeNull()
+    apiGet.mockResolvedValue({ data: { data: { items: [], unread: 0 } } })
+    fireEvent.click(again)
+    expect(await screen.findByText('새 알림 없음')).toBeTruthy()
   })
 })
 

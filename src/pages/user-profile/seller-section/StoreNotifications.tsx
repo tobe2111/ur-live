@@ -7,13 +7,15 @@
  * 발급하지 않는 규칙을 지킨다).
  *
  * 누르면 그 화면을 시트로 연다. ⚠️ **지금 보고 있는 가게의 알림만** 바로 연다 — 다른 가게 알림을 지금 좌석으로 열면
- * 그 화면은 **지금 가게의 데이터**를 보여 준다(좌석 토큰이 매장을 정한다). 다른 가게 알림은 가게를 바꾸라고 말한다.
+ * 그 화면은 **지금 가게의 데이터**를 보여 준다(좌석 토큰이 매장을 정한다). 다른 가게 알림은 **그 가게 좌석에 앉은 뒤** 연다
+ * (2026-12-25 — 종전엔 "위에서 가게를 바꾼 뒤 열어 주세요" 라고만 했다). 좌석을 못 받으면 열지 않는다.
  */
 import { leaveAfterClose } from './sheet-history'
 import { Suspense, lazy, useCallback, useEffect, useState } from 'react'
 import api from '@/lib/api'
 import { toast } from '@/hooks/useToast'
 import { notifTarget } from '@/lib/notif-target'
+import { enterStoreSeat } from '@/utils/enter-store'
 import { ChevronRight } from 'lucide-react'
 import { MailIcon } from '@/components/icons/urdeal-icons'
 import { ROW_SHELL_CLS, ROW_LABEL_CLS } from '../list-grammar'
@@ -49,13 +51,15 @@ export default function StoreNotifButton({ currentSellerId, onOpenPage }: {
   const [items, setItems] = useState<StoreNotification[] | null>(null)
   const [unread, setUnread] = useState(0)
   const [open, setOpen] = useState(false)
+  const [failed, setFailed] = useState(false)
 
   const load = useCallback(async () => {
+    setFailed(false)
     try {
       const r = await api.get(STORE_NOTIF_PATH, { params: { limit: 30 } })
       setItems(r.data?.data?.items ?? [])
       setUnread(Number(r.data?.data?.unread) || 0)
-    } catch { setItems((prev) => prev ?? []) }
+    } catch { setFailed(true) } // 못 불러온 것을 '새 알림 없음' 이라고 말하지 않는다
   }, [])
 
   useEffect(() => { void load() }, [load])
@@ -68,13 +72,14 @@ export default function StoreNotifButton({ currentSellerId, onOpenPage }: {
     } catch { /* 다음에 다시 열면 맞춰진다 */ }
   }
 
-  function pick(n: StoreNotification) {
+  async function pick(n: StoreNotification) {
     if (!n.isRead) void markRead([n.id])
     const t = notifTarget(n.link)
     if (!t) return
     if (t.kind === 'go') { leaveAfterClose(t.path); return }
     if (n.sellerId !== currentSellerId) {
-      toast.error(`${n.storeName ?? '다른 가게'} 알림이에요. 위에서 가게를 바꾼 뒤 열어 주세요`)
+      if (await enterStoreSeat(n.sellerId)) leaveAfterClose(t.path)
+      else toast.error(`${n.storeName ?? '이 가게'} 화면을 열지 못했어요. 위에서 가게를 고른 뒤 다시 눌러 주세요`)
       return
     }
     setOpen(false)
@@ -85,7 +90,7 @@ export default function StoreNotifButton({ currentSellerId, onOpenPage }: {
     <>
         <button
           type="button"
-          onClick={() => setOpen(true)}
+          onClick={() => { setOpen(true); if (failed) void load() }}
           aria-label={unread > 0 ? `판매 알림 ${unread}건` : '판매 알림'}
           className={`${ROW_SHELL_CLS} active:opacity-70`}
         >
@@ -102,7 +107,7 @@ export default function StoreNotifButton({ currentSellerId, onOpenPage }: {
         </button>
       {open && (
         <Suspense fallback={null}>
-          <StoreNotificationSheet items={items} unread={unread} onClose={() => setOpen(false)} onPick={pick} onReadAll={() => { void markRead('all') }} />
+          <StoreNotificationSheet items={items} failed={failed} onRetry={() => { void load() }} unread={unread} onClose={() => setOpen(false)} onPick={(n) => { void pick(n) }} onReadAll={() => { void markRead('all') }} />
         </Suspense>
       )}
     </>
