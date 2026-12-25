@@ -340,7 +340,7 @@ function RoomFormModal({ productId, room, onClose, onSaved }: {
         : `/api/seller/stays/${productId}/rooms`
       const method = room ? 'put' : 'post'
       const res = await api[method](url, payload, { headers: { Authorization: `Bearer ${token}` } })
-      if (res.data?.success) { toast.success(room ? '수정됨' : '추가됨'); onSaved() }
+      if (res.data?.success) { toast.success(payload.base_price_holiday != null && payload.base_price_holiday !== room?.base_price_holiday ? '저장했어요. 달력에서 공휴일 가격을 눌러 넣어 주세요' : room ? '수정됨' : '추가됨'); onSaved() }
     } catch (err: unknown) {
       const ax = err as { response?: { data?: { error?: string } } }
       toast.error(ax.response?.data?.error || '저장 실패')
@@ -366,7 +366,7 @@ function RoomFormModal({ productId, room, onClose, onSaved }: {
           <div className="grid grid-cols-3 gap-2">
             <Inp label="평일 가격 *" type="number" value={f.base_price_weekday} onChange={(v) => setF({ ...f, base_price_weekday: Number(v) || 0 })} />
             <Inp label="주말 가격 *" type="number" value={f.base_price_weekend} onChange={(v) => setF({ ...f, base_price_weekend: Number(v) || 0 })} />
-            <Inp label="공휴일 가격" type="number" value={f.base_price_holiday} onChange={(v) => setF({ ...f, base_price_holiday: v as number })} placeholder="(주말과 동일)" />
+            <Inp label="공휴일 가격" type="number" value={f.base_price_holiday} onChange={(v) => setF({ ...f, base_price_holiday: v as number })} placeholder="주말 가격" />
           </div>
           <Inp label="객실 재고 (이 타입 총 객실 수)" type="number" value={f.total_inventory} onChange={(v) => setF({ ...f, total_inventory: Number(v) || 1 })} />
           <MultiImageUpload

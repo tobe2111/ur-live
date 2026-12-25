@@ -26,6 +26,7 @@ import { swallow } from '@/worker/utils/swallow'
 import { safeError } from '@/worker/utils/safe-error';
 import { intParam } from '@/shared/pagination'
 import { insertStayInfo } from './stay-info-insert'
+import { saveStayCalendar, type StayDayInput } from './stay-calendar-save'
 import { resolveStaySale, cleanStayUseNote } from '@/shared/stay-sale-mode'
 import { STAY_INFO_EDIT_FIELDS, STAY_INFO_JSON_FIELDS } from './stay-info-fields'
 import { isStayCancelPolicy } from '@/shared/stay-cancel-policy'
@@ -400,7 +401,7 @@ sellerStaysRoutes.get('/stays/:productId/calendar', cors(), async (c) => {
 })
 
 // ─── 9. 캘린더 bulk update — 날짜 범위 + 객실 단위 ────────────────────
-//   body: { room_id, dates: [{date, available_count, price_override?, is_blocked?, blocked_reason?}] }
+//   body: { room_id, dates: [{date, available_count?, price_override?, is_blocked?, blocked_reason?}] } — 준 칸만 바꾼다
 sellerStaysRoutes.put('/stays/:productId/calendar', cors(), async (c) => {
   const sellerId = await getSellerId(c)
   if (!sellerId) return c.json({ success: false, error: '인증 필요' }, 401)
@@ -409,7 +410,7 @@ sellerStaysRoutes.put('/stays/:productId/calendar', cors(), async (c) => {
     if (!(await ensureOwnsProduct(c, productId, sellerId))) {
       return c.json({ success: false, error: '권한 없음' }, 403)
     }
-    const body = await c.req.json<{ room_id?: number; dates?: Array<{ date: string; available_count?: number; price_override?: number; is_blocked?: boolean; blocked_reason?: string }> }>()
+    const body = await c.req.json<{ room_id?: number; dates?: StayDayInput[] }>()
     const roomId = Number(body.room_id)
     const dates = Array.isArray(body.dates) ? body.dates : []
     if (!Number.isFinite(roomId) || dates.length === 0) {
@@ -417,30 +418,13 @@ sellerStaysRoutes.put('/stays/:productId/calendar', cors(), async (c) => {
     }
     if (dates.length > 365) return c.json({ success: false, error: '한번에 최대 365일까지' }, 400)
 
-    const room = await c.env.DB.prepare('SELECT id FROM product_stay_rooms WHERE id = ? AND product_id = ?')
-      .bind(roomId, productId).first<{ id: number }>()
+    const room = await c.env.DB.prepare('SELECT id, product_id, total_inventory FROM product_stay_rooms WHERE id = ? AND product_id = ?')
+      .bind(roomId, productId).first<{ id: number; product_id: number; total_inventory: number }>()
     if (!room) return c.json({ success: false, error: '객실 없음' }, 404)
 
-    // 1건씩 UPSERT (D1 batch 권장).
-    for (const d of dates) {
-      if (!/^\d{4}-\d{2}-\d{2}$/.test(d.date)) continue
-      const available = Math.max(0, Number(d.available_count) || 0)
-      const priceOverride = d.price_override != null && Number.isFinite(Number(d.price_override))
-        ? Math.floor(Number(d.price_override)) : null
-      const blocked = d.is_blocked ? 1 : 0
-      await c.env.DB.prepare(
-        `INSERT INTO product_stay_calendar (room_id, product_id, stay_date, available_count, price_override, is_blocked, blocked_reason)
-         VALUES (?, ?, ?, ?, ?, ?, ?)
-         ON CONFLICT(room_id, stay_date) DO UPDATE SET
-           available_count = excluded.available_count,
-           price_override = excluded.price_override,
-           is_blocked = excluded.is_blocked,
-           blocked_reason = excluded.blocked_reason,
-           updated_at = datetime('now')`
-      ).bind(roomId, productId, d.date, available, priceOverride, blocked, d.blocked_reason || null).run()
-        .catch(swallow('seller:stays:calendar-upsert'))
-    }
-    return c.json({ success: true, data: { updated: dates.length } })
+    const data = await saveStayCalendar(c.env.DB, room, dates)
+    if (!data.updated) return c.json({ success: false, error: '바꿀 내용이 없습니다' }, 400)
+    return c.json({ success: true, data })
   } catch (err) {
     return safeError(c, err, '요청 처리 중 오류가 발생했습니다', '[seller-stays]')
   }

@@ -83,7 +83,7 @@ export default function SiteFooter() {
             사업장주소: 부산광역시 금정구 놀이마당로 26, 1402호(청룡동, 금정산롯데인벤스84) · 대표이메일: jiwon@ur-team.com
           </p>
           <p className="text-[12px] leading-[1.8]">서비스 제공 기간: 결제 즉시 이용권 발급, 유효기간은 이용권마다 표시</p>
-          <p className="text-[12px] leading-[1.8] mt-2 text-gray-400 dark:text-gray-500">© 2026 유어팀. All rights reserved.</p>
+          <p className="text-[12px] leading-[1.8] mt-2 text-gray-400 dark:text-gray-500">© 유어팀. All rights reserved.</p>
         </div>
       </div>
     </footer>

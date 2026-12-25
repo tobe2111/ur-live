@@ -239,7 +239,7 @@ export async function sendLiveStreamCreatedEmail(params: {
       이메일: jiwon@ur-team.com
     </p>
     <p style="margin: 15px 0 5px 0; font-size: 12px; color: #9ca3af;">
-      © 2026 유어팀. All rights reserved.
+      © 유어팀. All rights reserved.
     </p>
   </div>
 </body>
