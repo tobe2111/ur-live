@@ -45,7 +45,7 @@ export default function MyReturnsPage() {
       <div className={`${SUB_PAGE_CLS} text-gray-900 dark:text-white pb-24`}>
         <SubPageHeader title={t('returns.title', { defaultValue: '내 반품' })} fallback="/my-orders" wideSides />
 
-        <div className="max-w-3xl mx-auto px-5 py-6">
+        <div className="ur-content-narrow px-5 py-6">
           {loading ? (
             <p className="text-center text-gray-500 dark:text-gray-400 py-12">{t('common.loading')}</p>
           ) : error ? (

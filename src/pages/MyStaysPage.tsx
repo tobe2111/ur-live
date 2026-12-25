@@ -81,7 +81,7 @@ export default function MyStaysPage() {
       <SEO title="내 숙소 예약 - 유어딜" description="숙소 예약 내역" url="/my-stays" noindex />
       <SubPageHeader title="내 숙소 예약" backLabel="뒤로 가기" />
 
-      <div className="ur-content-wide px-5 lg:px-8 py-4">
+      <div className="ur-content-narrow px-5 py-4">
         {loading ? (
           /* 🚑 2026-07-10 로더 통일: 맨 텍스트 → BrandLoader */
           <BrandLoader />

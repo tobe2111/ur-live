@@ -169,7 +169,7 @@ describe('⑦ 목록 화면은 개수를 맞히는 대신 푸터를 화면 밖�
    *   두 처방은 **짝**이다 — 카드가 많아 본문이 `min-h` 를 넘기면 다시 밀린다.
    */
   it('🔴 본문이 최소 한 화면을 채운다 (푸터가 첫 화면 밖)', () => {
-    const i = ORDERS.indexOf('<main className="ur-content-medium')
+    const i = ORDERS.indexOf('<main className="ur-content-narrow')
     expect(i).toBeGreaterThan(-1)
     expect(ORDERS.slice(i, i + 200), '푸터가 결과 높이에 따라 화면을 가로질러 움직인다')
       .toContain('min-h-[60dvh]')

@@ -5,10 +5,11 @@
  */
 import { useState, useEffect, useCallback } from 'react'
 import { GiftBoxIcon, ClockIcon, PeopleIcon, OkIcon } from '@/components/icons/urdeal-icons'
-import { Link, useNavigate } from 'react-router-dom'
+import { useNavigate } from 'react-router-dom'
 import api from '@/lib/api'
 import { toast } from '@/hooks/useToast'
 import SEO from '@/components/SEO'
+import { ListEmpty } from '@/components/ui/list-empty'
 import { CONSUMER_SURFACE_SEO } from '@/shared/seo/consumer-surfaces'
 import { cfImage, cfImageOnError } from '@/utils/cf-image'
 import { formatKSTDate } from '@/utils/date'
@@ -73,7 +74,7 @@ export default function ExperienceCampaignsPage() {
 
         {loading ? <div className="py-16 text-center text-ink-soft text-[13px]">불러오는 중…</div>
         : tab === 'open' ? (
-          campaigns.length === 0 ? <div className="py-16 text-center text-ink-soft text-[13px]">지금 모집 중인 체험단이 없어요.<br />가게가 새로 올리면 여기에 보여요.<br /><Link to="/map" className="inline-block mt-5 px-5 py-3 rounded-xl bg-brand text-white text-[15px] font-bold">할인 이용권 보기</Link></div>
+          campaigns.length === 0 ? <ListEmpty title="지금 모집 중인 체험단이 없어요" desc="가게가 새로 올리면 여기에 보여요" cta={{ label: '이용권 둘러보기', to: '/' }} />
           : <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
             {campaigns.map(c => {
               const applied = appliedIds.has(c.id)
@@ -101,7 +102,7 @@ export default function ExperienceCampaignsPage() {
           </div>
         ) : (
           !loggedIn ? <div className="py-16 text-center text-ink-soft text-[13px]">로그인 후 확인할 수 있어요.</div>
-          : mine.length === 0 ? <div className="py-16 text-center text-ink-soft text-[13px]">응모한 체험단이 없어요.</div>
+          : mine.length === 0 ? <ListEmpty title="응모한 체험단이 없어요" desc="모집 중인 체험단에 응모하면 결과를 여기서 볼 수 있어요" />
           : <div className="space-y-2">
             {mine.map(m => (
               <div key={m.campaign_id} className="rounded-2xl p-4 flex items-center gap-3">

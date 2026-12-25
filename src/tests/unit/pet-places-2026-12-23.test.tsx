@@ -20,7 +20,7 @@ import PetBusanPage from '@/pages/PetBusanPage'
 import { cleanText, guOf, parseDetail, parseList, PET_STATE_KEY, PET_TABLES, runPetPlacesSync, stateOf } from '@/features/pet-places/api/pet-places-sync'
 import { petPlacesRoutes } from '@/features/pet-places/api/pet-places.routes'
 import { buildPetPlacesFirstScreen, PET_FS_ROWS } from '@/worker/utils/pet-places-first-screen'
-import { parsePetPlaces, petMapHref, petThin, petThinPath, PET_SEED_PATH } from '@/shared/pet-places-page'
+import { parsePetPlaces, petMapHref, petNoPlaces, petThin, petThinPath, PET_COPY, PET_SEED_PATH } from '@/shared/pet-places-page'
 import { cfImage } from '@/utils/cf-image'
 import { AUX_TABLE_REPAIRS } from '@/worker/routes/repair-schema/aux-tables'
 import { firstScreenApplies, criticalSurfaceOf } from '@/worker/utils/css-first-boot'
@@ -159,8 +159,14 @@ describe('화면', () => {
     const empty = JSON.stringify({ ...SEED, total: 0, places: [], gus: [] })
     expect(petThin(parsePetPlaces(empty))).toBe(true); expect(petThin(parsePetPlaces(json))).toBe(false); expect(petThin(null)).toBe(false)
     expect(petThinPath('/pet/busan', empty)).toBe(true); expect(petThinPath('/stays', empty)).toBe(false)
-    seedDoc(empty); const c = page().container; expect(c.querySelector('[data-noindex="true"]')).not.toBeNull(); expect(c.textContent).toContain('준비하고 있어요')
-    expect(buildPetPlacesFirstScreen(empty, LOADER)).toContain('준비하고 있어요')
+    seedDoc(empty); const c = page().container; expect(c.querySelector('[data-noindex="true"]')).not.toBeNull(); 
+    // 🙈 2026-12-25 장소가 0곳이면 빈 구역 제목·안내·출처를 그리지 않는다(화면과 서버가 같이). 살 수 있는 이용권은 그대로 남는다.
+    const fs = buildPetPlacesFirstScreen(empty, LOADER)
+    for (const t of [c.textContent!, fs]) {
+      for (const gone of [PET_COPY.places, PET_COPY.intro, PET_COPY.sub, PET_COPY.empty]) expect(t).not.toContain(gone)
+      expect(t).toContain(PET_COPY.subDealsOnly); expect(t).toContain(PET_COPY.deals)
+    }
+    expect(c.textContent).not.toContain(PET_COPY.source); expect(petNoPlaces(null)).toBe(false); expect(petNoPlaces(parsePetPlaces(json))).toBe(false)
   })
 })
 

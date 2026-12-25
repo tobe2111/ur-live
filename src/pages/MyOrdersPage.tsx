@@ -246,7 +246,7 @@ export default function MyOrdersPage() {
           개수를 맞히려는 시도는 둘 다 틀린다. ⇒ **맞히지 말고 푸터를 화면 밖으로 보낸다.**
           본문이 최소 60dvh 면 어느 상태든 푸터가 첫 화면 밖이라, 안에서 자라고 줄어도
           사람이 읽는 영역은 안 움직인다. 주문이 많으면 그 아래로 자연히 길어진다. */}
-      <main className="ur-content-medium px-5 sm:px-5 lg:px-8 pt-3 pb-6 sm:pt-5 sm:pb-10 min-h-[60dvh]">
+      <main className="ur-content-narrow px-5 pt-3 pb-6 sm:pt-5 sm:pb-10 min-h-[60dvh]">
         {loading ? (
           /* 🛡️ 2026-06-18: 스피너 → 스켈레톤 카드 (CLAUDE.md 첫 페인트 표준) */
           <OrdersSkeleton />

@@ -26,7 +26,7 @@ describe('① 딜 내역', () => {
   it('잔액은 흰 카드 — 검정 그라디언트 판이 아니다', () => {
     expect(DEAL, '이 화면에만 있던 검정 판').not.toMatch(/linear-gradient/)
     // 2026-11-02 대표 확정 A안 — 평면: 잔액 판도 그림자·흰 바탕 없이 그린다.
-    expect(DEAL).toMatch(/<div className="rounded-2xl p-5">/)
+    expect(DEAL).toMatch(/<div className="pt-1 pb-3">/)
     expect(DEAL).not.toMatch(/shadow-lift/)
   })
 

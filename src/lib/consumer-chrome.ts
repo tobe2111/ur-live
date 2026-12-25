@@ -19,7 +19,7 @@ import { isMarketingSurface } from '@/utils/domain'
 //   결제 위젯 마운트하는 모든 경로는 반드시 여기 등록. 신규 추가 시 tests/unit/toss-fullscreen-routes.test.ts
 //   가 자동 검증 (이 배열과 TossPaymentWidget 마운트 라우트 일치 확인).
 //   📩 2026-12-25 링크로 여는 화면(에이전시 초대 · 제휴 입점 · 판매 현황 · 소개비 제안) — 할 일이 버튼 하나라 탭을 두지 않는다(로고가 홈으로 간다).
-export const fullScreenPrefixes = ['/cart', '/checkout', '/payment', '/pay', '/points', '/seller', '/admin', '/login', '/register', '/reset-password', '/auth', '/embed', '/introduce', '/blog', '/about', '/partners', '/creators', '/my-orders', '/store/scan', '/videos', '/design', '/mall-admin', '/agency', '/life/q', '/store/agency', '/store/partner', '/store/stats', '/i']
+export const fullScreenPrefixes = ['/cart', '/checkout', '/payment', '/pay', '/points', '/seller', '/admin', '/login', '/register', '/reset-password', '/auth', '/embed', '/introduce', '/blog', '/about', '/partners', '/creators', '/store/scan', '/videos', '/design', '/mall-admin', '/agency', '/life/q', '/store/agency', '/store/partner', '/store/stats', '/i']
 
 /**
  * 정확히 그 주소만 전체 화면인 곳 — 접두사로 넣으면 하위 도구 화면까지 네비를 잃는 경우.

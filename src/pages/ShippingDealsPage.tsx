@@ -5,10 +5,10 @@
  *   진행 중(마감 임박 순) → 곧 시작(시작 순). 카드를 누르면 기존 상품 상세 → 결제 흐름을 그대로 탄다.
  *   가격은 서버가 주문과 같은 헬퍼로 만든 값이다(`/api/shipping-deals` 머리말).
  */
-import { Link } from 'react-router-dom'
 import { useEffect, useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import SEO from '@/components/SEO'
+import { ListEmpty } from '@/components/ui/list-empty'
 import api from '@/lib/api'
 import SubPageHeader from '@/components/ui/sub-page-header'
 import BrandLoader from '@/components/brand/BrandLoader'
@@ -55,11 +55,7 @@ export default function ShippingDealsPage() {
             <button onClick={() => refetch()} className="mt-5 h-11 px-6 rounded-full bg-brand text-white text-[15px] font-medium active:opacity-90">다시 시도</button>
           </div>
         ) : live.length === 0 && upcoming.length === 0 ? (
-          <div className="py-16 text-center">
-            <p className="text-[16px] font-medium text-gray-900 dark:text-white">지금 진행 중인 공구가 없어요</p>
-            <p className="mt-1 text-[13px] text-gray-500 dark:text-gray-400">새 공구가 열리면 여기에 올라와요</p>
-            <Link to="/" className="mt-5 inline-flex h-12 items-center justify-center rounded-xl bg-brand px-6 text-[15px] font-medium text-white active:opacity-90">이용권 둘러보기</Link>
-          </div>
+          <ListEmpty title="지금 진행 중인 공구가 없어요" desc="새 공구가 열리면 여기에 올라와요" cta={{ label: '이용권 둘러보기', to: '/' }} />
         ) : (
           <>
             {live.length > 0 && (

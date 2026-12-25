@@ -5389,8 +5389,8 @@
   "address": {
     "title": "배송지 관리",
     "addNew": "새 배송지 추가",
-    "empty": "등록된 배송지가 없습니다.",
-    "emptySub": "배송지를 추가해주세요.",
+    "empty": "등록된 배송지가 없어요",
+    "emptySub": "한 번 등록해 두면 다음 주문부터 바로 고를 수 있어요",
     "recipientName": "수령인 이름",
     "recipientPlaceholder": "받으실 분의 이름을 입력하세요",
     "phone": "연락처",

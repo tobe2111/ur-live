@@ -64,7 +64,8 @@ describe('결제 실패 화면', () => {
 })
 
 it('🔴 막다른 화면 네 곳에 나갈 문이 있다', () => {
-  for (const f of ['ShippingDealsPage', 'CampaignApplyPage', 'DistrictCouponPage', 'GiftClaimPage'])
+  expect(R('src/pages/ShippingDealsPage.tsx')).toContain("cta={{ label: '이용권 둘러보기', to: '/' }}") // 2026-12-25 공용 빈 화면
+  for (const f of ['CampaignApplyPage', 'DistrictCouponPage', 'GiftClaimPage'])
     expect(R(`src/pages/${f}.tsx`), f).toMatch(/<Link to="\/" [^>]*>이용권 둘러보기<\/Link>/)
 })
 

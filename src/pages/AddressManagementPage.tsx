@@ -1,10 +1,9 @@
 import { useEffect, useState } from 'react'
-import { PinIcon } from '@/components/icons/urdeal-icons'
 import { useNavigate } from 'react-router-dom'
 import { useTranslation } from '@/lib/i18n-lite'
 import SEO from '@/components/SEO'
 import api from '@/lib/api'
-import { Plus, Edit2, Trash2, ChevronLeft } from 'lucide-react'
+import { Plus, Edit2, Trash2 } from 'lucide-react'
 import { getUserIdSync } from '@/utils/auth'
 import AddressField from '@/components/address/AddressField'
 import { CustomModal } from '@/components/CustomModal'
@@ -14,7 +13,8 @@ import { useAddresses, type EntryMethod, type ShippingAddress } from '@/hooks/qu
 import BrandLoader from '@/components/brand/BrandLoader'
 import { ListLoadError } from '@/components/ui/list-load-error'
 import { loginPathFromHere } from '@/utils/login-return'
-import { useSafeBack } from '@/hooks/useSafeBack'
+import SubPageHeader, { SUB_PAGE_CLS } from '@/components/ui/sub-page-header'
+import { ListEmpty } from '@/components/ui/list-empty'
 
 const EMPTY_FORM = {
   recipient_name: '',
@@ -45,7 +45,6 @@ export default function AddressManagementPage() {
     t('address.msgPresetFragile'),
   ]
   const navigate = useNavigate()
-  const goBack = useSafeBack('/user/profile')
   // 🛡️ 2026-06-01 Tier2: 수동 페칭 → React Query. CRUD mutation 후 refetch.
   const { data: addresses = [], isLoading: loading, isError, refetch } = useAddresses()
   const [showForm, setShowForm] = useState(false)
@@ -161,28 +160,19 @@ export default function AddressManagementPage() {
   }
 
   return (
-    <div className="min-h-screen bg-white dark:bg-[#11141C] pb-20">
+    <div className={`${SUB_PAGE_CLS} pb-20`}>
       <SEO title={t('address.seoTitle')} description={t('address.seoDesc')} url="/mypage/addresses" noindex />
 
-      {/* Header */}
-      <div className="sticky top-0 md:top-14 z-40 bg-white/90 dark:bg-[#11141C]/90 backdrop-blur border-b border-gray-100 dark:border-[#2C2F35]">
-        <div className="ur-content-narrow flex items-center justify-between px-5 lg:px-8 py-3">
-          <button onClick={goBack} aria-label={t('address.back')} className="text-gray-900 dark:text-white">
-            <ChevronLeft className="w-6 h-6" />
-          </button>
-          <h1 className="text-gray-900 dark:text-white font-bold text-[15px]">{t('address.title')}</h1>
-          <div className="w-6" />
-        </div>
-      </div>
+      <SubPageHeader title={t('address.title')} backLabel={t('address.back')} />
 
       {/* 🛡️ 2026-05-24: UI 개선 — 디자인 시스템 (v4 wallet) 톤 일관 적용.
             - Hero 카운트 + pink 그라데이션 CTA
             - 카드: 기본 배송지 좌측 그라데이션 액센트 bar + 큰 뱃지
             - label emoji (집/회사/기타)
             - Empty state — 큰 일러스트 + 명확한 CTA */}
-      <main className="ur-content-narrow px-5 lg:px-8 py-5">
-        {/* Hero 카운트 + 추가 CTA */}
-        <div className="flex items-end justify-between mb-5">
+      <main className="ur-content-narrow px-5 py-5">
+        {/* 몇 곳인지 + 추가 버튼. 0곳이면 빈 화면이 같은 버튼을 들고 있어 그리지 않는다(버튼 두 개 방지). */}
+        {addresses.length > 0 && <div className="flex items-end justify-between mb-5">
           <div>
             <p className="text-[12px] text-gray-500 dark:text-gray-400 mb-1">등록된 배송지</p>
             <p className="text-[20px] font-semibold text-gray-900 dark:text-white">
@@ -199,24 +189,13 @@ export default function AddressManagementPage() {
             <Plus className="w-4 h-4" />
             <span>{t('address.addNew')}</span>
           </button>
-        </div>
+        </div>}
 
         {/* 배송지 목록 */}
         {addresses.length === 0 ? (
-          <div className="text-center py-14 px-6 rounded-2xl bg-gray-50 dark:bg-[#1D1F29]">
-            <div className="w-20 h-20 mx-auto mb-5 rounded-full bg-brand-tint flex items-center justify-center">
-              <PinIcon className="w-10 h-10 text-brand-text" />
-            </div>
-            <p className="text-[15px] font-bold text-gray-900 dark:text-white mb-1">{t('address.empty')}</p>
-            <p className="text-[13px] text-gray-500 dark:text-gray-400 mb-5">{t('address.emptySub')}</p>
-            <button
-              onClick={openAddForm}
-              className="inline-flex items-center gap-2 px-5 py-2 rounded-full bg-brand text-white text-[13px] font-medium"
-            >
-              <Plus className="w-4 h-4" />
-              {t('address.addNew')}
-            </button>
-          </div>
+          <ListEmpty title={t('address.empty')} desc={t('address.emptySub')}>
+            <button type="button" onClick={openAddForm} data-testid="address-add" className="mt-5 inline-flex h-11 items-center rounded-full bg-brand px-6 text-[15px] font-medium text-white active:opacity-90">{t('address.addNew')}</button>
+          </ListEmpty>
         ) : (
           <div className="space-y-3">
             {addresses.map((address) => {

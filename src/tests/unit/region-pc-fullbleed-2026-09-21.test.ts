@@ -49,8 +49,6 @@ describe('② 액자에 남아야 하는 이웃을 삼키지 않는다', () => {
     ['/register'],
     // 추천인 착지 페이지 — `/referral`(C 묶음) 과 다른 컴포넌트(ReferralPage)다.
     ['/referral/ABC123'],
-    // 마이 계열 — 이번 범위 밖.
-    ['/my-coupons'],
   ])('%s 는 풀너비가 아니다', (route) => {
     expect(isFullBleedPcPath(route)).toBe(false)
   })

@@ -149,7 +149,7 @@ export default function MyAppointmentsPage() {
       <SEO title="내 예약 - 유어딜" description="뷰티/액티비티 예약 관리" url="/my-appointments" noindex />
       <SubPageHeader title="내 예약" />
 
-      <main className="ur-content-narrow px-5 lg:px-8 pb-20 pt-4">
+      <main className="ur-content-narrow px-5 pb-20 pt-4">
         {/* 🛡️ 2026-06-12 (B-5): 예약 가능한 구매 — 예약 생성 입구 (기존엔 백엔드만 있고 UI 0). */}
         {bookable.length > 0 && (
           <section className="mb-5">
