@@ -1,0 +1,12 @@
+{
+  "date": "2026-12-25",
+  "reason": "로그인 너머로 남길 값 목록과 하트 기억(공통 묶음 약 0.4KB). 마저 하는 코드는 lazy 로 내렸다. blogPost·dash:my 초과분의 나머지는 앞선 PR 들의 누적(app-cat-icons 1.0KB 등)",
+  "surfaces": [
+    "blogPost",
+    "dash:my"
+  ],
+  "changes": [
+    "blogPost: 205.7 → 207.6 KB (+1.9, 허용 1.5) · 늘어난 것: app-cat-icons.js +1.0, app-utils.js +0.8, lz-common.js +0.6, index.js +0.3",
+    "dash:my: 230.2 → 231.8 KB (+1.6, 허용 1.5) · 늘어난 것: app-utils.js +0.7, lz-common.js +0.5, useCountUp.js +0.5, app-utils-deferred.js +0.4"
+  ]
+}

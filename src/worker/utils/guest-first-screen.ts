@@ -109,8 +109,8 @@ export const GUEST_PC_FRAME = { cls: 'mobile-app-container app-framed', width: '
  * @param isMobile 폰·크롤러(`shouldRenderMobileFirstScreen`)면 종전 그대로. PC 면 **네비 높이 예약 + 430 액자**로 감싼다(2026-11-09 대표 승인 — PC 첫 화면).
  *   로그인 화면(`login`)은 PC 에서 상단 네비가 없다(`consumerChromeHiddenByPath`) — 액자만.
  */
-export function buildGuestFirstScreen(tab: GuestTab, loaderHtml: string, nonce: string, isMobile = true, returnUrl?: string | null): string {
-  const body = tab === 'pass' ? passBody() : tab === 'shop' ? shopBody() : tab === 'my' ? myBody() : loginFirstScreenBody(returnUrl)
+export function buildGuestFirstScreen(tab: GuestTab, loaderHtml: string, nonce: string, isMobile = true, returnUrl?: string | null, intent?: string | null): string {
+  const body = tab === 'pass' ? passBody() : tab === 'shop' ? shopBody() : tab === 'my' ? myBody() : loginFirstScreenBody(returnUrl, intent)
   const root = tab === 'login' ? LOGIN_CLS.root : GUEST_CLS.root // 로그인 화면은 자기 뿌리(흰 바탕·가운데 정렬)다
   const page = `<div class="${root}">${body}</div>`
   const topnav = isMobile || tab === 'login' ? '' : `<div class="${PC_HOME_FS.topnav}"><div class="${PC_HOME_FS.topnavRow1}"></div><div class="${PC_HOME_FS.topnavRow2}"></div></div>`

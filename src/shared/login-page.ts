@@ -61,6 +61,11 @@ export function loginReason(returnUrl: string | null | undefined): string | null
   return LOGIN_REASONS.find(([re]) => re.test(returnUrl || ''))?.[1] ?? null
 }
 
+/** 💗 2026-12-25 찜·담기를 누르고 왔을 때. 로그인하면 정말로 그렇게 된다(`utils/after-login`). */
+export function loginIntentReason(intent: string | null | undefined): string | null {
+  return intent === 'wish' ? '로그인하면 바로 찜해 둘게요' : intent === 'pin' ? '로그인하면 유어샵에 바로 담아요' : null
+}
+
 /** 로그인하면 입점 신청으로 돌아가는 길인가. 서버 첫 화면과 `LoginPage` 가 같은 함수로 정한다(다르면 문구가 바뀌어 보인다). */
 export function isStoreLogin(returnUrl: string | null | undefined): boolean {
   return /^\/store\/new(?:[/?#]|$)/.test(returnUrl || '')

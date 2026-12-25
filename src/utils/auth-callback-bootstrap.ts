@@ -17,6 +17,7 @@
 
 import { useAuthStore } from '@/client/stores/auth.store'
 import { isStaleLoginLanding } from './stale-login-landing'
+import { keepsOnLogin, SESSION_KEEP } from './login-keep'
 
 const PROCESSED_FLAG = '__urAuthCallbackProcessed'
 
@@ -60,23 +61,17 @@ export function processAuthCallbackParams(): void {
     //   나머지 모든 localStorage 키 wipe. 새로 추가된 인증/사용자 데이터 키도
     //   자동으로 wipe 됨 (prefix maintenance 부담 X).
     //
-    //   유지 대상 (기기 preferences, attribution, PWA 가드):
-    //   - i18n*, feature_flags, dark/light/theme (UI preferences)
-    //   - ur_pwa_*, ur_kakao_external_* (PWA / webview 가드)
-    //   - affiliate_ref, affiliate_ref_expires (추천인 attribution)
+    //   유지 대상은 `login-keep.ts` 한 곳에 적는다(2026-12-25 — 목록 밖의 소개 링크 시각·담기·요청서가 로그인마다 지워졌다).
     try {
-      const KEEP_PREFIXES = ['ur_pwa_', 'ur_kakao_external_', 'i18n']
-      const KEEP_KEYS = new Set([
-        'feature_flags',
-        'dark', 'light', 'theme',
-        'affiliate_ref', 'affiliate_ref_expires',
-      ])
+      const KEEP_KEYS = new Set<string>()
+      let samePerson = true // 로그인 안 한 사람이 이어서 로그인한 것도 같은 사람으로 본다
       // 🏁 2026-06-12 (P7 — 전 플로우 감사, 사용자 승인 "모두 이상적"): 같은 user.id 재로그인이면
       //   admin 세션 보존 — SPA 콜백(KakaoCallbackPage:69 'admin_token 은 별도 컨텍스트')과 정책 통일.
       //   다른 user.id(계정 전환/공용 기기)는 기존대로 전부 wipe (cross-user 누출 차단이 우선).
       try {
         const incomingUserId = urlParams.get('userId')
         const prevUserId = localStorage.getItem('user_id')
+        samePerson = !prevUserId || String(incomingUserId) === String(prevUserId)
         if (incomingUserId && prevUserId && String(incomingUserId) === String(prevUserId)) {
           for (const k of ['admin_token', 'admin_refresh_token', 'admin_id', 'admin_name', 'admin_email']) KEEP_KEYS.add(k)
           // 🛡️ 2026-06-26 (소비자 감사 P1): 같은 user.id 재로그인이면 유어샵 핸들 캐시도 보존 —
@@ -84,8 +79,7 @@ export function processAuthCallbackParams(): void {
           for (const k of ['user_handle', 'linked_seller_username', 'seller_username']) KEEP_KEYS.add(k)
         }
       } catch { /* ignore */ }
-      const isKeeper = (k: string) =>
-        KEEP_KEYS.has(k) || KEEP_PREFIXES.some(p => k.startsWith(p))
+      const isKeeper = (k: string) => KEEP_KEYS.has(k) || keepsOnLogin(k, samePerson)
 
       // localStorage 순회 → keeper 가 아니면 모두 wipe
       const allKeys: string[] = []
@@ -98,7 +92,11 @@ export function processAuthCallbackParams(): void {
           try { localStorage.removeItem(k) } catch { /* ignore */ }
         }
       }
-      try { sessionStorage.clear() } catch { /* */ }
+      try {
+        const keep = SESSION_KEEP.map((k) => [k, sessionStorage.getItem(k)] as const)
+        sessionStorage.clear()
+        for (const [k, v] of keep) if (v !== null) sessionStorage.setItem(k, v)
+      } catch { /* */ }
     } catch { /* ignore */ }
 
     try {

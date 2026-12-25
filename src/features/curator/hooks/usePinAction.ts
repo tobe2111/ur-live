@@ -5,8 +5,8 @@
  *
  * 흐름:
  *   1. 핀 버튼 클릭 → 인증 체크
- *   2. 비로그인 → localStorage 'pending_pin_product_id' + 카카오 로그인 redirect
- *   3. 로그인 후 useAutoPin (App.tsx 전역) 이 자동 핀 추가
+ *   2. 비로그인 → `loginThen('pin')` 으로 적어 두고 로그인 화면으로
+ *   3. 로그인 후 App 이 `runAfterLogin()` 으로 마저 담는다(utils/after-login)
  *   4. 로그인 상태 → 즉시 addPin → 첫 담기면 핸들 자동 생성 + toast
  *   5. 일반 담기 → "유어샵에 담았어요 · 링크 복사됨" 한 줄 toast (2026-09-02 문구 축소)
  */
@@ -16,8 +16,8 @@ import { useAuthStore } from '@/client/stores/auth.store'
 import { curatorApi } from '@/features/curator/api/curator-api'
 import { toast } from '@/hooks/useToast'
 import { copyText } from '@/lib/copy-text'
+import { loginThen } from '@/utils/after-login'
 
-const PENDING_PIN_KEY = 'pending_pin_product_id'
 const HANDLE_TOAST_SHOWN_KEY = 'curator_handle_first_shown'
 
 /**
@@ -48,13 +48,6 @@ const MSG = {
 export interface UsePinActionResult {
   isPinning: boolean
   togglePin: (productId: number, price?: number) => Promise<void>
-  /** post-login auto pin (App.tsx 가 mount 시 호출) */
-  consumePending: () => Promise<void>
-}
-
-function getReturnUrl(): string {
-  if (typeof window === 'undefined') return '/'
-  return window.location.pathname + window.location.search
 }
 
 /**
@@ -80,10 +73,7 @@ export function usePinAction(): UsePinActionResult {
     if (!Number.isFinite(productId) || productId <= 0) return
 
     if (!isAuthenticated || !user) {
-      // 비로그인 → pending_pin 저장 후 카카오 로그인 (returnUrl 보존)
-      try { localStorage.setItem(PENDING_PIN_KEY, String(productId)) } catch { /* ignore */ }
-      const returnUrl = encodeURIComponent(getReturnUrl())
-      window.location.href = `/login?returnUrl=${returnUrl}&intent=pin`
+      window.location.href = loginThen('pin', productId) // 로그인하면 App 이 마저 담는다(utils/after-login)
       return
     }
 
@@ -127,31 +117,5 @@ export function usePinAction(): UsePinActionResult {
     }
   }, [isAuthenticated, user])
 
-  const consumePending = useCallback(async () => {
-    if (typeof window === 'undefined') return
-    if (!isAuthenticated || !user) return
-    let pid: number | null = null
-    try {
-      const raw = localStorage.getItem(PENDING_PIN_KEY)
-      if (!raw) return
-      localStorage.removeItem(PENDING_PIN_KEY)
-      pid = Number(raw)
-    } catch { return }
-    if (!pid || !Number.isFinite(pid)) return
-
-    try {
-      const result = await curatorApi.addPin(pid)
-      if (result.success) {
-        if (result.handle_just_created && result.handle) toast.success(MSG.shopCreated(result.handle))
-        else toast.success(MSG.saved)
-      } else if (result.code === 'ALREADY_PINNED') {
-        toast.info(MSG.already)
-      }
-    } catch (err) {
-      // 로그인 직후 자동 담기 — 이미 담은 상품이면 그것만 알리고, 그 외 실패는 조용히(UX 방해 X)
-      if (readApiError(err).code === 'ALREADY_PINNED') toast.info(MSG.already)
-    }
-  }, [isAuthenticated, user])
-
-  return { isPinning, togglePin, consumePending }
+  return { isPinning, togglePin }
 }

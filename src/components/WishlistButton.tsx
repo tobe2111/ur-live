@@ -1,7 +1,9 @@
-import React, { useState, useEffect } from 'react'
+import React, { useState, useEffect, useRef } from 'react'
 import { useTranslation } from '@/lib/i18n-lite'
 import api from '@/lib/api'
 import { toast } from '@/hooks/useToast'
+import { useNavigate } from 'react-router-dom'
+import { loginThen, WISHED_EVENT } from '@/utils/after-login'
 
 interface WishlistButtonProps {
   productId: number
@@ -31,6 +33,7 @@ const WishlistButton: React.FC<WishlistButtonProps> = ({
   onToggle
 }) => {
   const { t } = useTranslation()
+  const navigate = useNavigate()
   const [isWishlisted, setIsWishlisted] = useState(initialWishlisted)
   const [isLoading, setIsLoading] = useState(false)
   // 🎬 2026-11-02 시안 A1: 찜이 채워지는 순간만 톡 커진다(index.css .ur-pop · .ur-burst).
@@ -51,11 +54,25 @@ const WishlistButton: React.FC<WishlistButtonProps> = ({
     }
   }, [userId, productId])
 
+  const wished = useRef(false) // 찜하기 전에 떠난 조회가 늦게 와서 하트를 도로 비우지 않게
+  // 💗 로그인 전에 누른 하트를 App 이 마저 찜했다 → 여기 하트도 톡 채운다.
+  useEffect(() => {
+    const onWished = (e: Event) => {
+      if (Number((e as CustomEvent).detail) !== Number(productId)) return
+      wished.current = true
+      setIsWishlisted(true)
+      setPopping(true)
+      window.setTimeout(() => setPopping(false), 560)
+    }
+    window.addEventListener(WISHED_EVENT, onWished)
+    return () => window.removeEventListener(WISHED_EVENT, onWished)
+  }, [productId])
+
   // 찜 상태 확인
   const checkWishlistStatus = async () => {
     try {
       const response = await api.get(`/api/wishlists/check/${userId}/${productId}`)
-      if (response.data.success) {
+      if (response.data.success && !wished.current) {
         setIsWishlisted(response.data.data.isWishlisted)
         setWishlistId(response.data.data.wishlistId)
       }
@@ -71,10 +88,9 @@ const WishlistButton: React.FC<WishlistButtonProps> = ({
 
     // 로그인 확인
     if (!userId) {
-      // 🛡️ 2026-04-28: alert 제거 (카톡 인앱 차단 위험). toast 안내 후 redirect.
-      toast.error(t('common.loginRequired'))
+      // 💗 2026-12-25 빨간 오류를 띄우고 0.6초 뒤 넘기던 것 → 바로 로그인 화면이 이유를 말한다. 로그인하면 마저 찜한다.
       localStorage.setItem('loginReturnUrl', window.location.pathname)
-      setTimeout(() => { window.location.href = '/login' }, 600)
+      navigate(loginThen('wish', productId))
       return
     }
 
