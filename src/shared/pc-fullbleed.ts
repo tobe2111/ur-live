@@ -25,6 +25,12 @@ const FULLBLEED_PC_PATHS = new Set<string>([
   '/map',
   // 마이/계정(자체 서브헤더 + 전역 상단바 유지 — own-header 아님). ur-content-medium/narrow 중앙정렬.
   '/user/profile', '/my-vouchers', '/my-gifticons', '/my-orders',
+  /**
+   * 👤 2026-12-25: 마이에서 줄을 누르면 PC 화면이 1440 → 430 액자로 접혔다(마이·내 이용권·알림·찜은 넓은데 형제 화면만 액자).
+   *   전부 `ur-content-*` 로 가운데 정렬돼 있고 `app-frame-bar` 0건이라 풀어도 퍼지거나 사라지는 것이 없다.
+   */
+  '/mypage', '/orders', '/my-coupons', '/my-reviews', '/my-stays', '/my-deal-history', '/my/follows', '/my-returns', '/my-appointments',
+  '/mypage/addresses', '/mypage/wishlist', '/my/digital', '/account/delete-warning',
   // 검색/찜(브라우징 그리드 — 전역 상단바 유지). ur-content-wide 중앙정렬.
   '/search', '/wishlist',
   /**

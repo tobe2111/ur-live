@@ -41,8 +41,8 @@ export default [
     name: '마이하위 — 딜 잔액이 검정 그라디언트 판으로 돌아간다',
     file: 'src/pages/MyDealHistoryPage.tsx',
     // 2026-11-02 앵커 재조준 — A안 평면으로 판·그림자가 걷혔다(결함은 그대로).
-    find: '<div className="rounded-2xl p-5">',
-    replace: '<div className="rounded-2xl p-5" style={{ background: \'linear-gradient(135deg, #2b2b2e 0%, #0a0a0b 100%)\' }}>',
+    find: '<div className="pt-1 pb-3">',
+    replace: '<div className="pt-1 pb-3" style={{ background: \'linear-gradient(135deg, #2b2b2e 0%, #0a0a0b 100%)\' }}>',
     test: T,
     why: '이 화면에만 있던 모양 — 숫자가 아니라 검은 판이 주인공이 된다.',
   },

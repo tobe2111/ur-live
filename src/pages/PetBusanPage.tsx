@@ -12,7 +12,7 @@ import { CONSUMER_SURFACE_SEO } from '@/shared/seo/consumer-surfaces'
 import { cfImage, cfImageOnError } from '@/utils/cf-image'
 import { FEED_PC_GRID } from '@/shared/deal-card-grid'
 import GroupBuyFeedCard from '@/pages/main-home/GroupBuyFeedCard'
-import { PET_BUSAN_PATH, PET_CLS as C, PET_COPY as T, PET_SEED_PATH, parsePetPlaces, petConditions, petMapHref, petMeta, petThin, type PetPlacesResp } from '@/shared/pet-places-page'
+import { PET_BUSAN_PATH, PET_CLS as C, PET_COPY as T, PET_SEED_PATH, parsePetPlaces, petConditions, petMapHref, petMeta, petNoPlaces, petThin, type PetPlacesResp } from '@/shared/pet-places-page'
 
 const readSeed = (): PetPlacesResp | null => typeof document === 'undefined' ? null : parsePetPlaces(document.getElementById('__SSR_INITIAL_PETPLACES__')?.textContent)
 
@@ -33,14 +33,15 @@ export default function PetBusanPage() {
     return () => { alive = false }
   }, [gu, tick])
 
+  const none = petNoPlaces(data) && !failed
   const seo = CONSUMER_SURFACE_SEO[PET_BUSAN_PATH]
   return (
     <div className={C.page}>
       <SEO title={seo.title} description={seo.description} url={PET_BUSAN_PATH} noindex={petThin(data)} />
       <div className={C.wrap}>
         <h1 className={C.h1}>{T.h1}</h1>
-        <p className={C.sub}>{T.sub}</p>
-        <p className={C.intro}>{T.intro}</p>
+        <p className={C.sub}>{none ? T.subDealsOnly : T.sub}</p>
+        {!none && <p className={C.intro}>{T.intro}</p>}
 
         {!!data?.deals.length && <>
           <h2 className={C.h2}>{T.deals}</h2>
@@ -49,7 +50,7 @@ export default function PetBusanPage() {
           </div></div>
         </>}
 
-        <h2 className={C.h2}>{T.places}</h2>
+        {!none && <h2 className={C.h2}>{T.places}</h2>}
         {!data && !failed && <><div className={C.chipsHold} aria-hidden="true" /><div className="py-16 min-h-[100dvh] flex justify-center items-start"><BrandLoader /></div></>}
         {!!data?.gus.length && (
           <div className={C.chips}>
@@ -61,7 +62,7 @@ export default function PetBusanPage() {
         {failed && (
           <p className={C.empty}>장소를 불러오지 못했어요. <button type="button" onClick={() => setTick((n) => n + 1)} className="text-brand font-medium">다시 불러오기</button></p>
         )}
-        {data && !failed && (data.places.length === 0 ? <p className={C.empty}>{T.empty}</p> : (
+        {data && !failed && !none && (data.places.length === 0 ? <p className={C.empty}>{T.empty}</p> : (
           <div className={C.list}>
             {data.places.map((p) => (
               <div key={p.id} className={C.row}>
@@ -76,7 +77,7 @@ export default function PetBusanPage() {
             ))}
           </div>
         ))}
-        {data && <p className={C.source}>{T.source}</p>}
+        {data && !none && <p className={C.source}>{T.source}</p>}
       </div>
       <SiteFooter />
     </div>

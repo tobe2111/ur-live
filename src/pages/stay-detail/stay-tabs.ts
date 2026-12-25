@@ -10,7 +10,7 @@ export function stayTabs(has: { intro: boolean; map: boolean }): DetailSectionTa
     { id: 'stay-sec-dates', label: '객실' },
     { id: 'stay-sec-amenity', label: '시설' },
     ...(has.intro ? [{ id: 'stay-sec-intro', label: '소개' }] : []),
-    { id: 'stay-sec-policy', label: '이용 안내' },
+    { id: 'stay-sec-policy', label: '안내' },
     ...(has.map ? [{ id: 'stay-sec-map', label: '위치' }] : []),
     { id: 'stay-sec-reviews', label: '리뷰' },
   ]

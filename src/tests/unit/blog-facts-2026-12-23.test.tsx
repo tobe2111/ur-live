@@ -53,6 +53,6 @@ describe('버튼', () => {
   it('빈 체험단 화면에 다음 갈 곳이 있다', async () => {
     get.mockResolvedValue({ data: { success: true, data: [], campaigns: [] } })
     const r = render(<MemoryRouter><ExperienceCampaignsPage /></MemoryRouter>); await act(async () => {})
-    expect(r.getByText('할인 이용권 보기').getAttribute('href')).toBe('/map')
+    expect(r.getByText('이용권 둘러보기').getAttribute('href')).toBe('/')
   })
 })

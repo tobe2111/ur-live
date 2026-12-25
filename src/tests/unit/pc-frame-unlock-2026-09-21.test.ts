@@ -47,10 +47,6 @@ describe('② 액자에 남아야 하는 이웃을 접두사가 삼키지 않는
     ['/influencer/discover'],
     // 추천인 착지 페이지는 `/referral` 과 다른 컴포넌트(ReferralPage).
     ['/referral/ABC123'],
-    // 마이 계열 — 이번 범위 밖.
-    ['/my-coupons'],
-    ['/mypage'],
-    ['/mypage/addresses'],
     // 유어샵 도구(2026-09-02 결정) — 여기 접두사가 새로 삼키면 안 된다.
     ['/u/me/add'],
     ['/u/me/earnings'],

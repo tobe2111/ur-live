@@ -80,7 +80,7 @@ export default function MyFollowsPage() {
 
       <SubPageHeader title="내 단골 가게" />
 
-      <div className="ur-content-narrow mx-auto px-5 lg:px-8 py-5">
+      <div className="ur-content-narrow px-5 py-5">
         {loading ? (
           /* 🚑 2026-07-10 로더 통일: Loader2 → BrandLoader */
           <BrandLoader />

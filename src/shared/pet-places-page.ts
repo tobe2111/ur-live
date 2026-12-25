@@ -25,7 +25,9 @@ export const PET_COPY = {
   places: '함께 갈 수 있는 곳',
   all: '전체',
   map: '지도 보기',
-  empty: '장소 목록을 준비하고 있어요. 곧 구별로 볼 수 있어요.',
+  /** 장소가 0곳인 동안의 한 줄(2026-12-25). 못 보여 주는 목록을 약속하지 않고, 있는 이용권만 말한다. */
+  subDealsOnly: '반려견과 함께 묵거나 쉴 수 있는 부산 이용권을 모았습니다.',
+  empty: '이 구에는 아직 안내할 곳이 없어요.',
   source: '장소 정보와 사진의 출처는 한국관광공사 반려동물 동반여행 서비스입니다.',
 } as const
 
@@ -57,6 +59,8 @@ export const PET_CLS = {
   source: 'mt-8 text-[12px] text-gray-500 dark:text-gray-400',
 } as const
 
+/** 장소가 한 곳도 없는가(구 칩으로 고른 결과가 0건인 것과 다르다). 그러면 장소 구역·안내문·출처를 통째로 숨긴다. **못 읽었으면 아니다.** */
+export const petNoPlaces = (r: PetPlacesResp | null): boolean => !!r && Number(r.total || 0) === 0 && r.places.length === 0
 export const petMeta = (p: PetPlace): string => [p.gu, p.kind].filter(Boolean).join(' · ')
 /** 동반 조건 두 줄까지. 관광공사가 비워 둔 칸은 지어내지 않고 뺀다. */
 export function petConditions(p: PetPlace): string[] {
