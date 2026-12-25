@@ -7,6 +7,7 @@ import { isLoggedInSync } from '@/utils/auth'
 import { useWishlist } from '@/hooks/queries/useWishlist'
 import { queryKeys } from '@/hooks/queries/queryKeys'
 import { toast } from '@/hooks/useToast'
+import { loginThen } from '@/utils/after-login'
 
 /**
  * 💗 2026-08-19 (대표 시안 — 그루폰 카드 우상단 하트): 카드에서 바로 찜하기.
@@ -38,7 +39,7 @@ export default function WishlistHeart(props: HeartProps) {
   return isLoggedInSync() ? <LiveHeart {...props} /> : <GuestHeart {...props} />
 }
 
-function GuestHeart({ className = '', variant }: HeartProps) {
+function GuestHeart({ productId, className = '', variant }: HeartProps) {
   const navigate = useNavigate()
   return (
     <HeartButton
@@ -49,7 +50,7 @@ function GuestHeart({ className = '', variant }: HeartProps) {
       onClick={(e) => {
         e.preventDefault()
         e.stopPropagation()
-        navigate(`/login?returnUrl=${encodeURIComponent(window.location.pathname + window.location.search)}`)
+        navigate(loginThen('wish', productId)) // 로그인하면 마저 찜한다(utils/after-login)
       }}
     />
   )
@@ -68,7 +69,7 @@ function LiveHeart({ productId, className = '', variant }: HeartProps) {
     e.preventDefault()
     e.stopPropagation()
     if (!isLoggedInSync()) {
-      navigate(`/login?returnUrl=${encodeURIComponent(window.location.pathname + window.location.search)}`)
+      navigate(loginThen('wish', productId)) // 로그인하면 마저 찜한다(utils/after-login)
       return
     }
     const next = !on

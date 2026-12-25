@@ -9,6 +9,7 @@
  * Updated: 2026-05-01 - Firebase 의존성 완전 제거 (loginWithKakaoToken / loginWithFirebaseToken 삭제)
  */
 
+import { draftKeys } from '@/utils/login-keep'
 import api from '@/lib/api'
 import { logger } from '@/utils/logger'
 
@@ -126,7 +127,7 @@ export async function logout(userType?: 'user' | 'seller' | 'admin'): Promise<vo
   //   삭제해야 진짜 로그아웃. 이 경로(UserProfilePage 등 실제 로그아웃 버튼)가 **이동 전에 await** 하도록 명시 호출
   //   (아래 clearAuthData 도 fire-and-forget 로 같은 삭제를 하지만, 여기서 await 해 네비게이션 전 쿠키 삭제를 보장).
   try {
-    const { clearServerSessionCookies } = await import('@/utils/auth')
+    const { clearServerSessionCookies } = await import('../../utils/auth')
     await clearServerSessionCookies(userType)
   } catch { /* best-effort — 로컬 정리는 계속 진행 */ }
 
@@ -141,11 +142,11 @@ export async function logout(userType?: 'user' | 'seller' | 'admin'): Promise<vo
 
       // Zustand 스토어 초기화 (persist 포함)
       try {
-        const { isKorea } = await import('@/shared/config/region')
+        const { isKorea } = await import('../../shared/config/region')
         const isKR = isKorea()
         
         if (isKR) {
-          const { useAuthKR } = await import('@/shared/stores/useAuthKR')
+          const { useAuthKR } = await import('../../shared/stores/useAuthKR')
           const store = useAuthKR.getState()
           store.setUser(null)
           store.setLoading(false)
@@ -157,7 +158,7 @@ export async function logout(userType?: 'user' | 'seller' | 'admin'): Promise<vo
       }
       
       // User 세션만 정리 (Seller/Admin 보호)
-      const { clearAuthData } = await import('@/utils/auth')
+      const { clearAuthData } = await import('../../utils/auth')
       clearAuthData('user')
       
       // Zustand persist 추가 정리
@@ -170,13 +171,13 @@ export async function logout(userType?: 'user' | 'seller' | 'admin'): Promise<vo
       
     } else if (userType === 'seller') {
       // 2️⃣ Seller 로그아웃 (Seller 세션만 정리)
-      const { clearAuthData } = await import('@/utils/auth')
+      const { clearAuthData } = await import('../../utils/auth')
       clearAuthData('seller')
       logger.info('[LoginFlow] ✅ Seller 세션 정리 완료')
 
     } else if (userType === 'admin') {
       // 3️⃣ Admin 로그아웃 (Admin 세션만 정리)
-      const { clearAuthData } = await import('@/utils/auth')
+      const { clearAuthData } = await import('../../utils/auth')
       clearAuthData('admin')
       logger.info('[LoginFlow] ✅ Admin 세션 정리 완료')
     }
@@ -222,15 +223,15 @@ export async function logoutAll(): Promise<void> {
   // 1️⃣ 모든 역할 서버 세션쿠키(ur_session/ur_seller_session/ur_admin_session/ur_agency_session)
   //    + ud_* SSR 토큰 삭제. 무인자 = 전체(worker /api/auth/logout-cookies 의 else 분기).
   try {
-    const { clearServerSessionCookies } = await import('@/utils/auth')
+    const { clearServerSessionCookies } = await import('../../utils/auth')
     await clearServerSessionCookies()
   } catch { /* best-effort — 로컬 정리는 계속 진행 */ }
 
   // 2️⃣ 인메모리 인증 스토어 초기화 (하드 리로드가 최종 보증이나 방어적으로 선정리).
   try {
-    const isKR = (await import('@/shared/config/region')).isKorea()
+    const isKR = (await import('../../shared/config/region')).isKorea()
     if (isKR) {
-      const { useAuthKR } = await import('@/shared/stores/useAuthKR')
+      const { useAuthKR } = await import('../../shared/stores/useAuthKR')
       const s = useAuthKR.getState(); s.setUser(null); s.setLoading(false); s.setAuthReady(true)
     }  // 🔥 2026-08-04: GLOBAL 스토어 분기 제거(#804)
   } catch (err) {
@@ -239,8 +240,10 @@ export async function logoutAll(): Promise<void> {
 
   // 3️⃣ 역할별 localStorage 정리 (clearAuthData 가 zustand persist·useAuthStore 도 함께 정리).
   try {
-    const { clearAuthData } = await import('@/utils/auth')
+    const { clearAuthData } = await import('../../utils/auth')
     clearAuthData('user'); clearAuthData('seller'); clearAuthData('admin')
+    // 🧳 쓰다 만 요청서(주소)는 다음 사람에게 안 보이게. **직접 로그아웃할 때만** 지운다(세션 만료로 다시 로그인하는 사람은 이어서 쓴다).
+    for (const k of draftKeys(Object.keys(localStorage))) localStorage.removeItem(k)
     // 에이전시·제조사(supplier) 키(clearAuthData 미지원) + user_type + 유어샵/도매 파생 신호까지
     //   확실히 제거 → "전부 로그아웃"이 정말 전 역할을 덮게(잔여 로그인 0). (supplier_token 은
     //   isLoggedInSync 대상은 아니나, 명시 전체 로그아웃이므로 도매 대시보드 Bearer 도 함께 종료.)

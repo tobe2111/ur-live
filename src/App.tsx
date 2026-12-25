@@ -486,42 +486,13 @@ function AppContent() {
     } catch { /* SSR / 브라우저 미지원 */ }
   }, [location.pathname])
 
-  // 🛡️ 2026-05-25 (migration 0278): 큐레이터 자동 핀 (Phase 1-B).
-  //   비로그인 → PinButton 클릭 → localStorage 'pending_pin_product_id' + 카카오 로그인.
-  //   로그인 후 App.tsx mount 시 pending 검사 → 자동 핀 추가 + toast.
-  //   1탭 UX 의 핵심 — 로그인 후 사용자가 따로 클릭하지 않아도 의도 보존.
+  // 💗 2026-12-25 로그인 전에 누른 찜·담기를 마저 한다(`utils/after-login-run`). 적어 둔 것이 없으면 아무것도 안 받는다.
+  //   이메일 로그인은 새로고침 없이 화면만 옮기므로 주소가 바뀔 때마다 본다(저장소 한 번 읽기).
   useEffect(() => {
-    let cancelled = false
-    ;(async () => {
-      try {
-        if (cancelled) return
-        const raw = localStorage.getItem('pending_pin_product_id')
-        if (!raw) return
-        const pid = Number(raw)
-        if (!Number.isFinite(pid) || pid <= 0) {
-          localStorage.removeItem('pending_pin_product_id')
-          return
-        }
-        const { useAuthStore } = await import('@/client/stores/auth.store')
-        const state = useAuthStore.getState() as any
-        if (!state?.isAuthenticated || !state?.user) return // 아직 미인증 → 다음 mount 까지 보존
-        localStorage.removeItem('pending_pin_product_id')
-        const { curatorApi } = await import('@/features/curator/api/curator-api')
-        const { toast } = await import('@/hooks/useToast')
-        const res = await curatorApi.addPin(pid)
-        if (res.success) {
-          if (res.handle_just_created && res.handle) {
-            toast.success(`🎉 내 유어샵 생성! /u/${res.handle} — 첫 핀이 추가됐어요`)
-          } else {
-            toast.success('📌 핀이 추가되었어요')
-          }
-        } else if (res.code === 'ALREADY_PINNED') {
-          toast.info('이미 핀에 있는 상품이에요')
-        }
-      } catch { /* silent — UX 방해 X */ }
-    })()
-    return () => { cancelled = true }
-  }, [])
+    try {
+      if (localStorage.getItem('ur_after_login') && localStorage.getItem('user_id')) void import('@/utils/after-login-run').then((m) => m.runAfterLogin())
+    } catch { /* 저장소 차단 */ }
+  }, [location.pathname])
 
   // 🧢 전체 화면 주소 목록·판정은 lib/consumer-chrome.ts(SSOT) — 부팅 전 PC 네비 준비(warmDesktopChrome)도 같은 함수를 쓴다.
   const fullScreen = isFullScreenPath(location.pathname)

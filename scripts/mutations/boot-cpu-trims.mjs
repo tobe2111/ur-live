@@ -14,7 +14,7 @@ export default [
   {
     name: '⚡ 비로그인 하트를 눌러도 로그인으로 안 간다',
     file: 'src/components/deal/WishlistHeart.tsx',
-    find: "        navigate(`/login?returnUrl=${encodeURIComponent(window.location.pathname + window.location.search)}`)\n      }}",
+    find: "        navigate(loginThen('wish', productId)) // 로그인하면 마저 찜한다(utils/after-login)\n      }}",
     replace: '      }}',
     test: TEST,
     why: '눌러도 아무 일도 안 일어나는 버튼이 된다.',
