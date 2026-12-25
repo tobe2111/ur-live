@@ -1,3 +1,4 @@
+import { ListEmpty } from '@/components/ui/list-empty'
 import { useNavigate } from 'react-router-dom'
 import { useEffect, useRef, useState } from 'react'
 import { safeDate } from '@/utils/safe-date'
@@ -6,7 +7,6 @@ import { useTranslation } from '@/lib/i18n-lite'
 import SEO from '@/components/SEO'
 import { ListLoadError } from '@/components/ui/list-load-error'
 import BrandLoader from '@/components/brand/BrandLoader'
-import Udal from '@/components/mascot/Udal'
 import SubPageHeader from '@/components/ui/sub-page-header'
 import { NOTIF_CLS, NOTIF_COPY, NOTIF_PULL_PATH } from '@/shared/notifications-page' // 🔔 2026-11-10 서버 첫 화면(worker/utils/notifications-first-screen.ts)과 같은 클래스·문구
 import { toast } from '@/hooks/useToast'
@@ -123,14 +123,7 @@ export default function NotificationsPage() {
         ) : notifications.length === 0 ? (
           // 🦦 2026-10-09 (대표 확정 시안 ⑤-a "모두 해줘"): 빈 알림함 = 갸웃하는 유달이 + 할 일 하나.
           //   종 아이콘은 "알림이 없다" 만 말하고 끝났다 — 무엇을 하면 소식이 오는지와 그 입구를 준다.
-          <div className="text-center py-16 px-6">
-            <Udal mood="notFound" size={128} className="mx-auto" />
-            <p className="mt-5 text-[16px] text-gray-900 dark:text-white font-semibold">{t('notifications.empty')}</p>
-            <p className="text-[15px] leading-relaxed text-gray-600 dark:text-gray-400 mt-2">{t('notifications.emptyDesc')}</p>
-            <button type="button" onClick={() => navigate('/')} className="ur-btn ur-btn-md ur-btn-primary mt-8">
-              {t('notifications.emptyCta', { defaultValue: '내 주변 이용권 보기' })}
-            </button>
-          </div>
+          <ListEmpty mood="notFound" title={t('notifications.empty')} desc={t('notifications.emptyDesc')} cta={{ label: t('notifications.emptyCta', { defaultValue: '내 주변 이용권 보기' }), to: '/' }} />
         ) : (
           <div>
             {notifications.map((n, ni) => (

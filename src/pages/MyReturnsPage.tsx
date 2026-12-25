@@ -9,11 +9,10 @@
  * - approved 상태: 회수 송장 등록 inline form
  */
 
+import { ListEmpty } from '@/components/ui/list-empty'
 import { useState } from 'react'
-import { Link } from 'react-router-dom'
 import { useTranslation } from '@/lib/i18n-lite'
 import SEO from '@/components/SEO'
-import Udal from '@/components/mascot/Udal'
 import SubPageHeader, { SUB_PAGE_CLS } from '@/components/ui/sub-page-header'
 import { ListLoadError } from '@/components/ui/list-load-error'
 import api from '@/lib/api'
@@ -52,11 +51,7 @@ export default function MyReturnsPage() {
           ) : error ? (
           <ListLoadError title="반품 내역을 불러오지 못했어요" onRetry={() => refetch()} className="py-12" />
           ) : returns.length === 0 ? (
-            <div className="text-center py-10">
-              <Udal mood="empty" size={96} className="block mx-auto mb-5" />
-              <p className="text-[16px] font-semibold text-gray-900 dark:text-white">{t('returns.empty', { defaultValue: '반품 내역이 없어요' })}</p>
-              <Link to="/my-orders" className="mt-5 inline-flex h-11 items-center rounded-full bg-brand px-6 text-[15px] font-medium text-white active:opacity-90">주문내역 보기</Link>
-            </div>
+            <ListEmpty title={t('returns.empty', { defaultValue: '반품 내역이 없어요' })} cta={{ label: '주문내역 보기', to: '/my-orders' }} />
           ) : (
             <div className="space-y-3">
               {returns.map((r) => {

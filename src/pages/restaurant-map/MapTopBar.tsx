@@ -136,7 +136,7 @@ export default function MapTopBar({
               }`}
             />
             {search && (
-              <button onClick={() => setSearch('')} aria-label={t('map.search.clearAria', { defaultValue: '검색어 지우기' })} className="absolute right-3 top-1/2 -translate-y-1/2">
+              <button onClick={() => setSearch('')} aria-label={t('map.search.clearAria', { defaultValue: '검색어 지우기' })} className="absolute right-0 top-1/2 -translate-y-1/2 w-10 h-10 grid place-items-center">
                 <X className={`w-4 h-4 ${panel ? 'text-gray-400 dark:text-gray-500' : OVERLAY_MUTED}`} />
               </button>
             )}

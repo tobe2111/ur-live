@@ -1,5 +1,5 @@
+import { ListEmpty } from '@/components/ui/list-empty'
 import { DEAL_GRID_GAP } from '@/shared/deal-card-grid'
-import Udal from '@/components/mascot/Udal'
 import { useState, useEffect, useRef } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useTranslation } from '@/lib/i18n-lite'
@@ -115,18 +115,7 @@ const WishlistPage: React.FC = () => {
           /* 🎫 2026-09-03: 표면 규칙 ①(카드 테두리 0 · 화이트는 들림 한 값) + ⑥(그라디언트 0).
              종전엔 테두리 카드 + 그라디언트 버튼이었고, p-12·아이콘 64px 이라 빈 화면이 세로로
              과하게 컸다. 주 행동은 브랜드 블루 면 하나. */
-          <div className="rounded-2xl px-5 py-10 text-center lg:max-w-xl lg:mx-auto lg:mt-5">
-            {/* 🦦 2026-10-07 유달이 — 아직 찜한 게 없으면 졸린 얼굴(하트 아이콘 대체). */}
-            <Udal mood="empty" size={104} className="mx-auto mb-3" />
-            <h2 className="text-[16px] font-semibold text-[#16181C] dark:text-[#F8F7FC]">{t('wishlist.emptyTitle')}</h2>
-            <p className="mt-1 text-[13px] text-gray-500 dark:text-gray-400">{t('wishlist.emptyHint')}</p>
-            <button
-              onClick={() => navigate('/')}
-              className="mt-5 h-11 px-6 rounded-full bg-brand text-white text-[15px] font-bold active:scale-[0.98] transition-transform"
-            >
-              {t('wishlist.continueShopping')}
-            </button>
-          </div>
+          <ListEmpty title={t('wishlist.emptyTitle')} desc={t('wishlist.emptyHint')} cta={{ label: t('wishlist.continueShopping'), to: '/' }} />
         ) : (
           /* 💗 2026-08-19 (대표 — "찜한 이용권도 기존 이용권 UI로 해줘야지"):
              자체 그라데이션 카드를 버리고 **홈과 같은 카드**(`GroupBuyFeedCard`)를 쓴다.

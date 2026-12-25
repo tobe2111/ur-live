@@ -74,7 +74,7 @@ describe('② 주문내역 종류 탭이 이용권을 "공구" 라 불렀다', (
   })
 
   it('빈 상태 문구도 이용권이다', () => {
-    expect(TAB).toMatch(/emptyGroupbuyTitle'[^)]*defaultValue: '이용권 구매 내역이 없습니다'/)
+    expect(TAB).toMatch(/emptyGroupbuyTitle'[^)]*defaultValue: '이용권 구매 내역이 없어요'/)
   })
 
   it('내부 키(groupbuy)는 그대로 — 코드 식별자는 명칭 규칙 대상이 아니다', () => {

@@ -118,7 +118,9 @@ describe('🦦 유달이 — 배선한 화면이 되돌아가지 않는다', () 
     ['src/pages/MyFollowsPage.tsx', 'notFound'],
   ]
   it.each(WIRED)('⑤ %s 에 유달이(%s)가 있다', (file, mood) => {
-    expect(readCode(file)).toMatch(new RegExp(`<Udal[^>]*mood="${mood}"`))
+    // 2026-12-25 목록의 빈 화면은 공용 조각(`ListEmpty`)이 그린다. 얼굴을 안 적으면 empty
+    const src = readCode(file)
+    expect(new RegExp(`<(Udal|ListEmpty)[^>]*mood="${mood}"`).test(src) || (mood === 'empty' && /<ListEmpty title=/.test(src))).toBe(true)
   })
 
   // 상황에 따라 얼굴이 바뀌는 자리 — 두 얼굴이 모두 올바른 상황에 붙어 있는가
@@ -136,7 +138,7 @@ describe('🦦 유달이 — 배선한 화면이 되돌아가지 않는다', () 
   })
   it('⑤-3 주문 0건은 empty, 검색 0건은 notFound', () => {
     const src = readCode('src/components/mypage/OrdersTab.tsx')
-    expect(src).toMatch(/<Udal mood=\{searching \? 'notFound' : 'empty'\}/)
+    expect(src).toMatch(/<ListEmpty mood=\{searching \? 'notFound' : 'empty'\}/)
   })
 })
 

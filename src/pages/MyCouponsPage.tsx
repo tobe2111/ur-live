@@ -1,8 +1,8 @@
+import { ListEmpty } from '@/components/ui/list-empty'
 import { useEffect } from 'react'
-import Udal from '@/components/mascot/Udal'
 import SubPageHeader, { SUB_PAGE_CLS } from '@/components/ui/sub-page-header'
 import { parseUTCDate } from '@/utils/date'
-import { Link, useNavigate } from 'react-router-dom'
+import { useNavigate } from 'react-router-dom'
 import { useTranslation } from '@/lib/i18n-lite'
 import BrandLoader from '@/components/brand/BrandLoader'
 import SEO from '@/components/SEO'
@@ -58,12 +58,7 @@ export default function MyCouponsPage() {
         ) : coupons.length === 0 ? (
           /* 🧹 2026-10-19: 빈 화면이 같은 말을 두 번 했다(제목 "사용 가능한 쿠폰이 없습니다" + 설명 "받은 쿠폰이 없어요").
              설명은 **다음에 할 일**만 말한다 — 다른 빈 화면들과 같이 유달이 + 들림 카드. */
-          <div className="rounded-2xl px-6 py-10 text-center">
-            <Udal mood="empty" size={96} className="block mx-auto mb-5" />
-            <h2 className="text-[16px] font-semibold text-gray-900 dark:text-white mb-2">{t('myCoupons.empty')}</h2>
-            <p className="text-[13px] text-gray-500 dark:text-gray-400">{t('myCoupons.emptySub')}</p>
-            <Link to="/" className="mt-5 inline-flex h-11 items-center rounded-full bg-brand px-6 text-[15px] font-medium text-white active:opacity-90">이용권 둘러보기</Link>
-          </div>
+          <ListEmpty title={t('myCoupons.empty')} desc={t('myCoupons.emptySub')} cta={{ label: '이용권 둘러보기', to: '/' }} />
         ) : (
           <div className="space-y-3">
             <p className="text-[12px] text-gray-500 dark:text-gray-400 mb-2">{t('myCoupons.available', { count: coupons.length })}</p>

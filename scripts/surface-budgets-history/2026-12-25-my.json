@@ -1,0 +1,10 @@
+{
+  "date": "2026-12-25",
+  "reason": "손님 목록 빈 화면 공용 조각(+0.6KB). 나머지는 로그인 값 유지(#2754) 등 앞선 PR 의 누적",
+  "surfaces": [
+    "my"
+  ],
+  "changes": [
+    "my: 221.6 → 223.3 KB (+1.7, 허용 1.5) · 늘어난 것: app-utils.js +0.8, app-list-states.js +0.6, app-utils-deferred.js +0.4, lz-common.js +0.4"
+  ]
+}

@@ -44,5 +44,5 @@ it('🔴 모르는 잔액을 0 이라고 하지 않는다', () => {
 })
 it('빈 화면마다 다음에 갈 곳이 있다', () => {
   for (const [f, to] of [['MyCouponsPage', '/'], ['MyReviewsPage', '/'], ['MyReturnsPage', '/my-orders']])
-    expect(R(`src/pages/${f}.tsx`), f).toContain(`<Link to="${to}" className="mt-5 inline-flex`)
+    expect(R(`src/pages/${f}.tsx`), f).toMatch(new RegExp(`<ListEmpty [^\\n]*cta=\\{\\{ label: [^\\n]*to: '${to}' \\}\\}`))
 })

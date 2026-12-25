@@ -192,7 +192,7 @@ describe('① 사용 직후 "어떠셨어요?"', () => {
 describe('⑤ 빈 화면', () => {
   it('알림함이 비면 유달이와 할 일 하나를 보여준다', () => {
     const src = stripComments(R('pages/NotificationsPage.tsx'))
-    expect(src).toMatch(/<Udal mood="notFound"/)
+    expect(src).toMatch(/<ListEmpty mood="notFound"/)
     expect(src).toMatch(/notifications\.emptyCta/)
   })
 

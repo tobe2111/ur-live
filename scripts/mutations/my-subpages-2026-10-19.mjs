@@ -56,9 +56,9 @@ export default [
   },
   {
     name: '마이하위 — 주문 빈 카드에 테두리가 돌아온다',
-    file: 'src/components/mypage/OrdersTab.tsx',
-    find: '<div className="rounded-2xl p-12 text-center">', // 2026-11-02 A안 평면 재조준
-    replace: '<div className="bg-surface rounded-2xl border border-gray-100 dark:border-[#2C2F35] p-12 text-center">',
+    file: 'src/components/ui/list-empty.tsx', // 2026-12-25 빈 화면이 공용 조각으로 모였다
+    find: '<div className="px-6 py-12 text-center">',
+    replace: '<div className="bg-surface rounded-2xl border border-gray-100 dark:border-[#2C2F35] px-6 py-12 text-center">',
     test: T,
     why: '카드는 테두리 0 · 들림 하나(표면 규칙 ①).',
   },
@@ -80,9 +80,9 @@ export default [
   },
   {
     name: '마이하위 — 알림 빈 화면 버튼이 보조 버튼으로 돌아간다',
-    file: 'src/pages/NotificationsPage.tsx',
-    find: 'className="ur-btn ur-btn-md ur-btn-primary mt-8"',
-    replace: 'className="ur-btn ur-btn-md ur-btn-secondary mt-8"',
+    file: 'src/components/ui/list-empty.tsx',
+    find: 'rounded-full bg-brand px-6 text-[15px] font-medium text-white',
+    replace: 'rounded-full bg-gray-100 px-6 text-[15px] font-medium text-gray-900',
     test: T,
     why: '그 화면의 유일한 할 일인데 회색 테두리 버튼이면 주 행동으로 안 읽힌다.',
   },

@@ -6,10 +6,10 @@
  *   예약 가능 목록(/api/appointments/bookable) → 날짜별 슬롯(/api/products/:id/available-slots)
  *   → POST /api/appointments/book. ?from_payment=<orderId|order_number> 진입 시 해당 주문 자동 선택.
  */
+import { ListEmpty } from '@/components/ui/list-empty'
 import { useEffect, useState } from 'react'
-import { Link, useSearchParams } from 'react-router-dom'
+import { useSearchParams } from 'react-router-dom'
 import { useTranslation } from '@/lib/i18n-lite'
-import Udal from '@/components/mascot/Udal'
 import BrandLoader from '@/components/brand/BrandLoader'
 import SubPageHeader, { SUB_PAGE_CLS } from '@/components/ui/sub-page-header'
 import { ListLoadError } from '@/components/ui/list-load-error'
@@ -176,11 +176,7 @@ export default function MyAppointmentsPage() {
         ) : isError ? (
           <ListLoadError title="예약을 불러오지 못했어요" onRetry={() => refetch()} className="py-20" />
         ) : items.length === 0 ? bookable.length === 0 && (
-          <div className="rounded-2xl px-5 py-12 text-center">
-            <Udal mood="empty" size={96} className="block mx-auto mb-5" />
-            <h2 className="text-[16px] font-semibold text-gray-900 dark:text-white">예약이 없어요</h2>
-            <Link to="/my-vouchers" className="mt-5 inline-flex h-11 items-center rounded-full bg-brand px-5 text-[15px] font-medium text-white active:opacity-90">내 이용권 보기</Link>
-          </div>
+          <ListEmpty title="예약이 없어요" cta={{ label: '내 이용권 보기', to: '/my-vouchers' }} />
         ) : (
           <div className="divide-y divide-rule">
             {items.map(a => {
