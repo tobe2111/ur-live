@@ -52,7 +52,7 @@ export default function DetailSectionTabs({ tabs }: { tabs: DetailSectionTab[] }
           return (
             <button key={t.id} type="button" aria-current={on ? 'true' : undefined}
               onClick={() => { setCurrent(t.id); document.getElementById(t.id)?.scrollIntoView({ behavior: 'smooth', block: 'start' }) }}
-              className={`h-11 text-[15px] ${on ? 'font-bold' : 'font-medium'} bg-transparent border-0 cursor-pointer`}
+              className={`h-11 whitespace-nowrap text-[15px] ${on ? 'font-bold' : 'font-medium'} bg-transparent border-0 cursor-pointer`}
               style={{ color: on ? 'var(--gbd-ink)' : 'var(--gbd-sub)' }}>
               {t.label}
             </button>

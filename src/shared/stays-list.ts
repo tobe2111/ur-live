@@ -1,4 +1,6 @@
 import { isPublicCategory } from './life-closed'
+import { addYmd, stayDateText } from './stay-day-prices'
+export { addYmd }
 /**
  * 🏨 숙소 목록(`/stays`) 첫 화면 SSOT (2026-10-19 대표 *"모두 개선해줘"*).
  *
@@ -34,6 +36,8 @@ export interface StaySearchItem {
   dominant_color?: string | null
   /** 지금 실제로 예약되는 입점 숙소면 1 (견본은 0) */
   bookable?: number | null
+  /** 🗓️ 고른 날엔 찼고, 같은 박수로 비는 가장 가까운 체크인 날(서버 `nearest`). 있으면 이 줄은 '고른 날의 결과' 가 아니다. */
+  next_check_in?: string | null
 }
 
 /** 🔒 치수를 정하는 클래스 — 화면과 워커가 같은 상수를 쓴다(상태 클래스는 각자). */
@@ -55,6 +59,8 @@ export const STAYS_LIST = {
   quick: 'flex items-center gap-2 px-3 py-2 bg-gray-100 dark:bg-white/[0.06] rounded-full text-[12px] whitespace-nowrap',
   results: 'ur-content-wide px-5 lg:px-8 py-4',
   curations: 'space-y-8 pb-2',
+  /** 고른 날이 찼다는 한 줄(가까운 빈 날 줄 위). */
+  full: 'mb-5 text-[15px] text-gray-500 dark:text-gray-400',
   rowTitle: 'text-[16px] sm:text-[16px] font-bold tracking-tight text-gray-900 dark:text-white',
   // 📏 2026-12-22 `scroll-px-4`: 자석 스크롤은 줄의 안쪽 여백(px-4)을 모르고 첫 장을 상자 끝에 붙인다. 그래서 줄이 처음부터 16px
   //   밀린 채 떠서 사진(4px)과 제목(24px)의 시작선이 어긋났다. 제목의 `px-1` 도 같이 뺐다(둘 다 20px).
@@ -102,6 +108,16 @@ export function stayDateChipLabel(checkIn: string, checkOut: string): string {
   return `${checkIn.slice(5).replace('-', '.')} ~ ${checkOut.slice(5).replace('-', '.')}, ${nights}박`
 }
 
+/** 가까운 빈 날의 숙소를 날짜별 줄로. 큐레이션 줄과 같은 모양이라 카드·서버 첫 화면을 그대로 쓴다. */
+export function buildNextOpenRows(items: StaySearchItem[], nights: number): StayCurationRow[] {
+  const by = new Map<string, StaySearchItem[]>()
+  for (const s of items) if (s.next_check_in) by.set(s.next_check_in, [...(by.get(s.next_check_in) || []), s])
+  return [...by].map(([ymd, list]) => ({ key: ymd, title: `${stayDateText(ymd)}부터 ${nights}박 예약돼요`, items: list, checkIn: ymd }))
+}
+export const stayNights = (checkIn: string, checkOut: string): number => Math.max(1, Math.round((Date.parse(checkOut) - Date.parse(checkIn)) / 86400000))
+/** 빈 날을 제안하기 전에 왜 그런지 한 줄. */
+export const staysFullText = (checkIn: string): string => `${stayDateText(checkIn)}은 예약이 모두 찼어요`
+
 const MIN_PER_ROW = 3
 const MAX_PER_ROW = 10
 const BOOKABLE_ROW = 'bookable'
@@ -110,6 +126,8 @@ export interface StayCurationRow {
   key: string
   title: string
   items: StaySearchItem[]
+  /** 이 줄 카드가 여는 체크인 날. 없으면 고른 날. */
+  checkIn?: string
 }
 
 /**

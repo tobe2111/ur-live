@@ -6,7 +6,7 @@ import { MemoryRouter } from 'react-router-dom'
 import { onsiteFeeLines, isSelfCheckIn, requestText } from '@/pages/stay-detail/stay-guide'
 import { StayOnsiteFee, StayPetField } from '@/pages/stay-detail/StayBookingExtras'
 import { FoldText } from '@/pages/stay-detail/FoldText'
-import StaysNextOpen, { nearestOpen } from '@/pages/stays/StaysNextOpen'
+import { nearestOpen } from '@/shared/stay-day-prices'
 import StayDateGuestPicker from '@/pages/stay-detail/StayDateGuestPicker'
 import StayDatePicker from '@/pages/stay-detail/StayDatePicker'
 import { onlyOneShown, stayDateChipLabel, type StaySearchItem } from '@/shared/stays-list'
@@ -49,15 +49,6 @@ describe('③ 고른 날이 찼을 때 가까운 빈 날', () => {
     expect(nearestOpen(d, '2026-12-25', 1)).toEqual({ checkIn: '2026-12-24', total: 100 })
     expect(nearestOpen(d, '2026-12-26', 2)).toEqual({ checkIn: '2026-12-27', total: 300 })
     expect(nearestOpen([day('2026-12-25', false)], '2026-12-25', 1)).toBeNull()
-  })
-  it('날짜를 빼고 다시 찾아 그 날짜가 담긴 링크를 준다', async () => {
-    get.mockImplementation(async (u: string) => u.includes('/search')
-      ? { data: { data: [{ id: 7, name: '바다집' }] } }
-      : { data: { data: { rooms: [{ dates: [{ date: '2026-12-25', available: 0, price: 1 }, { date: '2026-12-27', available: 1, price: 171000 }] }] } } })
-    render(<MemoryRouter><StaysNextOpen qs="check_in=2026-12-25&check_out=2026-12-26&guests=2" today="2026-12-23" checkIn="2026-12-25" checkOut="2026-12-26" guests={2} /></MemoryRouter>)
-    await waitFor(() => expect(screen.getByText('12월 27일(일)부터 1박 가능')).toBeTruthy())
-    expect(screen.getByText('바다집').closest('a')?.getAttribute('href')).toBe('/stays/7?check_in=2026-12-27&check_out=2026-12-28&guests=2')
-    expect(get.mock.calls[0][0]).not.toContain('check_in')
   })
 })
 

@@ -6,7 +6,7 @@ export default [
   {
     name: '숙소첫화면 — 카드 링크가 날짜·인원을 잃는다',
     file: 'src/worker/utils/stays-first-screen.ts',
-    find: '}, ri === 0 && i === 0, stayCardHref(s.id, checkIn, checkOut, guests), false,', // 2026-11-13 재조준: 두 줄이 되며 eager 조건에 줄 번호가 붙었다
+    find: '}, ri === 0 && i === 0, stayCardHref(s.id, row.checkIn ?? checkIn, row.checkIn ? addYmd(row.checkIn, nights) : checkOut, guests), false,', // 2026-11-13 재조준: 두 줄이 되며 eager 조건에 줄 번호가 붙었다
     replace: '}, ri === 0 && i === 0, undefined, false,',
     test: T,
     why: '서버 카드는 /pass/:id 로, 화면 카드는 /stays/:id?… 로 간다 — 마운트 전에 누르면 다른 곳에 착지한다.',

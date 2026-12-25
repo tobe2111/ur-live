@@ -90,9 +90,9 @@ export const RestaurantRow = memo(function RestaurantRow({ r, isSelected, userLo
         <p className={ROW_CLS.store}>{r.restaurant_name}</p>
         <p className={ROW_CLS.addr}>
           <PinIcon className={ROW_CLS.pin} />
-          {isFar
+          <span className="truncate">{isFar
             ? (regionShort(r.restaurant_address) || r.restaurant_address || ROW_NO_ADDRESS)
-            : (r.restaurant_address || ROW_NO_ADDRESS)}
+            : (r.restaurant_address || ROW_NO_ADDRESS)}</span>
           {dist != null && (isFar ? (
             <span className="ml-1 shrink-0">· {Math.round(dist)}km</span>
           ) : (

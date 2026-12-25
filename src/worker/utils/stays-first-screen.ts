@@ -24,7 +24,8 @@
 import { cardHtml, escText } from './deal-card-first-screen'
 import { pcTopNavBlockHtml } from './pc-topnav-first-screen'
 import { stayRegionLabel } from '../../shared/stay-address'
-import { STAYS_LIST, STAYS_CHIPS, STAYS_ICON, buildStayCurations, stayCardHref, stayCellClass, STAY_SOLO_IMG_W, stayDateChipLabel, type StaySearchItem } from '../../shared/stays-list'
+import { STAYS_LIST, STAYS_CHIPS, STAYS_ICON, buildStayCurations, buildNextOpenRows, stayNights, staysFullText, addYmd, stayCardHref, stayCellClass, STAY_SOLO_IMG_W, stayDateChipLabel, type StaySearchItem } from '../../shared/stays-list'
+import { staysRowsOf } from '../../shared/stays-early'
 import { stayListPrice } from '../../shared/stay-list-price'
 
 /** 아이콘 자리 — lucide·유어딜 아이콘은 preflight 로 `display:block` 이므로 같은 크기의 block 칸이다. */
@@ -42,15 +43,13 @@ const iconSlot = (px: number) => `<span class="block shrink-0" style="width:${px
 export const STAYS_FS_ROWS = 2
 
 export function buildStaysFirstScreen(seedJson: string, loaderHtml: string, checkIn: string, checkOut: string, guests = 2, pcPath?: string): string {
-  let items: StaySearchItem[]
-  try {
-    const parsed = JSON.parse(seedJson) as { success?: boolean; data?: StaySearchItem[] }
-    if (!parsed?.success || !Array.isArray(parsed.data)) return ''
-    items = parsed.data
-  } catch {
-    return ''
-  }
-  const rows = buildStayCurations(items).slice(0, STAYS_FS_ROWS)
+  let items: StaySearchItem[] | null
+  try { items = staysRowsOf(JSON.parse(seedJson)) } catch { return '' }
+  if (!items) return ''
+  // 🗓️ 2026-12-25 고른 날(오늘·내일)이 모두 찼으면 가까운 빈 날 줄을 그린다. 종전엔 줄이 0이라 서버가 아무것도 안 그렸다.
+  const nights = stayNights(checkIn, checkOut)
+  const full = items.some((s) => s.next_check_in)
+  const rows = (full ? buildNextOpenRows(items, nights) : buildStayCurations(items)).slice(0, STAYS_FS_ROWS)
   if (rows.length === 0) return ''
 
   const chips = STAYS_CHIPS.map(({ key, label }) =>
@@ -83,7 +82,7 @@ export function buildStaysFirstScreen(seedJson: string, loaderHtml: string, chec
         restaurant_address: stayRegionLabel(s.region_sido, s.region_sigungu, s.address),
         avg_rating: s.avg_rating ?? undefined,
         review_count: s.review_count ?? undefined,
-      }, ri === 0 && i === 0, stayCardHref(s.id, checkIn, checkOut, guests), false, row.items.length === 1 ? STAY_SOLO_IMG_W : undefined) +
+      }, ri === 0 && i === 0, stayCardHref(s.id, row.checkIn ?? checkIn, row.checkIn ? addYmd(row.checkIn, nights) : checkOut, guests), false, row.items.length === 1 ? STAY_SOLO_IMG_W : undefined) +
     `</div>`,
   ).join('')
   const sections = rows.map((row, ri) => `<section>` +
@@ -94,7 +93,7 @@ export function buildStaysFirstScreen(seedJson: string, loaderHtml: string, chec
   const body =
     `<div class="${STAYS_LIST.rootBg}">` +
       bar +
-      `<div class="${STAYS_LIST.results}"><div class="${STAYS_LIST.curations}">${sections}</div></div>` +
+      `<div class="${STAYS_LIST.results}">${full ? `<p class="${STAYS_LIST.full}">${escText(staysFullText(checkIn))}</p>` : ''}<div class="${STAYS_LIST.curations}">${sections}</div></div>` +
     `</div>`
 
   // 🧷 노드 id 는 다른 첫 화면과 같다 — `lib/boot-first-screen.ts` 가 이 노드를 Suspense 폴백에 도로 붙인다.

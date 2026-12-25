@@ -1,56 +1,25 @@
 /**
- * 🏨 고른 날짜에 빈 숙소가 없을 때 (2026-12-23). 종전엔 "숙소가 아직 없어요" 뿐이라 숙소 자체가 없는 것으로 읽혔다.
- * 날짜만 빼고 다시 찾아, 숙소마다 고른 박수만큼 이어서 비는 **가장 가까운 날**을 달력 자료로 찾는다. 못 찾으면 안 그린다.
+ * 🏨 고른 날짜가 모두 찼을 때: 숙소마다 같은 박수로 비는 **가장 가까운 날**을 날짜별 줄로 보여 준다.
+ *   2026-12-25: 찾는 일은 서버(`stay-nights.ts` `nearestStays`)로 옮겼다. 종전엔 화면이 뜬 뒤 요청 네 번으로 찾아 큰 빈 화면이 먼저 보였다.
+ *   줄·카드·글자는 서버 첫 화면(`stays-first-screen.ts`)과 같은 함수·클래스다.
  */
-import { useEffect, useState } from 'react'
-import { Link } from 'react-router-dom'
-import api from '@/lib/api'
-import { formatNumber } from '@/utils/format'
-import { cfImage, cfImageOnError } from '@/utils/cf-image'
-import { addYmd, mergeStayDayPrices, nearestOpen, stayDateText } from '@/shared/stay-day-prices'
-import { stayCardHref, type StaySearchItem } from '@/shared/stays-list'
+import { STAYS_LIST, addYmd, buildNextOpenRows, stayNights, staysFullText, type StaySearchItem } from '@/shared/stays-list'
+import { StayCardRow } from './StayCurations'
 
-export { addYmd, nearestOpen }
-
-type Row = { stay: StaySearchItem; checkIn: string; total: number }
-
-export default function StaysNextOpen({ qs, today, checkIn, checkOut, guests }: { qs: string; today: string; checkIn: string; checkOut: string; guests: number }) {
-  const [rows, setRows] = useState<Row[]>([])
-  const nights = Math.max(1, Math.round((Date.parse(checkOut) - Date.parse(checkIn)) / 86400000))
-  useEffect(() => {
-    let alive = true
-    setRows([])
-    const p = new URLSearchParams(qs); p.delete('check_in'); p.delete('check_out')
-    const from = [today, addYmd(checkIn, -30)].sort()[1]
-    void (async () => {
-      const r = await api.get(`/api/group-buy/stays/search?${p}`)
-      const stays = ((r.data?.data || []) as StaySearchItem[]).slice(0, 3)
-      const found = await Promise.all(stays.map(async (stay) => {
-        const a = await api.get(`/api/group-buy/stays/${stay.id}/availability?check_in=${from}&check_out=${addYmd(from, 92)}`)
-        const hit = nearestOpen(mergeStayDayPrices(a.data?.data?.rooms || []), checkIn, nights)
-        return hit && { stay, ...hit }
-      }))
-      if (alive) setRows(found.filter((x): x is Row => !!x))
-    })().catch(() => { /* 못 찾으면 기본 안내만 남는다 */ })
-    return () => { alive = false }
-  }, [qs, today, checkIn, nights])
-  if (!rows.length) return null
+export default function StaysNextOpen({ items, checkIn, checkOut, guests, onPickDates }: { items: StaySearchItem[]; checkIn: string; checkOut: string; guests: number; onPickDates: () => void }) {
+  const nights = stayNights(checkIn, checkOut)
   return (
-    <section className="mt-8 mx-auto max-w-md text-left">
-      <h2 className="text-[16px] font-semibold text-gray-900 dark:text-white">이 날은 어때요?</h2>
-      <div className="mt-2 divide-y divide-rule">
-        {rows.map(({ stay, checkIn: ci, total }) => (
-          <Link key={stay.id} to={stayCardHref(stay.id, ci, addYmd(ci, nights), guests)} className="flex items-center gap-3 py-3">
-            {stay.image_url && <img src={cfImage(stay.image_url, { width: 200, quality: 82, format: 'auto' }) || stay.image_url} alt="" loading="lazy" onError={(e) => cfImageOnError(e.currentTarget, stay.image_url)} className="w-16 h-16 rounded-xl object-cover bg-gray-100 dark:bg-white/[0.06]" />}
-            <span className="flex-1 min-w-0">
-              <span className="block truncate text-[15px] font-medium text-gray-900 dark:text-white">{stay.name}</span>
-              <span className="block mt-1 text-[13px] text-brand-text">{stayDateText(ci)}부터 {nights}박 가능</span>
-              <span className="block mt-1 text-[13px] font-medium text-gray-900 dark:text-white">{formatNumber(total)}원~</span>
-            </span>
-            <span aria-hidden="true" className="text-gray-400">›</span>
-          </Link>
+    <>
+      <p className={STAYS_LIST.full}>{staysFullText(checkIn)}</p>
+      <div className={STAYS_LIST.curations}>
+        {buildNextOpenRows(items, nights).map((row, ri) => (
+          <section key={row.key}>
+            <h2 className={STAYS_LIST.rowTitle}>{row.title}</h2>
+            <StayCardRow items={row.items} checkIn={row.checkIn!} checkOut={addYmd(row.checkIn!, nights)} guests={guests} firstAboveFold={ri === 0} />
+          </section>
         ))}
       </div>
-    </section>
+      <button type="button" onClick={onPickDates} className="mt-8 w-full lg:w-auto lg:px-8 min-h-[48px] rounded-xl bg-wash text-[15px] font-medium text-gray-900 dark:text-white">다른 날짜 고르기</button>
+    </>
   )
 }

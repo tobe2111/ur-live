@@ -11,6 +11,7 @@ import { ensureStayIcalTables, externalBlockedByDate, externalBlockedSql, firstC
 import { isStayPermitBlocked } from '../../../worker/utils/stay-permit-gate'
 import { isSearchHidden } from '../../../shared/search-visibility'
 import { isDemoProductForPurchase, DEMO_PURCHASE_ERROR } from '../../../worker/utils/fcfs-gate'; import { swallow } from '../../../worker/utils/swallow'; import { capValidityDays } from '../../../shared/voucher-validity'
+import { nearestStays, roomNights } from './stay-nights'
 import { Hono } from 'hono'
 import { cors } from 'hono/cors'
 import { safeError } from '../../../worker/utils/safe-error'
@@ -108,8 +109,11 @@ staysPublicRoutes.get('/stays/search', cors(), async (c) => {
       params.push(minPrice, maxPrice)
     }
 
+    const undated = { sql, params: [...params] } // 🗓️ 고른 날이 모두 찼을 때 날짜만 빼고 다시 찾는다
+    let dated = false
     // 날짜 가용성 (어느 객실이든 해당 기간 available_count >= 1)
     if (checkIn && checkOut && /^\d{4}-\d{2}-\d{2}$/.test(checkIn) && /^\d{4}-\d{2}-\d{2}$/.test(checkOut)) {
+      dated = true
       await ensureStayIcalTables(c.env.DB)
       sql += `
         AND EXISTS (
@@ -130,15 +134,19 @@ staysPublicRoutes.get('/stays/search', cors(), async (c) => {
       params.push(checkIn, checkOut, checkIn, checkOut)
     }
 
-    if (sort === 'price_asc') sql += ' ORDER BY price_from ASC NULLS LAST'
-    else if (sort === 'price_desc') sql += ' ORDER BY price_from DESC NULLS LAST'
-    else if (sort === 'rating') sql += ' ORDER BY avg_rating DESC NULLS LAST, review_count DESC'
-    else sql += ' ORDER BY bookable DESC, p.created_at DESC' // 🏨 2026-12-22 기본 순서만 입점 숙소 먼저(가격·평점순은 고른 그대로)
-
-    sql += ' LIMIT 50'
+    const order = (sort === 'price_asc' ? ' ORDER BY price_from ASC NULLS LAST'
+      : sort === 'price_desc' ? ' ORDER BY price_from DESC NULLS LAST'
+      : sort === 'rating' ? ' ORDER BY avg_rating DESC NULLS LAST, review_count DESC'
+      : ' ORDER BY bookable DESC, p.created_at DESC') + ' LIMIT 50' // 🏨 2026-12-22 기본 순서만 입점 숙소 먼저(가격·평점순은 고른 그대로)
+    sql += order
 
     const rows = await c.env.DB.prepare(sql).bind(...params)
       .all<Record<string, unknown>>().catch(() => ({ results: [] }))
+    if (dated && !rows.results?.length) {
+      // 🗓️ 2026-12-25: 빈 목록으로 끝내지 않는다. 종전엔 화면이 뜬 뒤 요청 네 번으로 찾아서, 서버가 첫 화면을 못 그렸다(라이브 첫 글자 1.4~1.7초).
+      const all = await c.env.DB.prepare(undated.sql + order).bind(...undated.params).all<Record<string, unknown>>().catch(() => ({ results: [] }))
+      return c.json({ success: true, data: [], nearest: await nearestStays(c.env.DB, all.results || [], checkIn, checkOut, guests).catch(() => []) })
+    }
     return c.json({ success: true, data: rows.results || [] })
   } catch (err) {
     return safeError(c, err, '요청 처리 중 오류가 발생했습니다', '[stays-public]')
@@ -278,42 +286,13 @@ staysPublicRoutes.get('/stays/:productId/availability', cors(), async (c) => {
       total_inventory: number; amenities: string | null; image_urls: string | null;
     }>().catch(() => ({ results: [] }))
 
-    const firstDay = stayYmd(0) // 🌙 오늘 밤은 오후 4시까지(2026-12-23 대표 확정)
     // 각 객실의 기간 가용 + 가격 계산.
     const result: Array<Record<string, unknown>> = []
     for (const r of (rooms.results || [])) {
-      // 캘린더 row 조회 (이 객실 + 기간).
-      const cal = await c.env.DB.prepare(
-        `SELECT stay_date, available_count, price_override, is_blocked
-           FROM product_stay_calendar
-          WHERE room_id = ? AND stay_date >= ? AND stay_date < ?
-          ORDER BY stay_date`
-      ).bind(r.id, checkIn, checkOut).all<{
-        stay_date: string; available_count: number; price_override: number | null; is_blocked: number;
-      }>().catch(() => ({ results: [] }))
-      const calMap = new Map((cal.results || []).map((x) => [x.stay_date, x]))
-      const ext = await externalBlockedByDate(c.env.DB, r.id, checkIn, checkOut) // 🔗 다른 예약 앱에서 찬 밤
-
-      // 날짜별 가격/가용 계산.
-      let total = 0
-      let minAvailable = r.total_inventory
-      let unavailable = false
-      const dates: Array<{ date: string; price: number; available: number; weekend: boolean }> = []
-      for (let i = 0; i < nights; i++) {
-        const d = new Date(new Date(checkIn).getTime() + i * 86400000)
-        const ds = d.toISOString().slice(0, 10)
-        const dow = d.getDay()
-        const isWeekend = dow === 5 || dow === 6  // 금/토 (체크인 기준)
-        const calRow = calMap.get(ds)
-        // 🗓️ 2026-12-23: 막힌 날에서 멈추지 않는다 — 멈추면 달력이 그 뒤 요금과 예약된 날을 통째로 잃는다.
-        //   남은 수는 다른 예약 앱이 막은 수(ext)를 뺀 값이다.
-        const avail = calRow?.is_blocked || ds < firstDay ? 0 : Math.max(0, (calRow?.available_count ?? r.total_inventory) - (ext.get(ds) ?? 0))
-        if (avail <= 0) unavailable = true
-        minAvailable = Math.min(minAvailable, avail)
-        const price = calRow?.price_override ?? (isWeekend ? r.base_price_weekend : r.base_price_weekday)
-        total += price
-        dates.push({ date: ds, price, available: avail, weekend: isWeekend })
-      }
+      const dates = await roomNights(c.env.DB, r, checkIn, checkOut, nights)
+      let total = dates.reduce((n, d) => n + d.price, 0)
+      const minAvailable = Math.min(r.total_inventory, ...dates.map((d) => d.available))
+      const unavailable = dates.some((d) => d.available <= 0)
 
       total += Math.max(0, Math.min(guestsAsked, r.max_guests) - r.base_guests) * (r.extra_guest_fee || 0) * nights
       // 🛡️ 2026-05-18: 인플 referral 시 할인 가격 계산.

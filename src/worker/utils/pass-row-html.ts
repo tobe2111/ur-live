@@ -25,7 +25,7 @@ export function passRowHtml(p: SeedRow, eager: boolean): string {
   return `<div class="${ROW_CLS.btn} ${ROW_CLS.btnIdle}">${thumb}<div class="${ROW_CLS.body}">` +
     `<p class="${ROW_CLS.title}">${esc(stripStorePrefix(p.name, p.restaurant_name))}</p>` +
     `<p class="${ROW_CLS.store}">${esc(p.restaurant_name || '')}</p>` +
-    `<p class="${ROW_CLS.addr}">${pin}${esc(p.restaurant_address || ROW_NO_ADDRESS)}</p>` +
+    `<p class="${ROW_CLS.addr}">${pin}<span class="truncate">${esc(p.restaurant_address || ROW_NO_ADDRESS)}</span></p>` +
     `<div class="${ROW_CLS.priceRow}">${discount > 0 ? `<span class="${ROW_CLS.discount}">${discount}%</span>` : ''}<span class="${ROW_CLS.price}">${won(p.price)}</span>${original}</div>` +
     `</div></div>`
 }

@@ -7,6 +7,7 @@
  */
 import GroupBuyFeedCard from '@/pages/main-home/GroupBuyFeedCard'
 import StayCurations from './stays/StayCurations'
+import StaysNextOpen from './stays/StaysNextOpen'
 import { stayRegionLabel } from '@/shared/stay-address'
 import { DEAL_GRID_GAP } from '@/shared/deal-card-grid'
 import { TicketStubIcon, StayLineIcon, PinIcon, PeopleIcon } from '@/components/icons/urdeal-icons'
@@ -50,7 +51,6 @@ function CalendarGlyph({ className }: { className: string }) {
 
 // 📦 눌렀을 때만 받는다 — 첫 화면은 칩 글자만 있으면 된다.
 const StayDateGuestPicker = lazy(() => import('./stay-detail/StayDateGuestPicker'))
-const StaysNextOpen = lazy(() => import('./stays/StaysNextOpen'))
 
 const PROPERTY_TYPE_LABELS: Record<string, string> = {
   hotel: '호텔', motel: '모텔', pension: '펜션', guesthouse: '게스트하우스',
@@ -198,9 +198,10 @@ export default function StaysSearchPage() {
             <p className="text-[15px] font-bold text-gray-700 dark:text-gray-200 mb-1">{stayDateText(filters.check_in)}에는 빈 숙소가 없어요</p>
             <p className="text-[12px] text-gray-500 dark:text-gray-400 mb-5">날짜나 인원을 바꿔 보세요.</p>
             <button onClick={() => setPicking('date')} className="px-5 py-2 rounded-full bg-brand text-white text-[15px] font-bold">날짜 바꾸기</button>
-            <Suspense fallback={null}><StaysNextOpen qs={queryQs} today={todayIso()} checkIn={filters.check_in} checkOut={filters.check_out} guests={filters.guests} /></Suspense>
             <Link to="/map" className="block mt-8 text-[13px] font-medium text-gray-500 dark:text-gray-400">지도에서 동네딜 보기 →</Link>
           </div>
+        ) : items.some((s) => s.next_check_in) ? (
+          <StaysNextOpen items={items} checkIn={filters.check_in} checkOut={filters.check_out} guests={filters.guests} onPickDates={() => setPicking('date')} />
         ) : (
           // 🖥️ 2026-07-16 (풀너비): 모바일 1열 → PC 최대 4열(교환권 그리드와 정합).
           /* 🏨 2026-09-03 (대표 "여기 UI도 통일화 해야지"): 숙소 목록도 **홈과 같은 카드**로.

@@ -43,7 +43,7 @@ export const BLOG_DETAIL = {
   header: 'sticky top-0 z-40 bg-white/90 dark:bg-[#11141C]/90 backdrop-blur border-b border-gray-100 dark:border-[#2C2F35]',
   headerInner: 'max-w-7xl mx-auto flex items-center justify-between px-5 lg:px-8 h-14',
   logo: 'flex items-center gap-2 text-[16px] font-semibold text-gray-900 dark:text-white tracking-tight',
-  logoBar: 'text-gray-300 dark:text-[#333] font-light',
+  logoBar: 'text-gray-300 dark:text-gray-600 font-light',
   logoBlog: 'text-gray-500 dark:text-gray-400 text-[15px] font-bold',
   actions: 'flex items-center gap-1 sm:gap-2',
   iconBtn: 'p-2 rounded-full text-gray-500 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-[#1D1F29]',

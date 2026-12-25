@@ -31,7 +31,7 @@ describe('오늘 밤 예약 마감', () => {
   })
   it('가용 조회 · 결제 이어 하기도 같은 첫날을 쓴다', () => {
     const src = read('src/features/group-buy/api/stays-public.routes.ts')
-    expect(src).toContain('calRow?.is_blocked || ds < firstDay ? 0')
+    expect(read('src/features/group-buy/api/stay-nights.ts')).toContain('calRow?.is_blocked || ds < firstDay ? 0')
     expect(src).toContain("b.status === 'pending' && b.check_in_date && String(b.check_in_date) < stayYmd(0)")
     expect(read('src/pages/MyStaysPage.tsx')).toContain("(b.check_in_date || '9') >= stayYmd(0)")
   })
