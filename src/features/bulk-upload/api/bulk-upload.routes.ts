@@ -38,6 +38,17 @@ async function ensureTables(DB: D1Database) {
   //   → 열을 더하지 않는다. 대카테고리는 products.category 에, 옵션은 product_options 표에 넣는다.
 }
 
+/** 화면이 보낸 옵션 배열(이름·추가금액·재고). 배열이 아니면 null → 옛 CSV 칸(옵션타입·옵션값)으로 읽는다. */
+export function readOptions(v: unknown): Array<{ type: string; value: string; price: number; stock: number }> | null {
+  if (!Array.isArray(v)) return null;
+  const int = (x: unknown, min: number) => { const n = Math.trunc(Number(x)); return Number.isFinite(n) && n >= min && n <= 100_000_000 ? n : 0; };
+  return v.flatMap((o) => {
+    const r = (o ?? {}) as Record<string, unknown>;
+    const type = String(r.option_type ?? '').trim().slice(0, 100), value = String(r.option_value ?? '').trim().slice(0, 100);
+    return type && value ? [{ type, value, price: int(r.price_adjustment, -100_000_000), stock: int(r.stock, 0) }] : [];
+  });
+}
+
 // GET /api/bulk-upload/template — CSV 양식 다운로드
 bulkUploadRoutes.get('/template', async (c) => {
   const headers = [
@@ -101,7 +112,7 @@ bulkUploadRoutes.post('/upload', requireSellerOrAdmin(), async (c) => {
     sellerId = seller.id;
   }
 
-  const body = await c.req.json<{ products: Array<Record<string, string>> }>();
+  const body = await c.req.json<{ products: Array<Record<string, string> & { options?: unknown }> }>();
 
   if (!body.products?.length) {
     return c.json({ success: false, error: '등록할 상품 데이터가 없습니다' }, 400);
@@ -201,14 +212,15 @@ bulkUploadRoutes.post('/upload', requireSellerOrAdmin(), async (c) => {
         sellerId, minStockAlert,
         JSON.stringify(mainImages), JSON.stringify(detailImages),
       ).run();
-      // 옵션 → product_options (상품 편집 화면과 같은 표). 옵션별 재고는 CSV 에 없어 0 — 셀러가 편집 화면에서 채운다.
+      // 옵션 → product_options (상품 편집 화면과 같은 표). 2026-12-25: 엑셀에 적은 옵션재고·추가금액을 그대로 넣는다(종전엔 이름만 받아 전부 품절).
       const productId = Number(ins.meta?.last_row_id);
       const optType = typeof optionType === 'string' ? stripFormula(optionType.trim()) : '';
-      if (productId > 0 && optType && optionValuesArray.length) {
-        await DB.batch(optionValuesArray.slice(0, 50).map((v: string) => DB.prepare(
+      const options = readOptions(p.options) ?? (optType ? optionValuesArray.map((value) => ({ type: optType, value, price: 0, stock: 0 })) : []);
+      if (productId > 0 && options.length) {
+        await DB.batch(options.slice(0, 50).map((o) => DB.prepare(
           `INSERT INTO product_options (product_id, option_type, option_value, price_adjustment, stock, created_at)
-           VALUES (?, ?, ?, 0, 0, datetime('now'))`,
-        ).bind(productId, optType, stripFormula(v))));
+           VALUES (?, ?, ?, ?, ?, datetime('now'))`,
+        ).bind(productId, stripFormula(o.type), stripFormula(o.value), o.price, o.stock)));
       }
 
       results.push({ row: i + 1, status: 'success', name });

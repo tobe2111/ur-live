@@ -3,8 +3,10 @@ import { formatKSTShort } from '@/utils/date'
 import Sheet from './Sheet'
 import type { StoreNotification } from './StoreNotifications'
 
-export default function StoreNotificationSheet({ items, unread, onClose, onPick, onReadAll }: {
+export default function StoreNotificationSheet({ items, failed, onRetry, unread, onClose, onPick, onReadAll }: {
   items: StoreNotification[] | null
+  failed: boolean
+  onRetry: () => void
   unread: number
   onClose: () => void
   onPick: (n: StoreNotification) => void
@@ -12,7 +14,12 @@ export default function StoreNotificationSheet({ items, unread, onClose, onPick,
 }) {
   return (
     <Sheet title="판매 알림" onClose={onClose}>
-      {items === null ? (
+      {items === null && failed ? (
+        <div className="px-4 py-8 text-center">
+          <p className="text-[15px] text-gray-700 dark:text-gray-200">알림을 불러오지 못했어요</p>
+          <button type="button" onClick={onRetry} className="mt-3 text-[15px] font-medium text-brand-text">다시 불러오기</button>
+        </div>
+      ) : items === null ? (
         <p className="px-4 py-8 text-center text-[13px] text-gray-500 dark:text-gray-400">불러오는 중…</p>
       ) : items.length === 0 ? (
         <p className="px-4 py-8 text-center text-[13px] text-gray-500 dark:text-gray-400">아직 알림이 없어요.</p>

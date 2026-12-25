@@ -74,7 +74,7 @@ export default function BulkUploadModal({ open, onClose, tokenKey, onSuccess }: 
           products: items.map((p) => ({
             name: p.name, description: p.description, price: String(p.price), original_price: p.original_price ? String(p.original_price) : '',
             stock: String(p.stock), category_main: p.category, main_image_1: p.image_url,
-            option_type: p.options[0]?.option_type || '', option_values: p.options.map((o) => o.option_value).join(','),
+            options: p.options, // 옵션마다 재고·추가금액이 다르다 — 이름만 보내면 전부 품절(0)로 들어간다
           })),
         }, { headers })
         const rows = (r.data?.data?.results || []) as Array<{ status: string; name?: string; error?: string }>

@@ -3,6 +3,7 @@
  * 📄 엑셀로 상품 올리기 — 우리가 주는 양식대로 적으면 등록된다 (2026-12-24)
  *   종전엔 양식은 '판매가격*', 읽는 쪽은 '가격' 이라 한 줄도 등록되지 않았고 옵션 줄은 상품이 둘로 갈릴 모양이었다.
  */
+import { readOptions } from '@/features/bulk-upload/api/bulk-upload.routes'
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { render, screen, fireEvent, waitFor } from '@testing-library/react'
 import { readProductSheet } from '@/lib/product-sheet'
@@ -53,6 +54,21 @@ describe('올리는 창', () => {
     fireEvent.click(btn); fireEvent.click(btn)
     await screen.findByText('2개 등록했어요')
     expect(post.mock.calls.map((c) => c[0])).toEqual(['/api/seller/products', '/api/seller/products/7/options', '/api/seller/products'])
+  })
+
+  it('🔴 어드민: 옵션마다 적은 재고·추가금액이 서버까지 간다(종전엔 이름만 가서 전부 품절)', async () => {
+    post.mockResolvedValue({ data: { success: true, data: { results: [] } } })
+    fireEvent.click(await pick('admin_token'))
+    await waitFor(() => expect(post).toHaveBeenCalled())
+    const sent = (post.mock.calls[0][1] as { products: Array<{ options: unknown[] }> }).products
+    const opts = readOptions(sent.find((p) => p.options.length)!.options)!
+    expect(opts.length).toBeGreaterThan(0)
+    expect(opts.every((o) => o.stock > 0), JSON.stringify(opts)).toBe(true)
+  })
+  it('옵션 읽기 — 이상한 값은 0, 이름 없는 줄은 버리고, 배열이 아니면 옛 칸으로', () => {
+    expect(readOptions([{ option_type: '색상', option_value: '검정', price_adjustment: -500, stock: '7' }, { option_type: '색상' }, null, { option_type: 'a', option_value: 'b', stock: -3, price_adjustment: 'x' }]))
+      .toEqual([{ type: '색상', value: '검정', price: -500, stock: 7 }, { type: 'a', value: 'b', price: 0, stock: 0 }])
+    expect(readOptions('검정,하양')).toBeNull()
   })
 
   it('🔴 어드민: 서버가 준 성공·실패를 그대로 말한다', async () => {
