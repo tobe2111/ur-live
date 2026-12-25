@@ -189,7 +189,7 @@ describe('🏪 폰 에이전시 탭 — 고른 맡은 매장 판이 먼저 (2026
   })
 
   it('에이전시 응답 전·실패에도 내 가게 판은 사라지지 않는다', () => {
-    expect(SECTION).toContain('{!me && mineSlot}')
+    expect(SECTION).toContain('{!me && mineSlot && <ToolLinkHold.Provider value={!loadError}>{mineSlot}</ToolLinkHold.Provider>}')
   })
 
   it('에이전시 이름 아래에 내 가게 수를 "매장 N곳" 으로 쓰지 않는다(맡은 매장 수와 다른 말을 했다)', () => {
