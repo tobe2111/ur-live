@@ -18,6 +18,7 @@ export type RouteSurface =
   | 'guestUShop' | 'guestMy' | 'guestPass' | 'my'
   | 'cart' | 'search' | 'faq' | 'stays' | 'stayDetail' | 'region'
   | 'linkshop' | 'vouchers' | 'browse' | 'map' | 'urshorts' | 'blog' | 'blogPost' | 'life' | 'lifePro' | 'login' | 'lifeRequest' | 'about' | 'partners' | 'influencer' | 'petBusan' | 'newOpenings' | 'areaReport' | 'refund' | 'terms'
+  | 'introJoin' | 'introOffer' | 'giftVoucher' | 'storeStats' | 'storeInvite' | 'storeNew' | 'storeFind'
 
 /**
  * 홈이 PC 홈을 그리는 경계 — `HomeRoute` 가 이 쿼리로 두 홈을 고른다(Tailwind \`md\`).
@@ -65,6 +66,15 @@ export function routeSurface(pathname: string, mobileUa: boolean, authed: boolea
   if (p === '/pet/busan') return 'petBusan'
   if (/^\/area-report(?:\/|$)/.test(p)) return 'areaReport' // 📊 2026-12-23 상권 리포트
   if (/^\/life\/request\/[a-z_]+\/?$/.test(p)) return 'lifeRequest' // 🏠 2026-11-08 업종 요청서(색인 착지)
+  // 🔗 2026-12-25 카톡으로 받아 여는 화면들 — 첫 글자 2.0~2.5s 실측(페이지 코드가 앱 부팅 뒤에야 출발했다).
+  if (/^\/i\/join\/[^/]+$/.test(p)) return 'introJoin'
+  if (/^\/i\/offer\/[^/]+$/.test(p)) return 'introOffer'
+  if (/^\/gift\/v\/[^/]+$/.test(p)) return 'giftVoucher'
+  if (/^\/store\/stats\/\d+$/.test(p)) return 'storeStats'
+  //   로그인이 필요한 셋은 로그인 전이면 로그인 화면으로 간다 — 그때는 로그인 코드를 미리 받는다.
+  if (/^\/store\/(?:agency|partner)\/[^/]+$/.test(p)) return authed ? 'storeInvite' : 'login'
+  if (p === '/store/new') return authed ? 'storeNew' : 'login'
+  if (p === '/store/find') return authed ? 'storeFind' : 'login'
   if (p === '/login' && !authed) return 'login' // 🔑 2026-11-08 로그인 — 로그인한 사람은 PublicRoute 가 다른 곳으로 보낸다(그 청크를 안 쓴다)
   return null
 }

@@ -12,6 +12,7 @@ import { isLoggedInSync } from '@/utils/auth'
 import BrandLoader from '@/components/brand/BrandLoader'
 import { CollabClosed, CollabOffer, CollabStarted } from './link-landing/CollabView'
 import { LandingButton, LandingRow } from './link-landing/LinkLanding'
+import { readCollabSeed } from './link-landing/collab-seed'
 
 interface Offer {
   seller_name: string; product_name: string | null; product_price: number | null; product_image: string | null
@@ -20,8 +21,8 @@ interface Offer {
 
 export default function InfluencerOfferAcceptPage() {
   const { token } = useParams<{ token: string }>()
-  const [offer, setOffer] = useState<Offer | null>(null)
-  const [loading, setLoading] = useState(true)
+  const [offer, setOffer] = useState<Offer | null>(() => readCollabSeed<Offer>(`/i/offer/${token}`))
+  const [loading, setLoading] = useState(!offer)
   const [error, setError] = useState<string | null>(null)
   const [accepting, setAccepting] = useState(false)
   const [trackingUrl, setTrackingUrl] = useState<string | null>(null)

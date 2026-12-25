@@ -190,6 +190,8 @@ const ENTITY_SLOTS = new Set([
   'LIFEBIZ',
   // 🔗 2026-10-31 에이전시 매장 초대 링크(`/store/agency/:token`) — 없거나 끊긴 링크는 404 + noindex.
   'STOREINVITE',
+  // 🤝 2026-12-25 소개비 제안·협업 코드(`/i/offer/:token` · `/i/join/:code`) — 없는 주소는 404 + noindex.
+  'COLLAB',
   // 🩸 2026-10-14 — **형제 하나가 빠져 있었다.** 2026-10-12 에 `MALL` 을 넣으면서 `MALLPRODUCT`
   //   (`/{슬러그}/p/{id}` — 소개비 귀속 경로)를 놓쳤고, 그 경로가 **아무 슬러그·아무 id** 로
   //   무한 thin URL 이 됐다. 라이브 실측(Googlebot UA):
