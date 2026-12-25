@@ -7,6 +7,7 @@
  * 서버: `POST /api/seller/agency-link/share` (`agency-share.ts`).
  * ⚠️ 대시보드 = 라이트 고정(`dark:` 금지).
  */
+import { agencyLabel } from '@/shared/agency-store-invite'
 import { useState } from 'react'
 import api from '@/lib/api'
 import { useAgencyPayoutOn } from '@/hooks/useAgencyPayoutOn'
@@ -44,7 +45,7 @@ export default function AgencyShareEditor({ agencyId, agencyName, current, curre
   return (
     <form onSubmit={save} className="mt-3">
       <label htmlFor={`agency-share-${agencyId}`} className="block text-[13px] font-semibold text-gray-700">
-        {agencyName} 에이전시 수수료 (판매액의 %)
+        {agencyLabel(agencyName)} 수수료 (판매액의 %)
       </label>
       <div className="mt-1 flex gap-2">
         <span className="relative">

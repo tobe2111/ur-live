@@ -270,7 +270,11 @@ describe('숙박 전체 흐름 — 사장님 · 유저 · 에이전시 (로컬 �
       const before = tossBefore()
       const c = await call('PATCH', `/api/group-buy/stays/bookings/${b5.bookingId}/cancel`, uTok, { reason: '임박 취소' })
       const cancels = out.toss.slice(before).filter((t) => t.kind === 'cancel')
-      const hrs = Number(c.data.hours_until_check_in)
+      // ⏱️ 2026-12-25 응답의 hours_until_check_in 은 **반올림한 표시값**이라 기대값의 근거가 못 된다. 한국시간 09:00~09:30 엔 남은 시간이
+      //   23.5~24 라 24 로 보이는데 환불은 정확한 값(23.9 → 0%)으로 계산해, 매일 그 30분 동안 모든 PR 이 빨개졌다. 정확한 값으로 센다.
+      const hrsExact = (Date.parse(`${addDays(today, 1)}T00:00:00Z`) - Date.now()) / 3600000
+      R.check('B5: 응답이 알려 주는 남은 시간이 실제와 맞다', Math.abs(Number(c.data.hours_until_check_in) - hrsExact) <= 0.51, `${c.data.hours_until_check_in} vs ${hrsExact}`)
+      const hrs = Math.floor(hrsExact)
       const expectRate = hrs >= 48 ? 1 : hrs >= 24 ? 0.5 : 0
       R.check(`날짜 B5: 체크인 ${hrs}시간 전 취소 → 정책대로 ${expectRate * 100}% 환불`, c.status === 200 && Number(c.data.refund_rate) === expectRate && (expectRate === 0 ? cancels.length === 0 : cancels.length === 1 && (cancels[0].amount === b5.total * expectRate || (expectRate === 1 && cancels[0].amount === null))), `${fail(c)} toss=${JSON.stringify(cancels)}`)
       const o5 = orderOf(b5.orderId)

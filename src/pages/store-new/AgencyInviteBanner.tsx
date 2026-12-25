@@ -1,4 +1,4 @@
-import { agencyCostLine } from '@/shared/agency-store-invite'
+import { agencyCostLine, agencyLabel } from '@/shared/agency-store-invite'
 
 /**
  * 🔗 에이전시 초대 띠 — 2026-11-03 대표 *"에이전시 링크를 통해서 매장 등록 및 이용권 등록까지 할 때도 … ㅇㅇ사를 통한
@@ -14,7 +14,7 @@ export default function AgencyInviteBanner({ name, sharePct = 0, budgetPct = 0 }
         {name.slice(0, 1)}
       </span>
       <span className="min-w-0">
-        <span className="block text-[15px] font-medium text-gray-900 dark:text-white truncate">{name} 에이전시의 초대</span>
+        <span className="block text-[15px] font-medium text-gray-900 dark:text-white truncate">{agencyLabel(name)}의 초대</span>
         <span className="block mt-1 text-[13px] text-ink-soft">등록을 마치면 이 에이전시에 가게 운영을 맡겨요{cost ? ` · ${cost}` : ''}</span>
       </span>
     </div>

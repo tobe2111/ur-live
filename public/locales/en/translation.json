@@ -480,20 +480,6 @@
     "blockedToast": "There are items to take care of before deleting",
     "lockedHint": "Clear the items at the top to delete your account"
   },
-  "storeStats": {
-    "authFail": "Auth failed",
-    "authFailedMsg": "Authentication failed",
-    "seoTitle": "Restaurant Stats",
-    "seoDesc": "Group buy restaurant statistics page",
-    "passwordPlaceholder": "Enter password",
-    "confirm": "Confirm",
-    "fallbackRestaurant": "Restaurant",
-    "titleSuffix": "{{name}} Stats",
-    "labelUsed": "Used",
-    "labelUnused": "Unused",
-    "labelExpired": "Expired",
-    "labelTotal": "Total issued"
-  },
   "referralPage": {
     "inviteLinkInvalid": "Invalid invite link",
     "joinSuccess": "Joined successfully!",

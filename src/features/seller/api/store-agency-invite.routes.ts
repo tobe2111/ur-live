@@ -16,6 +16,7 @@
  * `seller_token` 을 붙이고, 그 토큰이 회수돼 있으면 전역 좌석 가드가 401 을 내 셀러 로그아웃까지 일으킨다.
  * 그래서 경로를 갈랐고, 소유 판정은 **소비자 세션 쿠키 하나**로만 한다(좌석 토큰 폴백 없음).
  */
+import { agencyLabel } from '../../../shared/agency-store-invite'
 import { Hono } from 'hono'
 import { cors } from 'hono/cors'
 import type { Env } from '@/worker/types/env'
@@ -28,7 +29,8 @@ import { ensureAgencyConsoleTables } from '../../agency-console/api/agency-schem
 import { frontendBase } from '../../agency-console/api/agency-auth.routes'
 import { AGENCY_LINKS_PER_STORE_MAX } from './seller-agency-link.routes'
 import { setAgencyShare, setAgencyBudget } from '../../agency-console/api/agency-share'
-import { markStoreBrokeredForAgency } from '../../../worker/utils/agency-link-channel'
+import { channelForAgencyLink, markStoreBrokeredForAgency } from '../../../worker/utils/agency-link-channel'
+import { loadFeeRates } from '../../../worker/utils/fee-resolver'
 import { readAgencyAvatar } from '../../agency-console/api/agency-avatar.routes'
 
 export const storeAgencyInviteRoutes = new Hono<{ Bindings: Env }>()
@@ -154,7 +156,10 @@ storeAgencyInviteRoutes.get('/:token', rateLimit({ action: 'store_agency_invite_
       entrustedSellerIds = (results || []).map((r) => Number(r.seller_id))
       c.header('Cache-Control', 'private, no-store')
     }
-    return c.json({ success: true, agencyName: inv.agency_name, agencyAvatar: await readAgencyAvatar(c.env.DB, inv.agency_id), sharePct: inviteSharePct(inv), budgetPct: inviteBudgetPct(inv), entrustedSellerIds })
+    // 🧮 2026-12-25 — 사장님이 내는 돈 셋(에이전시 · 소개비 · 유어딜)을 한 자리에서 본다. 맡긴 뒤 적용될 요율을 준다.
+    const rates = await loadFeeRates(c.env.DB)
+    const urdealPct = channelForAgencyLink(inv.agency_id) === 'brokered' ? rates.platformPct : rates.platformPctDirect
+    return c.json({ success: true, urdealPct, agencyName: inv.agency_name, agencyAvatar: await readAgencyAvatar(c.env.DB, inv.agency_id), sharePct: inviteSharePct(inv), budgetPct: inviteBudgetPct(inv), entrustedSellerIds })
   } catch (err) {
     return safeError(c, err, '링크를 확인하지 못했어요', '[store-agency-invite]')
   }
@@ -208,7 +213,7 @@ storeAgencyInviteRoutes.post('/accept', cors(), rateLimit({ action: 'store_agenc
           subject: `[유어딜] ${label} 사장님이 초대 링크로 매장을 맡기셨어요`,
           html: buildSystemEmailHtml({
             title: `${label} 운영 시작`, greeting: '안녕하세요.',
-            body: `${names.join(', ')} 사장님이 ${inv.agency_name} 에이전시의 초대 링크로 매장 운영을 맡기셨어요.\n지금부터 직원 누구나 에이전시 화면의 [운영하기]로 이 매장을 관리할 수 있어요.`,
+            body: `${names.join(', ')} 사장님이 ${agencyLabel(inv.agency_name)}의 초대 링크로 매장 운영을 맡기셨어요.\n지금부터 직원 누구나 에이전시 화면의 [운영하기]로 이 매장을 관리할 수 있어요.`,
             actionLabel: '에이전시 화면 열기', actionUrl: `${frontendBase(c.env)}/agency`,
           }),
         }, { ignorePreference: true }).catch(() => {})

@@ -14,6 +14,7 @@
  *
  * ⚠️ 대시보드 = 라이트 고정(`dark:` 금지 — check-dashboard-theme).
  */
+import { agencyLabel } from '@/shared/agency-store-invite'
 import { useCallback, useEffect, useState } from 'react'
 import api from '@/lib/api'
 import { confirmDialog } from '@/components/ui/confirm-dialog'
@@ -72,8 +73,8 @@ export default function AgencyLinkCard({ onCount }: { onCount?: (n: number) => v
 
   async function end(link: LinkState) {
     const message = link.status === 'pending'
-      ? `${link.agencyName} 에이전시에 보낸 요청을 취소할까요?`
-      : `${link.agencyName} 에이전시와의 운영을 끊을까요? 이 에이전시 직원은 지금부터 이 매장에 들어올 수 없어요. 그동안 이 에이전시가 등록한 이용권(${link.productCount}개)·주문은 매장에 그대로 남고, 이제 사장님이 관리해요.`
+      ? `${agencyLabel(link.agencyName)}에 보낸 요청을 취소할까요?`
+      : `${agencyLabel(link.agencyName)}와의 운영을 끊을까요? 이 에이전시 직원은 지금부터 이 매장에 들어올 수 없어요. 그동안 이 에이전시가 등록한 이용권(${link.productCount}개)·주문은 매장에 그대로 남고, 이제 사장님이 관리해요.`
     if (!(await confirmDialog({ message, danger: true }))) return
     setBusy(true)
     try {

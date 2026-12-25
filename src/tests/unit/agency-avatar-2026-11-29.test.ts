@@ -92,6 +92,6 @@ describe('에이전시 프로필 사진', () => {
     const r = (p: string) => readFileSync(p, 'utf8')
     expect(r('src/pages/agency-console/AgencyMyPage.tsx')).toMatch(/<AgencyAvatar name=\{name\} url=\{profile\?\.agency\.avatarUrl\}/)
     expect(r('src/pages/agency-console/AgencyInfoPanel.tsx')).toMatch(/<AgencyAvatarField agency=\{agency\}/)
-    expect(r('src/pages/StoreAgencyInvitePage.tsx')).toMatch(/<AgencyAvatar name=\{agencyName\} url=\{agencyAvatar\}/)
+    expect(r('src/pages/StoreAgencyInvitePage.tsx')).toMatch(/<AgencyAvatar name=\{agencyName \|\| '에이전시'\} url=\{agencyAvatar\}/)
   })
 })

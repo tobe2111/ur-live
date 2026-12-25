@@ -4487,20 +4487,6 @@
     "blockedToast": "Il reste des points à régler avant la suppression",
     "lockedHint": "Réglez les points en haut pour supprimer votre compte"
   },
-  "storeStats": {
-    "authFail": "Auth échouée",
-    "authFailedMsg": "Échec de l'authentification",
-    "seoTitle": "Statistiques restaurant",
-    "seoDesc": "Page des statistiques d'achat groupé restaurant",
-    "passwordPlaceholder": "Entrer le mot de passe",
-    "confirm": "Confirmer",
-    "fallbackRestaurant": "Restaurant",
-    "titleSuffix": "Stats {{name}}",
-    "labelUsed": "Utilisés",
-    "labelUnused": "Non utilisés",
-    "labelExpired": "Expirés",
-    "labelTotal": "Total émis"
-  },
   "referralPage": {
     "inviteLinkInvalid": "Lien d'invitation invalide",
     "joinSuccess": "Inscription réussie !",

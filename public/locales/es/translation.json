@@ -4487,20 +4487,6 @@
     "blockedToast": "Hay cosas que resolver antes de eliminar la cuenta",
     "lockedHint": "Resuelve los elementos de arriba para eliminar tu cuenta"
   },
-  "storeStats": {
-    "authFail": "Auth fallida",
-    "authFailedMsg": "Autenticación fallida",
-    "seoTitle": "Estadísticas del restaurante",
-    "seoDesc": "Página de estadísticas de compra grupal del restaurante",
-    "passwordPlaceholder": "Introduce contraseña",
-    "confirm": "Confirmar",
-    "fallbackRestaurant": "Restaurante",
-    "titleSuffix": "Estadísticas de {{name}}",
-    "labelUsed": "Usados",
-    "labelUnused": "Sin usar",
-    "labelExpired": "Caducados",
-    "labelTotal": "Total emitidos"
-  },
   "referralPage": {
     "inviteLinkInvalid": "Enlace de invitación inválido",
     "joinSuccess": "¡Te uniste con éxito!",

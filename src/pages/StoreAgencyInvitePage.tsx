@@ -4,8 +4,8 @@
  * 대표 *"응 링크 방식도 넣어줘"* — 에이전시가 매장을 찾아가 "저희가 맡겠습니다" 하고 링크를 보내면,
  * 사장님은 카카오로 로그인(라우트가 요구) → 내 매장 고르기 → [맡기기] 한 번. 요청·수락 단계 없이 바로 운영 시작.
  *
- * 무엇을 넘기는지 **화면이 먼저 말한다**: 상품·이용권·주문 관리는 맡기고, 정산 계좌·사업자 정보는 사장님께 남고,
- * 언제든 끊을 수 있다. 사장님이 이 문장을 안 읽고 누르면 나중에 "누가 내 매장을 만지냐" 가 된다.
+ * 무엇을 넘기는지 **화면이 먼저 말한다**: 에이전시가 하는 일 · 사장님이 하는 일 · 내는 돈. 안 보고 누르면
+ * 나중에 "누가 내 매장을 만지냐" 가 된다. 🧩 2026-12-25 — 네 문단 설명을 두 칸과 숫자 표로 바꿨다(`link-landing/InviteTerms`).
  *
  * 🧩 2026-10-31 대표 *"그 링크로 들어와서 가입하면 바로 에이전시와 매장이 연동되게 하면 되잖아."* — 아직 매장이 없는
  *   사장님에게 종전엔 *"매장을 먼저 등록한 뒤 이 링크를 다시 열어 주세요"* 라고 했다(사장님이 링크를 다시 찾아야 했다).
@@ -17,10 +17,13 @@ import SEO from '@/components/SEO'
 import { rememberPartner, forgetPartner } from '@/utils/partner-return'
 import api from '@/lib/api'
 import BrandLoader from '@/components/brand/BrandLoader'
-import { StoreIcon, OkIcon } from '@/components/icons/urdeal-icons'
-import { AGENCY_INVITE_QUERY, agencyCostLine } from '@/shared/agency-store-invite'
+import { StoreIcon } from '@/components/icons/urdeal-icons'
+import { AGENCY_INVITE_QUERY, agencyLabel } from '@/shared/agency-store-invite'
+import { storeGoPath } from '@/shared/store-deep-link'
 import { togglePick, entrustableIds } from './store-agency-invite/pick'
 import AgencyAvatar from '@/pages/agency-console/AgencyAvatar'
+import LinkLanding, { LandingButton, LandingNotice, LandingPair } from './link-landing/LinkLanding'
+import { InviteCost, InviteRoles } from './link-landing/InviteTerms'
 
 interface OwnedStore { seller_id: number; name: string; status: string | null }
 
@@ -35,6 +38,7 @@ export default function StoreAgencyInvitePage() {
   // 🤝 2026-11-11 — 에이전시가 미리 정해 둔 몫 %. 사장님이 보고 [맡기기] 하면 그 매장에 그대로 저장된다(0 = 정하지 않음).
   const [sharePct, setSharePct] = useState(0)
   const [budgetPct, setBudgetPct] = useState(0) // 💰 총 마케팅 비용 상한(2026-11-11)
+  const [urdealPct, setUrdealPct] = useState<number | null>(null) // 못 받으면 말하지 않는다
   const [dead, setDead] = useState('')
   const [stores, setStores] = useState<OwnedStore[] | null>(null)
   // 🏪 2026-10-31 대표 *"모두 진행해줘"* — 매장이 여러 곳인 사장님(지점 여럿)은 한 번에 고른다.
@@ -55,6 +59,7 @@ export default function StoreAgencyInvitePage() {
         setAgencyAvatar(typeof r.data?.agencyAvatar === 'string' ? r.data.agencyAvatar : null)
         setSharePct(Number(r.data?.sharePct) || 0)
         setBudgetPct(Number(r.data?.budgetPct) || 0)
+        setUrdealPct(r.data?.urdealPct == null ? null : Number(r.data.urdealPct))
         setEntrusted(Array.isArray(r.data?.entrustedSellerIds) ? r.data.entrustedSellerIds.map(Number) : [])
       })
       .catch((e) => { if (alive) setDead(e?.response?.data?.error || '링크를 확인하지 못했어요.') })
@@ -112,138 +117,106 @@ export default function StoreAgencyInvitePage() {
   //   🤝 제휴 위젯(partner)은 토큰이 없다 — 그냥 등록으로 보내고, 등록이 끝나면 `partner-return` 이 이 화면으로 되돌린다.
   const registerHref = partner ? '/store/new' : `/store/new?${AGENCY_INVITE_QUERY}=${encodeURIComponent(token)}`
 
-  const shell = (children: React.ReactNode) => (
-    <div className="min-h-[100dvh] bg-[#F8F7FC] dark:bg-[#11141C] px-4 py-10">
-      <SEO title="매장 운영 맡기기 - 유어딜" description="에이전시에 매장 운영을 맡깁니다" url="/store/agency" noindex />
-      <div className="mx-auto w-full max-w-[480px]">{children}</div>
-    </div>
+  const label = agencyLabel(agencyName)
+  const nameOf = (id?: number) => stores?.find((s) => s.seller_id === id)?.name ?? '내 매장'
+  const seo = <SEO title="매장 운영 맡기기 - 유어딜" description="에이전시에 매장 운영을 맡깁니다" url="/store/agency" noindex />
+  const pair = (joined: boolean) => (
+    <LandingPair joined={joined}
+      left={<AgencyAvatar name={agencyName || '에이전시'} url={agencyAvatar} size={56} />}
+      right={<span className="flex h-14 w-14 items-center justify-center rounded-full bg-gray-100 text-ink dark:bg-white/5"><StoreIcon size={26} /></span>} />
   )
 
   if (dead) {
-    return shell(
-      <div className="rounded-2xl bg-white dark:bg-[#1D1F29] p-6 shadow-lift">
-        <p className="text-[17px] font-semibold text-gray-900 dark:text-white">쓸 수 없는 링크예요</p>
-        <p className="mt-2 text-[13px] leading-relaxed text-gray-500 dark:text-gray-400">{dead}</p>
-        <Link to="/" className="mt-5 inline-flex h-11 items-center rounded-xl bg-brand px-5 text-[15px] font-semibold text-white">홈으로</Link>
-      </div>,
-    )
-  }
-
-  if (done?.pending) {
-    return shell(
-      <div className="rounded-2xl bg-white dark:bg-[#1D1F29] p-6 shadow-lift">
-        <OkIcon size={28} className="text-brand-text" />
-        <p className="mt-3 text-[17px] font-semibold text-gray-900 dark:text-white">
-          {done.already ? `이미 ${done.agencyName}에 요청했어요` : `${done.agencyName}에 운영을 요청했어요`}
-        </p>
-        <p className="mt-2 text-[13px] leading-relaxed text-gray-500 dark:text-gray-400">
-          제휴사가 수락하면 이용권 등록과 운영을 도와드려요. 정산 계좌와 사업자 정보는 사장님께 그대로 남고,
-          마이의 <b className="font-semibold text-gray-700 dark:text-gray-200">내 가게</b>에서 언제든 요청을 취소하거나 끊을 수 있어요.
-        </p>
-        <Link to="/user/profile" className="mt-5 inline-flex h-11 items-center rounded-xl bg-brand px-5 text-[15px] font-semibold text-white">내 가게 보기</Link>
-      </div>,
-    )
-  }
-
-  if (done) {
-    return shell(
-      <div className="rounded-2xl bg-white dark:bg-[#1D1F29] p-6 shadow-lift">
-        <OkIcon size={28} className="text-brand-text" />
-        <p className="mt-3 text-[17px] font-semibold text-gray-900 dark:text-white">
-          {done.already ? `이미 ${done.agencyName} 에이전시가 운영 중이에요`
-            : done.count > 1 ? `매장 ${done.count}곳을 ${done.agencyName} 에이전시에 맡겼어요` : `${done.agencyName} 에이전시에 맡겼어요`}
-        </p>
-        {done.failed > 0 && (
-          <p className="mt-2 text-[13px] text-tone-bad">{done.failed}곳은 맡기지 못했어요. 그 매장은 링크를 다시 열어 시도해 주세요.</p>
-        )}
-        <p className="mt-2 text-[13px] leading-relaxed text-gray-500 dark:text-gray-400">
-          지금부터 에이전시 직원들이 상품·이용권·주문을 관리해요. 정산 계좌와 사업자 정보는 사장님께 그대로 남고,
-          셀러 화면의 <b className="font-semibold text-gray-700 dark:text-gray-200">운영자 관리</b>에서 언제든 끊을 수 있어요.
-        </p>
-        <Link to="/seller/operators?who=agency" className="mt-5 inline-flex h-11 items-center rounded-xl bg-brand px-5 text-[15px] font-semibold text-white">맡긴 에이전시 보기</Link>
-      </div>,
-    )
+    return <>{seo}<LinkLanding foot={<LandingButton to="/">유어딜 둘러보기</LandingButton>}><LandingNotice title="쓸 수 없는 링크예요">{dead}</LandingNotice></LinkLanding></>
   }
 
   if (agencyName === null || stores === null) return <BrandLoader fullScreen />
 
-  return shell(
-    <>
-      {agencyAvatar && <div className="mb-3"><AgencyAvatar name={agencyName} url={agencyAvatar} size={56} /></div>}
-      <p className="text-[13px] text-gray-500 dark:text-gray-400">{partner ? '입점 신청' : '매장 운영 맡기기'}</p>
-      <h1 className="mt-1 text-[24px] font-bold tracking-[-0.01em] text-gray-900 dark:text-white">
-        {partner ? <>유어딜에 입점해요<span className="mt-2 block text-[15px] font-medium text-gray-500 dark:text-gray-400">{agencyName} 제휴로 등록과 운영을 도와드려요</span></> : <>{agencyName} 에이전시가<br />매장 운영을 맡겠다고 해요</>}
-      </h1>
-
-      <div className="mt-6 rounded-2xl bg-white dark:bg-[#1D1F29] p-5 shadow-lift">
-        <ul className="space-y-3 text-[13px] leading-relaxed text-gray-600 dark:text-gray-300">
-          <li><b className="font-semibold text-gray-900 dark:text-white">맡기는 것</b> · 상품·이용권 등록과 수정, 주문 처리</li>
-          <li><b className="font-semibold text-gray-900 dark:text-white">사장님께 남는 것</b> · 정산 계좌, 사업자 정보, 운영자 관리</li>
-          {!partner && (sharePct > 0 || budgetPct > 0) && (
-            <li data-testid="store-agency-invite-share"><b className="font-semibold text-gray-900 dark:text-white">비용</b> · {agencyCostLine(sharePct, budgetPct)}맡기면 이대로 정해지고, 셀러 화면에서 언제든 바꿀 수 있어요</li>
-          )}
-          <li><b className="font-semibold text-gray-900 dark:text-white">끊기</b> · 셀러 화면 운영자 관리에서 언제든. 끊으면 바로 못 들어와요</li>
-        </ul>
-      </div>
-
-      {stores.length === 0 ? (
-        <div className="mt-4 rounded-2xl bg-white dark:bg-[#1D1F29] p-5 shadow-lift">
-          {partner ? (<>
-          <p className="text-[15px] font-semibold text-gray-900 dark:text-white">아직 등록한 내 매장이 없어요</p>
-          <p className="mt-1 text-[13px] text-gray-500 dark:text-gray-400">
-            매장을 먼저 등록해 주세요. 등록이 끝나면 이 화면으로 돌아와요.
-          </p>
-          <Link to={registerHref} className="mt-4 inline-flex h-11 items-center rounded-xl bg-brand px-5 text-[15px] font-semibold text-white">내 매장 등록하기</Link>
-          </>) : (<>
-          <p className="text-[15px] font-semibold text-gray-900 dark:text-white">아직 유어딜에 등록한 매장이 없어요</p>
-          <p className="mt-1 text-[13px] leading-relaxed text-gray-500 dark:text-gray-400">매장을 등록하면 등록과 동시에 {agencyName} 에이전시에 맡겨져요. 링크를 다시 열 필요 없어요.</p>
-          <Link to={registerHref} className="mt-4 inline-flex h-11 items-center rounded-xl bg-brand px-5 text-[15px] font-semibold text-white">매장 등록하고 맡기기</Link>
-          </>)}
-        </div>
-      ) : (
-        <>
-          <div className="mt-6 flex items-center">
-            <p className="text-[13px] font-semibold text-gray-500 dark:text-gray-400">맡길 매장{stores.length > 1 ? ` · 여러 곳 고를 수 있어요` : ''}</p>
-            {open.length > 1 && (
-              <button type="button" onClick={() => setPicked(picked.length === open.length ? [] : open)}
-                className="ml-auto text-[13px] font-semibold text-brand-text">
-                {picked.length === open.length ? '선택 해제' : '전체 선택'}
-              </button>
-            )}
+  if (done) {
+    // 🩸 2026-12-25 — 종전 버튼은 `/seller/operators` 로 바로 보냈다. 카톡으로 온 사장님에겐 매장 좌석이 없어 셀러 비밀번호 로그인에 막혔다.
+    return (
+      <>
+        {seo}
+        <LinkLanding foot={done.pending
+          ? <LandingButton to="/user/profile">내 가게 보기</LandingButton>
+          : <LandingButton to={storeGoPath(picked[0], 'agency')}>맡긴 에이전시 보기</LandingButton>}>
+          {pair(!done.pending)}
+          <div className="mt-8">
+            <LandingNotice title={done.pending ? (done.already ? '이미 요청했어요' : '운영을 요청했어요')
+              : done.already ? '이미 맡긴 매장이에요' : done.count > 1 ? `매장 ${done.count}곳을 맡겼어요` : '매장을 맡겼어요'}>
+              {done.pending ? `${label}가 수락하면 시작해요` : `이제 ${label}가 이용권을 올려요`}
+            </LandingNotice>
+            {done.failed > 0 && <p className="mt-3 text-[13px] text-tone-bad">{done.failed}곳은 맡기지 못했어요. 링크를 다시 열어 시도해 주세요.</p>}
           </div>
-          <div className="mt-2 rounded-2xl bg-white dark:bg-[#1D1F29] shadow-lift">
+        </LinkLanding>
+      </>
+    )
+  }
+
+  const allOn = stores.length > 0 && open.length === 0
+  // 맡길 곳이 하나뿐이면 고를 게 없다 — 버튼이 그 매장 이름을 말한다.
+  const single = stores.length === 1
+  const cta = busy ? (partner ? '보내는 중…' : '맡기는 중…')
+    : single ? <><span className="min-w-0 truncate">{nameOf(open[0])}</span><span className="shrink-0">{partner ? '운영 요청하기' : '맡기기'}</span></>
+      : picked.length > 1 ? `매장 ${picked.length}곳 ${partner ? '운영 요청하기' : '맡기기'}` : partner ? '운영 요청하기' : '맡기기'
+
+  const foot = stores.length === 0 ? <LandingButton to={registerHref}>{partner ? '내 매장 등록하기' : '매장 등록하고 맡기기'}</LandingButton>
+    : allOn ? (
+      <>
+        <LandingButton to={storeGoPath(entrusted[0], 'agency')}>맡긴 에이전시 보기</LandingButton>
+        <Link to={registerHref} className="mt-1 flex h-11 items-center justify-center text-[15px] font-medium text-brand-text">다른 매장 등록하기</Link>
+      </>
+    ) : (
+      <>
+        {error && <p className="pb-3 text-[13px] text-tone-bad">{error}</p>}
+        <LandingButton onClick={entrust} disabled={picked.length === 0 || busy}>{cta}</LandingButton>
+        <Link to={registerHref} className="mt-1 flex h-11 items-center justify-center text-[15px] font-medium text-brand-text">다른 매장 등록하기</Link>
+      </>
+    )
+
+  return (
+    <>
+      {seo}
+      <LinkLanding foot={foot}>
+        <div className="ur-ll-in">
+          {pair(allOn)}
+          <h1 className="mt-5 text-[24px] font-bold leading-snug tracking-[-0.01em] text-ink [word-break:keep-all]">
+            {partner ? <>{label}와 함께<br />유어딜에 입점해요</> : allOn ? <>{label}가<br />운영하고 있어요</> : <>{label}가<br />매장 운영을 맡겠다고 해요</>}
+          </h1>
+        </div>
+        <div className="mt-8"><InviteRoles /></div>
+        {!partner && !allOn && (sharePct > 0 || budgetPct > 0) && <InviteCost urdealPct={urdealPct} feePct={sharePct} budgetPct={budgetPct} />}
+        {!allOn && <p className="mt-5 text-[13px] text-ink-soft">{partner ? '언제든 끊을 수 있어요' : '맡긴 뒤에도 언제든 바꾸거나 끊을 수 있어요'}</p>}
+
+        {!single && !allOn && stores.length > 0 && (
+          <section className="mt-8" aria-label="맡길 매장">
+            <div className="flex items-center">
+              <h2 className="text-[15px] font-medium text-ink">맡길 매장</h2>
+              {open.length > 1 && (
+                <button type="button" onClick={() => setPicked(picked.length === open.length ? [] : open)} className="ml-auto h-11 text-[15px] font-medium text-brand-text">
+                  {picked.length === open.length ? '선택 해제' : '전체 선택'}
+                </button>
+              )}
+            </div>
             <ul className="divide-y divide-rule">
               {stores.map((s) => {
                 const isOn = entrusted.includes(s.seller_id)
                 return (
                   <li key={s.seller_id}>
-                    <label className={`flex min-h-[56px] items-center gap-3 px-5 py-3 ${isOn ? 'cursor-default' : 'cursor-pointer'}`}>
+                    <label className={`flex min-h-[56px] items-center gap-3 py-3 ${isOn ? 'cursor-default' : 'cursor-pointer'}`}>
                       <input type="checkbox" disabled={isOn} checked={isOn || picked.includes(s.seller_id)}
                         onChange={() => setPicked((p) => togglePick(p, s.seller_id))}
-                        className="h-4 w-4 accent-[#1C69EF] disabled:opacity-40" />
-                      <StoreIcon size={18} className="text-gray-400" />
-                      <span className="min-w-0 flex-1 truncate text-[15px] font-semibold text-gray-900 dark:text-white">{s.name}</span>
-                      {isOn && <span className="shrink-0 text-[12px] text-gray-500 dark:text-gray-400">운영 중</span>}
+                        className="h-5 w-5 accent-[#1C69EF] disabled:opacity-40" />
+                      <span className="min-w-0 flex-1 truncate text-[15px] font-medium text-ink">{s.name}</span>
+                      {isOn && <span className="shrink-0 text-[13px] text-ink-soft">운영 중</span>}
                     </label>
                   </li>
                 )
               })}
             </ul>
-          </div>
-          {error && <p className="mt-3 text-[13px] text-tone-bad">{error}</p>}
-          {open.length === 0 ? (
-            <p className="mt-5 text-[13px] text-gray-500 dark:text-gray-400">내 매장은 모두 이미 {agencyName} 에이전시가 운영 중이에요.</p>
-          ) : (
-            <button type="button" onClick={entrust} disabled={picked.length === 0 || busy}
-              className="mt-5 h-12 w-full rounded-xl bg-brand text-[15px] font-semibold text-white disabled:opacity-50">
-              {busy ? (partner ? '보내는 중…' : '맡기는 중…') : partner ? `${agencyName}에 운영 요청하기` : picked.length > 1 ? `매장 ${picked.length}곳 맡기기` : `${agencyName} 에이전시에 맡기기`}
-            </button>
-          )}
-          <p className="mt-4 text-center text-[13px] text-gray-500 dark:text-gray-400">
-            목록에 없는 매장이에요? <Link to={registerHref} className="font-semibold text-brand-text">{partner ? '새로 등록하기' : '새로 등록하고 맡기기'}</Link>
-          </p>
-        </>
-      )}
-    </>,
+          </section>
+        )}
+      </LinkLanding>
+    </>
   )
 }
