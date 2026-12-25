@@ -22,8 +22,8 @@ const SELL_STEPS = [
   { title: '매장에서 QR만 찍으면 끝', desc: '정산은 마이에서' },
 ] as const
 
-export default function StoreFindStep({ onPick, hasAgency }: { onPick: (p: RegisterPlace) => void; hasAgency: boolean }) {
-  const [query, setQuery] = useState('')
+export default function StoreFindStep({ onPick, hasAgency, initialQuery = '' }: { onPick: (p: RegisterPlace) => void; hasAgency: boolean; /** 미리 찾아 둘 가게 이름 */ initialQuery?: string }) {
+  const [query, setQuery] = useState(initialQuery)
   const [results, setResults] = useState<KakaoPlace[] | null>(null)
   const [loading, setLoading] = useState(false)
   const [manual, setManual] = useState(false)
@@ -85,7 +85,7 @@ export default function StoreFindStep({ onPick, hasAgency }: { onPick: (p: Regis
       <label className="mt-5 h-[52px] rounded-xl border-[1.5px] border-brand flex items-center gap-3 pl-4 pr-2">
         <Search size={20} strokeWidth={1.6} className="shrink-0 text-ink-soft" aria-hidden="true" />
         <span className="sr-only">가게 이름 또는 주소</span>
-        <input value={query} onChange={(e) => setQuery(e.target.value)} autoFocus enterKeyHint="search"
+        <input value={query} onChange={(e) => setQuery(e.target.value)} autoFocus={!initialQuery} enterKeyHint="search"
           placeholder="예: 성수 김밥천국"
           className="flex-1 min-w-0 bg-transparent border-0 outline-none focus-visible:outline-none text-[16px] text-gray-900 dark:text-white placeholder:text-ink-faint" />
         {query && (

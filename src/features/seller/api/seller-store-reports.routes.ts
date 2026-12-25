@@ -53,7 +53,7 @@ export function registerStoreReportRoutes(
       if (!r.ok) return c.json({ success: false, error: r.error, code: r.code }, 400)
       return c.json({
         success: true,
-        data: { report_id: r.reportId ?? null, claim_path: r.claimPath ?? null, duplicate: r.code === 'DUPLICATE' },
+        data: { report_id: r.reportId ?? null, claim_path: r.claimPath ?? null, duplicate: r.code === 'DUPLICATE', taken_down: !!r.takenDown },
       })
     } catch (err) {
       return safeError(c, err, '제보 접수 중 오류가 발생했습니다', '[store-reports]')

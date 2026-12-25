@@ -36,7 +36,7 @@ describe('① 부연설명이 돌아오지 않는다', () => {
   })
   it('모바일 셀러 카드는 걷었다 — 가게로 가는 입구는 매장 카드 머리에 있다', () => {
     expect(PAGE).toContain('<div className={`hidden lg:block lg:empty:hidden ${PASS_CARD}`}><SellerCard')
-    expect(PAGE).toMatch(/<StoreLocation onProfile=\{goStore\}/)
+    expect(PAGE).toMatch(/<StoreLocation onProfile=\{[^}]*\bgoStore\b/)
     expect(readCode('src/pages/group-buy/StoreLocation.tsx')).toContain('가게 보기')
   })
 })

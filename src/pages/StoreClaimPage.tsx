@@ -157,7 +157,8 @@ export default function StoreClaimPage() {
   // ── 4화면 흐름(2026-11-03 대표 확정): find → confirm → done (→ 첫 이용권은 별도 주소) ──
   type Step = 'find' | 'confirm' | 'taken' | 'done'
   const draft = useState(() => readStoreNewDraft())[0]
-  const [step, setStep] = useState<Step>(draft?.place ? 'confirm' : 'find')
+  const askedStore = (params.get('q') || '').trim().slice(0, 60) // 🏪 이용권 상세의 '이 가게 사장님이세요?' 로 왔다. 어제 고르다 만 다른 가게보다 이 이름이 먼저다
+  const [step, setStep] = useState<Step>(draft?.place && !askedStore ? 'confirm' : 'find')
   const [dir, setDir] = useState<1 | -1>(1)
   const [place, setPlace] = useState<RegisterPlace | null>(draft?.place ?? null)
   const [phone, setPhone] = useState(draft?.phone ?? '')
@@ -263,7 +264,7 @@ export default function StoreClaimPage() {
                     </p>
                   )}
                   {step === 'find' && (
-                    <StoreFindStep onPick={pick} hasAgency={!!inviteAgency} />
+                    <StoreFindStep onPick={pick} hasAgency={!!inviteAgency} initialQuery={askedStore} />
                   )}
                   {step === 'confirm' && place && (
                     <>

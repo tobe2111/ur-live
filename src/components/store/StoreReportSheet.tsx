@@ -29,7 +29,8 @@ const REASONS: { value: string; label: string; hint?: string }[] = [
 ]
 
 interface Props {
-  sellerId: number
+  /** 없으면 아직 파는 사람이 없는 이용권(예시). 그때는 `productId` 로 접수한다. */
+  sellerId?: number
   productId?: number
   storeName?: string
   onClose: () => void
@@ -50,10 +51,10 @@ export default function StoreReportSheet({ sellerId, productId, storeName, onClo
       const res = await api.post('/api/seller/store-reports', {
         seller_id: sellerId, product_id: productId, reason, contact: contact.trim(), detail: detail.trim(),
       })
-      const data = (res.data as { success?: boolean; error?: string; data?: { claim_path?: string | null } })
+      const data = (res.data as { success?: boolean; error?: string; data?: { claim_path?: string | null; taken_down?: boolean } })
       if (!data?.success) { toast.error(data?.error || '제보 접수에 실패했습니다'); return }
 
-      toast.success('제보가 접수됐어요. 확인 후 연락드릴게요')
+      toast.success(data.data?.taken_down ? '알려 주셔서 감사해요. 이 페이지를 내렸어요' : '제보가 접수됐어요. 확인 후 연락드릴게요')
       const claimPath = data.data?.claim_path
       onClose()
       // 되찾기 레일로 이어 준다 — 여기서 끊으면 사장님이 다음 단계를 모른다.

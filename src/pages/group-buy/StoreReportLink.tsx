@@ -30,8 +30,8 @@ export default function StoreReportLink({
   storeName?: string | null
 }) {
   const [open, setOpen] = useState(false)
-  // 매장이 특정되지 않으면 제보할 대상이 없다 — 플랫폼 상품(교환권 등)은 seller_id 가 없다.
-  if (!sellerId) return null
+  // 파는 사람이 없는 이용권(예시)도 실제 가게 이름을 쓴다. 그 가게 사장님이 알릴 길이 있어야 한다(2026-12-25). 가게도 상품도 모르면 대상이 없다.
+  if (!sellerId && !(productId && storeName)) return null
 
   return (
     <>
@@ -45,7 +45,7 @@ export default function StoreReportLink({
       {open && (
         <Suspense fallback={null}>
           <StoreReportSheet
-            sellerId={sellerId}
+            sellerId={sellerId ?? undefined}
             productId={productId ?? undefined}
             storeName={storeName ?? undefined}
             onClose={() => setOpen(false)}

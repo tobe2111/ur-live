@@ -16,6 +16,9 @@ import { readFileSync } from 'node:fs'
 import { createRequire } from 'node:module'
 import { submitStoreReport, decideStoreReport, listStoreReports, reporterKeyOf, STORE_REPORT_REASONS } from '@/worker/utils/store-reports'
 import { stripComments } from '../helpers/source-text'
+import StoreReportLink from '@/pages/group-buy/StoreReportLink'
+import { createElement } from 'react'
+import { renderToStaticMarkup } from 'react-dom/server'
 
 // vite 가 'node:sqlite' 를 번들하려 들어서 createRequire 로 우회한다(이 레포의 다른 SQLite 시험과 동일).
 const { DatabaseSync } = createRequire(import.meta.url)('node:sqlite') as typeof import('node:sqlite')
@@ -47,6 +50,9 @@ beforeEach(() => {
   db = new DatabaseSync(':memory:')
   db.exec(`CREATE TABLE sellers (id INTEGER PRIMARY KEY, business_name TEXT)`)
   db.exec(`INSERT INTO sellers (id, business_name) VALUES (7, '광화문 김밥천국'), (8, '이웃 카페')`)
+  db.exec(`CREATE TABLE products (id INTEGER PRIMARY KEY, slug TEXT, seller_id INTEGER, restaurant_name TEXT, is_active INTEGER DEFAULT 1, updated_at TEXT)`)
+  db.exec(`CREATE TABLE product_supply_meta (product_id INTEGER NOT NULL, key TEXT NOT NULL, value TEXT, updated_at TEXT, PRIMARY KEY (product_id, key))`)
+  db.exec(`INSERT INTO products (id, slug, seller_id, restaurant_name) VALUES (31, 'demo-deal-1', NULL, '아무 양식집'), (32, 'demo-deal-2', NULL, '아무 카페'), (40, 'kt-1', NULL, NULL), (41, 'real', 7, '광화문 김밥천국')`)
   DB = d1(db)
 })
 
@@ -213,7 +219,44 @@ describe('배선 · 경계', () => {
     expect(src('src/pages/GroupBuyDetailPage.tsx')).toMatch(/sellerId=\{detail\.seller_id\}/)
   })
 
-  it('🔴 매장이 없는 상품(플랫폼 교환권)엔 입구를 안 그린다', () => {
-    expect(src('src/pages/group-buy/StoreReportLink.tsx')).toMatch(/if\s*\(!sellerId\)\s*return null/)
+  it('🔴 매장이 없는 상품(플랫폼 교환권)엔 입구를 안 그린다 — 가게 이름이 있는 이용권에는 그린다', () => {
+    const link = (p: Parameters<typeof StoreReportLink>[0]) => renderToStaticMarkup(createElement(StoreReportLink, p))
+    expect(link({ productId: 40, sellerId: null, storeName: null })).toBe('')
+    expect(link({ productId: 31, sellerId: null, storeName: '아무 양식집' })).toContain('이 매장 제보하기')
+    expect(link({ sellerId: 7 })).toContain('이 매장 제보하기')
+  })
+})
+
+describe('🏪 파는 사람이 없는 예시 이용권 (2026-12-25)', () => {
+  const report = (productId: number, over: Record<string, unknown> = {}) => submitStoreReport(DB, { sellerId: NaN, productId, contact: '010-1234-5678', reason: 'not_my_listing', ...over })
+  const on = (id: number) => (db.prepare('SELECT is_active n FROM products WHERE id = ?').get(id) as { n: number }).n
+  it('"내 가게인데 내가 안 올렸어요" 면 그 자리에서 내리고, 왜 내렸는지 남는다', async () => {
+    const r = await report(31)
+    expect(r).toMatchObject({ ok: true, takenDown: true })
+    expect(r.claimPath, '되찾을 매장이 없다').toBeUndefined()
+    expect(on(31)).toBe(0)
+    expect(on(32)).toBe(1)
+    expect(db.prepare("SELECT value v FROM product_supply_meta WHERE product_id = 31 AND key = 'demo_retired'").get()).toMatchObject({ v: 'reported' })
+  })
+  it('한 사람이 두 곳을 알려도 둘 다 접수되고, 어드민은 가게 이름을 본다', async () => {
+    await report(31); await report(32, { reason: 'wrong_info' })
+    const { rows } = await listStoreReports(DB)
+    expect(rows.map((r) => r.store_name).sort()).toEqual(['아무 양식집', '아무 카페'].sort())
+    expect(on(32), '정보가 다르다는 제보로는 내리지 않는다').toBe(1)
+  })
+  it('하루 10곳을 넘으면 내리지 않고 접수만 한다(누가 계속 눌러 예시를 다 내리지 못하게)', async () => {
+    const old = db.prepare("INSERT INTO product_supply_meta VALUES (?, 'demo_retired', 'reported', datetime('now', ?))")
+    for (let i = 0; i < 9; i++) old.run(900 + i, '-1 hour')
+    for (let i = 0; i < 5; i++) old.run(950 + i, '-2 day')
+    expect(await report(31)).toMatchObject({ ok: true, takenDown: true })
+    expect(await report(32)).toMatchObject({ ok: true, takenDown: false })
+    expect(on(32)).toBe(1)
+    expect((await listStoreReports(DB)).total).toBe(2)
+  })
+  it('진짜 매장의 이용권과 교환권은 이 길로 내릴 수 없다', async () => {
+    expect(await report(41)).toMatchObject({ ok: false, code: 'STORE_NOT_FOUND' })
+    expect(await report(40)).toMatchObject({ ok: false, code: 'STORE_NOT_FOUND' })
+    expect(await submitStoreReport(DB, { ...ok, productId: 41 })).toMatchObject({ ok: true, takenDown: false })
+    expect([on(40), on(41)]).toEqual([1, 1])
   })
 })

@@ -27,6 +27,8 @@
  * 연락처로 잡아 같은 번호의 도배를 막는다.
  */
 import type { D1Database } from '@cloudflare/workers-types'
+import { demoSlugSql } from '../../shared/constants/demo-products'
+import { retireReportedDemo } from './retire-demo'
 
 export type StoreReportStatus = 'open' | 'resolved' | 'dismissed'
 
@@ -89,6 +91,8 @@ export interface SubmitReportResult {
   reportId?: number
   /** 사유가 "내 가게인데 내가 안 올림" 이면 되찾기 레일로 이어 준다. */
   claimPath?: string
+  /** 파는 사람이 없는 예시라 그 자리에서 내렸다 */
+  takenDown?: boolean
 }
 
 /** 연락처 정규화 — 같은 번호를 다르게 적어 도배하는 것을 막는다(숫자만 남긴다). */
@@ -109,8 +113,15 @@ export async function submitStoreReport(
     detail?: string
   },
 ): Promise<SubmitReportResult> {
-  const sellerId = Number(p.sellerId)
-  if (!Number.isInteger(sellerId) || sellerId <= 0) return { ok: false, code: 'BAD_INPUT', error: '매장이 올바르지 않습니다' }
+  const productId = Number.isInteger(Number(p.productId)) && Number(p.productId) > 0 ? Number(p.productId) : null
+  /**
+   * 🏪 2026-12-25 파는 사람이 없는 예시 이용권: 실제 가게 이름을 쓰는데 `seller_id` 가 없어 그 사장님이 알릴 길이 없었다.
+   *   이때 `seller_id` 자리에 **상품 번호의 음수**를 적는다. 칸이 NOT NULL 이고 (매장, 제보자)로 중복을 막으므로
+   *   0 으로 두면 한 사람이 예시 두 곳을 알릴 때 뒤의 것이 버려진다. 실제 매장 번호는 늘 양수라 섞이지 않는다.
+   */
+  const demoOnly = !Number(p.sellerId) && productId != null
+  const sellerId = demoOnly ? -productId : Number(p.sellerId)
+  if (!demoOnly && (!Number.isInteger(sellerId) || sellerId <= 0)) return { ok: false, code: 'BAD_INPUT', error: '매장이 올바르지 않습니다' }
 
   const contact = String(p.contact || '').trim()
   // 어드민이 되물을 수 없는 제보는 처리가 불가능하다 — 그래서 연락처가 필수다.
@@ -124,13 +135,14 @@ export async function submitStoreReport(
   }
 
   const detail = String(p.detail || '').trim().slice(0, 1000) || null
-  const productId = Number.isInteger(Number(p.productId)) && Number(p.productId) > 0 ? Number(p.productId) : null
   const userId = Number.isInteger(Number(p.userId)) && Number(p.userId) > 0 ? Number(p.userId) : null
 
   await ensureStoreReports(DB)
 
   // 존재하지 않는 매장에 제보가 쌓이면 어드민 큐가 쓰레기로 찬다.
-  const seller = await DB.prepare('SELECT id FROM sellers WHERE id = ?').bind(sellerId).first<{ id: number }>()
+  const seller = await (demoOnly
+    ? DB.prepare(`SELECT p.id FROM products p WHERE p.id = ? AND p.seller_id IS NULL AND ${demoSlugSql('p')}`).bind(productId)
+    : DB.prepare('SELECT id FROM sellers WHERE id = ?').bind(sellerId)).first<{ id: number }>()
     .catch(() => null)
   if (!seller) return { ok: false, code: 'STORE_NOT_FOUND', error: '해당 매장을 찾을 수 없습니다' }
 
@@ -141,14 +153,17 @@ export async function submitStoreReport(
      VALUES (?, ?, ?, ?, ?, ?, ?)`,
   ).bind(sellerId, productId, userId, key, contact, reason, detail).run().catch(() => null)
 
-  const claimPath = reason === 'not_my_listing' ? `/store/find?seller_id=${sellerId}` : undefined
+  // 예시는 팔린 적이 없어 내려도 잃을 것이 없다. 진짜 매장의 판매 중지는 종전대로 어드민이 판단한다.
+  const takenDown = demoOnly && reason === 'not_my_listing' && !!res
+    ? await retireReportedDemo(DB, Number(productId)).catch(() => false) : false
+  const claimPath = reason === 'not_my_listing' && !demoOnly ? `/store/find?seller_id=${sellerId}` : undefined
 
   // changes === 0 = 같은 사람의 열린 제보가 이미 있다. 사용자에겐 성공으로 보여 준다
   // (중복이라고 막으면 "접수가 안 됐나" 하고 다시 누른다). 큐에는 한 장만 남는다.
   if (!res || (res.meta?.changes ?? 0) === 0) {
-    return { ok: true, code: 'DUPLICATE', claimPath }
+    return { ok: true, code: 'DUPLICATE', claimPath, takenDown }
   }
-  return { ok: true, reportId: Number(res.meta?.last_row_id) || undefined, claimPath }
+  return { ok: true, reportId: Number(res.meta?.last_row_id) || undefined, claimPath, takenDown }
 }
 
 /**
@@ -191,9 +206,10 @@ export async function listStoreReports(
   const offset = Math.max(Number(p.offset) || 0, 0)
 
   const rows = await DB.prepare(
-    `SELECT r.*, s.business_name AS store_name
+    `SELECT r.*, COALESCE(s.business_name, p.restaurant_name) AS store_name
        FROM store_reports r
        LEFT JOIN sellers s ON s.id = r.seller_id
+       LEFT JOIN products p ON p.id = r.product_id
       WHERE r.status = ?
       ORDER BY r.created_at DESC
       LIMIT ? OFFSET ?`,
