@@ -82,8 +82,8 @@ export default function StoreReportQueue({ onPickStore }: { onPickStore?: (selle
                     {REASON_LABEL[r.reason] || r.reason}
                   </p>
                   <p className="text-[12px] text-gray-600 mt-0.5">
-                    <button type="button" onClick={() => onPickStore?.(r.seller_id)} className="underline underline-offset-2">
-                      {r.store_name || `매장 #${r.seller_id}`}
+                    <button type="button" onClick={() => { if (r.seller_id > 0) onPickStore?.(r.seller_id); else window.open(`/pass/${r.product_id}`, '_blank', 'noopener') /* 파는 사람이 없는 예시(음수 = 상품 번호) */ }} className="underline underline-offset-2">
+                      {r.store_name || (r.seller_id > 0 ? `매장 #${r.seller_id}` : `이용권 #${r.product_id}`)}
                     </button>
                     {' · '}연락처 {r.reporter_contact}
                     {!r.reporter_user_id && ' (비로그인)'}

@@ -311,6 +311,10 @@ export async function handleCronScheduled(
       const { healDemoNamesInPlace } = await import('../features/admin/api/admin-products.routes');
       return healDemoNamesInPlace(env.DB);
     }));
+    ctx.waitUntil(slotCron('25 * * * *')('demo-retire', async () => { // 🧹 2026-12-25 진짜 사장님이 등록한 가게의 예시 내리기
+      const { retireDemosOfRegisteredStores } = await import('./utils/retire-demo');
+      return retireDemosOfRegisteredStores(env.DB);
+    }));
     // 🏭 2026-06-08 TAX-1: 공급사 정산 성숙 매시간 tick (기존 maturity helper 호출, idempotent).
     // 🗑️ 2026-11-18 도매 재입고 알림 삭제 — 도매몰 철거(10-11) 뒤에도 매시 돌며 하루 6.2만 줄을 읽고 notified=0,
     //   알림 링크는 사라진 `/wholesale/product/<id>` 였다(대표 "개선할 것 더 찾아줘").

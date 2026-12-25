@@ -11,8 +11,7 @@ import { createRequire } from 'node:module'
 import { readFileSync } from 'node:fs'
 import { render, screen, waitFor } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
-import FcfsApplyBlock from '@/features/group-buy/FcfsApplyBlock'
-import { __resetFcfsDetailStore, applyLoginPath, takeApplyResume } from '@/features/group-buy/useFcfsDetail'
+import { useFcfsDetail, __resetFcfsDetailStore, applyLoginPath, takeApplyResume } from '@/features/group-buy/useFcfsDetail'
 import { ProductRepository } from '@/features/products/repositories/ProductRepository'
 import { SEARCH_PICKS, loadSearchPicks } from '@/features/products/api/search-picks'
 import { safeInternalPath } from '@/utils/safe-internal-path'
@@ -64,7 +63,9 @@ const setLoc = (path: string) => {
   const u = new URL(path, 'http://localhost')
   Object.assign(window.location, { href: u.href, pathname: u.pathname, search: u.search, hash: u.hash })
 }
-const show = () => render(<MemoryRouter><FcfsApplyBlock productId={7} /></MemoryRouter>)
+// 신청 버튼은 하단 바·구매 상자가 그린다(2026-12-25 부터 본문 칸은 없다). 둘이 같이 쓰는 훅을 직접 본다.
+const ApplyButton = () => { const f = useFcfsDetail(7); return f.enabled ? <button onClick={f.apply}>{f.ctaLabel}</button> : null }
+const show = () => render(<MemoryRouter><ApplyButton /></MemoryRouter>)
 describe('② 로그인하고 돌아와 이어지는 신청', () => {
   beforeEach(() => {
     __resetFcfsDetailStore(); post.mockReset(); get.mockReset(); localStorage.clear()

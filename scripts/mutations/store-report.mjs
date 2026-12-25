@@ -60,7 +60,7 @@ export default [
   {
     name: '🚨매장제보 되찾기 경로를 안 알려준다',
     file: UTIL,
-    find: "  const claimPath = reason === 'not_my_listing' ? `/store/find?seller_id=${sellerId}` : undefined",
+    find: "  const claimPath = reason === 'not_my_listing' && !demoOnly ? `/store/find?seller_id=${sellerId}` : undefined",
     replace: '  const claimPath = undefined',
     test: TEST,
     why: '사장님이 제보만 하고 주인 자리를 되찾는 길을 모른 채 기다린다.',
@@ -108,7 +108,7 @@ export default [
   {
     name: '🚨매장제보 매장 없는 상품에도 입구를 그린다',
     file: 'src/pages/group-buy/StoreReportLink.tsx',
-    find: '  if (!sellerId) return null',
+    find: '  if (!sellerId && !(productId && storeName)) return null',
     replace: '  if (false) return null',
     test: TEST,
     why: '플랫폼 교환권(seller_id 없음)에 "이 매장 제보하기" 가 떠서 누르면 아무 매장도 못 고른다.',

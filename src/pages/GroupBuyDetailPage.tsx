@@ -37,7 +37,7 @@ import { dealCategoryMeta } from '@/shared/deal-category-icon'
 import PinButton from '@/components/curator/PinButton'
 import DetailSectionTabs from './group-buy/DetailSectionTabs' // 📑 2026-11-02 상세 C안 — 폰 구역 탭
 import { trackFunnel } from '@/lib/funnel'
-import SellThisCard from '@/components/seeding/SellThisCard' // 🎁 2026-10-31 팔아보기 → 2026-11-02 B안 한 줄(딜 % · 체험단)
+import OwnerOfThisStoreRow from '@/components/store/OwnerOfThisStoreRow'; import SellThisCard from '@/components/seeding/SellThisCard' // 🎁 2026-10-31 팔아보기 → 2026-11-02 B안 한 줄(딜 % · 체험단)
 import { toast } from '@/hooks/useToast'
 import { safeDate, safeTime } from '@/utils/safe-date'
 import { publicSellerHandle } from '@/shared/seller-handle'
@@ -724,7 +724,7 @@ export default function GroupBuyDetailPage() {
             여기서 감싸 넘긴다(그 lazy 경계를 옮기면 로딩 최적화 잠금 계약이 흔들린다). */}
         {(detail.restaurant_address || (detail.restaurant_lat && detail.restaurant_lng)) && (
           <>
-            <div className={PASS_CARD}><StoreLocation onProfile={goStore}
+            <div className={PASS_CARD}><StoreLocation onProfile={detail.seller_handle || detail.seller_username || detail.seller_id ? goStore : undefined /* 파는 사람이 없으면 갈 가게 페이지가 없다(2026-12-25: 눌러도 아무 일도 없는 버튼이었다) */}
               name={detail.restaurant_name} address={detail.restaurant_address} phone={detail.restaurant_phone}
               lat={detail.restaurant_lat} lng={detail.restaurant_lng} sellerId={detail.seller_id} productId={detail.id}
               map={(
@@ -761,7 +761,7 @@ export default function GroupBuyDetailPage() {
         <div className={`${PASS_CARD} empty:hidden`}><DealMenuList menuItems={((detail as { menu?: DealMenuItem[] }).menu) || []} /></div>
 
         {/* 🎁 2026-12-22: '이 이용권 팔기' 를 구성·위치·이용 안내 **아래**로. 사러 온 손님에게 파는 안내가 먼저 나오지 않게(B안 모양은 그대로). */}
-        <div className={`${PASS_CARD} empty:hidden`}><SellThisCard productId={detail.id} price={detail.price} sellerId={detail.seller_id as number | null} hideForOwner={isOwnProduct} /></div>
+        <div className={`${PASS_CARD} empty:hidden`}>{openAlert ? <OwnerOfThisStoreRow name={detail.restaurant_name} address={detail.restaurant_address} /> : <SellThisCard productId={detail.id} price={detail.price} sellerId={detail.seller_id as number | null} hideForOwner={isOwnProduct} />}</div>
 
         {/* 👤 주인용 '관리하기' 는 구매 자리(PC 상자·모바일 바)로 옮겼다 — 2026-10-18 */}
 

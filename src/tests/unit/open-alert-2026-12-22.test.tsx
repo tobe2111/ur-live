@@ -158,12 +158,12 @@ describe('④ 화면', () => {
     const { container } = render(<><FcfsApplyBlock productId={1} reserve reserveAlert />
       <DealBottomBar isJoinable isPrelaunch={false} buyable joining={false} quantity={1} total={9000} setQuantity={() => {}} maxQty={5} unitPrice={9000} refPrice={12000} discountPct={25}
         dealPlan={null} dealUse={null} setDealUse={() => {}} canPayWithDeal={false} dealBalance={0} productId={1} onJoin={() => { throw new Error('결제가 열렸다') }} /></>)
-    expect(container.querySelector('[data-fcfs-placeholder]')!.textContent).toContain('이 동네에 이용권이 열리면 알려드려요')
+    expect(container.querySelector('[data-fcfs-placeholder]'), '곧 사라질 빈 칸을 그리지 않는다').toBeNull()
     const btns = await screen.findAllByRole('button', { name: '오픈 알림 받기' })
-    expect(btns).toHaveLength(2)
+    expect(btns, '같은 버튼이 한 화면에 둘이면 어느 것을 눌러야 하는지 망설인다').toHaveLength(1)
     expect(container.textContent).not.toMatch(RAFFLE)
     expect(container.textContent).not.toContain('오픈 예정')
-    fireEvent.click(btns[1])
+    fireEvent.click(btns[0])
     await screen.findByRole('button', { name: '알림 신청 완료' })
     expect(container.textContent).not.toMatch(RAFFLE)
     await waitFor(() => expect(toastOk).toHaveBeenCalledWith(expect.stringContaining('이용권이 열리면 알려드릴게요')))
