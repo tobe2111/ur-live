@@ -7168,7 +7168,7 @@
       "payInitFailed": "공구 결제 시작 실패",
       "paymentNotConfigured": "결제 시스템이 설정되지 않았습니다. 관리자에게 문의해주세요.",
       "retryLater": "잠시 후 다시 시도해주세요.",
-      "joinFailed": "참여 실패"
+      "joinFailed": "결제를 시작하지 못했어요. 다시 눌러 주세요"
     },
     "notFound": "상품을 찾을 수 없습니다",
     "backToList": "이용권 보러 가기",

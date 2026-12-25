@@ -37,7 +37,7 @@ import { dealCategoryMeta } from '@/shared/deal-category-icon'
 import PinButton from '@/components/curator/PinButton'
 import DetailSectionTabs from './group-buy/DetailSectionTabs' // 📑 2026-11-02 상세 C안 — 폰 구역 탭
 import { trackFunnel } from '@/lib/funnel'
-import OwnerOfThisStoreRow from '@/components/store/OwnerOfThisStoreRow'; import SellThisCard from '@/components/seeding/SellThisCard' // 🎁 2026-10-31 팔아보기 → 2026-11-02 B안 한 줄(딜 % · 체험단)
+import { loginPathFromHere } from '@/utils/login-return'; import OwnerOfThisStoreRow from '@/components/store/OwnerOfThisStoreRow'; import SellThisCard from '@/components/seeding/SellThisCard' // 🎁 2026-10-31 팔아보기 → 2026-11-02 B안 한 줄(딜 % · 체험단)
 import { toast } from '@/hooks/useToast'
 import { safeDate, safeTime } from '@/utils/safe-date'
 import { publicSellerHandle } from '@/shared/seller-handle'
@@ -368,7 +368,7 @@ export default function GroupBuyDetailPage() {
     trackFunnel('buy_clicked', { p: productId })
     if (!isLoggedIn) {
       localStorage.setItem('loginReturnUrl', `${window.location.pathname}?via=login&qty=${quantity}`) // 🔐 2026-11-13 돌아오면 이 수량으로 구매 창이 다시 열린다(useAgentHandoff)
-      navigate('/login')
+      navigate(loginPathFromHere(`${window.location.pathname}?via=login&qty=${quantity}`)) // 주소로도 넘긴다: 로그인 화면이 '바로 결제로 이어져요' 라고 말할 수 있다
       return
     }
 
@@ -484,7 +484,7 @@ export default function GroupBuyDetailPage() {
         toast.error(t('pass.toast.retryLater', { defaultValue: '잠시 후 다시 시도해주세요.' }))
         return
       }
-      const msg = e?.response?.data?.error || t('pass.toast.joinFailed', { defaultValue: '참여 실패' })
+      const msg = e?.response?.data?.error || t('pass.toast.joinFailed', { defaultValue: '결제를 시작하지 못했어요. 다시 눌러 주세요' })
       toast.error(msg)
     } finally {
       setJoining(false)
