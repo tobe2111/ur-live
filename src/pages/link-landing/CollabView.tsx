@@ -6,23 +6,19 @@ import { useState, type ReactNode } from 'react'
 import { copyText } from '@/lib/copy-text'
 import { toast } from '@/hooks/useToast'
 import { formatNumber } from '@/utils/format'
+import { introFeeWon } from '@/shared/intro-fee'
 import LinkLanding, { LandingButton, LandingNotice, LandingTextLink, TicketTrip } from './LinkLanding'
 
-/** 한 장 팔릴 때 소개비(원) — 값을 모르거나 0% 면 null(지어내지 않는다). */
-export function introFeeWon(price?: number | null, pct?: number | null): number | null {
-  const p = Number(price), r = Number(pct)
-  if (!Number.isFinite(p) || !Number.isFinite(r) || p <= 0 || r <= 0) return null
-  return Math.floor((p * r) / 100)
-}
-
-export function CollabOffer({ store, address, product, price, pct, rows, message, foot }: {
+export function CollabOffer({ store, address, product, price, pct, rows, message, foot, painted = false }: {
   store: string; address?: string | null; product?: string | null; price?: number | null; pct: number
   rows?: ReactNode; message?: string | null; foot: ReactNode
+  /** 서버가 이미 그려 둔 화면을 이어받는다 — 다시 떠오르면 깜빡인다. */
+  painted?: boolean
 }) {
   const won = introFeeWon(price, pct)
   return (
     <LinkLanding foot={foot}>
-      <div className="ur-ll-in">
+      <div className={painted ? undefined : 'ur-ll-in'}>
         <h1 className="text-[24px] font-bold tracking-[-0.01em] text-ink">{store}</h1>
         {(product || address) && <p className="mt-1 text-[15px] text-ink-soft">{product || address}</p>}
         {pct > 0 && (

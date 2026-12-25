@@ -59,6 +59,7 @@ export const ROOTS = [
   'src/worker/utils/legal-first-screen.ts', // ⚖️ 2026-11-18 환불·약관 화면 전체
   'src/worker/utils/pet-places-first-screen.ts', // 🐶 2026-12-23 부산 애견 동반
   'src/worker/utils/new-openings-first-screen.ts', // 🎉 2026-12-23 새 가게 목록
+  'src/worker/utils/collab-first-screen.ts', // 🤝 2026-12-25 소개비 제안 · 협업 코드
   'src/worker/utils/region-hub-first-screen.ts', // 🗺️ 2026-12-23 지역 목록
   'src/worker/utils/area-report-first-screen.ts', // 📊 2026-12-23 상권 리포트
   'src/worker/utils/videos-first-screen.ts', // 🎬 2026-11-11 공유 링크 표지(인라인 스타일이라 규칙은 거의 안 늘어난다 — 목록에 있어야 가드가 본다)
@@ -194,6 +195,7 @@ export const SURFACE_ROOTS = {
   region: ['src/worker/utils/region-first-screen.ts'],
   petBusan: ['src/worker/utils/pet-places-first-screen.ts'], // 🐶 2026-12-23
   newOpenings: ['src/worker/utils/new-openings-first-screen.ts'], // 🎉 2026-12-23
+  collab: ['src/worker/utils/collab-first-screen.ts'], // 🤝 2026-12-25 /i/join/:code · /i/offer/:token
   regionHub: ['src/worker/utils/region-hub-first-screen.ts'], // 🗺️ 2026-12-23
   areaReport: ['src/worker/utils/area-report-first-screen.ts'], // 📊 2026-12-23
   urshorts: ['src/worker/utils/urshorts-first-screen.ts'], // 🎬 2026-11-09

@@ -67,6 +67,7 @@ export function firstScreenApplies(pathname: string, ua: string, authed = false)
     || (!authed && guestTabOf(pathname) !== null) // 🚪 2026-10-19 로그인 전 탭 셋 — 세션 쿠키 없을 때만 서버가 그린다(guest-first-screen.ts)
     || /^\/region\/[^/]+(?:\/[^/]+)?\/?$/.test(pathname) // 🗺️ 2026-11-08 지역 착지도 서버 첫 화면(region-first-screen.ts)
     || pathname === '/pet/busan' // 🐶 2026-12-23 부산 애견 동반(pet-places-first-screen.ts)
+    || /^\/i\/(?:join|offer)\/[^/]+$/.test(pathname) // 🤝 2026-12-25 소개비 제안 · 협업 코드(collab-first-screen.ts) — 폰만
     || pathname === '/new-openings' // 🎉 2026-12-23 새 가게 목록(new-openings-first-screen.ts)
     || /^\/region\/?$/.test(pathname) || AREA_PATH_RE.test(pathname) // 🗺️ 2026-12-23 지역 목록 · 상권 리포트
     || pathname === '/life' || pathname === '/life/' // 🏠 2026-11-08 생활 허브도 서버 첫 화면(life-first-screen.ts)
@@ -133,6 +134,7 @@ export function criticalSurfaceOf(pathname: string): string | null {
   if (guestTabOf(p) !== null) return 'guest'
   if (p === '/life') return 'life'
   if (p === '/new-openings') return 'newOpenings'
+  if (/^\/i\/(?:join|offer)\/[^/]+$/.test(p)) return 'collab'
   if (p === '/pet/busan') return 'petBusan'
   if (p === '/region') return 'regionHub'
   if (AREA_PATH_RE.test(p)) return 'areaReport'
