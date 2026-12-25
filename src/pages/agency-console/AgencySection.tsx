@@ -1,3 +1,4 @@
+import { ToolLinkHold } from '@/pages/user-profile/seller-section/tool-link-hold'
 import { lazy, Suspense, useCallback, useEffect, useState, type ReactNode } from 'react'
 import { confirmDialog } from '@/components/ui/confirm-dialog'
 import { toast } from '@/hooks/useToast'
@@ -106,7 +107,7 @@ export default function AgencySection({ stacked = false, headless = false, ownSe
         )}
 
         {/* 🏪 /me 가 오기 전·실패해도 내 가게 판은 그대로 보인다(에이전시 응답에 묶여 사라지면 사장님 도구를 잃는다). */}
-        {!me && mineSlot}
+        {!me && mineSlot && <ToolLinkHold.Provider value={!loadError}>{mineSlot}</ToolLinkHold.Provider>}
         {me && (
           <AgencyStoresPanel
             mineSlot={mineSlot}

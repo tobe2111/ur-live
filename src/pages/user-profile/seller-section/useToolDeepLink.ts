@@ -14,7 +14,8 @@
  *    그래서 그 경우는 페이지(`UserProfilePage`)가 `useToolDeepLinkFallback` 으로 받는다. 안 받으면
  *    알림톡 링크를 누른 사장님이 **아무 말 없는 마이**에 떨어진다(에러 0).
  */
-import { useEffect, useRef } from 'react'
+import { useContext, useEffect, useRef } from 'react'
+import { ToolLinkHold } from './tool-link-hold'
 import { TOOL_PARAM, ownPathFor, readToolParam, type OwnPath } from '@/lib/seller-deep-link'
 import { toast } from '@/hooks/useToast'
 
@@ -46,15 +47,16 @@ export function useToolDeepLink({ ready, seated, open }: {
   open: (path: string, own: OwnPath | null) => void
 }) {
   const done = useRef(false)
+  const held = useContext(ToolLinkHold)
   useEffect(() => {
-    if (done.current || !ready) return
+    if (done.current || !ready || held) return
     const path = readToolParam(window.location.search)
     if (!path) return
     done.current = true
     dropTool()
     if (!seated) { toast.error('알림 속 화면을 열 가게가 선택돼 있지 않아요. 가게를 고른 뒤 다시 열어 주세요.'); return }
     open(path, ownPathFor(path))
-  }, [ready, seated, open])
+  }, [ready, seated, open, held])
 }
 
 /** 판매 구역이 아예 못 뜰 때(가게 목록 실패·0곳) — 주소를 지우고 왜 못 여는지 말한다. */

@@ -4,6 +4,7 @@ import { runAfterLoad } from '@/lib/after-load'
 import { announceAgencyPresence, hasAgencyLogin } from '@/lib/agency-presence'
 import { agencyAutoConnectBlocked } from '@/lib/agency-presence'
 import { useAgencyPresence } from './useAgencyPresence'
+import { ToolLinkHold } from './seller-section/tool-link-hold'
 
 export { hasAgencyLogin }
 
@@ -73,7 +74,7 @@ export default function MyAgencyZone({ ownSellerIds, inHead = false, mineSlot }:
   if (!on || lateConnected) return mineSlot ? <div className="mt-3">{mineSlot}</div> : null
   const merged = !!ownSellerIds && ownSellerIds.length > 0
   return (
-    <Suspense fallback={mineSlot ? <div className="mt-3">{mineSlot}</div> : null}>
+    <Suspense fallback={mineSlot ? <div className="mt-3"><ToolLinkHold.Provider value={true}>{mineSlot}</ToolLinkHold.Provider></div> : null}>
       {/* 🗂️ 2026-11-03 — 폰 '에이전시' 탭(`inHead`)이면 에이전시 이름은 맨 위 머리가 갖는다 → 여기는 '에이전시 운영' 제목만. */}
       {/* 🧾 2026-12-21 에이전시 화면 하나로 — PC 마이·폰 탭·에이전시 전용 마이 모두 같은 목록과 시작 안내를 쓴다(2026-12-24 사장님 마이와 같은 한 줄 목록). */}
       <AgencySection stacked headless={merged || inHead} ownSellerIds={merged ? ownSellerIds : undefined} onSessionEnd={onSessionEnd} mineSlot={mineSlot} />
