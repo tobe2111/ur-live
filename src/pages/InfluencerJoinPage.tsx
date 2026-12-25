@@ -8,7 +8,7 @@
  * `/i/offer/:token`(아웃리치 수락 페이지) 과 같은 골격 — 401 이면 returnUrl 로 되돌아온다.
  */
 import { ROBOTS_NOINDEX } from '@/shared/seo/robots-directives'
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useParams, useSearchParams } from 'react-router-dom'
 import { Helmet } from 'react-helmet-async'
 import api from '@/lib/api'
@@ -16,6 +16,7 @@ import BrandLoader from '@/components/brand/BrandLoader'
 import { isLoggedInSync } from '@/utils/auth'
 import { CollabClosed, CollabOffer, CollabStarted } from './link-landing/CollabView'
 import { LandingButton, LandingRow } from './link-landing/LinkLanding'
+import { readCollabSeed } from './link-landing/collab-seed'
 
 interface Preview { code: string; seller_id: number; seller_name: string | null; address: string | null; commission_pct: number; requires_approval: boolean; label: string | null }
 interface Redeemed { deal_id?: number; status: 'active' | 'proposed'; seller_name: string | null; commission_pct: number; store_link: string; existed: boolean }
@@ -23,11 +24,12 @@ interface Redeemed { deal_id?: number; status: 'active' | 'proposed'; seller_nam
 export default function InfluencerJoinPage() {
   const { code } = useParams<{ code: string }>()
   const [params] = useSearchParams()
-  const [preview, setPreview] = useState<Preview | null>(null)
-  const [loading, setLoading] = useState(true)
+  const [preview, setPreview] = useState<Preview | null>(() => readCollabSeed<Preview>(`/i/join/${code}`))
+  const [loading, setLoading] = useState(!preview)
   const [error, setError] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
   const [done, setDone] = useState<Redeemed | null>(null)
+  const autoRan = useRef(false)
 
   useEffect(() => {
     if (!code) return
@@ -55,7 +57,9 @@ export default function InfluencerJoinPage() {
 
   // 로그인에서 돌아온 경우(`?auto=1`) — 다시 누르게 하지 않는다.
   useEffect(() => {
-    if (!loading && preview && !done && params.get('auto') === '1' && isLoggedInSync()) redeem()
+    if (autoRan.current || loading || !preview || done || params.get('auto') !== '1' || !isLoggedInSync()) return
+    autoRan.current = true // 시드로 그린 뒤 새 값이 와도 두 번 넣지 않는다
+    redeem()
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [loading, preview])
 

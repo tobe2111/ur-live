@@ -82,11 +82,11 @@ const CuratorPage = lazyPage(() => import('./pages/CuratorPage')); registerBootP
 // 🏁 2026-06-22 (대표 — 상품/이용권 전용 추가 페이지): 유어샵 핀 picker.
 const LinkshopPinPicker = lazy(() => import('./pages/curator-page/LinkshopPinPicker'))
 // 🛡️ 2026-05-25 (migration 0280): 호스팅 (Phase 3)
-const StoreClaimPage = lazy(() => import('./pages/StoreClaimPage')) // 🏪 매장 등록 단일 목적지(/store/new)
+const StoreClaimPage = lazyPage(() => import('./pages/StoreClaimPage')); registerBootPage('storeNew', StoreClaimPage.load) // 🏪 매장 등록 단일 목적지(/store/new)
 const FirstVoucherPage = lazy(() => import('./pages/store-new/FirstVoucherPage')) // 🎟️ 매장 등록 직후 첫 이용권(/store/first-voucher, 2026-11-03)
 const StoreBizCertPage = lazy(() => import('./pages/store-new/StoreBizCertPage')) // 🪪 사업자등록증(/store/biz-cert, 2026-11-03)
 const StoreBankPage = lazy(() => import('./pages/store-new/StoreBankPage')) // 🏦 정산 계좌(/store/bank, 2026-11-03)
-const StoreOwnerClaimPage = lazy(() => import('./pages/StoreOwnerClaimPage')); const StoreAgencyInvitePage = lazy(() => import('./pages/StoreAgencyInvitePage')) // 🙋 내 가게 찾기 — 소유권 신청(/store/find) · 🔗 에이전시 매장 초대 링크(/store/agency/:token)
+const StoreOwnerClaimPage = lazyPage(() => import('./pages/StoreOwnerClaimPage')); registerBootPage('storeFind', StoreOwnerClaimPage.load); const StoreAgencyInvitePage = lazyPage(() => import('./pages/StoreAgencyInvitePage')); registerBootPage('storeInvite', StoreAgencyInvitePage.load) // 🙋 내 가게 찾기 — 소유권 신청(/store/find) · 🔗 에이전시 매장 초대 링크(/store/agency/:token)
 const StoreGoPage = lazy(() => import('./pages/StoreGoPage')) // 🔗 2026-10-10 사장님 문자 링크 → 카카오 로그인 → 그 매장 좌석 → 목적 화면(shared/store-deep-link)
 const HostInvitePage = lazy(() => import('./pages/HostInvitePage'))
 // 🛡️ 2026-05-25 (Phase 2 잔여): 반품 회수 송장 추적 UI
@@ -109,7 +109,7 @@ const InfluencerRankingsPage = lazy(() => import('./pages/InfluencerRankingsPage
 const MyFollowsPage = lazy(() => import('./pages/MyFollowsPage'))
 const MyDigitalLibraryPage = lazy(() => import('./pages/MyDigitalLibraryPage'))
 const VoucherVerifyPage = lazy(() => import('./pages/VoucherVerifyPage'))
-const StoreStatsPage = lazy(() => import('./pages/StoreStatsPage'))
+const StoreStatsPage = lazyPage(() => import('./pages/StoreStatsPage')); registerBootPage('storeStats', StoreStatsPage.load)
 const BrowsePage = lazyPage(() => import('./pages/BrowsePage')); registerBootPage('browse', BrowsePage.load)
 // 🎬 2026-09-07 유어쇼츠 뷰어(세로 한 편씩) + 2026-09-21 전체 보기(도시·종류 그리드) — **둘 다 lazy**(홈이 재생 코드를 받으면 안 된다)
 const VideosPage = lazyPage(() => import('./pages/VideosPage')); registerRoutePreload('videos', VideosPage.load) // 🐢 2026-11-02 유어쇼츠 카드가 누르는 사이 미리 받는다(warm-viewer)
@@ -141,10 +141,10 @@ const MyStaysPage = lazy(() => import('./pages/MyStaysPage'))
 const StayCheckoutReturnPage = lazy(() => import('./pages/StayCheckoutReturnPage'))
 // 🛡️ 2026-05-18: 인플루언서 referral 대시보드.
 // 🛡️ 2026-05-15: PC 랜딩 (자영업자/인플루언서/에이전시 영업)
-const InfluencerOfferAcceptPage = lazy(() => import('./pages/InfluencerOfferAcceptPage')); const InfluencerJoinPage = lazy(() => import('./pages/InfluencerJoinPage')) // 🔑 2026-09-19 협업 코드 착지
+const InfluencerOfferAcceptPage = lazyPage(() => import('./pages/InfluencerOfferAcceptPage')); registerBootPage('introOffer', InfluencerOfferAcceptPage.load); const InfluencerJoinPage = lazyPage(() => import('./pages/InfluencerJoinPage')); registerBootPage('introJoin', InfluencerJoinPage.load) // 🔑 2026-09-19 협업 코드 착지
 const InterestListPage = lazy(() => import('./pages/InterestListPage'))
 const CouponClaimPage = lazy(() => import('./pages/CouponClaimPage'))
-const GiftClaimPage = lazy(() => import('./pages/GiftClaimPage')); const VoucherGiftReceivePage = lazy(() => import('./pages/VoucherGiftReceivePage')) // 🎁 2026-10-11 이용권 선물 받기
+const GiftClaimPage = lazy(() => import('./pages/GiftClaimPage')); const VoucherGiftReceivePage = lazyPage(() => import('./pages/VoucherGiftReceivePage')); registerBootPage('giftVoucher', VoucherGiftReceivePage.load) // 🎁 2026-10-11 이용권 선물 받기
 
 // User 페이지들
 const AddressManagementPage = lazy(() => import('./pages/AddressManagementPage'))

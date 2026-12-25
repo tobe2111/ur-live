@@ -93,6 +93,14 @@ export const PRELOAD_ONLY_ROUTES = {
   newOpenings: ['src/pages/NewOpeningsPage.tsx'],
   petBusan: ['src/pages/PetBusanPage.tsx'], // 🐶 2026-12-23 부산 애견 동반
   areaReport: ['src/pages/AreaReportPage.tsx'], // 📊 2026-12-23 상권 리포트
+  // 🔗 2026-12-25 카톡으로 받아 여는 화면들 — 늘 하드로드다. 첫 글자 2.0~2.5s 실측.
+  introJoin: ['src/pages/InfluencerJoinPage.tsx'],
+  introOffer: ['src/pages/InfluencerOfferAcceptPage.tsx'],
+  giftVoucher: ['src/pages/VoucherGiftReceivePage.tsx'],
+  storeStats: ['src/pages/StoreStatsPage.tsx'],
+  storeInvite: ['src/pages/StoreAgencyInvitePage.tsx'],
+  storeNew: ['src/pages/StoreClaimPage.tsx'],
+  storeFind: ['src/pages/StoreOwnerClaimPage.tsx'],
 }
 /**
  * 📸 2026-12-23 마이에서 **기기의 로그인 상태를 봐야 아는** 청크 — 서버는 이 사람이 사장님인지 모른다.

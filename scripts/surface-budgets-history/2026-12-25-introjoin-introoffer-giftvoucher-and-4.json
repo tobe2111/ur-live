@@ -1,0 +1,22 @@
+{
+  "date": "2026-12-25",
+  "reason": "카톡으로 받아 여는 화면 일곱을 하드로드 진입점으로 등록(미리받기)",
+  "surfaces": [
+    "introJoin",
+    "introOffer",
+    "giftVoucher",
+    "storeStats",
+    "storeInvite",
+    "storeNew",
+    "storeFind"
+  ],
+  "changes": [
+    "introJoin: 기준에 없는 화면 (190.1 KB) — 예산을 갖고 들어와야 한다",
+    "introOffer: 기준에 없는 화면 (190.2 KB) — 예산을 갖고 들어와야 한다",
+    "giftVoucher: 기준에 없는 화면 (191.3 KB) — 예산을 갖고 들어와야 한다",
+    "storeStats: 기준에 없는 화면 (189.7 KB) — 예산을 갖고 들어와야 한다",
+    "storeInvite: 기준에 없는 화면 (192.3 KB) — 예산을 갖고 들어와야 한다",
+    "storeNew: 기준에 없는 화면 (316.4 KB) — 예산을 갖고 들어와야 한다",
+    "storeFind: 기준에 없는 화면 (234.2 KB) — 예산을 갖고 들어와야 한다"
+  ]
+}
