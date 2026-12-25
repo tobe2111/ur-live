@@ -22,6 +22,7 @@ interface Offer {
 export default function InfluencerOfferAcceptPage() {
   const { token } = useParams<{ token: string }>()
   const [offer, setOffer] = useState<Offer | null>(() => readCollabSeed<Offer>(`/i/offer/${token}`))
+  const [painted] = useState(!!offer) // 서버가 같은 값으로 이미 그렸다(worker/utils/collab-first-screen.ts)
   const [loading, setLoading] = useState(!offer)
   const [error, setError] = useState<string | null>(null)
   const [accepting, setAccepting] = useState(false)
@@ -66,7 +67,7 @@ export default function InfluencerOfferAcceptPage() {
   return (
     <>
       {head}
-      <CollabOffer
+      <CollabOffer painted={painted}
         store={offer.seller_name} product={offer.product_name} price={offer.product_price} pct={offer.commission_pct} message={offer.message}
         rows={<>
           <LandingRow label="체험 상품" value={offer.product_support === 'free' ? '무료로 받아요' : '직접 구매해요'} />

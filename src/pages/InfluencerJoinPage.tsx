@@ -25,6 +25,7 @@ export default function InfluencerJoinPage() {
   const { code } = useParams<{ code: string }>()
   const [params] = useSearchParams()
   const [preview, setPreview] = useState<Preview | null>(() => readCollabSeed<Preview>(`/i/join/${code}`))
+  const [painted] = useState(!!preview) // 서버가 같은 값으로 이미 그렸다(worker/utils/collab-first-screen.ts)
   const [loading, setLoading] = useState(!preview)
   const [error, setError] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
@@ -82,7 +83,7 @@ export default function InfluencerJoinPage() {
   return (
     <>
       {head}
-      <CollabOffer
+      <CollabOffer painted={painted}
         store={preview.seller_name || '매장'} address={preview.address} pct={preview.commission_pct}
         rows={preview.requires_approval ? <LandingRow label="시작" value="매장 승인 후" /> : null}
         foot={<>

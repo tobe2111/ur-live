@@ -20,7 +20,7 @@ import { d1, openLiveSchema } from '../helpers/live-d1'
 import { agencyInviteCardCopy, agencyLabel } from '@/shared/agency-store-invite'
 import { isFullScreenPath } from '@/lib/consumer-chrome'
 import { bizNoOf, formatFindKey } from '@/pages/store-claim/find-key'
-import { introFeeWon } from '@/pages/link-landing/CollabView'
+import { introFeeWon } from '@/shared/intro-fee'
 
 const get = vi.fn(), post = vi.fn()
 vi.mock('@/lib/api', () => ({ default: { get: (...a: unknown[]) => get(...a), post: (...a: unknown[]) => post(...a) } }))
