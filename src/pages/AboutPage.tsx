@@ -1,7 +1,7 @@
 import { useEffect } from 'react'
 import { PeopleIcon, BagIcon, GiftBoxIcon, PinIcon, WalletIcon, StarIcon, OkIcon, UrShopIcon } from '@/components/icons/urdeal-icons'
 import { Link, useSearchParams } from 'react-router-dom'
-import { Sparkles, Trophy, Zap, Bot, Download, Printer, ArrowRight, Rocket, Globe } from 'lucide-react'
+import { Sparkles, Trophy, Zap, Bot, Download, Printer, ArrowRight, Rocket } from 'lucide-react'
 import SEO from '@/components/SEO'
 import { CONSUMER_SURFACE_SEO } from '@/shared/seo/consumer-surfaces'
 
@@ -320,38 +320,6 @@ export default function AboutPage() {
               ['PC/모바일', '반응형 (모바일 우선 + PC 대응)'],
             ]}
           />
-        </Section>
-
-        {/* ========== 로드맵 ========== */}
-        <Section id="roadmap" title="로드맵" subtitle="우리가 어디로 가는가">
-          <div className="grid grid-cols-1 lg:grid-cols-3 gap-3">
-            <RoadmapCard
-              tag="단기 (Q2 2026)"
-              icon={<Zap className="w-5 h-5" />}
-              items={[
-                '이용권·교환권 사용 매장 1000개 확장',
-                '지역 이용권 카테고리 확대 (뷰티·숙소·헬스)',
-                '유어샵 고도화',
-              ]}
-            />
-            <RoadmapCard
-              tag="중기 (Q3-Q4 2026)"
-              icon={<Globe className="w-5 h-5" />}
-              items={[
-                '글로벌 진출 (일본/동남아)',
-                '이용권 추천 알고리즘 고도화',
-              ]}
-            />
-            <RoadmapCard
-              tag="장기 (2027+)"
-              icon={<Rocket className="w-5 h-5" />}
-              items={[
-                'B2B 공동구매 SaaS (화이트라벨)',
-                '오프라인 매장 연동 확대',
-                'AR 가상 피팅 / 시연',
-              ]}
-            />
-          </div>
         </Section>
 
         {/* ========== 누구에게 적합 ========== */}
@@ -673,35 +641,6 @@ function WowMoment({
       {tagline && (
         <p className="text-[15px] lg:text-[15px] font-bold text-amber-600 dark:text-amber-300 mt-3">{tagline}</p>
       )}
-    </div>
-  )
-}
-
-function RoadmapCard({
-  tag,
-  icon,
-  items,
-}: {
-  tag: string
-  icon: React.ReactNode
-  items: string[]
-}) {
-  return (
-    <div className="p-5 lg:p-6 rounded-2xl bg-surface border border-gray-100 dark:border-[#2C2F35]">
-      <div className="flex items-center gap-3 mb-5">
-        <div className="w-9 h-9 rounded-lg bg-emerald-50 dark:bg-emerald-900/20 text-emerald-600 dark:text-emerald-300 flex items-center justify-center">
-          {icon}
-        </div>
-        <span className="text-[12px] font-medium text-emerald-700 dark:text-emerald-300 ">{tag}</span>
-      </div>
-      <ul className="space-y-2">
-        {items.map((item, i) => (
-          <li key={i} className="flex items-start gap-2 text-[15px] lg:text-[15px] text-gray-700 dark:text-gray-300">
-            <ArrowRight className="w-4 h-4 text-emerald-500 mt-1 shrink-0" />
-            <span>{item}</span>
-          </li>
-        ))}
-      </ul>
     </div>
   )
 }

@@ -113,7 +113,7 @@ const OPERATION = new Set([
 /* 🔧 2026-12-23: 103 → **102**. main 에 먼저 들어간 정리분(실측 102). 열여섯 번째라 아래 시험이 이제 여유를 허용하지 않는다. */
 /* 2026-12-24: 96 → **95**. 아무 화면도 안 그리던 최근 본 띠(`RecentlyViewedStrip`)를 걷으며 `History` 1건이 빠졌다. */
 /* 🔧 2026-12-25: 94 → **91**. 판매 현황(`/store/stats`)을 다시 그리며 자물쇠·스캔·카메라 그림 셋이 빠졌다. */
-const MEANING_BASELINE = 91
+const MEANING_BASELINE = 88
 
 const read = (f: string) => readFileSync(f, 'utf8')
 

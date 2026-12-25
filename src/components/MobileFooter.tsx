@@ -45,7 +45,7 @@ export default function MobileFooter() {
       {/* Copyright */}
       <div className="mt-3 pt-2 border-t border-line">
         <p style={{ fontSize: '7px', lineHeight: '1.3' }} className="text-gray-500 dark:text-gray-400 text-center">
-          © 2026 유어팀. All rights reserved.
+          © 유어팀. All rights reserved.
         </p>
       </div>
     </footer>

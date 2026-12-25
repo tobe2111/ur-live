@@ -233,7 +233,7 @@ export function getSellerApprovalEmailHTML(sellerName: string, sellerUsername: s
                 <strong>유어팀</strong> | 라이브 커머스 플랫폼
               </p>
               <p style="margin: 0; color: #999; font-size: 12px;">
-                © 2026 유어팀. All rights reserved.
+                © 유어팀. All rights reserved.
               </p>
             </td>
           </tr>
@@ -308,7 +308,7 @@ export function getSellerRejectionEmailHTML(sellerName: string, reason: string):
                 <strong>유어팀</strong> | 라이브 커머스 플랫폼
               </p>
               <p style="margin: 0; color: #999; font-size: 12px;">
-                © 2026 유어팀. All rights reserved.
+                © 유어팀. All rights reserved.
               </p>
             </td>
           </tr>

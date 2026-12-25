@@ -6,6 +6,9 @@ import api from '@/lib/api'
 import { Calendar, Save, ChevronLeft, ChevronRight, Ban } from 'lucide-react'
 import type { StayRoom, CalendarRow } from './StayManagePanel'
 import { useStayIcal } from './useStayIcal'
+import { dayPatchBody, type DayEdit } from './stay-calendar-edit'
+import { isKrHoliday, krHolidaysFrom } from '@/shared/kr-holidays'
+import { formatNumber } from '@/utils/format'
 
 // ─── Calendar Tab ─────────────────────────────────────────────────────────
 export default function CalendarTab({ productId, rooms, calendar, onChanged }: {
@@ -13,7 +16,7 @@ export default function CalendarTab({ productId, rooms, calendar, onChanged }: {
 }) {
   const [activeRoomId, setActiveRoomId] = useState<number | null>(rooms[0]?.id || null)
   const [monthOffset, setMonthOffset] = useState(0)
-  const [edits, setEdits] = useState<Record<string, { available_count?: number; price_override?: number | null; is_blocked?: boolean }>>({})
+  const [edits, setEdits] = useState<Record<string, DayEdit>>({})
   const [saving, setSaving] = useState(false)
   // 📱 2026-12-20 현정 보고 — 폰에는 우클릭이 없어 날짜를 막을 수 없었다. 이제 날짜를 **눌러 고르고**(여러 날 가능)
   // 달력 아래 버튼으로 막기·풀기·가격·잔여 수를 바꾼다. PC·폰이 같은 방법이다.
@@ -60,7 +63,7 @@ export default function CalendarTab({ productId, rooms, calendar, onChanged }: {
     }
   }
 
-  function updateDay(ds: string, patch: Partial<{ available_count: number; price_override: number | null; is_blocked: boolean }>) {
+  function updateDay(ds: string, patch: DayEdit) {
     setEdits((e) => ({ ...e, [ds]: { ...e[ds], ...patch } }))
   }
 
@@ -69,17 +72,13 @@ export default function CalendarTab({ productId, rooms, calendar, onChanged }: {
     setSaving(true)
     try {
       const token = localStorage.getItem('seller_token')
-      const dates = Object.entries(edits).map(([date, p]) => ({
-        date,
-        available_count: p.available_count ?? room.total_inventory,
-        price_override: p.price_override ?? null,
-        is_blocked: !!p.is_blocked,
-      }))
+      const dates = Object.entries(edits).map(([date, e]) => dayPatchBody(date, e))
       const res = await api.put(`/api/seller/stays/${productId}/calendar`,
         { room_id: room.id, dates },
         { headers: { Authorization: `Bearer ${token}` } })
       if (res.data?.success) {
-        toast.success(`${dates.length}일 저장됨`)
+        const capped = Number(res.data.data?.capped) || 0
+        toast.success(capped ? `저장했어요. ${capped}일은 이미 예약된 방을 빼고 남겼어요` : `${dates.length}일 저장됨`)
         setEdits({})
         onChanged()
       }
@@ -105,13 +104,26 @@ export default function CalendarTab({ productId, rooms, calendar, onChanged }: {
     setEdits(next)
   }
 
+  // 🎌 앞으로의 공휴일에 공휴일 가격을 넣는다(비워 뒀으면 주말 가격). 이미 가격을 정한 날은 두고, 저장은 사장님이 누른다.
+  const holidayPrice = room.base_price_holiday ?? room.base_price_weekend
+  const holidays = krHolidaysFrom(localYmd(today)).filter((ds) => {
+    const [y, m, d] = ds.split('-').map(Number)
+    const day = new Date(y, m - 1, d)
+    return effectiveFor(day).price_override == null && priceFor(day) !== holidayPrice
+  })
+  function applyHolidayPrice() {
+    holidays.forEach((ds) => updateDay(ds, { price_override: holidayPrice }))
+    toast.success(`공휴일 ${holidays.length}일에 ${formatNumber(holidayPrice)}원을 넣었어요. 저장을 눌러 주세요`)
+  }
+
   // 📱 고른 날짜에 한꺼번에 적용 — 저장 전까지는 미저장(edits)으로만 쌓인다.
   function blockSelected() {
     selected.forEach((ds) => updateDay(ds, { is_blocked: true }))
     setSelected([])
   }
   function unblockSelected() {
-    selected.forEach((ds) => updateDay(ds, { is_blocked: false, available_count: room.total_inventory }))
+    // 막힌 날은 막힘만 푼다. 남은 수가 0 이라 닫힌 날만 다시 채운다(예약된 방은 서버가 뺀다).
+    selected.forEach((ds) => updateDay(ds, calMap.get(ds)?.is_blocked === 1 || edits[ds]?.is_blocked ? { is_blocked: false } : { is_blocked: false, available_count: room.total_inventory }))
     setSelected([])
   }
   async function priceSelected() {
@@ -171,12 +183,15 @@ export default function CalendarTab({ productId, rooms, calendar, onChanged }: {
         </button>
       </div>
 
-      <div className="flex gap-2">
+      <div className="flex flex-wrap gap-2">
         <button type="button" onClick={applyBulkInventory} className="ur-btn ur-btn-sm ur-btn-secondary">
-          이번 달 일괄 재고 적용
+          이번 달 재고
         </button>
+        {holidays.length > 0 && (
+          <button type="button" onClick={applyHolidayPrice} className="ur-btn ur-btn-sm ur-btn-secondary">공휴일 가격</button>
+        )}
         <button type="button" onClick={saveBulk} disabled={saving || Object.keys(edits).length === 0} className="ur-btn ur-btn-sm ur-btn-primary ml-auto disabled:opacity-50 inline-flex items-center gap-1">
-          <Save className="w-3 h-3" /> {saving ? '저장 중...' : `${Object.keys(edits).length}일 저장`}
+          <Save className="w-3 h-3" /> {saving ? '저장 중...' : Object.keys(edits).length > 0 ? `${Object.keys(edits).length}일 저장` : '저장'}
         </button>
       </div>
 
@@ -193,7 +208,7 @@ export default function CalendarTab({ productId, rooms, calendar, onChanged }: {
             const past = cell < new Date(today.toDateString())
             const eff = effectiveFor(cell)
             const price = eff.price_override ?? priceFor(cell)
-            const isWeekend = cell.getDay() === 5 || cell.getDay() === 6
+            const isWeekend = cell.getDay() === 5 || cell.getDay() === 6 || isKrHoliday(eff.ds)
             const isSelected = selected.includes(eff.ds)
             const ext = extBy.get(eff.ds) ?? []
             const left = eff.available_count - ext.length
