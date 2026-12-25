@@ -497,7 +497,7 @@ ${data.restaurantName}
 손님이 매장에서 셀프 사용 처리했어요.
 정산은 정산 주기에 맞춰 등록한 계좌로 지급됩니다.
 
-사용 내역: ${data.ordersUrl || 'https://urdeal.kr/seller/voucher-orders'}
+사용 내역: ${data.ordersUrl || 'https://urdeal.kr/store/go?to=orders'}
 
 문의: 유어딜 고객센터`
     await sendTextNotice(env, cleanPhone, { tpl: 'seller_voucher_used', title: '이용권 사용 처리', text: message })

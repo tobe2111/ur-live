@@ -17,7 +17,7 @@
 
 export const STORE_GO_TARGETS = {
   scan: '/store/scan',                // 손님이 왔을 때 — 사용 처리(대시보드 밖 매장 계산대, 2026-10-12)
-  orders: '/seller/voucher-orders',   // 판매·사용 내역
+  orders: '/seller/orders',           // 판매·사용 내역 — 🩸 2026-12-25 까지 `/seller/voucher-orders`(기프티콘 발송 이력, 늘 0건)를 열었다
   vouchers: '/seller/group-buy',      // 내 이용권 관리(판매 중지·수정)
   settlements: '/seller/settlements', // 정산·계좌
   docs: '/seller/business-info',      // 사업자등록증·서류

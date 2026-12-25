@@ -26,7 +26,7 @@ interface Copy { edit: string; sales: string; salesPath: (id: number) => string;
 export const OWNER_SHEET_COPY: Record<OwnedKind, Copy> = {
   pass: {
     edit: '내용·가격 수정', editPath: (id) => `/seller/products/${id}/edit`,
-    sales: '판매 현황', salesPath: () => '/seller/voucher-orders',
+    sales: '판매 현황', salesPath: () => '/seller/orders',
     usage: '사용 현황', usagePath: '/seller/group-buy', usedLabel: '사용',
   },
   stay: {
