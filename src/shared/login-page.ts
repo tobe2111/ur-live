@@ -21,7 +21,7 @@ export const LOGIN_CLS = {
   terms: 'mt-3 text-center text-[12px] text-gray-500 dark:text-gray-400',
   termsLink: 'underline underline-offset-2 hover:text-gray-700 dark:hover:text-gray-300',
   links: 'mt-8 flex items-center justify-center gap-3 text-[13px] text-gray-500 dark:text-gray-400',
-  link: 'hover:text-gray-900 dark:hover:text-white transition-colors',
+  link: 'tap-reach hover:text-gray-900 dark:hover:text-white transition-colors',
   linkSep: 'text-gray-300 dark:text-gray-500',
 } as const
 

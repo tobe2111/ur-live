@@ -52,7 +52,7 @@ export const MAP_FS_CLASS = {
   countLeft: 'flex items-center gap-2',
   countText: 'text-[12px] text-gray-500 dark:text-gray-400',
   countNum: 'ur-count-in font-bold text-gray-900 dark:text-white',
-  sortBtn: 'flex items-center gap-1 text-[12px] font-medium text-gray-700 dark:text-gray-200 px-2 py-1 rounded-lg active:bg-gray-100 dark:active:bg-[#1D1F29]',
+  sortBtn: 'tap-reach flex items-center gap-1 text-[12px] font-medium text-gray-700 dark:text-gray-200 px-2 py-1 rounded-lg active:bg-gray-100 dark:active:bg-[#1D1F29]',
   sortIcon: 'w-3 h-3 text-gray-400 dark:text-gray-500',
   /** 시트 안 스크롤 칸(`ScrollArea` 기본 클래스 + 페이지가 주는 여백)과 줄 묶음(`RestaurantList`). */
   list: 'flex-1 min-h-0 overflow-y-auto px-3 pt-3 pb-24',

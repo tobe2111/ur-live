@@ -1,0 +1,12 @@
+{
+  "date": "2026-12-25",
+  "reason": "2026-12-25 손님 목록 빈 화면 공용 조각(+0.6KB) · 여러 PR 의 소폭 누적(최대 +1.7KB)",
+  "surfaces": [
+    "blogPost",
+    "dash:my"
+  ],
+  "changes": [
+    "blogPost: 205.7 → 207.2 KB (+1.5, 허용 1.5) · 늘어난 것: app-cat-icons.js +1.0, app-utils.js +0.7, index.js +0.6, lz-common.js +0.6",
+    "dash:my: 230.2 → 231.9 KB (+1.7, 허용 1.5) · 늘어난 것: app-utils.js +0.6, app-list-states.js +0.6, useCountUp.js +0.5, index.js +0.4, lz-common.js +0.4"
+  ]
+}

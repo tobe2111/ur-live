@@ -5,6 +5,7 @@
  *   - 페이지네이션 (50건/페이지)
  *   - 항목 클릭 시 관련 페이지 (충전 → /points/charge, 주문 → /my-orders, 등)
  */
+import { ListEmpty } from '@/components/ui/list-empty'
 import { useState } from 'react'
 import { BagIcon, PeopleIcon, SettingsIcon } from '@/components/icons/urdeal-icons'
 import { useNavigate } from 'react-router-dom'
@@ -16,7 +17,6 @@ import { useDealHistory, type Transaction } from '@/hooks/queries/useDealHistory
 import { formatNumber } from '@/utils/format'
 import { Clapperboard, CreditCard, List, RotateCcw, Link as LinkIcon, type LucideIcon } from 'lucide-react'
 import SubPageHeader, { SUB_PAGE_CLS } from '@/components/ui/sub-page-header'
-import Udal from '@/components/mascot/Udal'
 import BrandLoader from '@/components/brand/BrandLoader'
 import { parseUTCDate } from '@/utils/date'
 const injectMotionCss = (id: string, css: string) => { if (typeof document !== 'undefined' && !document.getElementById(id)) document.head.appendChild(Object.assign(document.createElement('style'), { id, textContent: css })) } // 움직임 CSS 를 이 부품이 불러올 때 한 번 꽂는다 — 공유 모듈로 빼면 묶음기가 화면마다 청크를 하나 더 만든다(2026-11-02 실측)
@@ -138,14 +138,12 @@ export default function MyDealHistoryPage() {
         ) : error ? (
           <ListLoadError title="딜 내역을 불러오지 못했어요" onRetry={() => refetch()} className="py-12" />
         ) : items.length === 0 ? (
-          <div className="py-16 text-center">
-            <Udal mood="empty" size={96} className="mx-auto mb-3" />
-            <p className="text-[15px] text-gray-500 dark:text-gray-400">거래 내역이 없어요</p>
+          <ListEmpty title="거래 내역이 없어요">
             {filter && (
               <button onClick={() => { setFilter(''); setPage(0) }}
-                className="mt-3 text-[12px] font-medium text-gray-900 dark:text-white underline">전체 보기</button>
+                className="tap-reach mt-3 text-[13px] font-medium text-gray-900 dark:text-white underline">전체 보기</button>
             )}
-          </div>
+          </ListEmpty>
         ) : (
           <div className="rounded-2xl overflow-hidden">
             {items.map((tx, i) => {

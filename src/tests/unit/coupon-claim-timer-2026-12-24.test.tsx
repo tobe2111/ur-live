@@ -5,7 +5,7 @@
  */
 // @vitest-environment jsdom
 import { describe, it, expect, vi, afterEach } from 'vitest'
-import { render, screen } from '@testing-library/react'
+import { render, screen, waitFor } from '@testing-library/react'
 import { MemoryRouter, Route, Routes } from 'react-router-dom'
 import { HelmetProvider } from 'react-helmet-async'
 
@@ -22,8 +22,10 @@ describe('쿠폰 받기 타이머', () => {
     const clear = vi.spyOn(globalThis, 'clearTimeout')
     const view = render(<HelmetProvider><MemoryRouter initialEntries={['/coupon/AAA']}><Routes><Route path="/coupon/:code" element={<CouponClaimPage />} /></Routes></MemoryRouter></HelmetProvider>)
     await screen.findByText('감사 쿠폰')
-    const i = set.mock.calls.findIndex((c) => c[1] === 300)
-    expect(i).toBeGreaterThanOrEqual(0)
+    // 글자가 그려진 직후엔 effect 가 아직일 수 있다(붐비는 기계에서 실제로 -1 이 났다). 걸릴 때까지 기다린다.
+    const at = () => set.mock.calls.findIndex((c) => c[1] === 300)
+    await waitFor(() => expect(at()).toBeGreaterThanOrEqual(0))
+    const i = at()
     view.unmount()
     expect(clear.mock.calls.map((c) => c[0])).toContain(set.mock.results[i].value)
   })

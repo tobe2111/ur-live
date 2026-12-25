@@ -157,7 +157,7 @@ export default function SheetFilterBar({
         <button
           onClick={() => setSortOpen(true)}
           aria-label={t('map.sheet.sortAria', { defaultValue: '정렬' })}
-          className="flex items-center gap-1 text-[12px] font-medium text-gray-700 dark:text-gray-200 px-2 py-1 rounded-lg active:bg-gray-100 dark:active:bg-[#1D1F29]"
+          className="tap-reach flex items-center gap-1 text-[12px] font-medium text-gray-700 dark:text-gray-200 px-2 py-1 rounded-lg active:bg-gray-100 dark:active:bg-[#1D1F29]"
         >
           <ArrowUpDown className="w-3 h-3 text-gray-400 dark:text-gray-500" />
           <span>{t(SORT_LABEL[sortBy].labelKey, { defaultValue: SORT_LABEL[sortBy].def })}</span>

@@ -11,6 +11,7 @@
  * 사용자 retention 핵심 — 셀러별 / 알림 종류별 세밀 컨트롤.
  */
 
+import { ListEmpty } from '@/components/ui/list-empty'
 import { useNavigate } from 'react-router-dom'
 import { BellIcon } from '@/components/icons/urdeal-icons'
 import { confirmDialog } from '@/components/ui/confirm-dialog'
@@ -21,7 +22,6 @@ import { toast } from '@/hooks/useToast'
 import SEO from '@/components/SEO'
 import { ListLoadError } from '@/components/ui/list-load-error'
 import BrandLoader from '@/components/brand/BrandLoader'
-import Udal from '@/components/mascot/Udal'
 import {
   useMyFollows,
   useToggleFollowNotify,
@@ -87,18 +87,7 @@ export default function MyFollowsPage() {
         ) : isError ? (
           <ListLoadError title="단골 가게를 불러오지 못했어요" onRetry={() => refetch()} className="py-20" />
         ) : follows.length === 0 ? (
-          <div className="text-center py-20">
-            {/* 🦦 2026-10-10 (대표 "다 해줘"): 빈 단골 → 갸웃 유달이(아직 찾는 중) */}
-            <Udal mood="notFound" size={96} className="block mx-auto mb-3" />
-            <p className="text-[15px] font-bold text-gray-900 dark:text-white mb-1">단골 등록한 가게가 없어요</p>
-            <p className="text-[12px] text-gray-500 dark:text-gray-400 mb-5">관심 있는 가게 페이지에서 단골 등록하세요</p>
-            <button
-              onClick={() => navigate('/')}
-              className="px-5 py-2 bg-brand text-white rounded-full text-[15px] font-bold"
-            >
-              동네딜 둘러보기
-            </button>
-          </div>
+          <ListEmpty mood="notFound" title="단골 등록한 가게가 없어요" desc="마음에 드는 가게 페이지에서 단골을 맺어 보세요" cta={{ label: '이용권 둘러보기', to: '/' }} />
         ) : (
           <>
             <p className="px-1 mb-3 text-[13px] text-gray-500 dark:text-gray-400">가게마다 받을 알림을 고를 수 있어요.</p>

@@ -1,7 +1,7 @@
+import { ListEmpty } from '@/components/ui/list-empty'
 import { useMemo, useRef, useState } from 'react'
 import { BoxIcon, TruckIcon, MessageIcon, TicketStubIcon, PeopleIcon } from '@/components/icons/urdeal-icons'
 import { Link } from 'react-router-dom'
-import Udal from '@/components/mascot/Udal'
 import { ChevronRight, Search } from 'lucide-react'
 import { useTranslation } from '@/lib/i18n-lite'
 import type { TFunction } from '@/lib/i18n-lite'
@@ -546,35 +546,22 @@ function EmptyState({ kindFilter, searching, t }: { kindFilter: KindFilter; sear
   let title: string
   let desc: string
   if (searching) {
-    title = t('ordersTab.emptySearchTitle', { defaultValue: '검색 결과가 없습니다' })
-    desc = t('ordersTab.emptySearchDesc', { defaultValue: '다른 검색어로 다시 시도해보세요' })
+    title = t('ordersTab.emptySearchTitle', { defaultValue: '검색 결과가 없어요' })
+    desc = t('ordersTab.emptySearchDesc', { defaultValue: '다른 검색어로 다시 찾아보세요' })
   } else {
     switch (kindFilter) {
       case 'product':
-        title = t('ordersTab.emptyProductTitle', { defaultValue: '상품 주문이 없습니다' }); break
+        title = t('ordersTab.emptyProductTitle', { defaultValue: '상품 주문이 없어요' }); break
       case 'voucher':
-        title = t('ordersTab.emptyVoucherTitle', { defaultValue: '교환권 구매 내역이 없습니다' }); break
+        title = t('ordersTab.emptyVoucherTitle', { defaultValue: '교환권 구매 내역이 없어요' }); break
       case 'groupbuy':
-        title = t('ordersTab.emptyGroupbuyTitle', { defaultValue: '이용권 구매 내역이 없습니다' }); break
+        title = t('ordersTab.emptyGroupbuyTitle', { defaultValue: '이용권 구매 내역이 없어요' }); break
       default:
-        title = t('ordersTab.emptyTitle', { defaultValue: '주문 내역이 없습니다' })
+        title = t('ordersTab.emptyTitle', { defaultValue: '주문 내역이 없어요' })
     }
     desc = t('ordersTab.emptyDesc', { defaultValue: '마음에 드는 상품을 둘러보세요' })
   }
   return (
-    <div className="rounded-2xl p-12 text-center">
-      {/* 🦦 2026-10-10 (대표 "다 해줘"): 상자 아이콘 → 유달이. 검색해서 0건은 갸웃(notFound), 아직 산 게 없으면 빈 지갑(empty) */}
-      <Udal mood={searching ? 'notFound' : 'empty'} size={96} className="block mx-auto mb-5" />
-      <h2 className="text-[16px] font-semibold text-gray-900 dark:text-white mb-2">{title}</h2>
-      <p className="text-[15px] text-gray-500 dark:text-gray-400 mb-8">{desc}</p>
-      {!searching && (
-        <Link
-          to="/"
-          className="ur-btn ur-btn-md ur-btn-primary"
-        >
-          {t('ordersTab.goToLive', { defaultValue: '둘러보기' })}
-        </Link>
-      )}
-    </div>
+    <ListEmpty mood={searching ? 'notFound' : 'empty'} title={title} desc={desc} cta={searching ? undefined : { label: t('ordersTab.goToLive', { defaultValue: '이용권 둘러보기' }), to: '/' }} />
   )
 }

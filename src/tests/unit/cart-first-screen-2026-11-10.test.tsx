@@ -12,7 +12,7 @@ import { describe, it, expect } from 'vitest'
 import { readFileSync } from 'node:fs'
 import { stripComments } from '../helpers/source-text'
 import { buildCartFirstScreen } from '@/worker/utils/cart-first-screen'
-import { CART_CLS, CART_COPY, CART_BACK_ICON, CART_GUEST_CLS, CART_GUEST_COPY, CART_EMPTY_CLS, CART_EMPTY_ICON } from '@/shared/cart-page'
+import { CART_CLS, CART_COPY, CART_BACK_ICON, CART_GUEST_CLS, CART_GUEST_COPY } from '@/shared/cart-page'
 import { PC_HOME_FS } from '@/shared/pc-home-first-screen'
 import { GUEST_PC_FRAME } from '@/worker/utils/guest-first-screen'
 import { firstScreenApplies, criticalSurfaceOf, criticalCssFor } from '@/worker/utils/css-first-boot'
@@ -94,9 +94,8 @@ describe('⑤ 비로그인 = 로그인 안내 화면 전체(로더 없음) · �
     }
     expect(guestBranch).toContain("defaultValue: CART_GUEST_COPY.loginRequired"); expect(guestBranch).toContain("defaultValue: CART_GUEST_COPY.desc"); expect(guestBranch).toContain("defaultValue: CART_GUEST_COPY.loginButton")
   })
-  it('EmptyCart(로그인 뒤 빈 장바구니)는 여전히 같은 상수를 쓴다', () => {
-    for (const k of Object.keys(CART_EMPTY_CLS) as Array<keyof typeof CART_EMPTY_CLS>) expect(EMPTY, k).toContain(`CART_EMPTY_CLS.${k}`)
-    expect(EMPTY).toContain('<BagIcon size={CART_EMPTY_ICON}')
+  it('EmptyCart(로그인 뒤 빈 장바구니)는 손님 목록 공용 조각을 쓴다(2026-12-25)', () => {
+    expect(EMPTY).toContain('<ListEmpty')
   })
 })
 

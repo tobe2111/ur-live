@@ -3,14 +3,14 @@
  * 🎨 2026-07-02: 다크 전용 하드코딩 → 라이트 기본 + dark: variant (마이 위성 페이지 테마 규칙 정합).
  *   native prompt → promptDialog, refund_rate NaN 가드, isError 분기, 핑크 액센트 → B&W.
  */
+import { ListEmpty } from '@/components/ui/list-empty'
 import { useState } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { Link } from 'react-router-dom'
 import { toast } from '@/hooks/useToast'
 import { promptDialog } from '@/components/ui/confirm-dialog'
 import api from '@/lib/api'
 import SEO from '@/components/SEO'
 import { ListLoadError } from '@/components/ui/list-load-error'
-import Udal from '@/components/mascot/Udal'
 import SubPageHeader, { SUB_PAGE_CLS } from '@/components/ui/sub-page-header'
 import { formatNumber } from '@/utils/format'
 import { safeDate } from '@/utils/safe-date'
@@ -38,7 +38,6 @@ const STATUS_LABELS: Record<string, { label: string; color: string }> = {
 const MAIN = 'ur-btn ur-btn-lg ur-btn-block ur-btn-primary mt-4'
 
 export default function MyStaysPage() {
-  const navigate = useNavigate()
   // 🛡️ 2026-06-01 Tier2: 수동 페칭 → React Query (예약 목록 캐싱). cancel/review 후 refetch.
   // 🛡️ 2026-07-02: isError 분기 — 훅이 캐시 없는 실패를 throw 하게 바뀜(빈 예약 위장 방지).
   const { data: bookings = [], isLoading: loading, isError, refetch } = useMyStays()
@@ -91,14 +90,7 @@ export default function MyStaysPage() {
         ) : bookings.length === 0 ? (
           /* 🧹 2026-10-19: 다른 빈 화면과 같은 모양 — 유달이 + 들림 카드 + 브랜드 알약. 버튼 글자 안의 "→" 는 뺐다
              (화살표를 글자로 쓰면 아이콘 체계 밖이다). */
-          <div className="rounded-2xl px-6 py-10 text-center">
-            <Udal mood="empty" size={96} className="block mx-auto mb-5" />
-            <p className="text-[16px] font-semibold text-gray-900 dark:text-white">예약 내역이 없어요</p>
-            <p className="mt-1 text-[13px] text-gray-500 dark:text-gray-400">숙소 이용권을 사면 여기서 예약을 확인할 수 있어요</p>
-            <Link to="/stays" className="mt-5 inline-flex items-center h-11 px-6 rounded-full bg-brand text-white text-[15px] font-bold">
-              숙소 둘러보기
-            </Link>
-          </div>
+          <ListEmpty title="예약 내역이 없어요" desc="숙소 이용권을 사면 여기서 예약을 확인할 수 있어요" cta={{ label: '숙소 둘러보기', to: '/stays' }} />
         ) : (
           <div className="space-y-3">
             {[{ title: '다가오는 예약', list: active }, { title: '지난 예약', list: past }].filter((g) => g.list.length).map((g) => (<section key={g.title}>

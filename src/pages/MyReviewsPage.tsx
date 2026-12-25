@@ -12,12 +12,12 @@
  *     내가 쓴 리뷰(`GET /api/reviews/my`)를 아래에 함께 둔다. 보상 금액은 서버 설정(`/reward-config`)에서 읽는다 —
  *     손으로 적은 금액은 2026-06-12 에 이미 한 번 실지급과 갈렸다.
  */
+import { ListEmpty } from '@/components/ui/list-empty'
 import { useEffect, useMemo } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { StarIcon } from '@/components/icons/urdeal-icons'
 import { Link, useNavigate } from 'react-router-dom'
 import { useTranslation } from '@/lib/i18n-lite'
-import Udal from '@/components/mascot/Udal'
 import SEO from '@/components/SEO'
 import { ListLoadError } from '@/components/ui/list-load-error'
 import api from '@/lib/api'
@@ -143,14 +143,9 @@ export default function MyReviewsPage() {
         ) : isError ? (
           <ListLoadError title="리뷰를 불러오지 못했어요" onRetry={() => { vouchersQ.refetch(); writtenQ.refetch() }} className="py-20" />
         ) : toWrite.length === 0 && written.length === 0 ? (
-          <div className="rounded-2xl px-6 py-10 text-center">
-            {/* 🦦 2026-10-10 (대표 "다 해줘"): 빈 리뷰 → 윙크 유달이(안내 — 리뷰 보상이 있다는 걸 알려주는 자리) */}
-            <Udal mood="tip" size={96} className="block mx-auto mb-5" />
-            <h2 className="text-[16px] font-semibold text-gray-900 dark:text-white">{t('myReviews.empty')}</h2>
-            <p className="mt-1 text-[13px] text-gray-500 dark:text-gray-400">{t('myReviews.emptySub')}</p>
+          <ListEmpty mood="tip" title={t('myReviews.empty')} desc={t('myReviews.emptySub')} cta={{ label: '이용권 둘러보기', to: '/' }}>
             {rewardHint && <p className="mt-3 text-[13px] font-medium text-brand-text">{rewardHint}</p>}
-            <Link to="/" className="mt-5 inline-flex h-11 items-center rounded-full bg-brand px-6 text-[15px] font-medium text-white active:opacity-90">이용권 둘러보기</Link>
-          </div>
+          </ListEmpty>
         ) : (
           <>
             {toWrite.length > 0 && (

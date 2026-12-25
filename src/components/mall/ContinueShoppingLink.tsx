@@ -16,7 +16,7 @@ import { readMallOrigin } from '@/shared/mall/origin'
  */
 export default function ContinueShoppingLink({
   onFallback,
-  className = 'text-[13px] text-gray-500 dark:text-gray-400 underline',
+  className = 'tap-reach text-[13px] text-gray-500 dark:text-gray-400 underline',
   label = '쇼핑 계속하기',
 }: {
   onFallback: () => void

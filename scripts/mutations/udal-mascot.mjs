@@ -64,8 +64,8 @@ export default [
   {
     name: '🦦 주문 내역 빈 화면이 유달이 대신 상자 아이콘으로 되돌아간다',
     file: 'src/components/mypage/OrdersTab.tsx',
-    find: "<Udal mood={searching ? 'notFound' : 'empty'}",
-    replace: "<Udal mood=\"empty\"",
+    find: "<ListEmpty mood={searching ? 'notFound' : 'empty'}",
+    replace: "<ListEmpty mood=\"empty\"",
     test: TEST,
     why: '검색해서 0건인 것과 아직 산 게 없는 것은 다른 상황이다 — 같은 얼굴이면 표가 무의미해진다.',
   },

@@ -17,6 +17,7 @@ import { readCode } from '../helpers/source-text'
 const DEAL = readCode('src/pages/MyDealHistoryPage.tsx')
 const ORDERS = readCode('src/pages/MyOrdersPage.tsx')
 const TAB = readCode('src/components/mypage/OrdersTab.tsx')
+const EMPTY = readCode('src/components/ui/list-empty.tsx')
 const THEME = readCode('src/components/settings/ThemeToggleSection.tsx')
 const NOTI = readCode('src/pages/NotificationsPage.tsx')
 const PAGE = readCode('src/pages/UserProfilePage.tsx')
@@ -37,7 +38,7 @@ describe('① 딜 내역', () => {
   })
 
   it('빈 화면은 유달이 — 상자 아이콘이 아니다', () => {
-    expect(DEAL).toMatch(/<Udal mood="empty"/)
+    expect(DEAL).toMatch(/<ListEmpty title=/) // 기본 얼굴이 empty
     expect(DEAL).not.toMatch(/\bInbox\b/)
   })
 })
@@ -56,8 +57,9 @@ describe('② 주문 내역 — 필터는 한 줄', () => {
   })
 
   it('빈 카드에 테두리가 없다 — 카드는 들림 하나', () => {
-    const empty = TAB.slice(TAB.indexOf('function EmptyState'))
-    expect(empty, '2026-11-02 A안 — 빈 카드도 평면').toMatch(/rounded-2xl p-12 text-center/)
+    expect(TAB.slice(TAB.indexOf('function EmptyState'))).toContain('<ListEmpty')
+    const empty = EMPTY // 2026-12-25 손님 목록 공용 조각
+    expect(empty, '2026-11-02 A안 — 빈 카드도 평면').toMatch(/<div className="px-6 py-12 text-center">/)
     expect(empty).not.toMatch(/shadow-lift/)
     expect(empty).not.toMatch(/bg-surface rounded-2xl border\b/)
   })
@@ -82,9 +84,8 @@ describe('③ 설정', () => {
 
 describe('④ 알림', () => {
   it('빈 화면의 할 일 버튼은 주 버튼(브랜드 블루)', () => {
-    const empty = NOTI.slice(NOTI.indexOf("t('notifications.empty')"))
-    expect(empty).toMatch(/ur-btn ur-btn-md ur-btn-primary/)
-    expect(empty.slice(0, 600)).not.toMatch(/ur-btn-secondary/)
+    expect(NOTI).toMatch(/<ListEmpty mood="notFound" title=\{t\('notifications\.empty'\)\}[^\n]*cta=/)
+    expect(EMPTY).toMatch(/<Link to=\{cta\.to\} className="[^"]*bg-brand[^"]*text-white/)
   })
 
   it("'모두 읽음' 은 안 읽은 게 있을 때만", () => {

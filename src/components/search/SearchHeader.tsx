@@ -145,7 +145,7 @@ export default function SearchHeader({
               className={`${SEARCH_CLS.inputBase} ${isFocused ? SEARCH_CLS.inputFocus : SEARCH_CLS.inputIdle}`}
             />
             {inputValue && (
-              <button type="button" onClick={() => { setInputValue(''); onPanelChange(false, '') }} aria-label={t('search.clear', { defaultValue: '검색어 지우기' })} className="absolute right-3.5 top-1/2 -translate-y-1/2">
+              <button type="button" onClick={() => { setInputValue(''); onPanelChange(false, '') }} aria-label={t('search.clear', { defaultValue: '검색어 지우기' })} className="absolute right-0.5 top-1/2 -translate-y-1/2 w-10 h-10 grid place-items-center">
                 <X className="w-4 h-4 text-gray-400 dark:text-gray-500" />
               </button>
             )}
