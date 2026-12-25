@@ -4,7 +4,7 @@
  * 사용처: ProductCard / LiveProductCard / ReelProductCard / ProductDetailPage 등.
  * 카드 우상단 absolute 위치 (호버 시 강조).
  *
- * 비로그인 시 카카오 로그인 1탭 + pending_pin 저장 → 로그인 후 자동 핀 (useAutoPin).
+ * 비로그인 시 로그인 화면으로 보내고, 로그인하면 자동으로 담는다(utils/after-login).
  */
 
 import { useEffect, useState } from 'react'
