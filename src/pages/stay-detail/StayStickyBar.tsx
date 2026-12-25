@@ -31,7 +31,8 @@ export default function StayStickyBar({
   cartCount: number
   cartTotalQty: number
   cartSubtotal: number
-  onClear: () => void
+  /** 없으면 [비우기] 를 안 그린다. 객실이 하나뿐인 숙소는 비울 것이 없고, 값 이름도 객실 수가 아니라 기간이다. */
+  onClear?: () => void
   onBook: () => void
   onPickRoom: () => void
   /** 🎯 2026-10-27: 추첨 상품(당첨 전)이면 예약 대신 응모 — 이용권 하단 바와 같은 `useFcfsDetail` 값. */
@@ -41,7 +42,7 @@ export default function StayStickyBar({
   if (!hasCart && minPrice == null && !raffle) return null
 
   const amount = hasCart ? cartSubtotal : (minPrice ?? 0)
-  const label = hasCart ? `${cartCount}종 객실 / ${cartTotalQty}객실` : raffle ? raffle.caption : nightsLabel
+  const label = hasCart && onClear ? `${cartCount}종 객실 / ${cartTotalQty}객실` : raffle ? raffle.caption : nightsLabel
   return (
     /* 🩸 2026-10-25: 종전 `z-50` 이라 하단 탭 뒤에 깔렸다 — 이제 틀(`BuyBarFrame`)이 이용권 바와 같은 층을 쓴다.
        🧾 2026-10-27: 틀·가격 칸·주 버튼을 이용권 바와 **같은 부품**으로(대표 "통일할 건 통일"). */
@@ -53,7 +54,7 @@ export default function StayStickyBar({
           amount={amount}
           suffix={hasCart ? undefined : '부터'}
         />
-        {hasCart && (
+        {hasCart && onClear && (
           <button type="button" onClick={onClear} className="shrink-0 px-2 py-2 text-[12px] text-gray-500 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white">
             비우기
           </button>

@@ -54,6 +54,7 @@ const LOGIN_REASONS: Array<[RegExp, string]> = [
   [/^\/my-stays(?:[/?#]|$)/, '로그인하면 숙소 예약을 볼 수 있어요'],
   [/^\/my-vouchers(?:[/?#]|$)/, '로그인하면 내 이용권을 볼 수 있어요'],
   [/^\/stays\/\d+/, '로그인하면 고른 객실로 이어서 예약해요'],
+  [/^\/(?:pass|group-buy)\/\d+\?(?:.*&)?via=login\b/, '로그인하면 바로 결제로 이어져요'],
   [/^\/(?:pass|group-buy)\/\d+/, '로그인하면 보던 이용권으로 돌아가요'],
 ]
 export function loginReason(returnUrl: string | null | undefined): string | null {

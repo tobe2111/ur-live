@@ -96,7 +96,7 @@ export default function StoreReportSheet({ sellerId, productId, storeName, onClo
               }`}
             >
               <p className="text-[15px] font-medium text-gray-900 dark:text-white">{r.label}</p>
-              {r.hint && <p className="text-[12px] text-gray-500 dark:text-gray-400 mt-1">{r.hint}</p>}
+              {r.hint && <p className="text-[12px] text-gray-500 dark:text-gray-400 mt-1">{r.value === 'not_my_listing' && !sellerId ? '이 페이지를 내려 드려요' /* 파는 사람이 없는 예시: 되찾을 매장이 없다 */ : r.hint}</p>}
             </button>
           ))}
         </div>

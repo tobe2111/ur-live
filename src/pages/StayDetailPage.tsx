@@ -19,7 +19,7 @@ import { SectionTitle, propertyTypeLabel, StayReviews, StayPolicyInfo } from './
 import StayRoomPicker from './stay-detail/StayRoomPicker'
 import { stayListPrice } from '@/shared/stay-list-price'
 import { addYmd, mergeStayDayPrices, nearestOpen, stayNextOpenText } from '@/shared/stay-day-prices'
-import { stayPickParam, readStayPick } from './stay-detail/stay-pick'
+import { onlyRoomId, stayPickParam, readStayPick } from './stay-detail/stay-pick'
 import SimilarStays from './stay-detail/SimilarStays'
 import DetailGallery from './group-buy/DetailGallery'; import { detailGalleryImages, STAY_GALLERY_MAX } from '@/shared/detail-hero-image'
 import StoreShortsPill from './group-buy/StoreShortsPillLazy'
@@ -195,6 +195,8 @@ export default function StayDetailPage() {
   const hasPick = Object.values(cartQty).some((q) => q > 0)
   useEffect(() => { if (hasPick) void loadBookingModals().catch(() => { /* 누를 때 다시 받는다 */ }) }, [hasPick])
   const startBooking = () => { if (localStorage.getItem('user_id')) openBooking(cartQty); else goLogin() }
+  const onlyRoom = onlyRoomId(rooms, guests)
+  useEffect(() => { if (rooms.length === 1) setCartQty(onlyRoom ? (q) => (q[onlyRoom] ? q : { [onlyRoom]: 1 }) : {}) }, [rooms.length, onlyRoom])
   const pick = params.get('pick')
   useEffect(() => {
     if (!pick || !rooms.length || !localStorage.getItem('user_id')) return
@@ -517,7 +519,7 @@ export default function StayDetailPage() {
         cartCount={cartItems.length}
         cartTotalQty={cartTotalQty}
         cartSubtotal={cartSubtotal}
-        onClear={() => setCartQty({})}
+        onClear={onlyRoom ? undefined : () => setCartQty({})}
         onBook={startBooking}
         onPickRoom={() => document.getElementById('stay-sec-rooms')?.scrollIntoView({ behavior: 'smooth', block: 'start' })}
         raffle={fcfs.gate ? { label: fcfs.ctaLabel, caption: fcfs.priceCaption, disabled: fcfs.applied || fcfs.closed || fcfs.busy, onApply: fcfs.apply } : null}

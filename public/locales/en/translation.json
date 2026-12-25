@@ -7172,7 +7172,7 @@
       "payInitFailed": "Couldn't start payment",
       "paymentNotConfigured": "Payment system isn't set up. Please contact support.",
       "retryLater": "Please try again in a moment.",
-      "joinFailed": "Purchase failed"
+      "joinFailed": "We couldn't start the payment. Please try again."
     },
     "notFound": "Item not found",
     "backToList": "Browse vouchers",

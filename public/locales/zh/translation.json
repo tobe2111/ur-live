@@ -7172,7 +7172,7 @@
       "payInitFailed": "[TODO:zh] 공구 결제 시작 실패",
       "paymentNotConfigured": "[TODO:zh] 결제 시스템이 설정되지 않았습니다. 관리자에게 문의해주세요.",
       "retryLater": "[TODO:zh] 잠시 후 다시 시도해주세요.",
-      "joinFailed": "[TODO:zh] 참여 실패"
+      "joinFailed": "无法开始付款，请再试一次"
     },
     "notFound": "找不到该商品",
     "backToList": "查看使用券",
