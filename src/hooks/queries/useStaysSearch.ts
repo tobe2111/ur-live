@@ -6,7 +6,7 @@
 import { useQuery } from '@tanstack/react-query'
 import api from '@/lib/api'
 import { queryKeys } from './queryKeys'
-import { takeStaysEarly, readStaysSeed } from '@/shared/stays-early'
+import { takeStaysEarly, readStaysSeed, staysRowsOf } from '@/shared/stays-early'
 
 // 🏨 2026-10-19 타입은 `shared/stays-list.ts` 한 곳 — 워커 첫 화면이 같은 모양을 읽는다.
 export type { StaySearchItem } from '@/shared/stays-list'
@@ -22,11 +22,11 @@ export function useStaysSearch(qs: string) {
     queryFn: () => {
       const viaApi = () => api
         .get(`/api/group-buy/stays/search?${qs}`)
-        .then((r) => (r.data?.success ? (r.data.data || []) : []) as StaySearchItem[])
+        .then((r) => staysRowsOf(r.data) ?? [])
       const early = takeStaysEarly(qs)
       if (!early) return viaApi()
       return early
-        .then((j) => { const d = j as { success?: boolean; data?: StaySearchItem[] }; if (!d?.success) throw new Error('early'); return d.data || [] })
+        .then((j) => { const rows = staysRowsOf(j); if (!rows) throw new Error('early'); return rows })
         .catch(viaApi)
     },
     // 🏨 2026-10-19 서버 첫 화면이 그린 결과로 **첫 렌더**를 한다(카드가 사라졌다 다시 나타나지 않게).

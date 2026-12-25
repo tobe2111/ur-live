@@ -79,7 +79,7 @@ export const GUEST_COPY = {
       { store: '망원 네일', name: '젤 네일 기본', due: 'D-30', img: '/assets/guest/wallet-nail.webp' },
     ],
     use: '사용',
-    steps: [['할인가로', '미리 사고'], ['가게에서', 'QR 보여주면 끝'], ['안 쓰면', '100% 자동환불']],
+    steps: [['할인가로', '미리 사고'], ['가게에서', 'QR 보여주기'], ['안 쓰면', '100% 자동환불']],
     /** 자동 환불의 예외 — 환불 정책(`refund-policy-content.ts`)이 말하는 둘. 약속 바로 아래에 붙인다(2026-12-22). */
     refundNote: '숙소 이용권과 교환권은 자동환불에서 빠져요',
   },

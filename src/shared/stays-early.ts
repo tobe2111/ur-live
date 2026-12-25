@@ -11,6 +11,8 @@
  * 📅 날짜는 **한국 시간**이다 — 종전 `toISOString()`(UTC)은 한국 0~9시에 체크인을 **어제**로 잡았다.
  */
 
+import type { StaySearchItem } from './stays-list' // 타입만. 값을 가져오면 목록 코드가 모든 화면의 공용 묶음에 실린다
+
 const DAY = 86400000
 const KST = 9 * 3600000
 
@@ -45,6 +47,13 @@ export function takeStaysEarly(qs: string): Promise<unknown> | null {
   return e.p
 }
 
+/** 응답 → 목록. 고른 날에 빈 곳이 없으면 가까운 빈 날의 숙소가 온다(`next_check_in`). 화면·시드·서버 첫 화면이 같이 쓴다. */
+export function staysRowsOf<T = StaySearchItem>(j: unknown): T[] | null {
+  const r = j as { success?: boolean; data?: T[]; nearest?: T[] } | null
+  if (!r?.success || !Array.isArray(r.data)) return null
+  return r.data.length ? r.data : Array.isArray(r.nearest) ? r.nearest : []
+}
+
 /** 서버가 `/stays` 첫 화면과 함께 실어 보낸 검색 결과의 script id(워커 보조 시드 슬롯 이름에서 온다). */
 export const STAYS_SEED_ID = '__SSR_INITIAL_STAYS__'
 
@@ -59,7 +68,6 @@ export function readStaysSeed<T = unknown>(qs: string, now: number = Date.now())
   if (!el) return undefined
   el.remove()
   try {
-    const j = JSON.parse(el.textContent || '') as { success?: boolean; data?: T[] }
-    return j?.success && Array.isArray(j.data) ? j.data : undefined
+    return staysRowsOf<T>(JSON.parse(el.textContent || '')) ?? undefined
   } catch { return undefined }
 }

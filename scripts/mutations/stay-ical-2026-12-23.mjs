@@ -26,7 +26,7 @@ export default [
     find: 'const closed = triedBefore ? null :', replace: 'const closed = false ? null :', test: T, why: '이미 청구된 돈이 환불도 확정도 안 된 채 남는다.' },
   { name: 'stayical: 재고 차감이 다른 앱을 안 본다', file: P,
     find: "available_count > ${externalBlockedSql('product_stay_calendar.room_id', 'product_stay_calendar.stay_date')}`", replace: 'available_count > 0`', test: T, why: '다른 앱에서 찬 방이 확정된다.' },
-  { name: 'stayical: 가용 조회가 다른 앱을 안 본다', file: P,
+  { name: 'stayical: 가용 조회가 다른 앱을 안 본다', file: 'src/features/group-buy/api/stay-nights.ts',
     find: '(calRow?.available_count ?? r.total_inventory) - (ext.get(ds) ?? 0)', replace: '(calRow?.available_count ?? r.total_inventory)', test: T, why: '손님 달력에는 비었다고 나온다.' },
   { name: 'stayical: 단건 예약이 다른 앱을 안 본다', file: P,
     find: 'const avail = (cal?.available_count ?? room.total_inventory) - (ext.get(ds) ?? 0)\n        if (avail <= 0) return c.json({ success: false, error: `${ds} 일자', replace: 'const avail = (cal?.available_count ?? room.total_inventory)\n        if (avail <= 0) return c.json({ success: false, error: `${ds} 일자', test: T, why: '막힌 날에 예약이 만들어진다.' },
