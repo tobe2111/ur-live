@@ -2505,7 +2505,6 @@
       "tier": "卖家等级",
       "twoFactor": "两步验证",
       "appointments": "预约管理",
-      "ledger": "资金记录",
       "storeDashboard": "门店概览",
       "realtime": "实时概览",
       "voucherOrders": "兑换券发送记录",
@@ -2978,7 +2977,6 @@
     },
     "influencerDeals": {
       "title": "推荐费",
-      "openForm": "直接提议",
       "commissionPct": "优待佣金(%)",
       "endsAt": "截止时间",
       "message": "留言",
@@ -3007,7 +3005,6 @@
       "more": "更多推荐费功能",
       "goSpend": "推荐费明细",
       "goSpendHint": "给谁多少",
-      "goFind": "寻找推荐人",
       "goBlock": "停止推荐",
       "goBlockHint": "指定的人或全部",
       "pickOther": "换一位",
@@ -3020,7 +3017,12 @@
       "viewProof": "查看内容",
       "rejectProof": "退回",
       "approveProof": "确认",
-      "proofGateLabel": "确认发布内容后才生效"
+      "proofGateLabel": "确认发布内容后才生效",
+      "invite": "邀请推荐人",
+      "wayLink": "给认识的人发送链接",
+      "wayMember": "从UrDeal会员中选择",
+      "wayFind": "在博客和Instagram上寻找",
+      "wayBack": "其他方式"
     },
     "expCampaigns": {
       "subtitle": "免费报名·公平抽选体验团。中选者自动获得0元体验券（商家自担·与结算/手续费无关）。",

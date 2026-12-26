@@ -9,7 +9,7 @@ const TEST = 'src/tests/unit/ref-bonus-dead-promise-2026-10-15.test.ts'
 const DETAIL = 'src/pages/GroupBuyDetailPage.tsx'
 const GB_TERMS = 'src/pages/GroupBuyTermsPage.tsx'
 const INF_TERMS = 'src/pages/InfluencerTermsPage.tsx'
-const DISCOVER = 'src/pages/InfluencerDiscoverPage.tsx'
+const DISCOVER = 'src/pages/curator-page/LinkshopPinPicker.tsx'
 
 export default [
   {

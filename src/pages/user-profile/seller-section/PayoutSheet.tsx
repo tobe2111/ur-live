@@ -20,12 +20,12 @@
  */
 import { PAYOUT_STATUS_LABEL, payoutTone } from '@/shared/payout-status'
 import { useEffect, useState } from 'react'
-import { Link } from 'react-router-dom'
 import { ChevronDown, Loader2 } from 'lucide-react'
 import { formatNumber } from '@/utils/format'
 import { formatKSTDate } from '@/utils/date'
 import { currentSeatId } from '@/lib/seller-seat'
 import FullPage from './FullPage'
+import SalesLog from './SalesLog'
 import { nextUnbatchedPayoutDateKst, nextWeeklySettlementDateKst, STORE_PAYOUT_WHEN } from '@/shared/store-payout-day'
 import { DEFAULT_PAYOUT_MIN_KRW, isLastThursdayOfMonth } from '@/shared/store-payout-min'
 import MoneyPath, { moneyReach } from './MoneyPath'
@@ -88,7 +88,7 @@ export function usePayout(sellerId: number | null) {
 }
 
 /** 정산 본문 — 다음에 들어올 돈 · 돈이 지나는 길 · 정산 내역. */
-export function PayoutBody({ data, hasBank }: { data: PayoutData; hasBank: boolean | null }) {
+export function PayoutBody({ data, hasBank, onFixBank }: { data: PayoutData; hasBank: boolean | null; /** 송금이 안 된 줄에서 계좌로 바로 간다 */ onFixBank?: () => void }) {
   const payable = data?.payable ?? 0
   const held = Math.min(payable, Math.max(0, data?.held ?? 0))
   const nextRun = Math.max(0, payable - held)
@@ -172,19 +172,18 @@ export function PayoutBody({ data, hasBank }: { data: PayoutData; hasBank: boole
                   {p.sent_at ? ` · ${formatKSTDate(p.sent_at)} 입금` : ''}
                 </p>
               </div>
-              <span className={`shrink-0 text-[12px] font-medium ${payoutTone(p.status)}`}>
-                {PAYOUT_STATUS_LABEL[p.status] ?? p.status}
-              </span>
+              <div className="shrink-0 text-right">
+                <span className={`text-[12px] font-medium ${payoutTone(p.status)}`}>{PAYOUT_STATUS_LABEL[p.status] ?? p.status}</span>
+                {p.status === 'failed' && onFixBank && (
+                  <button type="button" onClick={onFixBank} className="mt-2 flex h-9 items-center rounded-full bg-brand-tint px-4 text-[13px] font-medium text-brand-text active:opacity-70">계좌 확인</button>
+                )}
+              </div>
             </li>
           ))}
         </ul>
       </>)}
 
-      {/* 한 건씩 보는 기록은 여기서만 연다 — '정산' 과 '돈 들어온 기록' 이 따로 서 있어 어디를 볼지 헷갈렸다. */}
-      <Link to="/seller/ledger" className="mt-5 flex min-h-[48px] items-center justify-between border-y border-rule text-[15px] font-medium text-gray-900 dark:text-white">
-        돈 들어온 기록
-        <ChevronDown className="h-4 w-4 -rotate-90 text-gray-400" aria-hidden="true" />
-      </Link>
+      <SalesLog />
     </div>
   )
 }
@@ -222,7 +221,7 @@ export default function PayoutSheet({ sellerId, onClose, onFixBank }: {
         </p>
       )}
 
-      {data && <PayoutBody data={data} hasBank={hasBank} />}
+      {data && <PayoutBody data={data} hasBank={hasBank} onFixBank={onFixBank} />}
     </FullPage>
   )
 }

@@ -103,11 +103,9 @@ describe('사장님 화면', () => {
     expect(r.data.summary).toMatchObject({ total_earned: net, total_paid: 10000, pending: 37000 })
     expect(r.data.recent_payouts).toHaveLength(2)
   })
-  it('같은 입금 줄을 두 화면이 같은 이름으로 부른다', () => {
-    for (const f of ['src/pages/MyLedgerPage.tsx', 'src/pages/user-profile/seller-section/PayoutSheet.tsx']) {
-      const c = readCode(f)
-      expect(c).toContain('PAYOUT_STATUS_LABEL['); expect(c).not.toMatch(/송금 대기|송금 실패|입금 준비/)
-    }
+  it('입금 줄은 공용 이름을 쓴다', () => {
+    const c = readCode('src/pages/user-profile/seller-section/PayoutSheet.tsx')
+    expect(c).toContain('PAYOUT_STATUS_LABEL['); expect(c).not.toMatch(/송금 대기|송금 실패|입금 준비/)
   })
   it('단골 알림 스위치 손잡이는 왼쪽 끝을 기준으로 움직인다', () => {
     expect(readCode('src/pages/MyFollowsPage.tsx')).toMatch(/absolute left-0 top-0\.5 w-5 h-5/)

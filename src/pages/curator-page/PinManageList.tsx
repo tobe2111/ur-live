@@ -7,6 +7,8 @@ import { confirmDialog } from '@/components/ui/confirm-dialog'
 import { curatorApi, type CuratorPin } from '@/features/curator/api/curator-api'
 import { cfImage, cfImageOnError } from '@/utils/cf-image'
 import { toast } from '@/hooks/useToast'
+import { CURATOR_DEFAULTS } from '@/shared/constants/policy'
+import { invalidateCurator } from '@/features/curator/curator-page-cache'
 import { effectiveAffiliateRate } from '@/shared/affiliate-rate'
 
 // 🎨 2026-06-16 유어샵 시안: 본인 핀 관리 리스트 — 드래그(터치+마우스) 정렬 + 핀별 통계 + 코멘트 넛지 + 삭제.
@@ -66,6 +68,23 @@ export default function PinManageList({ pins, onReorder, onDeleted }: { pins: Cu
     } catch { toast.error(t('curator.deleteFailed', { defaultValue: '삭제 실패' })) }
   }
 
+  // ✏️ 한 줄 추천 — 2026-12-26 담는 화면의 가로막는 창을 걷고 여기서 쓴다. 줄을 누르면 그 자리가 입력칸이 된다.
+  const [editing, setEditing] = useState<{ id: number; text: string } | null>(null)
+  async function saveNote() {
+    if (!editing) return
+    const { id, text } = editing
+    const note = text.trim().slice(0, CURATOR_DEFAULTS.PIN_NOTE_MAX_LEN)
+    setEditing(null)
+    if (note === (items.find((p) => p.id === id)?.note || '')) return
+    try {
+      const r = await curatorApi.updatePinNote(id, note)
+      if (!r?.success) throw new Error()
+      setItems((prev) => prev.map((p) => (p.id === id ? { ...p, note } : p)))
+      invalidateCurator()
+      toast.success('저장했어요')
+    } catch { toast.error('저장하지 못했어요') }
+  }
+
   const fmtK = (n: number) => n >= 1000 ? `${(n / 1000).toFixed(1)}k` : String(n)
 
   return (
@@ -103,9 +122,12 @@ export default function PinManageList({ pins, onReorder, onDeleted }: { pins: Cu
                   <span className="text-[13px] font-medium text-gray-900 dark:text-white truncate">{pin.product_name}</span>
                   {idx === 0 && <span className="shrink-0 text-[12px] font-medium text-[#6b7280] bg-[#FFEDE8] dark:bg-[#2a1812] px-2 py-1 rounded">{t('curator.topPick', { defaultValue: '강추' })}</span>}
                 </div>
-                {pin.note
-                  ? <div className="text-[12px] text-gray-500 dark:text-gray-400 mt-1">{t('curator.viewsCount', { defaultValue: '조회 {{n}}', n: fmtK(pin.click_count || 0) })}{est > 0 ? t('curator.earnPerSaleAmt', { defaultValue: ' · 쓰면 ₩{{amt}}', amt: est.toLocaleString('ko-KR') }) : ''}</div>
-                  : <div className="text-[12px] font-medium text-[#C2491F] dark:text-[#9ca3af] mt-1">{t('curator.noCommentNudge', { defaultValue: '추천 코멘트 없음 · 추가하면 전환 ↑' })}</div>}
+                {editing?.id === pin.id
+                  ? <input autoFocus value={editing.text} maxLength={CURATOR_DEFAULTS.PIN_NOTE_MAX_LEN} aria-label="한 줄 추천" placeholder="예: 강아지랑 가기 정말 좋았어요"
+                      onChange={(e) => setEditing({ id: pin.id, text: e.target.value })} onBlur={() => void saveNote()} onKeyDown={(e) => { if (e.key === 'Enter' && !e.nativeEvent.isComposing) e.currentTarget.blur() }}
+                      className="mt-1 h-9 w-full rounded-lg bg-wash px-3 text-[13px] text-gray-900 outline-none placeholder:text-gray-400 dark:text-white" />
+                  : <button type="button" onClick={() => setEditing({ id: pin.id, text: pin.note || '' })} className={`mt-1 block w-full truncate text-left text-[13px] ${pin.note ? 'text-gray-500 dark:text-gray-400' : 'font-medium text-brand-text'}`}>{pin.note || '한 줄 추천 쓰기'}</button>}
+                {(pin.click_count || est > 0) ? <div className="mt-1 text-[12px] text-gray-500 dark:text-gray-400">{t('curator.viewsCount', { defaultValue: '조회 {{n}}', n: fmtK(pin.click_count || 0) })}{est > 0 ? t('curator.earnPerSaleAmt', { defaultValue: ' · 쓰면 ₩{{amt}}', amt: est.toLocaleString('ko-KR') }) : ''}</div> : null}
               </div>
               <button onClick={() => del(pin.id)} aria-label={t('curator.delete', { defaultValue: '삭제' })} className="shrink-0 w-[30px] h-[30px] rounded-lg bg-gray-100 dark:bg-[#1D1F29] text-gray-500 dark:text-gray-400 flex items-center justify-center hover:bg-red-50 hover:text-red-500 transition-colors text-[15px] font-bold">✕</button>
             </div>

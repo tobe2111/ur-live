@@ -54,8 +54,9 @@ describe('소개비 — 화면 하나, 지금 할 일 하나', () => {
 
 describe('이용권 담기 — 매장 이용권이 먼저, 안 파는 것은 빼고', () => {
   const s = code('src/pages/curator-page/LinkshopPinPicker.tsx')
-  it('지급되지 않는 소개비 비율을 적지 않는다 (서버가 켜짐이라고 말한 것만)', () => {
-    expect(s).toMatch(/Number\(item\.referral_enabled\) === 1 \? affiliateRatePct\(item\) : null/)
+  it('꺼진 제도(어필리에이트)의 비율은 읽지도 않는다 — 소개비는 매장과 정한 딜뿐', () => {
+    expect(s).not.toMatch(/referral_commission_rate|referral_enabled|affiliateRate/)
+    expect(s).toContain('p?.my_deal_pct != null ?')
   })
   it('매장 이용권이 교환권보다 앞이고, 교환권은 일부만 편다', () => {
     expect(s.indexOf('data-testid="pick-stores"')).toBeGreaterThan(0)
@@ -72,10 +73,8 @@ describe('사장님 — 버튼은 눈에 보이는 곳에, 말은 사장님 말�
     expect(code('src/pages/SellerStaysPage.tsx')).toContain('data-testid="stay-add"')
   })
   it('없어진 영입 보너스를 약속하지 않는다', () => expect(code('src/pages/SellerProspectsPage.tsx')).not.toContain('보너스'))
-  it('돈 들어온 기록에 만든 사람의 말이 없다', () => {
-    const s = code('src/pages/MyLedgerPage.tsx')
-    expect(s).not.toMatch(/원장|entries \(|TX ID|source of truth|바우처/)
-    expect(s).toContain('앞으로 받을 돈')
+  it('정산 안의 판매와 사용에 만든 사람의 말이 없다', () => {
+    expect(code('src/pages/user-profile/seller-section/SalesLog.tsx')).not.toMatch(/원장|entries \(|TX ID|source of truth|바우처/)
   })
   it('빠른 공구는 공구 가게가 연결된 매장에만', () => expect(code('src/pages/SellerProductsPage.tsx')).toMatch(/hasMall \? \[\{ label: '빠른 공구'/))
   it('상품 등록 — 끝난 라이브 칸이 없고 엑셀 올리기는 접혀 있다', () => {

@@ -1087,9 +1087,9 @@ const MUTATIONS = [
   },
   {
     name: '💸 딜 없는 사람에게도 소개 링크를 준다 — 첫 정산에서 0원을 본다',
-    file: 'src/pages/InfluencerDiscoverPage.tsx',
-    find: 'p.my_deal_pct != null ? (',
-    replace: 'true ? (',
+    file: 'src/pages/curator-page/LinkshopPinPicker.tsx',
+    find: '{p.my_deal_pct != null ? (',
+    replace: '{true ? (',
     test: 'src/tests/unit/discover-deal-gate.test.ts',
     why:
       '2026-09-03 에 이 블록을 카드 통일 리팩토링으로 **통째로 지웠고** CI 가 잡았다. ' +

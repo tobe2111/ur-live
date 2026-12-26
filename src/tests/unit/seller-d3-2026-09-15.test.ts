@@ -77,7 +77,7 @@ describe('📱 모바일 특화 (2026-09-15 대표 "모바일로도 특화가 �
   const BIZ = read('src/pages/seller-settlements/BizRegStatusBanner.tsx')
   // 🧹 2026-10-12: 딜 잔액 카드(`DealBalanceCard`)를 걷었다 — 한 번도 적립되지 않는 잔액을 읽어 늘 0원이었다.
   it('정산 화면은 마이의 정산과 같은 본문을 쓴다 — 같은 돈이 두 말로 적히지 않는다(2026-12-23)', () => {
-    expect(stripComments(SETTLE)).toContain('<PayoutBody data={data} hasBank={hasBank} />')
+    expect(stripComments(SETTLE)).toContain('<PayoutBody data={data} hasBank={hasBank} onFixBank=')
     expect(stripComments(PAYOUT)).toContain('export function PayoutBody(')
   })
   it('정산 화면에 이모지·색깔 정보상자가 없다 (🎫 규칙 ⑥) — 상태는 톤 글자 한 곳', () => {

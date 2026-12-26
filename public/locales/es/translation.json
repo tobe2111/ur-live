@@ -1806,7 +1806,6 @@
       "tier": "Nivel de vendedor",
       "twoFactor": "Verificación en dos pasos",
       "appointments": "Reservas",
-      "ledger": "Registro de dinero",
       "storeDashboard": "Resumen de tienda",
       "realtime": "En tiempo real",
       "voucherOrders": "Envíos de vales",
@@ -2279,7 +2278,6 @@
     },
     "influencerDeals": {
       "title": "Comisión de referido",
-      "openForm": "Proponer",
       "commissionPct": "Comisión preferente (%)",
       "endsAt": "Hasta",
       "message": "Mensaje",
@@ -2308,7 +2306,6 @@
       "more": "Más sobre comisiones",
       "goSpend": "Historial de comisiones",
       "goSpendHint": "A quién y cuánto",
-      "goFind": "Buscar quien te recomiende",
       "goBlock": "Bloquear recomendaciones",
       "goBlockHint": "Una persona o todas",
       "pickOther": "Otra persona",
@@ -2321,7 +2318,12 @@
       "viewProof": "Ver publicación",
       "rejectProof": "Devolver",
       "approveProof": "Aprobar",
-      "proofGateLabel": "Aplicar tras revisar su publicación"
+      "proofGateLabel": "Aplicar tras revisar su publicación",
+      "invite": "Invitar a alguien a recomendar",
+      "wayLink": "Enviar un enlace a un conocido",
+      "wayMember": "Elegir un miembro de UrDeal",
+      "wayFind": "Buscar en blogs e Instagram",
+      "wayBack": "Otras formas"
     },
     "expCampaigns": {
       "subtitle": "Grupos de experiencia con inscripción gratuita y sorteo justo. Los ganadores reciben automáticamente un cupón de experiencia de ₩0 (a cargo de la tienda; sin relación con liquidaciones/comisiones).",

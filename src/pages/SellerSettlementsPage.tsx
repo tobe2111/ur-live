@@ -118,7 +118,7 @@ export default function SellerSettlementsPage() {
             기간 칩 · 빈 표 두 개 · 다섯 줄 안내가 한꺼번에 서 있었고, 같은 돈이 마이와 다른 말로 적혀 있었다. */}
         <section className="rounded-[var(--dash-radius,16px)] border border-rule bg-white">
           {failed ? <p className="px-4 py-10 text-center text-[13px] text-ink-soft">정산 정보를 불러오지 못했어요. 잠시 후 다시 열어 주세요.</p>
-            : data ? <PayoutBody data={data} hasBank={hasBank} />
+            : data ? <PayoutBody data={data} hasBank={hasBank} onFixBank={() => navigate('/seller/business-info#bank-info-section')} />
             : <div className="py-10"><DashboardLoading /></div>}
           {hasBank === false && (
             <div className="px-4 pb-4">

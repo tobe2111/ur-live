@@ -35,12 +35,12 @@ describe('① 산 것은 한 구역', () => {
     expect(at.every((n, i) => n > -1 && (i === 0 || n > at[i - 1])), text).toBe(true)
     expect(screen.getByText('내 이용권').closest('a')?.getAttribute('href')).toBe('/my-vouchers')
   })
-  it('무상 딜 안내는 내 딜 바로 아래에 붙는다', async () => {
-    const { container } = render(<MemoryRouter><MyStats voucher={3} coupon={0} /></MemoryRouter>)
-    await screen.findByText('1,200')
-    const text = container.textContent ?? ''
-    expect(text.indexOf('무상 리워드 200딜')).toBeGreaterThan(text.indexOf('내 딜'))
-    expect(text.indexOf('무상 리워드 200딜')).toBeLessThan(text.indexOf('내 이용권'))
+  it('소개해 본 사람에게만 소개비 줄이 서고, 새 제안이 금액보다 먼저다', () => {
+    const at = (intro?: { amount: number; proposals: number } | null) => { const r = render(<MemoryRouter><ShoppingGroup counts={counts} intro={intro} /></MemoryRouter>); const out = screen.queryByText('소개비')?.closest('button')?.textContent; r.unmount(); return out }
+    expect(at(null)).toBeUndefined()
+    expect(at({ amount: 12000, proposals: 0 })).toContain('12,000원')
+    expect(at({ amount: 12000, proposals: 1 })).toContain('새 제안 1')
+    expect(readCode('src/pages/user-profile/ShoppingGroup.tsx')).toContain("label: '소개비', path: '/influencer/settlement'")
   })
 })
 

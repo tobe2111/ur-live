@@ -47,7 +47,6 @@ import { useSellerWork } from './seller-section/useSellerWork'
 import { useToolDeepLink } from './seller-section/useToolDeepLink' // 🚪 대시보드 깊은 링크 → 시트(2026-10-12)
 import PendingOrders from './seller-section/PendingOrders'; import { leaveAfterClose } from './seller-section/sheet-history'
 import StoreThumb from './seller-section/StoreThumb'
-import { StartStepsSlot, useStartStep } from './seller-section/start-step-slot' // 🚀 첫 손님 전 할 일 셋(2026-12-23)
 import StoreNotifButton from './seller-section/StoreNotifications'
 import { useAgencyPresence } from './useAgencyPresence' // 🗂️ 에이전시면 '정산' → '매장 정산'(2026-11-03)
 import TodayRevenueCount from './seller-section/TodayRevenueCount' // 🎬 오늘 매출 0원부터 올라가기 — 숫자 한 칸만 다시 그린다(2026-11-04)
@@ -255,8 +254,6 @@ export default function SellerSection({ state }: { state: MyStoresState }) {
 
   useToolDeepLink({ ready: !loading && store != null, seated, open: (p, own) => { if (own === 'voucherNew' && !wantsDetailedVoucher(p)) { openVoucherNew(null); return } void openPage(p, '') } })
 
-  const startStep = useStartStep(store) // 🚀 첫 손님 전이면 1~3, 아니면 null(원래 화면)
-
   // 좌석 0곳(= 셀러가 아님) · 실패 → 아무것도 그리지 않는다.
   //   실패를 0 으로 그리면 "오늘 매출 0원" 이라는 거짓말이 된다(머니 표면 룰).
   if (failed) return null
@@ -293,7 +290,6 @@ export default function SellerSection({ state }: { state: MyStoresState }) {
 
   /** 확인을 기다리는 주문 수 — 좌석에 앉아 있으면 실제 목록, 아니면 요약이 준 값(좌석 없이도 보인다). */
   const waiting = seated ? work.orders.length : store?.pending ?? 0
-  const early = startStep === 1 || startStep === 2 // 아직 판 적이 없다 — 매출·주문·정산이 말할 것이 없다
   const note = storeStatusNote(store?.status, store?.cert_status)
 
   return (
@@ -349,11 +345,6 @@ export default function SellerSection({ state }: { state: MyStoresState }) {
              등록은 **흰 칸**이다(파란 면은 이 구역에 하나뿐). */}
       {/* 🧱 두 칸과 판은 위쪽 판(내 딜 · 이용권 · 쿠폰)과 같은 16px 바깥 여백 안에 선다 — 렌더로 보니 화면 끝까지 붙어 있었다. */}
       <div className="px-4">
-      {/* 🚀 2026-12-23 (대표 *"네 곳 다 실제 화면으로"*): 첫 손님 전에는 두 칸 대신 지금 할 일 하나. 매출·주문·정산 줄은 팔린 뒤(3단계)부터. */}
-      {startStep ? (
-        <StartStepsSlot key={store?.seller_id} step={startStep} busy={entering} storeName={store?.name ?? ''} shopPath={store ? `/s/${encodeURIComponent(store.username || String(store.seller_id))}` : '/'}
-          onCreate={() => openVoucherNew(null)} onScan={() => { void enterSeat('/store/scan') }} />
-      ) : (
       <div className="grid grid-cols-2 gap-2">
         <button
           type="button"
@@ -382,15 +373,10 @@ export default function SellerSection({ state }: { state: MyStoresState }) {
           <span className="min-w-0 text-[15px] font-bold text-gray-900 dark:text-white whitespace-nowrap truncate">이용권 등록·관리</span>
         </button>
       </div>
-      )}
 
       <div className="mt-3">
       <div className={LIST_PLATE_CLS}>
-        {startStep !== null && startStep > 1 && (
-          <ToolRow icon={<TicketStubIcon className="w-[18px] h-[18px]" aria-hidden="true" />} label="이용권 등록·관리" busy={entering} onClick={() => openPage('/seller/group-buy', '이용권')} />
-        )}
         {/* 🔢 오늘 = 매출 분석의 입구(2026-09-30 결정 승계). 큰 숫자 카드 → 줄의 오른쪽 값. 숫자가 0 이면 회색. */}
-        {!early && (
         <button
           type="button"
           disabled={entering}
@@ -407,7 +393,6 @@ export default function SellerSection({ state }: { state: MyStoresState }) {
           </span>
           <ChevronRight className="w-4 h-4 shrink-0 text-gray-400" aria-hidden="true" />
         </button>
-        )}
         {note && (
           <p className="text-[13px] leading-[1.55] text-gray-500 dark:text-gray-400 px-4 py-3 border-b border-rule">
             {note}
@@ -419,7 +404,6 @@ export default function SellerSection({ state }: { state: MyStoresState }) {
         ) : (
           <StoreNotifButton currentSellerId={store.seller_id} onOpenPage={(p) => { void openPage(p, '') }} />
         )}
-        {!early && (<>
         <ToolRow
           icon={<OrdersIcon className="w-[18px] h-[18px]" aria-hidden="true" />}
           label="주문"
@@ -434,7 +418,6 @@ export default function SellerSection({ state }: { state: MyStoresState }) {
           busy={entering}
           onClick={() => openTool('payout')}
         />
-        </>)}
         {/* 🧹 바로가기는 **하루에 몇 번 여는가**로 남긴다(2026-09-30 ⑥). 나머지는 `전체 도구` 가 같은 시트로 연다. */}
         <ToolRow
           icon={<GridIcon className="w-[18px] h-[18px]" aria-hidden="true" />}

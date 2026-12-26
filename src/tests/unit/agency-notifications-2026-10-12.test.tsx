@@ -171,7 +171,7 @@ describe('② 콘솔에서 누르면', () => {
     await waitFor(() => expect(screen.getByTestId('tool-sheet').textContent).toBe('/seller/group-buy'))
     expect(enterAgencyStore).toHaveBeenCalledWith(402, '연남')
     expect(localStorage.getItem('agency_console_store')).toBe('402')
-    expect(agencyRequest).toHaveBeenCalledWith('/notifications/read', { method: 'POST', body: { ids: [2] } })
+    expect(agencyRequest).toHaveBeenCalledWith('/notifications/read', { method: 'POST', body: { all: true } })
   })
   it('이미 이 직원의 그 매장 좌석이면 다시 받지 않는다', async () => {
     localStorage.setItem('seller_token', jwt({ seller_id: 402, agency_staff_id: 7 }))

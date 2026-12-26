@@ -13,6 +13,7 @@ import SEO from '@/components/SEO'
 import { ListLoadError } from '@/components/ui/list-load-error'
 import { REFERRAL_GROUP_DISCOUNT_DISABLED, TOPUP_DISABLED } from '@/shared/feature-flags'
 import { useBalance } from '@/hooks/queries'
+import { useApiQuery } from '@/hooks/queries/useApiQuery'
 import { useDealHistory, type Transaction } from '@/hooks/queries/useDealHistory'
 import { formatNumber } from '@/utils/format'
 import { Clapperboard, CreditCard, List, RotateCcw, Link as LinkIcon, type LucideIcon } from 'lucide-react'
@@ -60,6 +61,8 @@ const PAGE_SIZE = 50
 export default function MyDealHistoryPage() {
   const navigate = useNavigate()
   const { data: balance } = useBalance({ fresh: true }) // 모르면 undefined. 0 으로 채우면 돈이 사라진 것처럼 보인다
+  // 무상 딜은 쓸 수는 있지만 돌려받지 못한다(약관) — 마이에 있던 안내가 잔액 바로 아래로 왔다(2026-12-26).
+  const { data: free = 0 } = useApiQuery<number>(['points', 'balance', 'free'], '/api/points/balance', { select: (r) => Math.max(0, Number((r as { data?: { free_balance?: number } })?.data?.free_balance) || 0) })
   const [page, setPage] = useState(0)
   const [filter, setFilter] = useState<DealHistoryFilter>('')
   // 🛡️ 2026-06-01 Tier2: 수동 페칭 → React Query (page/filter queryKey + keepPreviousData).
@@ -93,6 +96,7 @@ export default function MyDealHistoryPage() {
             <span className="text-[28px] font-bold tabular-nums tracking-[-0.02em] text-gray-900 dark:text-white">{balance === undefined ? '-' : formatNumber(balance)}</span>
             <span className="text-[15px] font-bold text-gray-500 dark:text-gray-400">딜</span>
           </p>
+          {free > 0 && <p className="mt-2 text-[13px] text-gray-500 dark:text-gray-400">무상 {formatNumber(free)}딜 포함 (환급 안 됨)</p>}
           <div className="mt-5 flex gap-2">
             <button onClick={() => navigate(TOPUP_DISABLED ? VOUCHERS_TOP_EARN_PATH : '/points/charge')}
               className="flex-1 h-11 rounded-xl bg-wash text-[15px] font-medium text-gray-900 dark:text-white active:opacity-70">

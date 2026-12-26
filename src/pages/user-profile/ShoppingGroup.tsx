@@ -15,10 +15,12 @@ import type { LucideIcon } from 'lucide-react'
 //    lucide 로 남는 건 화살표·닫기 같은 **조작** 뿐이고, 이 목록엔 그런 게 없어 0개가 됐다.
 import {
   GiftBoxIcon, StayLineIcon, HeartIcon, StarIcon,
-  BellIcon, PinIcon, ReviewIcon, HomeServiceLineIcon,
+  BellIcon, PinIcon, ReviewIcon, HomeServiceLineIcon, WonCoinIcon,
 } from '@/components/icons/urdeal-icons'
 import { SectionTitle, ListRow, rowIcon } from './list-grammar'
 import type { MyCounts } from './types'
+import type { MyIntro } from './useMyStores'
+import { formatPrice } from '@/utils/format'
 import { SHOPPING_TAB_HIDDEN } from '@/shared/feature-flags'
 import { LIFE_REQUESTS_ENTRY_VISIBLE } from '@/shared/consumer-entry-visibility'
 
@@ -29,7 +31,7 @@ import { LIFE_REQUESTS_ENTRY_VISIBLE } from '@/shared/consumer-entry-visibility'
  * 🔵 2026-09-29(안 C): `sub` 는 제목 아래 설명이 아니라 **오른쪽 짧은 값**이다(`ListRow.hint`).
  * 여덟 자 안팎만 — 문장을 넣으면 잘린다. 숫자가 있는 줄은 `count` 가 대신 서므로 `sub` 를 비운다.
  */
-type Item = { Icon: LucideIcon; label: string; sub?: string; count?: number | null; path: string }
+type Item = { Icon: LucideIcon; label: string; sub?: string; accent?: boolean; count?: number | null; path: string }
 
 /**
  * 🧹 2026-10-19 (대표 *"다 이상적으로 진행해줘 모두"*) — '이용권 현황'(전체 구매·사용완료·만료·환불) 바를 걷었다.
@@ -38,7 +40,7 @@ type Item = { Icon: LucideIcon; label: string; sub?: string; count?: number | nu
  *   제목 층 둘로 읽혔다. 되살리지 말 것 — 같은 화면에 이용권 숫자가 두 줄 선다.
  */
 /** `head` — 폰에서 목록 맨 앞에 서는 줄(내 딜 · 내 이용권 — `MyStats`). PC 는 그 숫자를 머리 띠가 갖고 있어 비운다. */
-export default function ShoppingGroup({ counts, head }: { counts: MyCounts; head?: ReactNode }) {
+export default function ShoppingGroup({ counts, head, intro }: { counts: MyCounts; head?: ReactNode; /** 소개해 본 사람만 — 없으면 줄을 안 그린다 */ intro?: MyIntro | null }) {
   const { t } = useTranslation()
   const navigate = useNavigate()
 
@@ -53,6 +55,9 @@ export default function ShoppingGroup({ counts, head }: { counts: MyCounts; head
    *   숫자가 서는 줄은 숫자가 말하고, 나머지는 제목이 혼자 선다.
    */
   const items: Item[] = [
+    // 💸 2026-12-26 — 소개로 버는 사람이 자기 돈을 보러 갈 길(종전엔 유어샵 → 관리 → 정산 세 번). 매장이 보낸 제안이 있으면 그것부터 말한다.
+    ...(intro ? [{ Icon: WonCoinIcon, label: '소개비', path: '/influencer/settlement', accent: intro.proposals > 0,
+      sub: intro.proposals > 0 ? `새 제안 ${intro.proposals}` : intro.amount > 0 ? formatPrice(intro.amount) : undefined }] : []),
     // 🎟️ 2026-08-31 (대표 — 지갑 분리): 이용권/교환권은 서로 다른 보관함이라 행도 둘.
     // 🔢 2026-10-18 (대표 *"같은 숫자 하나로 줄여줘"*): 이용권·쿠폰 장수는 **맨 위 숫자 줄(`MyStats`)이
     //   그 한 곳**이라 이 두 줄엔 숫자를 안 단다(종전엔 같은 값이 세 번·두 번 나왔다). 교환권은 반대로
@@ -99,6 +104,7 @@ export default function ShoppingGroup({ counts, head }: { counts: MyCounts; head
             icon={rowIcon(item.Icon)}
             label={item.label}
             hint={item.sub}
+            accent={item.accent}
             count={item.count}
             onClick={() => navigate(item.path)}
           />

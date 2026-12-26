@@ -418,6 +418,8 @@ export default defineConfig({
           //   (`scripts/surface-chunks.mjs` LAZY_ENVELOPES). 벨을 누를 때만 받는다.
           if (/\/src\/components\/notifications\/Notification(Panel|Sheet)\.tsx/.test(id)) return 'app-notification-panel'
           if (id.includes('/src/components/notifications/useNotificationSheet')) return 'app-layout'
+          // 2026-12-26 알림 줄 — 알림 화면 셋만 쓴다. 공용 봉투(app-components)에 두면 모든 화면이 받는다.
+          if (id.includes('/src/components/notifications/NotifDays')) return 'notif-days'
           // 🖥️ 2026-10-18 PC 상단 네비와 그것만 쓰는 부품 — 폰 첫 방문에서 뺀다(ConsumerTopChrome 머리말). 넓은 화면이면 첫 렌더 전에 받는다.
           if (/\/src\/components\/main\/(DesktopTopNav|AccountMenu|AppDownloadModal|NotificationDropdown)\.tsx/.test(id)) return 'app-desktop-chrome'
           if (id.includes('/src/components/main/')) return 'app-layout'

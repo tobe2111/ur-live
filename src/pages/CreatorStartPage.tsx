@@ -77,7 +77,7 @@ export default function CreatorStartPage() {
             <h1 className="text-[16px] font-semibold text-gray-900">시작 준비가 끝났습니다</h1>
             <p className="mt-2 text-[15px] text-gray-600">소개하고 싶은 매장에 소개비를 요청하세요. 사장님이 정해 주면 내 링크로 팔 때마다 받아요.</p>
             <div className="mt-5 flex flex-col gap-2">
-              <a href="/influencer/discover" className={`${btn} bg-brand text-white`}>소개할 매장 찾기</a>
+              <a href="/influencer/discover" className={`${btn} bg-brand text-white`}>이용권 담기</a>
               <a href="/u/me" className={`${btn} bg-gray-100 text-gray-900`}>내 유어샵 보기</a>
             </div>
           </>

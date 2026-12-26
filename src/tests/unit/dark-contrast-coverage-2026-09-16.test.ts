@@ -279,7 +279,7 @@ describe('dark-contrast 가드 커버리지 (2026-09-16)', () => {
     const wf = readFileSync('.github/workflows/dark-contrast.yml', 'utf8')
     for (const f of [
       'src/pages/InfluencerSettlementPage.tsx',
-      'src/pages/InfluencerDiscoverPage.tsx',
+      'src/pages/curator-page/LinkshopPinPicker.tsx',
       'src/pages/AddressManagementPage.tsx',
       'src/pages/VoucherDetailPage.tsx',
       'src/pages/VoucherVerifyPage.tsx',

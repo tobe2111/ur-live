@@ -6,7 +6,7 @@
  * 매장 전부의 알림을 준다(`/api/seller/my-stores/notifications`) — 좌석이 없어도 읽힌다(마이를 여는 것만으로 좌석을
  * 발급하지 않는 규칙을 지킨다).
  *
- * 누르면 그 화면을 시트로 연다. ⚠️ **지금 보고 있는 가게의 알림만** 바로 연다 — 다른 가게 알림을 지금 좌석으로 열면
+ * 누르면 목록(`owner-kit/SalesNotifPage` — 에이전시와 공용)이 열리고, 줄을 누르면 그 화면을 연다. ⚠️ **지금 보고 있는 가게의 알림만** 바로 연다 — 다른 가게 알림을 지금 좌석으로 열면
  * 그 화면은 **지금 가게의 데이터**를 보여 준다(좌석 토큰이 매장을 정한다). 다른 가게 알림은 **그 가게 좌석에 앉은 뒤** 연다
  * (2026-12-25 — 종전엔 "위에서 가게를 바꾼 뒤 열어 주세요" 라고만 했다). 좌석을 못 받으면 열지 않는다.
  */
@@ -19,23 +19,13 @@ import { enterStoreSeat } from '@/utils/enter-store'
 import { ChevronRight } from 'lucide-react'
 import { MailIcon } from '@/components/icons/urdeal-icons'
 import { ROW_SHELL_CLS, ROW_LABEL_CLS } from '../list-grammar'
+import type { SalesNotif } from '@/pages/owner-kit/SalesNotifPage'
 const injectMotionCss = (id: string, css: string) => { if (typeof document !== 'undefined' && !document.getElementById(id)) document.head.appendChild(Object.assign(document.createElement('style'), { id, textContent: css })) } // 움직임 CSS 를 이 부품이 불러올 때 한 번 꽂는다 — 공유 모듈로 빼면 묶음기가 화면마다 청크를 하나 더 만든다(2026-11-02 실측)
 injectMotionCss('ur-m-ring', `@keyframes ur-ring { 0%,100% { transform: none; } 20% { transform: rotate(14deg); } 40% { transform: rotate(-12deg); } 60% { transform: rotate(8deg); } 80% { transform: rotate(-4deg); } }.ur-ring { animation: ur-ring .6s ease-in-out; transform-origin: 50% 10%; }@media (prefers-reduced-motion: reduce){.ur-ring{animation:none!important}}`)
 injectMotionCss('ur-m-popin', `@keyframes ur-popin { 0% { opacity: 0; transform: scale(.5); } 70% { opacity: 1; transform: scale(1.1); } 100% { opacity: 1; transform: none; } }.ur-popin { animation: ur-popin .4s cubic-bezier(.3,1.3,.5,1) both; }@media (prefers-reduced-motion: reduce){.ur-popin{animation:none!important}}`)
 
-const StoreNotificationSheet = lazy(() => import('./StoreNotificationSheet')) // 목록은 누를 때 받는다
+const SalesNotifPage = lazy(() => import('@/pages/owner-kit/SalesNotifPage')) // 목록은 누를 때 받는다
 
-export interface StoreNotification {
-  id: number
-  sellerId: number
-  storeName: string | null
-  type: string
-  title: string
-  message: string | null
-  link: string | null
-  isRead: boolean
-  createdAt: string
-}
 
 export const STORE_NOTIF_PATH = '/api/seller/my-stores/notifications'
 
@@ -48,7 +38,7 @@ export default function StoreNotifButton({ currentSellerId, onOpenPage }: {
   currentSellerId: number
   onOpenPage: (path: string) => void
 }) {
-  const [items, setItems] = useState<StoreNotification[] | null>(null)
+  const [items, setItems] = useState<SalesNotif[] | null>(null)
   const [unread, setUnread] = useState(0)
   const [open, setOpen] = useState(false)
   const [failed, setFailed] = useState(false)
@@ -64,16 +54,15 @@ export default function StoreNotifButton({ currentSellerId, onOpenPage }: {
 
   useEffect(() => { void load() }, [load])
 
-  async function markRead(ids: number[] | 'all') {
-    try {
-      await api.post(`${STORE_NOTIF_PATH}/read`, ids === 'all' ? { all: true } : { ids })
-      setItems((prev) => prev?.map((n) => (ids === 'all' || ids.includes(n.id) ? { ...n, isRead: true } : n)) ?? prev)
-      setUnread((u) => (ids === 'all' ? 0 : Math.max(0, u - ids.length)))
-    } catch { /* 다음에 다시 열면 맞춰진다 */ }
-  }
+  /** 목록을 열면 다 읽은 것이다(버튼을 따로 두지 않는다 — 2026-12-26). 실패하면 다음에 다시 열 때 맞춰진다. */
+  const seen = useCallback(() => {
+    void api.post(`${STORE_NOTIF_PATH}/read`, { all: true }).then(() => {
+      setItems((prev) => prev?.map((n) => ({ ...n, isRead: true })) ?? prev)
+      setUnread(0)
+    }).catch(() => {})
+  }, [])
 
-  async function pick(n: StoreNotification) {
-    if (!n.isRead) void markRead([n.id])
+  async function pick(n: SalesNotif) {
     const t = notifTarget(n.link)
     if (!t) return
     if (t.kind === 'go') { leaveAfterClose(t.path); return }
@@ -107,7 +96,7 @@ export default function StoreNotifButton({ currentSellerId, onOpenPage }: {
         </button>
       {open && (
         <Suspense fallback={null}>
-          <StoreNotificationSheet items={items} failed={failed} onRetry={() => { void load() }} unread={unread} onClose={() => setOpen(false)} onPick={(n) => { void pick(n) }} onReadAll={() => { void markRead('all') }} />
+          <SalesNotifPage items={items} failed={failed} onRetry={() => { void load() }} onSeen={seen} onClose={() => setOpen(false)} onPick={(n) => { void pick(n) }} />
         </Suspense>
       )}
     </>

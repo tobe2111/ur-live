@@ -53,7 +53,7 @@ export const SELLER_PRIMARY_NAV: SellerPrimaryTab[] = [
   {
     key: 'settlements', path: '/seller/settlements', labelKey: 'seller.tab.settlements', fallback: '정산', icon: WonCoinIcon,
     // 정산 묶음(매출 분석·promo 지출) + 원장·매장 현황·실시간 현황·교환권 발송 이력 — "돈이 어떻게 됐나".
-    also: [...tabGroupSiblings('/seller/settlements'), '/seller/ledger', '/seller/voucher-orders'],
+    also: [...tabGroupSiblings('/seller/settlements'), '/seller/voucher-orders'],
   },
   { key: 'more', path: '/seller/more', labelKey: 'seller.tab.more', fallback: '더보기', icon: MoreDotsIcon, also: [] },
 ]

@@ -1806,7 +1806,6 @@
       "tier": "Niveau vendeur",
       "twoFactor": "Double authentification",
       "appointments": "Réservations",
-      "ledger": "Historique des fonds",
       "storeDashboard": "Aperçu boutique",
       "realtime": "Temps réel",
       "voucherOrders": "Envois de bons",
@@ -2279,7 +2278,6 @@
     },
     "influencerDeals": {
       "title": "Frais de parrainage",
-      "openForm": "Proposer",
       "commissionPct": "Commission préférentielle (%)",
       "endsAt": "Jusqu’à",
       "message": "Message",
@@ -2308,7 +2306,6 @@
       "more": "Plus sur les commissions",
       "goSpend": "Historique des commissions",
       "goSpendHint": "Qui et combien",
-      "goFind": "Trouver des personnes",
       "goBlock": "Bloquer les recommandations",
       "goBlockHint": "Une personne ou toutes",
       "pickOther": "Quelqu’un d’autre",
@@ -2321,7 +2318,12 @@
       "viewProof": "Voir la publication",
       "rejectProof": "Renvoyer",
       "approveProof": "Valider",
-      "proofGateLabel": "Appliquer après vérification de sa publication"
+      "proofGateLabel": "Appliquer après vérification de sa publication",
+      "invite": "Inviter quelqu'un à recommander",
+      "wayLink": "Envoyer un lien à une connaissance",
+      "wayMember": "Choisir un membre UrDeal",
+      "wayFind": "Chercher sur les blogs et Instagram",
+      "wayBack": "Autres moyens"
     },
     "expCampaigns": {
       "subtitle": "Groupes d'essai à inscription gratuite et tirage équitable. Les gagnants reçoivent automatiquement un coupon d'essai à 0 ₩ (à la charge du magasin ; sans lien avec les règlements/commissions).",

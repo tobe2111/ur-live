@@ -67,7 +67,7 @@ describe('소개해 줄 사람 찾기', () => {
   it('볼 수 없는 가게에는 고를 것 대신 할 일 하나만 보인다', async () => {
     list = async () => { throw { response: { status: 403, data: { blocked: true, code: 'ADS_DB_AGENCY_BLOCKED', error: 'x' } } } }
     show()
-    expect(await screen.findByRole('button', { name: '협업 코드 만들기' })).toBeTruthy()
+    expect(await screen.findByRole('button', { name: '링크 보내기' })).toBeTruthy()
     expect(screen.queryByLabelText('팔로워 수')).toBeNull()
   })
 })

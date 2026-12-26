@@ -14,7 +14,7 @@ export const NOTIF_CLS = {
   /** 당겨서 새로고침 동그라미 — 평소엔 투명(opacity-0). 서버도 같은 자리에 둔다(마운트 때 DOM 모양이 같게). */
   pullInd: 'absolute left-1/2 top-1 -ml-4 w-8 h-8 rounded-full bg-surface shadow-lift flex items-center justify-center opacity-0 pointer-events-none z-10',
   pullIcon: 'w-4 h-4 text-brand-text',
-  list: 'ur-content-narrow px-5 lg:px-8 py-2',
+  list: 'ur-content-narrow px-4 py-2',
 } as const
 
 export const NOTIF_COPY = {

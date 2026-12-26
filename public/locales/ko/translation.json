@@ -2545,7 +2545,6 @@
       "tier": "사장님 등급",
       "twoFactor": "2단계 인증",
       "appointments": "예약 관리",
-      "ledger": "돈 들어온 기록",
       "storeDashboard": "가게 현황",
       "realtime": "실시간 현황",
       "voucherOrders": "교환권 발송 이력",
@@ -2978,7 +2977,6 @@
     },
     "influencerDeals": {
       "title": "소개비",
-      "openForm": "직접 제안",
       "commissionPct": "소개비 (%)",
       "endsAt": "언제까지",
       "message": "한마디",
@@ -3007,7 +3005,6 @@
       "more": "소개비 더 보기",
       "goSpend": "소개비 내역",
       "goSpendHint": "누구에게 얼마",
-      "goFind": "소개해 줄 사람 찾기",
       "goBlock": "소개 막기",
       "goBlockHint": "특정인 · 전체",
       "pickOther": "다른 사람",
@@ -3020,7 +3017,12 @@
       "viewProof": "올린 글 보기",
       "rejectProof": "돌려보내기",
       "approveProof": "확인했어요",
-      "proofGateLabel": "글을 올리고 내가 확인한 뒤부터 적용"
+      "proofGateLabel": "글을 올리고 내가 확인한 뒤부터 적용",
+      "invite": "소개할 사람 부르기",
+      "wayLink": "아는 사람에게 링크 보내기",
+      "wayMember": "유어딜 회원 중에서 고르기",
+      "wayFind": "블로그, 인스타에서 찾기",
+      "wayBack": "다른 방법"
     },
     "expCampaigns": {
       "subtitle": "무료 응모·공정 추첨 체험단. 선정자에게 0원 체험권이 자동 발급됩니다 (가게 자기부담 · 정산·수수료 무관).",

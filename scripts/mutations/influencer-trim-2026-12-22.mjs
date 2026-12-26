@@ -32,7 +32,7 @@ export default [
   },
   {
     name: '[소개 화면 정리] 매장 찾기에서 요청 버튼이 사라진다',
-    file: 'src/pages/InfluencerDiscoverPage.tsx',
+    file: 'src/pages/curator-page/LinkshopPinPicker.tsx',
     find: 'onClick={() => requestDeal(p)}',
     replace: 'onClick={() => undefined}',
     test: TEST,

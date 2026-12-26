@@ -43,12 +43,4 @@ export default [
     test: TEST,
     why: '오타 한 글자로 지도와 지역 목록에서 가게가 사라진다.',
   },
-  {
-    name: '[에이전시 첫 방문] 역할 그림 높이를 자리에서 뺀다',
-    file: 'src/pages/agency-console/AgencyStoresPanel.tsx',
-    find: 'PLATE_FIRST_PX + (roleMapUnseen() ? ROLE_MAP_PX : 0)',
-    replace: 'PLATE_FIRST_PX',
-    test: 'src/tests/unit/agency-first-visit-room-2026-12-24.test.ts',
-    why: '처음 온 에이전시 화면이 매장이 뜨는 순간 325px 아래로 밀린다.',
-  },
 ]

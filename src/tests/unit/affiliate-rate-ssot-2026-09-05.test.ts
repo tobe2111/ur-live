@@ -76,10 +76,8 @@ describe('화면 배선 — 옛 오독이 되살아나지 않게', () => {
     expect(/(estRate|commission_rate)\s*\/\s*100/.test(s)).toBe(false)
   })
 
-  it('담기 picker: 분수를 Math.round 로 퍼센트 취급하지 않는다', () => {
-    const s = read('src/pages/curator-page/LinkshopPinPicker.tsx')
-    expect(s).toContain('affiliateRatePct')
-    expect(/Math\.round\(Number\(item\.referral_commission_rate\)/.test(s)).toBe(false)
+  it('담기 화면: 꺼진 제도의 비율을 아예 안 읽는다', () => {
+    expect(read('src/pages/curator-page/LinkshopPinPicker.tsx')).not.toContain('referral_commission_rate')
   })
 
   it('상세 공유 문구: 기본값을 하드코딩하지 않는다', () => {

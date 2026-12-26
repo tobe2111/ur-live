@@ -234,7 +234,6 @@ describe('📱 폰은 한 글자도 안 바뀐다', () => {
     expect(at, '띠 모드가 일찍 돌아가지 않는다 — 줄 밖 안내문까지 그려 띠가 두 줄이 된다').toBeGreaterThan(-1)
     const early = STATS.slice(at, STATS.indexOf('\n  )\n', at))
     expect(early, '띠 안에 줄 밖 안내문이 들어갔다').not.toContain('showNote')
-    expect(STATS).toContain('무상 리워드 {formatNumber(freeBalance)}딜 포함')
   })
 })
 

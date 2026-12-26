@@ -4,7 +4,7 @@
  *
  * 🔁 2026-12-24 대표 *"응 해줘. 그리고 불필요하거나 중복되는건 없애주고. 헷갈리게 해선 안돼"* — 사장님 마이와 **같은 한 줄 목록**이다:
  *   [이용권 등록·관리](유일한 진한 블루) · 오늘 매출(누르면 판매 내역) · 인플루언서 소개비. 카드·'확인 대기'(에이전시가 처리할 수 없는
- *   배송 주문 수였다)·'역할 보기'·'판매 내역' 줄(오늘 매출과 같은 곳)은 없앴다. 역할 그림은 처음 한 번만 뜬다.
+ *   배송 주문 수였다)·'역할 보기'·'판매 내역' 줄(오늘 매출과 같은 곳)은 없앴다. 역할 그림도 뺐다(2026-12-26 대표 *"시작하기 이거 필요한가?"* — 할 일보다 먼저 한 화면을 차지했다).
  * 도구는 대시보드로 보내지 않고 **같은 시트**(`ToolPageSheet` = 대시보드 화면을 시트 안에 그대로)로 연다.
  * 그래서 에이전시 직원이 셀러 대시보드 껍데기를 볼 일이 없어진다 — 그게 이 단계의 목적이다.
  *
@@ -42,7 +42,6 @@ import AgencyTicketFeed from './AgencyTicketFeed'
 import { STORE_SCAN_PATH, ownPathFor, wantsDetailedVoucher } from '@/lib/seller-deep-link'
 import { enterAgencyStore, isMyAgencySeat } from './agency-api'
 import { isAgencyScreen, type StoreRow } from './agency-stores-model'
-import AgencyRoleMap, { useRoleMap } from './AgencyRoleMap'
 import AgencyDealsRow from './AgencyDealsRow' // 🤝💰 2026-12-14 소개비를 판 위 자기 줄로
 
 const ToolPageSheet = lazy(() => import('@/pages/user-profile/seller-section/ToolPageSheet'))
@@ -84,7 +83,6 @@ export default function AgencyStorePlate({ store, staffId, initialPath, onOpenSa
   const initialOwn = initialPath && !wantsDetailedVoucher(initialPath) ? ownPathFor(initialPath) : null
   const [tool, setTool] = useState<'page' | 'voucherNew' | null>(initialOwn === 'voucherNew' ? 'voucherNew' : initialPath ? 'page' : null)
   const [page, setPage] = useState<{ path: string; title: string } | null>(initialPath && !initialOwn ? { path: initialPath, title: '' } : null)
-  const roles = useRoleMap() // 🤝 우리 일 · 사장님 일(2026-12-23) — 이 기기에서 처음이면 열려 있다
   const today = store.today
   const suspended = store.storeStatus === 'suspended'
   const note = store.storeStatus ? AGENCY_STATUS_NOTE[store.storeStatus] : undefined
@@ -113,7 +111,6 @@ export default function AgencyStorePlate({ store, staffId, initialPath, onOpenSa
 
   return (
     <>
-      {roles.shown && !suspended && <AgencyRoleMap onClose={roles.close} />}
       <div className="px-4">
         {note && <p className="mb-3 text-[13px] leading-[1.55] text-gray-500 dark:text-gray-400">{note}</p>}
         <button

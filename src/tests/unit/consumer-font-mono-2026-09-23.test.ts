@@ -95,7 +95,7 @@ describe('소비자 화면에 터미널 고정폭이 없다 (2026-09-23)', () =>
     expect(files).not.toContain('pages/seller-orders/OrderNumber.tsx')
     expect(files).not.toContain('pages/admin/AdminPartnerPoolPage.tsx') // 2026-10-20 BuyerPool 삭제로 표본 교체
     expect(files).toContain('pages/PaymentSuccessPage.tsx')
-    expect(files).toContain('pages/MyLedgerPage.tsx')
+    expect(files).toContain('pages/MyDealHistoryPage.tsx')
   })
 
   it('`font-mono` 가 0 이다 (허용 목록 제외)', () => {

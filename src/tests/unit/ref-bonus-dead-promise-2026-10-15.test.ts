@@ -49,7 +49,7 @@ import { stripComments } from '@/tests/helpers/source-text'
 const DETAIL = 'src/pages/GroupBuyDetailPage.tsx'
 const GB_TERMS = 'src/pages/GroupBuyTermsPage.tsx'
 const INF_TERMS = 'src/pages/InfluencerTermsPage.tsx'
-const DISCOVER = 'src/pages/InfluencerDiscoverPage.tsx'
+const DISCOVER = 'src/pages/curator-page/LinkshopPinPicker.tsx'
 
 /** 판정은 **항상** 주석 제거본으로 — 제거를 기록하는 주석이 그 문구를 인용하기 때문이다.
  *  (이 레포가 robots·d1-migrate·공유카드에서 세 번 밟은 함정.) */
