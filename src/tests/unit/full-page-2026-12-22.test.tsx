@@ -132,7 +132,7 @@ describe('무엇이 보통 화면이고 무엇이 팝업인가', () => {
   const MY = 'src/pages/user-profile/', AG = 'src/pages/agency-console/'
   it('오래 보거나 입력하는 일은 보통 화면', () => {
     for (const f of [`${MY}seller-section/ToolPageSheet.tsx`, `${MY}seller-section/VoucherNewSheet.tsx`, `${MY}seller-section/PayoutSheet.tsx`,
-      `${MY}seller-section/AllToolsSheet.tsx`, `${MY}my-sales/MyOrdersSheet.tsx`, `${MY}my-sales/MyAnalyticsSheet.tsx`, `${MY}my-sales/MyVouchersSheet.tsx`,
+      `${MY}seller-section/AllToolsSheet.tsx`, `${MY}my-sales/MyOrdersSheet.tsx`, `${MY}my-sales/MyVouchersSheet.tsx`,
       `${AG}AgencyMoneyPage.tsx`, `${AG}AgencyDealsSheet.tsx`, `${AG}AgencyInviteSheet.tsx`]) {
       expect(read(f), f).toMatch(/<FullPage\b/); expect(read(f), f).not.toMatch(/<Sheet\b/)
     }
@@ -184,7 +184,7 @@ describe('창을 닫으면서 다른 주소로 간다', () => {
     } finally { Object.defineProperty(window, 'location', { configurable: true, value: real }) }
   })
   it('마이·콘솔은 창을 닫는 자리에서 바로 떠나지 않는다', () => {
-    for (const f of ['user-profile/SellerSection.tsx', 'user-profile/seller-section/StoreNotifications.tsx', 'agency-console/AgencyStorePlate.tsx', 'agency-console/AgencyStoresPanel.tsx']) {
+    for (const f of ['user-profile/SellerSection.tsx', 'user-profile/my-sales/MyOrdersSheet.tsx', 'agency-console/AgencyStorePlate.tsx', 'agency-console/AgencyStoresPanel.tsx']) {
       expect(readFileSync(`src/pages/${f}`, 'utf8'), f).not.toMatch(/window\.location\.(assign|href)/)
     }
   })

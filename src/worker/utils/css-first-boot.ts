@@ -38,6 +38,7 @@ import { AREA_PATH_RE } from '../../shared/area-report-page'
 import { guestTabOf } from './guest-first-screen'
 import { landingPhotoKeyOf } from '../../shared/landing-photo' // 🧭 2026-11-10 안내 랜딩 셋
 import { mySubPageOf } from '../../shared/my-sub-pages'
+import { walletTabOf } from '../../shared/title-tabs'
 import { legalPathOf } from '../../shared/legal-first-paths' // ⚖️ 2026-11-18 환불·약관
 import { LOADER_EARLY_REVEAL_MS } from '../../shared/brand-loader-markup'
 import { shouldRenderMobileFirstScreen } from '../../shared/seo/crawler-ua'
@@ -78,7 +79,7 @@ export function firstScreenApplies(pathname: string, ua: string, authed = false)
     || legalPathOf(pathname) !== null // ⚖️ 2026-11-18 환불·약관 화면 전체(legal-first-screen.ts)
     || pathname === '/cart' || pathname === '/cart/' // 🧺 2026-11-10 장바구니 머리줄(cart-first-screen.ts)
     || landingPhotoKeyOf(pathname) !== null // 🧭 2026-11-10 안내 랜딩 셋 머리줄 + 사진 칸(landing-first-screen.ts)
-    || (authed && guestTabOf(pathname) === 'pass') // 🎟️ 2026-11-11 로그인한 사람의 내 이용권 제목 줄 — 세션 쿠키가 있을 때만 · 폰만(buildAuthedPassFirstScreen)
+    || (authed && walletTabOf(pathname) !== null) // 🎟️ 2026-11-11 로그인한 사람의 내 이용권·숙소 예약 제목 줄 — 세션 쿠키가 있을 때만 · 폰만(buildAuthedPassFirstScreen)
     || (authed && mySubPageOf(pathname) !== null) // 👤 2026-11-10 마이 하위 화면 여섯(주문내역·쿠폰함…) 머리줄 — 세션 쿠키가 있을 때만 · 폰만(buildMySubFirstScreen)
     || (authed && /^\/notifications\/?$/.test(pathname)) // 🔔 2026-11-10 알림 머리줄 — 게스트 탭과 반대로 **세션 쿠키가 있을 때만**(notifications-first-screen.ts)
     || /^\/blog(?:\/[^/]+)?\/?$/.test(pathname) // 📝 2026-10-19 블로그 목록·상세도 서버 첫 화면(blog-*-first-screen.ts)
@@ -131,7 +132,7 @@ export function criticalSurfaceOf(pathname: string): string | null {
   if (p === '/stays') return 'stays'
   if (p === '/blog') return 'blogList'
   if (/^\/blog\/[^/]+$/.test(p)) return 'blogDetail'
-  if (guestTabOf(p) !== null) return 'guest'
+  if (guestTabOf(p) !== null || walletTabOf(p) !== null) return 'guest'
   if (p === '/life') return 'life'
   if (p === '/new-openings') return 'newOpenings'
   if (/^\/i\/(?:join|offer)\/[^/]+$/.test(p)) return 'collab'

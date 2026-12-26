@@ -1,5 +1,5 @@
 /**
- * 👤 마이 하위 화면 여섯(주문내역·쿠폰함·내 리뷰·내 숙소 예약·딜 사용 내역·내 단골 가게) 서버 첫 화면 (2026-11-10).
+ * 👤 마이 하위 화면 다섯(주문내역·쿠폰함·내 리뷰·딜 사용 내역·단골 가게) 서버 첫 화면 (2026-11-10).
  *
  * 지키는 것:
  *   ① 서버 HTML = 공용 머리줄(`subPageHeadHtml`, 좁은 칸) + 로더 아래 · 뿌리는 `SUB_PAGE_CLS`
@@ -31,6 +31,9 @@ describe('① 서버 HTML', () => {
     expect(root.innerHTML).toBe(subPageHeadHtml('쿠폰함'))
     expect(root.querySelector('header > div')!.getAttribute('class')).toContain(SUB_PAGE_HEAD.rowCols)
     expect(root.querySelector('h1')!.textContent).toBe('쿠폰함')
+    // 🔁 2026-12-26 단골 가게는 큰 제목 자리에 찜과 오가는 탭이 선다(머리줄 h1 은 그대로 하나)
+    const f = document.createElement('div'); f.innerHTML = buildMySubFirstScreen('단골 가게', LOADER, '/my/follows')
+    expect([...f.querySelectorAll('header + div a')].map((a) => a.getAttribute('href'))).toEqual(['/wishlist']); expect(f.querySelectorAll('h1').length).toBe(1)
     expect(html).toContain('min-height:34dvh'); expect(html.indexOf('LOADER')).toBeGreaterThan(html.indexOf('</header>'))
   })
 })
@@ -45,7 +48,6 @@ describe('② 제목 = 화면의 한국어 문구', () => {
     expect(src('MyReviewsPage')).toContain("<SubPageHeader title={t('myReviews.title')}")
   })
   it('문구를 직접 적는 화면', () => {
-    expect(src('MyStaysPage')).toContain(`<SubPageHeader title="${MY_SUB_PAGES['/my-stays']}"`)
     expect(src('MyDealHistoryPage')).toContain(`<SubPageHeader title="${MY_SUB_PAGES['/my-deal-history']}"`)
     expect(src('MyFollowsPage')).toContain(`<SubPageHeader title="${MY_SUB_PAGES['/my/follows']}"`)
   })
@@ -58,7 +60,7 @@ describe('② 제목 = 화면의 한국어 문구', () => {
 describe('③ 세션 쿠키가 있을 때만 · 폰만', () => {
   it('워커 분기', () => {
     const w = readFileSync('src/worker/index.ts', 'utf8') // raw — worker/index.ts 엔 주석 제거기를 쓰지 않는다
-    expect(w).toContain("} else if (authed && mySubPageOf(url.pathname) && shouldRenderMobileFirstScreen(c.req.header('user-agent'))) { const mySubFirst = buildMySubFirstScreen(mySubPageOf(url.pathname)!, urdealLoaderHtml);")
+    expect(w).toContain("} else if (authed && mySubPageOf(url.pathname) && shouldRenderMobileFirstScreen(c.req.header('user-agent'))) { const mySubFirst = buildMySubFirstScreen(mySubPageOf(url.pathname)!, urdealLoaderHtml, url.pathname);")
   })
   it.each(Object.keys(MY_SUB_PAGES))('firstScreenApplies %s', (p) => {
     expect(firstScreenApplies(p, PHONE, true)).toBe(true)
@@ -70,7 +72,7 @@ describe('③ 세션 쿠키가 있을 때만 · 폰만', () => {
 })
 
 describe('④ 전제 — 화면이 공용 머리줄과 뿌리를 쓴다', () => {
-  it.each(['MyOrdersPage', 'MyCouponsPage', 'MyReviewsPage', 'MyStaysPage', 'MyDealHistoryPage', 'MyFollowsPage'])('%s', (f) => {
+  it.each(['MyOrdersPage', 'MyCouponsPage', 'MyReviewsPage', 'MyDealHistoryPage', 'MyFollowsPage'])('%s', (f) => {
     expect(src(f)).toContain("import SubPageHeader, { SUB_PAGE_CLS } from '@/components/ui/sub-page-header'")
     expect(src(f)).toMatch(/<div className=\{(?:SUB_PAGE_CLS|`\$\{SUB_PAGE_CLS\}[^`]*`)\}>/)
   })

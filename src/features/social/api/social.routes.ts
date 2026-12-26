@@ -4,6 +4,7 @@ import { requireAuth, requireUser, getCurrentUser } from '@/worker/middleware/au
 import type { Env } from '@/worker/types/env'
 import { swallow } from '@/worker/utils/swallow'; import { maskName } from '@/worker/utils/store-actor';
 import { intParam } from '@/shared/pagination'
+import { listStoreNotices, readStoreNotices, STORE_NOTICE_PREFIX } from '@/worker/utils/store-notice-inbox' // 🔔 2026-12-26 가게 소식도 한 알림함
 import { HIDDEN_FOR_USER, typeNotInSql, presentRow } from '@/shared/notification-catalog'
 const socialRoutes = new Hono<{ Bindings: Env }>()
 // 🛡️ 2026-05-13: redundant cors() 제거 — 전역 cors 가 처리.
@@ -96,6 +97,7 @@ socialRoutes.get('/notifications', requireUser(), async (c) => {
     ).bind(userId, need).all()
     all.push(...(results ?? []))
   } catch { /* 테이블 없음 */ }
+  all.push(...await listStoreNotices(DB, userId, need))
   all.sort((a, b) => String(b.created_at).localeCompare(String(a.created_at)))
   // 🔔 2026-11-02: 보여 줄 말만 다듬는다(이모지·영문 상태·어드민 메모·꼬리 안내) — SSOT notification-catalog.
   const page = all.slice(offset, offset + limit).map(presentRow)
@@ -110,6 +112,7 @@ socialRoutes.put('/notifications/:id/read', requireUser(), async (c) => {
   const raw = c.req.param('id') || ''
   const userId = String(user.id)
   // 🏁 2026-06-12: 본인 소유 검증(id + user_id) — 타인 알림 읽음 플립(저위험 IDOR) 방지.
+  if (raw.startsWith(STORE_NOTICE_PREFIX)) { await readStoreNotices(DB, userId, raw); return c.json({ success: true }) }
   let changed = 0
   if (raw.startsWith('un_') || !raw.startsWith('n_')) {
     const nid = raw.startsWith('un_') ? raw.slice(3) : raw
@@ -138,6 +141,7 @@ socialRoutes.put('/notifications/read-all', requireUser(), async (c) => {
   const userId = String(user.id)
   try { await DB.prepare("UPDATE user_notifications SET is_read = 1 WHERE user_id = ? AND is_read = 0").bind(userId).run() } catch {}
   try { await DB.prepare("UPDATE notifications SET is_read = 1 WHERE user_id = ? AND user_type = 'user' AND is_read = 0").bind(userId).run() } catch {}
+  await readStoreNotices(DB, userId)
   return c.json({ success: true })
 })
 

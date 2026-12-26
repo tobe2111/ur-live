@@ -80,7 +80,10 @@ describe('5. 🧰 배선 — 낱개 목록이 아니라 묶음이다', () => {
     const tablePaths = [...code.matchAll(/'(\/seller\/[a-z-]+)':\s*'[a-z]+',/g)].map((m) => m[1])
     const owned = [...new Set([...rowPaths, ...tablePaths])]
     expect(owned.length, '바로가기 주소를 하나도 못 찾았다 — 이 검사가 헛돌고 있다').toBeGreaterThanOrEqual(4)
-    const leaked = owned.filter((path) => code.includes(`enterSeat('${path}')`))
+    // 🔁 2026-12-27: 나가는 주소를 **거꾸로** 모은다 — 주문을 여는 줄이 하나로 합쳐지자, 그 줄이 나가는 순간
+    //   `owned` 에서도 함께 빠져 조용히 통과했다(PR 2765 주입이 잡음).
+    const leaving = [...code.matchAll(/enterSeat\('(\/seller\/[^']+)'/g)].map((m) => m[1])
+    const leaked = leaving.filter((path) => owned.includes(path) || canOpenInSheet(path))
     expect(leaked, `마이가 여는 주소인데 대시보드로 나간다: ${leaked.join(' · ')}`).toEqual([])
   })
 

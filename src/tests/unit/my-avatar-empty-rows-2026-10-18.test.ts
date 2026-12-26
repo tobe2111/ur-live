@@ -10,6 +10,7 @@
  * - 유달이가 그 자리에서 보기 좋은지(렌더는 눈으로 — `node scripts/visual-preview.mjs --route=/user/profile --auth=user`)
  * - 라이브에서 실제 사진이 리사이즈되는지(cf-image 경로는 기존 가드 몫)
  */
+import { LIKED_TABS, WALLET_TABS } from '@/shared/title-tabs'
 import { describe, it, expect } from 'vitest'
 import { readFileSync, readdirSync, statSync } from 'node:fs'
 import { join } from 'node:path'
@@ -80,9 +81,13 @@ describe('③④ 쇼핑이 숨겨진 동안 빈 화면 두 줄을 감춘다', ()
   })
   it('반대 방향 — 쓰이는 줄(이용권·교환권·쿠폰·숙소·찜·단골·리뷰)과 결제 내역 길은 조건 없이 그대로 있다', () => {
     // 🔁 2026-11-02 — '내 이용권'·'쿠폰함' 줄은 대표 *"중복도 있고"* 로 뺐다(맨 위 숫자 줄 '이용권'·'쿠폰' 이 같은 곳으로 간다).
-    for (const p of ['/my-gifticons', '/my-stays', '/wishlist', '/my/follows', '/my-reviews']) {
+    for (const p of ['/wishlist', '/my-reviews']) {
       expect(s, p).toMatch(new RegExp(`^\\s*\\{ Icon: \\w+, label: [^\\n]*path: '${p.replace(/\//g, '\\/')}' \\},`, 'm'))
     }
+    // 🔁 2026-12-26 숙소 예약·단골 가게는 형제 줄의 제목 탭으로 간다 — 두 묶음이 빠짐없이 갖고 있어야 길이 남는다.
+    expect([...WALLET_TABS, ...LIKED_TABS].map((x) => x.path)).toEqual(['/my-vouchers', '/my-stays', '/wishlist', '/my/follows'])
+    // 교환권은 가져 본 사람에게만.
+    expect(s).toMatch(/\.\.\.\(counts\.gifticonAny \? \[\{ Icon: \w+, label: [^\n]*path: '\/my-gifticons' \}\] : \[\]\)/)
     // 🧾 2026-10-20: '주문 내역' 은 줄이 아니라 구역 제목 오른쪽 '결제 내역 ›' 로 옮겼다 — 갈 길은 조건 없이 남는다.
     expect(s).toMatch(/<SectionTitle action=\{\{ label: [^\n]*onClick: \(\) => navigate\('\/my-orders'\) \}\}>/)
   })

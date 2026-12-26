@@ -12,7 +12,7 @@
  * | 숫자 | 그 한 곳 |
  * |---|---|
  * | 딜 · 이용권(쓸 수 있는 것) · 쿠폰 | 위 숫자 줄(`MyStats`) — 폰·PC 같은 세 칸 |
- * | 교환권 · 찜 | '내가 산 것' 목록의 그 줄 |
+ * | 교환권 | '내가 산 것' 목록의 그 줄 |
  * | 구매완료 · 사용완료 · 만료·환불 | 이용권 현황 바 |
  *
  * 그리고 개발자용 표시 둘을 걷었다 — 설정의 `현재 OS: 라이트` · 맨 아래 `(빌드번호)` 와 `최신 버전인지 확인`.
@@ -56,16 +56,17 @@ describe('① 숫자 줄은 폰·PC 같은 세 칸이다', () => {
 describe('② 목록은 숫자 줄과 같은 숫자를 다시 안 단다', () => {
   // 🔁 2026-11-02 재조준 — 대표 *"중복도 있고"* 로 '내 이용권'·'쿠폰함' 줄 자체를 뺐다. 위 숫자 줄이 **유일한 문**이다.
   it("'내 이용권'·'쿠폰함' 줄이 목록에 다시 서지 않는다 — 위 숫자 줄이 그 한 곳", () => {
-    expect(SHOP, '이용권 줄이 목록에 돌아왔다').not.toContain("path: '/my-vouchers'")
+    // 🔁 2026-12-26 PC 만 숫자 없는 줄이 선다(숙소 예약으로 가는 길) — 폰(`head` 있음)에서는 안 선다.
+    expect(SHOP).toContain("...(head ? [] : [{ Icon: TicketStubIcon, label: WALLET_ROW_LABEL, path: '/my-vouchers' }]),")
+    expect(SHOP, '이용권 줄이 숫자를 다시 단다').not.toMatch(/counts\.voucher\b/)
     expect(SHOP, '쿠폰함 줄이 목록에 돌아왔다').not.toContain("path: '/my-coupons'")
     const stats = readCode('src/pages/user-profile/MyStats.tsx')
     expect(stats, '숫자 줄의 이용권 문이 사라졌다').toContain("'/my-vouchers'")
     expect(stats, '숫자 줄의 쿠폰 문이 사라졌다').toContain("'/my-coupons'")
   })
 
-  it("반대 방향 — '내 교환권'·'찜한 상품' 은 숫자를 지킨다(그 숫자의 유일한 자리다)", () => {
+  it("반대 방향 — '내 교환권' 은 숫자를 지킨다(그 숫자의 유일한 자리다)", () => {
     expect(shopRow('/my-gifticons')).toContain('count: counts.gifticon')
-    expect(shopRow('/wishlist')).toContain('count: counts.wish')
   })
 })
 

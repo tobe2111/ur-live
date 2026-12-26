@@ -1,6 +1,6 @@
 import { ListEmpty } from '@/components/ui/list-empty'
 import { DEAL_GRID_GAP } from '@/shared/deal-card-grid'
-import { useState, useEffect, useRef } from 'react'
+import { useState, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useTranslation } from '@/lib/i18n-lite'
 import SEO from '@/components/SEO'
@@ -10,6 +10,8 @@ import { toast } from '@/hooks/useToast'
 import { isLoggedInSync, getUserIdSync } from '@/utils/auth'
 import { WalletPageWrapper } from '@/components/wallet/WalletAtoms'
 import SubPageHeader from '@/components/ui/sub-page-header'
+import TitleTabs from '@/components/ui/title-tabs'
+import { LIKED_TABS } from '@/shared/title-tabs'
 import { useTheme } from '@/shared/stores/useTheme'
 import { useWishlist, type WishlistItem } from '@/hooks/queries/useWishlist'
 import { WishlistSortChips, WishlistFlag, WishlistSummaryRail } from './wishlist/WishlistParts'
@@ -22,9 +24,9 @@ import WishlistRecommend from './wishlist/WishlistRecommend'
 import { WishlistSummaryCard, WishlistRows } from './wishlist/WishlistMobile'
 // 🖼️ 폭·중단점은 워커의 카드 preload 와 같은 값이어야 한다(`shared/home-card-image` SSOT).
 import { HOME_CARD_IMG_WIDTH_LG, HOME_CARD_IMG_WIDTH_BASE, HOME_CARD_LG_QUERY } from '@/shared/home-card-image'
-const injectMotionCss = (id: string, css: string) => { if (typeof document !== 'undefined' && !document.getElementById(id)) document.head.appendChild(Object.assign(document.createElement('style'), { id, textContent: css })) } // 움직임 CSS 를 이 부품이 불러올 때 한 번 꽂는다 — 공유 모듈로 빼면 묶음기가 화면마다 청크를 하나 더 만든다(2026-11-02 실측)
-// 🎬 2026-11-03 14차 ① — 찜을 풀어 개수가 바뀌면 위 'N개 · 가격 내린 것 N개' 줄이 톡 튀며 새 숫자를 보여 준다(줄이 사라지는 움직임은 WishlistMobile `ur-wish-out`).
-injectMotionCss('ur-m-wishcount', `@keyframes ur-wl-pop { 0% { opacity: .3; transform: translateY(-4px); } 100% { opacity: 1; transform: none; } }.ur-wl-pop { animation: ur-wl-pop .3s cubic-bezier(.2,.9,.3,1); }@media (prefers-reduced-motion: reduce){.ur-wl-pop{animation:none!important}}`)
+
+/** 🧭 찜 · 단골 가게 — 마이의 한 줄이 여는 두 화면(2026-12-26). */
+const LIKED_HEAD = <TitleTabs tabs={LIKED_TABS} current="/wishlist" heading={false} />
 
 // 💗 2026-08-19: 자체 그라데이션 카드(WishlistCard)를 제거했다 — 찜 목록도 홈과 **같은 카드**를 쓴다
 //   (대표 "기존 이용권 UI로 해줘야지"). 카드가 한 벌이어야 화면마다 같은 상품이 다르게 안 보인다.
@@ -41,8 +43,6 @@ const WishlistPage: React.FC = () => {
   const [sort, setSort] = useState<WishlistSort>('recent')
   // 🛡️ 2026-06-01 Tier2: 수동 페칭 → React Query (목록 캐싱). userId 는 WishlistButton 에 전달용 유지.
   const { data: wishlists = [], isLoading: loading, isError, refetch } = useWishlist()
-  const firstCount = useRef<number | null>(null) // 🎬 14차 ① — 처음 받은 개수(그대로면 안 움직인다)
-  if (!loading && firstCount.current === null) firstCount.current = wishlists.length
   const error = isError ? t('wishlist.loadError') : null
 
   useEffect(() => {
@@ -86,7 +86,7 @@ const WishlistPage: React.FC = () => {
   if (error) {
     return (
       <WalletPageWrapper theme={theme}>
-        <SubPageHeader title={t('wishlist.title')} backLabel={t('common.back')} />
+        <SubPageHeader title={t('wishlist.title')} backLabel={t('common.back')} tabs={LIKED_HEAD} />
         <ListLoadError title="찜한 상품을 불러오지 못했어요" onRetry={() => refetch()} className="py-20" />
       </WalletPageWrapper>
     )
@@ -98,19 +98,10 @@ const WishlistPage: React.FC = () => {
 
       {/* ← 2026-10-19 (대표 "다 이상적으로 진행해줘 모두"): 마이 하위 화면 머리줄 한 벌(`SubPageHeader`).
           종전엔 회색 원 `←` + 그 아래 34px 큰 제목 + "찜한 상품 0개" 가 같은 말을 두 번 했다. */}
-      <SubPageHeader title={t('wishlist.title')} backLabel={t('common.back')} />
+      <SubPageHeader title={t('wishlist.title')} backLabel={t('common.back')} tabs={LIKED_HEAD} />
 
       <div className="ur-content-wide px-5 lg:px-8 pb-2">
-        {/* 개수·인하는 찜이 있을 때만 말한다 — 빈 화면에서 "0개" 는 제목을 되풀이할 뿐이다. */}
-        {wishlists.length > 0 && (
-          <p key={`${wishlists.length}|${summary.drops}`} className={`px-1 pt-1 pb-3 text-[13px] text-gray-500 dark:text-gray-400${firstCount.current !== null && firstCount.current !== wishlists.length ? ' ur-wl-pop' : ''}`}>
-            {[
-              t('wishlist.subtitleCount', { count: wishlists.length }),
-              summary.drops > 0 ? t('wishlist.dropCount', { count: summary.drops, defaultValue: '가격 내린 것 {{count}}개' }) : '',
-            ].filter(Boolean).join(' · ')}
-          </p>
-        )}
-
+        {/* 🧹 2026-12-26 '찜한 상품 N개' 줄을 뺐다 — 바로 아래 요약(폰 카드 · PC 레일)이 같은 숫자를 크게 말한다. */}
         {wishlists.length === 0 ? (
           /* 🎫 2026-09-03: 표면 규칙 ①(카드 테두리 0 · 화이트는 들림 한 값) + ⑥(그라디언트 0).
              종전엔 테두리 카드 + 그라디언트 버튼이었고, p-12·아이콘 64px 이라 빈 화면이 세로로

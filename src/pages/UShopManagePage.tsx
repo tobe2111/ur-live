@@ -24,7 +24,6 @@ import { openEmbedCode } from '@/shared/embed-code-link'
 import { SectionTitle, ListPlate, ListRow } from './user-profile/list-grammar'
 import { EditIcon, TicketStubIcon, GridIcon, PeopleIcon } from '@/components/icons/urdeal-icons'
 
-const SellOwnProductsCTA = lazy(() => import('./curator-page/SellOwnProductsCTA'))
 // 👤 프로필 편집은 **마이와 같은 시트**를 그 자리에서 띄운다(2026-10-13 대표 — 아래에서 올라오게, 이름은 "편집").
 //   시트는 한 벌이다 — 편집 화면이 두 곳이 되면 한쪽에서 바꾼 이름이 다른 쪽에 옛 이름으로 남는다(A-2 결정의 이유).
 const ProfileEditSheet = lazy(() => import('./user-profile/profile-edit/ProfileEditSheet'))
@@ -99,21 +98,22 @@ export default function UShopManagePage() {
         {reorder ? (
           <div className="mt-3 px-4">
             <div className="flex items-center justify-between mb-2">
-              <span className="text-[15px] font-medium">{t('ushop.manageReorderTitle', { defaultValue: '담은 이용권 정리' })}</span>
+              <span className="text-[15px] font-medium">{t('ushop.managePins', { defaultValue: '담은 이용권' })}</span>
               <button onClick={() => setReorder(false)} className="px-4 h-9 rounded-full bg-brand text-white text-[13px] font-medium active:opacity-80">
                 {t('curator.done', { defaultValue: '완료' })}
               </button>
             </div>
             <PinManageList pins={pins} onReorder={onReorder} onDeleted={onPinDeleted} />
+            <button type="button" onClick={() => navigate('/u/me/add')} className="mt-3 h-12 w-full rounded-xl bg-wash text-[15px] font-medium text-gray-900 dark:text-white active:opacity-80">{t('ushop.manageAddMore', { defaultValue: '더 담기' })}</button>
           </div>
         ) : (
           <ListPlate className="mt-3">
             {/* 👤 대표 *"프로필 편집에서 가 아니라 그냥 편집 이라고 해두면 되지"* — 누르면 그 자리에서 시트가 올라온다. */}
             <ListRow icon={rowIco(EditIcon)} label={t('ushop.manageProfile', { defaultValue: '이름, 소개, 주소, SNS' })} hint={t('ushop.manageEdit', { defaultValue: '편집' })} onClick={() => setEditOpen(true)} />
-            <ListRow icon={rowIco(TicketStubIcon)} label={t('ushop.manageAdd', { defaultValue: '이용권 담기' })} hint={pins.length > 0 ? t('ushop.manageAddCount', { defaultValue: '{{n}}개 담음', n: pins.length }) : undefined} to="/u/me/add" />
-            {pins.length > 0 && (
-              <ListRow icon={rowIco(TicketStubIcon)} label={t('ushop.managePins', { defaultValue: '담은 이용권 정리' })} hint={t('ushop.managePinsHint', { defaultValue: '순서·삭제' })} onClick={() => setReorder(true)} />
-            )}
+            {/* 🧭 2026-12-26 '이용권 담기' 와 '담은 이용권 정리' 는 한 줄이다 — 담은 게 있으면 그 목록이 열리고 더 담는 버튼도 그 안에 있다. */}
+            {pins.length > 0
+              ? <ListRow icon={rowIco(TicketStubIcon)} label={t('ushop.managePins', { defaultValue: '담은 이용권' })} hint={t('ushop.manageAddCount', { defaultValue: '{{n}}개', n: pins.length })} onClick={() => setReorder(true)} />
+              : <ListRow icon={rowIco(TicketStubIcon)} label={t('ushop.manageAdd', { defaultValue: '이용권 담기' })} to="/u/me/add" />}
             {/* 🧩 2026-11-01 — 내 블로그·홈페이지에 유어샵을 띄우는 코드. 담은 게 없어도 보여준다
                 (내 가게 이용권이 대신 뜬다). 종전엔 `/embed` 에 들어가 아이디를 타이핑해야 했다. */}
             <ListRow icon={rowIco(GridIcon)} label={t('ushop.manageEmbed', { defaultValue: '홈페이지에 넣기' })}
@@ -134,9 +134,7 @@ export default function UShopManagePage() {
           {/* 2026-12-23 '등록'·'로그인' 두 줄 → 한 줄. 등록 화면에 '이미 계정이 있어요 · 로그인' 이 있다. */}
           <ListRow icon={rowIco(PeopleIcon)} label={t('ushop.manageAgencyJoin', { defaultValue: '에이전시로 일하기' })} hint={t('ushop.manageAgencyJoinHint', { defaultValue: '매장 대신 운영' })} to="/agency/signup" />
         </ListPlate>
-        <div className="mt-8"><SectionTitle>{t('ushop.manageMyStore', { defaultValue: '내 가게' })}</SectionTitle></div>
-        <div className="mt-3 px-4"><Suspense fallback={<div className="h-24" aria-hidden="true" />}><SellOwnProductsCTA /></Suspense></div>
-
+        {/* 🧹 2026-12-26 '내 가게' 묶음을 뺐다 — 마이의 '내 가게'(가게가 없으면 '내 가게 이용권 팔기')와 같은 일이었다. */}
         <p className="px-4 pt-8 text-[12px] text-gray-400 dark:text-gray-500 leading-[1.7]">
           {t('ushop.manageFootDeal', { defaultValue: '소개비는 협업을 맺은 매장의 이용권에만 붙어요.' })}
         </p>

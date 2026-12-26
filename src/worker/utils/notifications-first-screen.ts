@@ -13,6 +13,8 @@ import { NOTIF_CLS, NOTIF_COPY, NOTIF_PULL_PATH } from '../../shared/notificatio
 import { PC_HOME_FS } from '../../shared/pc-home-first-screen'
 import { GUEST_PC_FRAME } from './guest-first-screen'
 import { subPageHeadHtml } from './sub-page-head-html'
+import { titleTabsHtml } from './title-tabs-html'
+import { titleTabsOf } from '../../shared/title-tabs'
 import { SUB_PAGE_CLS } from '../../shared/sub-page-head'
 
 export function buildNotificationsFirstScreen(loaderHtml: string, isMobile = true): string {
@@ -29,7 +31,8 @@ export function buildNotificationsFirstScreen(loaderHtml: string, isMobile = tru
  * 클래스가 알림 머리줄의 부분집합이라 첫 화면 CSS 는 알림 표면(`notifications`)을 같이 쓴다.
  */
 export const MY_SUB_ROOT_CLS = SUB_PAGE_CLS.replace('min-h-[100dvh] ', '')
-export function buildMySubFirstScreen(title: string, loaderHtml: string): string {
+export function buildMySubFirstScreen(title: string, loaderHtml: string, pathname = ''): string {
+  const tabs = titleTabsOf(pathname)
   // 📐 뿌리에서 `min-h-[100dvh]` 는 뺀다 — 그대로 두면 머리줄 칸이 한 화면을 차지해 로더가 화면 밖으로 밀린다(바탕색만 남긴다).
-  return `<div id="ur-first-screen"><div class="${MY_SUB_ROOT_CLS}">${subPageHeadHtml(title)}</div></div>${loaderHtml.replace('min-height:100dvh', 'min-height:34dvh')}`
+  return `<div id="ur-first-screen"><div class="${MY_SUB_ROOT_CLS}">${subPageHeadHtml(title, false, tabs ? titleTabsHtml(tabs, pathname.replace(/\/$/, ''), false) : undefined)}</div></div>${loaderHtml.replace('min-height:100dvh', 'min-height:34dvh')}`
 }

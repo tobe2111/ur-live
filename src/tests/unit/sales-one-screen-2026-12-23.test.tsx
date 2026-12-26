@@ -200,7 +200,7 @@ describe('⑤ 모든 매장', () => {
 
 describe('⑥ 한 벌', () => {
   it('마이와 대시보드 주소가 같은 부품을 쓰고 옛 화면은 없다', () => {
-    for (const f of ['src/pages/SellerAnalyticsPage.tsx', 'src/pages/user-profile/my-sales/MyAnalyticsSheet.tsx']) expect(readCode(f)).toContain('<SalesReport ')
+    for (const f of ['src/pages/SellerAnalyticsPage.tsx', 'src/pages/user-profile/seller-section/PayoutSheet.tsx']) expect(readCode(f)).toContain('<SalesReport ')
     for (const f of ['src/pages/SellerOperatingSummaryPage.tsx', 'src/pages/seller-analytics', 'src/components/charts/SellerAnalyticsChart.tsx']) expect(existsSync(f), f).toBe(false)
     expect(readCode('src/routes/seller.routes.tsx')).toContain('path="/seller/operating" element={<Navigate to="/seller/analytics" replace />}')
     expect(readCode('src/components/seller/seller-tab-groups.ts')).not.toContain('/seller/operating')

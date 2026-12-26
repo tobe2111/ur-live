@@ -5,7 +5,7 @@
  *   ① 범위 — 우리 에이전시 · 운영 중(active) · 이 직원에게 배정된 매장에서 **우리가 맡은 이용권 판매**만(2026-10-24 — 판매 기록에서 만든다).
  *      읽음은 사람마다(`agency_sales_seen`) — 매장 알림함은 건드리지 않는다.
  *   ② 콘솔에서 알림을 누르면 — 그 매장을 고르고, 이 직원의 좌석이 아니면 **그 클릭에서** 좌석을 받고, 화면을 시트로 연다
- *   ③ 링크 판정은 마이와 공용(`@/lib/notif-target`)
+ *   ③ 서버 배선
  *
  * 못 보는 것: 실제 에이전시 계정 라이브(E4).
  */
@@ -184,10 +184,7 @@ describe('② 콘솔에서 누르면', () => {
   })
 })
 
-describe('③ 공용 판정', () => {
-  it('마이가 공용 링크 판정을 쓴다', () => {
-    expect(stripComments(readFileSync('src/pages/user-profile/seller-section/StoreNotifications.tsx', 'utf-8'))).toContain("import { notifTarget } from '@/lib/notif-target'")
-  })
+describe('③ 배선', () => {
   it('서버 라우트가 콘솔 API 에 등록된다', () => {
     expect(stripComments(readFileSync('src/features/agency-console/api/agency-stores.routes.ts', 'utf-8'))).toContain('registerAgencyNotificationRoutes(agencyStoresRoutes)')
   })

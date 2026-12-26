@@ -35,8 +35,8 @@ export default [
   {
     name: '🧾 정산이 받은 돈 없이 빈 내역 제목을 세운다',
     file: SETTLE,
-    find: "{data.payouts.length > 0 && (<>",
-    replace: "{(<>",
+    find: "{data.payouts.length > 0 && (",
+    replace: "{true && (",
     test: TEST,
     why: '제목만 있고 줄이 없으면 돈이 사라진 것처럼 보인다.',
   },

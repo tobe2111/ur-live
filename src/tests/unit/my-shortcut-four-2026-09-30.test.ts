@@ -37,13 +37,14 @@ describe('🧹 마이 판매 바로가기 — 넷 + 전체 도구 (2026-09-30)',
   })
 
   it('🔢 오늘 숫자가 매출 분석의 입구다', () => {
-    const at = code.indexOf('오늘')
+    const at = code.indexOf('hint={<span className={awaiting')
     expect(at, '오늘 카드를 못 찾았다').toBeGreaterThan(0)
     const card = code.slice(at - 400, at + 1400)
     expect(card, '오늘 카드가 눌리지 않는다 — 매출 분석에 닿는 길이 하나 줄었다').toMatch(
       // 🧹 2026-10-01 철거: `openTool('analytics')`(손수 시트) → `openPage(…)`(대시보드 화면).
       //   불변식은 그대로다 — **오늘 숫자를 누르면 매출 분석이 열린다.**
-      /<button[\s\S]{0,400}openPage\('\/seller\/analytics'/,
+      // 🔁 2026-12-26 — '오늘 매출' 과 '정산' 이 한 줄(`매출과 정산`)이 됐다. 오늘 숫자가 그 줄의 값이다.
+      /오늘 [\s\S]{0,500}openPage\('\/seller\/analytics'/,
     )
   })
 
@@ -59,15 +60,8 @@ describe('🧹 마이 판매 바로가기 — 넷 + 전체 도구 (2026-09-30)',
      *   이 통과했다 — 핸들러의 인자를 보고 "적혀 있다" 고 판정한 것이다.
      * ⇒ `onClick` 줄을 **건너뛴 뒤**(닫는 `}` 다음)부터 본다. 화면에 적힌 것만 센다.
      */
-    const at = code.indexOf("openPage('/seller/analytics'")
-    expect(at, 'analytics 입구가 없다').toBeGreaterThan(0)
-    const afterHandler = code.indexOf('\n', at)
-    expect(afterHandler, 'onClick 줄이 안 끝난다 — 앵커가 낡았다').toBeGreaterThan(at)
-    const around = code.slice(afterHandler, afterHandler + 1400)
-    // 🔁 2026-10-25 재조준(대표 확정 안 G) — 오늘 숫자가 큰 카드 → 판의 머리 줄 **`오늘 매출`** 이 됐다.
-    //   그 줄의 이름이 곧 무엇이 열리는지다(매출). 불변식 그대로 — 핸들러 인자가 아니라 **화면 글자**를 센다.
-    expect(around, '누르면 무엇이 열리는지 **화면에** 적혀 있어야 한다(핸들러 인자는 화면이 아니다)')
-      .toMatch(/>오늘 매출<\/span>|매출 분석/)
+    // 🔁 2026-12-26 — 줄이 공용 `ListRow` 다. 화면 글자는 `label` 이므로 그것을 센다(핸들러 인자가 아니다).
+    expect(code, '누르면 무엇이 열리는지 **화면에** 적혀 있어야 한다').toMatch(/label="매출과 정산"[\s\S]{0,700}openPage\('\/seller\/analytics'/)
   })
 
   /**
@@ -89,7 +83,7 @@ describe('🧹 마이 판매 바로가기 — 넷 + 전체 도구 (2026-09-30)',
     expect(code, 'page 시트를 안 그린다').toContain("tool === 'page'")
   })
 
-  it('📏 판 안의 누를 수 있는 줄이 다섯을 넘지 않는다 (바로가기가 아홉이면 바로가기가 아니다)', () => {
+  it('📏 판 안의 누를 수 있는 줄이 셋을 넘지 않는다 (바로가기가 아홉이면 바로가기가 아니다)', () => {
     // 🎟️ 2026-10-10 재조준(안 3) → 🔁 2026-10-25 재조준(안 G): 판 안의 누르는 줄 = `오늘 매출` 1 + `판매 알림` 1 + `ToolRow` 3.
     //   사용처리·등록은 판 **밖 위** 두 칸이라 이 셈에서 빠진다(그 둘은 `my-scan-ticket-qr` 가 지킨다).
     //   ⇒ ToolRow 밖의 줄을 **고정값이 아니라 실제로 센다**(종전 주입이 잡은 교훈 그대로).
@@ -97,13 +91,11 @@ describe('🧹 마이 판매 바로가기 — 넷 + 전체 도구 (2026-09-30)',
     //   (판매 판의 바로가기가 아니다). 그 판이 조건부·별도 판인지는 `life-credits-my-2026-10-26` 이 지킨다.
     const mainPlate = code.replace(/\{store\?\.life_credits != null && \([\s\S]*?\n\s{6}\)\}/, '')
     expect(mainPlate.length, '생활 판을 떼어 내지 못했다').toBeLessThan(code.length)
-    // 🔁 2026-11-03 — 정산 줄 이름이 표현식(`label={agencyOn ? '매장 정산' : '정산'}`)이 됐다. 그 줄도 센다
-    //   (안 세면 줄이 하나 늘어도 4+1=5 로 통과했다 — 주입이 잡았다).
-    const rows = [...mainPlate.matchAll(/^\s*label=(?:"([^"]+)"|\{agencyOn \? '[^']+' : '([^']+)'\})$/gm)].map((m) => m[1] ?? m[2])
+    // 🔁 2026-12-26 대표 *"합칠 수 있는건 최대한 합쳐줘"* — 다섯이 셋이 됐고, 이제 셋이 상한이다. 판 안의 누르는 것은 전부 `ToolRow` 다.
+    const rows = [...mainPlate.matchAll(/^\s*label=(.+)$/gm)].map((m) => m[1])
     expect(rows.length, '도구 줄을 못 셌다 — 이 검사가 헛돌고 있다').toBeGreaterThan(0)
-    const extra = ['오늘 매출'].filter((t) => code.includes(`>${t}</span>`))
-    if (code.includes('<StoreNotifButton')) extra.push('판매 알림')
-    expect(extra.length, 'ToolRow 밖의 두 줄(오늘 매출·판매 알림)을 못 찾았다 — 이 검사가 헛돌고 있다').toBe(2)
-    expect(rows.length + extra.length, `판 안의 줄: ${[...extra, ...rows].join(' · ')}`).toBeLessThanOrEqual(5)
+    const plate = mainPlate.slice(mainPlate.indexOf('<div className={LIST_PLATE_CLS}>'))
+    expect(plate.slice(0, plate.indexOf('</div>')), '판 안에 손으로 만든 줄이 섰다 — 이 셈에서 빠진다').not.toMatch(/<button/)
+    expect(rows.length, `판 안의 줄: ${rows.join(' · ')}`).toBeLessThanOrEqual(3)
   })
 })

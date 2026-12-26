@@ -9,11 +9,12 @@ import { SUB_PAGE_HEAD, subPageTitleTransform } from '../../shared/sub-page-head
 const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
 const escAttr = (s: string) => esc(s).replace(/"/g, '&quot;')
 
-export function subPageHeadHtml(title: string, wide = false): string {
+/** @param big 큰 제목 자리에 대신 설 HTML(제목 탭) — 앱의 `SubPageHeader tabs`. */
+export function subPageHeadHtml(title: string, wide = false, big?: string): string {
   const t = subPageTitleTransform(0)
   return `<header class="${SUB_PAGE_HEAD.header} "><div class="${SUB_PAGE_HEAD.row} ${wide ? SUB_PAGE_HEAD.rowColsWide : SUB_PAGE_HEAD.rowCols} ${SUB_PAGE_HEAD.rowTail}">` +
     `<span class="${SUB_PAGE_HEAD.back}" aria-hidden="true"><span class="${SUB_PAGE_HEAD.backIcon} block"></span></span>` +
     `<h1 class="${SUB_PAGE_HEAD.h1} ${SUB_PAGE_HEAD.h1Hidden}">${esc(title)}</h1>` +
     `<div class="${SUB_PAGE_HEAD.right} ${wide ? SUB_PAGE_HEAD.rightWide : SUB_PAGE_HEAD.rightNarrow}"></div></div></header>` +
-    `<div aria-hidden="true" class="${SUB_PAGE_HEAD.titleWrap}"><p class="${SUB_PAGE_HEAD.title}" style="transform:${escAttr(t.transform)};opacity:${t.opacity}">${esc(title)}</p></div>`
+    (big ? `<div class="${SUB_PAGE_HEAD.titleWrap}">${big}</div>` : `<div aria-hidden="true" class="${SUB_PAGE_HEAD.titleWrap}"><p class="${SUB_PAGE_HEAD.title}" style="transform:${escAttr(t.transform)};opacity:${t.opacity}">${esc(title)}</p></div>`)
 }

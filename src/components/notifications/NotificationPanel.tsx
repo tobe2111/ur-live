@@ -26,7 +26,8 @@ import {
   useMarkNotificationRead,
   useMarkAllNotificationsRead,
 } from '@/hooks/queries/useNotifications'
-import { safeInternalPath } from '@/utils/safe-internal-path'
+import { openNotif } from '@/lib/open-notif'
+import { toast } from '@/hooks/useToast'
 import { parseUTCDate } from '@/utils/date'
 
 /**
@@ -116,7 +117,7 @@ export function NotificationPanelBody({ onClose }: { onClose: () => void }) {
           type="button"
           onClick={() => {
             if (!n.is_read) markRead.mutate(n.id)
-            if (n.link) navigate(safeInternalPath(n.link, '/'))
+            void openNotif(n, navigate).then((ok) => { if (!ok) toast.error('화면을 열지 못했어요. 잠시 뒤 다시 눌러 주세요') })
             onClose()
           }}
           className={`w-full flex items-start gap-3 px-4 py-3 text-left border-b border-rule hover:bg-gray-50 dark:hover:bg-white/[0.03] transition-colors ${n.is_read ? 'opacity-60' : ''}`}

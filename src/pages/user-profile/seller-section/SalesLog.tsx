@@ -26,7 +26,7 @@ export default function SalesLog() {
   })
   return (
     <div onClickCapture={() => setOpen(true)}>
-      <Fold title="판매와 사용" className="mt-5 border-y border-rule" testId="sales-log">
+      <Fold title="판매와 사용" testId="sales-log">
         {isError ? (
           <p className="py-3 text-[13px] text-gray-500 dark:text-gray-400">불러오지 못했어요. <button type="button" onClick={() => { void refetch() }} className="font-medium text-brand-text">다시 불러오기</button></p>
         ) : !data ? (

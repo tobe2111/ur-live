@@ -95,7 +95,7 @@ export default function CallBookingBlock({ code, className = '' }: { code?: stri
       </p>
 
       {plan.store_phone ? (
-        <a href={`tel:${plan.store_phone}`} className={`ur-btn ur-btn-lg w-full mt-3 ${plan.visit_date ? 'ur-btn-secondary' : 'ur-btn-primary'}`}>
+        <a href={`tel:${plan.store_phone}`} className={`ur-btn ur-btn-lg w-full mt-3 ${plan.visit_date ? 'ur-btn-secondary dark:bg-surface dark:text-white' : 'ur-btn-primary'}`}>
           <PhoneIcon className="w-[18px] h-[18px]" />
           {plan.visit_date
             ? t('wallet.callBooking.callAgain', { defaultValue: '매장에 전화하기' })

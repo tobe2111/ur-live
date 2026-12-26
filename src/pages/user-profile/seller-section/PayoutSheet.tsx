@@ -20,12 +20,14 @@
  */
 import { PAYOUT_STATUS_LABEL, payoutTone } from '@/shared/payout-status'
 import { useEffect, useState } from 'react'
-import { ChevronDown, Loader2 } from 'lucide-react'
+import { Loader2 } from 'lucide-react'
 import { formatNumber } from '@/utils/format'
 import { formatKSTDate } from '@/utils/date'
 import { currentSeatId } from '@/lib/seller-seat'
 import FullPage from './FullPage'
 import SalesLog from './SalesLog'
+import Fold from '@/pages/owner-kit/Fold'
+import SalesReport from '../my-sales/SalesReport'
 import { nextUnbatchedPayoutDateKst, nextWeeklySettlementDateKst, STORE_PAYOUT_WHEN } from '@/shared/store-payout-day'
 import { DEFAULT_PAYOUT_MIN_KRW, isLastThursdayOfMonth } from '@/shared/store-payout-min'
 import MoneyPath, { moneyReach } from './MoneyPath'
@@ -87,8 +89,8 @@ export function usePayout(sellerId: number | null) {
   return { data, hasBank, failed }
 }
 
-/** 정산 본문 — 다음에 들어올 돈 · 돈이 지나는 길 · 정산 내역. */
-export function PayoutBody({ data, hasBank, onFixBank }: { data: PayoutData; hasBank: boolean | null; /** 송금이 안 된 줄에서 계좌로 바로 간다 */ onFixBank?: () => void }) {
+/** 위 — 다음에 들어올 돈 · 돈이 지나는 길. */
+export function PayoutTop({ data, hasBank }: { data: PayoutData; hasBank: boolean | null }) {
   const payable = data?.payable ?? 0
   const held = Math.min(payable, Math.max(0, data?.held ?? 0))
   const nextRun = Math.max(0, payable - held)
@@ -107,7 +109,7 @@ export function PayoutBody({ data, hasBank, onFixBank }: { data: PayoutData; has
   const holdDays = data?.voucher_paid_days ?? data?.hold_days ?? 0
 
   return (
-    <div className="px-4 py-4">
+    <div>
       <p className="text-[13px] font-medium text-gray-500 dark:text-gray-400" data-testid="payout-next-date">{comingWhen}</p>
       <p className="mt-1 text-[28px] font-bold tabular-nums leading-none text-gray-900 dark:text-white">
         {formatNumber(comingShown)}
@@ -148,21 +150,18 @@ export function PayoutBody({ data, hasBank, onFixBank }: { data: PayoutData; has
         )}
       </dl>}
 
-      <details className="group mt-5 border-t border-rule pt-1">
-        <summary className="flex h-11 cursor-pointer list-none items-center justify-between text-[13px] font-medium text-gray-900 dark:text-white [&::-webkit-details-marker]:hidden">
-          입금 규칙
-          <ChevronDown className="h-4 w-4 text-gray-400 transition-transform group-open:rotate-180" aria-hidden="true" />
-        </summary>
-        {/* 📅 매주 목요일(2026-11-03 대표 확정) · 언제 들어오는지는 실제 규칙대로(2026-12-22) — 문구 SSOT `STORE_PAYOUT_WHEN`. */}
-        <p className="pb-2 text-[13px] leading-[1.6] text-gray-500 dark:text-gray-400">
-          {STORE_PAYOUT_WHEN}에 자동으로 보내요. 1만 원보다 적으면 다음 주로 넘기고, 그달 마지막 목요일에는 금액과 상관없이 보내요.
-        </p>
-      </details>
+    </div>
+  )
+}
 
-      {/* 받은 돈이 아직 없으면 제목도 세우지 않는다 — 언제 어떻게 들어오는지는 위의 길 그림이 말한다. 계좌가 없으면 아래 버튼이 말한다. */}
-      {data.payouts.length > 0 && (<>
-        <p className="mt-5 pt-4 border-t border-rule text-[13px] font-medium text-gray-900 dark:text-white">정산 내역</p>
-        <ul className="mt-2 divide-y divide-rule">
+/** 아래 — 가끔 보는 것(전부 접힘): 입금 내역 · 판매와 사용 · 입금 규칙. */
+export function PayoutMore({ data, onFixBank }: { data: PayoutData; /** 송금이 안 된 줄에서 계좌로 바로 간다 */ onFixBank?: () => void }) {
+  return (
+    <div className="divide-y divide-rule border-y border-rule">
+      {/* 받은 돈이 아직 없으면 제목도 세우지 않는다. 송금이 안 된 줄이 있으면 펼쳐 둔다 — 접혀 있으면 계좌를 고쳐야 하는 줄 모른다. */}
+      {data.payouts.length > 0 && (
+        <Fold title="입금 내역" hint={`${data.payouts.length}건`} defaultOpen={data.payouts.some((p) => p.status === 'failed')} testId="payout-history">
+        <ul className="divide-y divide-rule">
           {data.payouts.map((p) => (
             <li key={p.id} className="flex items-start justify-between gap-3 py-3">
               <div className="min-w-0">
@@ -181,25 +180,44 @@ export function PayoutBody({ data, hasBank, onFixBank }: { data: PayoutData; has
             </li>
           ))}
         </ul>
-      </>)}
-
+        </Fold>
+      )}
       <SalesLog />
+      <Fold title="입금 규칙" testId="payout-rules">
+        {/* 📅 매주 목요일(2026-11-03 대표 확정) · 언제 들어오는지는 실제 규칙대로(2026-12-22) — 문구 SSOT `STORE_PAYOUT_WHEN`. */}
+        <p className="text-[13px] leading-[1.6] text-gray-500 dark:text-gray-400">
+          {STORE_PAYOUT_WHEN}에 자동으로 보내요. 1만 원보다 적으면 다음 주로 넘기고, 그달 마지막 목요일에는 금액과 상관없이 보내요.
+        </p>
+      </Fold>
     </div>
   )
 }
 
-export default function PayoutSheet({ sellerId, onClose, onFixBank }: {
+/** 정산 한 벌 — 매출 없이 정산만 보는 화면(`/seller/settlements`)이 쓴다. */
+export function PayoutBody({ data, hasBank, onFixBank }: { data: PayoutData; hasBank: boolean | null; onFixBank?: () => void }) {
+  return <div className="px-4 py-4"><PayoutTop data={data} hasBank={hasBank} /><div className="mt-8"><PayoutMore data={data} onFixBank={onFixBank} /></div></div>
+}
+
+/**
+ * 💰 **매출과 정산** — 돈은 이 한 화면이다 (2026-12-26 대표 *"합칠 수 있는건 최대한 합쳐줘. 페이지랑 버튼 수가 많은게 중요한 건 절대 아니야"*).
+ *   위에서부터 곧 들어올 돈 → 얼마나 팔았나(`SalesReport`) → 가끔 보는 것(접힘). 종전엔 '오늘 매출' 과 '정산' 이 두 줄 · 두 화면이었다.
+ */
+export default function PayoutSheet({ sellerId, onClose, onFixBank, onNew, onStores, under }: {
   sellerId: number
   onClose: () => void
   /** 정산 계좌가 없을 때 — 그 자리에서 연다(돌아오면 이 시트로). */
   onFixBank?: () => void
+  onNew: () => void
+  onStores: () => void
+  under?: number
 }) {
   const { data, hasBank, failed } = usePayout(sellerId)
 
   return (
     <FullPage
-      title="정산"
+      title="매출과 정산"
       onClose={onClose}
+      under={under}
       footer={hasBank === false && onFixBank ? (
         <button
           type="button"
@@ -210,18 +228,20 @@ export default function PayoutSheet({ sellerId, onClose, onFixBank }: {
         </button>
       ) : undefined}
     >
-      {!data && !failed && (
+      {!data && !failed ? (
         <div className="flex items-center justify-center py-10">
           <Loader2 className="w-5 h-5 animate-spin text-gray-400" aria-hidden="true" />
         </div>
-      )}
-      {failed && (
-        <p className="px-4 py-8 text-center text-[13px] text-gray-500 dark:text-gray-400">
-          정산 정보를 불러오지 못했어요. 잠시 후 다시 열어 주세요.
-        </p>
-      )}
-
-      {data && <PayoutBody data={data} hasBank={hasBank} onFixBank={onFixBank} />}
+      ) : (<>
+        <div className="px-5 pt-5">
+          {data ? <PayoutTop data={data} hasBank={hasBank} />
+            : <p className="py-3 text-[13px] text-gray-500 dark:text-gray-400">정산 정보를 불러오지 못했어요. 잠시 후 다시 열어 주세요.</p>}
+        </div>
+        {/* 매출이 정산보다 먼저 서지 않게 — 늦게 온 정산이 읽던 줄을 밀어낸다. */}
+        <div className="mt-8" data-testid="my-analytics-sheet">
+          <SalesReport onNew={onNew} onStores={onStores} after={data ? <PayoutMore data={data} onFixBank={onFixBank} /> : undefined} />
+        </div>
+      </>)}
     </FullPage>
   )
 }

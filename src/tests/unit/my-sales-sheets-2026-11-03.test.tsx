@@ -25,7 +25,7 @@ const SELLER_ORDERS = readFileSync('src/pages/SellerOrdersPage.tsx', 'utf8')
 
 describe('① 세 주소 → 마이용 시트', () => {
   it('표에 있다', () => {
-    expect(SECTION).toContain("'/seller/group-buy': 'myVouchers', '/seller/orders': 'myOrders', '/seller/analytics': 'myAnalytics'")
+    expect(SECTION).toContain("'/seller/group-buy': 'myVouchers', '/seller/orders': 'myOrders', '/seller/analytics': 'payout'")
   })
   it('openPage 가 표를 먼저 본다', () => {
     expect(SECTION).toMatch(/async function openPage[\s\S]{0,200}const covered = COVERED_BY_SHEET\[path\.split\(\/\[\?#\]\/\)\[0\]\]\s*\n\s*if \(covered\) \{ setPageFrom\(from\); setTool\(covered\); return \}/)
@@ -77,7 +77,7 @@ vi.mock('@/lib/api', () => ({
 describe('④ 주문 시트', () => {
   it('날짜별 판 · 상태 배지 · 처리 대기엔 [주문 확인]', async () => {
     const { default: MyOrdersSheet } = await import('@/pages/user-profile/my-sales/MyOrdersSheet')
-    withQuery(<MyOrdersSheet onClose={() => {}} onVouchers={() => {}} />)
+    withQuery(<MyOrdersSheet onClose={() => {}} onVouchers={() => {}} sales={{ mine: 0, others: [], seen: () => {} }} />)
     // 처리 대기가 있으니 자동으로 그 탭이 열린다 — 할 일만 보인다
     expect(await screen.findByText('선물세트 ×2')).toBeTruthy()
     expect(screen.queryByText('등심돈까스')).toBeNull()

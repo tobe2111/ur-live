@@ -12,7 +12,8 @@
 import { describe, it, expect } from 'vitest'
 import { readFileSync } from 'node:fs'
 import { buildAuthedPassFirstScreen, authedFirstScreenGuardScript, guestFirstScreenGuardScript } from '@/worker/utils/guest-first-screen'
-import { AUTHED_PASS_CLS, AUTHED_PASS_TITLE } from '@/shared/guest-page'
+import { AUTHED_PASS_CLS } from '@/shared/guest-page'
+import { TITLE_TABS_CLS, WALLET_TABS } from '@/shared/title-tabs'
 import { firstScreenApplies, criticalSurfaceOf } from '@/worker/utils/css-first-boot'
 
 const LOADER = '<div style="min-height:100dvh">LOADER</div>'
@@ -28,7 +29,11 @@ describe('① 서버 HTML', () => {
     expect(root.getAttribute('class')).toBe(AUTHED_PASS_CLS.root); expect(AUTHED_PASS_CLS.root).not.toContain('min-h')
     expect(root.firstElementChild!.getAttribute('class')).toBe(AUTHED_PASS_CLS.titleRow)
     const h1 = root.querySelector('h1')!
-    expect(h1.getAttribute('class')).toBe(AUTHED_PASS_CLS.title); expect(h1.textContent).toBe(AUTHED_PASS_TITLE)
+    expect(h1.getAttribute('class')).toBe(TITLE_TABS_CLS.on); expect(h1.textContent).toBe('내 이용권')
+    expect(root.querySelector('a')!.getAttribute('href')).toBe('/my-stays')
+    // 🔁 2026-12-26 숙소 예약도 같은 줄 — 지금 화면 이름이 진하다
+    const s = document.createElement('div'); s.innerHTML = buildAuthedPassFirstScreen(LOADER, 'n1', '/my-stays')
+    expect(s.querySelector('h1')!.textContent).toBe('숙소 예약'); expect(s.querySelector('a')!.getAttribute('href')).toBe('/my-vouchers')
     expect(html).toContain('min-height:34dvh'); expect(html.indexOf('LOADER')).toBeGreaterThan(html.indexOf('</h1>'))
   })
 })
@@ -37,17 +42,18 @@ describe('② 화면의 글자열과 같다(잠금 파일은 손대지 않는다
   it('MyVouchersPage 제목 줄 · WalletPageWrapper 뿌리 · 번역 파일', () => {
     const page = read('src/pages/MyVouchersPage.tsx')
     expect(page).toContain(`<div className="${AUTHED_PASS_CLS.titleRow}">`)
-    expect(page).toContain(`<h1 className="${AUTHED_PASS_CLS.title}">{t('voucher.myVouchers')}</h1>`)
+    expect(page).toContain('<TitleTabs tabs={WALLET_TABS} current="/my-vouchers" />')
+    expect(read('src/pages/MyStaysPage.tsx')).toContain('<div className={AUTHED_PASS_CLS.titleRow}><TitleTabs tabs={WALLET_TABS} current="/my-stays" /></div>')
     expect(page).toContain("const theme = 'light' as const")
     expect(read('src/components/wallet/WalletAtoms.tsx')).toContain('<div className={`' + AUTHED_PASS_CLS.root + ' ${className}`}')
-    expect(JSON.parse(read('public/locales/ko/translation.json')).voucher.myVouchers).toBe(AUTHED_PASS_TITLE)
+    expect(JSON.parse(read('public/locales/ko/translation.json')).voucher.myVouchers).toBe(WALLET_TABS[0].label)
   })
 })
 
 describe('③ 세션 쿠키가 있을 때만 · 폰만', () => {
   it('워커 분기 — 게스트 분기 앞 · 게스트 분기는 그대로', () => {
     const w = read('src/worker/index.ts') // raw — worker/index.ts 엔 주석 제거기를 쓰지 않는다
-    expect(w).toContain("} else if (authed && guestTabOf(url.pathname) === 'pass' && shouldRenderMobileFirstScreen(c.req.header('user-agent'))) { const passFirst = buildAuthedPassFirstScreen(urdealLoaderHtml, nonce);")
+    expect(w).toContain("} else if (authed && walletTabOf(url.pathname) && shouldRenderMobileFirstScreen(c.req.header('user-agent'))) { const passFirst = buildAuthedPassFirstScreen(urdealLoaderHtml, nonce, walletTabOf(url.pathname)!.path);")
     expect(w).toContain("} else if (!authed && guestTabOf(url.pathname)) { const guestFirst = buildGuestFirstScreen(")
   })
   it('firstScreenApplies', () => {
@@ -56,7 +62,8 @@ describe('③ 세션 쿠키가 있을 때만 · 폰만', () => {
       expect(firstScreenApplies(p, PHONE, false)).toBe(true) // 게스트는 종전 그대로(게스트 탭 첫 화면)
     }
     expect(firstScreenApplies('/user/profile', PHONE, true)).toBe(false); expect(firstScreenApplies('/u/me', PHONE, true)).toBe(false)
-    expect(criticalSurfaceOf('/my-vouchers')).toBe('guest')
+    expect(criticalSurfaceOf('/my-vouchers')).toBe('guest'); expect(criticalSurfaceOf('/my-stays')).toBe('guest')
+    expect(firstScreenApplies('/my-stays', PHONE, true)).toBe(true); expect(firstScreenApplies('/my-stays', PHONE, false)).toBe(false)
   })
 })
 

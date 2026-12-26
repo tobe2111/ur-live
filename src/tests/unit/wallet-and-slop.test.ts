@@ -13,6 +13,7 @@
  * ⚠️ 이 파일이 **못 잡는 것**: 실제 렌더 결과 · CSS 로 크기를 다시 키우는 경우 ·
  *    이 세 파일 밖의 같은 결함.
  */
+import { TITLE_TABS_CLS } from '@/shared/title-tabs'
 import { describe, it, expect } from 'vitest'
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
@@ -75,7 +76,8 @@ describe('이용권 지갑', () => {
 
   it('제목 줄 — 2026-11-03 토스 참고로 다시 보인다(24·700), 머리 부품은 종전 규칙', () => {
     // 🔁 2026-11-03 시안 I1: 제목이 보이는 h1 이 됐다(지도 버튼이 그 줄 오른쪽).
-    expect(stripComments(page)).toMatch(/<h1 className="text-\[24px\] font-bold[^"]*">\{t\('voucher\.myVouchers'\)\}<\/h1>/)
+    expect(stripComments(page)).toContain('<TitleTabs tabs={WALLET_TABS} current="/my-vouchers" />') // 🔁 2026-12-26 제목이 숙소 예약과 오가는 탭
+    expect(TITLE_TABS_CLS.on).toMatch(/text-\[24px\] font-bold/)
     const header = R('pages/my-vouchers/WalletHeader.tsx')
     expect(header).toMatch(/hideTitle && <h1 className="sr-only">\{title\}<\/h1>/)
     // 보이는 제목은 hideTitle 이면 렌더되지 않는다(그냥 색만 바꾸는 식이면 위반).

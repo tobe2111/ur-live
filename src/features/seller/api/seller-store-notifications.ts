@@ -1,4 +1,6 @@
 /**
+ * 🧾 2026-12-26 — 마이는 이제 **아직 안 본 판매**만 묻는다(`?new_sales=1` → '주문' 줄). 다른 가게 소식은 알림함이 준다(`store-notice-inbox`).
+ *
  * 🔔 내 매장들의 판매 알림 — 마이·에이전시 콘솔이 읽는다 (2026-10-12, 셀러 대시보드 제거 4단계 선행)
  *   대표: *"셀러 대시보드를 없애는 것을 목표로 하고 마이에서 모두 다 할 수 있게"*
  *
@@ -44,12 +46,14 @@ export function registerStoreNotificationRoutes(app: Hono<{ Bindings: Env }>, re
       if (ids.length === 0) return c.json({ success: true, data: { items: [], unread: 0 } })
       const limit = Math.min(Math.max(1, intParam(c.req.query('limit'), 30)), 100)
       const marks = ids.map(() => '?').join(',')
+      // 🧾 2026-12-26 마이 '주문' 줄은 아직 안 본 판매만 묻는다 — 다른 소식은 알림함(`store-notice-inbox`)이 준다.
+      const only = c.req.query('new_sales') === '1' ? " AND type = 'voucher_sold' AND is_read = 0" : ''
       // recipient_id 는 TEXT 로 저장된다(createDashboardNotification 이 String(sellerId) 를 쓴다).
       const { results } = await c.env.DB.prepare(
         `SELECT id, recipient_id, type, title, message, link, is_read, created_at,
                 SUM(CASE WHEN is_read = 0 THEN 1 ELSE 0 END) OVER () AS _unread
            FROM dashboard_notifications
-          WHERE recipient_type = 'seller' AND recipient_id IN (${marks})${typeNotInSql(HIDDEN_FOR_SELLER)}
+          WHERE recipient_type = 'seller' AND recipient_id IN (${marks})${typeNotInSql(HIDDEN_FOR_SELLER)}${only}
           ORDER BY created_at DESC LIMIT ?`,
       ).bind(...ids.map(String), limit).all<{
         id: number; recipient_id: string; type: string; title: string; message: string | null
@@ -78,9 +82,14 @@ export function registerStoreNotificationRoutes(app: Hono<{ Bindings: Env }>, re
       if (!scope) return c.json({ success: false, error: '로그인이 필요합니다' }, 401)
       const ids = scopedStoreIds(scope)
       if (ids.length === 0) return c.json({ success: true, updated: 0 })
-      const body = await c.req.json<{ ids?: unknown; all?: unknown }>().catch(() => ({} as { ids?: unknown; all?: unknown }))
+      const body = await c.req.json<{ ids?: unknown; all?: unknown; sales_of?: unknown }>().catch(() => ({} as { ids?: unknown; all?: unknown; sales_of?: unknown }))
       const marks = ids.map(() => '?').join(',')
       const scopeSql = `recipient_type = 'seller' AND recipient_id IN (${marks}) AND is_read = 0`
+      // 🧾 그 매장의 주문을 열었다 — 그 매장의 판매만 본 것이 된다(다른 소식은 알림함에 남는다).
+      if (body.sales_of != null) {
+        const r = await c.env.DB.prepare(`UPDATE dashboard_notifications SET is_read = 1 WHERE ${scopeSql} AND type = 'voucher_sold' AND recipient_id = ?`).bind(...ids.map(String), String(Number(body.sales_of))).run()
+        return c.json({ success: true, updated: r.meta?.changes ?? 0 })
+      }
       if (body.all === true) {
         const r = await c.env.DB.prepare(`UPDATE dashboard_notifications SET is_read = 1 WHERE ${scopeSql}`).bind(...ids.map(String)).run()
         return c.json({ success: true, updated: r.meta?.changes ?? 0 })

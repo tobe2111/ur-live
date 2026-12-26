@@ -156,16 +156,18 @@ describe('PC 1안 — 오늘이 머리', () => {
    *   판의 머리는 `오늘 매출` 줄이다. 지키려던 것은 그대로다: *하루에 가장 많이 누르는 사용처리가 먼저 보이고,
    *   오늘 숫자는 판의 머리에 있다.*
    */
-  it('🔵 사용처리가 먼저(판 밖 위), 오늘 매출이 판의 머리다', () => {
+  it('🔵 사용처리가 먼저(판 밖 위), 오늘 숫자는 판 안에 있다', () => {
     const iScan = SELLER.indexOf("enterSeat('/store/scan')")
     const iPlate = SELLER.indexOf('<div className={LIST_PLATE_CLS}>')
-    const iToday = SELLER.indexOf('오늘 매출</span>')
+    const iToday = SELLER.indexOf('label="매출과 정산"')
     expect(iPlate, '판을 못 찾았다 — 이 검사가 헛돌고 있다').toBeGreaterThan(-1)
     expect(iScan, '사용처리 칸을 못 찾았다').toBeGreaterThan(-1)
     expect(iScan, '사용처리가 판 뒤로 밀렸다').toBeLessThan(iPlate)
-    expect(iToday, '오늘 매출이 판의 머리가 아니다').toBeGreaterThan(iPlate)
-    const firstRowEnd = SELLER.indexOf('</button>', iPlate)
-    expect(iToday, '오늘 매출 앞에 다른 줄이 끼었다').toBeLessThan(firstRowEnd)
+    // 🔁 2026-12-26 — 판이 세 줄이 됐다. 하루에 가장 많이 보는 주문이 첫 줄, 오늘 숫자가 든 '매출과 정산' 이 그 다음이다.
+    const iOrders = SELLER.indexOf('label="주문"')
+    expect(iOrders, '주문 줄이 판 안에 없다').toBeGreaterThan(iPlate)
+    expect(iToday, '오늘 숫자 줄이 주문 다음이 아니다').toBeGreaterThan(iOrders)
+    expect(SELLER.slice(iOrders + 10, iToday), '둘 사이에 다른 줄이 끼었다').not.toMatch(/label="/)
   })
 
   // 🔁 2026-12-23 재조준 — PC 는 숫자 한 줄이 여전히 맨 위(머리 띠)다. 폰은 '마이 딜' 목록 맨 앞 줄로 옮겼다(산 것을 한 구역에).

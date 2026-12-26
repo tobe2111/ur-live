@@ -66,7 +66,8 @@ describe('마이 목록 문법 — 판매와 손님이 같은 부품을 쓴다',
     expect(SHOP).not.toContain('<GroupLabel>')
     // 열 줄이 한 배열이다 — 데이터에서 센다(손으로 적으면 낡는다).
     const rows = [...SHOP.matchAll(/path: '([^']+)'/g)].map(m => m[1])
-    expect(rows.length, '손님 줄을 못 셌다 — 이 검사가 헛돌고 있다').toBeGreaterThanOrEqual(8)
+    // 🔁 2026-12-26 숙소·단골이 형제 줄로 합쳐져 열 → 여덟.
+    expect(rows.length, '손님 줄을 못 셌다 — 이 검사가 헛돌고 있다').toBeGreaterThanOrEqual(7)
     expect(new Set(rows).size, `같은 목적지가 두 번: ${rows.join(', ')}`).toBe(rows.length)
   })
 

@@ -40,6 +40,8 @@ export function useMyCounts(): MyCounts {
     //      같은 함수를 쓰고 있어야 다시 갈리지 않는다(2026-05-27 사고의 한 칸 아래 처방).
     voucher: vouchers ? vouchers.filter(v => isStoreVoucher(v) && isUsableWalletItem(v)).length : null,
     voucherSoon: soon.length ? Math.min(...soon) : null,
+    // 🎟️ 교환권 줄을 세울지 — 다 쓴 것·발송 실패도 센다(기록을 보러 갈 길이 사라지지 않게).
+    gifticonAny: (vouchers ?? []).some(isGifticonVoucher),
     gifticon: vouchers ? vouchers.filter(v => isGifticonVoucher(v) && isUsableWalletItem(v)).length : null,
   }
 }

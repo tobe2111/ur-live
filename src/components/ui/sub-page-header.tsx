@@ -16,8 +16,10 @@ import { SUB_PAGE_CLS, SUB_PAGE_HEADER_CLS, SUB_PAGE_HEAD, subPageTitleTransform
 /** 하위 화면 바탕 — 머리줄과 같은 톤이어야 머리줄이 떠 보이지 않는다. (값은 shared/sub-page-head.ts) */
 export { SUB_PAGE_CLS, SUB_PAGE_HEADER_CLS }
 
-export default function SubPageHeader({ title, onBack, right, backLabel = '뒤로', wideSides = false, fallback = '/user/profile' }: {
+export default function SubPageHeader({ title, onBack, right, backLabel = '뒤로', wideSides = false, fallback = '/user/profile', tabs }: {
   title: ReactNode
+  /** 🧭 큰 제목 자리에 설 형제 화면 탭(`TitleTabs heading={false}`) — 2026-12-26. 올리면 머리줄엔 `title` 이 남는다. */
+  tabs?: ReactNode
   /** 오른쪽에 글자 버튼('모두 읽음' 등)을 둘 때 — 양쪽 칸을 같이 넓혀 제목이 정중앙에 남는다. */
   wideSides?: boolean
   /** 기본은 브라우저 뒤로. 진입 기록이 없을 수 있는 화면은 목적지를 직접 준다. */
@@ -56,12 +58,12 @@ export default function SubPageHeader({ title, onBack, right, backLabel = '뒤�
         <div className={`${SUB_PAGE_HEAD.right} ${wideSides ? SUB_PAGE_HEAD.rightWide : SUB_PAGE_HEAD.rightNarrow}`}>{right}</div>
       </div>
     </header>
-    <div aria-hidden="true" className={SUB_PAGE_HEAD.titleWrap}>
+    {tabs ? <div className={SUB_PAGE_HEAD.titleWrap}>{tabs}</div> : <div aria-hidden="true" className={SUB_PAGE_HEAD.titleWrap}>
       <p
         className={SUB_PAGE_HEAD.title}
         style={subPageTitleTransform(k)}
       >{title}</p>
-    </div>
+    </div>}
     </>
   )
 }

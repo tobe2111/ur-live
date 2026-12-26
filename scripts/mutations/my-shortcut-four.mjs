@@ -12,11 +12,11 @@ const SECTION = 'src/pages/user-profile/SellerSection.tsx'
 
 export default [
   {
-    name: '🧹 바로가기가 다시 자란다 (다섯째 줄)',
+    name: '🧹 바로가기가 다시 자란다 (넷째 줄)',
     file: SECTION,
     find: `        <ToolRow
           icon={<WonCoinIcon className="w-[18px] h-[18px]" aria-hidden="true" />}
-          label={agencyOn ? '매장 정산' : '정산'}`,
+          label="매출과 정산"`,
     replace: `        <ToolRow
           icon={<WonCoinIcon className="w-[18px] h-[18px]" aria-hidden="true" />}
           label="가게"
@@ -26,7 +26,7 @@ export default [
         />
         <ToolRow
           icon={<WonCoinIcon className="w-[18px] h-[18px]" aria-hidden="true" />}
-          label={agencyOn ? '매장 정산' : '정산'}`,
+          label="매출과 정산"`,
     test: TEST,
     why:
       '한 줄이 늘어도 화면은 안 깨진다 — 그래서 아홉까지 자랐다. 48px 씩 조용히 먹다가 ' +
@@ -36,7 +36,7 @@ export default [
     name: '🧹 오늘 숫자가 매출 분석으로 안 간다 (닿는 길이 하나 줄어든다)',
     file: SECTION,
     // 🔁 2026-10-01 철거 재조준: 손수 시트 → 대시보드 화면(`openPage`). 불변식 동일.
-    find: "          onClick={() => openPage('/seller/analytics', '매출')}",
+    find: "          onClick={() => openPage('/seller/analytics', '매출과 정산')}",
     replace: "          onClick={() => {}}",
     test: TEST,
     why: '바로가기에서 뺀 대신 오늘 숫자를 입구로 삼았다 — 그 배선이 끊기면 매출 분석은 전체 도구에만 남는다.',
@@ -44,8 +44,8 @@ export default [
   {
     name: '🧹 클릭면이 말을 안 한다 (표시 없는 누름)',
     file: SECTION,
-    find: "<span className={ROW_LABEL_CLS}>오늘 매출</span>",
-    replace: "<span className={ROW_LABEL_CLS}></span>",
+    find: 'label="매출과 정산"',
+    replace: 'label=""',
     test: TEST,
     why:
       '2026-07-02 상세의 "ChevronRight 로 클릭 유도하면서 onClick 없던 dead 어포던스" 의 **정반대**. ' +
@@ -66,10 +66,9 @@ export default [
   {
     name: '🧹 줄 세기가 헛돈다 (label 형태가 바뀌어 0개)',
     file: TEST,
-    // 🔁 2026-11-03 재조준 — 줄 세는 정규식이 표현식 라벨도 센다(정산 → '매장 정산'). 불변식 그대로.
-    find: "    const rows = [...mainPlate.matchAll(/^\\s*label=(?:\"([^\"]+)\"|\\{agencyOn \\? '[^']+' : '([^']+)'\\})$/gm)].map((m) => m[1] ?? m[2])",
+    find: "    const rows = [...mainPlate.matchAll(/^\\s*label=(.+)$/gm)].map((m) => m[1])",
     replace: "    const rows: string[] = []",
     test: TEST,
-    why: '이 레포가 반복해 당한 헛도는 가드 — 0개를 세고도 "다섯 이하" 라 통과한다. 하한이 그것을 잡는다.',
+    why: '이 레포가 반복해 당한 헛도는 가드 — 0개를 세고도 "셋 이하" 라 통과한다. 하한이 그것을 잡는다.',
   },
 ]

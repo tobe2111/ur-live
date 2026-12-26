@@ -24,7 +24,7 @@ describe('같은 숫자를 두 번 말하지 않는다', () => {
     expect(readCode('src/components/mypage/OrdersTab.tsx')).toMatch(/if \(orders\.length === 0 && statusValue === 'all'\) return <EmptyState/)
   })
   it('정산은 받은 돈이 있을 때만 내역 제목을 세운다', () => {
-    expect(readCode(P + 'user-profile/seller-section/PayoutSheet.tsx')).toMatch(/data\.payouts\.length > 0 && \(<>/)
+    expect(readCode(P + 'user-profile/seller-section/PayoutSheet.tsx')).toMatch(/data\.payouts\.length > 0 && \(\s*<Fold title="입금 내역"/)
   })
 })
 

@@ -36,7 +36,7 @@ describe('① 숫자 올라가기는 숫자 한 칸만 다시 그린다', () => 
   it('useCountUp 은 TodayRevenueCount 안에서만 불린다', () => {
     expect(code, '본체에서 부르면 0.8초 동안 매 프레임 판매 구역 전체가 다시 그려진다').not.toMatch(/useCountUp\(/)
     expect(leaf).toMatch(/function TodayRevenueCount\([^)]*\)\s*\{\s*const shown = useCountUp\(/)
-    expect(code).toContain('<TodayRevenueCount value={store?.today_revenue}')
+    expect(code).toContain('<TodayRevenueCount value={store.today_revenue}')
   })
 })
 

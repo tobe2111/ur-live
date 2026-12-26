@@ -6,10 +6,10 @@ const TEST = 'src/tests/unit/my-three-fixes-2026-10-20.test.tsx'
 
 export default [
   {
-    name: '🧹 판매 알림이 다시 종 아이콘이 된다 (한 화면에 종 둘)',
-    file: 'src/pages/user-profile/seller-section/StoreNotifications.tsx',
-    find: '          <span className={ROW_LABEL_CLS}>판매 알림</span>\n',
-    replace: '          <span aria-hidden="true">🔔</span>\n',
+    name: '🧹 내 가게 판에 종 아이콘이 다시 선다 (한 화면에 종 둘)',
+    file: 'src/pages/user-profile/SellerSection.tsx',
+    find: '<OrdersIcon className="w-[18px] h-[18px]" aria-hidden="true" /></span>}',
+    replace: '<BellIcon className="w-[18px] h-[18px]" aria-hidden="true" /></span>}',
     test: TEST,
     why: '맨 위 종(내 알림)과 이 종(가게 알림)이 구분되지 않는다.',
   },
