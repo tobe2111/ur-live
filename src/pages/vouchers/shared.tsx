@@ -15,7 +15,7 @@ import { cfImage, cfSrcSet, cfImageOnError } from '@/utils/cf-image'
 import { formatNumber } from '@/utils/format'
 import { extractDominantColor, reportDominantColor } from '@/utils/dominant-color'
 import { priceDisplay } from '@/shared/price-display'
-import { VOUCHER_TILE_CLASS, VOUCHER_TILE_IMG_W, VOUCHER_TILE_SIZES, voucherSoldLabel } from '@/shared/voucher-tile'
+import { VOUCHER_TILE_CLASS, VOUCHER_TILE_IMG_W, VOUCHER_TILE_SIZES, VOUCHER_PAUSED_LABEL, voucherSoldLabel } from '@/shared/voucher-tile'
 
 export interface VoucherProduct {
   id: number
@@ -31,6 +31,8 @@ export interface VoucherProduct {
   avg_rating?: number
   review_count?: number
   dominant_color?: string | null
+  /** 🔋 지금 못 산다(KT 충전 부족). */
+  kt_paused?: boolean
 }
 
 // 🛡️ 2026-06-01 (loading): 피드 카드 React.memo — 부모(스크롤 reveal/잔액 등) 재렌더 시 전체 카드
@@ -61,7 +63,7 @@ export const VoucherCard = memo(function VoucherCard({ p, aboveFold }: { p: Vouc
     >
       {/* 🎨 이미지 영역 — 상세와 동톤(은은한 그라데이션). dominant_color 있으면 로딩 플레이스홀더로(잠금). */}
       <div
-        className="relative aspect-square w-full overflow-hidden bg-gradient-to-b from-[#F7F8FA] to-[#EFF1F4] dark:from-[#15171C] dark:to-[#0F1115]"
+        className={`relative aspect-square w-full overflow-hidden bg-gradient-to-b from-[#F7F8FA] to-[#EFF1F4] dark:from-[#15171C] dark:to-[#0F1115]${p.kt_paused ? ` ${VOUCHER_TILE_CLASS.thumbPaused}` : ''}`}
         style={cardColor ? { backgroundColor: cardColor } : undefined}
       >
         {p.image_url && !imgError ? (
@@ -113,7 +115,7 @@ export const VoucherCard = memo(function VoucherCard({ p, aboveFold }: { p: Vouc
             <span className="text-[12px] ml-1 leading-none line-through text-gray-300 dark:text-gray-600">{formatNumber(p.original_price!)}딜</span>
           )}
         </div>
-        {soldCount > 0 && (
+        {p.kt_paused ? <p className={VOUCHER_TILE_CLASS.paused}>{VOUCHER_PAUSED_LABEL}</p> : soldCount > 0 && (
           <p className="mt-1 text-[12px] text-gray-400 dark:text-gray-500">구매 {soldLabel}</p>
         )}
       </div>
@@ -225,7 +227,7 @@ export const VoucherTile = memo(function VoucherTile({ p, aboveFold, onBrand }: 
       onFocus={() => prefetchProduct(p.id)}
       className={T.root}
     >
-      <div className={T.thumb} style={cardColor ? { backgroundColor: cardColor } : undefined}>
+      <div className={p.kt_paused ? `${T.thumb} ${T.thumbPaused}` : T.thumb} style={cardColor ? { backgroundColor: cardColor } : undefined}>
         {p.image_url && !imgError ? (
           <img
             src={cfImage(p.image_url, { width: VOUCHER_TILE_IMG_W, format: 'auto' }) || p.image_url}
@@ -272,7 +274,8 @@ export const VoucherTile = memo(function VoucherTile({ p, aboveFold, onBrand }: 
         <span className={T.price}>{formatNumber(p.price)}</span>
         <span className={T.unit}>딜</span>
       </div>
-      {soldCount > 0 && <p className={T.meta}>구매 {voucherSoldLabel(soldCount)}</p>}
+      {p.kt_paused ? <p className={T.paused}>{VOUCHER_PAUSED_LABEL}</p>
+        : soldCount > 0 && <p className={T.meta}>구매 {voucherSoldLabel(soldCount)}</p>}
     </div>
   )
 })

@@ -40,7 +40,7 @@ import { VOUCHERS_TOP_ROW, VOUCHERS_TOP_GUEST_TEXT } from '../../shared/vouchers
 import { VOUCHERS_PC_FS, VOUCHERS_PC_COPY, VOUCHERS_PC_IMG_W, VOUCHERS_PC_IMG_SIZES, VOUCHERS_PC_CARDS, VOUCHERS_PC_ABOVE_FOLD } from '../../shared/vouchers-pc-first-screen'
 import { PC_HOME_FS } from '../../shared/pc-home-first-screen'
 import {
-  VOUCHER_TILE_CLASS, VOUCHER_CAT_TAB, VOUCHER_TILE_ABOVE_FOLD, VOUCHER_TILE_IMG_W, VOUCHER_TILE_SIZES, voucherSoldLabel,
+  VOUCHER_TILE_CLASS, VOUCHER_PAUSED_LABEL, VOUCHER_CAT_TAB, VOUCHER_TILE_ABOVE_FOLD, VOUCHER_TILE_IMG_W, VOUCHER_TILE_SIZES, voucherSoldLabel,
 } from '../../shared/voucher-tile'
 
 /** 서버가 그리는 타일 수 — 폰 한 화면(844px)에 보이는 두 줄(3 × 2). 나머지는 마운트 뒤 React 가 그린다. */
@@ -86,6 +86,8 @@ interface VoucherSeedRow {
   discount_rate?: number | string | null
   sold_count?: number | string | null
   dominant_color?: string | null
+  /** 🔋 지금 못 산다(KT 충전 부족). */
+  kt_paused?: boolean
 }
 
 function escAttr(s: string): string {
@@ -126,7 +128,7 @@ function tileHtml(p: VoucherSeedRow, idx: number): string {
 
   return (
     `<div class="${T.root}">` +
-    `<div class="${T.thumb}"${color ? ` style="background-color:${color}"` : ''}>${img}</div>` +
+    `<div class="${T.thumb}${p.kt_paused ? ` ${T.thumbPaused}` : ''}"${color ? ` style="background-color:${color}"` : ''}>${img}</div>` +
     (brand ? `<span class="${T.brand}"><span class="${T.brandName}">${escText(brand)}</span><span aria-hidden="true" class="${T.chev}">›</span></span>` : '') +
     `<p class="${T.title}">${escText(name)}</p>` +
     `<div class="${T.priceRow}">` +
@@ -134,7 +136,7 @@ function tileHtml(p: VoucherSeedRow, idx: number): string {
     `<span class="${T.price}">${formatNumber(price)}</span>` +
     `<span class="${T.unit}">딜</span>` +
     `</div>` +
-    (sold > 0 ? `<p class="${T.meta}">구매 ${voucherSoldLabel(sold)}</p>` : '') +
+    (p.kt_paused ? `<p class="${T.paused}">${VOUCHER_PAUSED_LABEL}</p>` : sold > 0 ? `<p class="${T.meta}">구매 ${voucherSoldLabel(sold)}</p>` : '') +
     `</div>`
   )
 }
@@ -222,7 +224,7 @@ function pcCardHtml(p: VoucherSeedRow, idx: number): string {
     : ''
   return (
     `<div class="${K.card}">` +
-    `<div class="${K.cardImgBox}"${color ? ` style="background-color:${color}"` : ''}>${img}</div>` +
+    `<div class="${K.cardImgBox}${p.kt_paused ? ` ${VOUCHER_TILE_CLASS.thumbPaused}` : ''}"${color ? ` style="background-color:${color}"` : ''}>${img}</div>` +
     `<div class="${K.cardBody}">` +
     (brand ? `<p class="${K.cardBrand}">${escText(brand)}</p>` : '') +
     `<p class="${K.cardName}">${escText(name)}</p>` +
@@ -231,7 +233,7 @@ function pcCardHtml(p: VoucherSeedRow, idx: number): string {
     `<span class="${K.cardPrice}">${formatNumber(price)}</span><span class="${K.cardUnit}">딜</span>` +
     (pd.showOriginal && orig > 0 ? `<span class="${K.cardStrike}">${formatNumber(orig)}딜</span>` : '') +
     '</div>' +
-    (sold > 0 ? `<p class="${K.cardSold}">구매 ${voucherSoldLabel(sold)}</p>` : '') +
+    (p.kt_paused ? `<p class="${VOUCHER_TILE_CLASS.paused}">${VOUCHER_PAUSED_LABEL}</p>` : sold > 0 ? `<p class="${K.cardSold}">구매 ${voucherSoldLabel(sold)}</p>` : '') +
     '</div></div>'
   )
 }

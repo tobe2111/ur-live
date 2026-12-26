@@ -94,6 +94,13 @@ export async function runOpsDailyDigest(env: Env): Promise<void> {
       lines.push(...bankMissingDigestLines(await loadBankMissingStores(DB)))
     } catch { /* 다이제스트 본문을 막지 않는다 */ }
 
+    // 🔋 2026-12-26 KT 충전이 비어 교환권을 하나도 못 파는 상태(12-23 부터 20원이었는데 이 메일은 'cron 실패 N건' 이라고만 했다).
+    try {
+      const { ktStoppedLine } = await import('../../features/group-buy/api/kt-balance-gate')
+      const line = await ktStoppedLine(DB)
+      if (line) lines.push(line)
+    } catch { /* 다이제스트 본문을 막지 않는다 */ }
+
     const title = `📰 일일 다이제스트 ${y.kstDate} (KST)`
     const body = lines.join('\n')
 

@@ -505,8 +505,8 @@ export default function VoucherDetailPage() {
       >
         <div className="ur-content-narrow lg:max-w-[1000px] px-5 pt-3">
           <PayFailNotice {...payFailed} className="mb-3" />
-          {/* 🎨 보유 딜 + 교환 후 잔액 (로그인 시) */}
-          {loggedIn && (
+          {/* 🎨 보유 딜 + 교환 후 잔액 (로그인 시). 🔋 멈춘 상품이면 잔액도 수량도 할 일이 아니라 '일시 품절' 만 남긴다. */}
+          {loggedIn && !paused && (
             <div className="flex items-center justify-between bg-[#F6F7F9] dark:bg-[#1D1F29] rounded-xl px-4 py-2 mb-3">
               <span className="text-[12px] text-gray-500 dark:text-gray-400">보유 <b className="font-medium text-gray-700 dark:text-gray-200">{balancePending ? '…' : `${formatNumber(balance)}딜`}</b></span>
               <div className="flex items-baseline gap-2">
@@ -527,12 +527,14 @@ export default function VoucherDetailPage() {
             {/* 👆 2026-08-01 (모바일 390px 실측): ± 버튼의 실제 탭 영역이 **16×30 / 13×30** 이었다.
                 글자만 있고 크기가 없어서 손가락으로 누르기 어려웠다(WCAG 2.5.8 은 24×24 최소).
                 컨테이너 높이 54px·테두리·간격은 그대로 두고 **버튼 자체에 44×44 탭 영역**만 준다. */}
+            {!paused && (
             <div className="flex items-center border border-[#E6E9ED] dark:border-[#2C2F35] rounded-xl px-1 h-14 shrink-0">
               {/* 🎯 2026-07-01: 1인당 한도(max_per_person) cap — 미설정 시 10(서버 공통 상한과 별개 UX 가드). */}
               <button onClick={() => setQuantity(q => Math.max(1, q - 1))} disabled={quantity <= 1} aria-label="수량 감소" className="flex h-11 w-11 items-center justify-center text-[20px] font-semibold text-gray-900 dark:text-white disabled:text-gray-300 dark:disabled:text-gray-600">−</button>
               <span className="min-w-[20px] text-center text-[16px] font-semibold text-gray-900 dark:text-white">{quantity}</span>
               <button onClick={() => { const cap = product?.qty_cap && product.qty_cap > 0 ? product.qty_cap : (product?.max_per_person && product.max_per_person > 0 ? product.max_per_person : DEFAULT_QTY_CAP); setQuantity(q => Math.min(cap, q + 1)) }} disabled={quantity >= (product?.qty_cap && product.qty_cap > 0 ? product.qty_cap : (product?.max_per_person && product.max_per_person > 0 ? product.max_per_person : DEFAULT_QTY_CAP))} aria-label="수량 증가" className="flex h-11 w-11 items-center justify-center text-[20px] font-semibold text-gray-900 dark:text-white disabled:text-gray-300 dark:disabled:text-gray-600">+</button>
             </div>
+            )}
             {canPayByCard ? (
               <p className="text-[20px] font-bold tabular-nums tracking-[-0.02em] text-gray-900 dark:text-white" aria-live="polite">
                 <span className="mr-2 text-[13px] font-normal text-gray-500 dark:text-gray-400">합계</span>{formatNumber(total)}원

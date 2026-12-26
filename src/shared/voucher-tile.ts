@@ -26,6 +26,9 @@ export const VOUCHER_TILE_CLASS = {
   price: 'text-[15px] font-bold text-gray-900 dark:text-white tracking-tight',
   unit: 'text-[13px] text-gray-900 dark:text-white',
   meta: 'mt-1 text-[12px] text-gray-400 dark:text-gray-500',
+  /** 🔋 지금 못 사는 교환권(KT 충전 부족) — 사진 칸을 흐리게 하고 구매수 자리에 말한다. */
+  thumbPaused: 'opacity-40',
+  paused: 'mt-1 text-[12px] text-gray-500 dark:text-gray-400',
 } as const
 
 /**
@@ -40,6 +43,9 @@ export const VOUCHER_CAT_TAB = {
   on: 'font-bold text-gray-900 dark:text-white shadow-[inset_0_-2px_0_currentColor]',
   off: 'text-gray-500 dark:text-gray-400',
 } as const
+
+/** 상세의 버튼과 같은 말. */
+export const VOUCHER_PAUSED_LABEL = '일시 품절'
 
 /** 첫 화면에서 eager 로 받는 타일 수 — 폰 한 화면에 보이는 두 줄(3 × 2). */
 export const VOUCHER_TILE_ABOVE_FOLD = 6
