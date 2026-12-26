@@ -23,6 +23,8 @@
 export const COMPANY = {
   brand: '유어딜',
   legalName: '유어팀',
+  /** 운영사 홈페이지 — 맨 아래 상호를 누르면 열린다(2026-12-27 대표 "링크 걸어줘"). */
+  homepageUrl: 'https://ur-team.com/',
   ceo: '정지원',
   bizRegNo: '479-09-02930',
   /** 공정위 사업자정보 확인 링크에 쓰는 숫자만 */

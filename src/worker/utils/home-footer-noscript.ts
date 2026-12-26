@@ -78,6 +78,9 @@ export function homeFooterGroups(): FooterGroup[] {
   ]
 }
 
+/** 법적 고지 첫 줄의 상호가 여는 운영사 홈페이지 — 화면과 같은 링크. */
+export const HOME_FOOTER_COMPANY = { href: 'https://ur-team.com/', label: '유어팀' } as const
+
 /** `SiteFooter` 하단 법적 고지 — 화면 문장 그대로. */
 export const HOME_FOOTER_LEGAL = [
   '상호명: 유어팀 · 대표자: 정지원 · 사업자등록번호: 479-09-02930 · 통신판매업신고: 2025-부산금정-0540',
@@ -95,7 +98,8 @@ export function homeFooterNoscript(): string {
   const groups = homeFooterGroups()
     .map(g => `<nav aria-label="${esc(g.title)}"><h3>${esc(g.title)}</h3><ul>${g.links.map(l => `<li>${a(l)}</li>`).join('')}</ul></nav>`)
     .join('')
-  const legal = HOME_FOOTER_LEGAL.map(t => `<p>${esc(t)}</p>`).join('')
+  const legal = HOME_FOOTER_LEGAL
+    .map(t => `<p>${esc(t).replace(`상호명: ${HOME_FOOTER_COMPANY.label}`, `상호명: ${a(HOME_FOOTER_COMPANY)}`)}</p>`).join('')
   return `<noscript><footer><p><strong>${esc(HOME_FOOTER_BRAND)}</strong> ${esc(HOME_FOOTER_TAGLINE_LINES.join(' '))}</p>`
     + `<p>${a(HOME_FOOTER_PARTNERSHIP)}</p>${groups}${legal}</footer></noscript>`
 }

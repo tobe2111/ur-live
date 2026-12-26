@@ -52,6 +52,16 @@ describe('🏢 홈 맨 아래 회사 정보', () => {
     }
   })
 
+  it('🔗 상호는 운영사 홈페이지를 연다 — 폰 홈·PC 푸터 둘 다, 검색 로봇이 따라가는 일반 링크 (2026-12-27)', () => {
+    expect(COMPANY.homepageUrl).toBe('https://ur-team.com/')
+    const phone = R('src/components/main/CompanyInfoFooter.tsx')
+    expect(phone).toMatch(/<a href=\{COMPANY\.homepageUrl\}[^>]*>\{COMPANY\.legalName\}<\/a>/)
+    expect(COMPANY_INFO_LINES).toContain(`상호: ${COMPANY.legalName}`) // 이 줄이 바뀌면 링크가 조용히 사라진다
+    const pc = R('src/components/main/SiteFooter.tsx')
+    expect(pc).toContain(`상호명: <a href="${COMPANY.homepageUrl}"`)
+    for (const s of [phone, pc]) expect(s).not.toMatch(/nofollow/)
+  })
+
   it('④ 링크는 실재 라우트(또는 공정위 공개 페이지)로만', () => {
     const app = R('src/App.tsx')
     expect(COMPANY_LINKS.length).toBeGreaterThan(4)
