@@ -41,13 +41,16 @@ export interface StoreSummaryRow {
   image?: string | null
   /** 손님이 보는 가게 주소 `/s/:username` — 없으면 '가게 보기' 를 안 그린다 */
   username?: string | null
-  /** 🚀 '시작하기' 단계(1 올리기 · 2 보내기 · 3 QR) — null·없음이면 원래 화면(2026-12-23) */
-  start_step?: 1 | 2 | 3 | null
 }
+
+/** 💸 마이 '소개비' 줄 — 소개해 본 사람만(서버 `my-intro-summary.ts`). */
+export interface MyIntro { amount: number; proposals: number }
 
 export interface MyStoresState {
   stores: StoreSummaryRow[]
   totals: { today_revenue: number; today_orders: number; pending: number }
+  /** 소개비 줄에 쓸 값 — 해당 없는 사람은 null(줄을 안 그린다) */
+  intro?: MyIntro | null
   /** 지금 토큰이 앉아 있는 좌석(서버가 Authorization 으로 판정한 값). 없으면 null */
   currentSellerId: number | null
   loading: boolean
@@ -88,6 +91,7 @@ function memoUserKey(): string {
  *   (어제 매출을 오늘로 보이면 거짓말이다). 그린 직후 서버 값으로 바뀐다.
  */
 const SEAT_DISK_KEY = 'my-stores-summary'
+const INTRO_KEY = 'my-intro'
 const SEAT_DISK_TTL_MS = 2 * 60 * 60_000
 const kstDay = (t: number) => new Date(t + 9 * 3600_000).toISOString().slice(0, 10)
 
@@ -111,6 +115,8 @@ export function useMyStores(): MyStoresState {
   const [stores, setStores] = useState<StoreSummaryRow[]>(() => memo?.stores ?? [])
   const [totals, setTotals] = useState(() => memo?.totals ?? EMPTY_TOTALS)
   const [currentSellerId, setCurrentSellerId] = useState<number | null>(() => memo?.currentSellerId ?? null)
+  // 💸 줄이 서는지는 이 기기의 지난 답으로 먼저 안다 — 늦게 끼어들면 아래 줄이 밀린다.
+  const [intro, setIntro] = useState<MyIntro | null>(() => readCache<MyIntro | null>(INTRO_KEY, null))
   const [loading, setLoading] = useState(() => !memo)
   const [failed, setFailed] = useState(false)
   const [generation, setGeneration] = useState(() => seatGeneration())
@@ -144,6 +150,9 @@ export function useMyStores(): MyStoresState {
         const cur = Number(d.current_seller_id)
         const nextCur = Number.isFinite(cur) && cur > 0 ? cur : null
         setStores(nextStores)
+        const nextIntro: MyIntro | null = d.intro && typeof d.intro === 'object' ? { amount: Number(d.intro.amount) || 0, proposals: Number(d.intro.proposals) || 0 } : null
+        setIntro(nextIntro)
+        writeCache(INTRO_KEY, nextIntro)
         setTotals(nextTotals)
         setCurrentSellerId(nextCur)
         setFailed(false)
@@ -161,5 +170,5 @@ export function useMyStores(): MyStoresState {
   // 🪑 좌석이 바뀌면 지금 들고 있는 숫자는 옛 가게 것이다 — 버리고 다시 부른다.
   useEffect(() => onSeatChange(() => load()), [load])
 
-  return { stores, totals, currentSellerId, loading, failed, generation, refetch: load }
+  return { stores, totals, intro, currentSellerId, loading, failed, generation, refetch: load }
 }

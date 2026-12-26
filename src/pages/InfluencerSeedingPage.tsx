@@ -89,7 +89,7 @@ export default function InfluencerSeedingPage() {
             <p className="mt-2 text-[13px] text-gray-500 dark:text-gray-400">
               매장이 새로 열면 여기에 나와요. 소개비를 받고 소개하는 것은 지금도 할 수 있어요.
             </p>
-            <Link to="/influencer/discover" className="ur-btn ur-btn-md ur-btn-primary ur-btn-block mt-5">소개할 매장 찾기</Link>
+            <Link to="/influencer/discover" className="ur-btn ur-btn-md ur-btn-primary ur-btn-block mt-5">이용권 담기</Link>
           </div>
         )}
 

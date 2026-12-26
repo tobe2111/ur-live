@@ -193,6 +193,27 @@ export function presentNotification(row: { type?: string | null; title?: string 
   return { title: title || '새 알림', message: message ? clip(message) : null }
 }
 
+/** 판매 한 건 — 화면이 이름 · 장수 · 금액을 제자리에 나눠 그린다(2026-12-26). */
+export interface NotifSale { name: string; qty: number; amount: number }
+
+/**
+ * `상품 ×1 — ₩7,500` · `A ×1, B ×2 — ₩30,000` 꼴의 판매 알림을 세 값으로. 다른 종류·못 읽는 문구는 null
+ * (그러면 화면은 제목·설명을 그대로 쓴다). 자르기 전 원문을 읽는다 — 이름이 길면 금액이 잘려 나갔다.
+ */
+export function saleOf(row: { type?: string | null; message?: string | null }): NotifSale | null {
+  if (row.type !== 'voucher_sold') return null
+  const m = clean(row.message).match(/^(.+?)\s*[—-]\s*₩\s*([\d,]+)$/)
+  if (!m) return null
+  const items = [...m[1].matchAll(/(.+?)\s*×\s*(\d+)(?:,\s*|$)/g)]
+  if (items.length === 0) return null
+  const first = items[0][1].trim()
+  return {
+    name: items.length > 1 ? `${first} 외 ${items.length - 1}종` : first,
+    qty: items.reduce((n, i) => n + Number(i[2]), 0),
+    amount: Number(m[2].replace(/,/g, '')),
+  }
+}
+
 /**
  * SQL 조각 ` AND type NOT IN ('a','b')` — 숨김 목록은 이 파일의 상수(영문 소문자·밑줄)뿐이라 바인딩 없이 넣는다.
  * 그 꼴이 아닌 값이 섞이면 **던진다**(조용히 빼면 숨김이 풀린 줄 모른다).

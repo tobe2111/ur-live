@@ -1,5 +1,5 @@
 import { leaveAfterClose } from '@/pages/user-profile/seller-section/sheet-history'
-import { lazy, Suspense, useEffect, useRef, useState, type ReactNode } from 'react'
+import { lazy, Suspense, useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 import { ChevronDown } from 'lucide-react'
 import { confirmDialog } from '@/components/ui/confirm-dialog'
 import { toast } from '@/hooks/useToast'
@@ -8,10 +8,9 @@ import { currentSeatId } from '@/lib/seller-seat'
 import { readToolParam } from '@/lib/seller-deep-link'
 import { notifTarget } from '@/lib/notif-target'
 import { agencyRequest, enterAgencyStore, isMyAgencySeat } from './agency-api'
-import type { AgencyNotification } from './AgencyNotificationsSheet'
+import type { SalesNotif } from '@/pages/owner-kit/SalesNotifPage'
 import { useAgencyStores, type StoreRow } from './agency-stores-model'
 import AgencyStorePlate from './AgencyStorePlate'
-import { ROLE_MAP_PX, roleMapUnseen } from './AgencyRoleMap'
 import { ListRow, SECTION_TITLE_CLS } from '@/pages/user-profile/list-grammar'
 import { readReservedHeight, writeReservedHeight } from '@/pages/user-profile/seller-reserve'
 import { MailIcon, StoreIcon } from '@/components/icons/urdeal-icons'
@@ -20,13 +19,12 @@ const injectMotionCss = (id: string, css: string) => { if (typeof document !== '
 // 🎬 매장을 바꾸면 목록에서 아래에 있던 매장은 오른쪽에서, 위에 있던 매장은 왼쪽에서 들어온다 — 다른 매장으로 '옮겨 갔다' 는 것이 보인다.
 injectMotionCss('ur-m-agstore', `@keyframes ur-ag-next { from { transform: translateX(28px); opacity: 0; } to { transform: none; opacity: 1; } }@keyframes ur-ag-prev { from { transform: translateX(-28px); opacity: 0; } to { transform: none; opacity: 1; } }.ur-ag-next { animation: ur-ag-next .34s cubic-bezier(.2,.8,.2,1) both; }.ur-ag-prev { animation: ur-ag-prev .34s cubic-bezier(.2,.8,.2,1) both; }@media (prefers-reduced-motion: reduce) { .ur-ag-next, .ur-ag-prev { animation: none; } }`)
 
-/** 🚀 매장 0곳 첫 화면(2026-11-04 안 A) — 그 상태일 때만 받는다(첫 화면 실행 비용 예산). */
 // 📊 누를 때만 받는다 — 창 부품(판매 숫자·탭·줄)이 첫 화면에서 같이 실행됐다(실행 비용 실측 405 → 453KB, 2026-12-24).
 const AgencySalesSheet = lazy(() => import('./AgencySalesSheet'))
-const AgencyNotificationsSheet = lazy(() => import('./AgencyNotificationsSheet'))
+const SalesNotifPage = lazy(() => import('@/pages/owner-kit/SalesNotifPage'))
 const StorePickerSheet = lazy(() => import('./AgencyStoreSheets').then((m) => ({ default: m.StorePickerSheet })))
 const StoreRequestsSheet = lazy(() => import('./AgencyStoreSheets').then((m) => ({ default: m.StoreRequestsSheet })))
-const AgencyGettingStarted = lazy(() => import('./AgencyGettingStarted').then((m) => ({ default: m.AgencyGettingStarted })))
+const AgencyInviteSheet = lazy(() => import('./AgencyInviteSheet'))
 
 /**
  * 🏢 에이전시 콘솔 본문 — 대표 확정 **안 A** (2026-10-12 · *"A안으로 해줘. 이건 PC버전도 중요해"*)
@@ -62,7 +60,7 @@ export function todayTotal(active: StoreRow[]): string {
 
 /** 잰 값이 없을 때(처음 온 기기)의 매장 판 높이. */
 const PLATE_FIRST_PX = 204
-type AgencySheet = 'picker' | 'requests' | 'notifs' | 'sales' | null
+type AgencySheet = 'picker' | 'requests' | 'notifs' | 'sales' | 'invite' | null
 
 export function AgencyStoresPanel({ onExpired, staffId, agencyRows, trailingRows, stacked = false, toolParam, ownSellerIds, mineSlot, onStoresReady }: {
   onStoresReady?: () => void
@@ -98,7 +96,7 @@ export function AgencyStoresPanel({ onExpired, staffId, agencyRows, trailingRows
   /** 응답 전(rows null)에도 숨긴다 — 내 가게가 있으면 대개 같은 매장이라, 그렸다 지우면 아래가 통째로 튄다. */
   const coveredByMine = !!ownSellerIds && ownSellerIds.length > 0 && !error
     && (rows === null || active.every((r) => ownSellerIds.includes(r.sellerId)))
-  /** 🚀 운영 중 매장이 0곳인 관리자에게는 빈 줄 대신 **첫 매장 맡기** 하나를 세운다(2026-11-04 안 A). 첫 매장이 연결되면 원래 화면으로. */
+  /** 운영 중 매장이 0곳인 관리자에게는 빈 판 대신 할 일 버튼 하나를 세운다. 첫 매장이 연결되면 원래 화면으로. */
   const firstRun = !error && rows !== null && active.length === 0 && canManage
   const [sheet, setSheet] = useState<AgencySheet>(null)
   /** 🎬 사람이 매장을 바꾼 방향. 처음 그릴 때는 비어 있다(움직이지 않는다). */
@@ -112,13 +110,13 @@ export function AgencyStoresPanel({ onExpired, staffId, agencyRows, trailingRows
   }
   // 📐 2026-12-23 매장이 오기 전엔 지난번에 잰 높이만큼 자리를 잡는다 — 작은 '불러오는 중…' 이 큰 판으로 바뀌며 아래가 통째로 밀렸다(밀림 0.54).
   const plateRef = useRef<HTMLElement | null>(null)
-  const [reserved] = useState(() => readReservedHeight('agency') || PLATE_FIRST_PX + (roleMapUnseen() ? ROLE_MAP_PX : 0))
+  const [reserved] = useState(() => readReservedHeight('agency') || PLATE_FIRST_PX)
   useEffect(() => {
     if (rows === null || error) return
     onStoresReady?.()
     const save = () => { if (plateRef.current) writeReservedHeight(plateRef.current.offsetHeight, 'agency') }
     const id = requestAnimationFrame(save)
-    // 역할 그림을 닫거나 다시 열면 판 높이가 바뀐다 — 그때마다 다시 적어야 다음 방문의 자리가 맞는다.
+    // 매장마다 줄 수가 달라 판 높이가 바뀐다 — 그때마다 다시 적어야 다음 방문의 자리가 맞는다.
     const ro = typeof ResizeObserver === 'undefined' || !plateRef.current ? null : new ResizeObserver(save)
     if (ro && plateRef.current) ro.observe(plateRef.current)
     return () => { cancelAnimationFrame(id); ro?.disconnect() }
@@ -138,29 +136,30 @@ export function AgencyStoresPanel({ onExpired, staffId, agencyRows, trailingRows
   /** 같은 화면을 다시 열 때도 판이 새로 서게(판의 열린 시트는 마운트 때 정해진다). */
   const [openNonce, setOpenNonce] = useState(0)
   /** 🔔 판매 알림 — 대시보드 껍데기의 종이 하던 일(2026-10-12). 콘솔을 열 때 한 번 받는다. */
-  const [notifs, setNotifs] = useState<AgencyNotification[] | null>(null)
+  const [notifs, setNotifs] = useState<SalesNotif[] | null>(null)
   const [notifUnread, setNotifUnread] = useState(0)
   /** 📊 판매 내역 시트의 매장(판의 버튼 · 판매 알림이 연다). */
   const [salesFor, setSalesFor] = useState<{ sellerId: number; name: string } | null>(null)
   useEffect(() => {
-    void agencyRequest<{ data: { items: AgencyNotification[]; unread: number } }>('/notifications?limit=30').then((r) => {
+    void agencyRequest<{ data: { items: SalesNotif[]; unread: number } }>('/notifications?limit=30').then((r) => {
       if (!r.ok) { setNotifs([]); return }
       setNotifs(r.data.data?.items ?? [])
       setNotifUnread(Number(r.data.data?.unread) || 0)
     })
   }, [])
-  async function readNotifs(ids: number[] | 'all') {
-    const r = await agencyRequest('/notifications/read', { method: 'POST', body: ids === 'all' ? { all: true } : { ids } })
-    if (!r.ok) return
-    setNotifs((prev) => prev?.map((n) => (ids === 'all' || ids.includes(n.id) ? { ...n, isRead: true } : n)) ?? prev)
-    setNotifUnread((u) => (ids === 'all' ? 0 : Math.max(0, u - ids.length)))
-  }
+  /** 목록을 열면 다 읽은 것이다(사장님 마이와 같은 규칙 — 2026-12-26). */
+  const seenNotifs = useCallback(() => {
+    void agencyRequest('/notifications/read', { method: 'POST', body: { all: true } }).then((r) => {
+      if (!r.ok) return
+      setNotifs((prev) => prev?.map((n) => ({ ...n, isRead: true })) ?? prev)
+      setNotifUnread(0)
+    })
+  }, [])
   /**
    * 알림을 누르면 그 매장을 고르고 화면을 시트로 연다. **좌석은 이 클릭에서만** 받는다(사람의 행동) —
    *   이미 이 직원의 그 매장 좌석이면 다시 받지 않는다.
    */
-  async function openNotif(n: AgencyNotification) {
-    if (!n.isRead) void readNotifs([n.id])
+  async function openNotif(n: SalesNotif) {
     // 📊 판매 알림(2026-10-24) — 그 매장의 우리 판매 내역을 연다. 좌석이 필요 없다(직원 토큰으로 본다).
     if (n.type === 'agency_sale') {
       const store = active.find((r) => r.sellerId === n.sellerId)
@@ -282,10 +281,15 @@ export function AgencyStoresPanel({ onExpired, staffId, agencyRows, trailingRows
           </div>
         </nav>
 
+        {/* 매장이 아직 없으면 그림·설명 없이 할 일 하나(2026-12-26). 맡김 요청이 와 있으면 그것부터. */}
         {firstRun && (
-          <Suspense fallback={<div className="h-[340px]" aria-hidden="true" />}>
-            <AgencyGettingStarted pendingCount={pending.length} onRequests={() => setSheet('requests')} />
-          </Suspense>
+          <div className="px-4" data-testid="agency-no-store">
+            <h2 className={SECTION_TITLE_CLS}>맡은 매장</h2>
+            <button type="button" onClick={() => setSheet(pending.length > 0 ? 'requests' : 'invite')}
+              className="mt-3 h-[52px] w-full rounded-2xl bg-brand text-[15px] font-bold text-white active:opacity-90">
+              {pending.length > 0 ? `맡김 요청 ${pending.length}건 보기` : '첫 매장 영입하기'}
+            </button>
+          </div>
         )}
         <h2 className={`mb-1 px-4 ${firstRun ? 'mt-8 ' : ''}${SECTION_TITLE_CLS}`}>에이전시</h2>
         <div className="ur-my-flat" data-testid="agency-rows">
@@ -365,15 +369,8 @@ export function AgencyStoresPanel({ onExpired, staffId, agencyRows, trailingRows
           <StoreRequestsSheet rows={pending} canManage={canManage} busyId={busyId} onAct={(r, kind) => { void act(r, kind) }} onClose={() => setSheet(null)} />
         )}
         {sheet === 'sales' && salesFor && <AgencySalesSheet sellerId={salesFor.sellerId} storeName={salesFor.name} onClose={() => setSheet(null)} />}
-        {sheet === 'notifs' && (
-          <AgencyNotificationsSheet
-            items={notifs}
-            unread={notifUnread}
-            onPick={(n) => { void openNotif(n) }}
-            onReadAll={() => { void readNotifs('all') }}
-            onClose={() => setSheet(null)}
-          />
-        )}
+        {sheet === 'notifs' && <SalesNotifPage items={notifs} onSeen={seenNotifs} onPick={(n) => { void openNotif(n) }} onClose={() => setSheet(null)} />}
+        {sheet === 'invite' && <AgencyInviteSheet canManage onClose={() => setSheet(null)} />}
       </Suspense>
     </div>
   )

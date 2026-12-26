@@ -5,7 +5,7 @@
  * (docs/design/seller-dashboard-v2.md — 매장업주·중개자 공용 콘솔)에서 nav 가 계속 바뀔 파일이라
  * 레이아웃 셸과 분리해 두는 것이 맞다. **여기는 데이터만** — 렌더링/필터링은 SellerLayout 이 한다.
  */
-import { LayoutDashboard, PlusCircle, ShoppingBag, Package, Megaphone, Bell, Building2, BarChart3, Ticket, BarChart2, BookOpen, Tag, Sparkles, ScanLine, Receipt, Gift, Rocket, Undo2, Users } from 'lucide-react'
+import { LayoutDashboard, PlusCircle, ShoppingBag, Package, Megaphone, Bell, Building2, BarChart3, Ticket, BarChart2, BookOpen, Tag, Sparkles, ScanLine, Gift, Rocket, Undo2, Users } from 'lucide-react'
 import { LIVE_COMMERCE_SUSPENDED, SELLER_DORMANT_HIDDEN, SELLER_STORE_ONLY_MODE } from '@/shared/feature-flags'
 import { SELLER_TAB_GROUPS, tabGroupSiblings } from './seller-tab-groups'
 
@@ -163,7 +163,6 @@ export const SELLER_SEARCH_ONLY: { path: string; labelKey: string; fallback: str
   { path: '/seller/profile', labelKey: 'seller.nav.profile', fallback: '내 정보', icon: Users, group: '설정' },
   { path: '/seller/2fa', labelKey: 'seller.nav.twoFactor', fallback: '2단계 인증', icon: Bell, group: '설정' },
   { path: '/seller/bookings', labelKey: 'seller.nav.appointments', fallback: '예약 관리', icon: BarChart3, group: '주문·고객' },
-  { path: '/seller/ledger', labelKey: 'seller.nav.ledger', fallback: '돈 들어온 기록', icon: Receipt, group: '수익' },
   { path: '/seller/voucher-orders', labelKey: 'seller.nav.voucherOrders', fallback: '교환권 발송 이력', icon: Gift, group: '수익' },
   { path: '/seller/marketing', labelKey: 'seller.nav.marketing', fallback: '소개 받기', icon: Megaphone, group: '주문·고객' },
   { path: '/seller/instagram-dm', labelKey: 'seller.nav.instagramDm', fallback: '인스타 자동 DM', icon: Megaphone, group: '주문·고객' },

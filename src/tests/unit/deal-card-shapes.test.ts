@@ -68,7 +68,7 @@ describe('딜 카드 형태 3종', () => {
       ['pages/browse/RecentlyViewedSection.tsx', 'DealMiniCard'],
       ['pages/my-vouchers/SameStoreDeals.tsx', 'DealRow'],
       ['pages/GbMarketplacePage.tsx', 'DealRow'],
-      ['pages/InfluencerDiscoverPage.tsx', 'DealRow'],
+      ['pages/curator-page/LinkshopPinPicker.tsx', 'DealRow'],
       ['pages/LocalTownPage.tsx', 'DealRow'],
     ]
     for (const [file, comp] of uses) {

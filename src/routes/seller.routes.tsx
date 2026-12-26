@@ -64,7 +64,6 @@ const SellerProductQuestionsPage = lazy(() => import('@/pages/SellerProductQuest
 const SellerProductEditPage = lazy(() => import('@/pages/SellerProductEditPage'))
 const SellerBookingSlotsPage = lazy(() => import('@/pages/SellerBookingSlotsPage'))
 const SellerBookingsPage = lazy(() => import('@/pages/SellerBookingsPage')) // 🗓️ 예약 화면 하나(시간 + 숙소)
-const MyLedgerPage = lazy(() => import('@/pages/MyLedgerPage'))
 const SellerProfileEditPage = lazy(() => import('@/pages/SellerProfileEditPage'))
 const SellerSettlementsPage = lazy(() => import('@/pages/SellerSettlementsPage'))
 // 🏪 2026-08-19 매장 운영자 관리 (store-operator-model.md 2단계) — 소유자 전용, 서버가 최종 게이트.
@@ -221,11 +220,7 @@ export function SellerRoutes() {
         </ProtectedRoute>
       } />
       <Route path="/seller/appointments" element={<Navigate to="/seller/bookings" replace />} />
-      <Route path="/seller/ledger" element={
-        <ProtectedRoute requireSeller>
-          <MyLedgerPage />
-        </ProtectedRoute>
-      } />
+      <Route path="/seller/ledger" element={<Navigate to="/seller/settlements" replace />} />{/* 2026-12-26 '돈 들어온 기록' 을 정산 안으로 */}
       <Route path="/seller/store-dashboard" element={<Navigate to="/seller/analytics" replace />} />{/* 🧹 2026-12-22 매출 화면을 하나로 */}
       <Route path="/seller/profile" element={
         <ProtectedRoute requireSeller>

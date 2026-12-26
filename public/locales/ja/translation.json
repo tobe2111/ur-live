@@ -2521,7 +2521,6 @@
       "tier": "セラー等級",
       "twoFactor": "2段階認証",
       "appointments": "予約管理",
-      "ledger": "入出金の記録",
       "storeDashboard": "店舗状況",
       "realtime": "リアルタイム状況",
       "voucherOrders": "交換券の送信履歴",
@@ -2978,7 +2977,6 @@
     },
     "influencerDeals": {
       "title": "紹介料",
-      "openForm": "直接提案",
       "commissionPct": "優遇コミッション(%)",
       "endsAt": "いつまで",
       "message": "ひとこと",
@@ -3007,7 +3005,6 @@
       "more": "紹介費をもっと見る",
       "goSpend": "紹介費の履歴",
       "goSpendHint": "誰にいくら",
-      "goFind": "紹介してくれる人を探す",
       "goBlock": "紹介を止める",
       "goBlockHint": "特定の人・全体",
       "pickOther": "別の人",
@@ -3020,7 +3017,12 @@
       "viewProof": "投稿を見る",
       "rejectProof": "差し戻す",
       "approveProof": "確認しました",
-      "proofGateLabel": "投稿を確認してから適用"
+      "proofGateLabel": "投稿を確認してから適用",
+      "invite": "紹介してくれる人を招く",
+      "wayLink": "知り合いにリンクを送る",
+      "wayMember": "UrDeal会員から選ぶ",
+      "wayFind": "ブログ・Instagramで探す",
+      "wayBack": "ほかの方法"
     },
     "expCampaigns": {
       "subtitle": "無料応募・公正抽選の体験団。当選者に0円体験券が自動発行されます（店舗負担・精算/手数料とは無関係）。",

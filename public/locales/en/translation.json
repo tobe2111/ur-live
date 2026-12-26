@@ -2515,7 +2515,6 @@
       "tier": "Seller tier",
       "twoFactor": "Two-factor auth",
       "appointments": "Appointments",
-      "ledger": "Money records",
       "storeDashboard": "Store overview",
       "realtime": "Live overview",
       "voucherOrders": "Gift card sends",
@@ -2978,7 +2977,6 @@
     },
     "influencerDeals": {
       "title": "Referral fee",
-      "openForm": "Send an offer",
       "commissionPct": "Preferred commission (%)",
       "endsAt": "Until",
       "message": "Message",
@@ -3007,7 +3005,6 @@
       "more": "More on referral fees",
       "goSpend": "Referral fee history",
       "goSpendHint": "Who and how much",
-      "goFind": "Find people to refer you",
       "goBlock": "Block referrals",
       "goBlockHint": "One person or all",
       "pickOther": "Someone else",
@@ -3020,7 +3017,12 @@
       "viewProof": "View post",
       "rejectProof": "Send back",
       "approveProof": "Approve",
-      "proofGateLabel": "Start only after I check their post"
+      "proofGateLabel": "Start only after I check their post",
+      "invite": "Invite someone to share",
+      "wayLink": "Send a link to someone you know",
+      "wayMember": "Pick a UrDeal member",
+      "wayFind": "Find on blogs and Instagram",
+      "wayBack": "Other ways"
     },
     "expCampaigns": {
       "subtitle": "Free-entry, fair-draw experience groups. Winners automatically receive a ₩0 experience voucher (store-funded; unrelated to settlement/fees).",

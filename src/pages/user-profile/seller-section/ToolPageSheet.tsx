@@ -63,7 +63,6 @@ const TAB_TITLES = [
   { path: '/seller/inventory', label: '재고' },
   { path: '/seller/notify-followers', label: '단골에게 알림' },
   { path: '/seller/prospects', label: '매장 영입' },
-  { path: '/seller/ledger', label: '돈 들어온 기록' },
   { path: '/seller/2fa', label: '2단계 인증' },
   { path: '/seller/profile', label: '로그인과 보안' },
 ]

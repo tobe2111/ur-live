@@ -61,7 +61,7 @@ describe('마감 개념 — 소비자 정렬에서 제거된 상태 유지', () 
   })
 
   it('인플루언서 탐색에도 deadline 정렬이 없다 — 같은 필드를 쓰므로 한쪽만 남기면 정의가 갈린다', () => {
-    const s = code('src/pages/InfluencerDiscoverPage.tsx')
+    const s = code('src/pages/curator-page/LinkshopPinPicker.tsx')
     expect(s).not.toMatch(/value="deadline"/)
     expect(s).not.toMatch(/sortBy === 'deadline'/)
   })

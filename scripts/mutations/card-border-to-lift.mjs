@@ -11,14 +11,10 @@ const CODEMOD = 'scripts/codemods/card-border-to-lift.mjs'
 export default [
   {
     name: '🎫 흐름 속 흰 카드에 테두리가 다시 생긴다 (규칙 ① 신규 금지 위반)',
-    // 🩸 첫 판 앵커를 GuideViewer 로 잡았다가 "낡은 지도" 로 걸렸다 — 그 파일엔 `p-4` 카드가 없고
-    //    내가 본 diff 가 **두 파일을 합친 것**이었다. 앵커는 재조준하고 결함(replace)은 그대로 둔다.
-    file: 'src/pages/MyLedgerPage.tsx',
-    // ⚠️ 같은 카드가 4칸이라 앵커는 **다음 줄까지** 잡아야 유일해진다(러너가 유일성을 요구한다).
-    // 2026-11-02 앵커 재조준 — 그 카드는 A안 평면으로 판·그림자가 걷혔다.
-    // 2026-12-23 재조준 — 돈 들어온 기록을 새로 그려 맨 위 판이 섹션이 됐다.
-    find: '<section className="rounded-xl bg-white p-4">\n              <p className="text-[13px] text-gray-500">앞으로 받을 돈',
-    replace: '<section className="bg-white rounded-xl p-4 border border-gray-200">\n              <p className="text-[13px] text-gray-500">앞으로 받을 돈',
+    // 2026-12-26 재조준 — 돈 들어온 기록이 정산 안으로 들어가 그 카드가 없어졌다. 같은 결함을 알림 목록에 심는다.
+    file: 'src/pages/NotificationsPage.tsx',
+    find: '<div className="py-3">',
+    replace: '<div className="bg-white rounded-xl p-4 border border-gray-200">',
     test: TEST,
     why:
       '확정 시스템 규칙 ①(카드 테두리 0). 선을 그리면 면이 둘로 안 나뉘고, 화면마다 ' +

@@ -126,9 +126,6 @@ export default function UShopManagePage() {
         <div className="mt-8"><SectionTitle>{t('ushop.manageMoney', { defaultValue: '수익과 정산' })}</SectionTitle></div>
         {/* 최근 30일 판이 **소개비** 화면의 입구다(2026-12-22) — 같은 화면으로 가는 줄을 따로 두지 않는다. */}
         <div className="mt-3 px-4"><OwnerSummaryCard /></div>
-        <ListPlate className="mt-3">
-          <ListRow icon={rowIco(TicketStubIcon)} label={t('ushop.manageFindStores', { defaultValue: '소개할 매장 찾기' })} to="/influencer/discover" />
-        </ListPlate>
 
         {/* 🤝 2026-11-04 대표 *"내 유어샵으로 버는 법 보단 에이전시 등록 이런거 하는게 좋지 않을까?"* — 버는 법 사다리(EarnLadder)를 걷고
             그 자리에 **에이전시**(여러 매장을 맡아 운영하는 대행사) 입구. 계정은 이메일로 따로 만든다(카카오 아님). */}

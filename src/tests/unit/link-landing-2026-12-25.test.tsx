@@ -116,7 +116,7 @@ describe('③ 소개비 제안', () => {
     get.mockRejectedValue({ response: { data: { error: '없는 코드예요' } } })
     show('/i/join/:code', '/i/join/AB3K9QXP', <InfluencerJoinPage />)
     expect(await screen.findByText('없는 코드예요')).toBeTruthy()
-    expect(screen.getByRole('link', { name: '소개할 매장 찾기' }).getAttribute('href')).toBe('/influencer/discover')
+    expect(screen.getByRole('link', { name: '이용권 담기' }).getAttribute('href')).toBe('/influencer/discover')
   })
   it('매장 승인 전에는 링크를 먼저 권하지 않는다', async () => {
     get.mockResolvedValue({ data: { data: { code: 'AB3K9QXP', seller_name: '가', address: null, commission_pct: 7, requires_approval: true } } })

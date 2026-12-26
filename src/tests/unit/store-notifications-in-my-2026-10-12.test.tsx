@@ -120,14 +120,14 @@ describe('③ 누르면', () => {
     ] } } })
     apiPost.mockResolvedValue({ data: { success: true } })
   })
-  it('지금 가게 알림은 시트로 열고 읽음 처리한다', async () => {
+  it('목록을 열면 읽음이 되고, 누르면 그 화면을 연다', async () => {
     const open = vi.fn()
     render(<StoreNotifButton currentSellerId={401} onOpenPage={open} />)
     await waitFor(() => expect(screen.getByText('새 알림 2')).toBeTruthy())
     fireEvent.click(screen.getByRole('button', { name: '판매 알림 2건' }))
     fireEvent.click(await screen.findByText('결제 확정'))
     expect(open).toHaveBeenCalledWith('/seller/orders')
-    expect(apiPost).toHaveBeenCalledWith('/api/seller/my-stores/notifications/read', { ids: [1] })
+    expect(apiPost).toHaveBeenCalledWith('/api/seller/my-stores/notifications/read', { all: true })
   })
   it('🔴 다른 가게 알림은 지금 좌석으로 열지 않는다 — 그 가게 좌석에 앉은 뒤에 연다', async () => {
     const open = vi.fn()
@@ -153,7 +153,7 @@ describe('③ 누르면', () => {
     render(<StoreNotifButton currentSellerId={401} onOpenPage={vi.fn()} />)
     await waitFor(() => expect(apiGet).toHaveBeenCalledTimes(1))
     fireEvent.click(screen.getByRole('button', { name: '판매 알림' }))
-    const again = await screen.findByRole('button', { name: '다시 불러오기' })
+    const again = await screen.findByRole('button', { name: /다시|retry/ })
     expect(screen.queryByText('새 알림 없음')).toBeNull()
     apiGet.mockResolvedValue({ data: { data: { items: [], unread: 0 } } })
     fireEvent.click(again)

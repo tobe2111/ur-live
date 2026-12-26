@@ -14,8 +14,8 @@ export default [
   {
     name: '🧭 관리 — 수익 화면 링크를 줄로 또 둔다',
     file: 'src/pages/UShopManagePage.tsx',
-    find: "        <ListPlate className=\"mt-3\">\n          <ListRow icon={rowIco(TicketStubIcon)} label={t('ushop.manageFindStores'",
-    replace: "        <ListPlate className=\"mt-3\">\n          <ListRow icon={rowIco(ReceiptIcon)} label=\"정산\" to=\"/influencer/settlement\" />\n          <ListRow icon={rowIco(TicketStubIcon)} label={t('ushop.manageFindStores'",
+    find: "        <div className=\"mt-3 px-4\"><OwnerSummaryCard /></div>\n",
+    replace: "        <div className=\"mt-3 px-4\"><OwnerSummaryCard /></div>\n        <ListPlate className=\"mt-3\"><ListRow icon={rowIco(PeopleIcon)} label=\"정산\" to=\"/influencer/settlement\" /></ListPlate>\n",
     test: T,
     why: '같은 화면이 두 이름으로 두 번 링크된다(종전 "콘솔"·"대시보드").',
   },

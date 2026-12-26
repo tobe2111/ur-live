@@ -70,12 +70,13 @@ export function registerAgencyNotificationRoutes(app: App) {
       const names = new Map(stores.map((s) => [s.sellerId, s.name]))
       const items = events.map((e) => {
         const kinds = Number(e.kinds) || 1
+        const sale = { name: `${e.product_name}${kinds > 1 ? ` 외 ${kinds - 1}종` : ''}`, qty: Number(e.qty) || 0, amount: Number(e.amount) || 0 }
         return {
           id: Number(e.order_id), type: AGENCY_SALE_NOTIF_TYPE, sellerId: Number(e.seller_id),
           storeName: names.get(Number(e.seller_id)) ?? null,
           title: '이용권이 팔렸어요',
-          message: `${e.product_name}${kinds > 1 ? ` 외 ${kinds - 1}종` : ''} ${Number(e.qty) || 0}장 · ${(Number(e.amount) || 0).toLocaleString('ko-KR')}원`,
-          link: null, isRead: !!seen && e.created_at <= seen, createdAt: e.created_at,
+          message: `${sale.name} ${sale.qty}장 · ${sale.amount.toLocaleString('ko-KR')}원`,
+          sale, link: null, isRead: !!seen && e.created_at <= seen, createdAt: e.created_at,
         }
       })
       return c.json({ success: true, data: { items, unread: items.filter((i) => !i.isRead).length } })

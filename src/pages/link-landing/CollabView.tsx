@@ -68,7 +68,7 @@ export function CollabStarted({ title, store, pct, link, waiting = false }: {
 /** 못 여는 제안·코드 — 이유와 다음 할 일. */
 export function CollabClosed({ title, reason }: { title: string; reason?: string | null }) {
   return (
-    <LinkLanding foot={<><LandingButton to="/influencer/discover">소개할 매장 찾기</LandingButton><LandingTextLink to={MY_COLLAB}>내 협업 보기</LandingTextLink></>}>
+    <LinkLanding foot={<><LandingButton to="/influencer/discover">이용권 담기</LandingButton><LandingTextLink to={MY_COLLAB}>내 협업 보기</LandingTextLink></>}>
       <LandingNotice title={title}>{reason}</LandingNotice>
     </LinkLanding>
   )

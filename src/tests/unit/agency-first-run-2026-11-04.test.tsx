@@ -13,12 +13,11 @@
  * ⚠️ 못 보는 것: 실제 화면 모양·다크 대비(그려서 봐야 한다) · D1 과 node:sqlite 차이 · 카카오톡 상담 링크가 열리는지.
  */
 import { describe, it, expect, beforeEach } from 'vitest'
-import { render, fireEvent } from '@testing-library/react'
+import { render } from '@testing-library/react'
 import { createRequire } from 'module'
 import { readFileSync } from 'node:fs'
 import { Hono } from 'hono'
 import { stripComments } from '../helpers/source-text'
-import { AgencyGettingStarted } from '@/pages/agency-console/AgencyGettingStarted'
 import { agencyStaffRoutes } from '@/features/agency-console/api/agency-staff.routes'
 import { agencyConsoleRoutes } from '@/features/agency-console/api/agency-auth.routes'
 import { ensureAgencyConsoleTables } from '@/features/agency-console/api/agency-schema'
@@ -33,9 +32,7 @@ describe('① 매장 0곳 첫 화면 배선', () => {
   it('응답 옴 · 오류 없음 · 운영 매장 0 · 관리자일 때만', () => {
     expect(s).toMatch(/const firstRun = !error && rows !== null && active\.length === 0 && canManage/)
   })
-  it('그때만 받고(lazy), 할 일 줄과 겹쳐 그리지 않는다', () => {
-    expect(s).toMatch(/\{firstRun && \(\s*<Suspense[\s\S]{0,160}<AgencyGettingStarted/)
-    expect(s).toMatch(/const AgencyGettingStarted = lazy\(/)
+  it('할 일 줄과 겹쳐 그리지 않는다', () => {
     expect(s).toContain('{!firstRun && todoRows}')
   })
   it('빈 맡은 매장 판·PC 목록은 숨는다', () => {
@@ -46,19 +43,15 @@ describe('① 매장 0곳 첫 화면 배선', () => {
   })
 })
 
-describe('② 할 일 하나 (2026-12-24 — 대신 등록 · 직원 초대는 같은 화면에 이미 있어 뺐다)', () => {
-  it('요청이 없으면 링크 보내기 하나', () => {
-    const r = render(<AgencyGettingStarted pendingCount={0} onRequests={noop} />)
-    expect(r.getAllByRole('button').map((b) => b.textContent)).toEqual(['사장님께 링크 보내기'])
-    expect(r.container.textContent).not.toMatch(/직원|대신 등록|\/ 3/)
+describe('② 할 일 하나 (2026-12-26 — 그림과 설명을 걷고 버튼만 남겼다)', () => {
+  const s = code('src/pages/agency-console/AgencyStoresPanel.tsx')
+  const block = s.slice(s.indexOf('data-testid="agency-no-store"'), s.indexOf('data-testid="agency-no-store"') + 700)
+  it('맡김 요청이 있으면 그것부터, 없으면 영입 링크', () => {
+    expect(block).toContain("setSheet(pending.length > 0 ? 'requests' : 'invite')")
+    expect(block).toContain("pending.length > 0 ? `맡김 요청 ${pending.length}건 보기` : '첫 매장 영입하기'")
+    expect(s).toContain("{sheet === 'invite' && <AgencyInviteSheet")
   })
-  it('맡김 요청이 있으면 그것부터 — 누르면 요청 창', () => {
-    let opened = 0
-    const r = render(<AgencyGettingStarted pendingCount={2} onRequests={() => { opened++ }} />)
-    expect(r.container.textContent).toContain('요청 2건')
-    fireEvent.click(r.getByRole('button', { name: '요청 보기' }))
-    expect(opened).toBe(1)
-  })
+  it('버튼은 하나다', () => expect(block.slice(0, block.indexOf('</div>')).match(/<button/g)).toHaveLength(1))
 })
 
 // ── ③ 비밀번호 바꾸기 — 실제 라우트 · 실제 SQLite ─────────────────────────────

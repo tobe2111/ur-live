@@ -134,6 +134,7 @@ describe('⑥ 마이 하위 화면 머리줄 한 벌', () => {
    *   줄을 하나 더하면서 표에 안 넣으면 빨간불이다(조용히 다른 머리줄로 새는 길을 막는다).
    */
   const ROUTE_FILE: Record<string, string> = {
+    '/influencer/settlement': 'src/pages/InfluencerSettlementPage.tsx',
     '/my-gifticons': 'src/pages/MyGifticonsPage.tsx',
     '/my-coupons': 'src/pages/MyCouponsPage.tsx',
     '/my-stays': 'src/pages/MyStaysPage.tsx',

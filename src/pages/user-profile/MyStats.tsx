@@ -29,7 +29,8 @@
  * - 0 은 **회색**이다(잉크로 굵게 0 을 쓰면 화면이 "당신은 0" 이라고 알린다).
  *
  * ## ⚠️ 이 부품이 못 하는 것
- * - 무상(리워드) 딜 안내는 한 줄 아래에 **따로** 붙는다 — 3열 대칭을 깨지 않으려고 셀 안에 안 넣는다.
+ * - 무상(리워드) 딜 안내는 여기 없다 — '내 딜' 을 누르면 열리는 딜 사용 내역이 잔액 바로 아래에서 말한다(2026-12-26 — 마이에는
+ *   돌려받는 버튼이 없어 두 줄짜리 안내가 할 일 없는 글이었다).
  * - 재시도 버튼이 없다. 실패하면 `—` 이고, 셀을 누르면 딜 내역 화면으로 간다(거기서 다시 읽는다).
  *   버튼을 세 칸짜리 줄 안에 넣으면 그 칸만 높이가 달라져 줄이 무너진다.
  */
@@ -50,7 +51,7 @@ const injectMotionCss = (id: string, css: string) => { if (typeof document !== '
 injectMotionCss('ur-m-gain', `@keyframes ur-gain { 0% { opacity: 0; transform: translateY(6px); } 20% { opacity: 1; } 100% { opacity: 0; transform: translateY(-14px); } }.ur-gain { position: absolute; right: 0; bottom: 100%; white-space: nowrap; pointer-events: none; animation: ur-gain 1s ease-out both; }@keyframes ur-vin { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }.ur-vin { display: inline-block; animation: ur-vin .35s cubic-bezier(.2,1,.3,1) backwards; }@keyframes ur-my-zone { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }.ur-my-intro > .ur-account-col > * { animation: ur-my-zone .4s cubic-bezier(.2,1,.3,1) backwards; }.ur-my-intro > .ur-account-col > *:nth-child(2) { animation-delay: 70ms; }.ur-my-intro > .ur-account-col > *:nth-child(3) { animation-delay: 140ms; }.ur-my-intro > .ur-account-col > *:nth-child(4) { animation-delay: 210ms; }.ur-my-intro > .ur-account-col > *:nth-child(n+5) { animation-delay: 280ms; }@media (prefers-reduced-motion: reduce){.ur-gain{display:none}.ur-vin{animation:none!important}.ur-my-intro > .ur-account-col > *{animation:none!important}}`) // 🎬 시안 마이 "숫자 도착" — 늦게 온 숫자가 회색 자리에서 살짝 올라오며 나타난다 · "구역 차례 등장"(.ur-my-intro, 하루 첫 방문만 — UserProfilePage 가 붙인다) CSS 도 여기 둔다(마이 화면이 늘 이 부품을 싣는다)
 
 /** 🧠 지난 잔액(메모리만 — 새로고침하면 빈다). 같은 사람 · 10분 이내일 때만 쓴다. */
-let balanceMemo: { userKey: string; at: number; balance: number; free: number } | null = null
+let balanceMemo: { userKey: string; at: number; balance: number } | null = null
 function readBalanceMemo() {
   const m = balanceMemo
   if (m && m.userKey === (getUserIdSync() || '') && Date.now() - m.at <= 10 * 60_000) return m
@@ -58,7 +59,7 @@ function readBalanceMemo() {
   //   같은 키(`balance`)를 `useBalance`(결제 버튼·교환권 상세)가 이미 쓰고 있고, 저장소는 사람이 바뀌면 통째로 지운다(localCache 주인 규칙).
   //   그린 직후 서버 값으로 바뀌고, 서버가 실패하면 종전대로 `—` 다(아래 catch).
   const cached = readCache<number | null>('balance', null)
-  return typeof cached === 'number' && Number.isFinite(cached) && cached >= 0 ? { userKey: getUserIdSync() || '', at: 0, balance: cached, free: 0 } : null
+  return typeof cached === 'number' && Number.isFinite(cached) && cached >= 0 ? { userKey: getUserIdSync() || '', at: 0, balance: cached } : null
 }
 
 /** 💸 충전은 2026-07-18 에 종료됐다 — 딜의 "자세히" 는 내역이다. */
@@ -122,7 +123,6 @@ export default function MyStats({ voucher, voucherSoon, coupon, inline = false }
   // 🧠 2026-11-04 (대표 *"특히 마이페이지 버벅임"*) — 같은 탭 재방문은 **지난 잔액을 바로** 그리고 뒤에서 새로 받는다.
   //   마이 탭을 누를 때마다 리마운트돼 '내 딜' 이 매번 빈 칸에서 원본 DB 왕복을 기다렸다(`useMyStores` 머리말과 같은 처방).
   const [balance, setBalance] = useState<number | null | undefined>(() => readBalanceMemo()?.balance)
-  const [freeBalance, setFreeBalance] = useState(() => readBalanceMemo()?.free ?? 0)
   const prevBal = useRef<number | null | undefined>(undefined)
   const [gain, setGain] = useState<{ n: number; k: number } | null>(null)
   useEffect(() => {
@@ -144,10 +144,8 @@ export default function MyStats({ voucher, voucherSoon, coupon, inline = false }
         .then((r) => {
           if (r.data.success) {
             const bal = Number(r.data.data.balance ?? 0)
-            const free = Math.max(0, Number(r.data.data.free_balance ?? 0))
             setBalance(bal)
-            setFreeBalance(free)
-            balanceMemo = { userKey: getUserIdSync() || '', at: Date.now(), balance: bal, free }
+            balanceMemo = { userKey: getUserIdSync() || '', at: Date.now(), balance: bal }
             writeCache('balance', bal) // 💾 다음 실행의 첫 그림 — `useBalance` 와 같은 키
           } else setBalance(null)
         })
@@ -161,9 +159,6 @@ export default function MyStats({ voucher, voucherSoon, coupon, inline = false }
     window.addEventListener('pointsBalanceChanged', handler)
     return () => window.removeEventListener('pointsBalanceChanged', handler)
   }, [])
-
-  /** 잔액 아래 한 줄을 그릴 이유가 있는가 — 무상 딜이 섞였다. */
-  const showNote = balance != null && freeBalance > 0
 
   const cells = (
     /* ➖ 칸 사이 세로 구분선 — `divide-x` 가 첫 칸 앞에는 안 긋는다(코레일톡과 같은 모양). */
@@ -231,12 +226,6 @@ export default function MyStats({ voucher, voucherSoon, coupon, inline = false }
       {row(WalletIcon, '내 딜', DEAL_PATH, balance, '딜')}
       {/* 🗑️ 2026-11-02 대표 *"충전 딜 환급 … 아예 없애달라는 뜻이야"* — 마이에서 환급 줄·버튼을 없앴다(폰·PC).
           환급 신청 화면(`RefundSheet`)은 탈퇴 화면에 그대로 있다. */}
-      {showNote && freeBalance > 0 ? (
-        /* 💸 무상(리워드) 딜은 사용은 자유지만 **현금 환급 제외**(약관) — 누를 곳이 없으니 줄이 아니라 '내 딜' 바로 아래 글이다. */
-        <p className="pl-[46px] pr-4 pb-2 text-[12px] text-gray-500 dark:text-gray-400">
-          무상 리워드 {formatNumber(freeBalance)}딜 포함 (리워드 딜은 환급 대상이 아니에요)
-        </p>
-      ) : null}
       {row(TicketStubIcon, '내 이용권', '/my-vouchers', voucher, '장', voucherSoon == null ? undefined : voucherSoon === 0 ? '오늘까지' : `${voucherSoon}일 남음`)}
       {COUPON_ENTRY_VISIBLE && row(CouponIcon, '쿠폰', '/my-coupons', coupon, '장')}
     </>

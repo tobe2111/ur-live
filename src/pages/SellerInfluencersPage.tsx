@@ -94,8 +94,8 @@ export default function SellerInfluencersPage() {
         ) : agency ? (
           <>
             {/* 2026-12-23: 종전엔 '등록 유형을 직접으로 바꿔 주세요' 라고 했는데 그걸 바꾸는 화면이 없었다. 지금 할 수 있는 길을 준다. */}
-            <NextStep title="이 목록은 사장님이 직접 연 가게만 볼 수 있어요" desc="아는 사람이 있다면 협업 코드를 보내서 바로 시작할 수 있어요"
-              action={{ label: '협업 코드 만들기', onClick: () => navigate('/seller/influencer-deals') }} />
+            <NextStep title="이 목록은 사장님이 직접 연 가게만 볼 수 있어요" desc="아는 사람이 있다면 링크를 보내서 바로 시작할 수 있어요"
+              action={{ label: '링크 보내기', onClick: () => navigate('/seller/influencer-deals') }} />
             <SentOutreachList refreshKey={sentKey} />
           </>
         ) : (

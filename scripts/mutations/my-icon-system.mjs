@@ -28,7 +28,7 @@ export default [
     name: '🎨 유어딜 아이콘을 import 만 하고 안 쓴다 (배선 끊김)',
     file: 'src/pages/user-profile/ShoppingGroup.tsx',
     // 🔁 2026-11-02 재조준 — '내 이용권'·'쿠폰함' 줄을 빼며 두 아이콘 import 도 빠졌다.
-    find: "  GiftBoxIcon, StayLineIcon, HeartIcon, StarIcon,\n  BellIcon, PinIcon, ReviewIcon, HomeServiceLineIcon,\n}",
+    find: "  GiftBoxIcon, StayLineIcon, HeartIcon, StarIcon,\n  BellIcon, PinIcon, ReviewIcon, HomeServiceLineIcon, WonCoinIcon,\n}",
     replace: "  GiftBoxIcon,\n}",
     test: TEST,
     why: '세트를 만들어 놓고 쓰지 않으면 화면은 종전 그대로다 — 종류 수 하한이 그 착각을 막는다.',

@@ -1,0 +1,10 @@
+{
+  "date": "2026-12-26",
+  "reason": "생활 견적 요청: 공용 주소 칸(카카오 우편번호, 2026-12-24)이 자란 만큼 — main 이 이미 211.1KB 로 여유 0.1 이었다. 다른 화면은 안 옮긴다",
+  "surfaces": [
+    "lifeRequest"
+  ],
+  "changes": [
+    "lifeRequest: 209.7 → 211.2 KB (+1.5, 허용 1.5) · 늘어난 것: app-postcode.js +0.9, app-utils.js +0.9, lz-common.js +0.6, index.js +0.3"
+  ]
+}

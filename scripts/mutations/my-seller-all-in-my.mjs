@@ -15,7 +15,7 @@ const ROUTES = 'src/routes/seller.routes.tsx'
 const APP = 'src/App.tsx'
 const CSS = 'src/index.css'
 const APPT = 'src/pages/SellerAppointmentsPage.tsx'
-const LEDGER = 'src/pages/MyLedgerPage.tsx'
+const LEDGER = 'src/pages/user-profile/seller-section/SalesLog.tsx'
 
 export default [
   {
@@ -281,8 +281,8 @@ export default [
     // 🔁 2026-12-23 재조준 — 표를 걷고 한 건 한 줄로 합쳤다. 막는 것은 그대로: 폰에 표가 돌아오는 것.
     name: '📱 원장 표가 폰에 그대로 돌아온다',
     file: LEDGER,
-    find: '<ul className="divide-y divide-rule">\n                  {data.entries',
-    replace: '<table className="w-full text-xs"></table><ul className="divide-y divide-rule">\n                  {data.entries',
+    find: '<ul className="divide-y divide-rule">\n            {data.map',
+    replace: '<table className="w-full text-xs"></table><ul className="divide-y divide-rule">\n            {data.map',
     test: TEST,
     why: "실측 행 81px + '정산 기간'·'TX ID' 가 여러 줄로 감긴다. 표=PC / 카드=폰 은 이 레포가 이미 쓰는 방식이다.",
   },

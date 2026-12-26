@@ -145,9 +145,8 @@ describe('⑤ 🤝 판은 자기 이용권만 — 매장 전체 도구는 없다
       expect(src).not.toMatch(/navigate\('\/seller'\)/)
     }
   })
-  it('왜 주문·정산이 없는지는 처음 한 번 뜨는 역할 그림이 말한다 — 늘 서 있는 버튼은 없다', () => {
-    expect(plate).toContain('{roles.shown && !suspended && <AgencyRoleMap onClose={roles.close} />}')
-    expect(plate).not.toContain('역할 보기')
+  it('역할 상자도 역할 보기 버튼도 없다(2026-12-26)', () => {
+    expect(plate).not.toMatch(/RoleMap|역할 보기/)
   })
 })
 

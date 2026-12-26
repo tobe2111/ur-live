@@ -40,7 +40,7 @@ on:
       #   ⇒ ROUTES 에 경로를 넣으면 **그 화면을 그리는 파일도 여기 넣는다.**
       - 'src/pages/InfluencerSettlementPage.tsx'
       - 'src/pages/influencer-settlement/**'
-      - 'src/pages/InfluencerDiscoverPage.tsx'
+      - 'src/pages/curator-page/LinkshopPinPicker.tsx'
       - 'src/pages/AddressManagementPage.tsx'
       - 'src/pages/VoucherDetailPage.tsx'
       - 'src/pages/VoucherVerifyPage.tsx'

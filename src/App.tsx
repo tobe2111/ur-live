@@ -103,7 +103,6 @@ const GuestPassPage = lazyPage(() => import('./pages/guest/GuestPassPage')); con
 const MyGifticonsPage = lazy(() => import('./pages/MyGifticonsPage'))  // 🎟️ 2026-08-31 지갑 분리 — 교환권 보관함
 const StoreScanPage = lazy(() => import('./pages/StoreScanPage')); const StoreSeedingPage = lazy(() => import('./pages/StoreSeedingPage')); const MySeedingPage = lazy(() => import('./pages/MySeedingPage')); const InfluencerSeedingPage = lazy(() => import('./pages/InfluencerSeedingPage')) // 🎁 무상 체험(2026-10-31) · 체험 목록(2026-11-01)
 const InfluencerSettlementPage = lazy(() => import('./pages/InfluencerSettlementPage'))
-const InfluencerDiscoverPage = lazy(() => import('./pages/InfluencerDiscoverPage'))
 const InfluencerAnalyticsPage = lazy(() => import('./pages/InfluencerAnalyticsPage'))
 const InfluencerRankingsPage = lazy(() => import('./pages/InfluencerRankingsPage'))
 const MyFollowsPage = lazy(() => import('./pages/MyFollowsPage'))
@@ -767,7 +766,7 @@ function AppContent() {
             } />
             <Route path="/influencer/discover" element={
               <ProtectedRoute requireUser>
-                <InfluencerDiscoverPage />
+                <LinkshopPinPicker />
               </ProtectedRoute>
             } />
             <Route path="/influencer/analytics" element={

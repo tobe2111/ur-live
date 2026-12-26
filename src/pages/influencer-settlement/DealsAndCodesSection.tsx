@@ -108,7 +108,7 @@ export default function DealsAndCodesSection({ payDay = '', onReady }: { payDay?
       {step !== null && <div className={fresh ? '' : 'mb-8'}><EarnPath step={step} payDay={payDay} /></div>}
       {fresh && (
         <div className="px-4 pt-5">
-          <Link to="/influencer/discover" className="flex h-12 items-center justify-center rounded-xl bg-brand text-[15px] font-medium text-white" data-testid="earn-start">소개할 매장 찾기</Link>
+          <Link to="/influencer/discover" className="flex h-12 items-center justify-center rounded-xl bg-brand text-[15px] font-medium text-white" data-testid="earn-start">이용권 담기</Link>
           <button type="button" onClick={() => setCodeOpen(true)} className="mt-2 h-11 w-full text-[13px] font-medium text-gray-500 dark:text-gray-400" data-testid="settle-code-open">받은 코드가 있어요</button>
         </div>
       )}
@@ -154,7 +154,7 @@ export default function DealsAndCodesSection({ payDay = '', onReady }: { payDay?
         </ul>
       )}
       {!fresh && <ListPlate>
-        <ListRow icon={<BagIcon className="w-[18px] h-[18px]" aria-hidden="true" />} label="소개할 매장 찾기" to="/influencer/discover" />
+        <ListRow icon={<BagIcon className="w-[18px] h-[18px]" aria-hidden="true" />} label="이용권 담기" to="/influencer/discover" />
         <ListRow icon={<TicketStubIcon className="w-[18px] h-[18px]" aria-hidden="true" />} label="협업 코드 입력" onClick={() => setCodeOpen(true)} testId="settle-code-open" />
       </ListPlate>}
 

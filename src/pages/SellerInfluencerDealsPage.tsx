@@ -10,9 +10,10 @@
  * ⚠️ 재원 카피 중립 유지 — 이 페이지엔 funding 정보 endpoint 가 없으므로 재원 주장 문구 금지.
  */
 import { useRef, useState } from 'react'
-import { Link } from 'react-router-dom'
-import { ChevronRight, Send } from 'lucide-react'
-import CollabCodesSection from './seller-influencer-deals/CollabCodesSection'
+import { Link, useNavigate } from 'react-router-dom'
+import { ChevronRight } from 'lucide-react'
+import CollabCodesSection, { CodeForm } from './seller-influencer-deals/CollabCodesSection'
+import InviteMenu, { type InviteStep } from './seller-influencer-deals/InviteMenu'
 import DealRequests, { personLabel, useDealRequests } from './seller-influencer-deals/DealRequests'
 import DealRow, { who, type Deal } from './seller-influencer-deals/DealRow'
 import ProposeForm from './seller-influencer-deals/ProposeForm'
@@ -29,19 +30,21 @@ import { getSellerToken } from '@/lib/seller-auth'
 
 /** 🎬 이 화면이 하는 일 — 아직 아무 협업도 없을 때만 목록 자리에 보인다(설명 문단 대신). */
 const PATH = [
-  { name: '코드 보내기', sub: '소개할 사람에게', d: 'M4 12l16-8-6 16-3-6z' },
+  { name: '링크 보내기', sub: '소개할 사람에게', d: 'M4 12l16-8-6 16-3-6z' },
   { name: '손님이 사기', sub: '그 사람 링크로', d: 'M3 7h18v10H3zM3 11h18' },
   { name: '소개비 주기', sub: '팔렸을 때만', d: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM8 9l2 6 2-5 2 5 2-6' },
 ]
 
 export default function SellerInfluencerDealsPage() {
   const { t } = useTranslation()
+  const navigate = useNavigate()
   // 🤝 2026-11-02: 이용권 상세의 [소개비 요청] 알림에서 오면 그 사람이 미리 골라져 있다(`?influencer=`).
   const [asked, setAsked] = useState(() => { try { return new URLSearchParams(window.location.search).get('influencer')?.replace(/[^0-9]/g, '') || '' } catch { return '' } })
-  const [open, setOpen] = useState<'code' | 'person' | null>(() => { try { return new URLSearchParams(window.location.search).has('influencer') ? 'person' : null } catch { return null } })
+  const [open, setOpen] = useState<InviteStep>(() => { try { return new URLSearchParams(window.location.search).has('influencer') ? 'person' : null } catch { return null } })
   const formRef = useRef<HTMLDivElement>(null)
   const [responding, setResponding] = useState<number | null>(null)
   const [codeCount, setCodeCount] = useState<number | null>(null)
+  const [codeKey, setCodeKey] = useState(0)
 
   // /api/seller-marketing prefix 는 api 인터셉터 자동 토큰 미주입 → 수동 헤더 (SellerMarketingPage 동일).
   const headers = { Authorization: `Bearer ${getSellerToken() || ''}` }
@@ -144,17 +147,14 @@ export default function SellerInfluencerDealsPage() {
         <DealRequests rows={requests} onPropose={(id) => { setAsked(id); setOpen('person'); formRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }) }} />
 
         <div ref={formRef}>
-          <CollabCodesSection headers={headers} open={open === 'code'} onOpen={(v) => setOpen(v ? 'code' : null)} onCount={setCodeCount}
-            other={
-              <button type="button" aria-expanded={open === 'person'} onClick={() => { setAsked(''); setOpen(open === 'person' ? null : 'person') }}
-                className={`flex min-h-[52px] items-center justify-center gap-2 rounded-xl px-3 text-[15px] font-medium ${open === 'person' ? 'bg-brand text-white' : 'bg-brand-tint text-brand-text'}`}>
-                <Send className="h-5 w-5" aria-hidden="true" />{t('seller.influencerDeals.openForm', { defaultValue: '직접 제안' })}
-              </button>
-            }
-            panel={open === 'person' && (
+          <InviteMenu step={open} onStep={(v) => { setAsked(''); setOpen(v) }} onFind={() => navigate('/seller/influencers')}>
+            {open === 'person' && (
               <ProposeForm key={asked} headers={headers} initialId={asked} initialLabel={askedLabel}
                 onDone={() => { setOpen(null); setAsked(''); dealsQ.refetch(); requestsQ.refetch() }} />
-            )} />
+            )}
+            {open === 'code' && <CodeForm headers={headers} onDone={() => { setOpen(null); setCodeKey((k) => k + 1) }} />}
+          </InviteMenu>
+          <CollabCodesSection key={codeKey} headers={headers} onCount={setCodeCount} />
         </div>
 
         {dealsQ.isLoading ? (
@@ -170,7 +170,7 @@ export default function SellerInfluencerDealsPage() {
             <ul className="divide-y divide-rule">{live.map(row)}</ul>
           </section>
         ) : codeCount === 0 && !open && (
-          <PathPicture stops={PATH} label="소개할 사람에게 코드를 보내면, 손님이 그 사람 링크로 이용권을 사고, 팔렸을 때만 소개비를 줘요" />
+          <PathPicture stops={PATH} label="소개할 사람에게 링크를 보내면, 손님이 그 사람 링크로 이용권을 사고, 팔렸을 때만 소개비를 줘요" />
         )}
         {past.length > 0 && (
           <Fold title={t('seller.influencerDeals.pastTitle', { defaultValue: '거절된 제안' })} hint={`${past.length}`} className="border-t border-rule">
@@ -178,14 +178,13 @@ export default function SellerInfluencerDealsPage() {
           </Fold>
         )}
 
-        {/* 🧭 2026-12-23 소개비 관련 화면 셋은 검색해야만 나왔다 — 소개비를 다루는 이 화면에서 바로 간다. */}
+        {/* 🧭 2026-12-23 소개비 관련 화면은 검색해야만 나왔다 — 소개비를 다루는 이 화면에서 바로 간다(사람 찾기는 2026-12-26 위 버튼 안으로). */}
         <nav aria-label={t('seller.influencerDeals.more', { defaultValue: '소개비 더 보기' })} className="divide-y divide-rule border-y border-rule">
           {([
             ['/seller/promo-spend', t('seller.influencerDeals.goSpend', { defaultValue: '소개비 내역' }), t('seller.influencerDeals.goSpendHint', { defaultValue: '누구에게 얼마' })],
-            ['/seller/influencers', t('seller.influencerDeals.goFind', { defaultValue: '소개해 줄 사람 찾기' }), ''],
             ['/seller/marketing', t('seller.influencerDeals.goBlock', { defaultValue: '소개 막기' }), t('seller.influencerDeals.goBlockHint', { defaultValue: '특정인 · 전체' })],
           ] as const).map(([to, label, hint]) => (
-            <Link key={to} to={to} className="flex h-12 items-center gap-3 px-1 active:opacity-70">
+            <Link key={to} to={to} className="flex h-12 items-center gap-3 active:opacity-70">
               <span className="min-w-0 flex-1 text-[15px] font-medium text-ink">{label}</span>
               {hint && <span className="text-[13px] text-ink-soft">{hint}</span>}
               <ChevronRight className="h-4 w-4 text-gray-400" aria-hidden="true" />

@@ -64,6 +64,7 @@ describe('같은 일은 한 곳에서', () => {
   })
   it('소개비 화면에서 내역·찾기·막기로 바로 간다', () => {
     const s = readCode('src/pages/SellerInfluencerDealsPage.tsx')
-    for (const p of ['promo-spend', 'influencers', 'marketing']) expect(s).toContain(`['/seller/${p}',`)
+    for (const p of ['promo-spend', 'marketing']) expect(s).toContain(`['/seller/${p}',`)
+    expect(s).toContain("onFind={() => navigate('/seller/influencers')}")
   })
 })

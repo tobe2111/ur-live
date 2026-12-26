@@ -1,10 +1,10 @@
 import { ListEmpty } from '@/components/ui/list-empty'
 import { useNavigate } from 'react-router-dom'
 import { useEffect, useRef, useState } from 'react'
-import { safeDate } from '@/utils/safe-date'
 import api from '@/lib/api'
 import { useTranslation } from '@/lib/i18n-lite'
 import SEO from '@/components/SEO'
+import NotifDays from '@/components/notifications/NotifDays'
 import { ListLoadError } from '@/components/ui/list-load-error'
 import BrandLoader from '@/components/brand/BrandLoader'
 import SubPageHeader from '@/components/ui/sub-page-header'
@@ -126,28 +126,15 @@ export default function NotificationsPage() {
           <ListEmpty mood="notFound" title={t('notifications.empty')} desc={t('notifications.emptyDesc')} cta={{ label: t('notifications.emptyCta', { defaultValue: '내 주변 이용권 보기' }), to: '/' }} />
         ) : (
           <div>
-            {notifications.map((n, ni) => (
-              <button
-                key={n.id}
-                onClick={() => {
-                  if (!n.is_read) markReadMut.mutate(n.id)
-                  if (n.link) navigate(safeInternalPath(n.link, '/'))
-                }}
-                className={`w-full flex items-start gap-3 p-4 text-left border-b border-rule ${n.is_read ? 'opacity-50' : ''}${isNewNoti(n.id) ? ' ur-noti-new' : ''}`}
-                style={{ transition: 'opacity .3s', transitionDelay: cascade ? `${Math.min(ni, 12) * 60}ms` : undefined }}
-              >
-                {/* 🎬 2026-11-02 시안 5차 "알림 읽음": 읽으면 파란 점이 작아지며 사라지고 줄이 서서히 흐려진다(모두 읽음에서 보인다). */}
-                <div className="w-2 h-2 rounded-full mt-2 shrink-0 bg-brand" style={{ transition: 'transform .3s, opacity .3s', transitionDelay: cascade ? `${Math.min(ni, 12) * 60}ms` : undefined, transform: n.is_read ? 'scale(0)' : undefined, opacity: n.is_read ? 0 : 1 }} />
-                <div className="flex-1 min-w-0">
-                  <p className="text-[15px] font-medium text-gray-900 dark:text-white">{n.title}</p>
-                  {n.message && <p className="text-[13px] text-gray-500 dark:text-gray-400 mt-1 line-clamp-2">{n.message}</p>}
-                  <p className="text-[12px] text-gray-500 dark:text-gray-500 mt-1">
-                    {/* 🛡️ 2026-06-26 (소비자 감사): safeDate — 사파리가 D1 datetime 을 Invalid Date 로 파싱하던 것 보정. */}
-                    {safeDate(n.created_at)?.toLocaleDateString('ko-KR', { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' }) ?? ''}
-                  </p>
-                </div>
-              </button>
-            ))}
+            {/* 🔔 2026-12-26 — 날짜로 묶고 시각만 오른쪽에. 읽은 줄을 흐리게 하던 것은 뺐다(지난 소식도 읽는 글이다 — 새 것은 점이 말한다). */}
+            <div className="py-3">
+              <NotifDays stagger={cascade} onPick={(id) => {
+                const n = notifications.find((x) => x.id === id)
+                if (!n) return
+                if (!n.is_read) markReadMut.mutate(n.id)
+                if (n.link) navigate(safeInternalPath(n.link, '/'))
+              }} rows={notifications.map((n) => ({ id: n.id, title: n.title, sub: n.message, at: n.created_at, fresh: !n.is_read, className: isNewNoti(n.id) ? 'ur-noti-new' : undefined }))} />
+            </div>
             {hasMore && notifications.length >= 50 && (
               <button onClick={loadMore} disabled={loadingMore}
                 className="w-full py-4 text-[15px] font-medium text-gray-500 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white disabled:opacity-50">

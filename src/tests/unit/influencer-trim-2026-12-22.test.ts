@@ -103,7 +103,7 @@ describe('④ 협업 — 할 일이 한 단어로', () => {
     expect(dealState({ ...base, status: 'proposed', requires_content_proof: 1, proof_status: 'submitted' })?.label).toBe('매장 확인 중')
   })
   it('매장 찾기 — 협업 전 매장엔 소개비 요청 버튼', () => {
-    const d = readCode('src/pages/InfluencerDiscoverPage.tsx')
+    const d = readCode('src/pages/curator-page/LinkshopPinPicker.tsx')
     expect(d).toContain('api.post(`/api/seeding/deal-request/${p.id}`)')
     expect(d).toContain('onClick={() => requestDeal(p)}')
     expect(d, '번호 없는 링크(ref=me)를 만든다').not.toContain("'me'")

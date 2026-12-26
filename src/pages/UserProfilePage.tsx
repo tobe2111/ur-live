@@ -492,7 +492,7 @@ export default function UserProfilePage() {
           PC 는 `AccountPcPane` 의 '곧 쓸 이용권' 카드 안에 이미 있어 여기서 또 그리지 않는다(두 번 서면 안 된다). */}
       {/* 🧭 2026-12-23 산 것은 전부 이 구역 하나 — 폰은 내 딜·내 이용권 줄도 여기 맨 앞에 선다(종전엔 '내 가게' 위에 따로 있어
           사장님 화면에서 산 것이 위아래로 갈렸다). PC 는 머리 띠가 그 숫자를 갖는다. */}
-      {showMe && <ShoppingGroup counts={counts} head={isPc ? undefined : <MyStats voucher={counts.voucher} voucherSoon={counts.voucherSoon} coupon={counts.coupon} />} />}
+      {showMe && <ShoppingGroup counts={counts} head={isPc ? undefined : <MyStats voucher={counts.voucher} voucherSoon={counts.voucherSoon} coupon={counts.coupon} />} intro={sellerSeats.intro} />}
 
       {/* 🗑️ 2026-09-30 — **수익 · 추천 구역을 마이에서 뺐다** (대표 *"수익 추천은 지금은 아예
           마이에서 안보여도 될 것 같아"*).

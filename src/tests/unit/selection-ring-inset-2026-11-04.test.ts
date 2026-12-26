@@ -14,7 +14,6 @@ import { execSync } from 'node:child_process'
 
 const ALLOW: Record<string, string> = {
   'src/pages/vouchers/shared.tsx': '로고 그림이 칸을 채운다 — 줄에 py-1 px-1 여백을 둬 바깥 테두리 자리를 만들었다(VouchersPage 627)',
-  'src/pages/curator-page/LinkshopPinPicker.tsx': '사진 카드 — 페이지 격자라 스크롤 영역에 안 잘린다',
   'src/components/shipping/TrackingModal.tsx': '배송 단계 점(장식 후광) — 선택 칸이 아니다',
   'src/components/main/BottomNav.tsx': '아바타 사진 — 잠금 파일, 스크롤 영역 아님',
 }
