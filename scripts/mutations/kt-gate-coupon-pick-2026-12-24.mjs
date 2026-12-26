@@ -8,7 +8,7 @@ export default [
   { name: 'kt-gate: 카드 주문이 잔액을 안 본다', file: 'src/worker/routes/order.routes.ts',
     find: "if (!(await kt.canSendKt(c.env, request.items", replace: "if (!(await kt.anySendKt(c.env, request.items", test: KT, why: '돈만 받고 못 보낸다.' },
   { name: 'kt-gate: 장 수를 안 센다', file: 'src/features/group-buy/api/kt-balance-gate.ts',
-    find: 'Number(r.cost) * (qty.get(Number(r.id)) ?? 0)', replace: 'Number(r.cost)', test: KT, why: '한 장 값으로 열 장을 판다.' },
+    find: 'cost * (qty.get(id) ?? 0)', replace: 'cost * 1', test: KT, why: '한 장 값으로 열 장을 판다.' },
   { name: 'kt-gate: 잔액을 모르면 판다', file: 'src/features/group-buy/api/kt-balance-gate.ts',
     find: 'balance != null && balance >= need', replace: 'balance == null || balance >= need', test: KT, why: 'KT 가 죽어 있을 때 딜만 빠진다.' },
   { name: 'kt-gate: 충전해도 화면이 안 풀린다', file: 'src/pages/vouchers/useVoucherPaused.ts',

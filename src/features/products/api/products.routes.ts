@@ -39,6 +39,7 @@ import { MAIN_MALL } from '../../../shared/mall/resolve';
 import { registerProductViewRoutes } from './product-view.routes'
 import { publicReadDb } from '../../../worker/utils/d1-read-replica';
 import { productQnaRoutes } from './product-qna.routes'
+import { markKtPaused } from '../../group-buy/api/kt-balance-gate'
 
 // 🛡️ 2026-04-22: bare cors() 는 모든 origin 허용. 민감 routes 에 쓰지 말고 아래 tightCors 사용.
 const tightCors = () => cors({ origin: [...ALLOWED_ORIGINS], credentials: true });
@@ -284,7 +285,7 @@ productsRoutes.get('/', cors(), async (c) => {
     }
     return c.json({
       success: true,
-      data: result.data,
+      data: filter.dealOnly && Array.isArray(result.data) ? await markKtPaused(DB, result.data) : result.data, // 🔋 지금 못 사는 교환권 표시
       pagination: result.pagination,
       ...(result.searchMode ? { search_mode: result.searchMode } : {}), ...(suggested_query ? { suggested_query } : {}), ...relax, // 🔦 search_mode 2026-11-02
     });

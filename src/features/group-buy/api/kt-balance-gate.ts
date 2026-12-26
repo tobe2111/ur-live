@@ -23,17 +23,22 @@ export const VOUCHER_PAUSED = { success: false, error: '지금은 이 교환권�
 type Env = { DB: D1Database }
 export interface KtLine { productId: number | string; qty: number }
 
+/** 상품별로 한 장 보내는 데 드는 KT 잔액. KT 가 보내는 교환권만 담긴다. */
+async function ktCosts(DB: D1Database, ids: ReadonlyArray<number>): Promise<Map<number, number>> {
+  const { results } = await DB.prepare(
+    `SELECT p.id, COALESCE((SELECT gc.real_price FROM gift_catalog gc WHERE gc.gift_code = p.kt_alpha_gift_code LIMIT 1), p.price) AS cost
+       FROM products p WHERE p.id IN (SELECT value FROM json_each(?)) AND p.kt_alpha_gift_code IS NOT NULL AND p.auto_voucher_send = 1`,
+  ).bind(JSON.stringify(ids)).all<{ id: number; cost: number }>()
+  return new Map((results ?? []).map((r) => [Number(r.id), Number(r.cost)]))
+}
+
 /** 이 상품들을 보내는 데 KT 잔액이 얼마 드는가. KT 가 보내는 교환권이 아니면 0. */
 export async function ktNeedKrw(DB: D1Database, lines: ReadonlyArray<KtLine>): Promise<number> {
   const qty = new Map<number, number>()
   for (const l of lines) qty.set(Number(l.productId), (qty.get(Number(l.productId)) ?? 0) + Number(l.qty))
   const ids = [...qty.keys()].filter(Number.isInteger)
   if (!ids.length) return 0
-  const { results } = await DB.prepare(
-    `SELECT p.id, COALESCE((SELECT gc.real_price FROM gift_catalog gc WHERE gc.gift_code = p.kt_alpha_gift_code LIMIT 1), p.price) AS cost
-       FROM products p WHERE p.id IN (SELECT value FROM json_each(?)) AND p.kt_alpha_gift_code IS NOT NULL AND p.auto_voucher_send = 1`,
-  ).bind(JSON.stringify(ids)).all<{ id: number; cost: number }>()
-  return (results ?? []).reduce((sum, r) => sum + Number(r.cost) * (qty.get(Number(r.id)) ?? 0), 0)
+  return [...await ktCosts(DB, ids)].reduce((sum, [id, cost]) => sum + cost * (qty.get(id) ?? 0), 0)
 }
 
 async function saved(DB: D1Database): Promise<{ balance: number | null; checkedMs: number; userId: string }> {
@@ -85,4 +90,27 @@ export async function isKtPaused(DB: D1Database, productId: number | string): Pr
     const [need, s] = await Promise.all([ktNeedKrw(DB, [{ productId, qty: 1 }]), saved(DB)])
     return need > 0 && s.balance != null && s.balance < need
   } catch { return false }
+}
+
+/**
+ * 목록의 줄마다 지금 못 사는 교환권에 `kt_paused` 를 붙인다 (2026-12-26). 종전엔 상세의 버튼까지 가야 품절인 줄 알았다.
+ * `isKtPaused` 와 같은 기준이고 KT 를 부르지 않는다. 못 읽으면 표시 없이 그대로 준다.
+ */
+export async function markKtPaused<T extends { id: number | string }>(DB: D1Database, rows: T[]): Promise<T[]> {
+  if (!rows.length) return rows
+  try {
+    const { balance } = await saved(DB)
+    if (balance == null) return rows
+    const costs = await ktCosts(DB, rows.map((r) => Number(r.id)).filter(Number.isInteger))
+    return rows.map((r) => (costs.get(Number(r.id)) ?? 0) > balance ? { ...r, kt_paused: true } : r)
+  } catch { return rows }
+}
+
+/** 운영 메일에 넣을 한 줄. 가장 싼 교환권도 못 보낼 만큼 비었을 때만 말한다. */
+export async function ktStoppedLine(DB: D1Database): Promise<string | null> {
+  const [{ balance }, r] = await Promise.all([saved(DB), DB.prepare(
+    `SELECT COUNT(*) AS n, MIN(price) AS low FROM products WHERE is_active = 1 AND deal_only = 1 AND kt_alpha_gift_code IS NOT NULL AND auto_voucher_send = 1`,
+  ).first<{ n: number; low: number }>()])
+  if (balance == null || !r?.n || balance >= Number(r.low)) return null
+  return `🔴 교환권 판매 멈춤: KT 충전 잔액 ${balance.toLocaleString()}원 — 기프티쇼에서 충전하면 저절로 다시 팔려요`
 }
