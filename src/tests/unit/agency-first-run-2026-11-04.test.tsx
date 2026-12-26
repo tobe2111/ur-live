@@ -33,7 +33,7 @@ describe('① 매장 0곳 첫 화면 배선', () => {
     expect(s).toMatch(/const firstRun = !error && rows !== null && active\.length === 0 && canManage/)
   })
   it('할 일 줄과 겹쳐 그리지 않는다', () => {
-    expect(s).toContain('{!firstRun && todoRows}')
+    expect(s).toContain('{pending.length > 0 && !firstRun && <ListRow')
   })
   it('빈 맡은 매장 판·PC 목록은 숨는다', () => {
     expect(s).toMatch(/coveredByMine \|\| firstRun \? 'hidden'/)
@@ -143,8 +143,9 @@ describe('③ POST /me/password', () => {
 
 describe('④ 에이전시 전용 마이 설정', () => {
   const s = code('src/pages/agency-console/AgencyMyPage.tsx')
-  it('이메일 계정만 비밀번호 바꾸기 · 문의하기는 회사 정보 SSOT 의 카카오 상담', () => {
-    expect(s).toMatch(/emailAccount && <ListRow[^\n]*label="비밀번호 바꾸기"/)
+  it('이메일 계정만 비밀번호 바꾸기(에이전시 관리 안, 2026-12-26) · 문의하기는 회사 정보 SSOT 의 카카오 상담', () => {
+    expect(code('src/pages/agency-console/AgencyScreens.tsx')).toMatch(/!solo && <Fold title="비밀번호 바꾸기"/)
+    expect(s).not.toContain('비밀번호 바꾸기')
     expect(s).toMatch(/label=\{AGENCY_SUPPORT\.channel\}[\s\S]{0,200}AGENCY_SUPPORT\.kakaoChatUrl/)
   })
   it('문의 창구 값이 회사 정보 SSOT 와 같다(첫 화면 비용 때문에 값만 복사)', async () => {

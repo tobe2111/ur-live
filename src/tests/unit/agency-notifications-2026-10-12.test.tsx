@@ -144,16 +144,17 @@ describe('② 콘솔에서 누르면', () => {
       { linkId: 22, sellerId: 402, status: 'active', name: '연남', storeStatus: 'approved', requestedAt: '', acceptedAt: '', today: null },
     ],
   }
-  const NOTIFS = { success: true, data: { unread: 1, items: [
-    // 🤝 2026-10-24 — 에이전시가 여는 화면은 이용권뿐이라 알림 링크도 그쪽으로(매장 전체 화면 주소는 판이 무시한다).
-    { id: 2, sellerId: 402, storeName: '연남', title: '연남 이용권 판매', message: null, link: '/seller/group-buy', isRead: false, createdAt: '2026-10-12 02:00:00' },
+  const NOTIFS = { success: true, data: { unread: 1, seenAt: '2026-10-12 01:00:00', items: [] } }
+  const SALES = { success: true, data: { summary: { sold: 2, revenue: 30000, used: 0, refunded: 0 }, share: { pct: null, amount: 0 }, items: [
+    { id: 2, sellerId: 402, productName: '연남 식사권', qty: 1, price: 20000, status: 'unused', soldAt: '2026-10-12 02:00:00' },
+    { id: 1, sellerId: 401, productName: '합정 식사권', qty: 1, price: 10000, status: 'unused', soldAt: '2026-10-12 00:30:00' },
   ] } }
   beforeEach(() => {
     localStorage.clear()
     Object.assign(window.location, { pathname: '/agency', search: '' })
     agencyRequest.mockReset(); enterAgencyStore.mockReset()
     agencyRequest.mockImplementation(async (path: string) => ({
-      ok: true, status: 200, data: path.startsWith('/notifications?') ? NOTIFS : path.startsWith('/notifications/read') ? { success: true } : STORES,
+      ok: true, status: 200, data: path.startsWith('/notifications?') ? NOTIFS : path.includes('/sales?') ? SALES : path.startsWith('/notifications/read') ? { success: true } : STORES,
     }))
     enterAgencyStore.mockImplementation(async (sellerId: number) => {
       localStorage.setItem('seller_token', jwt({ seller_id: sellerId, agency_staff_id: 7 }))
@@ -164,35 +165,27 @@ describe('② 콘솔에서 누르면', () => {
     const { AgencyStoresPanel } = await import('@/pages/agency-console/AgencyStoresPanel')
     render(<AgencyStoresPanel onExpired={() => {}} staffId={7} />)
   }
-  it('좌석이 없으면 그 클릭에서 받고, 그 매장을 고르고, 화면을 시트로 연다', async () => {
+  it('줄에 새 판매 수가 서고, 열면 읽은 것이 되고, 이번에 새로 온 판매에는 점이 남는다', async () => {
     await mount()
-    fireEvent.click(await screen.findByText('새 알림 1'))
-    fireEvent.click(await screen.findByText('연남 이용권 판매'))
-    await waitFor(() => expect(screen.getByTestId('tool-sheet').textContent).toBe('/seller/group-buy'))
-    expect(enterAgencyStore).toHaveBeenCalledWith(402, '연남')
-    expect(localStorage.getItem('agency_console_store')).toBe('402')
+    fireEvent.click(await screen.findByText('새 판매 1'))
+    expect(await screen.findByText('연남 식사권', {}, { timeout: 5000 })).toBeTruthy()
     expect(agencyRequest).toHaveBeenCalledWith('/notifications/read', { method: 'POST', body: { all: true } })
+    await waitFor(() => expect(screen.queryByText('새 판매 1')).toBeNull())
+    const dots = screen.getAllByLabelText('새 알림'); expect(dots).toHaveLength(1) // 두 건 중 지난번 뒤에 온 한 건만
+    expect(dots[0].closest('li')!.textContent).toContain('연남 식사권')
   })
-  it('이미 이 직원의 그 매장 좌석이면 다시 받지 않는다', async () => {
-    localStorage.setItem('seller_token', jwt({ seller_id: 402, agency_staff_id: 7 }))
+  it('🔴 여는 것도 보는 것도 매장 좌석을 받지 않는다', async () => {
     await mount()
-    fireEvent.click(await screen.findByText('새 알림 1'))
-    fireEvent.click(await screen.findByText('연남 이용권 판매'))
-    await waitFor(() => expect(screen.getByTestId('tool-sheet')).toBeTruthy())
+    fireEvent.click(await screen.findByText('매출과 수익'))
+    const picks = await screen.findByRole('group', { name: '매장' }, { timeout: 4000 })
+    fireEvent.click([...picks.querySelectorAll('button')].find((b) => b.textContent === '연남')!)
+    await waitFor(() => expect(agencyRequest).toHaveBeenCalledWith('/stores/402/sales?period=month'))
     expect(enterAgencyStore).not.toHaveBeenCalled()
-  })
-  it('콘솔을 여는 것만으로는 좌석을 받지 않는다', async () => {
-    await mount()
-    await screen.findByText('새 알림 1')
-    expect(enterAgencyStore).not.toHaveBeenCalled()
-    // 줄 이름도 본다 — 숫자만 누르면 줄이 '판매 알림' 인지 아무도 확인하지 않는다(주입이 잡았다).
-    expect(screen.getByText('판매 알림')).toBeTruthy()
   })
 })
 
 describe('③ 공용 판정', () => {
-  it('마이와 콘솔이 같은 링크 판정을 쓴다', () => {
-    expect(stripComments(readFileSync('src/pages/agency-console/AgencyStoresPanel.tsx', 'utf-8'))).toContain("import { notifTarget } from '@/lib/notif-target'")
+  it('마이가 공용 링크 판정을 쓴다', () => {
     expect(stripComments(readFileSync('src/pages/user-profile/seller-section/StoreNotifications.tsx', 'utf-8'))).toContain("import { notifTarget } from '@/lib/notif-target'")
   })
   it('서버 라우트가 콘솔 API 에 등록된다', () => {

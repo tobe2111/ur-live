@@ -79,10 +79,10 @@ export function AgencyStaffPanel({ staff, canManage, onChanged, bare = false, so
         {staff === null ? (
           <p className="p-6 text-[13px] text-gray-500 dark:text-gray-400">불러오는 중…</p>
         ) : (
-          <ul className="divide-y divide-rule">
+          <ul className={bare ? 'mx-5 divide-y divide-rule' : 'divide-y divide-rule'}>
             {staff.map((s) => (
               <li key={s.id}>
-              <div className="px-5 py-3">
+              <div className={bare ? 'py-3' : 'px-5 py-3'}>
                 <div className="min-w-0">
                   <p className="truncate text-[15px] font-medium text-gray-900 dark:text-white">
                     {s.name || agencyStaffLoginLabel(s.email)}

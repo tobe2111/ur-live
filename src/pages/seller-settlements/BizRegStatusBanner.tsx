@@ -2,6 +2,7 @@
 // 🛡️ 2026-05-18: 사업자등록 검증 상태 배너 — 현금 정산 가능 여부 안내.
 // 📱 2026-09-15 모바일 특화 + 🎫 규칙 ⑥: 이모지 3종·색깔 상자 3종을 걷어냈다. 흰 카드 하나에 **상태는 글자 톤 한 곳**으로만
 //   (반려 = tone-bad · 대기 = tone-warn · 미등록 = 잉크). 폰에선 버튼이 한 줄을 다 쓴다.
+// 🪙 2026-12-26 대표 *"KT 교환권이 아니라 딜 포인트로 정산한다 이렇게 해야하는거 아니야?"* — 사업자등록 전에는 **딜**이다. 교환권으로 받는 버튼은 어느 화면에도 없었고 쓴 사람도 0명이었다.
 import { FileCheck2 } from 'lucide-react'
 
 export default function BizRegStatusBanner({ status, imageUrl, rejectReason, onOpenModal }: {
@@ -15,10 +16,10 @@ export default function BizRegStatusBanner({ status, imageUrl, rejectReason, onO
   const waiting = status === 'pending' && !!imageUrl
   const tone = rejected ? 'text-tone-bad' : waiting ? 'text-tone-warn' : 'text-gray-900'
   const title = rejected
-    ? '사업자등록 반려됨. 다시 제출해 주세요 (지금은 교환권 정산만 가능)'
+    ? '사업자등록증이 반려됐어요. 다시 올려 주세요'
     : waiting
-      ? '사업자등록 검증 대기 중 (지금은 교환권 정산만 가능)'
-      : '비사업자 셀러는 KT 교환권으로 정산됩니다. 현금 정산은 사업자등록이 필요해요'
+      ? '사업자등록증을 확인하고 있어요'
+      : '현금으로 받으려면 사업자등록증이 필요해요'
   return (
     <div className="rounded-[var(--dash-radius,16px)] border border-rule bg-white p-4">
       <div className="flex items-start gap-3">
@@ -30,8 +31,8 @@ export default function BizRegStatusBanner({ status, imageUrl, rejectReason, onO
           )}
           <p className="mt-1.5 text-[12px] leading-relaxed text-gray-500">
             {waiting
-              ? '어드민 검증 후 알려드립니다 (보통 1~3 영업일)'
-              : '미등록 상태에서는 딜(포인트)과 교환권으로만 받을 수 있고, 딜은 플랫폼 안에서만 쓸 수 있습니다 (현금화 불가)'}
+              ? '보통 1~3영업일 걸려요. 그동안은 딜로 정산돼요'
+              : '등록 전에는 딜로 정산돼요. 딜은 유어딜 안에서 쓸 수 있어요'}
           </p>
           <button
             type="button"

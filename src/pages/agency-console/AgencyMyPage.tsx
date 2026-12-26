@@ -1,7 +1,7 @@
-import { lazy, Suspense, useCallback, useRef, useState } from 'react'
+import { useCallback, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import SEO from '@/components/SEO'
-import { PersonIcon, MessageIcon, EditIcon, LogOutIcon } from '@/components/icons/urdeal-icons'
+import { PersonIcon, MessageIcon, LogOutIcon } from '@/components/icons/urdeal-icons'
 import { SectionTitle, ListRow } from '@/pages/user-profile/list-grammar'
 import ThemeToggleSection from '@/components/settings/ThemeToggleSection'
 import { toast } from '@/hooks/useToast'
@@ -11,10 +11,6 @@ import { readAgencyProfile } from './agency-api'
 import { agencyStaffLoginLabel } from '@/shared/agency-kakao'
 import AgencyAvatar from './AgencyAvatar'
 import { useMySnapshot } from '@/pages/user-profile/useMySnapshot'
-
-// 🔑 비밀번호 바꾸기는 누를 때만 받는다 — 첫 화면 실행 비용(`check-exec-cost`)을 늘리지 않게.
-const Sheet = lazy(() => import('@/pages/user-profile/seller-section/Sheet'))
-const AgencyPasswordPanel = lazy(() => import('./AgencyPasswordPanel').then((m) => ({ default: m.AgencyPasswordPanel })))
 
 /**
  * 💬 문의 창구 — 값은 `shared/company-info.ts` 의 `COMPANY.kakaoChatUrl` 과 같다(손님 마이 `UserProfilePage` 도 같은 주소를 직접 적는다).
@@ -47,9 +43,7 @@ export default function AgencyMyPage() {
     navigate(why === 'expired' ? '/agency/login?returnUrl=%2Fagency' : '/agency/login', { replace: true })
   }, [navigate])
 
-  // 🔑 2026-11-04 대표 *"남은 1,2,3도 다 해줘"* — 비밀번호 바꾸기 · 문의 · 로그아웃(맨 아래).
-  const [pwOpen, setPwOpen] = useState(false)
-  const emailAccount = profile?.staff.loginKind !== 'kakao'
+  // 🔑 2026-11-04 대표 *"남은 1,2,3도 다 해줘"* — 문의 · 로그아웃(맨 아래). 비밀번호는 '에이전시 관리' 안(2026-12-26).
   const logout = useCallback(async () => {
     if (await confirmAgencyLogout()) onSessionEnd('logout')
   }, [onSessionEnd])
@@ -79,7 +73,6 @@ export default function AgencyMyPage() {
         <SectionTitle>설정</SectionTitle>
         {/* 손님·사장님 마이와 같은 평면 목록(폰은 선 없음) · 같은 테마 줄 — 역할마다 설정 모양이 다르면 같은 서비스로 안 읽힌다(2026-12-23). */}
         <div className="ur-my-flat">
-          {emailAccount && <ListRow icon={<EditIcon size={18} />} label="비밀번호 바꾸기" onClick={() => setPwOpen(true)} testId="agency-change-password" />}
           <ListRow icon={<MessageIcon size={18} />} label={AGENCY_SUPPORT.channel}
             onClick={() => window.open(AGENCY_SUPPORT.kakaoChatUrl, '_blank', 'noopener,noreferrer')} />
           <ListRow icon={<PersonIcon size={18} />} label="손님으로도 쓰기" to="/login?returnUrl=%2Fuser%2Fprofile" />
@@ -87,13 +80,6 @@ export default function AgencyMyPage() {
           <ListRow icon={<LogOutIcon size={18} />} label="에이전시 로그아웃" onClick={() => { void logout() }} />
         </div>
 
-        {pwOpen && (
-          <Suspense fallback={null}>
-            <Sheet title="비밀번호 바꾸기" onClose={() => setPwOpen(false)}>
-              <div className="px-5 py-5"><AgencyPasswordPanel onDone={() => setPwOpen(false)} /></div>
-            </Sheet>
-          </Suspense>
-        )}
       </div>
     </div>
   )

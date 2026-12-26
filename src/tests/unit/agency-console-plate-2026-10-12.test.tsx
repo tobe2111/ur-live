@@ -19,7 +19,7 @@ import { readFileSync } from 'node:fs'
 import { render, screen, waitFor } from '@testing-library/react'
 import { pickStore, isAgencyScreen, type StoreRow } from '@/pages/agency-console/agency-stores-model'
 import { isMyAgencySeat } from '@/pages/agency-console/agency-api'
-import { storeRowHint } from '@/pages/agency-console/AgencyStoresPanel'
+import { moneyRowHint, storeRowHint } from '@/pages/agency-console/AgencyStoresPanel'
 import AgencyStorePlate from '@/pages/agency-console/AgencyStorePlate'
 import { stripComments } from '../helpers/source-text'
 
@@ -110,7 +110,6 @@ describe('④ 생김새 — 마이 판과 같은 클래스', () => {
   const mine = code('src/pages/user-profile/SellerSection.tsx')
   it('마이와 같은 한 줄 목록이다 — 카드·큰 숫자가 없다(2026-12-24 대표 "응 해줘")', () => {
     expect(agency).toContain('flex-1 min-w-0 text-[15px] font-bold truncate">이용권 등록·관리')
-    expect(agency).toContain('label="오늘 매출"')
     expect(agency).not.toMatch(/LIST_PLATE_CLS|shadow-lift|text-\[28px\]/)
   })
   it('두 판의 진한 블루 면은 같은 클래스 묶음이다', () => {
@@ -169,22 +168,20 @@ describe('⑥ PC — 소비자 액자 밖 · 두 칸', () => {
 })
 
 describe('⑦ 그려 본다', () => {
-  const nop = () => {}
-  it('오늘 매출 한 줄에 금액과 건수 — 에이전시가 처리할 수 없는 확인 대기는 말하지 않는다', async () => {
-    const { container } = render(<AgencyStorePlate store={row()} staffId={7} onOpenSales={nop} />)
-    await waitFor(() => expect(screen.getByTestId('agency-today-row').textContent).toContain('412,000원 · 9건'), { timeout: 3000 })
-    expect(container.textContent).not.toContain('확인 대기')
+  it('판에는 이용권과 소개비만 — 매출도, 에이전시가 처리할 수 없는 확인 대기도 말하지 않는다', () => {
+    const { container } = render(<AgencyStorePlate store={row()} staffId={7} />)
+    expect(container.textContent).not.toMatch(/확인 대기|오늘 매출/)
     expect(screen.getByText('판매 중 6개')).toBeTruthy()
   })
   it('숫자를 못 셌으면 0 으로 지어내지 않는다', () => {
-    render(<AgencyStorePlate store={row({ today: null })} staffId={7} onOpenSales={nop} />)
-    expect(screen.getByText('—')).toBeTruthy()
+    render(<AgencyStorePlate store={row({ today: null })} staffId={7} />)
     expect(screen.queryByText(/판매 중/)).toBeNull()
+    expect(moneyRowHint([row({ today: null })], 0)).toBe('')
   })
-  it('정지 매장은 도구를 못 연다 — 지난 판매만 볼 수 있다', () => {
-    render(<AgencyStorePlate store={row({ storeStatus: 'suspended' })} staffId={7} onOpenSales={nop} />)
+  it('정지 매장은 도구를 못 연다', () => {
+    render(<AgencyStorePlate store={row({ storeStatus: 'suspended' })} staffId={7} />)
     const open = screen.getAllByRole('button').filter((b) => !(b as HTMLButtonElement).disabled)
-    expect(open.map((b) => b.getAttribute('data-testid'))).toEqual(['agency-today-row'])
+    expect(open).toHaveLength(0)
   })
   it('목록 오른쪽 값 — 상태가 먼저, 그다음 오늘 매출', () => {
     expect(storeRowHint(row())).toBe('오늘 412,000원')

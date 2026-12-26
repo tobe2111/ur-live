@@ -591,16 +591,16 @@ WHERE account LIKE 'user:%' GROUP BY account HAVING SUM(net) < 0;
 - EXISTS 서브쿼리 사용 → row 중복 없음`,
   },
   {
-    key: 'kt-alpha-admin', icon: '🎁', title: 'KT Alpha (기프티쇼) 운영 — 비사업자 셀러 정산', order: 235,
+    key: 'kt-alpha-admin', icon: '🎁', title: 'KT Alpha (기프티쇼) 운영', order: 235,
     content: `### 무엇을 하는 시스템인가?
-**비사업자 셀러**(개인) 가 정산받을 적립금으로 **KT Alpha 기프티쇼 교환권**(스타벅스/CU/배민/올리브영 등) 을 받게 해주는 우회 정산. 사업자등록 없이도 셀러 활동 가능.
+손님이 딜로 사는 **교환권**(스타벅스/CU/배민/올리브영 등)을 KT Alpha 기프티쇼에서 가져와 문자로 보내는 시스템.
 
-**왜 필요?** 사업자등록 없는 개인은 세무 신고 의무 부담이 큼. 8.8% 원천징수 후 교환권으로 지급하면 법적 부담 없이 정산 완료.
+정산에는 쓰지 않습니다(2026-12-26). 사업자등록증이 없는 매장은 교환권이 아니라 **딜**로 정산합니다.
 
 ### 관리자 페이지
 - \`/admin/kt-alpha\` — 설정 + 비즈머니 잔액 + 카탈로그 미리보기
 - 핵심 설정:
-  - **마진율 (markup_pct)** — 원가 + N% 가산해서 셀러에게 차감 (기본 5%)
+  - **마진율 (markup_pct)** — 원가에 더하는 비율 (기본 5%)
   - **dev_flag** — 'Y' (테스트 발송, 차감 없음) / 'N' (실제 발송)
   - **user_id** — KT Alpha 콘솔 사용자 ID (0301 잔액 조회에 필요)
   - **callback_no** — 발송 시 MMS 발신번호
@@ -617,7 +617,6 @@ WHERE account LIKE 'user:%' GROUP BY account HAVING SUM(net) < 0;
 - 수동 sync: \`/admin/kt-alpha\` 'Sync 지금 실행' 버튼
 
 ### 발송 실패 시
-- \`/api/seller/voucher-redeem\` 에서 \`sendCoupon\` 실패 시 자동 재시도 없음 → 셀러에게 즉시 에러 표시
 - 발송 후 환불은 \`cancelCoupon\` (0202) — 24시간 이내만 가능
 - 발송 이력: \`voucher_orders\` 테이블
 
@@ -630,7 +629,7 @@ WHERE account LIKE 'user:%' GROUP BY account HAVING SUM(net) < 0;
 ### 운영 액션 우선순위
 1. 매일 09:00 \`/admin/kt-alpha\` 접속 → 비즈머니 잔액 확인
 2. 카탈로그 sync 실패 시 (sync_at > 24h) 수동 실행
-3. 셀러 voucher 발송 실패율 > 5% 시 KT Alpha 콘솔에서 상태 확인`,
+3. 교환권 발송 실패율 > 5% 시 KT Alpha 콘솔에서 상태 확인`,
   },
   {
     key: 'stay-voucher-admin', icon: '🏨', title: '숙소 바우처 공동구매 운영 (2026-05)', order: 240,

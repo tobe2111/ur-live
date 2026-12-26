@@ -192,9 +192,9 @@ describe('⑤ 에이전시 판매 내역', () => {
     sell(db, 32, '2026-02-15 00:00:00') // 남의 에이전시
     const s = await agencyStoreSales(DB, 7, 1, 'all')
     expect(s.summary).toMatchObject({ sold: 2, used: 2 })
-    expect(s.items).toHaveLength(2)
+    expect(s.items).toEqual([expect.objectContaining({ sellerId: 7, qty: 2, status: 'used' })]) // 한 주문은 한 줄(2026-12-26)
     for (const it of s.items) {
-      expect(Object.keys(it).sort()).toEqual(['id', 'price', 'productName', 'soldAt', 'status', 'usedAt'])
+      expect(Object.keys(it).sort()).toEqual(['id', 'price', 'productName', 'qty', 'sellerId', 'soldAt', 'status'])
     }
   })
   it('🔴 라우트는 우리가 운영 중이고 배정된 매장만 연다', () => {
@@ -228,9 +228,8 @@ describe('화면 배선', () => {
   it('🔴 사장님이 아니면(403) 카드를 그리지 않는다 — 0 으로 위장하지 않는다', () => {
     expect(readCode('src/pages/user-profile/my-sales/SalesParts.tsx')).toMatch(/if \(isError \|\| !data\) return null/)
   })
-  it('에이전시 판에 판매 내역 · 판매 알림은 그 시트를 연다', () => {
-    expect(readCode('src/pages/agency-console/AgencyStorePlate.tsx')).toMatch(/label="오늘 매출"[\s\S]*?onClick=\{onOpenSales\}/) // 2026-12-24 오늘 매출 줄이 판매 내역의 문이다
-    expect(readCode('src/pages/agency-console/AgencyStoresPanel.tsx')).toMatch(/if \(n\.type === 'agency_sale'\) \{/)
+  it('에이전시 판매는 매출과 수익 한 줄로 연다(2026-12-26)', () => {
+    expect(readCode('src/pages/agency-console/AgencyStoresPanel.tsx')).toMatch(/label="매출과 수익"[\s\S]*?onClick=\{openMoney\}/)
   })
 })
 

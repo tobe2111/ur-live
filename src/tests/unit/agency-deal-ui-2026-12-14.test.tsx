@@ -67,7 +67,7 @@ describe('④ 매장 판의 자기 줄', () => {
   })
   it('판에 줄이 있고, 판매 내역 시트에서는 빠졌다', () => {
     expect(read('src/pages/agency-console/AgencyStorePlate.tsx')).toMatch(/<AgencyDealsRow sellerId=\{store\.sellerId\}/)
-    expect(read('src/pages/agency-console/AgencySalesSheet.tsx')).not.toMatch(/<AgencyDealsSection/)
+    expect(read('src/pages/agency-console/AgencySalesBlock.tsx')).not.toMatch(/<AgencyDealsSection/)
   })
 })
 

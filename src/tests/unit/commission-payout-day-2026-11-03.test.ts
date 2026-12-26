@@ -84,9 +84,9 @@ describe('③ 에이전시 — 같은 날 자동 신청', () => {
 })
 
 describe('④ 화면이 같은 SSOT 를 쓴다', () => {
-  it('인플루언서 정산 화면 · 에이전시 정산 시트', () => {
+  it('인플루언서 정산 화면 · 에이전시 매출과 수익', () => {
     expect(read('src/pages/InfluencerSettlementPage.tsx')).toMatch(/nextCommissionPayoutDate\(/)
-    expect(read('src/pages/agency-console/AgencyPayoutSheet.tsx')).toMatch(/commissionPayoutDayLabel\(/)
+    expect(read('src/pages/agency-console/AgencyPayoutBlock.tsx')).toMatch(/commissionPayoutDayLabel\(/)
   })
   it('서버가 설정값을 내려준다(어드민이 바꾸면 화면도 바뀐다)', () => {
     expect(read('src/features/group-buy/api/marketing.routes.ts')).toMatch(/payout_day: resolveCommissionPayoutDay/)

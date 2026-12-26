@@ -16,8 +16,8 @@ export default [
   {
     name: '[에이전시 콘솔 정리] 매장 하나인데 합계가 같은 숫자를 또 그린다',
     file: 'src/pages/agency-console/AgencyStoresPanel.tsx',
-    find: "if (active.length < 2 || known.length === 0) return ''",
-    replace: "if (known.length === 0) return ''",
+    find: "active.length < 2 || !won ? ''",
+    replace: "!won ? ''",
     test: TEST,
     why: '매장이 하나인 에이전시가 오늘 매출을 두 번 본다.',
   },
