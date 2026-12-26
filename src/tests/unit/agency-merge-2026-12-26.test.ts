@@ -67,3 +67,15 @@ describe('다크에서 보인다', () => {
     expect(panelInputCls).toContain('dark:bg-['); expect(panelInputCls).toMatch(/(^| )dark:text-white( |$)/)
   })
 })
+
+describe('첫 화면이 안 밀린다', () => {
+  // 🩸 2026-12-27 라이브 실측: 판매 알림 줄을 합친 뒤에도 예약은 줄 둘 몫이라 마이가 올 때마다 30~48px 딸려 올라갔다.
+  it('불러오는 모양의 줄 수와 예약 높이가 판의 실제 줄 수와 같다', () => {
+    const plate = readCode('src/pages/agency-console/AgencyStorePlate.tsx'), panel = readCode('src/pages/agency-console/AgencyStoresPanel.tsx')
+    const rowCount = (plate.slice(plate.indexOf('ur-my-flat')).split('</div>')[0].match(/<[A-Z]\w+/g) ?? []).length
+    expect(rowCount).toBeGreaterThan(0)
+    const loading = panel.slice(panel.indexOf('agency-plate-loading')).split(') : picked')[0]
+    expect((loading.match(/mt-5 h-6/g) ?? []).length).toBe(rowCount); expect(loading).not.toContain('.map(')
+    expect(Number(panel.match(/PLATE_FIRST_PX = (\d+)/)?.[1])).toBe(108 + 48 * rowCount)
+  })
+})

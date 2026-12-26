@@ -13,4 +13,6 @@ export default [
     find: '          <ListRow icon={<MessageIcon', replace: '          <ListRow icon={null} label="비밀번호 바꾸기" />\n          <ListRow icon={<MessageIcon', test: T, why: '같은 일이 두 곳에 있으면 다시 헷갈린다.' },
   { name: '🧩 에이전시 합치기 — 다크에서 고르는 칸 글자가 안 보인다', file: 'src/pages/agency-console/AgencyAuthShell.tsx',
     find: '`${inputCls} dark:text-white ', replace: '`${inputCls} ', test: T, why: '직원인지 관리자인지 안 보인 채 초대한다.' },
+  { name: '🧩 에이전시 합치기 — 예약 높이가 줄 둘 몫으로 돌아간다', file: 'src/pages/agency-console/AgencyStoresPanel.tsx',
+    find: 'const PLATE_FIRST_PX = 156', replace: 'const PLATE_FIRST_PX = 204', test: T, why: '마이를 열 때마다 아래가 48px 딸려 올라간다.' },
 ]
