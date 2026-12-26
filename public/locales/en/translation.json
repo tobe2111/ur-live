@@ -3265,6 +3265,8 @@
     "payVirtualAccount": "Virtual account",
     "voucherUsed": "Used",
     "voucherUnused": "Unused",
+    "voucherRefunded": "Refunded",
+    "voucherExpiredShort": "Expired",
     "voucherNone": "No vouchers issued yet.",
     "voucherUsedAt": "Used {{d}}",
     "voucherRedeemedElsewhere": "Used at {{store}} · settlement goes to that branch",
@@ -4749,7 +4751,15 @@
     "exchangeInProgress": "Exchange in progress",
     "cancelRequested": "Cancellation requested",
     "requestReturnExchange": "Return/Exchange",
-    "cancelRequest": "Request cancellation"
+    "cancelRequest": "Request cancellation",
+    "pass": {
+      "cancelled": "Cancelled/Refunded",
+      "stay": "Purchased",
+      "usable": "Purchased",
+      "used": "Used",
+      "expired": "Expired"
+    },
+    "openStay": "View stay booking"
   },
   "welcomeOnboarding": {
     "skip": "Skip",
@@ -7033,7 +7043,8 @@
       "expiresUntil": "Until {{date}}",
       "viewGiftStatus": "View gift status",
       "couponBarcode": "Coupon barcode",
-      "giftishowChip": "Giftishow"
+      "giftishowChip": "Giftishow",
+      "expiredRefunded": "Expired and refunded"
     },
     "qr": {
       "showStaff": "You're all paid. Show this to the staff",
@@ -7265,7 +7276,8 @@
     "payCard": "Card",
     "payDeal": "Deal points",
     "call": "Call the store",
-    "review": "Write a review"
+    "review": "Write a review",
+    "usePass": "Use now"
   },
   "returnRequest": {
     "cancelSubmit": "Request cancellation",

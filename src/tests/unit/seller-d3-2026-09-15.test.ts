@@ -46,7 +46,7 @@ describe('B2 — 전 매장 합계 + 매장별', () => {
     expect(i).toBeGreaterThan(0)
     const body = src.slice(i, i + 3000)
     expect(body).toMatch(/\.filter\(s => isSeatableStoreStatus\(s\.status\)\)/)   // 2026-09-20: 판정 SSOT(대기·반려 포함, 정지 제외)
-    expect(body).toMatch(/status IN \('PAID','DONE'\) AND DATE\(created_at, '\+9 hours'\) = \?/)
+    expect(body).toMatch(/status IN \$\{PAID_ORDER_SQL\} AND DATE\(created_at, '\+9 hours'\) = \?/)
     expect(body).toMatch(/current_seller_id/)
     // 사람 기준 — 좌석 토큰이 아니라 resolveActorUserId 로 판정한다.
     //   🏢 2026-10-11: 그 판정이 `resolveStoreScope` 로 모였다(에이전시 좌석은 맡은 매장 하나). 사람 경로는 그대로다.

@@ -413,7 +413,7 @@ export default function SellerProductEditPage() {
             {formData.detail_images.length > 0 && (
               <div className="space-y-3">
                 {formData.detail_images.map((imageUrl, index) => (
-                  <div key={index} className="flex items-start gap-3 p-3 bg-gray-50 rounded-lg border">
+                  <div key={index} className="flex items-start gap-3 p-3 bg-gray-50 rounded-lg border border-rule">
                     <div className="w-24 h-24 bg-gray-200 rounded overflow-hidden flex-shrink-0">
                       <img
                         src={imageUrl}

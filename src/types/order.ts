@@ -5,6 +5,7 @@
  * - id: number | string (DB에 따라 다를 수 있으므로 union type)
  * - status: 모든 상태 포함 (string union)
  */
+import type { OrderPasses } from '@/shared/order-pass'
 
 // ─── 주문 상태 ──────────────────────────────────────────────────────────────
 
@@ -118,6 +119,9 @@ export interface Order {
   //   주문 내역엔 세션 흔적이 없어 클라가 알 방법이 없다. 본진 주문엔 **없는 필드**(undefined).
   //   ⚠️ 아래 인덱스 시그니처가 `unknown` 이라 명시하지 않으면 JSX 에서 `{}` 로 새어 타입 에러가 난다.
   mall_slug?: string
+  /** 🎟️ 산 이용권 장수와 숙소 예약 — 판정은 `shared/order-pass.ts`. 서버가 못 세면 없다. */
+  passes?: OrderPasses
+  stay_booking_id?: number
   mall_name?: string
   [key: string]: unknown              // 추가 필드 허용 (API 확장 대비)
 }

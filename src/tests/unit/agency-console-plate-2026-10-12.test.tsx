@@ -37,7 +37,7 @@ describe('① 오늘 숫자 — 마이와 같은 판정 문장 · 🤝 이 에�
   const mine = code('src/features/seller/api/seller-operators.routes.ts')
   // 상태·KST 날짜·배송 판정·판매 중 판정은 마이와 같은 말이다(별칭만 다르다). 갈리면 둘이 다른 숫자를 말한다.
   it.each([
-    ["o.status IN ('PAID','DONE') AND DATE(o.created_at, '+9 hours') = ?", "status IN ('PAID','DONE') AND DATE(created_at, '+9 hours') = ?"],
+    ["o.status IN ${PAID_ORDER_SQL} AND DATE(o.created_at, '+9 hours') = ?", "status IN ${PAID_ORDER_SQL} AND DATE(created_at, '+9 hours') = ?"],
     ["o.status IN ('PAID','DONE','PAY_COMPLETE') AND o.created_at >= datetime('now', '-30 days')", "o.status IN ('PAID','DONE','PAY_COMPLETE') AND o.created_at >= datetime('now', '-30 days')"],
     ['${shippingOrderSql(\'o\')}', '${shippingOrderSql(\'o\')}'],
     ["p.is_active = 1 AND COALESCE(p.status, '') != 'DELETED'", "is_active = 1 AND COALESCE(status, '') != 'DELETED'"],
@@ -47,7 +47,7 @@ describe('① 오늘 숫자 — 마이와 같은 판정 문장 · 🤝 이 에�
   })
   it('오늘 판정(KST)은 이용권 줄 질의와 숙소 예약 질의(2026-12-21) 둘 다 같다', () => {
     // 숙소 질의가 같은 문장을 하나 더 가져서 toContain 만으로는 한쪽이 바뀌어도 통과한다 — 개수로 본다.
-    expect(agency.split("o.status IN ('PAID','DONE') AND DATE(o.created_at, '+9 hours') = ?").length - 1).toBe(2)
+    expect(agency.split("o.status IN ${PAID_ORDER_SQL} AND DATE(o.created_at, '+9 hours') = ?").length - 1).toBe(2)
   })
   it('🔴 세 숫자 모두 이 에이전시 이용권만 센다 — 판매는 맡은 기간(agency_product_periods), 판매 중은 지금 맡음', () => {
     const fn = agency.slice(agency.indexOf('export async function agencyStoreToday'))

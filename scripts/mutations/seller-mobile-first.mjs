@@ -23,7 +23,7 @@ export default [
   {
     name: '💸 서버 오늘 매출이 다시 UTC 날짜·결제 실패 포함으로 돌아간다',
     file: 'src/features/seller/api/seller-settlements.routes.ts',
-    find: "FROM orders WHERE seller_id = ? AND status IN ('PAID','DONE') AND DATE(created_at, '+9 hours') = ?",
+    find: "FROM orders WHERE seller_id = ? AND status IN ${PAID_ORDER_SQL} AND DATE(created_at, '+9 hours') = ?",
     replace: "FROM orders WHERE seller_id = ? AND DATE(created_at) = ?",
     test: 'src/tests/unit/seller-mobile-first-2026-09-14.test.ts',
     why: '새벽 0~9시엔 어제 매출이 "오늘"로 찍히고 결제 실패도 매출이 된다 — 홈의 첫 숫자가 거짓말을 한다.',

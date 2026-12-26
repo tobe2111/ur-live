@@ -11,8 +11,11 @@
  * 이걸 합치면 조회가 한 번 실패한 날 화면이 "이용권 없음"이라고 **단언**하게 된다.
  */
 import { useTranslation } from '@/lib/i18n-lite'
-import { formatKSTDate } from '@/utils/date'
+import { formatKSTDate, parseUTCDate } from '@/utils/date'
 import type { OrderVoucher } from './types'
+
+/** 기간이 지났나 — 값이 없으면 기한 없음이다. */
+const isPast = (d?: string | null) => !!d && parseUTCDate(d).getTime() < Date.now()
 
 export function VoucherCodes({ vouchers }: { vouchers?: OrderVoucher[] }) {
   const { t } = useTranslation()
@@ -20,6 +23,8 @@ export function VoucherCodes({ vouchers }: { vouchers?: OrderVoucher[] }) {
   /** `unused` / `used` / 그 외(환불·만료 등)를 셀러가 읽는 말로. */
   const statusLabel = (v: OrderVoucher): { text: string; cls: string } => {
     if (v.status === 'used') return { text: t('seller.voucherUsed', { defaultValue: '사용완료' }), cls: 'bg-gray-100 text-gray-600 border-gray-200' }
+    if (v.status === 'refunded') return { text: t('seller.voucherRefunded', { defaultValue: '환불됨' }), cls: 'bg-gray-100 text-gray-600 border-gray-200' }
+    if (v.status === 'expired' || (v.status === 'unused' && isPast(v.expires_at))) return { text: t('seller.voucherExpiredShort', { defaultValue: '기간 만료' }), cls: 'bg-gray-100 text-gray-600 border-gray-200' }
     if (v.status === 'unused') return { text: t('seller.voucherUnused', { defaultValue: '미사용' }), cls: 'bg-white text-tone-ok border-rule' }
     // 모르는 상태를 '미사용'으로 보여 주면 셀러가 손님을 받아 버린다 — 원문을 그대로 둔다.
     return { text: v.status, cls: 'bg-white text-tone-warn border-rule' }

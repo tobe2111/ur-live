@@ -251,7 +251,7 @@ export default function ImageUpload({
       {/* 미리보기 */}
       {value && (
         <div className="relative">
-          <div className="relative w-full h-48 bg-gray-100 rounded-lg overflow-hidden border">
+          <div className="relative w-full h-48 bg-gray-100 rounded-lg overflow-hidden border border-rule">
             <img
               src={value}
               alt={t('common.imageUploaded', { defaultValue: '업로드된 이미지' })}

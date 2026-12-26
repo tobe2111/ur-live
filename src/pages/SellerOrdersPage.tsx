@@ -32,7 +32,7 @@ import {
 } from 'lucide-react'
 // 🛡️ 2026-05-27 (loading P1): 모달 ~10-15KB lazy — 사용자가 상세 클릭 시만 fetch.
 const OrderDetailModal = lazy(() => import('./seller-orders/OrderDetailModal'))
-import { StatusBadge, useStatusText, usePaymentMethodText, nextStatusOf } from './seller-orders/statusHelpers'
+import { StatusBadge, passStageText, useStatusText, usePaymentMethodText, nextStatusOf } from './seller-orders/statusHelpers'
 import { OrdererCell } from './seller-orders/OrderKindBadge'
 import { OrderNumber } from './seller-orders/OrderNumber'
 import BulkActionBar from './seller-orders/BulkActionBar'
@@ -169,7 +169,7 @@ export default function SellerOrdersPage() {
       order.shipping_phone,
       order.shipping_address,
       order.total_amount,
-      getStatusText(order.status),
+      passStageText(order) ?? getStatusText(order.status),
       payMethodText(order.payment_method),
       (order.vouchers || []).map(v => v.code).join(' '),
       order.courier || '',
@@ -388,7 +388,7 @@ export default function SellerOrdersPage() {
                     />
                   )}
                   <table className="w-full">
-                    <thead className="bg-gray-50 border-b">
+                    <thead className="bg-gray-50 border-b border-rule">
                       <tr>
                         <th className="px-4 py-3 text-center w-10">
                           <input
@@ -424,7 +424,7 @@ export default function SellerOrdersPage() {
                           <td className="px-6 py-4"><OrderNumber value={order.order_number} /></td>
                           <td className="px-6 py-4 text-sm text-gray-600"><OrdererCell order={order} /></td>
                           <td className="px-6 py-4 text-sm text-right text-gray-900">{formatNumber(order.total_amount)}{t('common.won')}</td>
-                          <td className="px-6 py-4 text-center"><StatusBadge status={order.status} /></td>
+                          <td className="px-6 py-4 text-center"><StatusBadge status={order.status} order={order} /></td>
                           {/* 💳 결제상태(`payment_status`)에서 결제수단으로 — 사유는 OrderDetailModal 주석. */}
                           <td className="px-6 py-4 text-center text-sm text-gray-600">{payMethodText(order.payment_method)}</td>
                           <td className="px-6 py-4 text-sm text-gray-600">

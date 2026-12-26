@@ -208,7 +208,7 @@ export default function SellerProductsPage() {
                 {/* Desktop Table View - Hidden on mobile */}
                 <div className="hidden lg:block rounded-[var(--dash-radius,16px)] border border-rule bg-white border overflow-x-auto">
                   <table className="w-full">
-                    <thead className="bg-gray-50 border-b">
+                    <thead className="bg-gray-50 border-b border-rule">
                       <tr>
             <th className="px-6 py-3 text-left text-xs font-medium text-gray-500">{t('common.image')}</th>
             <th className="px-6 py-3 text-left text-xs font-medium text-gray-500">{t('seller.productName')}</th>

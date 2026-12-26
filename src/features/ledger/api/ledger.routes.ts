@@ -12,6 +12,7 @@ import { requireAuth, getCurrentUser } from '../../../worker/middleware/auth'
 import type { Env } from '../../../worker/types/env'
 import { intParam } from '@/shared/pagination'
 import { rateLimit } from '../../../worker/middleware/rate-limit'
+import { paidPayeeAliases } from '../../../worker/utils/payout-account'
 
 export const ledgerRoutes = new Hono<{ Bindings: Env }>()
 
@@ -117,11 +118,14 @@ ledgerRoutes.get('/ledger/my', requireAuth(), async (c) => {
   if (accounts.length === 0) return c.json({ success: true, data: { summary: {}, entries: [] } })
 
   const placeholders = accounts.map(() => '?').join(',')
+  // 🏦 매장 입금 행은 `store_owner:N` 으로 적힌다 — 그 이름을 몰라 받은 돈이 0원으로 남았다(2026-12-26).
+  const payees = [...new Set(accounts.flatMap(paidPayeeAliases))]
+  const payeeMarks = payees.map(() => '?').join(',') // d1-bind-ok: 한 사람의 계정 이름 서너 개뿐이다
 
   // 합산
   const summary = await DB.prepare(`
     SELECT
-      COALESCE(SUM(CASE WHEN credit_account IN (${placeholders}) THEN amount ELSE 0 END), 0) as total_credit,
+      COALESCE(SUM(CASE WHEN credit_account IN (${placeholders}) THEN amount - COALESCE(fee_amount, 0) ELSE 0 END), 0) as total_credit,
       COALESCE(SUM(CASE WHEN debit_account IN (${placeholders}) THEN amount ELSE 0 END), 0) as total_debit,
       COUNT(*) as entry_count
     FROM ledger_entries
@@ -131,9 +135,9 @@ ledgerRoutes.get('/ledger/my', requireAuth(), async (c) => {
   // 이미 payout 처리된 amount
   const paid = await DB.prepare(`
     SELECT COALESCE(SUM(amount), 0) as total FROM payouts
-    WHERE (payee_type || ':' || payee_id) IN (${placeholders})
-      AND status IN ('approved','sent')
-  `).bind(...accounts).first<{ total: number }>().catch(() => ({ total: 0 }))
+    WHERE (payee_type || ':' || payee_id) IN (${payeeMarks})
+      AND status = 'sent'
+  `).bind(...payees).first<{ total: number }>().catch(() => ({ total: 0 }))
 
   // 최근 50 entries
   const entries = await DB.prepare(`
@@ -149,12 +153,13 @@ ledgerRoutes.get('/ledger/my', requireAuth(), async (c) => {
   const recentPayouts = await DB.prepare(`
     SELECT id, amount, status, period_start, period_end, sent_at, transaction_id
       FROM payouts
-     WHERE (payee_type || ':' || payee_id) IN (${placeholders})
+     WHERE (payee_type || ':' || payee_id) IN (${payeeMarks})
      ORDER BY created_at DESC
      LIMIT 20
-  `).bind(...accounts).all().catch(() => ({ results: [] }))
+  `).bind(...payees).all().catch(() => ({ results: [] }))
 
-  const totalEarned = Number(summary?.total_credit ?? 0)
+  // 🏦 정산 화면(`getLedgerReceivable`)과 같은 셈 — 에이전시 수수료·소개비로 나간 돈과 수수료를 빼지 않아 '앞으로 받을 돈' 이 컸다(2026-12-26).
+  const totalEarned = Number(summary?.total_credit ?? 0) - Number(summary?.total_debit ?? 0)
   const totalPaid = Number(paid?.total ?? 0)
 
   return c.json({
@@ -163,7 +168,7 @@ ledgerRoutes.get('/ledger/my', requireAuth(), async (c) => {
       summary: {
         total_earned: totalEarned,        // 누적 외상 발생
         total_paid: totalPaid,             // 이미 송금 완료
-        pending: totalEarned - totalPaid,  // 미정산 잔액
+        pending: Math.max(0, totalEarned - totalPaid),  // 앞으로 받을 돈
         entry_count: Number(summary?.entry_count ?? 0),
       },
       entries: (entries.results || []).map(e => {

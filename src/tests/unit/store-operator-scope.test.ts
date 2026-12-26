@@ -147,7 +147,7 @@ describe('운영 매장 요약 — 중개사가 청구 근거를 보는 화면 (
   it('🔴 확정된 주문만 센다 (PENDING 을 매출로 세면 청구 근거가 부풀려진다)', () => {
     const i = OPS.indexOf("app.get('/operating-summary'")
     const body = OPS.slice(i, i + 4000)
-    expect(body).toMatch(/status IN \('PAID','DONE'/)
+    expect(body).toMatch(/status IN \$\{PAID_ORDER_SQL\}/)
     expect(body).not.toMatch(/'PENDING'/)
   })
 

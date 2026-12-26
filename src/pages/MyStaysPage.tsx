@@ -138,6 +138,7 @@ export default function MyStaysPage() {
                   <StayArrival b={b} />
                   <div className="mt-3 flex min-h-[44px] items-center justify-between">
                     <p className="text-[15px] font-bold text-gray-900 dark:text-white">{formatNumber(b.total_amount)}원</p>
+                    {!!b.refunded_at && Number(b.refund_amount) > 0 && <span className="text-[13px] font-medium text-gray-900 dark:text-white">{formatNumber(Number(b.refund_amount))}원 환불됐어요</span>}
                     {b.status === 'checked_out' && !!Number(b.reviewed) && <span className="text-[13px] text-gray-500 dark:text-gray-400">리뷰를 남겼어요</span>}
                     {canCancel && <button type="button" onClick={() => cancel(b)} className="min-h-[44px] pl-4 text-[13px] font-medium text-gray-500 dark:text-gray-400">예약 취소</button>}
                   </div>
