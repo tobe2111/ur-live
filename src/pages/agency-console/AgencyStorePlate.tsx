@@ -3,7 +3,7 @@
  *   대표: *"A안으로 해줘. 이건 PC버전도 중요해"*
  *
  * 🔁 2026-12-24 대표 *"응 해줘. 그리고 불필요하거나 중복되는건 없애주고. 헷갈리게 해선 안돼"* — 사장님 마이와 **같은 한 줄 목록**이다:
- *   [이용권 등록·관리](유일한 진한 블루) · 오늘 매출(누르면 판매 내역) · 인플루언서 소개비. 카드·'확인 대기'(에이전시가 처리할 수 없는
+ *   [이용권 등록·관리](유일한 진한 블루) · 인플루언서 소개비. 돈은 매장마다가 아니라 '매출과 수익' 한 화면(2026-12-26). 카드·'확인 대기'(에이전시가 처리할 수 없는
  *   배송 주문 수였다)·'역할 보기'·'판매 내역' 줄(오늘 매출과 같은 곳)은 없앴다. 역할 그림도 뺐다(2026-12-26 대표 *"시작하기 이거 필요한가?"* — 할 일보다 먼저 한 화면을 차지했다).
  * 도구는 대시보드로 보내지 않고 **같은 시트**(`ToolPageSheet` = 대시보드 화면을 시트 안에 그대로)로 연다.
  * 그래서 에이전시 직원이 셀러 대시보드 껍데기를 볼 일이 없어진다 — 그게 이 단계의 목적이다.
@@ -33,11 +33,8 @@
 import { Suspense, lazy, useRef, useState } from 'react'
 import { leaveAfterClose } from '@/pages/user-profile/seller-section/sheet-history'
 import { ChevronRight, Loader2 } from 'lucide-react'
-import { ChartIcon } from '@/components/icons/urdeal-icons'
 import { formatNumber } from '@/utils/format'
 import { toast } from '@/hooks/useToast'
-import { ListRow } from '@/pages/user-profile/list-grammar'
-import TodayRevenueCount from '@/pages/user-profile/seller-section/TodayRevenueCount'
 import AgencyTicketFeed from './AgencyTicketFeed'
 import { STORE_SCAN_PATH, ownPathFor, wantsDetailedVoucher } from '@/lib/seller-deep-link'
 import { enterAgencyStore, isMyAgencySeat } from './agency-api'
@@ -62,11 +59,9 @@ export const AGENCY_STATUS_NOTE: Record<string, string> = {
  */
 export const AGENCY_SCAN_PATH = STORE_SCAN_PATH
 
-export default function AgencyStorePlate({ store, staffId, initialPath, onOpenSales, onChanged }: {
+export default function AgencyStorePlate({ store, staffId, initialPath, onChanged }: {
   store: StoreRow
   staffId: number
-  /** 📊 우리 이용권 판매 내역·통계 시트(2026-10-24) — 패널이 연다(판매 알림을 눌러도 같은 시트). 좌석 없이 본다. */
-  onOpenSales: () => void
   /** 🔢 이용권 화면을 닫았다 — 목록을 다시 읽어 '판매 중 N개' 가 방금 한 일을 바로 말한다(종전엔 새로고침해야 바뀌었다). */
   onChanged?: () => void
   /**
@@ -131,21 +126,7 @@ export default function AgencyStorePlate({ store, staffId, initialPath, onOpenSa
             : <ChevronRight className="w-4 h-4 shrink-0 text-white/70" aria-hidden="true" />}
         </button>
       </div>
-      {/* 🤝 오늘 숫자 = **이 에이전시가 맡은 이용권** 몫. 누르면 그 내역이다(숫자와 '판매 내역' 이 따로 서 있던 것을 한 줄로 — 2026-12-24). */}
       <div className="ur-my-flat mt-2">
-        <ListRow
-          icon={<ChartIcon className="w-[18px] h-[18px]" aria-hidden="true" />}
-          label="오늘 매출"
-          hint={today ? (
-            <>
-              <b className={`text-[15px] font-bold ${today.todayRevenue > 0 ? 'text-gray-900 dark:text-white' : 'text-gray-400 dark:text-gray-500'}`}>
-                <TodayRevenueCount value={today.todayRevenue} resetKey={store.sellerId} />
-              </b>원{today.todayOrders > 0 && ` · ${formatNumber(today.todayOrders)}건`}
-            </>
-          ) : '—'}
-          onClick={onOpenSales}
-          testId="agency-today-row"
-        />
         {!suspended && <AgencyDealsRow sellerId={store.sellerId} storeName={store.name} />}
       </div>
 

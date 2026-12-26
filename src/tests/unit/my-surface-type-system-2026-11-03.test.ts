@@ -37,7 +37,7 @@ describe('② 에이전시 줄 = 마이 줄 문법', () => {
       expect(s, `${f}: 자기 줄 부품을 또 만들었다`).not.toMatch(/function FlatRow|<FlatRow/)
       for (const m of s.matchAll(/<ListRow\b([\s\S]*?)\blabel=/g)) { n++; expect(m[1], `${f}: 아이콘 없는 줄`).toMatch(/icon=\{</) }
     }
-    expect(n, '줄을 못 셌다 — 헛도는 검사').toBeGreaterThanOrEqual(7)
+    expect(n, '줄을 못 셌다 — 헛도는 검사').toBeGreaterThanOrEqual(4) // 2026-12-26 줄을 합쳐 7 → 4
   })
 })
 

@@ -122,11 +122,8 @@ describe('⑤ 놓인 곳', () => {
   it('가입 화면 옆 칸', () => {
     expect(code('src/pages/agency-console/AgencySignupPage.tsx')).toMatch(/aside=\{<AgencyMoneyExplainer \/>\}/)
   })
-  it('마이 에이전시 구역 — 줄 하나와 시트', () => {
-    const s = code('src/pages/agency-console/AgencySection.tsx')
-    // 🧾 2026-12-21 '수익' 한 줄 — 지급이 꺼져 있으면 설명 한 장, 켜져 있으면 정산 시트 아래에 같은 설명.
-    expect(s).toMatch(/label="수익"[\s\S]{0,300}onClick=\{\(\) => setSheet\(payouts\?\.enabled \? 'payout' : 'money'\)\}/)
-    expect(code('src/pages/agency-console/AgencyScreens.tsx')).toMatch(/screen === 'money'\) return \([\s\S]{0,200}<AgencyMoneyExplainer \/>/)
-    expect(s).toMatch(/footer=\{<div[^\n]*<AgencyMoneyExplainer folded \/><\/div>\}/)
+  it('마이 에이전시 구역 — 매출과 수익 화면 맨 아래에 접혀 있다(2026-12-26)', () => {
+    expect(code('src/pages/agency-console/AgencyStoresPanel.tsx')).toMatch(/label="매출과 수익"/)
+    expect(code('src/pages/agency-console/AgencyMoneyPage.tsx')).toContain('footer={<AgencyMoneyExplainer folded />}')
   })
 })

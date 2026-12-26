@@ -12,8 +12,8 @@ export default [
   {
     name: '🧱 마이 체계 — 에이전시 줄이 아이콘 없이 그려진다',
     file: 'src/pages/agency-console/AgencySection.tsx',
-    find: '<ListRow icon={<PeopleIcon className="h-[18px] w-[18px]" aria-hidden="true" />} label="직원"',
-    replace: '<ListRow icon={null} label="직원"',
+    find: '<ListRow icon={<PeopleIcon className="h-[18px] w-[18px]" aria-hidden="true" />} label="에이전시 관리"',
+    replace: '<ListRow icon={null} label="에이전시 관리"',
     test: TEST,
     why: '한 목록에 아이콘 있는 줄과 없는 줄이 섞인다.',
   },

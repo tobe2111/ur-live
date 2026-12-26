@@ -28,7 +28,7 @@ type App = Hono<{ Bindings: Bindings; Variables: Vars }>
 type Ctx = Context<{ Bindings: Bindings; Variables: Vars }>
 
 export const AGENCY_NOTIF_MAX_STORES = 60
-/** 알림 종류 — 화면이 이 값으로 '판매 내역' 시트를 연다. */
+/** 알림 종류. 화면은 개수(unread)와 어디까지 봤나(seenAt)만 쓴다 — 목록은 '매출과 수익' 이 판매 기록으로 그린다(2026-12-26). */
 export const AGENCY_SALE_NOTIF_TYPE = 'agency_sale'
 
 /** 이 직원이 알림을 볼 수 있는 매장 — `/stores` 와 같은 판정(우리 에이전시 · active · 배정). */
@@ -66,7 +66,7 @@ export function registerAgencyNotificationRoutes(app: App) {
         agencySaleEvents(c.env.DB, me.agencyId, activeStoreScopeSql(me.staffId, me.agencyId, AGENCY_NOTIF_MAX_STORES), limit),
         seenAt(c.env.DB, me.staffId),
       ])
-      if (stores.length === 0) return c.json({ success: true, data: { items: [], unread: 0 } })
+      if (stores.length === 0) return c.json({ success: true, data: { items: [], unread: 0, seenAt: seen || null } })
       const names = new Map(stores.map((s) => [s.sellerId, s.name]))
       const items = events.map((e) => {
         const kinds = Number(e.kinds) || 1
@@ -79,7 +79,7 @@ export function registerAgencyNotificationRoutes(app: App) {
           sale, link: null, isRead: !!seen && e.created_at <= seen, createdAt: e.created_at,
         }
       })
-      return c.json({ success: true, data: { items, unread: items.filter((i) => !i.isRead).length } })
+      return c.json({ success: true, data: { items, unread: items.filter((i) => !i.isRead).length, seenAt: seen || null } })
     } catch (err) {
       return safeError(c, err, '알림을 불러오지 못했어요', '[agency-console:notifications]')
     }

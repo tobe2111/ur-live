@@ -1,6 +1,6 @@
 /**
  * 💸 에이전시 지급 화면 두 개 (결재 3단계 후속, 2026-11-01 대표 "1번 다 해주고")
- *   ① 에이전시 마이의 '정산' 줄·시트(`AgencyPayoutSheet` + `AgencySection`)
+ *   ① 에이전시 마이의 '정산' 줄·시트(`AgencyPayoutBlock` — 2026-12-26 매출과 수익 화면의 위쪽)
  *   ② 어드민 에이전시 화면의 지급 신청 카드(`AgencyPayoutsCard`)
  *
  * 지키는 것:
@@ -21,7 +21,8 @@ vi.mock('@/pages/user-profile/seller-section/Sheet', () => ({
   default: ({ title, children }: { title: string; children: unknown }) => <div role="dialog" aria-label={title}>{children as never}</div>,
 }))
 
-import AgencyPayoutSheet, { payoutRowHint, type AgencyPayoutsResponse } from '@/pages/agency-console/AgencyPayoutSheet'
+import AgencyPayoutBlock from '@/pages/agency-console/AgencyPayoutBlock'
+import type { AgencyPayoutsResponse } from '@/pages/agency-console/agency-payout-model'
 
 const resp = (over: Partial<AgencyPayoutsResponse> = {}): AgencyPayoutsResponse => ({
   enabled: true, minAmount: 10_000,
@@ -31,29 +32,28 @@ const resp = (over: Partial<AgencyPayoutsResponse> = {}): AgencyPayoutsResponse 
 
 beforeEach(() => { agencyRequest.mockReset() })
 
-describe('정산 줄의 값', () => {
-  it('꺼져 있으면 값이 없다', () => {
-    expect(payoutRowHint({ enabled: false, balance: null, payouts: [] })).toBeUndefined()
-    expect(payoutRowHint(null)).toBeUndefined()
-  })
-  it('받을 수 있는 금액이 있으면 그 금액, 없고 처리 중이면 처리 중', () => {
-    expect(payoutRowHint(resp())).toBe('12,345원')
-    expect(payoutRowHint(resp({ balance: { pending: 0, available: 0, requested: 9_000, paid: 0 } }))).toBe('처리 중')
-    expect(payoutRowHint(resp({ balance: { pending: 1, available: 0, requested: 0, paid: 0 } }))).toBeUndefined()
+describe('지급을 안 쓰면', () => {
+  it('받을 돈 칸을 안 그리고 판매와 설명만 남긴다', async () => {
+    agencyRequest.mockResolvedValue({ ok: true, status: 200, data: { enabled: false, balance: null, payouts: [] } })
+    render(<AgencyPayoutBlock canManage initial={null} onChanged={() => {}}><p>판매</p></AgencyPayoutBlock>)
+    expect(await screen.findByText('판매')).toBeTruthy()
+    await waitFor(() => expect(agencyRequest).toHaveBeenCalled())
+    expect(screen.queryByText('지금 받을 수 있어요')).toBeNull()
+    expect(screen.queryByText('주민등록번호')).toBeNull()
   })
 })
 
 describe('정산 시트', () => {
   it('서버가 잰 금액을 그대로 그리고, 관리자에게 신청 버튼을 연다', async () => {
     agencyRequest.mockResolvedValue({ ok: true, status: 200, data: resp() })
-    render(<AgencyPayoutSheet canManage initial={null} onClose={() => {}} onChanged={() => {}} />)
+    render(<AgencyPayoutBlock canManage initial={null} onChanged={() => {}} />)
     await waitFor(() => expect(screen.getByText('12,345')).toBeTruthy())
     const btn = screen.getByRole('button', { name: '지급 신청' }) as HTMLButtonElement
     expect(btn.disabled).toBe(false)
   })
   it('최소 금액 미만이면 막는다', async () => {
     agencyRequest.mockResolvedValue({ ok: true, status: 200, data: resp({ balance: { pending: 0, available: 9_999, requested: 0, paid: 0 } }) })
-    render(<AgencyPayoutSheet canManage initial={null} onClose={() => {}} onChanged={() => {}} />)
+    render(<AgencyPayoutBlock canManage initial={null} onChanged={() => {}} />)
     const btn = await screen.findByRole('button', { name: '10,000원부터 신청할 수 있어요' }) as HTMLButtonElement
     expect(btn.disabled).toBe(true)
   })
@@ -61,13 +61,13 @@ describe('정산 시트', () => {
     agencyRequest.mockResolvedValue({ ok: true, status: 200, data: resp({
       payouts: [{ id: 1, gross_amount: 20_000, withholding_amount: 0, net_amount: 20_000, tax_mode: 'tax_invoice', status: 'requested', created_at: '2026-11-01 01:00:00', paid_at: null }],
     }) })
-    render(<AgencyPayoutSheet canManage initial={null} onClose={() => {}} onChanged={() => {}} />)
+    render(<AgencyPayoutBlock canManage initial={null} onChanged={() => {}} />)
     const btn = await screen.findByRole('button', { name: '처리 중인 신청이 있어요' }) as HTMLButtonElement
     expect(btn.disabled).toBe(true)
   })
   it('직원(관리자 아님)에게는 신청 버튼이 없다', async () => {
     agencyRequest.mockResolvedValue({ ok: true, status: 200, data: resp() })
-    render(<AgencyPayoutSheet canManage={false} initial={null} onClose={() => {}} onChanged={() => {}} />)
+    render(<AgencyPayoutBlock canManage={false} initial={null} onChanged={() => {}} />)
     await screen.findByText('지급 신청은 관리자가 할 수 있어요.')
     expect(screen.queryByRole('button', { name: '지급 신청' })).toBeNull()
   })
@@ -76,20 +76,13 @@ describe('정산 시트', () => {
 const code = (p: string) => stripComments(readFileSync(p, 'utf8'))
 
 describe('배선', () => {
-  it('정산 줄은 스위치가 켜졌을 때만 뜬다', () => {
-    const s = code('src/pages/agency-console/AgencySection.tsx')
-    // 🔁 2026-11-03 — 이름이 '에이전시 정산'(매장 판의 '매장 정산' 과 가르려고).
-    // 🔁 2026-12-21 — '수익' 한 줄로 합쳤다. 정산 시트는 여전히 스위치가 켜졌을 때만 열린다.
-    expect(s).toMatch(/onClick=\{\(\) => setSheet\(payouts\?\.enabled \? 'payout' : 'money'\)\}/)
-    expect(s).toMatch(/sheet === 'payout' && payouts\?\.enabled \?/)
-  })
   it('정산 조회는 다른 조회와 같은 묶음에서 나간다(직렬 왕복 금지)', () => {
     const s = code('src/pages/agency-console/AgencySection.tsx')
     const all = s.slice(s.indexOf('Promise.all(['), s.indexOf('])', s.indexOf('Promise.all([')))
     expect(all).toContain("'/payouts'")
   })
   it('화면은 원천징수를 계산하지 않는다', () => {
-    for (const p of ['src/pages/agency-console/AgencyPayoutSheet.tsx', 'src/pages/admin/agency-accounts/AgencyPayoutsCard.tsx']) {
+    for (const p of ['src/pages/agency-console/AgencyPayoutBlock.tsx', 'src/pages/admin/agency-accounts/AgencyPayoutsCard.tsx']) {
       expect(code(p)).not.toMatch(/0\.033|WITHHOLDING_RATES|\*\s*0\.0/)
     }
   })

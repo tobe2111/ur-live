@@ -3,6 +3,7 @@
  * 막대 하나가 판 장수를 [사용 · 미사용 · 환불] 로 나눈다. 기간을 바꾸면 같은 막대가 새 비율로 **옮겨 간다** — 숫자 세 칸을 다시 읽지 않아도 달라진 것이 보인다.
  * 한 장도 안 팔렸으면 막대와 0 셋을 그리지 않는다(아래 '이 기간에 팔린 것이 없어요' 가 이미 말한다).
  */
+import type { ReactNode } from 'react'
 import { formatNumber } from '@/utils/format'
 import TodayRevenueCount from '@/pages/user-profile/seller-section/TodayRevenueCount'
 
@@ -11,18 +12,21 @@ injectMotionCss('ur-m-agflow', `@keyframes ur-ag-grow { from { transform: scaleX
 
 export interface AgencySalesSummary { sold: number; revenue: number; used: number; refunded: number }
 
-export default function AgencySalesFlow({ summary, period }: { summary: AgencySalesSummary; period: string }) {
+export default function AgencySalesFlow({ summary, label, action, resetKey }: { summary: AgencySalesSummary; label: string; /** 이름 줄 오른쪽 — 기간 바꾸기 */ action?: ReactNode; /** 매장·기간이 바뀌면 큰 숫자를 다시 센다 */ resetKey: string }) {
   const { sold, used, refunded } = summary
   const parts = [
     { label: '사용', n: used, color: 'bg-brand' },
-    { label: '미사용', n: Math.max(0, sold - used), color: 'bg-[#A9C7FA] dark:bg-[#34527F]' },
+    { label: '사용 전', n: Math.max(0, sold - used), color: 'bg-[#A9C7FA] dark:bg-[#34527F]' },
     { label: '환불', n: refunded, color: 'bg-gray-400 dark:bg-gray-500' },
   ]
   return (
-    <div className="px-4 pt-5" data-testid="agency-sales-summary">
-      <p className="text-[13px] text-gray-500 dark:text-gray-400">우리 이용권 매출{sold > 0 && ` · ${formatNumber(sold)}장`}</p>
-      <p className="mt-1 text-[28px] font-bold leading-tight tabular-nums text-gray-900 dark:text-white">
-        <TodayRevenueCount value={summary.revenue} resetKey={PERIOD_KEY[period] ?? 0} />원
+    <div className="pt-5" data-testid="agency-sales-summary">
+      <div className="flex min-h-[36px] items-center justify-between gap-3">
+        <p className="text-[13px] text-gray-500 dark:text-gray-400">{label}{sold > 0 && ` · ${formatNumber(sold)}장`}</p>
+        {action}
+      </div>
+      <p className="text-[28px] font-bold leading-tight tabular-nums text-gray-900 dark:text-white">
+        <TodayRevenueCount value={summary.revenue} resetKey={keyNumber(resetKey)} />원
       </p>
       {sold + refunded > 0 && (
         <>
@@ -46,5 +50,5 @@ export default function AgencySalesFlow({ summary, period }: { summary: AgencySa
   )
 }
 
-/** 기간이 바뀌면 큰 숫자가 다시 올라간다 — `useCountUp` 의 다시 세기 열쇠는 숫자다. */
-const PERIOD_KEY: Record<string, number> = { month: 1, '30d': 2, all: 3 }
+/** `useCountUp` 의 다시 세기 열쇠는 숫자다. */
+const keyNumber = (k: string) => [...k].reduce((n, c) => (n * 31 + c.charCodeAt(0)) | 0, 7)

@@ -73,7 +73,8 @@ export const inputCls =
  *   `inputCls` 는 라이트 고정 화면(로그인·가입)용이라 다크에서 흰 바탕을 지키는데, 전역 `.dark input` 이 글자를
  *   흰색으로 바꿔 **흰 바탕에 흰 글자**가 된다. 마이 안에서는 바탕도 함께 어둡게 한다.
  */
-export const panelInputCls = `${inputCls} dark:border-[#2A2A2A] dark:bg-[#11141C] dark:placeholder:text-gray-500 dark:disabled:bg-[#1A1A1A]`
+// 🩸 2026-12-26 `dark:text-white` 이 빠져 있었다: 전역 규칙은 `input` 글자만 희게 바꾸는데 고르는 칸(`Select`)은 버튼이라, 다크에서 '직원 / 관리자' 가 안 보였다.
+export const panelInputCls = `${inputCls} dark:text-white dark:border-[#2A2A2A] dark:bg-[#11141C] dark:placeholder:text-gray-500 dark:disabled:bg-[#1A1A1A]`
 
 export const primaryBtnCls =
   'w-full h-12 rounded-xl bg-brand text-white text-[15px] font-medium transition-opacity disabled:opacity-50 disabled:cursor-not-allowed'

@@ -5,6 +5,7 @@
  * 손님 알림(`/notifications`) · 사장님 · 에이전시 판매 알림이 이 부품 하나를 쓴다.
  * 새 알림 표시는 제목 옆 점 하나다(왼쪽 여백을 따로 비우지 않아 제목이 화면 머리와 같은 선에 선다).
  */
+import type { ReactNode } from 'react'
 import { formatKSTTime, parseUTCDate } from '@/utils/date'
 
 export interface NotifDayRow {
@@ -18,6 +19,8 @@ export interface NotifDayRow {
   fresh: boolean
   /** 지금 막 도착한 줄 — 위에서 미끄러져 들어온다 */
   className?: string
+  /** 환불된 판매 — 금액에 줄을 긋는다 */
+  void?: boolean
 }
 
 const DAY_MS = 86_400_000
@@ -33,10 +36,16 @@ export function dayLabel(at: string, now = Date.now()): string {
   return d.toLocaleDateString('ko-KR', { timeZone: 'Asia/Seoul', month: 'long', day: 'numeric', weekday: 'long' })
 }
 
+function Row({ onClick, children }: { onClick?: () => void; children: ReactNode }) {
+  const cls = 'flex w-full items-start gap-3 py-3 text-left'
+  return onClick ? <button type="button" onClick={onClick} className={`${cls} active:opacity-70`}>{children}</button> : <div className={cls}>{children}</div>
+}
+
 /** `stagger` — '모두 읽음' 을 누른 순간 점이 위에서부터 차례로 꺼진다. */
 export default function NotifDays({ rows, onPick, stagger = false }: {
   rows: NotifDayRow[]
-  onPick: (id: string | number) => void
+  /** 없으면 읽기만 하는 목록이다(누르는 줄이 아니다). */
+  onPick?: (id: string | number) => void
   stagger?: boolean
 }) {
   const days: { label: string; rows: NotifDayRow[] }[] = []
@@ -58,7 +67,7 @@ export default function NotifDays({ rows, onPick, stagger = false }: {
               const delay = stagger ? `${Math.min(i++, 12) * 60}ms` : undefined
               return (
                 <li key={r.id} className={r.className}>
-                  <button type="button" onClick={() => onPick(r.id)} className="flex w-full items-start gap-3 py-3 text-left active:opacity-70">
+                  <Row onClick={onPick && (() => onPick(r.id))}>
                     <span className="min-w-0 flex-1">
                       <span className="flex items-center gap-2">
                         <span className="min-w-0 truncate text-[15px] font-medium text-gray-900 dark:text-white">{r.title}</span>
@@ -68,10 +77,10 @@ export default function NotifDays({ rows, onPick, stagger = false }: {
                       {r.sub && <span className="mt-1 block text-[13px] text-gray-500 dark:text-gray-400 line-clamp-2">{r.sub}</span>}
                     </span>
                     <span className="shrink-0 text-right">
-                      {r.amount && <span className="block text-[15px] font-bold tabular-nums text-gray-900 dark:text-white">{r.amount}</span>}
+                      {r.amount && <span className={`block text-[15px] font-bold tabular-nums ${r.void ? 'text-gray-400 line-through dark:text-gray-500' : 'text-gray-900 dark:text-white'}`}>{r.amount}</span>}
                       <span className={`block text-[12px] tabular-nums text-gray-500 dark:text-gray-400${r.amount ? ' mt-1' : ' leading-[22px]'}`}>{formatKSTTime(r.at)}</span>
                     </span>
-                  </button>
+                  </Row>
                 </li>
               )
             })}

@@ -7,8 +7,8 @@ import { ListRow, SectionTitle } from '@/pages/user-profile/list-grammar'
 import type { StaffRow } from './AgencyStaffPanel'
 import { agencyStaffLoginLabel } from '@/shared/agency-kakao'
 import { AgencyStoresPanel } from './AgencyStoresPanel'
-import { PeopleIcon, InfoIcon, WonCoinIcon } from '@/components/icons/urdeal-icons'
-import { payoutRowHint, type AgencyPayoutsResponse } from './agency-payout-model'
+import { PeopleIcon } from '@/components/icons/urdeal-icons'
+import type { AgencyPayoutsResponse } from './agency-payout-model'
 import {
   AGENCY_TOOL_PARAM, agencyRequest, clearAgencySession, readAgencyProfile, refreshStoredAgencyProfile,
   type AgencyInfo, type AgencyStaffInfo,
@@ -16,8 +16,6 @@ import {
 
 // ⚡ 줄을 눌러 여는 화면은 누를 때 받는다 — 첫 화면에 싣지 않는다(2026-12-23 실행 비용 검사).
 const AgencyScreens = lazy(() => import('./AgencyScreens'))
-const AgencyPayoutSheet = lazy(() => import('./AgencyPayoutSheet'))
-const AgencyMoneyExplainer = lazy(() => import('./AgencyMoneyExplainer').then((m) => ({ default: m.AgencyMoneyExplainer })))
 
 /**
  * 🏢 마이 안 **'에이전시' 구역** — 2026-10-26 대표 확정 **안 A**.
@@ -61,8 +59,8 @@ export default function AgencySection({ stacked = false, headless = false, ownSe
   const [staff, setStaff] = useState<StaffRow[] | null>(null)
   const [canManage, setCanManage] = useState(cached?.staff.role === 'admin')
   const [loadError, setLoadError] = useState('')
-  const [sheet, setSheet] = useState<'staff' | 'info' | 'move' | 'payout' | 'money' | null>(null)
-  // 💸 유어딜 지급(결재 3단계) — 꺼져 있으면 '정산' 줄을 안 그린다. 조회 실패도 줄을 숨긴다(없는 길을 안 보인다).
+  const [sheet, setSheet] = useState<'manage' | 'move' | null>(null)
+  // 💸 유어딜 지급(결재 3단계) — 꺼져 있거나 못 받으면 '매출과 수익' 이 받을 돈 칸을 안 그린다(없는 길을 안 보인다).
   const [payouts, setPayouts] = useState<AgencyPayoutsResponse | null>(null)
 
   const load = useCallback(async () => {
@@ -117,16 +115,12 @@ export default function AgencySection({ stacked = false, headless = false, ownSe
             ownSellerIds={ownSellerIds}
             toolParam={AGENCY_TOOL_PARAM}
             onStoresReady={onStoresReady}
+            payouts={payouts}
+            onPayouts={setPayouts}
             agencyRows={(
-              <>
-                {/* 💸 2026-12-21 '수익' 한 줄 — 정산(유어딜 지급이 켜졌을 때만)과 '돈은 이렇게 나뉘어요'(2026-12-13 대표, 늘 연다)를 한 시트로. */}
-                <ListRow icon={<WonCoinIcon className="h-[18px] w-[18px]" aria-hidden="true" />} label="수익"
-                  hint={payouts?.enabled ? payoutRowHint(payouts) : undefined} accent={!!payouts?.enabled && (payouts.balance?.available ?? 0) > 0}
-                  onClick={() => setSheet(payouts?.enabled ? 'payout' : 'money')} />
-                <ListRow icon={<PeopleIcon className="h-[18px] w-[18px]" aria-hidden="true" />} label="직원" hint={staff ? `${staff.length}명` : undefined} onClick={() => setSheet('staff')} />
-                {canManage && <ListRow icon={<InfoIcon className="h-[18px] w-[18px]" aria-hidden="true" />} label="에이전시 정보" onClick={() => setSheet('info')} />}
-                {/* ✂️ 2026-12-22 '이메일 계정으로 옮기기' 줄은 뺐다 — 직원을 부를 때 필요한 일이라 '직원' 시트 안 버튼 하나로(같은 문이 둘이었다). */}
-              </>
+              // 🧑‍💼 2026-12-26 직원 · 에이전시 정보 · 비밀번호를 한 화면으로(대표 "합칠 수 있는건 최대한 합쳐줘").
+              <ListRow icon={<PeopleIcon className="h-[18px] w-[18px]" aria-hidden="true" />} label="에이전시 관리" hint={staff ? `직원 ${staff.length}명` : undefined}
+                onClick={() => setSheet('manage')} testId="agency-manage-row" />
             )}
             trailingRows={hideLogout ? undefined : (
               // 로그아웃은 일하는 줄과 같은 무게가 아니다. 맨 아래 조용한 글자.
@@ -137,13 +131,10 @@ export default function AgencySection({ stacked = false, headless = false, ownSe
       </div>
 
       <Suspense fallback={null}>
-        {sheet === 'payout' && payouts?.enabled ? (
-          <AgencyPayoutSheet title="수익" canManage={canManage} initial={payouts} onChanged={setPayouts} onClose={() => setSheet(null)}
-            footer={<div className="mt-8 border-t border-rule" data-testid="agency-money-in-payout"><AgencyMoneyExplainer folded /></div>} />
-        ) : sheet && sheet !== 'payout' && me ? (
+        {sheet && me && (
           <AgencyScreens screen={sheet} agency={me.agency} staff={staff} canManage={canManage} solo={solo} onChanged={load}
             onMove={canMove ? () => setSheet('move') : undefined} onClose={() => setSheet(null)} />
-        ) : null}
+        )}
       </Suspense>
     </section>
   )

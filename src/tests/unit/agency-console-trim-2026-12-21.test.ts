@@ -16,7 +16,7 @@ import { stripComments } from '../helpers/source-text'
 const read = (p: string) => readFileSync(p, 'utf8')
 const MY = read('src/pages/agency-console/AgencyMyPage.tsx')
 const PANEL = read('src/pages/agency-console/AgencyStoresPanel.tsx')
-const SALES = read('src/pages/agency-console/AgencySalesSheet.tsx')
+const SALES = read('src/pages/agency-console/AgencySalesBlock.tsx')
 const STAFF = read('src/pages/agency-console/AgencyStaffPanel.tsx')
 
 describe('① 머리 밑 빈칸', () => {
@@ -28,7 +28,7 @@ describe('① 머리 밑 빈칸', () => {
 
 describe('② 오늘 매출 합계는 매장이 둘 이상일 때만', () => {
   it('하나면 그리지 않는다', () => {
-    expect(PANEL).toContain("if (active.length < 2 || known.length === 0) return ''")
+    expect(PANEL).toContain("active.length < 2 || !won ? ''")
   })
 })
 

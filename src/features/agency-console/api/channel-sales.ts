@@ -197,22 +197,31 @@ async function storeReferralPerformance(DB: D1Database, sellerId: number, since:
   return [...out.values()].filter((r) => ids.includes(r.userId)).sort((a, b) => b.revenue - a.revenue || b.commission - a.commission)
 }
 
-/** 에이전시 콘솔 — 이 에이전시가 이 매장에서 판 것(맡은 기간 안의 판매만). 손님 정보는 싣지 않는다. */
-export async function agencyStoreSales(DB: D1Database, sellerId: number, agencyId: number, period: SalesPeriod) {
+/**
+ * 에이전시 콘솔 — 이 에이전시가 판 것(맡은 기간 안의 판매만). 손님 정보는 싣지 않는다.
+ * `store` = 매장 하나, 또는 이 직원이 볼 수 있는 매장 전부(`activeStoreScopeSql` — 2026-12-26 '매출과 수익' 한 화면).
+ * 줄은 **주문 하나의 이용권 하나**로 묶는다 — 한 번에 석 장을 사면 석 줄이 아니라 '3장' 한 줄이다(환불된 장은 따로).
+ */
+export async function agencyStoreSales(DB: D1Database, store: number | StoreScopeSql, agencyId: number, period: SalesPeriod) {
   const since = periodSince(period)
   const sinceSql = since ? 'AND o.created_at >= ?' : ''
   const args = since ? [since] : []
+  const one = typeof store === 'number' ? store : null
+  const scope: StoreScopeSql = typeof store === 'number' ? { sql: '?', binds: [store] } : store
   const mine = `JOIN agency_product_periods pr ON ${periodMatchSql('pr', 'v.product_id', 'p.seller_id')} AND pr.agency_id = ?`
   const empty = { results: [] as Record<string, unknown>[] }
+  // 매장마다 % 가 달라 여럿이면 금액만 말한다.
+  const pctSql = one == null ? 'NULL' : currentSharePctSql('?', '?')
   const [sum, list] = await Promise.all([
-    DB.prepare(`SELECT ${METRICS}, ${shareSumSql('pr')}, ${currentSharePctSql('?', '?')} AS share_pct ${VOUCHER_BASE} ${mine} WHERE p.seller_id = ? AND COALESCE(v.is_experience, 0) = 0 ${sinceSql}`)
-      .bind(sellerId, agencyId, agencyId, sellerId, ...args).first<Record<string, unknown>>().catch((e) => { if (isMissingTable(e)) return null; throw e }),
+    DB.prepare(`SELECT ${METRICS}, ${shareSumSql('pr')}, ${pctSql} AS share_pct ${VOUCHER_BASE} ${mine} WHERE p.seller_id IN (${scope.sql}) AND COALESCE(v.is_experience, 0) = 0 ${sinceSql}`)
+      .bind(...(one == null ? [] : [one, agencyId]), agencyId, ...scope.binds, ...args).first<Record<string, unknown>>().catch((e) => { if (isMissingTable(e)) return null; throw e }),
     DB.prepare(
-      `SELECT v.id, p.name AS product_name, COALESCE(v.applied_price, p.price, 0) AS price, v.status, o.created_at AS sold_at, v.used_at
+      `SELECT MIN(v.id) AS id, p.seller_id, p.name AS product_name, COUNT(*) AS qty, SUM(COALESCE(v.applied_price, p.price, 0)) AS price, v.status, o.created_at AS sold_at
          ${VOUCHER_BASE} ${mine}
-        WHERE p.seller_id = ? AND COALESCE(v.is_experience, 0) = 0 ${sinceSql}
-        ORDER BY o.created_at DESC, v.id DESC LIMIT 100`,
-    ).bind(agencyId, sellerId, ...args).all<Record<string, unknown>>().catch((e) => { if (isMissingTable(e)) return empty; throw e }),
+        WHERE p.seller_id IN (${scope.sql}) AND COALESCE(v.is_experience, 0) = 0 ${sinceSql}
+        GROUP BY o.id, v.product_id, v.status
+        ORDER BY o.created_at DESC, id DESC LIMIT 100`,
+    ).bind(agencyId, ...scope.binds, ...args).all<Record<string, unknown>>().catch((e) => { if (isMissingTable(e)) return empty; throw e }),
   ])
   return {
     period, since,
@@ -220,8 +229,8 @@ export async function agencyStoreSales(DB: D1Database, sellerId: number, agencyI
     // 🤝 우리 몫 — 지금 % 와 이 기간 금액(집계 한 줄이라 판매가 0 이어도 % 는 실린다). 정한 적 없으면 null.
     share: { pct: sum?.share_pct == null ? null : Number(sum.share_pct), amount: Math.round(Number(sum?.share_raw) || 0) },
     items: (list.results || []).map((r) => ({
-      id: Number(r.id), productName: String(r.product_name ?? ''), price: Number(r.price) || 0,
-      status: String(r.status ?? 'unused'), soldAt: String(r.sold_at ?? ''), usedAt: (r.used_at as string | null) ?? null,
+      id: Number(r.id), sellerId: Number(r.seller_id), productName: String(r.product_name ?? ''), qty: Number(r.qty) || 0, price: Number(r.price) || 0,
+      status: String(r.status ?? 'unused'), soldAt: String(r.sold_at ?? ''),
     })),
   }
 }

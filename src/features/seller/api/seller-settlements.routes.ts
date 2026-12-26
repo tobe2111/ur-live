@@ -114,7 +114,7 @@ sellerSettlementsRoutes.post('/settlements/request', rateLimit({ action: 'seller
     }
 
     // 🛡️ 2026-05-18: 사업자 등록 게이트 — 현금 정산은 verified 셀러만.
-    //   비검증 셀러는 별도 'voucher' / 'deal' 메서드 사용 (구현은 phase 2).
+    //   비검증 셀러는 딜(2026-12-26 대표 *"딜 포인트로 정산한다"*).
     //   defensive: business_registration_status 컬럼 없을 시 (migration 0257 미적용) 게이트 OFF.
     const bizRow = await db.prepare(
       'SELECT business_registration_status, COALESCE(is_verified, 1) AS is_verified FROM sellers WHERE id = ?'
@@ -136,7 +136,7 @@ sellerSettlementsRoutes.post('/settlements/request', rateLimit({ action: 'seller
         error: '사업자등록증 검증이 필요합니다',
         code: 'BUSINESS_REGISTRATION_REQUIRED',
         status: bizRow.business_registration_status,
-        hint: '사업자등록증을 등록하시면 현금 정산이 가능합니다. 또는 교환권/포인트로 수령할 수 있습니다.',
+        hint: '사업자등록증을 등록하면 현금으로 받을 수 있어요. 등록 전에는 딜로 정산돼요.',
       }, 412);
     }
 
@@ -252,13 +252,6 @@ sellerSettlementsRoutes.get('/settlement-options', async (c) => {
               ? '사업자등록 완료 — 신청 후 영업일 D+7 입금'
               : '사업자등록 검증 후 가능합니다',
             withholding_rate: 0,
-          },
-          voucher: {
-            available: true,
-            label: '모바일 교환권 (기프티쇼)',
-            description: '즉시 발송 · 사업자 미등록 시 8.8% 원천징수 후 발송',
-            withholding_rate: canReceiveCash ? 0 : 8.8,
-            note: '추후 KT Alpha 통합 후 활성화',
           },
           deal: {
             available: true,

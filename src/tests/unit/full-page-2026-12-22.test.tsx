@@ -133,15 +133,14 @@ describe('무엇이 보통 화면이고 무엇이 팝업인가', () => {
   it('오래 보거나 입력하는 일은 보통 화면', () => {
     for (const f of [`${MY}seller-section/ToolPageSheet.tsx`, `${MY}seller-section/VoucherNewSheet.tsx`, `${MY}seller-section/PayoutSheet.tsx`,
       `${MY}seller-section/AllToolsSheet.tsx`, `${MY}my-sales/MyOrdersSheet.tsx`, `${MY}my-sales/MyAnalyticsSheet.tsx`, `${MY}my-sales/MyVouchersSheet.tsx`,
-      `${AG}AgencyPayoutSheet.tsx`, `${AG}AgencySalesSheet.tsx`, `${AG}AgencyDealsSheet.tsx`, `${AG}AgencyInviteSheet.tsx`]) {
+      `${AG}AgencyMoneyPage.tsx`, `${AG}AgencyDealsSheet.tsx`, `${AG}AgencyInviteSheet.tsx`]) {
       expect(read(f), f).toMatch(/<FullPage\b/); expect(read(f), f).not.toMatch(/<Sheet\b/)
     }
-    for (const t of ['직원', '에이전시 정보']) expect(read(`${AG}AgencyScreens.tsx`)).toContain(`<FullPage title="${t}"`)
+    expect(read(`${AG}AgencyScreens.tsx`)).toContain('<FullPage title="에이전시 관리"')
     expect(read(`${AG}AgencyInviteSheet.tsx`)).toContain("<FullPage title={byHand ? '매장 대신 등록' : '매장 영입'}")
   })
   it('한 번에 끝나는 일은 그대로 팝업', () => {
     for (const f of ['BankSheet', 'PinSheet']) expect(read(`${MY}seller-section/${f}.tsx`), f).toMatch(/<Sheet\b/)
-    expect(read(`${AG}AgencyMyPage.tsx`)).toContain('<Sheet title="비밀번호 바꾸기"')
   })
   it('화면을 다 쓴다 — 바깥이 없으니 잘못 눌러 닫힐 일이 없다', () => {
     const s = read(`${MY}seller-section/FullPage.tsx`)

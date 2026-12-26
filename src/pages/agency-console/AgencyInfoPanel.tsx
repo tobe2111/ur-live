@@ -18,6 +18,7 @@ export function AgencyInfoPanel({ agency, onSaved, bare = false }: { agency: Age
   async function save(e: React.FormEvent) {
     e.preventDefault()
     if (busy) return
+    if (!name.trim()) { toast.error('에이전시 이름을 적어 주세요.'); return } // 접힌 칸이라 `required` 를 쓰지 않는다(Fold 머리말)
     setBusy(true)
     const body: Record<string, string> = { name }
     if (agency.kind === 'business') body.business_number = bizNo
@@ -34,7 +35,7 @@ export function AgencyInfoPanel({ agency, onSaved, bare = false }: { agency: Age
       <form onSubmit={save} onKeyDown={noEnterSubmit} className={`${bare ? '' : 'mt-3 '}flex flex-col gap-5${bare ? '' : ' rounded-2xl bg-surface p-6'}`}>
         <AgencyAvatarField agency={agency} onSaved={onSaved} />
         <Field label="에이전시 이름">
-          <input required maxLength={60} value={name} onChange={(e) => setName(e.target.value)} disabled={busy} className={panelInputCls} />
+          <input maxLength={60} value={name} onChange={(e) => setName(e.target.value)} disabled={busy} className={panelInputCls} />
         </Field>
         {agency.kind === 'business' ? (
           <Field label="사업자등록번호">

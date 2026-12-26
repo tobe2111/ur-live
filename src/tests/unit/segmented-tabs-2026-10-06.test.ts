@@ -56,7 +56,6 @@ describe('② 고르는 칸은 화면마다 같은 부품이다', () => {
     'src/pages/user-profile/my-sales/VoucherManager.tsx',
     'src/pages/SellerBookingsPage.tsx',
     'src/pages/SellerBusinessInfoPage.tsx',
-    'src/pages/agency-console/AgencySalesSheet.tsx',
     'src/pages/agency-console/AgencyStaffStoresEditor.tsx',
     'src/pages/seller-orders/MobileOrderList.tsx',
     'src/pages/user-profile/my-sales/SalesReport.tsx',

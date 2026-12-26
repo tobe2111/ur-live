@@ -197,7 +197,7 @@ describe('⑥ 돈은 안 움직인다', () => {
   it('🔁 2026-12-22 — 누가 보내는지는 스위치 값을 따라 말한다(켜졌는데 "매장이 직접" 이면 사장님이 두 번 낸다)', () => {
     const editor = readCode('src/pages/seller-operators/AgencyShareEditor.tsx')
     const perf = readCode('src/pages/user-profile/my-sales/SalesParts.tsx')
-    const sales = readCode('src/pages/agency-console/AgencySalesSheet.tsx')
+    const sales = readCode('src/pages/agency-console/AgencySalesBlock.tsx')
     expect(editor).toContain("{payoutOn === null ? '' : payoutOn ? AGENCY_SHARE_NOTE_PAID : AGENCY_SHARE_NOTE}")
     expect(perf).toContain('agencies.length > 0 && payoutOn !== null &&')
     expect(perf).toContain('{payoutOn ? AGENCY_SHARE_NOTE_PAID : AGENCY_SHARE_NOTE}')

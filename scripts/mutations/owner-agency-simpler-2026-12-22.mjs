@@ -4,8 +4,8 @@ export default [
   {
     name: '[간소화] 할 일이 없어도 맡김 요청 줄이 선다',
     file: 'src/pages/agency-console/AgencyStoresPanel.tsx',
-    find: '{pending.length > 0 && <ListRow',
-    replace: '{<ListRow',
+    find: '{pending.length > 0 && !firstRun && <ListRow',
+    replace: '{!firstRun && <ListRow',
     test: T,
     why: "'없음 · 없음' 두 줄이 늘 서서 무엇을 하라는 건지 헷갈린다.",
   },

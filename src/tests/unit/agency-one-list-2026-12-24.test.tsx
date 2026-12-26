@@ -90,18 +90,18 @@ describe('에이전시 한 줄 목록', () => {
 describe('판매 막대', () => {
   const grow = (c: HTMLElement) => [...c.querySelectorAll<HTMLElement>('.ur-ag-part')].map((e) => Number(e.style.flexGrow))
   it('사용 + 미사용 = 판 장수, 환불은 따로', () => {
-    const { container } = render(<AgencySalesFlow period="month" summary={{ sold: 42, revenue: 1000, used: 30, refunded: 2 }} />)
+    const { container } = render(<AgencySalesFlow label="이번 달 매출" resetKey="all:month" summary={{ sold: 42, revenue: 1000, used: 30, refunded: 2 }} />)
     expect(grow(container)).toEqual([30, 12, 2])
     expect(container.textContent).toContain('42장')
   })
   it('한 장도 안 팔렸으면 막대와 0 셋을 그리지 않는다', () => {
-    const { container } = render(<AgencySalesFlow period="month" summary={{ sold: 0, revenue: 0, used: 0, refunded: 0 }} />)
+    const { container } = render(<AgencySalesFlow label="이번 달 매출" resetKey="all:month" summary={{ sold: 0, revenue: 0, used: 0, refunded: 0 }} />)
     expect(container.querySelector('.ur-ag-part')).toBeNull()
     expect(container.textContent).not.toContain('0장')
   })
   it('기간을 바꿔도 종전 그림을 지우지 않는다 — 막대가 옮겨 가야 무엇이 바뀌었는지 보인다', () => {
-    const s = readCode('src/pages/agency-console/AgencySalesSheet.tsx')
+    const s = readCode('src/pages/agency-console/AgencySalesBlock.tsx')
     expect(s).not.toContain('setData(null)')
-    expect(s).toContain('data.period === period')
+    expect(s).toContain('data.key === key')
   })
 })
