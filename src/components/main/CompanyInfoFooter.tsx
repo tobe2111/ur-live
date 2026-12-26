@@ -16,7 +16,7 @@
  */
 import UrDealLogo from '@/components/brand/UrDealLogo'
 import {
-  COMPANY_INFO_LINES, COMPANY_LINKS, COMPANY_INTERMEDIARY_NOTICE, COMPANY_COPYRIGHT,
+  COMPANY, COMPANY_INFO_LINES, COMPANY_LINKS, COMPANY_INTERMEDIARY_NOTICE, COMPANY_COPYRIGHT,
 } from '@/shared/company-info'
 
 export default function CompanyInfoFooter({ className = '' }: { className?: string }) {
@@ -34,7 +34,12 @@ export default function CompanyInfoFooter({ className = '' }: { className?: stri
         {/* ⚠️ 전역 `p { font-size: clamp(…) }` 가 <p> 에 직접 크기를 박으므로 줄마다 text-[13px] 를 단다(SiteFooter 와 같은 이유). */}
         <div className="mt-5 space-y-1">
           {COMPANY_INFO_LINES.map((line) => (
-            <p key={line} className="text-[13px] leading-relaxed">{line}</p>
+            <p key={line} className="text-[13px] leading-relaxed">
+              {/* 상호 줄만 운영사 홈페이지로 이어진다(글자는 SSOT 그대로). */}
+              {line === `상호: ${COMPANY.legalName}`
+                ? <>상호: <a href={COMPANY.homepageUrl} target="_blank" rel="noopener" className="underline underline-offset-4 decoration-gray-300 dark:decoration-white/20">{COMPANY.legalName}</a></>
+                : line}
+            </p>
           ))}
         </div>
 
