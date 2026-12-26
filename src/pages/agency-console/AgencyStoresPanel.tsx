@@ -65,8 +65,8 @@ export function moneyRowHint(active: StoreRow[], unread: number): string {
 }
 const NOTIF_LIMIT = 30
 
-/** 잰 값이 없을 때(처음 온 기기)의 매장 판 높이. */
-const PLATE_FIRST_PX = 204
+/** 잰 값이 없을 때(처음 온 기기)의 매장 판 높이 — 제목 34 + 12 + 파란 버튼 52 + 8 + 줄 하나 48 + 여백 2. 줄이 늘면 48 씩. */
+const PLATE_FIRST_PX = 156
 type AgencySheet = 'picker' | 'requests' | 'money' | 'invite' | null
 
 export function AgencyStoresPanel({ onExpired, staffId, agencyRows, trailingRows, stacked = false, toolParam, ownSellerIds, mineSlot, onStoresReady, payouts = null, onPayouts = () => {} }: {
@@ -310,10 +310,10 @@ export function AgencyStoresPanel({ onExpired, staffId, agencyRows, trailingRows
               <button type="button" onClick={load} className="mt-5 h-10 rounded-xl bg-brand px-4 text-[15px] font-medium text-white">다시 시도</button>
             </div>
           ) : rows === null ? (
-            // 글자 대신 올 모양 — 파란 버튼 자리 + 줄 둘.
+            // 글자 대신 올 모양 — 파란 버튼 자리 + 줄 하나(소개비). 실제보다 많으면 아래가 딸려 올라간다.
             <div className="px-4" role="status" aria-label="불러오는 중" data-testid="agency-plate-loading">
               <div className="h-[52px] animate-pulse rounded-2xl bg-wash" />
-              {[0, 1].map((i) => <div key={i} className="mt-5 h-6 w-3/5 animate-pulse rounded-lg bg-wash" />)}
+              <div className="mt-5 h-6 w-3/5 animate-pulse rounded-lg bg-wash" />
             </div>
           ) : picked ? (
             // 🔑 매장이 바뀌면 판을 새로 세운다 — 열려 있던 시트·좌석 대기 상태가 다음 매장으로 새지 않게.
