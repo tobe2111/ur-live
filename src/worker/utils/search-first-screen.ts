@@ -12,7 +12,7 @@
  * 🖥️ PC(2026-12-24): 앱은 풀폭이고 검색창은 전역 네비 하나다 → [상단 네비] + [본문]. 결과는 홈과 같은 사진 카드 격자다.
  *   종전엔 옛 규칙(430 액자)으로 그려서 앱이 켜지는 순간 화면이 넓어졌다.
  */
-import { SEARCH_CLS, SEARCH_COPY, SEARCH_LENS, SEARCH_HERO_MASCOT, RECENT_SEARCHES_KEY, searchQueryOf, SR_CLS, SR_COPY, SR_SERVER_ROWS, SR_LIST_MOTION_CSS, SR_LIST_MOTION_REDUCE_CSS, SR_PRICE_RANGE, SR_SERVER_ROWS_ATTR, type SearchScope } from '../../shared/search-page'
+import { SEARCH_CLS, searchCopyOf, SEARCH_LENS, SEARCH_HERO_MASCOT, RECENT_SEARCHES_KEY, searchQueryOf, SR_CLS, SR_COPY, SR_SERVER_ROWS, SR_LIST_MOTION_CSS, SR_LIST_MOTION_REDUCE_CSS, SR_PRICE_RANGE, SR_SERVER_ROWS_ATTR, type SearchScope } from '../../shared/search-page'
 import { esc, escAttr, passRowHtml, type SeedRow } from './pass-row-html'
 import { priceDisplay } from '../../shared/price-display'
 import { searchRowVisible } from './search-thumb-preload'
@@ -25,24 +25,24 @@ import { pcTopNavBlockHtml } from './pc-topnav-first-screen'
 export { searchQueryOf } // 2026-11-10 shared/search-page.ts 로 옮겼다(시드 경로도 같은 함수) — 워커·가드가 여기서도 읽는다
 
 /** 헤더 — `SearchHeader` 쉬는 상태(포커스 전 · 제안 닫힘)와 같은 모양. 검색어가 있으면 `value` 로 되돌린다. */
-function header(query: string): string {
+function header(query: string, scope: SearchScope): string {
   const lens = `<svg viewBox="0 0 24 24" class="${SEARCH_CLS.lensSvg}" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="ur-sm-lens" d="${SEARCH_LENS.lens}"></path><path class="ur-sm-arrow" d="${SEARCH_LENS.arrow}"></path></svg>`
   return `<div class="${SEARCH_CLS.header}"><div class="${SEARCH_CLS.headerRow}">` +
     `<span class="${SEARCH_CLS.iconBtn}" aria-hidden="true"><span class="${SEARCH_CLS.backIcon} block"></span></span>` +
     `<div class="${SEARCH_CLS.field}"><div class="${SEARCH_CLS.form}">` +
     `<span class="${SEARCH_CLS.lensBtn} ${SEARCH_CLS.lensIdle}" aria-hidden="true">${lens}</span>` +
-    `<input type="text" readonly value="${escAttr(query)}" placeholder="${escAttr(SEARCH_COPY.placeholder)}" class="${SEARCH_CLS.inputBase} ${SEARCH_CLS.inputIdle}">` +
+    `<input type="text" readonly value="${escAttr(query)}" placeholder="${escAttr(searchCopyOf(scope).placeholder)}" class="${SEARCH_CLS.inputBase} ${SEARCH_CLS.inputIdle}">` +
     `</div></div>` +
     `<span class="${SEARCH_CLS.iconBtn}" aria-hidden="true"><span class="${SEARCH_CLS.bagIcon} block"></span></span>` +
     `</div></div>`
 }
 
 /** 빈 검색 안내 — `SearchStates` 의 '검색어를 입력해주세요'(최근 검색어가 없을 때) 와 같은 모양. `Udal` 과 같은 `<img>`. */
-function hero(): string {
+function hero(scope: SearchScope): string {
   const w = SEARCH_HERO_MASCOT.width
   const h = Math.round((w * UDAL_HELLO_ART.h) / UDAL_HELLO_ART.w)
   const img = `<img src="${UDAL_HELLO_SRC}" alt="" aria-hidden="true" draggable="false" width="${w}" height="${h}" loading="eager" fetchpriority="high" decoding="async" data-udal="hello" class="select-none pointer-events-none ${SEARCH_CLS.heroMascot}" style="width:${w}px;height:auto">`
-  return `<div class="${SEARCH_CLS.hero}" data-search-hero="">${img}<p class="${SEARCH_CLS.heroTitle}">${esc(SEARCH_COPY.heroTitle)}</p><p class="${SEARCH_CLS.heroSub}">${esc(SEARCH_COPY.heroSub)}</p></div>`
+  return `<div class="${SEARCH_CLS.hero}" data-search-hero="">${img}<p class="${SEARCH_CLS.heroTitle}">${esc(searchCopyOf(scope).heroTitle)}</p><p class="${SEARCH_CLS.heroSub}">${esc(searchCopyOf(scope).heroSub)}</p></div>`
 }
 
 /** 최근 검색어가 기기에 있으면 안내 그림을 걷어낸다 — 그 사람은 마운트 때 그 자리에 최근 검색어 칩을 본다(`SearchStates`). */
@@ -75,11 +75,11 @@ export function searchResultsHtml(ssrPayload: string | null | undefined, scope: 
 /**
  * @param isMobile 폰·크롤러면 화면 그대로. PC 면 [상단 네비 + 본문](폰 검색 헤더는 CSS 로 숨는다 — `md:hidden`).
  */
-export function buildSearchFirstScreen(query: string, loaderHtml: string, nonce: string, isMobile = true, resultsHtml = ''): string {
+export function buildSearchFirstScreen(query: string, loaderHtml: string, nonce: string, isMobile = true, resultsHtml = '', scope: SearchScope = 'voucher'): string {
   const body = query
     ? `<div class="${SEARCH_CLS.content}">${resultsHtml}</div>`
-    : `<div class="${SEARCH_CLS.content}"><div class="${SEARCH_CLS.states}">${hero()}</div></div>`
-  const page = `<div class="${SEARCH_CLS.root}">${header(query)}${body}</div>`
+    : `<div class="${SEARCH_CLS.content}"><div class="${SEARCH_CLS.states}">${hero(scope)}</div></div>`
+  const page = `<div class="${SEARCH_CLS.root}">${header(query, scope)}${body}</div>`
   // 🧷 노드 id 는 다른 첫 화면과 같다 — `lib/boot-first-screen.ts` 가 이 노드를 Suspense 폴백에 도로 붙인다.
   return `<div id="ur-first-screen">${isMobile ? '' : pcTopNavBlockHtml('/search')}${page}</div>${query ? '' : searchFirstScreenGuardScript(nonce)}${query && resultsHtml ? '' : loaderHtml.replace('min-height:100dvh', 'min-height:34dvh')}`
 }

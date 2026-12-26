@@ -12,7 +12,7 @@ import SearchSuggestPanel from '@/components/search/SearchSuggestPanel'
 import SearchResultList from '@/components/search/SearchResultList'
 import SortFilterBar from '@/components/search/SortFilterBar'
 import { priceDisplay } from '@/shared/price-display'
-import { SEARCH_CLS, searchHref, SR_LIST_MOTION_CSS, SR_LIST_MOTION_REDUCE_CSS, SR_PRICE_RANGE, SR_SERVER_ROWS_ATTR } from '@/shared/search-page' // 🔎 2026-11-10 서버 첫 화면(worker/utils/search-first-screen.ts)과 같은 클래스
+import { SEARCH_CLS, searchCopyOf, searchHref, SR_LIST_MOTION_CSS, SR_LIST_MOTION_REDUCE_CSS, SR_PRICE_RANGE, SR_SERVER_ROWS_ATTR } from '@/shared/search-page' // 🔎 2026-11-10 서버 첫 화면(worker/utils/search-first-screen.ts)과 같은 클래스
 const injectMotionCss = (id: string, css: string) => { if (typeof document !== 'undefined' && !document.getElementById(id)) document.head.appendChild(Object.assign(document.createElement('style'), { id, textContent: css })) } // 움직임 CSS 를 이 부품이 불러올 때 한 번 꽂는다 — 공유 모듈로 빼면 묶음기가 화면마다 청크를 하나 더 만든다(2026-11-02 실측)
 // 🎬 2026-11-03 14차 ⑥ — 검색어·정렬이 바뀌어 결과가 새로 그려지면 첫 여덟 줄이 차례로 떠오른다(더보기로 붙는 줄은 그대로).
 injectMotionCss('ur-m-search', `${SR_LIST_MOTION_CSS}${SR_LIST_MOTION_REDUCE_CSS}@keyframes ur-sr-end { from { opacity: 0; transform: translateY(8px); } }@keyframes ur-sr-ck { to { stroke-dashoffset: 0; } }.ur-sr-end { opacity: 0; }.ur-sr-end.on { opacity: 1; animation: ur-sr-end .35s cubic-bezier(.2,.9,.3,1); }.ur-sr-end.on path { stroke-dasharray: 20; stroke-dashoffset: 20; animation: ur-sr-ck .3s .15s ease-out forwards; }@media (prefers-reduced-motion: reduce){.ur-sr-end.on,.ur-sr-end.on path{animation:none!important;stroke-dashoffset:0}}`)
@@ -209,7 +209,7 @@ export default function SearchPage() {
    *   실제 인기 검색어로 교체했다. 그 여섯은 검색어와 무관했고 **누르면 0건**이었으며,
    *   `무료배송` 은 이용권 서비스에 개념 자체가 없었다. 지금 보고 있는 검색어는 뺀다(자기 자신 제안 금지).
    */
-  const popularSearches = usePopularSearches(8)
+  const popularSearches = usePopularSearches(8, scope)
   const relatedKeywords = popularSearches.filter((k) => k !== query)
 
   // 🛡️ 2026-07-03: min-h-screen(100vh) → min-h-[100dvh] — 인앱/웹뷰 하단 네비 실종 방지(룰 #8, /vouchers 와 동일).
@@ -224,6 +224,7 @@ export default function SearchPage() {
         onLoadSuggestions={loadSuggestions}
         onPanelChange={(open, value) => setPanel({ open, value })}
         hints={popularSearches}
+        placeholder={scope === 'exchange' ? searchCopyOf(scope).placeholder : undefined}
       />
 
       {/* 🔎 제안 — 결과를 덮지 않고 **대신한다**. 하나라도 있을 때만(없으면 종전 화면 그대로). */}

@@ -32,8 +32,8 @@ export default [
   {
     name: '마이하위 — 딜 내역에 늘 비는 추천 칩이 돌아온다',
     file: 'src/pages/MyDealHistoryPage.tsx',
-    find: "  { value: 'refund',          label: '환불',    Icon: RotateCcw },\n",
-    replace: "  { value: 'refund',          label: '환불',    Icon: RotateCcw },\n  { value: 'referral_bonus' as FilterType,  label: '추천',    Icon: List },\n",
+    find: "  { value: 'out', label: '쓴 딜' },\n",
+    replace: "  { value: 'out', label: '쓴 딜' },\n  { value: 'referral_bonus' as DealHistoryFilter, label: '추천' },\n",
     test: T,
     why: '지급된 적 없는(그리고 주지 않는) 보너스를 "있는 혜택" 처럼 보인다.',
   },

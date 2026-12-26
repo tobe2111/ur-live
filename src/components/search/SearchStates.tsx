@@ -6,7 +6,7 @@ import BrandLoader from '@/components/brand/BrandLoader'
 import { usePopularSearches } from '@/hooks/queries/usePopularSearches'
 import Udal from '@/components/mascot/Udal'
 import SearchResultList, { type SearchProduct } from './SearchResultList'
-import { SEARCH_CLS, SEARCH_COPY, searchHref, SEARCH_HERO_MASCOT, RECENT_SEARCHES_KEY } from '@/shared/search-page' // 🔎 2026-11-10 서버 첫 화면과 같은 클래스·문구·저장 키
+import { SEARCH_CLS, searchCopyOf, searchHref, SEARCH_HERO_MASCOT, RECENT_SEARCHES_KEY } from '@/shared/search-page' // 🔎 2026-11-10 서버 첫 화면과 같은 클래스·문구·저장 키
 const injectMotionCss = (id: string, css: string) => { if (typeof document !== 'undefined' && !document.getElementById(id)) document.head.appendChild(Object.assign(document.createElement('style'), { id, textContent: css })) } // 움직임 CSS 를 이 부품이 불러올 때 한 번 꽂는다 — 공유 모듈로 빼면 묶음기가 화면마다 청크를 하나 더 만든다(2026-11-02 실측)
 // 🎬 2026-11-02 10차 ② — 지운 검색어는 작아지며 사라지고, 남은 검색어는 제자리로 미끄러져 빈자리를 채운다(FLIP).
 injectMotionCss('ur-m-chipout', `@keyframes ur-chip-out { to { opacity: 0; transform: scale(.6); } }.ur-rise.ur-chip-out { pointer-events: none; animation: ur-chip-out .2s ease-in forwards; }@media (prefers-reduced-motion: reduce){.ur-rise.ur-chip-out{animation:none!important;opacity:0}}`)
@@ -60,7 +60,7 @@ export default function SearchStates({ loading, error, query, hasResults, sugges
    *   하드코딩 6개를 띄우고 있었어서, 값을 한 곳으로 모았다 — 두 벌이면 결국 갈린다.
    *   (RQ 캐시라 두 화면이 오가도 요청은 한 번이다.)
    */
-  const popular = usePopularSearches(10)
+  const popular = usePopularSearches(10, scope)
 
   useEffect(() => {
     if (!query) setRecent(loadRecent())
@@ -175,8 +175,8 @@ export default function SearchStates({ loading, error, query, hasResults, sugges
           <div className={SEARCH_CLS.hero}>
             {/* 🔎 2026-11-10 서버 첫 화면이 같은 그림을 먼저 그린다 — 첫 화면 자리라 priority. */}
             <Udal mood="hello" size={SEARCH_HERO_MASCOT.width} priority className={SEARCH_CLS.heroMascot} />
-            <p className={SEARCH_CLS.heroTitle}>{SEARCH_COPY.heroTitle}</p>
-            <p className={SEARCH_CLS.heroSub}>{SEARCH_COPY.heroSub}</p>
+            <p className={SEARCH_CLS.heroTitle}>{searchCopyOf(scope).heroTitle}</p>
+            <p className={SEARCH_CLS.heroSub}>{searchCopyOf(scope).heroSub}</p>
           </div>
         )}
 

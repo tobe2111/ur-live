@@ -40,6 +40,10 @@ export const SEARCH_COPY = {
   heroSub: '가게 이름, 메뉴, 동네로 찾을 수 있어요',
 } as const
 
+/** 교환권만 찾는 화면(`?scope=exchange`)의 말 — 가게·동네로는 교환권이 안 나온다. 서버 첫 화면과 앱이 같이 쓴다. */
+const SEARCH_COPY_EXCHANGE = { ...SEARCH_COPY, placeholder: '브랜드, 교환권 검색', heroSub: '브랜드나 메뉴 이름으로 찾을 수 있어요' }
+export const searchCopyOf = (scope = ''): { placeholder: string; closeTyping: string; heroTitle: string; heroSub: string } => (scope === 'exchange' ? SEARCH_COPY_EXCHANGE : SEARCH_COPY)
+
 /** 🎬 돋보기 ↔ 닫기 화살표(같은 그림이 이어서 바뀐다) — 서버와 앱이 같은 path 를 그린다. */
 export const SEARCH_LENS = {
   lens: 'M10.5 4a6.5 6.5 0 1 1 0 13a6.5 6.5 0 1 1 0-13M15.3 15.3L20 20',

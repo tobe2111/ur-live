@@ -18,11 +18,12 @@ import { useQuery } from '@tanstack/react-query'
 import api from '@/lib/api'
 
 /** 서버가 비었거나 실패하면 **빈 배열** — 없는 걸 지어내지 않는다(호출부가 섹션을 감춘다). */
-export function usePopularSearches(limit = 10) {
+export function usePopularSearches(limit = 10, scope = '') {
+  const exchange = scope === 'exchange' // 교환권만 찾는 화면은 교환권에서 결과가 나오는 말을 받는다
   const { data } = useQuery({
-    queryKey: ['popularSearches'],
+    queryKey: ['popularSearches', exchange ? 'exchange' : 'voucher'],
     queryFn: async () => {
-      const r = await api.get('/api/search/popular')
+      const r = await api.get(exchange ? '/api/search/popular?scope=exchange' : '/api/search/popular')
       const rows = r.data?.success && Array.isArray(r.data.data) ? r.data.data : []
       return rows
         .map((x: { keyword?: string }) => String(x?.keyword || '').trim())

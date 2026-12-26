@@ -10,14 +10,20 @@
  */
 import type { D1Database } from '@cloudflare/workers-types'
 import { ProductRepository } from '../repositories/ProductRepository'
+import type { SearchScope } from '../../../shared/search-page'
 
 export const SEARCH_PICKS: readonly string[] = ['애견동반', '삼겹살', '숙소', '돈가스', '네일', '파스타', '마사지', '카페', '부산', '제주']
 
-export async function loadSearchPicks(db: D1Database): Promise<Array<{ keyword: string }>> {
-  const hits = await Promise.all(SEARCH_PICKS.map(async (keyword) => {
+/** 교환권만 찾는 화면(`/search?scope=exchange`)의 말 (2026-12-26). 종전엔 위 목록을 같이 써서 '애견동반'·'숙소' 를 누르면 0건이었다. */
+export const EXCHANGE_PICKS: readonly string[] = ['스타벅스', '메가커피', '투썸', '치킨', '피자', '버거', '케이크', '아이스크림', '편의점', '상품권']
+
+export async function loadSearchPicks(db: D1Database, scope: SearchScope = 'voucher'): Promise<Array<{ keyword: string }>> {
+  const exchange = scope === 'exchange'
+  const picks = exchange ? EXCHANGE_PICKS : SEARCH_PICKS
+  const hits = await Promise.all(picks.map(async (keyword) => {
     const repo = new ProductRepository(db)
-    const rows = await repo.searchByText(keyword, { voucherOnly: true }, 0, 1).catch(() => [])
+    const rows = await repo.searchByText(keyword, exchange ? { dealOnly: true } : { voucherOnly: true }, 0, 1).catch(() => [])
     return rows.length > 0
   }))
-  return SEARCH_PICKS.filter((_, i) => hits[i]).map((keyword) => ({ keyword }))
+  return picks.filter((_, i) => hits[i]).map((keyword) => ({ keyword }))
 }
