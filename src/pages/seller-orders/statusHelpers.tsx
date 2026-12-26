@@ -4,6 +4,16 @@
  */
 import { useTranslation } from '@/lib/i18n-lite'
 import { Badge } from '@/components/ui/badge'
+import { isNoShippingOrder, orderKindOf } from '@/shared/order-kind'
+import { orderStageOf, type OrderStageInput } from '@/shared/order-stage'
+
+/** 🎟️ 배송이 없는 주문(이용권·교환권)의 상태 — 목록은 '사용 전' 인데 열면 '준비중' 이던 것(2026-12-26). 배송 주문은 null. */
+export function passStageText(o: OrderStageInput): string | null {
+  const kind = orderKindOf(o.order_kind)
+  if (!isNoShippingOrder(kind)) return null
+  const s = orderStageOf(o)
+  return s === 'unused' ? '사용 전' : s === 'done' ? (kind === 'deal' ? '완료' : '사용 완료') : s === 'refunded' ? '취소·환불' : null
+}
 
 export function useStatusText() {
   const { t } = useTranslation()
@@ -22,8 +32,10 @@ export function useStatusText() {
   }
 }
 
-export function StatusBadge({ status }: { status: string }) {
+export function StatusBadge({ status, order }: { status: string; order?: OrderStageInput }) {
   const { t } = useTranslation()
+  const pass = order ? passStageText(order) : null
+  if (pass) return <Badge className={`bg-white border-rule ${pass === '취소·환불' ? 'text-tone-bad' : pass === '사용 전' ? 'text-tone-info' : 'text-gray-700'}`}>{pass}</Badge>
   switch (status) {
     case 'PAY_COMPLETE': case 'PAID': case 'DONE':
       return <Badge className="bg-white text-gray-700 border-rule">{t('seller.statusDone')}</Badge>

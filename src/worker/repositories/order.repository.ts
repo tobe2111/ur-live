@@ -18,7 +18,7 @@ import { getDb, orders as ordersTable, order_items as order_items_table, type Db
 import type { Order, OrderItem, OrderStatus, CreateOrderRequest } from '../../shared/types';
 import { safeJsonParse } from '../../shared/utils';
 import { statusesThatCanReach } from '../utils/state-machine';
-import { ensureHiddenOrdersTable } from '../utils/hidden-orders';
+import { ensureHiddenOrdersTable } from '../utils/hidden-orders'; import { attachOrderPasses } from './order-passes';
 
 export class OrderRepository {
   protected qb: QueryBuilder;
@@ -319,7 +319,7 @@ export class OrderRepository {
     }
 
     const itemsByOrder = await this.findItemsGrouped(rows.map(r => r['id']));
-    const orders = rows.map(row => this.mapOrder(row, itemsByOrder.get(String(row['id'])) || []));
+    const orders = await attachOrderPasses(this.d1, rows.map(row => this.mapOrder(row, itemsByOrder.get(String(row['id'])) || [])), rows);
 
     return { orders, total };
   }

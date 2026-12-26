@@ -45,6 +45,9 @@ export interface MyBooking {
   check_in_instructions?: string | null
   house_rules?: string | null
   reviewed?: number | null
+  /** 💸 취소하고 실제로 돌아간 돈(2026-12-26) — 돌려준 시각이 있을 때만 말한다. */
+  refund_amount?: number | null
+  refunded_at?: string | null
   /** 💬 2026-12-21 지금 취소하면 돌아갈 금액(서버 계산 — 취소 라우트와 같은 함수). 취소 가능한 예약에만. */
   cancel_quote?: { rate: number; amount: number; expired: boolean } | null
 }

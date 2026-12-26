@@ -14,6 +14,7 @@
  *
  * 💰 읽기 전용 집계다. 권한은 호출부가 이미 판정한 매장 id 집합(우리 에이전시 · 직원 배정) 안에서만 센다.
  */
+import { PAID_ORDER_SQL } from '../../../shared/sales-month' // 오늘 매출도 매출 화면과 같은 기준 — PAID/DONE 만 세면 주문 확인·배송 순간 오늘 매출에서 사라진다(2026-12-26)
 import { shippingOrderSql } from '@/shared/db/shipping-order-sql'
 import { periodMatchSql } from './channel-sales'
 import { ensureAgencyConsoleTables, type StoreScopeSql } from './agency-schema'
@@ -50,14 +51,14 @@ export async function agencyStoreToday(DB: D1Database, sellerIds: number[] | Sto
   //   📊 귀속은 **맡은 기간**으로 판정한다(`channel-sales.ts` `periodMatchSql` — 사장님 성과표와 같은 문장).
   const mine = `JOIN agency_product_periods pr ON ${periodMatchSql('pr', 'oi.product_id', 'o.seller_id')} AND pr.agency_id = ?`
   // 🏡 2026-12-21 숙소 주문은 `order_items` 가 없고 `stay_bookings` 에 방별로 적힌다 — 위 조인으로는 0 이었다(에이전시 오늘 숫자에서 숙소 판매가 빠짐).
-  //   같은 판정(PAID/DONE · KST 오늘 · 맡은 기간)에 예약 줄을 대신 붙인다. 취소·환불·결제 전 예약은 뺀다. 두 질의는 겹치지 않는다(숙소 주문엔 order_items 가 없다).
+  //   같은 판정(결제된 주문 · KST 오늘 · 맡은 기간)에 예약 줄을 대신 붙인다. 취소·환불·결제 전 예약은 뺀다. 두 질의는 겹치지 않는다(숙소 주문엔 order_items 가 없다).
   const mineStay = `JOIN agency_product_periods pr ON ${periodMatchSql('pr', 'sb.product_id', 'o.seller_id')} AND pr.agency_id = ?`
   const [today, pending, active, stayToday] = await Promise.all([
     DB.prepare(
       `SELECT o.seller_id, COUNT(DISTINCT o.id) AS n,
               COALESCE(SUM(COALESCE(NULLIF(oi.subtotal, 0), oi.price * oi.quantity)), 0) AS rev
          FROM orders o JOIN order_items oi ON oi.order_id = o.id ${mine}
-        WHERE o.seller_id IN (${marks}) AND o.status IN ('PAID','DONE') AND DATE(o.created_at, '+9 hours') = ?
+        WHERE o.seller_id IN (${marks}) AND o.status IN ${PAID_ORDER_SQL} AND DATE(o.created_at, '+9 hours') = ?
         GROUP BY o.seller_id`,
     ).bind(agencyId, ...idBinds, todayKst).all<N & { rev: number }>().catch(() => empty),
     DB.prepare(
@@ -76,7 +77,7 @@ export async function agencyStoreToday(DB: D1Database, sellerIds: number[] | Sto
     DB.prepare(
       `SELECT o.seller_id, COUNT(DISTINCT o.id) AS n, COALESCE(SUM(sb.total_amount), 0) AS rev
          FROM orders o JOIN stay_bookings sb ON sb.order_id = o.id ${mineStay}
-        WHERE o.seller_id IN (${marks}) AND o.status IN ('PAID','DONE') AND DATE(o.created_at, '+9 hours') = ?
+        WHERE o.seller_id IN (${marks}) AND o.status IN ${PAID_ORDER_SQL} AND DATE(o.created_at, '+9 hours') = ?
           AND sb.status NOT IN ('pending', 'cancelled', 'refunded')
         GROUP BY o.seller_id`,
     ).bind(agencyId, ...idBinds, todayKst).all<N & { rev: number }>().catch(() => empty),

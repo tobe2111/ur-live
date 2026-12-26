@@ -3265,6 +3265,8 @@
     "payVirtualAccount": "가상계좌",
     "voucherUsed": "사용완료",
     "voucherUnused": "미사용",
+    "voucherRefunded": "返金済み",
+    "voucherExpiredShort": "期限切れ",
     "voucherNone": "아직 발급된 이용권이 없습니다.",
     "voucherUsedAt": "{{d}} 사용",
     "voucherRedeemedElsewhere": "{{store}}で使用 · 精算もその店舗へ",
@@ -4749,7 +4751,15 @@
     "exchangeInProgress": "交換手続き中",
     "cancelRequested": "キャンセル申請中",
     "requestReturnExchange": "返品・交換",
-    "cancelRequest": "キャンセル申請"
+    "cancelRequest": "キャンセル申請",
+    "pass": {
+      "cancelled": "キャンセル/返金",
+      "stay": "購入済み",
+      "usable": "購入済み",
+      "used": "使用済み",
+      "expired": "期限切れ"
+    },
+    "openStay": "宿泊予約を見る"
   },
   "welcomeOnboarding": {
     "skip": "スキップ",
@@ -7033,7 +7043,8 @@
       "expiresUntil": "[TODO:ja] {{date}}까지",
       "viewGiftStatus": "[TODO:ja] 선물 상태 보기",
       "couponBarcode": "[TODO:ja] 쿠폰 바코드",
-      "giftishowChip": "[TODO:ja] 기프티쇼"
+      "giftishowChip": "[TODO:ja] 기프티쇼",
+      "expiredRefunded": "期限切れのため返金されました"
     },
     "qr": {
       "showStaff": "お支払い済みです。スタッフに見せてください",
@@ -7265,7 +7276,8 @@
     "payCard": "カード",
     "payDeal": "ディール",
     "call": "お店に電話する",
-    "review": "レビューを書く"
+    "review": "レビューを書く",
+    "usePass": "使う"
   },
   "returnRequest": {
     "cancelSubmit": "キャンセル申請",

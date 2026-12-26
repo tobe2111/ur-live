@@ -24,8 +24,8 @@ export default [
   {
     name: '🧮 요약 API 의 오늘 판정이 /dashboard/stats 와 갈린다 (UTC 날짜)',
     file: 'src/features/seller/api/seller-operators.routes.ts',
-    find: "WHERE seller_id IN (${marks}) AND status IN ('PAID','DONE') AND DATE(created_at, '+9 hours') = ?",
-    replace: "WHERE seller_id IN (${marks}) AND status IN ('PAID','DONE') AND DATE(created_at) = ?",
+    find: "WHERE seller_id IN (${marks}) AND status IN ${PAID_ORDER_SQL} AND DATE(created_at, '+9 hours') = ?",
+    replace: "WHERE seller_id IN (${marks}) AND status IN ${PAID_ORDER_SQL} AND DATE(created_at) = ?",
     test: TEST,
     why: '두 API 가 같은 "오늘" 을 말해야 합계 행과 현재 좌석 타일이 맞는다 — 2026-09-14 에 고친 UTC 어긋남이 여기서 재발할 자리.',
   },

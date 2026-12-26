@@ -2566,6 +2566,8 @@
     "payVirtualAccount": "가상계좌",
     "voucherUsed": "사용완료",
     "voucherUnused": "미사용",
+    "voucherRefunded": "Reembolsado",
+    "voucherExpiredShort": "Caducado",
     "voucherNone": "아직 발급된 이용권이 없습니다.",
     "voucherUsedAt": "{{d}} 사용",
     "voucherRedeemedElsewhere": "Usado en {{store}} · la liquidación va a esa sucursal",
@@ -4050,7 +4052,15 @@
     "exchangeInProgress": "Cambio en curso",
     "cancelRequested": "Cancelación solicitada",
     "requestReturnExchange": "Devolución/Cambio",
-    "cancelRequest": "Solicitar cancelación"
+    "cancelRequest": "Solicitar cancelación",
+    "pass": {
+      "cancelled": "Cancelado/Reembolsado",
+      "stay": "Comprado",
+      "usable": "Comprado",
+      "used": "Usado",
+      "expired": "Caducado"
+    },
+    "openStay": "Ver reserva de alojamiento"
   },
   "welcomeOnboarding": {
     "skip": "Omitir",
@@ -7033,7 +7043,8 @@
       "expiresUntil": "[TODO:es] {{date}}까지",
       "viewGiftStatus": "[TODO:es] 선물 상태 보기",
       "couponBarcode": "[TODO:es] 쿠폰 바코드",
-      "giftishowChip": "[TODO:es] 기프티쇼"
+      "giftishowChip": "[TODO:es] 기프티쇼",
+      "expiredRefunded": "Caducado y reembolsado"
     },
     "qr": {
       "showStaff": "Ya está pagado. Muéstralo al personal",
@@ -7265,7 +7276,8 @@
     "payCard": "Tarjeta",
     "payDeal": "Puntos Deal",
     "call": "Llamar a la tienda",
-    "review": "Escribir reseña"
+    "review": "Escribir reseña",
+    "usePass": "Usar"
   },
   "returnRequest": {
     "cancelSubmit": "Solicitar cancelación",

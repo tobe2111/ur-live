@@ -149,8 +149,8 @@ describe('③ 이용권 — 어떤 권인지 화면에 나온다', () => {
   })
 
   it('모르는 상태를 "미사용"으로 둔갑시키지 않는다 — 셀러가 손님을 받아 버린다', () => {
-    render(<VoucherCodes vouchers={[{ code: 'UR-AAAA-BBBB', status: 'refunded' }]} />)
-    expect(screen.getByText('refunded')).toBeTruthy()
+    render(<VoucherCodes vouchers={[{ code: 'UR-AAAA-BBBB', status: 'locked' }]} />)
+    expect(screen.getByText('locked')).toBeTruthy()
     expect(screen.queryByText('미사용')).toBeNull()
   })
 

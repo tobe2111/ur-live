@@ -10,6 +10,7 @@
  * - GET  /dashboard/stats            — 대시보드 통계
  * - GET  /settlements/:id/download   — 정산서 다운로드
  */
+import { PAID_ORDER_SQL } from '../../../shared/sales-month' // 오늘 매출도 매출 화면과 같은 기준 — PAID/DONE 만 세면 주문 확인·배송 순간 오늘 매출에서 사라진다(2026-12-26)
 import { Hono } from 'hono'
 import { resolveKtSellerMarkupPct } from '../../admin/api/admin-kt-alpha/markup'
 import { cors } from 'hono/cors'
@@ -825,12 +826,12 @@ sellerSettlementsRoutes.get('/dashboard/stats', async (c) => {
   if (!sellerId) return c.json({ success: false, error: 'Unauthorized' }, 401);
 
   try {
-    const todayKst = new Date(Date.now() + 9 * 3600_000).toISOString().slice(0, 10); // 🕐 2026-09-14: KST 달력일 + PAID/DONE 만(종전 UTC + 결제실패 합산)
+    const todayKst = new Date(Date.now() + 9 * 3600_000).toISOString().slice(0, 10); // 🕐 2026-09-14: KST 달력일 + 결제된 주문만(종전 UTC + 결제실패 합산)
     const [orderStats, productStats, streamStats, dailyRevenue] = await Promise.all([
       DB.prepare(`
         SELECT COUNT(*) as total_orders,
                COALESCE(SUM(total_amount), 0) as total_revenue
-        FROM orders WHERE seller_id = ? AND status IN ('PAID','DONE') AND DATE(created_at, '+9 hours') = ?
+        FROM orders WHERE seller_id = ? AND status IN ${PAID_ORDER_SQL} AND DATE(created_at, '+9 hours') = ?
       `).bind(sellerId, todayKst).first<{ total_orders: number; total_revenue: number }>(),
       DB.prepare(`
         SELECT COUNT(*) as total_products,
@@ -847,7 +848,7 @@ sellerSettlementsRoutes.get('/dashboard/stats', async (c) => {
       DB.prepare(`
         SELECT DATE(created_at, '+9 hours') AS date, COALESCE(SUM(total_amount), 0) AS revenue
         FROM orders
-        WHERE seller_id = ? AND status IN ('PAID','DONE')
+        WHERE seller_id = ? AND status IN ${PAID_ORDER_SQL}
           AND created_at >= date('now', '-30 days')
         GROUP BY DATE(created_at, '+9 hours') ORDER BY date ASC
       `).bind(sellerId).all<{ date: string; revenue: number }>().catch(() => ({ results: [] })),

@@ -86,6 +86,8 @@ export default function VoucherTicket({ v, muted, locale, t, onShowQr }: {
     ? t('wallet.ticket.giftPendingLocked', { defaultValue: '선물 중이에요. 친구가 받기 전까지 쓸 수 없어요' })
     : v.status === 'used' && usedAt
     ? t('wallet.ticket.usedOn', { defaultValue: '{{date}} 사용', date: usedAt.toLocaleDateString(locale) })
+    : v.status === 'expired' && v.refund_status === 'refunded'
+      ? t('wallet.ticket.expiredRefunded', { defaultValue: '기간이 지나 환불됐어요' })
     : v.status !== 'unused'
       ? t(`voucher.status.${v.status}`)
       : expiresAt

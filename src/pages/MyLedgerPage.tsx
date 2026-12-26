@@ -10,10 +10,11 @@ import { useNavigate } from 'react-router-dom'
 import { useApiQuery } from '@/hooks/queries/useApiQuery'
 import { formatKSTDate } from '@/utils/date'
 import { formatNumber } from '@/utils/format'
+import { PAYOUT_STATUS_LABEL, payoutTone } from '@/shared/payout-status'
 import SellerLayout from '@/components/SellerLayout'
 import { DashboardLoading } from '@/components/dashboard'
 
-interface LedgerEntry { id: number; event_type: string; reference_id: string; amount: number; debit_account?: string; created_at: string }
+interface LedgerEntry { id: number; event_type: string; reference_id: string; amount: number; debit_account?: string; fee_amount?: number | null; created_at: string }
 interface PayoutRow { id: number; amount: number; status: string; period_start: string; period_end: string; sent_at: string | null }
 interface LedgerData {
   summary: { total_earned: number; total_paid: number; pending: number; entry_count: number }
@@ -23,8 +24,9 @@ interface LedgerData {
 
 const EVENT_LABEL: Record<string, string> = {
   voucher_used: '이용권 사용', voucher_refund: '환불', refund: '환불', group_buy_join: '이용권 판매', charge: '결제', settlement: '정산',
+  order_paid: '상품 판매', order_paid_refund: '환불', partial_refund: '환불', voucher_use_reversal: '사용 취소', unclaimed_forfeit: '안 찾아간 이용권',
+  influencer_commission: '소개비', broker_share: '소개비', agency_share: '에이전시 수수료', attribution_reversal: '소개비 되돌림', commission_reversal: '소개비 되돌림', admin_adjustment: '정산 조정',
 }
-const PAYOUT_LABEL: Record<string, string> = { pending: '확인 중', approved: '입금 준비', sent: '입금 완료', failed: '입금 실패', cancelled: '취소' }
 
 const won = (n: number) => `${formatNumber(n)}원`
 
@@ -56,8 +58,8 @@ export default function MyLedgerPage() {
                 <ul className="divide-y divide-rule">
                   {data.recent_payouts.map((p) => (
                     <li key={p.id} className="flex items-center justify-between gap-3 py-3">
-                      <span className="min-w-0"><span className="block text-[15px] font-medium tabular-nums text-gray-900">{won(p.amount)}</span><span className="mt-1 block text-[12px] text-gray-500">{p.period_start} ~ {p.period_end} 판매분</span></span>
-                      <span className="shrink-0 text-right"><span className={`block text-[13px] font-medium ${p.status === 'failed' ? 'text-tone-bad' : p.status === 'sent' ? 'text-brand-text' : 'text-gray-500'}`}>{PAYOUT_LABEL[p.status] ?? '확인 중'}</span>{p.sent_at && <span className="mt-1 block text-[12px] text-gray-500">{formatKSTDate(p.sent_at)}</span>}</span>
+                      <span className="min-w-0"><span className="block text-[15px] font-medium tabular-nums text-gray-900">{won(p.amount)}</span><span className="mt-1 block text-[12px] text-gray-500">{formatKSTDate(p.period_start)}~{formatKSTDate(p.period_end)}</span></span>
+                      <span className="shrink-0 text-right"><span className={`block text-[13px] font-medium ${payoutTone(p.status)}`}>{PAYOUT_STATUS_LABEL[p.status] ?? p.status}</span>{p.sent_at && <span className="mt-1 block text-[12px] text-gray-500">{formatKSTDate(p.sent_at)}</span>}</span>
                     </li>
                   ))}
                 </ul>
@@ -71,7 +73,7 @@ export default function MyLedgerPage() {
                   {data.entries.map((e) => (
                     <li key={e.id} className="flex items-center justify-between gap-3 py-3">
                       <span className="min-w-0"><span className="block text-[15px] text-gray-900">{EVENT_LABEL[e.event_type] ?? '기타'}</span><span className="mt-1 block text-[12px] text-gray-500">{formatKSTDate(e.created_at)}</span></span>
-                      <span className="shrink-0 text-[15px] font-medium tabular-nums text-gray-900">{/^(seller|merchant):/.test(e.debit_account || '') ? '-' : ''}{won(e.amount)}</span>
+                      <span className="shrink-0 text-[15px] font-medium tabular-nums text-gray-900">{/^(seller|merchant):/.test(e.debit_account || '') ? '-' : ''}{won(e.amount - (/^(seller|merchant):/.test(e.debit_account || '') ? 0 : Number(e.fee_amount) || 0))}</span>
                     </li>
                   ))}
                 </ul>

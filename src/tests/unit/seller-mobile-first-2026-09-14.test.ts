@@ -43,7 +43,7 @@ describe('T2 홈 M2 — 매장 게이트가 흔들리지 않는다', () => {
     const api = read('src/features/seller/api/seller-settlements.routes.ts')
     const i = api.indexOf("get('/dashboard/stats'")
     const body = api.slice(i, i + 2500)
-    expect(body).toMatch(/status IN \('PAID','DONE'\) AND DATE\(created_at, '\+9 hours'\) = \?/)
+    expect(body).toMatch(/status IN \$\{PAID_ORDER_SQL\} AND DATE\(created_at, '\+9 hours'\) = \?/)
     expect(body).not.toMatch(/AND DATE\(created_at\) = \?/)
   })
 })

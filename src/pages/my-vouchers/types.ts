@@ -14,6 +14,7 @@ export interface Voucher {
   product_image?: string
   expires_at?: string
   used_at?: string
+  refund_status?: string | null  // 기간이 지나 자동 환불된 것 = 'refunded'
   created_at: string
   applied_price?: number  // 🛡️ 2026-05-16: voucher 액면가 (차감 금액 안내용)
   product_price?: number

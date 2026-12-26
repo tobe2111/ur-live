@@ -3,8 +3,7 @@
  *   상태 변경 + 송장 등록 폼 포함. helpers 는 ./statusHelpers 에서 import.
  */
 import { useTranslation } from '@/lib/i18n-lite'
-import { XCircle, Loader2 } from 'lucide-react'
-import { Button } from '@/components/ui/button'
+import { Image as ImageIcon, X, Loader2 } from 'lucide-react'
 import { formatKST } from '@/utils/date'
 import { formatNumber } from '@/utils/format'
 import { cfImage, cfImageOnError } from '@/utils/cf-image'
@@ -12,7 +11,7 @@ import { StatusBadge, useStatusText, usePaymentMethodText, nextStatusOf, parseSh
 import { OrderKindBadge } from './OrderKindBadge'
 import { OrderNumber } from './OrderNumber'
 import { VoucherCodes } from './VoucherCodes'
-import { ORDER_KIND_META, orderKindOf, isNoShippingOrder } from '@/shared/order-kind'
+import { orderKindOf, isNoShippingOrder } from '@/shared/order-kind'
 import type { Order, TrackingForm } from './types'
 import { Select } from '@/components/ui/select'
 
@@ -55,18 +54,17 @@ export default function OrderDetailModal({ order, updating, trackingForm, onTrac
           <div className="flex items-center justify-between mb-6">
             <h2 className="text-lg font-bold text-gray-900">{t('seller.orderDetail')}</h2>
             <button
-              onClick={onClose}
-              className="text-gray-400 hover:text-gray-600 transition-colors"
+              type="button" onClick={onClose} aria-label={t('common.close')}
+              className="-m-2 p-2 text-gray-500 hover:text-gray-900 transition-colors"
             >
-              <XCircle className="w-6 h-6" />
+              <X className="w-5 h-5" />
             </button>
           </div>
 
           {/* Order Info */}
           <div className="space-y-6">
             {/* Basic Info */}
-            <div className="border-b pb-4">
-              <h3 className="text-lg font-semibold text-gray-900 mb-3">{t('seller.orderInfoSection')}</h3>
+            <div className="border-b border-rule pb-5 last:border-b-0 last:pb-0">
               <div className="grid grid-cols-2 gap-4 text-sm">
                 <div className="min-w-0">
                   <p className="text-gray-500 mb-1">{t('seller.orderNumberHeader')}</p>
@@ -80,7 +78,7 @@ export default function OrderDetailModal({ order, updating, trackingForm, onTrac
                 </div>
                 <div>
                   <p className="text-gray-500 mb-1">{t('seller.orderStatusHeader')}</p>
-                  <div><StatusBadge status={order.status} /></div>
+                  <div><StatusBadge status={order.status} order={order} /></div>
                 </div>
                 {/* 💳 2026-09-21: 여기 있던 결제상태(`payment_status`)를 결제수단으로 — 사유는
                     `statusHelpers.usePaymentMethodText` 머리말. 컬럼 자체의 수리는 별건(머니 경로). */}
@@ -94,12 +92,8 @@ export default function OrderDetailModal({ order, updating, trackingForm, onTrac
             {/* 🧾 배송이 없는 주문(이용권·교환권)은 배송 정보 대신 "이제 무엇을 하면 되나"를 말한다.
                 빈 칸 셋(받는 사람·연락처·주소)을 띄우는 것이 대표가 본 그 화면이었다. */}
             {noShipping ? (
-            <div className="border-b pb-4">
-              <div className="flex items-center gap-2 mb-2">
-                <OrderKindBadge kind={kind} />
-                <h3 className="text-lg font-semibold text-gray-900">{ORDER_KIND_META[kind].label} 주문</h3>
-              </div>
-              <p className="text-sm text-gray-600">{ORDER_KIND_META[kind].hint}</p>
+            <div className="border-b border-rule pb-5 last:border-b-0 last:pb-0">
+              <OrderKindBadge kind={kind} />
               {/* 🎟️ 셀러가 이 화면에서 실제로 다루는 대상 — 손님이 불러 주는 코드. 없으면 안 그린다. */}
               {kind === 'voucher' && order.vouchers && (
                 <div className="mt-3">
@@ -113,7 +107,7 @@ export default function OrderDetailModal({ order, updating, trackingForm, onTrac
               )}
             </div>
             ) : (
-            <div className="border-b pb-4">
+            <div className="border-b border-rule pb-5 last:border-b-0 last:pb-0">
               <h3 className="text-lg font-semibold text-gray-900 mb-3">{t('seller.shippingInfoSection')}</h3>
               <div className="space-y-2 text-sm">
                 <div>
@@ -152,13 +146,13 @@ export default function OrderDetailModal({ order, updating, trackingForm, onTrac
 
             {/* Order Items */}
             {order.items && order.items.length > 0 && (
-              <div className="border-b pb-4">
+              <div className="border-b border-rule pb-5 last:border-b-0 last:pb-0">
                 <h3 className="text-lg font-semibold text-gray-900 mb-3">{t('seller.orderProductsSection')}</h3>
                 <div className="space-y-3">
                   {order.items.map((item) => (
-                    <div key={item.id} className="flex gap-3 p-3 bg-gray-50 rounded-lg">
+                    <div key={item.id} className="flex gap-3">
                       {/* Product Image */}
-                      <div className="w-16 h-16 bg-gray-200 rounded-lg flex-shrink-0 overflow-hidden">
+                      <div className="w-16 h-16 bg-wash rounded-lg flex-shrink-0 overflow-hidden">
                         {/* 🖼️ 2026-09-21: 종전엔 죽은 외부 자리표시자(`via.placeholder.com`)로 갈아탔다 —
                             그 서비스가 응답을 안 하면 결국 깨진 아이콘이 남는다. 레포 SSOT
                             `cfImageOnError`(원본 1회 재시도 → 그래도 죽으면 숨김)로 교체. */}
@@ -173,8 +167,8 @@ export default function OrderDetailModal({ order, updating, trackingForm, onTrac
                             onError={(e) => cfImageOnError(e.currentTarget, item.image_url)}
                           />
                         ) : (
-                          <div className="w-full h-full flex items-center justify-center text-gray-400 text-xs">
-                            No Image
+                          <div className="w-full h-full flex items-center justify-center text-gray-400">
+                            <ImageIcon className="w-5 h-5" aria-hidden />
                           </div>
                         )}
                       </div>
@@ -194,24 +188,21 @@ export default function OrderDetailModal({ order, updating, trackingForm, onTrac
             )}
 
             {/* Amount Info */}
-            <div className="border-b pb-4">
-              <h3 className="text-lg font-semibold text-gray-900 mb-3">{t('seller.paymentInfoSection')}</h3>
-              <div className="bg-gray-50 rounded-lg p-4">
-                <div className="flex justify-between text-lg font-bold">
-                  <span>{t('seller.totalOrderAmount')}</span>
-                  <span className="text-gray-700">{formatPrice(order.total_amount)}{t('common.won')}</span>
-                </div>
+            <div className="border-b border-rule pb-5 last:border-b-0 last:pb-0">
+              <div className="flex items-baseline justify-between text-gray-900">
+                <span className="text-[15px]">{t('seller.totalOrderAmount')}</span>
+                <span className="text-[20px] font-bold tabular-nums">{formatPrice(order.total_amount)}{t('common.won')}</span>
               </div>
             </div>
 
             {/* Status Change */}
             {next && (
-              <div className="border-b pb-4">
+              <div className="border-b border-rule pb-5 last:border-b-0 last:pb-0">
                 <h3 className="text-lg font-semibold text-gray-900 mb-3">{t('seller.statusChangeSection')}</h3>
-                <Button
-                  onClick={() => onStatusChange(order.order_number, next)}
+                <button
+                  type="button" onClick={() => onStatusChange(order.order_number, next)}
                   disabled={updating}
-                  className="w-full py-3 bg-gray-900 hover:bg-brand-tint text-brand-text"
+                  className="ur-btn ur-btn-lg ur-btn-primary w-full"
                 >
                   {updating ? (
                     <span className="flex items-center justify-center gap-2">
@@ -221,13 +212,13 @@ export default function OrderDetailModal({ order, updating, trackingForm, onTrac
                   ) : (
                     t('seller.changeStatusTo', { status: statusText(next) })
                   )}
-                </Button>
+                </button>
               </div>
             )}
 
             {/* 🛡️ 2026-06-01 취소·환불 (결제완료 주문 정식 환불 경로) */}
             {onRefund && ['PAID', 'DONE', 'PREPARING', 'SHIPPING'].includes(order.status) && (
-              <div className="border-b pb-4">
+              <div className="border-b border-rule pb-5 last:border-b-0 last:pb-0">
                 <button
                   onClick={() => onRefund(order.order_number)}
                   disabled={updating}
@@ -270,10 +261,10 @@ export default function OrderDetailModal({ order, updating, trackingForm, onTrac
                       className="w-full px-4 py-2 border border-gray-300 rounded-lg text-gray-900 focus:ring-2 focus:ring-blue-500 focus:border-brand"
                     />
                   </div>
-                  <Button
+                  <button
                     type="submit"
                     disabled={updating}
-                    className="w-full py-3 bg-gray-900 hover:bg-brand-tint text-brand-text"
+                    className="ur-btn ur-btn-lg ur-btn-primary w-full"
                   >
                     {updating ? (
                       <span className="flex items-center justify-center gap-2">
@@ -283,20 +274,10 @@ export default function OrderDetailModal({ order, updating, trackingForm, onTrac
                     ) : (
                       t('seller.registerTracking')
                     )}
-                  </Button>
+                  </button>
                 </form>
               </div>
             )}
-          </div>
-
-          {/* Close Button */}
-          <div className="mt-6 pt-4 border-t">
-            <Button
-              onClick={onClose}
-              className="w-full py-3 bg-gray-600 hover:bg-gray-700 text-white"
-            >
-              {t('common.close')}
-            </Button>
           </div>
         </div>
       </div>

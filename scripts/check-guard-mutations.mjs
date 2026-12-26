@@ -1267,7 +1267,7 @@ const MUTATIONS = [
   {
     name: '🎟️ 교환권 주문이 다시 이용권 지갑으로 — 빈 화면에 도착한다',
     file: 'src/components/mypage/OrdersTab.tsx',
-    find: "to={kind === 'voucher' ? '/my-gifticons' : '/my-vouchers'}",
+    find: "to={pass === 'stay' ? '/my-stays' : kind === 'voucher' ? '/my-gifticons' : '/my-vouchers'}",
     replace: 'to="/my-vouchers"',
     test: 'src/tests/unit/live-defects-2026-09-02.test.ts',
     why: '2026-08-31 부터 /my-vouchers 는 이용권 전용이고 교환권은 /my-gifticons 다.',
@@ -3162,7 +3162,7 @@ canvas {
   {
     name: '🏪 운영 요약이 미결제 주문까지 매출로 센다',
     file: 'src/features/seller/api/seller-operators.routes.ts',
-    find: 'const PAID = "status IN (\'PAID\',\'DONE\',\'PREPARING\',\'SHIPPING\',\'DELIVERED\')"',
+    find: 'const PAID = `status IN ${PAID_ORDER_SQL}`',
     replace: 'const PAID = "status IN (\'PENDING\',\'PAID\',\'DONE\')"',
     test: 'src/tests/unit/store-operator-scope.test.ts',
     why:

@@ -101,7 +101,7 @@ describe('②-b 지갑이 둘로 갈렸는데 주문내역 링크는 하나였�
    * → **교환권을 산 사람이 자기 교환권이 없는 지갑에 도착**했다(빈 화면 = 원인 불명).
    */
   it('교환권은 /my-gifticons, 이용권은 /my-vouchers 로 간다', () => {
-    expect(TAB).toMatch(/to=\{kind === 'voucher' \? '\/my-gifticons' : '\/my-vouchers'\}/)
+    expect(TAB).toMatch(/to=\{pass === 'stay' \? '\/my-stays' : kind === 'voucher' \? '\/my-gifticons' : '\/my-vouchers'\}/)
     expect(TAB, '두 종류를 한 곳으로 보내면 한쪽은 반드시 빈 지갑에 도착한다')
       .not.toMatch(/<Link\s+to="\/my-vouchers"/)
   })

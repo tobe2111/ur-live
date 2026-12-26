@@ -19,6 +19,7 @@
  * 정산 목적지는 `sellers.bank_account` 그대로다. 운영자는 **볼 수 있는 매장**이 늘 뿐,
  * 정산 귀속을 못 바꾼다. 사업자정보·정산계좌 편집은 3단계에서 소유자 전용으로 분리한다.
  */
+import { PAID_ORDER_SQL } from '../../../shared/sales-month' // 오늘 매출도 매출 화면과 같은 기준 — PAID/DONE 만 세면 주문 확인·배송 순간 오늘 매출에서 사라진다(2026-12-26)
 import { Hono } from 'hono'
 import type { Context } from 'hono'
 import { sign as jwtSign } from 'hono/jwt'
@@ -152,7 +153,7 @@ app.get('/my-stores/summary', async (c) => {
       allInChunks(ids, (chunk, marks) => c.env.DB.prepare(
         `SELECT seller_id, COUNT(*) AS n, COALESCE(SUM(total_amount), 0) AS rev
            FROM orders
-          WHERE seller_id IN (${marks}) AND status IN ('PAID','DONE') AND DATE(created_at, '+9 hours') = ?
+          WHERE seller_id IN (${marks}) AND status IN ${PAID_ORDER_SQL} AND DATE(created_at, '+9 hours') = ?
           GROUP BY seller_id`
       ).bind(...chunk, todayKst).all<{ seller_id: number; n: number; rev: number }>().then(r => r.results || [])),
       allInChunks(ids, (chunk, marks) => c.env.DB.prepare(
@@ -461,7 +462,7 @@ app.get('/operating-summary', async (c) => {
     for (const st of stores) {
       const since = grants.get(st.seller_id) || null
       // ⚠️ 확정된 주문만 센다 — PENDING 을 매출로 보여주면 청구 근거가 부풀려진다.
-      const PAID = "status IN ('PAID','DONE','PREPARING','SHIPPING','DELIVERED')"
+      const PAID = `status IN ${PAID_ORDER_SQL}`
       const agg = await c.env.DB.prepare(
         `SELECT COUNT(*) AS orders, COALESCE(SUM(total_amount), 0) AS revenue, MIN(DATE(created_at, '+9 hours')) AS first_day
            FROM orders WHERE seller_id = ? AND ${PAID}`

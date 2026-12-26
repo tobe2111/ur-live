@@ -19,6 +19,7 @@ import { orderItemLineTotal } from '@/types/order'
 import { getOrderKind } from '@/shared/order-type'
 import { isPurchaseConfirmed } from '@/shared/purchase-confirm'
 import { canCancelOrderNow } from '@/shared/order-cancel-window'
+import { PASS_LABEL, passStateOf } from '@/shared/order-pass'
 import SheetShell from './SheetShell'
 import api from '@/lib/api'
 
@@ -38,6 +39,8 @@ export default function OrderDetailModal({ order, onClose, onCancel, onHide }: P
   // 🛡️ 2026-06-18: 종류 분류 — 교환권/공구는 배송 섹션·배송비 숨김.
   const kind = getOrderKind(order as { items?: OrderItem[] })
   const isProduct = kind === 'product'
+  // 🎟️ 이용권·교환권·숙소는 배송이 없다 — 주문내역 카드와 같은 말로(2026-12-26, 종전 '배송완료'·'상품준비중').
+  const pass = isProduct ? null : passStateOf(order)
   // 결제 라인 — 서버 mapOrder 가 내려준 실값(subtotal/shipping_fee/discount) 우선, 없으면 아이템 합산.
   const items = Array.isArray(order.items) ? order.items : []
   const itemsTotal = items.reduce((sum, item) => sum + orderItemLineTotal(item), 0)
@@ -103,8 +106,10 @@ export default function OrderDetailModal({ order, onClose, onCancel, onHide }: P
                          MONO 중화로 회색이 됐다 — 네 상태 중 셋이 구별되지 않았다. 중화를 통과하는
                          `tone-*` 로(주문내역 목록 `OrdersTab` 과 같은 배정 — 한 주문을 목록에서 보고
                          열었을 때 색이 달라지면 그게 더 나쁘다). */''}
-                    ${order.status.toLowerCase() === 'delivered'
+                    ${pass === 'usable' || pass === 'stay' || (!pass && order.status.toLowerCase() === 'delivered')
                       ? 'bg-tone-ok-bg text-tone-ok'
+                      : pass === 'used' || pass === 'expired'
+                      ? 'bg-gray-100 text-gray-600 dark:bg-white/[0.08] dark:text-gray-300'
                       : order.status.toLowerCase() === 'shipping'
                       ? 'bg-tone-info-bg text-tone-info'
                       : ['cancelled', 'refunded'].includes(order.status.toLowerCase())
@@ -115,7 +120,9 @@ export default function OrderDetailModal({ order, onClose, onCancel, onHide }: P
                     }
                   `}
                 >
-                  {order.status.toLowerCase() === 'delivered'
+                  {pass
+                    ? t(`ordersTab.pass.${pass}`, { defaultValue: PASS_LABEL[pass] })
+                    : order.status.toLowerCase() === 'delivered'
                     ? t('orderDetail.statusDelivered', { defaultValue: '배송완료' })
                     : order.status.toLowerCase() === 'shipping'
                     ? t('orderDetail.statusShipping', { defaultValue: '배송중' })
@@ -315,19 +322,25 @@ export default function OrderDetailModal({ order, onClose, onCancel, onHide }: P
 
           {/* 할 수 있는 일 — 되는 것만 한 줄씩 */}
           <div className="divide-y divide-rule border-t border-rule">
+            {(pass === 'usable' || pass === 'stay') && (
+              <Link to={pass === 'stay' ? '/my-stays' : kind === 'voucher' ? '/my-gifticons' : '/my-vouchers'} replace className={`${ROW} text-brand-text dark:text-brand-text`}>
+                {pass === 'stay' ? t('ordersTab.openStay', { defaultValue: '숙소 예약 보기' }) : t('orderSheet.usePass', { defaultValue: '사용하기' })}
+                <ChevronRight className="h-4 w-4 text-gray-400 dark:text-gray-500" aria-hidden="true" />
+              </Link>
+            )}
             {(contactUrl || contactTel) && (
               <a href={contactUrl || `tel:${contactTel}`} {...(contactUrl ? { target: '_blank', rel: 'noopener noreferrer' } : {})} className={ROW}>
                 {contactUrl ? t('orderDetail.sellerInquiry', { defaultValue: '매장 문의' }) : t('orderSheet.call', { defaultValue: '매장에 전화하기' })}
                 <ChevronRight className="h-4 w-4 text-gray-400 dark:text-gray-500" aria-hidden="true" />
               </a>
             )}
-            {['delivered', 'done'].includes(order.status.toLowerCase()) && order.items?.[0]?.product_id && (
+            {(pass ? pass === 'used' : ['delivered', 'done'].includes(order.status.toLowerCase())) && order.items?.[0]?.product_id && (
               <Link to={`/products/${order.items[0].product_id}`} replace className={ROW}>
                 {t('orderSheet.review', { defaultValue: '리뷰 쓰기' })}
                 <ChevronRight className="h-4 w-4 text-gray-400 dark:text-gray-500" aria-hidden="true" />
               </Link>
             )}
-            {canCancelOrderNow(order, isProduct) && (
+            {canCancelOrderNow(order, isProduct) && (pass === null || pass === 'usable') && (
               <button type="button" onClick={() => { onClose(); onCancel(order.id, order.order_number ?? String(order.id)) }} className={ROW}>
                 {t('orderDetail.cancelOrder', { defaultValue: '주문 취소' })}
               </button>

@@ -3265,6 +3265,8 @@
     "payVirtualAccount": "가상계좌",
     "voucherUsed": "사용완료",
     "voucherUnused": "미사용",
+    "voucherRefunded": "已退款",
+    "voucherExpiredShort": "已过期",
     "voucherNone": "아직 발급된 이용권이 없습니다.",
     "voucherUsedAt": "{{d}} 사용",
     "voucherRedeemedElsewhere": "已在{{store}}使用 · 结算归该门店",
@@ -4749,7 +4751,15 @@
     "exchangeInProgress": "换货处理中",
     "cancelRequested": "已申请取消",
     "requestReturnExchange": "退货/换货",
-    "cancelRequest": "申请取消"
+    "cancelRequest": "申请取消",
+    "pass": {
+      "cancelled": "已取消/退款",
+      "stay": "已购买",
+      "usable": "已购买",
+      "used": "已使用",
+      "expired": "已过期"
+    },
+    "openStay": "查看住宿预订"
   },
   "welcomeOnboarding": {
     "skip": "跳过",
@@ -7033,7 +7043,8 @@
       "expiresUntil": "[TODO:zh] {{date}}까지",
       "viewGiftStatus": "[TODO:zh] 선물 상태 보기",
       "couponBarcode": "[TODO:zh] 쿠폰 바코드",
-      "giftishowChip": "[TODO:zh] 기프티쇼"
+      "giftishowChip": "[TODO:zh] 기프티쇼",
+      "expiredRefunded": "已过期并退款"
     },
     "qr": {
       "showStaff": "已付款，请出示给店员",
@@ -7265,7 +7276,8 @@
     "payCard": "银行卡",
     "payDeal": "Deal积分",
     "call": "致电商家",
-    "review": "写评价"
+    "review": "写评价",
+    "usePass": "使用"
   },
   "returnRequest": {
     "cancelSubmit": "申请取消",

@@ -3265,6 +3265,8 @@
     "payVirtualAccount": "가상계좌",
     "voucherUsed": "사용완료",
     "voucherUnused": "미사용",
+    "voucherRefunded": "환불됨",
+    "voucherExpiredShort": "기간 만료",
     "voucherNone": "아직 발급된 이용권이 없습니다.",
     "voucherUsedAt": "{{d}} 사용",
     "voucherRedeemedElsewhere": "{{store}}에서 사용 · 정산도 그 지점으로 가요",
@@ -4749,7 +4751,15 @@
     "exchangeInProgress": "교환 진행중",
     "cancelRequested": "취소 요청중",
     "requestReturnExchange": "반품·교환",
-    "cancelRequest": "취소 요청"
+    "cancelRequest": "취소 요청",
+    "pass": {
+      "cancelled": "취소/환불",
+      "stay": "구매완료",
+      "usable": "구매완료",
+      "used": "사용 완료",
+      "expired": "기간 만료"
+    },
+    "openStay": "숙소 예약 보기"
   },
   "welcomeOnboarding": {
     "skip": "건너뛰기",
@@ -7029,7 +7039,8 @@
       "expiresUntil": "{{date}}까지",
       "viewGiftStatus": "선물 상태 보기",
       "couponBarcode": "쿠폰 바코드",
-      "giftishowChip": "기프티쇼"
+      "giftishowChip": "기프티쇼",
+      "expiredRefunded": "기간이 지나 환불됐어요"
     },
     "qr": {
       "showStaff": "결제는 끝났어요. 직원에게 보여 주세요",
@@ -7261,7 +7272,8 @@
     "payCard": "카드",
     "payDeal": "딜",
     "call": "매장에 전화하기",
-    "review": "리뷰 쓰기"
+    "review": "리뷰 쓰기",
+    "usePass": "사용하기"
   },
   "returnRequest": {
     "cancelSubmit": "취소 요청",

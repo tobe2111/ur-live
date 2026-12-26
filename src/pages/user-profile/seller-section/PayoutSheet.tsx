@@ -18,6 +18,7 @@
  * 유보일도 서버 값(`hold_days`)을 그대로 쓴다 — 화면이 지어내면 유보일을 바꾼 날 안내가 거짓말이 된다.
  * 실패는 0 이 아니라 "불러오지 못했다" 다(머니 표면 룰).
  */
+import { PAYOUT_STATUS_LABEL, payoutTone } from '@/shared/payout-status'
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { ChevronDown, Loader2 } from 'lucide-react'
@@ -55,15 +56,6 @@ interface PayoutData {
   sent_total: number
   payouts: PayoutRow[]
   scope?: 'owner' | 'operator'
-}
-
-/** 서버 status → 사람 말. 모르는 값은 그대로 보여 준다(조용히 '완료' 로 바꾸지 않는다). */
-const STATUS: Record<string, string> = {
-  pending: '송금 대기',
-  approved: '송금 예정',
-  sent: '입금 완료',
-  failed: '송금 실패',
-  cancelled: '취소',
 }
 
 /** 정산 숫자를 한 번 읽는다 — 마이의 시트와 `/seller/settlements` 가 같은 값을 같은 모양으로 보여 준다. */
@@ -180,8 +172,8 @@ export function PayoutBody({ data, hasBank }: { data: PayoutData; hasBank: boole
                   {p.sent_at ? ` · ${formatKSTDate(p.sent_at)} 입금` : ''}
                 </p>
               </div>
-              <span className={`shrink-0 text-[12px] font-medium ${p.status === 'sent' ? 'text-gray-900 dark:text-white' : 'text-gray-500 dark:text-gray-400'}`}>
-                {STATUS[p.status] ?? p.status}
+              <span className={`shrink-0 text-[12px] font-medium ${payoutTone(p.status)}`}>
+                {PAYOUT_STATUS_LABEL[p.status] ?? p.status}
               </span>
             </li>
           ))}

@@ -8,6 +8,7 @@
  *   계산대 스캔과 **같은 함수**(`redeemVoucherForStore`)를 부른다(원장 기록도 그 안에서).
  * 📵 알림톡·문자를 보내지 않는다(이 기능의 안전 규칙).
  */
+import { PAID_ORDER_SQL } from '../../shared/sales-month' // 오늘 매출도 매출 화면과 같은 기준 — PAID/DONE 만 세면 주문 확인·배송 순간 오늘 매출에서 사라진다(2026-12-26)
 import {
   resolveLinkedSeat, consumeLinkCode, unlinkBot, saveLastList, setPending, takePending, clearPending,
   type LinkedSeat,
@@ -85,12 +86,12 @@ export function helpText(storeName: string): string {
 
 const todayKst = () => new Date(Date.now() + 9 * 3600_000).toISOString().slice(0, 10)
 
-/** 오늘(KST) 판매 — 마이 판매 구역(`/my-stores/summary`)과 같은 규칙: PAID/DONE · DATE(created_at,'+9 hours'). */
+/** 오늘(KST) 판매 — 마이 판매 구역(`/my-stores/summary`)과 같은 규칙: 결제된 주문(PAID_ORDER_SQL) · DATE(created_at,'+9 hours'). */
 export async function storeTodaySales(DB: D1Database, sellerId: number): Promise<{ n: number; rev: number }> {
   const r = await DB.prepare(
     `SELECT COUNT(*) AS n, COALESCE(SUM(total_amount), 0) AS rev
        FROM orders
-      WHERE seller_id = ? AND status IN ('PAID','DONE') AND DATE(created_at, '+9 hours') = ?`
+      WHERE seller_id = ? AND status IN ${PAID_ORDER_SQL} AND DATE(created_at, '+9 hours') = ?`
   ).bind(sellerId, todayKst()).first<{ n: number; rev: number }>()
   return { n: Number(r?.n) || 0, rev: Number(r?.rev) || 0 }
 }

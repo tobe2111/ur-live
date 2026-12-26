@@ -12,6 +12,7 @@ import { formatNumber } from '@/utils/format'
 import { cfImage, cfImageOnError } from '@/utils/cf-image'
 import { getOrderKind, type OrderKind } from '@/shared/order-type'
 import { canCancelOrderNow } from '@/shared/order-cancel-window'
+import { PASS_LABEL, passStateOf } from '@/shared/order-pass'
 import { canConfirmPurchase, isPurchaseConfirmed } from '@/shared/purchase-confirm'
 import { SHOPPING_TAB_HIDDEN } from '@/shared/feature-flags'
 import { Select } from '@/components/ui/select'
@@ -65,14 +66,15 @@ type KindFilter = 'all' | OrderKind
  *   즉 `취소/환불` · `구매완료` · `배송중` · `상품준비중` 이 **픽셀 단위로 같은 회색**이었고,
  *   에러가 없어 아무도 신고하지 않았다. 의미 색은 중화를 통과하는 `tone-*` 뿐이다.
  */
-function getStatusInfo(status: string, kind: OrderKind, t: TFunction, confirmed = false): { label: string; cls: string } {
-  const s = (status || '').toLowerCase()
+function getStatusInfo(order: Order, kind: OrderKind, t: TFunction, confirmed = false): { label: string; cls: string } {
+  const s = (order.status || '').toLowerCase()
   if (s === 'cancelled' || s === 'refunded') {
     return { label: t('ordersTab.statusCancelled', { defaultValue: '취소/환불' }), cls: 'text-tone-bad' }
   }
   if (kind !== 'product') {
-    // 교환권/공구: 배송 단계 없음 — 구매완료 단일 상태(취소 제외)
-    return { label: t('ordersTab.statusIssued', { defaultValue: '구매완료' }), cls: 'text-tone-ok' }
+    // 교환권·이용권: 배송 단계가 없다 — 남았나·썼나·기간이 지났나(`shared/order-pass.ts`).
+    const p = passStateOf(order)
+    return { label: t(`ordersTab.pass.${p}`, { defaultValue: PASS_LABEL[p] }), cls: p === 'cancelled' ? 'text-tone-bad' : p === 'usable' || p === 'stay' ? 'text-tone-ok' : 'text-gray-500 dark:text-gray-400' }
   }
   switch (s) {
     case 'shipping':
@@ -351,9 +353,11 @@ function OrderCard({
   t: TFunction
 }) {
   const confirmed = isPurchaseConfirmed(order as { settlement_status?: string | null })
-  const status = getStatusInfo(order.status, kind, t, confirmed)
+  const status = getStatusInfo(order, kind, t, confirmed)
+  const pass = kind === 'product' ? null : passStateOf(order)
   const s = (order.status || '').toLowerCase()
-  const canCancel = canCancelOrderNow(order, kind === 'product')
+  // 숙소는 예약 화면에서만 취소된다(서버 STAY_CANCEL) · 다 쓴 이용권은 취소할 것이 없다 — 눌러도 안 되는 버튼을 두지 않는다.
+  const canCancel = canCancelOrderNow(order, kind === 'product') && (pass === null || pass === 'usable')
   // 📦 2026-12-14 배송완료(추적이 잡은 것)에서도 확정 버튼이 남는다 — 종전엔 배송중에만 떠서 추적이 먼저 잡으면 확정할 길이 없었다.
   const canConfirm = kind === 'product' && canConfirmPurchase(order as { status?: string; settlement_status?: string | null }) && !returnStatus && !!onConfirmOrder
   const canReturn  = kind === 'product' && ['delivered', 'done'].includes(s) && !confirmed && !!onRequestReturn && !returnStatus
@@ -447,9 +451,9 @@ function OrderCard({
           기프티콘)은 `/my-gifticons` 로 갔는데, 여기서는 두 종류를 똑같이 `/my-vouchers` 로
           보내고 있었다 → **교환권을 산 사람이 자기 교환권이 없는 지갑에 도착**했다.
           문구도 종류에 맞춰 나눈다(교환권/이용권은 다른 물건이다). */}
-      {kind !== 'product' && (
+      {(pass === 'usable' || pass === 'stay') && (
         <Link
-          to={kind === 'voucher' ? '/my-gifticons' : '/my-vouchers'}
+          to={pass === 'stay' ? '/my-stays' : kind === 'voucher' ? '/my-gifticons' : '/my-vouchers'}
           onClick={(e) => e.stopPropagation()}
           className="mx-4 mt-1 mb-3 flex items-center justify-between px-3 py-2 bg-gray-50 dark:bg-[#1D1F29] rounded-xl"
         >
@@ -457,7 +461,7 @@ function OrderCard({
             {kind === 'voucher'
               ? <TicketStubIcon className="h-3.5 w-3.5 text-emerald-500 shrink-0" aria-hidden="true" />
               : <PeopleIcon className="h-3.5 w-3.5 text-emerald-500 shrink-0" aria-hidden="true" />}
-            <span className="truncate">{kind === 'voucher'
+            <span className="truncate">{pass === 'stay' ? t('ordersTab.openStay', { defaultValue: '숙소 예약 보기' }) : kind === 'voucher'
               ? t('ordersTab.useInMyGifticons', { defaultValue: "'내 교환권'에서 사용하세요" })
               : t('ordersTab.useInMyVouchers', { defaultValue: "'내 이용권'에서 사용하세요" })}</span>
           </span>

@@ -17,8 +17,8 @@ export default [
     name: '[에이전시판] 오늘 매출을 다른 규칙으로 센다 (마이와 숫자가 갈린다)',
     file: TODAY,
     // 2026-12-21 숙소 질의가 같은 WHERE 를 하나 더 가져서 앞 줄(이용권 줄 조인)까지 앵커로 — 유일해야 한다.
-    find: "${mine}\n        WHERE o.seller_id IN (${marks}) AND o.status IN ('PAID','DONE') AND DATE(o.created_at, '+9 hours') = ?",
-    replace: "${mine}\n        WHERE o.seller_id IN (${marks}) AND o.status IN ('PAID','DONE') AND DATE(o.created_at) = ?",
+    find: "${mine}\n        WHERE o.seller_id IN (${marks}) AND o.status IN ${PAID_ORDER_SQL} AND DATE(o.created_at, '+9 hours') = ?",
+    replace: "${mine}\n        WHERE o.seller_id IN (${marks}) AND o.status IN ${PAID_ORDER_SQL} AND DATE(o.created_at) = ?",
     test: TEST,
     why: '같은 매장을 사장님은 마이에서, 에이전시는 콘솔에서 본다 — KST 를 빼면 아침 9시 전 주문이 어제로 간다.',
   },
