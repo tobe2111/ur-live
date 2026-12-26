@@ -59,11 +59,11 @@ export default function PinManageList({ pins, onReorder, onDeleted }: { pins: Cu
   }, [onReorder])
 
   async function del(id: number) {
-    const ok = await confirmDialog({ message: t('curator.confirmDeletePin', { defaultValue: '이 핀을 삭제할까요?' }), danger: true })
+    const ok = await confirmDialog({ message: t('curator.confirmDeletePin', { defaultValue: '이 이용권을 뺄까요?' }), danger: true })
     if (!ok) return
     try {
       const r = await curatorApi.removePin(id)
-      if (r?.success) { setItems(prev => prev.filter(p => p.id !== id)); onDeleted(id); toast.success(t('curator.pinDeleted', { defaultValue: '핀 삭제됨' })) }
+      if (r?.success) { setItems(prev => prev.filter(p => p.id !== id)); onDeleted(id); toast.success(t('curator.pinDeleted', { defaultValue: '뺐어요' })) }
       else toast.error(t('curator.deleteFailed', { defaultValue: '삭제 실패' }))
     } catch { toast.error(t('curator.deleteFailed', { defaultValue: '삭제 실패' })) }
   }
@@ -89,10 +89,8 @@ export default function PinManageList({ pins, onReorder, onDeleted }: { pins: Cu
 
   return (
     <div className="max-w-3xl mx-auto px-5 pt-3 pb-6">
-      <div className="flex items-center justify-between mb-2">
-        <span className="text-[15px] font-bold text-gray-900 dark:text-white">{t('curator.myPinsCount', { defaultValue: '내 핀 {{count}}개', count: items.length })}</span>
-        <span className="text-[12px] text-gray-400 dark:text-gray-500">⇅ {t('curator.dragToReorder', { defaultValue: '끌어서 정렬' })}</span>
-      </div>
+      {/* 🧹 2026-12-26 '내 핀 N개' 를 뺐다 — 바로 위 제목이 '담은 이용권' 이고 '핀' 은 우리만 아는 말이다. 하나뿐이면 순서도 없다. */}
+      {items.length > 1 && <p className="mb-2 text-right text-[12px] text-gray-500 dark:text-gray-400">{t('curator.dragToReorder', { defaultValue: '끌어서 정렬' })}</p>}
       <div ref={listRef} className="flex flex-col gap-2">
         {items.map((pin, idx) => {
           const img = pin.thumbnail || pin.image_url || ''
@@ -120,7 +118,7 @@ export default function PinManageList({ pins, onReorder, onDeleted }: { pins: Cu
               <div className="flex-1 min-w-0">
                 <div className="flex items-center gap-2">
                   <span className="text-[13px] font-medium text-gray-900 dark:text-white truncate">{pin.product_name}</span>
-                  {idx === 0 && <span className="shrink-0 text-[12px] font-medium text-[#6b7280] bg-[#FFEDE8] dark:bg-[#2a1812] px-2 py-1 rounded">{t('curator.topPick', { defaultValue: '강추' })}</span>}
+                  {idx === 0 && <span className="shrink-0 text-[12px] font-medium bg-tone-info-bg text-tone-info px-2 py-1 rounded">{t('curator.topPick', { defaultValue: '강추' })}</span>}
                 </div>
                 {editing?.id === pin.id
                   ? <input autoFocus value={editing.text} maxLength={CURATOR_DEFAULTS.PIN_NOTE_MAX_LEN} aria-label="한 줄 추천" placeholder="예: 강아지랑 가기 정말 좋았어요"

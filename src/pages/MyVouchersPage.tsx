@@ -12,6 +12,8 @@ import { ListLoadError } from '@/components/ui/list-load-error'
 import { ArrowLeft, QrCode } from 'lucide-react'
 import { useMyVouchers } from '@/hooks/queries'
 import { WalletPageWrapper } from '@/components/wallet/WalletAtoms'
+import TitleTabs from '@/components/ui/title-tabs'
+import { WALLET_TABS } from '@/shared/title-tabs'
 import { formatNumber } from '@/utils/format'
 import WalletRecommend from './my-vouchers/WalletRecommend'
 import { cfImage, cfImageOnError } from '@/utils/cf-image'
@@ -249,7 +251,7 @@ export default function MyVouchersPage() {
       {/* 🧾 2026-11-03 대표 *"이용권 페이지는 마음에 들어"*(토스 참고 시안 I1) — 제목이 다시 보인다(24·700) · 지도는 제목 줄 오른쪽.
           판(카드)으로 묶는다: [곧 끝나는 이용권] · [쓸 수 있는 이용권 N] · [합계]. 2026-11-02 평면(A안)의 이 화면 한정 예외다. */}
       <div className="ur-content-narrow px-5 lg:px-8 pt-4 pb-3 flex items-center justify-between">
-        <h1 className="text-[24px] font-bold tracking-[-0.02em] text-gray-900 dark:text-white">{t('voucher.myVouchers')}</h1>
+        <TitleTabs tabs={WALLET_TABS} current="/my-vouchers" />
         {mapVouchers.length > 0 && viewMode === 'list' && (
           <button type="button" onClick={() => setViewMode('map')}
             className="inline-flex items-center gap-1 h-9 px-3 rounded-full bg-surface text-[13px] font-medium text-gray-700 dark:text-gray-200">

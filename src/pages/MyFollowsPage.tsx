@@ -17,6 +17,8 @@ import { BellIcon } from '@/components/icons/urdeal-icons'
 import { confirmDialog } from '@/components/ui/confirm-dialog'
 import { BellOff, Loader2, ChevronRight } from 'lucide-react'
 import SubPageHeader, { SUB_PAGE_CLS } from '@/components/ui/sub-page-header'
+import TitleTabs from '@/components/ui/title-tabs'
+import { LIKED_TABS } from '@/shared/title-tabs'
 import { LIVE_COMMERCE_SUSPENDED } from '@/shared/feature-flags'
 import { toast } from '@/hooks/useToast'
 import SEO from '@/components/SEO'
@@ -76,9 +78,9 @@ export default function MyFollowsPage() {
 
   return (
     <div className={SUB_PAGE_CLS}>
-      <SEO title="내 단골 가게" description="단골 등록한 가게와 알림 설정" url="/my/follows" />
+      <SEO title="단골 가게" description="단골 등록한 가게와 알림 설정" url="/my/follows" />
 
-      <SubPageHeader title="내 단골 가게" />
+      <SubPageHeader title="단골 가게" tabs={<TitleTabs tabs={LIKED_TABS} current="/my/follows" heading={false} />} />
 
       <div className="ur-content-narrow px-5 py-5">
         {loading ? (

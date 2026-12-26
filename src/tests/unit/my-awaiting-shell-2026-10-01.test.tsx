@@ -60,10 +60,9 @@ describe('① 기다리는 동안 같은 줄들이 자리를 잡는다', () => {
     //   목록 판의 오늘 매출 · 판매 알림). 불변식 그대로 — 기다리는 동안에도 **같은 줄들**이 자리를 잡는다.
     expect(await findByText('사용처리', {}, { timeout: 8000 })).toBeTruthy()
     expect(await findByText('이용권 등록·관리')).toBeTruthy()
-    expect(await findByText('오늘 매출')).toBeTruthy()
-    expect(await findByText('판매 알림')).toBeTruthy()
+    // 🔁 2026-12-26 — 다섯 줄이 셋이 됐다(판매 알림 → 주문, 오늘 매출 + 정산 → 매출과 정산).
     expect(await findByText('주문')).toBeTruthy()
-    expect(await findByText('정산')).toBeTruthy()
+    expect(await findByText('매출과 정산')).toBeTruthy()
     expect(await findByText('전체 도구')).toBeTruthy()
   })
 
@@ -87,7 +86,7 @@ describe('② 모르는 값을 지어내지 않는다', () => {
   it('🔴 숫자 자리는 `invisible` 이다 (0원을 띄우지 않는다)', async () => {
     localStorage.setItem('seller_token', 'preview')
     const { findByText } = render(<SellerSectionLazy state={loadingState} />)
-    const won = await findByText('0')
+    const won = await findByText('오늘 0')
     expect(won.className, '값이 그대로 보인다 — 오늘 매출 0원이라는 거짓말이 된다')
       .toContain('invisible')
   })
@@ -138,7 +137,7 @@ describe('⑤ 할 일 자리는 기다리는 동안 비어 있다', () => {
 
   it('기다리는 건수는 주문 줄이 말한다 — 좌석이 없으면 요약 값으로', () => {
     expect(SECTION).toContain('const waiting = seated ? work.orders.length : store?.pending ?? 0')
-    expect(SECTION).toContain('accent={waiting > 0}')
+    expect(SECTION).toContain('hint={ordersHint(waiting, sales)}')
   })
 })
 

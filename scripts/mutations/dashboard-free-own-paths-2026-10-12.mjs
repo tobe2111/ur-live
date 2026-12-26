@@ -67,10 +67,11 @@ export default [
     why: '이용권 화면의 재발행을 누르면 시트가 닫히고 대시보드 주소로 나간다 — copyFrom 이 VoucherNewSheet 에는 없어 재발행 값이 사라진다.',
   },
   {
-    name: '[곧장] 유어샵 버튼이 대시보드 주소를 거친다',
-    file: 'src/pages/curator-page/SellOwnProductsCTA.tsx',
-    find: 'navigate(sellerEntryPath(path))',
-    replace: 'navigate(path)',
+    // 🔁 2026-12-26 그 버튼은 마이와 겹쳐 없앴다 — 되살아나는 쪽을 막는다.
+    name: '[곧장] 유어샵 관리에 가게 전환 버튼이 돌아온다',
+    file: 'src/pages/UShopManagePage.tsx',
+    find: "openEmbedCode('ushop', curator.handle)",
+    replace: "(void '/api/seller/switch-to-seller', openEmbedCode('ushop', curator.handle))",
     test: T,
     why: '유어샵의 이용권 등록·마이 내 가게 버튼이 다시 대시보드를 한 번 거친다.',
   },

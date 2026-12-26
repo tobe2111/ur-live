@@ -77,7 +77,9 @@ describe('PC 마이 — 두 열', () => {
     //   크기 숫자가 아니다. 크기 자체는 `my-type-scale-2026-09-28` 이 따로 지킨다.
     // 🔁 2026-10-25 재조준(내 가게 안 G): 오늘 금액이 28px 큰 숫자 → `오늘 매출` 줄의 오른쪽 값이 됐다.
     //   불변식 그대로 — 그 값 묶음(`N원 · 주문 N건`)이 줄바꿈되지 않는다.
-    expect(SELLER).toMatch(/whitespace-nowrap[^"]*"[^]{0,400}today_revenue/)
+    // 🔁 2026-12-26 — 그 줄이 공용 `ListRow` 가 됐다. 안 갈라지게 하는 것은 그 줄의 오른쪽 값 칸이다.
+    expect(SELLER).toMatch(/label="매출과 정산"\s*\n\s*hint=\{[^\n]*today_revenue/)
+expect(readCode('src/pages/user-profile/list-grammar.tsx')).toMatch(/className=\{`[^`]*\btruncate\b[^`]*`\}>\{hint\}/)
   })
 
   it('판매는 넓은 쪽에 산다 — 좁히면 설명이 먼저 잘린다', () => {

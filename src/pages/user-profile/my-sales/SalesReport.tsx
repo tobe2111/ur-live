@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useMemo, useState, type ReactNode } from 'react'
 import { useQuery, keepPreviousData } from '@tanstack/react-query'
 import api from '@/lib/api'
 import { toast } from '@/hooks/useToast'
@@ -29,7 +29,7 @@ export function compareLine(revenue: number, prev: SalesMonth['prev']): string {
   return `${than}보다 ${won(diff)} ${diff > 0 ? '많아요' : '적어요'}`
 }
 
-export default function SalesReport({ onNew, onStores }: { onNew: () => void; onStores: () => void }) {
+export default function SalesReport({ onNew, onStores, after }: { onNew: () => void; onStores: () => void; /** 맨 아래에 붙는 것(마이 — 입금 내역 · 규칙). 매출이 다 그려진 뒤에 함께 선다. */ after?: ReactNode }) {
   const today = kstToday()
   const thisMonth = today.slice(0, 7)
   const [nav, setNav] = useState<{ month: string; dir: -1 | 0 | 1 }>({ month: thisMonth, dir: 0 })
@@ -51,7 +51,7 @@ export default function SalesReport({ onNew, onStores }: { onNew: () => void; on
   const all = many && scope === 'all'
   const go = (ym: string) => setNav({ month: ym, dir: ym > month ? 1 : -1 })
 
-  if (q.isError && !q.data) return <ListLoadError className="px-5 py-20" onRetry={() => { void q.refetch() }} />
+  if (q.isError && !q.data) return <><ListLoadError className="px-5 py-20" onRetry={() => { void q.refetch() }} />{after && <div className="px-5 pb-16">{after}</div>}</>
   const d = q.data
   // 위에 서는 탭(매장 둘 이상)과 가운데 끼는 '누가 팔았나' 를 알기 전에는 그리지 않는다 — 늦게 끼면 읽던 줄이 밀린다.
   if (!d || storesQ.isPending || (whoQ.isPending && !whoQ.isError)) return <SalesLoading />
@@ -71,7 +71,7 @@ export default function SalesReport({ onNew, onStores }: { onNew: () => void; on
       {all ? (
         <>
           <MonthStepper month={month} thisMonth={thisMonth} firstMonth={firstMonth} onMonth={go} />
-          <p className="text-[34px] font-bold leading-tight tracking-[-0.03em] tabular-nums text-ink"><RunningTotal key={month} days={storeDays} /></p>
+          <p className="text-[28px] font-bold leading-tight tracking-[-0.03em] tabular-nums text-ink"><RunningTotal key={month} days={storeDays} /></p>
           <p className="mt-1 text-[15px] text-ink-soft">매장 {formatNumber(stores.length)}곳에서 {formatNumber(sum('orders_month'))}건 팔렸어요</p>
           <StoresSales rows={stores} onStores={onStores} />
         </>
@@ -80,7 +80,7 @@ export default function SalesReport({ onNew, onStores }: { onNew: () => void; on
       ) : (
         <>
           <MonthStepper month={month} thisMonth={thisMonth} firstMonth={firstMonth} onMonth={go} />
-          <p className="text-[34px] font-bold leading-tight tracking-[-0.03em] tabular-nums text-ink" data-testid="sales-total"><RunningTotal key={d.month} days={d.days} /></p>
+          <p className="text-[28px] font-bold leading-tight tracking-[-0.03em] tabular-nums text-ink" data-testid="sales-total"><RunningTotal key={d.month} days={d.days} /></p>
           <p className="mb-5 mt-1 min-h-[24px] text-[15px] text-ink-soft">{line}</p>
           <SalesCalendar month={d.month} days={d.days} today={today} dir={nav.dir} />
           <WhatSold rows={d.products} />
@@ -89,6 +89,7 @@ export default function SalesReport({ onNew, onStores }: { onNew: () => void; on
           <QuietHours onNew={onNew} />
         </>
       )}
+      {after && <div className="mt-12">{after}</div>}
     </div>
   )
 }

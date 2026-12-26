@@ -18,9 +18,11 @@
  * 그려서 마운트 때 같은 `<img>` 로 이어진다. 빈 칸이던 때는 글자 0.45초 · 그림 2.3초였다(실측).
  * 아이콘(svg)은 여전히 빈 칸이다 — 여기서 path 를 손으로 베끼면 두 벌이 된다.
  */
-import { GUEST_CLS, GUEST_COPY, GUEST_MY_MASCOT, GUEST_CLOCK, KAKAO_BUBBLE_PATH, AUTHED_PASS_CLS, AUTHED_PASS_TITLE } from '../../shared/guest-page'
+import { GUEST_CLS, GUEST_COPY, GUEST_MY_MASCOT, GUEST_CLOCK, KAKAO_BUBBLE_PATH, AUTHED_PASS_CLS } from '../../shared/guest-page'
 import { UDAL_HELLO_SRC, UDAL_HELLO_ART } from '../../shared/mascot-art'
 import { LOGIN_CLS } from '../../shared/login-page'
+import { WALLET_TABS } from '../../shared/title-tabs'
+import { titleTabsHtml } from './title-tabs-html'
 import { loginFirstScreenBody } from './login-first-screen'
 import { PC_HOME_FS } from '../../shared/pc-home-first-screen' // 🖥️ PC 상단 네비 높이 예약(홈·상세·목록과 같은 상수)
 
@@ -128,6 +130,7 @@ export function authedFirstScreenGuardScript(nonce: string): string {
   const js = `(function(){try{var s=localStorage;if(!(s.getItem('user_id')||s.getItem('session_login'))){var n=document.getElementById('ur-first-screen');if(n)n.remove()}}catch(e){}})()`
   return `<script nonce="${escAttr(nonce)}">${js}</script>`
 }
-export function buildAuthedPassFirstScreen(loaderHtml: string, nonce: string): string {
-  return `<div id="ur-first-screen"><div class="${AUTHED_PASS_CLS.root}"><div class="${AUTHED_PASS_CLS.titleRow}"><h1 class="${AUTHED_PASS_CLS.title}">${esc(AUTHED_PASS_TITLE)}</h1></div></div></div>${authedFirstScreenGuardScript(nonce)}${loaderHtml.replace('min-height:100dvh', 'min-height:34dvh')}`
+/** 이용권 두 화면(내 이용권 · 숙소 예약)의 제목 줄 — `current` 가 진하게 선다(`shared/title-tabs.ts`). */
+export function buildAuthedPassFirstScreen(loaderHtml: string, nonce: string, current = '/my-vouchers'): string {
+  return `<div id="ur-first-screen"><div class="${AUTHED_PASS_CLS.root}"><div class="${AUTHED_PASS_CLS.titleRow}">${titleTabsHtml(WALLET_TABS, current, true)}</div></div></div>${authedFirstScreenGuardScript(nonce)}${loaderHtml.replace('min-height:100dvh', 'min-height:34dvh')}`
 }

@@ -15,6 +15,7 @@ import { requireAuth } from '@/worker/middleware/auth';
 import { safeError } from '@/worker/utils/safe-error';
 import type { AuthUser } from '@/worker/middleware/auth';
 import { intParam } from '@/shared/pagination'
+import { countUnreadStoreNotices } from '@/worker/utils/store-notice-inbox'
 import { HIDDEN_FOR_USER, typeNotInSql, presentRow } from '@/shared/notification-catalog'
 
 type Bindings = { DB: D1Database; JWT_SECRET: string; FIREBASE_PROJECT_ID?: string };
@@ -54,6 +55,7 @@ notificationsRoutes.get('/unread-count', async (c) => {
       ).bind(userId, userType).first<{ c: number }>();
       count += r2?.c ?? 0;
     } catch {}
+    if (userType === 'user') count += await countUnreadStoreNotices(DB, userId); // 🔔 2026-12-26 목록에 뜨는 가게 소식만큼 센다(목록과 숫자가 갈리면 안 지워지는 배지가 된다)
     return c.json({ success: true, count });
   } catch {
     // 토큰 무효 — 조용히 0 반환 (401 스팸 방지)

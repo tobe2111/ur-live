@@ -12,7 +12,7 @@ export default [
   {
     name: "산것한곳 — 산 이용권 이름이 다시 '이용권'",
     file: 'src/pages/user-profile/MyStats.tsx',
-    find: "'내 이용권', '/my-vouchers'",
+    find: "WALLET_ROW_LABEL, '/my-vouchers'",
     replace: "'이용권', '/my-vouchers'",
     test: TEST,
     why: "사장님 화면에서 산 것과 '이용권 등록·관리' 가 같은 낱말이 된다.",

@@ -8,8 +8,8 @@ export default [
   {
     name: '마이하위 — 마이 목록에 새 줄을 더하며 머리줄 표에 안 넣는다',
     file: 'src/pages/user-profile/ShoppingGroup.tsx',
-    find: "path: '/my/follows' },",
-    replace: "path: '/my/follows' },\n    { Icon: StarIcon, label: 'x', path: '/my-new-place' },",
+    find: "label: LIKED_ROW_LABEL, path: '/wishlist' },",
+    replace: "label: LIKED_ROW_LABEL, path: '/wishlist' },\n    { Icon: HeartIcon, label: 'x', path: '/my-new-place' },",
     test: H,
     why: '표에 없는 목적지는 아무도 머리줄을 안 본다 — 조용히 다른 머리줄로 샌다.',
   },

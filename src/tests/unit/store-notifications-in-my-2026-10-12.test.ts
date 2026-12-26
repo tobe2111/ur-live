@@ -5,33 +5,21 @@
  * 지키는 것:
  *   ① 사람 기준 범위 — 앉을 수 있는 매장(정지 제외)의 알림만 읽고, 읽음 처리도 그 안에서만(남의 매장 id 를 보내도 0건)
  *   ② 소비자 쿠키로 판정하는 경로라 죽은 좌석 토큰 가드에서 빠진다
- *   ③ 알림을 누르면 — 지금 가게의 셀러 화면은 시트로, 다른 가게 알림은 그 가게 좌석에 앉은 뒤(2026-12-25), 외부 주소는 버린다
- *   ④ 마이 '내 가게' 머리에 배선
+ *   ③ 마이 '주문' 줄이 묻는 두 가지 — 아직 안 본 판매만(`new_sales`) · 그 매장의 판매만 읽음(`sales_of`). (2026-12-26 화면은 주문으로 합쳐졌다: `owner-merge-2026-12-26`)
  *
  * 이 시험이 **못 보는 것**: 라이브 알림 데이터(배포 뒤 사장님 계정으로 종 숫자가 대시보드 종과 같은지).
  *   에이전시 콘솔은 아직 없다(콘솔은 좌석 없이 사람이 없어 이 경로가 401 — 다음 단계).
  */
-import { describe, it, expect, vi, beforeEach } from 'vitest'
+import { describe, it, expect } from 'vitest'
 import { readFileSync } from 'node:fs'
 import { createRequire } from 'node:module'
 import { Hono } from 'hono'
-import { render, screen, fireEvent, waitFor } from '@testing-library/react'
 import { registerStoreNotificationRoutes, scopedStoreIds } from '@/features/seller/api/seller-store-notifications'
 import { isStoreSeatGuardSkipped } from '@/worker/utils/store-seat-guard'
-import StoreNotifButton, { notifTarget } from '@/pages/user-profile/seller-section/StoreNotifications'
 import { stripComments } from '../helpers/source-text'
 
 const { DatabaseSync } = createRequire(import.meta.url)('node:sqlite') as typeof import('node:sqlite')
 type DatabaseSync = InstanceType<typeof DatabaseSync>
-
-const apiGet = vi.fn()
-const apiPost = vi.fn()
-vi.mock('@/lib/api', () => ({ default: { get: (...a: unknown[]) => apiGet(...a), post: (...a: unknown[]) => apiPost(...a) } }))
-const seat = vi.fn(); const leave = vi.fn()
-vi.mock('@/utils/enter-store', () => ({ enterStoreSeat: (...a: unknown[]) => seat(...a) }))
-vi.mock('@/pages/user-profile/seller-section/sheet-history', async (o) => ({ ...(await o<Record<string, unknown>>()), leaveAfterClose: (...a: unknown[]) => leave(...a) }))
-const toastError = vi.fn()
-vi.mock('@/hooks/useToast', () => ({ toast: { error: (...a: unknown[]) => toastError(...a), success: vi.fn() } }))
 
 /** node:sqlite 위의 아주 얇은 D1 흉내 — prepare/bind/all/run 만. */
 function d1(db: DatabaseSync) {
@@ -105,69 +93,26 @@ describe('② 죽은 좌석 가드에서 빠진다(소비자 쿠키로 판정)',
   })
 })
 
-describe('③ 누르면', () => {
-  it('셀러 화면은 시트, 앱 주소는 이동, 외부·없음은 버린다', () => {
-    expect(notifTarget('/seller/orders?x=1')).toEqual({ kind: 'sheet', path: '/seller/orders?x=1' })
-    expect(notifTarget('/my-orders')).toEqual({ kind: 'go', path: '/my-orders' })
-    for (const bad of [null, '', 'https://evil.example', '//evil.example', '/a\\b']) expect(notifTarget(bad)).toBeNull()
+describe('③ 마이 주문 줄이 묻는 것', () => {
+  const sale = (db: DatabaseSync, id: number, seller: string, read = 0) =>
+    db.prepare("INSERT INTO dashboard_notifications (id, recipient_type, recipient_id, type, title, is_read, created_at) VALUES (?, 'seller', ?, 'voucher_sold', '이용권이 팔렸어요', ?, '2026-12-26 01:00:00')").run(id, seller, read)
+  it('아직 안 본 판매만 — 다른 소식·이미 본 판매·남의 매장은 안 센다', async () => {
+    const { db, call } = setup(STORES)
+    sale(db, 11, '401'); sale(db, 12, '402'); sale(db, 13, '401', 1); sale(db, 14, '999')
+    const j = await (await call('/my-stores/notifications?new_sales=1&limit=100')).json() as { data: { items: { id: number }[] } }
+    expect(j.data.items.map((n) => n.id).sort()).toEqual([11, 12])
   })
-
-  beforeEach(() => {
-    apiGet.mockReset(); apiPost.mockReset(); toastError.mockReset()
-    apiGet.mockResolvedValue({ data: { data: { unread: 2, items: [
-      { id: 1, sellerId: 401, storeName: '합정', type: 'order_paid', title: '결제 확정', message: null, link: '/seller/orders', isRead: false, createdAt: '2026-10-12 01:00:00' },
-      { id: 2, sellerId: 402, storeName: '연남', type: 'order_paid', title: '결제 확정 B', message: null, link: '/seller/orders', isRead: false, createdAt: '2026-10-12 02:00:00' },
-    ] } } })
-    apiPost.mockResolvedValue({ data: { success: true } })
-  })
-  it('목록을 열면 읽음이 되고, 누르면 그 화면을 연다', async () => {
-    const open = vi.fn()
-    render(<StoreNotifButton currentSellerId={401} onOpenPage={open} />)
-    await waitFor(() => expect(screen.getByText('새 알림 2')).toBeTruthy())
-    fireEvent.click(screen.getByRole('button', { name: '판매 알림 2건' }))
-    fireEvent.click(await screen.findByText('결제 확정'))
-    expect(open).toHaveBeenCalledWith('/seller/orders')
-    expect(apiPost).toHaveBeenCalledWith('/api/seller/my-stores/notifications/read', { all: true })
-  })
-  it('🔴 다른 가게 알림은 지금 좌석으로 열지 않는다 — 그 가게 좌석에 앉은 뒤에 연다', async () => {
-    const open = vi.fn()
-    seat.mockResolvedValue(true)
-    render(<StoreNotifButton currentSellerId={401} onOpenPage={open} />)
-    fireEvent.click(await screen.findByRole('button', { name: '판매 알림 2건' }))
-    fireEvent.click(await screen.findByText('결제 확정 B'))
-    await waitFor(() => expect(leave).toHaveBeenCalledWith('/seller/orders'))
-    expect(seat).toHaveBeenCalledWith(402)
-    expect(open).not.toHaveBeenCalled()
-  })
-  it('🔴 그 가게 좌석을 못 받으면 열지 않고 말한다', async () => {
-    const open = vi.fn(); leave.mockReset(); toastError.mockReset()
-    seat.mockResolvedValue(false)
-    render(<StoreNotifButton currentSellerId={401} onOpenPage={open} />)
-    fireEvent.click(await screen.findByRole('button', { name: '판매 알림 2건' }))
-    fireEvent.click(await screen.findByText('결제 확정 B'))
-    await waitFor(() => expect(toastError).toHaveBeenCalled())
-    expect(leave).not.toHaveBeenCalled(); expect(open).not.toHaveBeenCalled()
-  })
-  it("🔴 못 불러왔으면 '새 알림 없음' 이라고 하지 않고, 다시 부를 수 있다", async () => {
-    apiGet.mockReset(); apiGet.mockRejectedValue(new Error('down'))
-    render(<StoreNotifButton currentSellerId={401} onOpenPage={vi.fn()} />)
-    await waitFor(() => expect(apiGet).toHaveBeenCalledTimes(1))
-    fireEvent.click(screen.getByRole('button', { name: '판매 알림' }))
-    const again = await screen.findByRole('button', { name: /다시|retry/ })
-    expect(screen.queryByText('새 알림 없음')).toBeNull()
-    apiGet.mockResolvedValue({ data: { data: { items: [], unread: 0 } } })
-    fireEvent.click(again)
-    expect(await screen.findByText('새 알림 없음')).toBeTruthy()
+  it('🔴 주문을 연 그 매장의 판매만 읽음이 된다 — 계좌·정산 소식과 다른 매장은 그대로, 남의 매장은 0건', async () => {
+    const { db, call } = setup(STORES)
+    sale(db, 11, '401'); sale(db, 12, '402'); sale(db, 14, '999')
+    const read = async (n: number) => (await (await call('/my-stores/notifications/read', { method: 'POST', body: JSON.stringify({ sales_of: n }), headers: { 'content-type': 'application/json' } })).json() as { updated: number }).updated
+    expect(await read(401)).toBe(1)
+    expect(await read(999)).toBe(0)
+    expect((db.prepare('SELECT id FROM dashboard_notifications WHERE is_read = 1').all() as { id: number }[]).map((x) => x.id)).toEqual([11])
   })
 })
 
 describe('④ 배선', () => {
-  // 🔁 2026-10-25 재조준(대표 확정 내 가게 안 G) — 머리의 알약 → 판 안의 **목록 줄**.
-  //   불변식 그대로: 가게를 **알 때만** 진짜 부품을 그린다(기다리는 동안은 같은 높이의 투명 줄).
-  it("마이 '내 가게' 판에 판매 알림 줄이 있다 — 가게를 알 때만", () => {
-    const src = stripComments(readFileSync('src/pages/user-profile/SellerSection.tsx', 'utf-8'))
-    expect(src).toMatch(/\{awaiting \? \([\s\S]{0,300}\) : \(\s*<StoreNotifButton currentSellerId=\{store\.seller_id\} onOpenPage=\{\(p\) => \{ void openPage\(p, ''\) \}\} \/>/)
-  })
   it('서버 라우트가 사람 기준 범위 함수로 등록된다', () => {
     const src = stripComments(readFileSync('src/features/seller/api/seller-operators.routes.ts', 'utf-8'))
     expect(src).toContain('registerStoreNotificationRoutes(app, resolveStoreScope)')

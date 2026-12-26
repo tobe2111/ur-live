@@ -10,7 +10,6 @@ import { d1, openLiveSchema, insert } from '../helpers/live-d1'
 
 vi.mock('@/lib/api', () => ({ default: { get: vi.fn(async () => ({ data: { success: true, data: [] } })), post: vi.fn(), patch: vi.fn() } }))
 
-import SalesNotifPage, { type SalesNotif } from '@/pages/owner-kit/SalesNotifPage'
 import { dayLabel } from '@/components/notifications/NotifDays'
 import { saleOf } from '@/shared/notification-catalog'
 import { loadMyIntro } from '@/features/seller/api/my-intro-summary'
@@ -21,27 +20,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 beforeEach(() => localStorage.clear())
 afterEach(cleanup)
 
-const N = (o: Partial<SalesNotif>): SalesNotif => ({ id: 1, sellerId: 1, storeName: '홍대점', title: '이용권이 팔렸어요', message: null, link: null, isRead: false, createdAt: '2026-12-26 03:00:00', ...o })
-
 describe('판매 알림', () => {
-  it('판매 줄은 무엇이 · 몇 장 · 얼마인지로 선다', () => {
-    render(<SalesNotifPage items={[N({ sale: { name: '돈가스 세트', qty: 2, amount: 18000 } }), N({ id: 2, title: '정산 계좌가 바뀌었어요', message: '확인해 주세요', isRead: true })]} onSeen={vi.fn()} onPick={vi.fn()} onClose={vi.fn()} />)
-    expect(screen.getByText('돈가스 세트')).toBeTruthy()
-    expect(screen.getByText('2장')).toBeTruthy()
-    expect(screen.getByText('18,000원')).toBeTruthy()
-    expect(screen.queryByText('이용권이 팔렸어요')).toBeNull()
-    expect(screen.getByText('정산 계좌가 바뀌었어요')).toBeTruthy()
-    expect(screen.queryByText('홍대점'), '가게가 하나면 이름을 되풀이하지 않는다').toBeNull()
-  })
-  it('여는 것이 읽은 것이다 — 한 번만 알리고, 이번에 본 새 줄의 점은 남는다', () => {
-    const onSeen = vi.fn()
-    const p = (isRead: boolean) => <SalesNotifPage items={[N({ isRead })]} onSeen={onSeen} onPick={vi.fn()} onClose={vi.fn()} />
-    const r = render(p(false))
-    r.rerender(p(true))
-    expect(onSeen).toHaveBeenCalledTimes(1)
-    expect(screen.getByLabelText('새 알림')).toBeTruthy()
-    expect(screen.queryByText('모두 읽음')).toBeNull()
-  })
   it('날짜 묶음은 한국 날짜로', () => {
     const now = Date.parse('2026-12-26T16:00:00Z') // KST 12-27 새벽 1시
     expect(dayLabel('2026-12-26 15:30:00', now)).toBe('오늘')

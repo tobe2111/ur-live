@@ -38,9 +38,9 @@ describe('①② 이용권 현황 바는 어느 구역에도 없다', () => {
 })
 
 describe('③ 줄 숫자는 1 이상일 때만', () => {
-  it("'내 교환권'·'찜한 상품' 은 0 을 적지 않는다", () => {
+  it("'내 교환권' 은 0 을 적지 않는다(찜 줄은 2026-12-26 단골과 한 줄이 돼 숫자를 안 단다)", () => {
     expect(SHOP).toContain("count: counts.gifticon || undefined, path: '/my-gifticons'")
-    expect(SHOP).toContain("count: counts.wish || undefined, path: '/wishlist'")
+    expect(SHOP).not.toContain('counts.wish')
   })
 
   it('반대 방향: 1 이상이면 그대로 단다 — 그 숫자의 유일한 자리다', () => {

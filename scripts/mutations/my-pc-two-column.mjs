@@ -44,10 +44,10 @@ export default [
   },
   {
     name: '🖥️PC2열 금액을 다시 두 줄로 갈라지게 둔다',
-    file: 'src/pages/user-profile/SellerSection.tsx',
-    find: "<span className=\"shrink-0 text-[13px] text-gray-500 dark:text-gray-400 tabular-nums whitespace-nowrap\">",
-    replace: "<span className=\"shrink-0 text-[13px] text-gray-500 dark:text-gray-400 tabular-nums\">",
+    file: 'src/pages/user-profile/list-grammar.tsx',
+    find: '<span className={`min-w-0 text-[13px] truncate ${accent',
+    replace: '<span className={`min-w-0 text-[13px] ${accent',
     test: TEST,
-    why: "오늘 매출 줄의 값 묶음(`N원 · 주문 N건`)이 좁은 칸에서 줄바꿈되면 금액과 단위가 갈라진다(2026-10-25 안 G — 큰 숫자 → 줄의 값).",
+    why: "'매출과 정산' 줄의 값(`오늘 N원`)이 좁은 칸에서 줄바꿈되면 금액과 단위가 갈라진다(2026-10-25 안 G — 큰 숫자 → 줄의 값).",
   },
 ]

@@ -96,7 +96,7 @@ const UMeRedirectPage = lazyPage(() => import('./pages/UMeRedirectPage')); regis
 // 🔧 2026-09-28 (대표 확정 e3): 유어샵 관리 화면 — 유어샵은 손님 화면 하나뿐, 고치는 일은 전부 여기.
 const UShopManagePage = lazy(() => import('./pages/UShopManagePage'))
 const UserProfilePage = lazyPage(() => import('./pages/UserProfilePage').then((m) => m.sellerSectionReady().then(() => m))); registerRoutePreload('my', UserProfilePage.load); registerBootPage('my', UserProfilePage.load)
-const WishlistPage = lazy(() => import('./pages/WishlistPage'))
+const WishlistPage = lazyPage(() => import('./pages/WishlistPage')); registerRoutePreload('wishlist', WishlistPage.load)
 const ShippingDealsPage = lazy(() => import('./pages/ShippingDealsPage')) // 📦 2026-12-12 배송 공구
 const MyVouchersPage = lazyPage(() => import('./pages/MyVouchersPage')); registerRoutePreload('myVouchers', MyVouchersPage.load)
 const GuestPassPage = lazyPage(() => import('./pages/guest/GuestPassPage')); const GuestUrShopPage = lazyPage(() => import('./pages/guest/GuestUrShopPage')); const GuestMyPage = lazyPage(() => import('./pages/guest/GuestMyPage')); registerBootPage('guestPass', GuestPassPage.load); registerBootPage('guestUShop', GuestUrShopPage.load); registerBootPage('guestMy', GuestMyPage.load) // 🚪 로그인 전 탭 화면(2026-10-12)
@@ -105,7 +105,7 @@ const StoreScanPage = lazy(() => import('./pages/StoreScanPage')); const StoreSe
 const InfluencerSettlementPage = lazy(() => import('./pages/InfluencerSettlementPage'))
 const InfluencerAnalyticsPage = lazy(() => import('./pages/InfluencerAnalyticsPage'))
 const InfluencerRankingsPage = lazy(() => import('./pages/InfluencerRankingsPage'))
-const MyFollowsPage = lazy(() => import('./pages/MyFollowsPage'))
+const MyFollowsPage = lazyPage(() => import('./pages/MyFollowsPage')); registerRoutePreload('myFollows', MyFollowsPage.load)
 const MyDigitalLibraryPage = lazy(() => import('./pages/MyDigitalLibraryPage'))
 const VoucherVerifyPage = lazy(() => import('./pages/VoucherVerifyPage'))
 const StoreStatsPage = lazyPage(() => import('./pages/StoreStatsPage')); registerBootPage('storeStats', StoreStatsPage.load)
@@ -135,7 +135,7 @@ const GroupBuyConfirmPaymentPage = lazy(() => import('./pages/GroupBuyConfirmPay
 const StaysSearchPage = lazyPage(() => import('./pages/StaysSearchPage')); registerBootPage('stays', StaysSearchPage.load); const SoonPage = lazy(() => import('./pages/SoonPage')) /* 🌱 오픈 예정 모아보기 */
 const LifePage = lazyPage(() => import('./pages/life/LifePage')); registerBootPage('life', LifePage.load); const LifeRequestFormPage = lazyPage(() => import('./pages/life/LifeRequestFormPage')); registerBootPage('lifeRequest', LifeRequestFormPage.load); /* 🏠 2026-11-08 업종 요청서 — sitemap 착지 20곳(PRELOAD_ONLY_ROUTES) */ const LifeMyRequestsPage = lazy(() => import('./pages/life/LifeMyRequestsPage')); const LifeRequestDetailPage = lazy(() => import('./pages/life/LifeRequestDetailPage')); const LifeProPage = lazyPage(() => import('./pages/life/LifeProPage')); registerBootPage('lifePro', LifeProPage.load); const LifeProRequestPage = lazy(() => import('./pages/life/LifeProRequestPage')); const LifeSharePage = lazy(() => import('./pages/life/LifeSharePage')); const LifeBizPage = lazy(() => import('./pages/life/LifeBizPage')) /* 🏠 생활 견적(2026-10-24) */
 const StayDetailPage = lazyPage(() => import('./pages/StayDetailPage')); registerBootPage('stayDetail', StayDetailPage.load); registerRoutePreload('stayDetail', StayDetailPage.load) // 숙소 카드·지도가 미리 받는다
-const MyStaysPage = lazy(() => import('./pages/MyStaysPage'))
+const MyStaysPage = lazyPage(() => import('./pages/MyStaysPage')); registerRoutePreload('myStays', MyStaysPage.load)
 // 🛡️ 2026-06-12 (전수조사 4차 B-1): 숙소 Toss 결제 returnUrl 경량 confirm 페이지.
 const StayCheckoutReturnPage = lazy(() => import('./pages/StayCheckoutReturnPage'))
 // 🛡️ 2026-05-18: 인플루언서 referral 대시보드.

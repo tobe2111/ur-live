@@ -9,16 +9,18 @@ import type { ReactNode } from 'react'
 const injectMotionCss = (id: string, css: string) => { if (typeof document !== 'undefined' && !document.getElementById(id)) document.head.appendChild(Object.assign(document.createElement('style'), { id, textContent: css })) }
 injectMotionCss('ur-m-fold', `@keyframes ur-fold-in { from { opacity: 0; transform: translateY(-8px); } to { opacity: 1; transform: none; } }details[open] > .ur-fold-body { animation: ur-fold-in .28s cubic-bezier(.2,.8,.2,1) both; }.ur-fold-arrow { transition: transform .25s cubic-bezier(.2,.8,.2,1); }details[open] > summary .ur-fold-arrow { transform: rotate(180deg); }@media (prefers-reduced-motion: reduce) { details[open] > .ur-fold-body { animation: none; } .ur-fold-arrow { transition: none; } }`)
 
-export default function Fold({ title, hint, children, className = '', testId }: {
+export default function Fold({ title, hint, children, className = '', testId, defaultOpen }: {
   title: ReactNode
   /** 오른쪽 짧은 값 — 열지 않아도 지금 상태를 안다(예: '2개 넣음'). */
   hint?: ReactNode
   children: ReactNode
   className?: string
   testId?: string
+  /** 처음부터 펼쳐 둔다 — 안에 지금 손봐야 할 것이 있을 때만 */
+  defaultOpen?: boolean
 }) {
   return (
-    <details className={className} data-testid={testId}>
+    <details className={className} data-testid={testId} open={defaultOpen || undefined}>
       <summary className="flex min-h-[48px] cursor-pointer list-none items-center gap-3 [&::-webkit-details-marker]:hidden">
         <span className="min-w-0 flex-1 text-[15px] font-medium text-ink">{title}</span>
         {hint && <span className="shrink-0 text-[13px] text-ink-soft">{hint}</span>}

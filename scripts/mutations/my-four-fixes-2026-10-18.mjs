@@ -11,10 +11,10 @@ export default [
     why: "맨 위 숫자 줄이 `이용권 N` 을 이미 말한다 — 같은 구역에 이용권 숫자가 두 줄 선다(2026-10-19 걷음).",
   },
   {
-    name: "🧹 마이 넷: '찜한 상품 0' 이 다시 적힌다",
+    name: "🧹 마이 넷: '내 교환권 0' 이 다시 적힌다",
     file: 'src/pages/user-profile/ShoppingGroup.tsx',
-    find: "count: counts.wish || undefined, path: '/wishlist'",
-    replace: "count: counts.wish, path: '/wishlist'",
+    find: "count: counts.gifticon || undefined, path: '/my-gifticons'",
+    replace: "count: counts.gifticon, path: '/my-gifticons'",
     test: TEST,
     why: '한 목록이 0 을 적는 줄과 비운 줄 두 규칙으로 갈린다.',
   },

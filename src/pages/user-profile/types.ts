@@ -10,4 +10,6 @@ export interface MyCounts {
   /** 쓸 수 있는 이용권 가운데 곧 끝나는 것(지갑의 빨간 기준과 같다)의 남은 일수. 없으면 null. */
   voucherSoon: number | null
   gifticon: number | null
+  /** 교환권을 한 번이라도 가져 본 사람인가 — 아니면 마이에 '내 교환권' 줄을 안 세운다(2026-12-26). */
+  gifticonAny?: boolean
 }

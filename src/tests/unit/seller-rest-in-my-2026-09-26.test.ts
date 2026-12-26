@@ -93,15 +93,17 @@ describe('🧾 정산 — 조회 전용이고 금액을 지어내지 않는다',
   it('0행일 때 빈 목록이 아니라 무슨 일인지 말한다', () => {
     const code = stripComments(PAYOUT)
     // 2026-12-25: 빈 '정산 내역' 제목과 문장을 없앴다 — 언제 어떻게 들어오는지는 돈의 길 그림(`OwnerMoneyPath`)이 말한다.
-    expect(code).toMatch(/data\.payouts\.length > 0 && \(<>/)
+    expect(code).toMatch(/data\.payouts\.length > 0 && \(\s*<Fold title="입금 내역"/)
     expect(code).toMatch(/<\w*MoneyPath/)
     expect(code, '실패와 0건은 다르게 말해야 한다').toContain('불러오지 못했어요')
   })
 
   it('바로가기 정산 줄이 이 시트를 연다', () => {
     const code = stripComments(SECTION)
-    expect(code).toContain("onClick={() => openTool('payout')}")
-    expect(code).toMatch(/tool === 'payout' &&[\s\S]{0,120}<PayoutSheet/)
+    // 🔁 2026-12-26 — 매출과 정산이 한 화면이다. 줄은 매출 주소를 열고, 그 주소가 이 화면이다.
+    expect(code).toMatch(/label="매출과 정산"[\s\S]{0,700}openPage\('\/seller\/analytics'/)
+    expect(code).toContain("'/seller/analytics': 'payout'")
+    expect(code).toMatch(/tool === 'payout' &&[\s\S]{0,160}<PayoutSheet/)
   })
 })
 

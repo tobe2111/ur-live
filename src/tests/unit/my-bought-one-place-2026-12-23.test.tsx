@@ -22,7 +22,7 @@ import ThemeToggleSection from '@/components/settings/ThemeToggleSection'
 import { ListRow } from '@/pages/user-profile/list-grammar'
 
 const SECTION = readFileSync('src/pages/user-profile/SellerSection.tsx', 'utf8')
-const counts = { voucher: 3, coupon: 0, gifticon: 0, wish: 0 } as never
+const counts = { voucher: 3, coupon: 0, gifticon: 0, gifticonAny: true, wish: 0 } as never
 
 beforeEach(() => { localStorage.clear(); localStorage.setItem('user_id', '1') })
 
@@ -31,9 +31,9 @@ describe('① 산 것은 한 구역', () => {
     const { container } = render(<MemoryRouter><ShoppingGroup counts={counts} head={<MyStats voucher={3} coupon={0} />} /></MemoryRouter>)
     await screen.findByText('1,200')
     const text = container.textContent ?? ''
-    const at = ['마이 딜', '내 딜', '내 이용권', '내 교환권', '내 리뷰'].map((w) => text.indexOf(w))
+    const at = ['마이 딜', '내 딜', '내 이용권, 숙소 예약', '내 교환권', '찜, 단골 가게', '내 리뷰'].map((w) => text.indexOf(w))
     expect(at.every((n, i) => n > -1 && (i === 0 || n > at[i - 1])), text).toBe(true)
-    expect(screen.getByText('내 이용권').closest('a')?.getAttribute('href')).toBe('/my-vouchers')
+    expect(screen.getByText('내 이용권, 숙소 예약').closest('a')?.getAttribute('href')).toBe('/my-vouchers')
   })
   it('소개해 본 사람에게만 소개비 줄이 서고, 새 제안이 금액보다 먼저다', () => {
     const at = (intro?: { amount: number; proposals: number } | null) => { const r = render(<MemoryRouter><ShoppingGroup counts={counts} intro={intro} /></MemoryRouter>); const out = screen.queryByText('소개비')?.closest('button')?.textContent; r.unmount(); return out }

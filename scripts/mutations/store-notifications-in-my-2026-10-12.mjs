@@ -1,14 +1,12 @@
 /**
  * 🔔 판매 알림을 마이로 (2026-10-12) — 주입 매니페스트.
- * 가드: src/tests/unit/store-notifications-in-my-2026-10-12.test.tsx
+ * 가드: src/tests/unit/store-notifications-in-my-2026-10-12.test.ts
  *
  * 전부 에러가 안 나는 결함이다 — 남의 매장 알림이 보이거나 지워지고, 종이 조용히 사라진다.
  */
-const TEST = 'src/tests/unit/store-notifications-in-my-2026-10-12.test.tsx'
+const TEST = 'src/tests/unit/store-notifications-in-my-2026-10-12.test.ts'
 const SRV = 'src/features/seller/api/seller-store-notifications.ts'
 const GUARD = 'src/worker/utils/store-seat-guard.ts'
-const UI = 'src/pages/user-profile/seller-section/StoreNotifications.tsx'
-const MY = 'src/pages/user-profile/SellerSection.tsx'
 
 export default [
   {
@@ -42,21 +40,5 @@ export default [
     replace: '\n',
     test: TEST,
     why: '이 경로는 사람(쿠키)으로 판정한다 — 헤더에 남은 옛 좌석 토큰 때문에 401 이 나면 종이 빈다.',
-  },
-  {
-    name: '[판매알림] 다른 가게 알림을 지금 좌석으로 연다',
-    file: UI,
-    find: '    if (n.sellerId !== currentSellerId) {',
-    replace: '    if (false) {',
-    test: TEST,
-    why: '좌석 토큰이 매장을 정한다 — 연남 알림을 합정 좌석으로 열면 합정 주문 목록이 뜨고 사장님은 알림이 틀렸다고 읽는다.',
-  },
-  {
-    name: '[판매알림] 마이에서 종이 사라진다',
-    file: MY,
-    find: "          <StoreNotifButton currentSellerId={store.seller_id} onOpenPage={(p) => { void openPage(p, '') }} />\n",
-    replace: "          null\n",
-    test: TEST,
-    why: '대시보드 껍데기를 지우면 이 종이 판매 알림의 유일한 받은편지함이다.',
   },
 ]

@@ -112,7 +112,7 @@ describe('마이 — 강조색 면은 하나 (표면 규칙 ②)', () => {
     // 🔁 2026-12-23 — 판도 걷고 '마이 딜' 목록의 맨 앞 줄이 됐다. 딜이 이용권·쿠폰과 이어진 줄이면 고아가 아니다.
     const phone = stats.slice(stats.indexOf('const rowCls ='))
     expect(phone.length, '폰 줄을 못 찾았다').toBeGreaterThan(100)
-    const iDeal = phone.indexOf("'내 딜'"), iV = phone.indexOf("'내 이용권'"), iC = phone.indexOf("'쿠폰'")
+    const iDeal = phone.indexOf("'내 딜'"), iV = phone.indexOf('WALLET_ROW_LABEL'), iC = phone.indexOf("'쿠폰'")
     expect(iDeal > -1 && iV > iDeal && iC > iV, '딜이 이용권·쿠폰과 이어진 줄이 아니다 — 고아 카드로 떨어져 나갔다').toBe(true)
     expect(phone, '딜이 다시 떠 있는 카드가 됐다').not.toContain('shadow-lift')
   })

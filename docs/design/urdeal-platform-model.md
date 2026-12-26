@@ -267,6 +267,7 @@
 
 ### 사업자 유저(판매 화면 — 마이 '내 가게' · 에이전시 콘솔의 시트, 라이트 고정)
 - 🗑️ **2026-10-12 — 셀러 대시보드를 지웠다**(대표 *"대시보드는 완전히 지워줘"*). 화면 파일(아래 `/seller/*`)은 남고 **마이(사장님)·에이전시 콘솔(직원)이 시트로** 연다(`ToolPageSheet` 가 실제 라우트 표를 렌더). 지운 것: 단독 틀(머리줄·전체 메뉴·⌘K·상담 버튼·승인 배너·귀환 띠·좌석 띠) · 홈 `/seller` · 더보기 `/seller/more` · 셀러 이메일 로그인·비밀번호 찾기/재설정 · `?dash=1` 되돌림 · 하단 ➕ 죽은 시트. 주소창의 `/seller/*`(알림톡·메일·북마크)는 `sellerEntryRedirect`(`src/lib/seller-deep-link.ts`) 한 곳이 **에이전시 직원 → `/agency?tool=` · 그 밖 → `/user/profile?tool=`** 로 보낸다(OAuth 복귀 `/seller/youtube/callback` 만 그 자리에서 틀 없이). `/seller/login` 은 카카오 `/login`(직원은 `/agency/login`) 별칭. 아래 '대시보드' 표기는 작성 당시 기록이다.
+- 🧾 **2026-12-26 — 마이 '내 가게' 는 세 줄이다**(대표 *"합칠 수 있는건 최대한 합쳐줘"*): **주문**(판매 알림이 들어왔다 — 새 주문 숫자와 점, 다른 매장 새 주문) · **매출과 정산**(`PayoutSheet` — 들어올 돈 · 매출 · 접힌 내역) · 전체 도구. 가게 소식(정산·계좌·제안)은 손님 알림과 **한 알림함**이다(`store-notice-inbox`, 사람 기준 범위).
 - 🚪 **2026-10-11 — 카카오로 들어온 사장님은 판매 도구를 마이(`/user/profile`)에서 쓴다.** `/seller` 첫 화면으로 오면 마이로 보낸다(같은 화면들을 마이 시트가 그대로 연다). **대시보드에 남는 사람은 에이전시 직원 좌석(이메일 로그인 — 마이 없음)과 마이가 없는 옛 셀러 계정뿐**이다. 하위 화면(`/seller/products` 등) 깊은 링크는 그대로 살아 있다. 판정 `SellerPage.tsx` `shouldSendOwnerToMy`.
 - `/seller`(홈) · `/seller/products/new` · `/seller/meal-voucher/new` · `/seller/orders` · `/seller/business-info`(사업자정보·통신판매업) · `/seller/guide`
 - ⚡ **2026-08-01 운영자 몰 동선**: `/seller/products/quick`(**3분 등록** — 사진·가격·마감만, 모바일 한 손) ·

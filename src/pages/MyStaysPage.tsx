@@ -11,7 +11,9 @@ import { promptDialog } from '@/components/ui/confirm-dialog'
 import api from '@/lib/api'
 import SEO from '@/components/SEO'
 import { ListLoadError } from '@/components/ui/list-load-error'
-import SubPageHeader, { SUB_PAGE_CLS } from '@/components/ui/sub-page-header'
+import TitleTabs from '@/components/ui/title-tabs'
+import { WALLET_TABS } from '@/shared/title-tabs'
+import { AUTHED_PASS_CLS } from '@/shared/guest-page'
 import { formatNumber } from '@/utils/format'
 import { safeDate } from '@/utils/safe-date'
 import { cfImage, cfImageOnError } from '@/utils/cf-image'
@@ -77,11 +79,11 @@ export default function MyStaysPage() {
   }
 
   return (
-    <div className={`${SUB_PAGE_CLS} text-gray-900 dark:text-white pb-safe-nav`}>
+    <div className={`min-h-[100dvh] bg-warm text-gray-900 dark:text-white pb-safe-nav`}>
       <SEO title="내 숙소 예약 - 유어딜" description="숙소 예약 내역" url="/my-stays" noindex />
-      <SubPageHeader title="내 숙소 예약" backLabel="뒤로 가기" />
+      <div className={AUTHED_PASS_CLS.titleRow}><TitleTabs tabs={WALLET_TABS} current="/my-stays" /></div>
 
-      <div className="ur-content-narrow px-5 py-4">
+      <div className="ur-content-narrow px-5 lg:px-8 pt-2 pb-4">
         {loading ? (
           /* 🚑 2026-07-10 로더 통일: 맨 텍스트 → BrandLoader */
           <BrandLoader />

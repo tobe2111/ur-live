@@ -21,6 +21,8 @@ import { WishlistFlag } from './WishlistParts'
 const injectMotionCss = (id: string, css: string) => { if (typeof document !== 'undefined' && !document.getElementById(id)) document.head.appendChild(Object.assign(document.createElement('style'), { id, textContent: css })) } // 움직임 CSS 를 이 부품이 불러올 때 한 번 꽂는다 — 공유 모듈로 빼면 묶음기가 화면마다 청크를 하나 더 만든다(2026-11-02 실측)
 injectMotionCss('ur-m-wish', `@keyframes ur-wish-out { 0% { opacity: 1; transform: none; max-height: 160px; } 45% { opacity: 0; transform: translateX(24px); max-height: 160px; } 100% { opacity: 0; transform: translateX(24px); max-height: 0; margin-top: -8px; } }.ur-wish-out { overflow: hidden; pointer-events: none; animation: ur-wish-out .32s cubic-bezier(.65,0,.35,1) both; }@media (prefers-reduced-motion: reduce){.ur-wish-out{animation:none!important;display:none}}`)
 const LEAVE_MS = 320
+// 🎬 2026-11-03 14차 ① — 찜을 풀어 개수가 바뀌면 큰 숫자가 톡 바뀐다(처음 그릴 때는 가만히).
+injectMotionCss('ur-m-wishcount', `@keyframes ur-wl-pop { 0% { opacity: .3; transform: translateY(-4px); } 100% { opacity: 1; transform: none; } }.ur-wl-pop { animation: ur-wl-pop .3s cubic-bezier(.2,.9,.3,1); }@media (prefers-reduced-motion: reduce) { .ur-wl-pop { animation: none; } }`)
 
 /** 사라진 줄을 잠깐 원래 자리에 붙잡아 둔다 — 지워지는 움직임을 보여 줄 시간만. */
 function useLeavingRows<T extends { id: number | string }>(items: T[]): { row: T; leaving: boolean }[] {
@@ -45,9 +47,11 @@ function useLeavingRows<T extends { id: number | string }>(items: T[]): { row: T
 /** 맨 위 요약 카드 — 인하가 있으면 인하 개수, 없으면 찜 개수가 큰 숫자다(레일과 같은 규칙). */
 export function WishlistSummaryCard({ s }: { s: WishlistSummary }) {
   const headline = s.drops > 0 ? { n: s.drops, cap: '찜한 뒤 가격이 내렸어요' } : { n: s.total, cap: '찜한 이용권' }
+  const first = useRef(headline.n)
+  const changed = first.current !== headline.n
   return (
     <div className="lg:hidden flex items-center gap-3 rounded-2xl px-4 py-4 mb-5">
-      <div className="text-[34px] font-bold leading-none tracking-tight tabular-nums text-gray-900 dark:text-white">
+      <div key={headline.n} className={`text-[34px] font-bold leading-none tracking-tight tabular-nums text-gray-900 dark:text-white${changed ? ' ur-wl-pop' : ''}`}>
         {headline.n}
       </div>
       <div className="min-w-0">

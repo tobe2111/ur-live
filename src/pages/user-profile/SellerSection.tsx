@@ -30,11 +30,12 @@ import { Link } from 'react-router-dom'
 import { ChevronDown, ChevronRight, Loader2 } from 'lucide-react'
 // 🎨 2026-09-28: 판매 도구의 뜻 아이콘. lucide 로 남긴 셋은 전부 **조작**이다(펼치기·이동·로딩).
 import {
-  GridIcon, OrdersIcon, WonCoinIcon, TicketStubIcon, ChartIcon,
+  GridIcon, OrdersIcon, WonCoinIcon, TicketStubIcon,
 } from '@/components/icons/urdeal-icons'
 import { QrScanIcon } from '@/components/icons/qr-scan-icon' // 32 그리드라 24 그리드 세트와 파일을 나눴다
 const injectMotionCss = (id: string, css: string) => { if (typeof document !== 'undefined' && !document.getElementById(id)) document.head.appendChild(Object.assign(document.createElement('style'), { id, textContent: css })) } // 움직임 CSS 를 이 부품이 불러올 때 한 번 꽂는다 — 공유 모듈로 빼면 묶음기가 화면마다 청크를 하나 더 만든다(2026-11-02 실측)
 injectMotionCss('ur-m-scansweep', `@keyframes ur-scan-sweep { from { transform: translateY(-120%); } to { transform: translateY(260%); } }.ur-scan-sweep { position: absolute; left: 0; right: 0; top: 0; height: 40%; pointer-events: none; background: linear-gradient(180deg, transparent, rgba(255,255,255,.28), transparent); transform: translateY(-120%); animation: ur-scan-sweep 1s cubic-bezier(.65,0,.35,1) .4s backwards; }@keyframes ur-store-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }.ur-store-in { animation: ur-store-in .3s cubic-bezier(.2,1,.3,1) backwards; }@media (prefers-reduced-motion: reduce){.ur-scan-sweep{display:none}.ur-store-in{animation:none!important}}`) // 🎬 2026-11-02 시안 마이 — 사용처리 칸에 스캐너 빛줄기 한 번 · 매장을 바꾸면 가게 줄이 새로 올라온다
+injectMotionCss('ur-m-ring', `@keyframes ur-ring { 0%,100% { transform: none; } 20% { transform: rotate(14deg); } 40% { transform: rotate(-12deg); } 60% { transform: rotate(8deg); } 80% { transform: rotate(-4deg); } }.ur-ring { animation: ur-ring .6s ease-in-out; transform-origin: 50% 10%; }@media (prefers-reduced-motion: reduce){.ur-ring{animation:none!important}}`) // 새 주문이 들어와 있으면 한 번 흔들린다
 import { formatNumber } from '@/utils/format'
 import { currentSeatId, onSeatChange, switchSeat } from '@/lib/seller-seat'
 import { clearMyReturn, withMyReturn } from '@/lib/seller-return'
@@ -47,12 +48,11 @@ import { useSellerWork } from './seller-section/useSellerWork'
 import { useToolDeepLink } from './seller-section/useToolDeepLink' // 🚪 대시보드 깊은 링크 → 시트(2026-10-12)
 import PendingOrders from './seller-section/PendingOrders'; import { leaveAfterClose } from './seller-section/sheet-history'
 import StoreThumb from './seller-section/StoreThumb'
-import StoreNotifButton from './seller-section/StoreNotifications'
-import { useAgencyPresence } from './useAgencyPresence' // 🗂️ 에이전시면 '정산' → '매장 정산'(2026-11-03)
+import { useNewSales, ordersHint } from './seller-section/useNewSales'
 import TodayRevenueCount from './seller-section/TodayRevenueCount' // 🎬 오늘 매출 0원부터 올라가기 — 숫자 한 칸만 다시 그린다(2026-11-04)
 // 🧾 2026-09-28: 묶음 라벨·줄은 손님 쪽 목록과 **같은 부품**이다(`list-grammar`).
 //   (종전엔 한 화면에 목록 문법이 두 벌 — 대표 *"허술해"* 의 실체 중 하나.)
-import { LIST_PLATE_CLS, ROW_SHELL_CLS, ROW_LABEL_CLS, ListRow as ToolRow } from './list-grammar'
+import { LIST_PLATE_CLS, ListRow as ToolRow } from './list-grammar'
 
 /**
  * ⏳ **시트는 전부 열 때 받는다** (2026-09-26 — 대표 *"로딩 속도를 줄이고"*).
@@ -84,7 +84,7 @@ const MySalesSheets = lazy(() => import('./my-sales/MySalesSheets')) // 🧾 202
  *   (`ToolPageSheet` = 대시보드 화면을 시트 안에서 그대로 렌더)로 열린다. 근거는 아래 §철거.
  *   남은 `withdraw`·`pin`·`bank`·`settlements` 는 **돈이 나가는 흐름**이라 별도 판단 대기다.
  */
-type Tool = 'payout' | 'tools' | 'pin' | 'bank' | 'page' | 'voucherNew' | 'myVouchers' | 'myOrders' | 'myAnalytics'
+type Tool = 'payout' | 'tools' | 'pin' | 'bank' | 'page' | 'voucherNew' | 'myVouchers' | 'myOrders'
 
 /**
  * 🔀 **같은 일에 화면이 둘이 되지 않게** — 이 표에 있는 일은 손수 만든 시트로, 나머지는 `ToolPageSheet`(셀러 화면 그대로)로 연다.
@@ -96,14 +96,12 @@ type Tool = 'payout' | 'tools' | 'pin' | 'bank' | 'page' | 'voucherNew' | 'myVou
  */
 const COVERED_BY_SHEET: Record<string, Tool> = {
   '/seller/settlements': 'payout',
-  '/seller/group-buy': 'myVouchers', '/seller/orders': 'myOrders', '/seller/analytics': 'myAnalytics', // 🧾 2026-11-03
+  '/seller/group-buy': 'myVouchers', '/seller/orders': 'myOrders', '/seller/analytics': 'payout', '/seller/ledger': 'payout', // 🧾 2026-11-03 · 2026-12-26 매출과 정산은 한 화면
 }
 
 /** ⚠️ 좌석은 **페이지가 한 번만** 묻고 내려 준다 — 여기서 또 부르면 같은 화면에 두 개의 진실이 생긴다. */
 export default function SellerSection({ state }: { state: MyStoresState }) {
   const { stores, currentSellerId, loading, failed } = state
-  // 🗂️ 2026-11-03 대표 확정 — 에이전시 화면엔 '에이전시 정산'(에이전시 몫)도 있어서, 이 판의 정산은 '매장 정산'(가게 매출)이라고 부른다.
-  const agencyOn = useAgencyPresence().on
   const [sheetOpen, setSheetOpen] = useState(false)
   const [entering, setEntering] = useState(false)
   /** 열려 있는 판매 시트. 좌석이 바뀌면 시트는 스스로 닫는다(§15-3). */
@@ -136,6 +134,7 @@ export default function SellerSection({ state }: { state: MyStoresState }) {
     return stores.find((s) => s.seller_id === currentSellerId) ?? stores[0]
   }, [stores, currentSellerId])
 
+  const sales = useNewSales(store?.seller_id ?? null)
   const firstStore = useRef<number | null>(null) // 🎬 처음 보인 매장 — 다른 매장으로 바꿨을 때만 가게 줄이 새로 올라온다
   if (firstStore.current === null && store) firstStore.current = store.seller_id
   const seated = store != null && seatId === store.seller_id
@@ -376,48 +375,28 @@ export default function SellerSection({ state }: { state: MyStoresState }) {
 
       <div className="mt-3">
       <div className={LIST_PLATE_CLS}>
-        {/* 🔢 오늘 = 매출 분석의 입구(2026-09-30 결정 승계). 큰 숫자 카드 → 줄의 오른쪽 값. 숫자가 0 이면 회색. */}
-        <button
-          type="button"
-          disabled={entering}
-          onClick={() => openPage('/seller/analytics', '매출')}
-          className={`${ROW_SHELL_CLS} active:opacity-70 disabled:opacity-50`}
-        >
-          <span className="shrink-0 text-gray-500 dark:text-gray-400"><ChartIcon className="w-[18px] h-[18px]" aria-hidden="true" /></span>
-          <span className={ROW_LABEL_CLS}>오늘 매출</span>
-          <span className="shrink-0 text-[13px] text-gray-500 dark:text-gray-400 tabular-nums whitespace-nowrap">
-            <span className={`text-[15px] font-bold ${(store?.today_revenue ?? 0) > 0 ? 'text-gray-900 dark:text-white' : 'text-gray-400 dark:text-gray-500'}`}>
-              {awaiting ? <span className="invisible">{formatNumber(undefined)}</span> : <TodayRevenueCount value={store?.today_revenue} resetKey={store?.seller_id ?? null} />}
-            </span>
-            <span className={awaiting ? 'invisible' : ''}>원</span>
-          </span>
-          <ChevronRight className="w-4 h-4 shrink-0 text-gray-400" aria-hidden="true" />
-        </button>
+        {/* 🧾 2026-12-26 대표 *"합칠 수 있는건 최대한 합쳐줘"* — 판매 알림은 주문으로, 오늘 매출과 정산은 한 줄로(다섯 줄 → 세 줄). */}
+        <ToolRow
+          icon={<span key={sales.mine} className={sales.mine > 0 ? 'block ur-ring' : 'block'}><OrdersIcon className="w-[18px] h-[18px]" aria-hidden="true" /></span>}
+          label="주문"
+          hint={ordersHint(waiting, sales)}
+          accent
+          busy={entering}
+          onClick={() => openPage('/seller/orders', '주문')}
+        />
+        {/* 🔢 숫자가 0 이면 회색. 아직 모르면 자리만 둔다. */}
+        <ToolRow
+          icon={<WonCoinIcon className="w-[18px] h-[18px]" aria-hidden="true" />}
+          label="매출과 정산"
+          hint={<span className={awaiting ? 'invisible' : 'tabular-nums'}>오늘 {awaiting ? formatNumber(undefined) : <span className={(store.today_revenue ?? 0) > 0 ? 'font-bold text-gray-900 dark:text-white' : ''}><TodayRevenueCount value={store.today_revenue} resetKey={store.seller_id} />원</span>}</span>}
+          busy={entering}
+          onClick={() => openPage('/seller/analytics', '매출과 정산')}
+        />
         {note && (
           <p className="text-[13px] leading-[1.55] text-gray-500 dark:text-gray-400 px-4 py-3 border-b border-rule">
             {note}
           </p>
         )}
-        {/* 🔔 판매 알림 — 머리의 알약이 줄로 내려왔다(같은 시트 · 같은 데이터). */}
-        {awaiting ? (
-          <div className={`${ROW_SHELL_CLS} invisible`} aria-hidden="true"><span className={ROW_LABEL_CLS}>판매 알림</span></div>
-        ) : (
-          <StoreNotifButton currentSellerId={store.seller_id} onOpenPage={(p) => { void openPage(p, '') }} />
-        )}
-        <ToolRow
-          icon={<OrdersIcon className="w-[18px] h-[18px]" aria-hidden="true" />}
-          label="주문"
-          hint={waiting > 0 ? `확인 대기 ${formatNumber(waiting)}건` : undefined}
-          accent={waiting > 0}
-          busy={entering}
-          onClick={() => openPage('/seller/orders', '주문')}
-        />
-        <ToolRow
-          icon={<WonCoinIcon className="w-[18px] h-[18px]" aria-hidden="true" />}
-          label={agencyOn ? '매장 정산' : '정산'}
-          busy={entering}
-          onClick={() => openTool('payout')}
-        />
         {/* 🧹 바로가기는 **하루에 몇 번 여는가**로 남긴다(2026-09-30 ⑥). 나머지는 `전체 도구` 가 같은 시트로 연다. */}
         <ToolRow
           icon={<GridIcon className="w-[18px] h-[18px]" aria-hidden="true" />}
@@ -489,9 +468,10 @@ export default function SellerSection({ state }: { state: MyStoresState }) {
           원장 → 주간 자동 정산(`payouts`)이고, 사장님이 할 일은 계좌 등록 하나다. */}
       {tool === 'payout' && (
         <PayoutSheet
-          sellerId={store.seller_id}
-          onClose={() => setTool(null)}
+          sellerId={store.seller_id} under={under}
+          onClose={() => { const back = pageFrom; setPageFrom(null); setTool(back) }}
           onFixBank={() => setTool('bank')}
+          onNew={() => openVoucherNew('payout')} onStores={() => openRawPage('/seller/stores', '매장', 'payout')}
         />
       )}
       {/* 🔑 계좌 변경은 412(PIN)를 준다(서버가 계좌 탈취를 막는다) — 풀고 나면 **계좌로** 돌아온다. */}
@@ -523,8 +503,8 @@ export default function SellerSection({ state }: { state: MyStoresState }) {
       )}
       {tool === 'voucherNew' && <VoucherNewSheet under={under} onClose={() => { const back = pageFrom; setPageFrom(null); setTool(back) }} onCreated={() => { state.refetch(); setPage(null); setPageFrom(null); setTool('myVouchers') }} />}
       {/* 🧾 2026-11-03 마이용 판매 시트 — 닫으면 연 곳으로 · 깊은 화면(고치기·더 보기)·등록은 닫으면 이 시트로 돌아온다. */}
-      {(tool === 'myVouchers' || tool === 'myOrders' || tool === 'myAnalytics') && (
-        <MySalesSheets which={tool} under={under} onClose={() => { const back = pageFrom; setPageFrom(null); setTool(back) }}
+      {(tool === 'myVouchers' || tool === 'myOrders') && (
+        <MySalesSheets which={tool} under={under} sales={sales} onClose={() => { const back = pageFrom; setPageFrom(null); setTool(back) }}
           onDeep={(p, t, from) => openRawPage(p, t, from)} onNew={(from) => openVoucherNew(from)} onVouchers={(from) => { setPageFrom(from); setTool('myVouchers') }} />
       )}
       {/* ↩️ 닫으면 **전체 도구로** 돌아온다 — 도구를 하나 보고 다음 도구를 보는 흐름이 끊기지 않게. */}

@@ -10,7 +10,7 @@ import BrandLoader from '@/components/brand/BrandLoader'
 import SubPageHeader from '@/components/ui/sub-page-header'
 import { NOTIF_CLS, NOTIF_COPY, NOTIF_PULL_PATH } from '@/shared/notifications-page' // 🔔 2026-11-10 서버 첫 화면(worker/utils/notifications-first-screen.ts)과 같은 클래스·문구
 import { toast } from '@/hooks/useToast'
-import { safeInternalPath } from '@/utils/safe-internal-path'
+import { openNotif } from '@/lib/open-notif'
 import { useNotifications, useMarkAllNotificationsRead, useMarkNotificationRead } from '@/hooks/queries/useNotifications'
 // 🎬 2026-11-02 시안 7차 "새 알림 들어옴"(대표 "7차도 다 해주고") — 화면을 열어 둔 사이 새로 온 알림만 위에서 미끄러져 들어온다(처음 목록은 안 움직인다).
 const injectMotionCss = (id: string, css: string) => { if (typeof document !== 'undefined' && !document.getElementById(id)) document.head.appendChild(Object.assign(document.createElement('style'), { id, textContent: css })) } // 움직임 CSS 를 이 부품이 불러올 때 한 번 꽂는다 — 공유 모듈로 빼면 묶음기가 화면마다 청크를 하나 더 만든다(2026-11-02 실측)
@@ -132,7 +132,7 @@ export default function NotificationsPage() {
                 const n = notifications.find((x) => x.id === id)
                 if (!n) return
                 if (!n.is_read) markReadMut.mutate(n.id)
-                if (n.link) navigate(safeInternalPath(n.link, '/'))
+                void openNotif(n, navigate).then((ok) => { if (!ok) toast.error('화면을 열지 못했어요. 잠시 뒤 다시 눌러 주세요') })
               }} rows={notifications.map((n) => ({ id: n.id, title: n.title, sub: n.message, at: n.created_at, fresh: !n.is_read, className: isNewNoti(n.id) ? 'ur-noti-new' : undefined }))} />
             </div>
             {hasMore && notifications.length >= 50 && (

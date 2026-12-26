@@ -308,7 +308,7 @@ export default defineConfig({
           // ← 2026-10-19 하위 화면 머리줄 한 벌(마이 하위 화면 + FAQ). catch-all(app-components)로 떨어지면 FAQ 첫 화면이
           //   그 묶음 + embla·lucide 를 끌고 와 171 → 230KB 가 됐다(surface-budgets). app-cross 에 넣으면 몰·딜카드까지 +1.8KB.
           //   의존이 react-router·화살표 하나뿐인 부품이라 자기 봉투를 준다(묶음기 고정 목록 LIBRARY_ENVELOPES 에도 등록).
-          if (id.includes('/src/components/ui/sub-page-header')) return 'app-subpage'
+          if (id.includes('/src/components/ui/sub-page-header') || id.includes('/src/components/ui/title-tabs') || id.includes('/src/shared/title-tabs')) return 'app-subpage' // 제목 탭은 머리줄의 한 부분이다(2026-12-26) — 이름이 없으면 홈까지 싣는다
           // 🔎 2026-10-19 지도 목록 한 줄 — 근거는 위 MAP_ROW_MODULES 주석
           if (MAP_ROW_MODULES.some((p) => id.includes(p))) return 'app-map-row'
           if (id.includes('/src/components/group-buy/recently-viewed')) return 'app-recent' // 🕘 2026-12-24 최근 본 것 저장소 — 읽는 화면(지도·게스트 마이)만. 이름이 없으면 lz-common(전 화면)에 실린다

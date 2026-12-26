@@ -22,6 +22,8 @@ export interface NotificationItem {
   link?: string
   is_read: number
   created_at: string
+  /** 내 가게 소식이면 그 가게 — 누르면 그 가게 자리에서 연다(`lib/open-notif`) */
+  seller_id?: number
 }
 
 const CACHE_KEY = 'notifications'

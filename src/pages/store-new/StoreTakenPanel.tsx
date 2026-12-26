@@ -46,7 +46,7 @@ export default function StoreTakenPanel({ storeName, sellerId, onEntered, onRetr
         )}
         {sellerId && (
           <button type="button" onClick={() => navigate(`/store/find?seller_id=${sellerId}`)}
-            className="ur-btn ur-btn-lg ur-btn-secondary w-full">제 가게예요 · 소유권 신청하기</button>
+            className="ur-btn ur-btn-lg ur-btn-secondary w-full dark:bg-surface dark:text-white">제 가게예요 · 소유권 신청하기</button>
         )}
         <button type="button" onClick={onRetry} className="h-11 text-[15px] text-ink-soft">다른 가게로 다시 찾기</button>
       </div>

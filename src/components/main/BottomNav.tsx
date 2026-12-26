@@ -156,13 +156,14 @@ export default function BottomNav() {
     if (path === '/' && (cur.startsWith('/group-buy') || cur.startsWith('/stays') || cur.startsWith('/meal-vouchers'))) return true
     if (path !== '/' && cur.startsWith(path)) return true
     // v37 FIX: 마이페이지 범주에 /my-* 및 관련 계정/주문 경로 포함
-    if (path === '/my-vouchers' && cur.startsWith('/my-vouchers')) return true
+    // 🧭 2026-12-26: 숙소 예약은 '내 이용권' 제목에서 오가는 형제 화면이다(`shared/title-tabs.ts`) — 종전엔 어느 탭도 안 켜졌다.
+    if (path === '/my-vouchers' && /^\/my-(vouchers|stays)/.test(cur)) return true
     // 🎟️ 2026-08-31 (지갑 분리): 교환권 보관함(/my-gifticons)은 '교환권' 탭 소속 — 이용권 탭과 이중 활성 방지.
     if (path === '/vouchers' && cur.startsWith('/my-gifticons')) return true
     // 🗺️ 교환권 탭이 없을 때 교환권 화면들은 '마이'(내 딜) 소속이다.
     if (EXCHANGE_VOUCHER_TAB_HIDDEN && path === '/user/profile' && /^\/(vouchers|my-gifticons|my-deal-history)(\/|$)/.test(cur)) return true
     // 🎟️ 2026-06-18: /my-vouchers 는 '이용권' 탭 전용 활성 → 마이 탭 정규식에서 제외(이중 활성 방지).
-    if (path === '/user/profile' && /^\/(my-orders|my-coupons|my-reviews|my-group-buys|wishlist|interest-list|account|mypage|my-returns)(\/|$)/.test(cur)) {
+    if (path === '/user/profile' && /^\/(my-orders|my-coupons|my-reviews|my-group-buys|wishlist|my\/follows|interest-list|account|mypage|my-returns)(\/|$)/.test(cur)) {
       return true
     }
     // 🛡️ 2026-05-25: 유어샵 탭 active — /u/, /host/, /g/, /profile/ 모두 포함

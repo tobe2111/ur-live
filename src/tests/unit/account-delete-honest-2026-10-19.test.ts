@@ -15,6 +15,8 @@
  */
 import { describe, it, expect } from 'vitest'
 import { readFileSync } from 'node:fs'
+import { LIKED_TABS, WALLET_TABS } from '@/shared/title-tabs'
+import { LIKED_ROW_LABEL, WALLET_ROW_LABEL } from '@/pages/user-profile/row-labels'
 import { readCode } from '../helpers/source-text'
 import { reviewableVouchers, PASS_REVIEW_ANCHOR } from '@/pages/MyReviewsPage'
 import { GONE_ON_DELETE } from '@/pages/AccountDeleteWarningPage'
@@ -137,7 +139,6 @@ describe('⑥ 마이 하위 화면 머리줄 한 벌', () => {
     '/influencer/settlement': 'src/pages/InfluencerSettlementPage.tsx',
     '/my-gifticons': 'src/pages/MyGifticonsPage.tsx',
     '/my-coupons': 'src/pages/MyCouponsPage.tsx',
-    '/my-stays': 'src/pages/MyStaysPage.tsx',
     '/wishlist': 'src/pages/WishlistPage.tsx',
     '/my/follows': 'src/pages/MyFollowsPage.tsx',
     '/my-orders': 'src/pages/MyOrdersPage.tsx',
@@ -153,7 +154,7 @@ describe('⑥ 마이 하위 화면 머리줄 한 벌', () => {
   ]
   /** 일부러 공용 머리줄을 안 쓰는 목적지와 그 이유. */
   const EXEMPT: Record<string, string> = {
-    '/my-vouchers': '하단 탭의 뿌리 화면 — 뒤로 버튼이 없는 것이 맞다',
+    '/my-vouchers': '하단 탭의 뿌리 화면 — 뒤로 버튼이 없는 것이 맞다(숙소 예약은 그 제목에서 오가는 형제 — title-tabs)',
     '/interest-list': '쇼핑 탭이 숨겨진 동안 마이에 안 뜬다(SHOPPING_TAB_HIDDEN)',
     '/mypage/addresses': '쇼핑 탭이 숨겨진 동안 마이에 안 뜬다(SHOPPING_TAB_HIDDEN)',
   }
@@ -162,7 +163,7 @@ describe('⑥ 마이 하위 화면 머리줄 한 벌', () => {
   it("'내가 산 것' 목록의 모든 목적지가 표나 예외에 있다", () => {
     const shop = readCode('src/pages/user-profile/ShoppingGroup.tsx')
     const paths = [...shop.matchAll(/path: '([^']+)'/g)].map((m) => m[1])
-    expect(paths.length, '목록 줄을 못 읽었다 — 이 검사가 헛돌고 있다').toBeGreaterThan(5)
+    expect(paths.length, '목록 줄을 못 읽었다 — 이 검사가 헛돌고 있다').toBeGreaterThan(4)
     for (const p of paths) expect(ROUTE_FILE[p] ?? EXEMPT[p], `${p} 가 머리줄 표에 없다`).toBeTruthy()
   })
 
@@ -181,7 +182,7 @@ describe('⑥ 마이 하위 화면 머리줄 한 벌', () => {
 
   it('마이의 줄 이름과 들어간 화면의 제목이 같다', () => {
     expect(ko.myReviews.title).toBe(ko.userProfile.myReviews)
-    expect(ko.wishlist.title).toBe(ko.shopping.wishlist)
+    expect(LIKED_ROW_LABEL).toBe(LIKED_TABS.map((x) => x.label).join(', ')); expect(WALLET_ROW_LABEL).toBe(WALLET_TABS.map((x) => x.label).join(', ')) // 🔁 2026-12-26 두 화면이 한 줄
     expect(ko.myCoupons.title).toBe(ko.shopping.coupons)
   })
 })

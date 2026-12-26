@@ -73,8 +73,9 @@ describe('마이 — 아이콘 체계', () => {
         }
       }
     }
+    // 🔁 2026-12-26 27종 — 숙소·별(단골) 줄이 형제 줄로 합쳐졌다(lucide 로 돌아간 것이 아니다).
     // 실측 29종(2026-12-24 — 전체 도구가 도구마다 제 그림을 갖게 되며 늘었다. 하한도 같이 올린다). 줄어들면 lucide 로 되돌아갔다는 뜻이다.
-    expect(used.size, `유어딜 아이콘 사용 종류: ${[...used].sort().join(' ')}`).toBeGreaterThanOrEqual(29)
+    expect(used.size, `유어딜 아이콘 사용 종류: ${[...used].sort().join(' ')}`).toBeGreaterThanOrEqual(27)
   })
 
   it('🎨 세트가 계약을 지킨다 — 24 그리드 · currentColor · stroke 1.6 · round', () => {

@@ -196,12 +196,12 @@ describe('⑦ 버튼이 최종 도착지로 곧장 간다', () => {
     expect(LAYOUT).toContain('const to = sellerEntryRedirect(location.pathname, location.search)')
     expect(typeof sellerEntryRedirect).toBe('function')
   })
-  it('🗑️ 하단 ➕ 시트는 지웠다(열 방법이 없는 죽은 화면이었다) · 유어샵 버튼은 sellerEntryPath 를 거친다', () => {
+  it('🗑️ 하단 ➕ 시트는 지웠다(열 방법이 없는 죽은 화면이었다)', () => {
     const NAV = code('src/components/main/BottomNav.tsx')
     expect(NAV).not.toContain('sheetOpen')
     expect(NAV).not.toContain('__create__')
     expect(NAV).not.toMatch(/\/seller(\/login|\/meal-voucher\/new)?['"`]/)
-    const CTA = code('src/pages/curator-page/SellOwnProductsCTA.tsx')
-    expect(CTA).toContain('navigate(sellerEntryPath(path))')
+    // 🔁 2026-12-26 유어샵 관리의 '내 가게' 버튼은 없앴다 — 마이의 '내 가게' 와 같은 일이었다(되살아나면 문이 둘).
+    expect(code('src/pages/UShopManagePage.tsx')).not.toContain('switch-to-seller')
   })
 })

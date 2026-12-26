@@ -51,7 +51,7 @@ describe('현정 피드백 바로 고칠 6건', () => {
 
   it('④ 숙소 페이지가 취소하는 곳을 알려 준다', () => {
     const s = read('src/pages/stay-detail/StayInfoSections.tsx')
-    expect(s).toContain('data-stay-cancel-howto>취소는 마이 → 내 숙소 예약에서 직접 할 수 있고')
+    expect(s).toContain('data-stay-cancel-howto>취소는 내 이용권 → 숙소 예약에서 직접 할 수 있고')
     // 그 말이 거짓이 아니게 — 셀프 취소 화면과 환불 경로가 실제로 있다.
     expect(read('src/pages/MyStaysPage.tsx')).toContain('/api/group-buy/stays/bookings/${b.id}/cancel')
     expect(read('src/features/group-buy/api/stays-public.routes.ts')).toContain('sca.stayCancelQuote(booking, booking.cancellation_policy)')
