@@ -96,8 +96,9 @@ productsRoutes.post('/dominant-color', rateLimit({ action: 'dominant_color', max
  * 2026-12-22: 손님 검색 횟수 순 → 고른 말. 이유와 목록은 `./search-picks`.
  */
 const searchPicksHandler = async (c: Context<{ Bindings: Bindings }>) => {
+  const exchange = c.req.query('scope') === 'exchange'
   try {
-    const data = await cacheGet(c.env.SESSION_KV, 'search-picks-v1', () => loadSearchPicks(c.env.DB), { ttl: 600 });
+    const data = await cacheGet(c.env.SESSION_KV, exchange ? 'search-picks-x1' : 'search-picks-v1', () => loadSearchPicks(c.env.DB, exchange ? 'exchange' : 'voucher'), { ttl: 600 });
     return c.json({ success: true, data });
   } catch {
     return c.json({ success: true, data: [] });

@@ -42,7 +42,7 @@ describe('하드코딩 키워드는 돌아오지 않는다', () => {
 
   it('훅은 실패·빈 응답에 빈 배열을 준다 (없는 걸 지어내지 않는다)', () => {
     expect(HOOK, '폴백 목록이 생겼다 — 그건 다시 하드코딩이다').not.toMatch(/인기상품|베스트셀러|한정판/)
-    expect(HOOK).toContain("queryKey: ['popularSearches']")
+    expect(HOOK).toContain("queryKey: ['popularSearches', exchange ? 'exchange' : 'voucher']")
   })
 })
 

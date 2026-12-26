@@ -22,6 +22,7 @@ import { swallow } from '@/worker/utils/swallow';
 import { summarizeItems } from '@/worker/utils/admin-event-notify'
 import { ensureDealBuckets, PAID_BALANCE_SQL, creditFreePoints } from '@/worker/utils/point-buckets';
 import { intParam } from '@/shared/pagination'
+import { readDealHistory } from './deal-history'
 import { TOPUP_DISABLED, LIVE_COMMERCE_SUSPENDED, SHOPPING_TAB_HIDDEN } from '@/shared/feature-flags'
 const pointsRoutes = new Hono<{ Bindings: Env }>();
 
@@ -555,31 +556,12 @@ pointsRoutes.get('/history', requireUser(), async (c) => {
   const userId = String(user.id);
   const limit = Math.min(100, Math.max(1, intParam(c.req.query('limit'), 50)));
   const offset = Math.max(0, intParam(c.req.query('offset'), 0));
-  const type = c.req.query('type') || ''; // 'charge'|'donate'|'refund'|'referral_bonus' 등
-
-  const conditions: string[] = ['user_id = ?'];
-  const params: unknown[] = [userId];
-  if (type && /^[a-z_]+$/.test(type)) {
-    conditions.push('type = ?');
-    params.push(type);
-  }
-
-  const countRow = await DB.prepare(
-    `SELECT COUNT(*) AS c FROM point_transactions WHERE ${conditions.join(' AND ')}`
-  ).bind(...params).first<{ c: number }>().catch(() => ({ c: 0 }));
-  const total = Number(countRow?.c) || 0;
-
-  const { results } = await DB.prepare(
-    `SELECT id, type, amount, points_amount, balance_after, description, order_id, created_at
-     FROM point_transactions
-     WHERE ${conditions.join(' AND ')}
-     ORDER BY id DESC LIMIT ? OFFSET ?`
-  ).bind(...params, limit, offset).all();
+  const { rows, total } = await readDealHistory(DB, userId, c.req.query('type') || '', limit, offset); // type: in | out | 원장 종류
 
   return c.json({
     success: true,
-    data: results ?? [],
-    pagination: { total, limit, offset, has_more: offset + (results?.length || 0) < total },
+    data: rows,
+    pagination: { total, limit, offset, has_more: offset + rows.length < total },
   });
 });
 

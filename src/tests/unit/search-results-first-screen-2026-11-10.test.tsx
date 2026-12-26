@@ -124,6 +124,6 @@ describe('⑤ 없으면 종전 · 배선', () => {
     expect(buildSearchFirstScreen('', LOADER, 'n', true, 'X')).not.toContain('X</div>') // 검색어가 없으면 결과 자리는 없다
   })
   it('워커 배선 — SEARCH 시드일 때만', () => {
-    expect(read('src/worker/index.ts')).toContain("ssrTarget?.slot === 'SEARCH' ? searchResultsHtml(ssrPayload, searchScopeOf(url.search), shouldRenderMobileFirstScreen(c.req.header('user-agent'))) : '');")
+    expect(read('src/worker/index.ts')).toContain("ssrTarget?.slot === 'SEARCH' ? searchResultsHtml(ssrPayload, searchScopeOf(url.search), shouldRenderMobileFirstScreen(c.req.header('user-agent'))) : '', searchScopeOf(url.search));")
   })
 })

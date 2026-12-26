@@ -974,7 +974,7 @@ const MUTATIONS = [
   {
     name: '🔎 빈 검색 화면이 다시 자체 fetch 를 한다 (두 화면의 인기 검색어가 갈린다)',
     file: 'src/components/search/SearchStates.tsx',
-    find: '  const popular = usePopularSearches(10)',
+    find: '  const popular = usePopularSearches(10, scope)',
     replace: '  const popular: string[] = []',
     test: 'src/tests/unit/search-popular-keywords.test.ts',
     why:

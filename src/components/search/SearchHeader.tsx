@@ -23,6 +23,8 @@ interface SearchHeaderProps {
   onPanelChange: (open: boolean, value: string) => void
   /** 🎬 2026-11-03 18차 ① — 빈 검색창 안에 한 글자씩 써졌다 지워질 추천어(인기 검색어). 없으면 종전 안내 문구. */
   hints?: string[]
+  /** 쉬는 안내 문구 — 교환권만 찾는 화면은 다른 말을 쓴다(`searchCopyOf`). */
+  placeholder?: string
 }
 
 export default function SearchHeader({
@@ -32,6 +34,7 @@ export default function SearchHeader({
   onLoadSuggestions,
   onPanelChange,
   hints = [],
+  placeholder,
 }: SearchHeaderProps) {
   const navigate = useNavigate()
   const goBack = useSafeBack('/')
@@ -141,7 +144,7 @@ export default function SearchHeader({
                     나서, 닫힌 뒤에 click 이 와 아무 일도 안 일어난다(자동완성 최다 버그).
                     닫는 건 선택·제출·지움 셋뿐이고, 패널이 결과를 덮지 않아 닫을 이유도 없다. */
               onBlur={() => { /* 의도적 무동작 — 위 주석 */ }}
-              placeholder={typed ?? t('search.inputPlaceholder', { defaultValue: SEARCH_COPY.placeholder })}
+              placeholder={typed ?? placeholder ?? t('search.inputPlaceholder', { defaultValue: SEARCH_COPY.placeholder })}
               className={`${SEARCH_CLS.inputBase} ${isFocused ? SEARCH_CLS.inputFocus : SEARCH_CLS.inputIdle}`}
             />
             {inputValue && (

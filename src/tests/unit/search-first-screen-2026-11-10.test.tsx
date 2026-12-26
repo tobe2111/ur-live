@@ -61,7 +61,7 @@ describe('② 화면 셋이 같은 상수를 쓴다', () => {
   it('SearchStates — 상태 칸·안내 머리·유달이(priority · 같은 폭)·저장 키', () => {
     for (const k of ['states', 'hero', 'heroTitle', 'heroSub', 'heroMascot'] as const) expect(STATES, k).toContain(`SEARCH_CLS.${k}`)
     expect(STATES).toContain('<Udal mood="hello" size={SEARCH_HERO_MASCOT.width} priority className={SEARCH_CLS.heroMascot} />')
-    expect(STATES).toContain('{SEARCH_COPY.heroTitle}'); expect(STATES).toContain('{SEARCH_COPY.heroSub}')
+    expect(STATES).toContain('{searchCopyOf(scope).heroTitle}'); expect(STATES).toContain('{searchCopyOf(scope).heroSub}')
     expect(STATES).toContain('const RECENT_KEY = RECENT_SEARCHES_KEY'); expect(RECENT_SEARCHES_KEY).toBe('recent_searches_v1')
   })
 })
@@ -110,7 +110,7 @@ describe('④ PC = 상단 네비 + 풀폭 본문 · 폰은 그대로', () => {
 describe('⑤ 배선', () => {
   it('워커: /search 분기 — UA 는 빌더 인자 · 검색어는 searchQueryOf', () => {
     const w = readFileSync('src/worker/index.ts', 'utf8') // ⚠️ worker/index.ts 엔 stripComments 를 쓰지 않는다('/*' 라우트 문자열이 가운데를 날린다 — source-text 머리말)
-    expect(w).toContain("url.pathname === '/search') { const searchFirst = buildSearchFirstScreen(searchQueryOf(url.search), urdealLoaderHtml, nonce, shouldRenderMobileFirstScreen(c.req.header('user-agent')), ssrTarget?.slot === 'SEARCH' ? searchResultsHtml(ssrPayload, searchScopeOf(url.search), shouldRenderMobileFirstScreen(c.req.header('user-agent'))) : '');")
+    expect(w).toContain("url.pathname === '/search') { const searchFirst = buildSearchFirstScreen(searchQueryOf(url.search), urdealLoaderHtml, nonce, shouldRenderMobileFirstScreen(c.req.header('user-agent')), ssrTarget?.slot === 'SEARCH' ? searchResultsHtml(ssrPayload, searchScopeOf(url.search), shouldRenderMobileFirstScreen(c.req.header('user-agent'))) : '', searchScopeOf(url.search));")
   })
   it('첫 화면 CSS 자격: 폰·PC 둘 다 · 표면 이름 search ↔ 생성기', () => {
     expect(firstScreenApplies('/search', PHONE)).toBe(true); expect(firstScreenApplies('/search/', PHONE)).toBe(true)

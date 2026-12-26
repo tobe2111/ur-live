@@ -1,7 +1,7 @@
 /**
  * 🛡️ 2026-05-24 (사용자 요청): 딜 사용 히스토리 페이지.
  *   - 잔액 hero card
- *   - 필터: 전체 / 충전 / 사용 / 환불 / 광고
+ *   - 필터: 전체 / 받은 딜 / 쓴 딜
  *   - 페이지네이션 (50건/페이지)
  *   - 항목 클릭 시 관련 페이지 (충전 → /points/charge, 주문 → /my-orders, 등)
  */
@@ -19,19 +19,16 @@ import { Clapperboard, CreditCard, List, RotateCcw, Link as LinkIcon, type Lucid
 import SubPageHeader, { SUB_PAGE_CLS } from '@/components/ui/sub-page-header'
 import BrandLoader from '@/components/brand/BrandLoader'
 import { parseUTCDate } from '@/utils/date'
+import { VOUCHERS_TOP_EARN_PATH } from '@/shared/vouchers-top-row' // 교환권 화면의 '모으는 방법' 과 같은 곳. 종전엔 방금 떠나온 마이로 되돌려 보냈다
+import { dealDelta, dealTitle, type DealHistoryFilter } from '@/shared/deal-history'
 const injectMotionCss = (id: string, css: string) => { if (typeof document !== 'undefined' && !document.getElementById(id)) document.head.appendChild(Object.assign(document.createElement('style'), { id, textContent: css })) } // 움직임 CSS 를 이 부품이 불러올 때 한 번 꽂는다 — 공유 모듈로 빼면 묶음기가 화면마다 청크를 하나 더 만든다(2026-11-02 실측)
 // 🎬 2026-11-02 11차 ④ — 내역 줄이 위에서부터 차례로 떠오른다(새로 그려지는 줄만 — 필터·페이지를 바꾸면 그 줄들이).
 injectMotionCss('ur-m-txrow', `@keyframes ur-tx-in { from { opacity: 0; transform: translateY(8px); } }.ur-tx-in { animation: ur-tx-in .34s cubic-bezier(.2,.9,.3,1) backwards; animation-delay: calc(var(--i, 0) * 45ms); }@media (prefers-reduced-motion: reduce){.ur-tx-in{animation:none!important}}`)
-type FilterType = '' | 'charge' | 'donate' | 'refund' | 'ad_reward'
-
-const FILTER_OPTIONS: { value: FilterType; label: string; Icon: LucideIcon }[] = [
-  // 🧹 2026-10-19: '추천' 칩 제거 — 유저 추천 보너스는 지급된 적이 없고(원장 0행) 2026-10-16 대표 확정으로
-  //   주지 않는다. 누르면 늘 빈 목록인 칩은 "있는 혜택" 처럼 읽힌다. 옛 행이 있어도 '전체'에 그대로 보인다.
-  { value: '',                label: '전체',    Icon: List },
-  { value: 'charge',          label: '충전',    Icon: CreditCard },
-  { value: 'donate',          label: '사용',    Icon: BagIcon },
-  { value: 'refund',          label: '환불',    Icon: RotateCcw },
-  { value: 'ad_reward',       label: '광고',    Icon: Clapperboard },
+/** 받은 딜 / 쓴 딜 둘로만 가른다. 종전 '충전'(종료) · '광고'(원장에 그런 종류가 없다)는 누르면 늘 비어 있었다. */
+const FILTER_OPTIONS: { value: DealHistoryFilter; label: string }[] = [
+  { value: '', label: '전체' },
+  { value: 'in', label: '받은 딜' },
+  { value: 'out', label: '쓴 딜' },
 ]
 
 /**
@@ -64,7 +61,7 @@ export default function MyDealHistoryPage() {
   const navigate = useNavigate()
   const { data: balance } = useBalance({ fresh: true }) // 모르면 undefined. 0 으로 채우면 돈이 사라진 것처럼 보인다
   const [page, setPage] = useState(0)
-  const [filter, setFilter] = useState<FilterType>('')
+  const [filter, setFilter] = useState<DealHistoryFilter>('')
   // 🛡️ 2026-06-01 Tier2: 수동 페칭 → React Query (page/filter queryKey + keepPreviousData).
   const { data, isLoading: loading, isError: error, refetch } = useDealHistory(page, filter)
   const items: Transaction[] = data?.items ?? []
@@ -83,7 +80,7 @@ export default function MyDealHistoryPage() {
 
   return (
     <div className={`${SUB_PAGE_CLS} pb-20`}>
-      <SEO title="딜 사용 내역 - 유어딜" description="딜 충전, 사용, 적립, 환불 내역" url="/my-deal-history" noindex />
+      <SEO title="딜 사용 내역 - 유어딜" description="받은 딜과 쓴 딜" url="/my-deal-history" noindex />
 
       <SubPageHeader title="딜 사용 내역" />
 
@@ -97,8 +94,7 @@ export default function MyDealHistoryPage() {
             <span className="text-[15px] font-bold text-gray-500 dark:text-gray-400">딜</span>
           </p>
           <div className="mt-5 flex gap-2">
-            {/* 🛡️ 2026-07-18 (대표 "충전 자체를 빼자"): 충전 버튼 → 딜 모으기(마이 리워드 카드) 유도 */}
-            <button onClick={() => navigate(TOPUP_DISABLED ? '/user/profile' : '/points/charge')}
+            <button onClick={() => navigate(TOPUP_DISABLED ? VOUCHERS_TOP_EARN_PATH : '/points/charge')}
               className="flex-1 h-11 rounded-xl bg-wash text-[15px] font-medium text-gray-900 dark:text-white active:opacity-70">
               {TOPUP_DISABLED ? '딜 모으기' : '충전'}
             </button>
@@ -111,24 +107,25 @@ export default function MyDealHistoryPage() {
         </div>
       </div>
 
-      {/* 필터 */}
-      <div className="ur-content-narrow px-5 pt-4">
-        <div className="flex gap-2 overflow-x-auto scrollbar-hide pb-1">
+      {/* 필터 — 내역이 하나도 없으면 고를 것도 없다 */}
+      {(filter || total > 0) && <div className="ur-content-narrow px-5 pt-4">
+        <div className="flex gap-2 pb-1">
           {FILTER_OPTIONS.map(opt => (
             <button
               key={opt.value}
               onClick={() => { setPage(0); setFilter(opt.value) }}
-              className={`shrink-0 inline-flex items-center gap-2 px-3 py-2 rounded-full text-[12px] font-medium transition-colors ${
+              aria-pressed={filter === opt.value}
+              className={`shrink-0 px-3 py-2 rounded-full text-[12px] font-medium transition-colors ${
                 filter === opt.value
                   ? 'bg-brand text-white'
                   : 'bg-gray-100 dark:bg-white/[0.06] text-gray-700 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-white/[0.12]'
               }`}
             >
-              <opt.Icon className="w-3.5 h-3.5" aria-hidden="true" />{opt.label}
+              {opt.label}
             </button>
           ))}
         </div>
-      </div>
+      </div>}
 
       {/* 리스트 */}
       <div className="ur-content-narrow px-5 pt-4">
@@ -145,27 +142,25 @@ export default function MyDealHistoryPage() {
             )}
           </ListEmpty>
         ) : (
-          <div className="rounded-2xl overflow-hidden">
+          <div>
             {items.map((tx, i) => {
               const TxIcon = TYPE_ICON[tx.type] || List
-              const isPositive = tx.amount > 0 || tx.type === 'charge' || tx.type === 'refund' || tx.type === 'referral_bonus' || tx.type === 'ad_reward'
-              const amountColor = isPositive ? 'text-emerald-600 dark:text-emerald-400' : 'text-red-500 dark:text-red-400'
-              const sign = isPositive ? '+' : ''
+              const delta = dealDelta(tx)
               return (
                 <button
                   key={tx.id}
                   onClick={() => onItemClick(tx)}
                   style={{ '--i': Math.min(i, 10) } as React.CSSProperties}
-                  className={`ur-tx-in w-full flex items-center gap-3 px-4 py-3 text-left active:bg-gray-100 dark:active:bg-white/[0.06] transition-colors ${i ? 'border-t border-rule' : ''}`}
+                  className={`ur-tx-in w-full flex items-center gap-3 py-3 text-left active:bg-gray-100 dark:active:bg-white/[0.06] transition-colors ${i ? 'border-t border-rule' : ''}`}
                 >
                   <TxIcon className="w-[18px] h-[18px] flex-shrink-0 text-gray-400 dark:text-gray-500" strokeWidth={1.8} aria-hidden />
                   <div className="flex-1 min-w-0">
-                    <p className="text-[13px] font-medium text-gray-900 dark:text-white truncate">{tx.description || tx.type}</p>
+                    <p className="text-[13px] font-medium text-gray-900 dark:text-white truncate">{dealTitle(tx)}</p>
                     <p className="text-[12px] text-gray-500 dark:text-gray-400 mt-1">{relativeTime(tx.created_at)}</p>
                   </div>
                   <div className="flex-shrink-0 text-right">
-                    <p className={`text-[15px] font-bold ${amountColor}`}>
-                      {sign}{formatNumber(Math.abs(tx.amount))}딜
+                    <p className={`text-[15px] font-bold tabular-nums ${delta > 0 ? 'text-brand-text' : 'text-gray-900 dark:text-white'}`}>
+                      {delta > 0 ? '+' : delta < 0 ? '-' : ''}{formatNumber(Math.abs(delta))}딜
                     </p>
                     {tx.balance_after != null && (
                       <p className="text-[12px] text-gray-400 dark:text-gray-500 mt-1">잔액 {formatNumber(tx.balance_after)}</p>
