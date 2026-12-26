@@ -58,7 +58,7 @@ export default function AgencySalesBlock({ stores, seenAt }: {
   return (
     <section aria-label="판매" data-testid="agency-sales">
       {stores.length > 1 && (
-        <div className="-mx-5 flex gap-2 overflow-x-auto px-5 scrollbar-none" role="group" aria-label="매장">
+        <div className="-mx-5 flex gap-2 overflow-x-auto px-5 scrollbar-hide" role="group" aria-label="매장">
           {[{ sellerId: null as number | null, name: '모든 매장' }, ...stores].map((s) => (
             <button key={s.sellerId ?? 'all'} type="button" aria-pressed={store === s.sellerId} onClick={() => setStore(s.sellerId)}
               className={`h-9 shrink-0 rounded-full px-3 text-[13px] font-medium ${store === s.sellerId ? 'bg-brand text-white' : 'bg-wash text-gray-700 dark:text-gray-200'}`}>
